@@ -32,10 +32,10 @@ struct ClaimTag: View {
     }
 }
 
-/// Thin horizontal progress meter with a target tick.
+/// Horizontal progress bar: the gradient fills only the done part.
 struct Meter: View {
     let value: Double
-    let tint: Color
+    let stops: [Color]
     var height: CGFloat = 8
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
@@ -43,7 +43,7 @@ struct Meter: View {
         GeometryReader { geo in
             ZStack(alignment: .leading) {
                 Capsule().fill(.wTrack)
-                Capsule().fill(tint)
+                Capsule().fill(CategoryGradient.horizontal(stops))
                     .frame(width: max(height, geo.size.width * min(max(value, 0), 1)))
                     .animation(reduceMotion ? .none : .spring(response: 0.5, dampingFraction: 0.8), value: value)
             }
@@ -53,33 +53,50 @@ struct Meter: View {
     }
 }
 
-// MARK: - Buttons
+// MARK: - Buttons (never gradients)
 
-/// Lime fill, black label. At most one per section.
+/// Solid ink with an inverted label. At most one per section.
 struct PrimaryButtonStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .font(.body.weight(.semibold))
-            .foregroundStyle(.wOnAccent)
+            .font(.subheadline.weight(.semibold))
+            .foregroundStyle(.wOnInk)
             .padding(.vertical, 12)
             .padding(.horizontal, Spacing.m)
             .frame(minHeight: 44)
-            .background(.wAccentFill, in: RoundedRectangle(cornerRadius: Radius.control, style: .continuous))
+            .background(.wInk, in: Capsule())
             .modifier(PressSquash(isPressed: configuration.isPressed))
     }
 }
 
-/// Raised grey. For everything that isn't the one main action.
+/// Neutral glass capsule: Liquid Glass on iOS 26, material with a top highlight before that.
 struct SecondaryButtonStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .font(.subheadline.weight(.semibold))
             .foregroundStyle(.wText)
             .padding(.vertical, 10)
-            .padding(.horizontal, Spacing.s)
+            .padding(.horizontal, Spacing.m)
             .frame(minHeight: 44)
-            .background(.wRaised, in: RoundedRectangle(cornerRadius: Radius.control, style: .continuous))
+            .modifier(GlassCapsule())
             .modifier(PressSquash(isPressed: configuration.isPressed))
+    }
+}
+
+struct GlassCapsule: ViewModifier {
+    @ViewBuilder
+    func body(content: Content) -> some View {
+        if #available(iOS 26.0, *) {
+            content.glassEffect(.regular.interactive(), in: Capsule())
+        } else {
+            content
+                .background(.ultraThinMaterial, in: Capsule())
+                .overlay(alignment: .top) {
+                    Capsule().stroke(Color.white.opacity(0.35), lineWidth: 1).mask(alignment: .top) {
+                        Rectangle().frame(height: 2)
+                    }
+                }
+        }
     }
 }
 
@@ -100,14 +117,24 @@ extension ButtonStyle where Self == SecondaryButtonStyle { static var wSecondary
 // MARK: - Screen scaffold
 
 /// Standard scrolling screen: page background, gutters, large title.
+/// Pass `glow: true` on the one screen whose top summary gets the atmosphere.
 struct Screen<Content: View>: View {
     let title: String
+    var glow = false
     @ViewBuilder var content: Content
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: Spacing.l) { content }
                 .padding(.horizontal, Spacing.gutter)
                 .padding(.bottom, Spacing.xxl)
+                .background(alignment: .top) {
+                    if glow {
+                        AtmosphereGlow()
+                            .frame(height: 470)
+                            .padding(.horizontal, -80)
+                            .offset(y: -140)
+                    }
+                }
         }
         .background(.wBackground)
         .navigationTitle(title)

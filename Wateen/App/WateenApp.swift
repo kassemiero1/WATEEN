@@ -9,7 +9,7 @@ struct WateenApp: App {
         WindowGroup {
             RootView()
                 .environmentObject(location)
-                .tint(.wAccentInk)
+                .tint(.wBrand)
         }
         .modelContainer(for: IntakeEntry.self)
     }

@@ -24,7 +24,7 @@ struct BandPendingView: View {
             switch self {
             case .sleep: .wSleep
             case .strain: .wStrain
-            case .lab: .wAccentInk
+            case .lab: .wAI
             }
         }
         var promise: String {

@@ -10,7 +10,7 @@ struct TodayView: View {
 
     var body: some View {
         TimelineView(.periodic(from: .now, by: 30)) { context in
-            Screen(title: "Today") {
+            Screen(title: "Today", glow: true) {
                 if let place = location.place {
                     let sky = SkySnapshot(now: context.date, coordinates: place.coordinates,
                                           hijriAdjustment: hijriAdjustment, hijriAtSunset: hijriAtSunset)
@@ -103,10 +103,10 @@ private struct Countdown: View {
         let h = totalMinutes / 60, m = totalMinutes % 60
         HStack(alignment: .lastTextBaseline, spacing: Spacing.xs) {
             if h > 0 {
-                Text("\(h):\(String(format: "%02d", m))").metric(88).foregroundStyle(.wText)
+                Text("\(h):\(String(format: "%02d", m))").metric(MetricSize.hero).foregroundStyle(.wText)
                 Text("hrs").capsLabel()
             } else {
-                Text("\(m)").metric(88).foregroundStyle(.wText)
+                Text("\(m)").metric(MetricSize.hero).foregroundStyle(.wText)
                 Text("min").capsLabel()
             }
         }
@@ -139,7 +139,7 @@ private struct SunList: View {
         let isPast = (time ?? .distantFuture) <= sky.now
         return HStack(spacing: Spacing.s) {
             Capsule()
-                .fill(isNext ? Palette.accentFill : Color.clear)
+                .fill(isNext ? AnyShapeStyle(CategoryGradient.diagonal(CategoryGradient.sun)) : AnyShapeStyle(Color.clear))
                 .frame(width: 4, height: 22)
                 .accessibilityHidden(true)
             Image(systemName: event.symbol)
@@ -151,7 +151,7 @@ private struct SunList: View {
                 .font(.body.weight(isNext ? .bold : .regular))
                 .foregroundStyle(isPast ? Palette.textTertiary : Palette.textPrimary)
             Spacer()
-            if isNext { Text("Next").capsLabel(Palette.accentInk) }
+            if isNext { Text("Next").capsLabel(Palette.sun) }
             Text(time?.formatted(date: .omitted, time: .shortened) ?? "—")
                 .font(.body.weight(isNext ? .bold : .medium))
                 .monospacedDigit()

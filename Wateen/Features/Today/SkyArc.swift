@@ -82,7 +82,7 @@ struct SkyArc: View {
 
         let progress = sun.dayProgress(at: now)
 
-        // Elapsed part in the accent.
+        // Elapsed part in the sun gradient.
         if let p = progress, p > 0 {
             var done = Path()
             let end = min(p, 1)
@@ -91,7 +91,11 @@ struct SkyArc: View {
                 let pt = point(end * Double(i) / Double(steps), in: rect)
                 if i == 0 { done.move(to: pt) } else { done.addLine(to: pt) }
             }
-            ctx.stroke(done, with: .color(Palette.accentInk), style: StrokeStyle(lineWidth: 6, lineCap: .round))
+            let bounds = done.boundingRect
+            ctx.stroke(done, with: .linearGradient(Gradient(colors: CategoryGradient.sun),
+                                                   startPoint: CGPoint(x: bounds.minX, y: 0),
+                                                   endPoint: CGPoint(x: max(bounds.maxX, bounds.minX + 1), y: 0)),
+                       style: StrokeStyle(lineWidth: 6, lineCap: .round))
         }
 
         // Solar noon tick.
@@ -110,8 +114,8 @@ struct SkyArc: View {
                 ctx.fill(Path(ellipseIn: CGRect(x: c.x - 6, y: c.y - 6, width: 12, height: 12)), with: .color(Palette.textTertiary))
             } else {
                 c = point(p, in: rect)
-                ctx.fill(Path(ellipseIn: CGRect(x: c.x - 11, y: c.y - 11, width: 22, height: 22)), with: .color(Palette.accentFill.opacity(0.25)))
-                ctx.fill(Path(ellipseIn: CGRect(x: c.x - 7, y: c.y - 7, width: 14, height: 14)), with: .color(Palette.accentFill))
+                ctx.fill(Path(ellipseIn: CGRect(x: c.x - 11, y: c.y - 11, width: 22, height: 22)), with: .color(CategoryGradient.sun[1].opacity(0.25)))
+                ctx.fill(Path(ellipseIn: CGRect(x: c.x - 7, y: c.y - 7, width: 14, height: 14)), with: .color(CategoryGradient.sun[1]))
             }
         }
     }

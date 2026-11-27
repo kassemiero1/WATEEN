@@ -1,61 +1,63 @@
 import SwiftUI
 
-// MARK: - Type scale
+// MARK: - Type scale (Atmosphere)
 //
-// All SF Pro. Big numbers use the compressed width, black weight and italic,
-// which gives the athletic "race clock" feel. Section headings use the
-// condensed width. Everything scales with Dynamic Type.
+// SF Pro throughout, tabular numbers on every value, Dynamic Type everywhere.
+// Hero metric: Display 46 bold, -3% tracking. Card metric: 28 bold.
+// Section: 20 bold. Label: 13 semibold. Color comes from the data, not the type.
 
 enum Spacing {
     static let xxs: CGFloat = 4
     static let xs: CGFloat = 8
-    static let s: CGFloat = 12
+    static let s: CGFloat = 10
     static let m: CGFloat = 16
-    static let l: CGFloat = 24
-    static let xl: CGFloat = 32
+    static let l: CGFloat = 22
+    static let xl: CGFloat = 28
     static let xxl: CGFloat = 48
     /// Side margin of every screen.
-    static let gutter: CGFloat = 20
+    static let gutter: CGFloat = 16
 }
 
 enum Radius {
-    // Concentric: hero 26, cards 22, controls inside cards 14.
     static let hero: CGFloat = 26
     static let card: CGFloat = 22
     static let control: CGFloat = 14
 }
 
-/// Hero numbers: "1:42", "142", "82%".
+enum MetricSize {
+    static let hero: CGFloat = 46
+    static let card: CGFloat = 28
+}
+
+/// Big numbers: "2:14", "142", "1.25 L".
 struct MetricText: ViewModifier {
     @ScaledMetric private var size: CGFloat
     init(size: CGFloat) { _size = ScaledMetric(wrappedValue: size, relativeTo: .largeTitle) }
     func body(content: Content) -> some View {
         content
-            .font(.system(size: size, weight: .black).width(.compressed).italic())
+            .font(.system(size: size, weight: .bold))
+            .tracking(-0.03 * size)
             .monospacedDigit()
             .lineLimit(1)
             .minimumScaleFactor(0.6)
     }
 }
 
-/// Tracked uppercase labels: "DAYLIGHT LEFT", "IN BODY".
+/// Small labels above values: "Daylight left", "In body".
 struct CapsLabel: ViewModifier {
     var color: Color = Palette.textSecondary
     func body(content: Content) -> some View {
         content
-            .font(.caption.weight(.semibold))
-            .tracking(1.1)
-            .textCase(.uppercase)
+            .font(.footnote.weight(.semibold))
             .foregroundStyle(color)
     }
 }
 
-/// Condensed heavy section titles.
+/// Section headings.
 struct SectionTitle: ViewModifier {
     func body(content: Content) -> some View {
         content
-            .font(.title3.weight(.heavy).width(.condensed))
-            .textCase(.uppercase)
+            .font(.title3.bold())
             .foregroundStyle(.wText)
             .accessibilityAddTraits(.isHeader)
     }

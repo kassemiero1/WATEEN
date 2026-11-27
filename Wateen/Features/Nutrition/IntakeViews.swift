@@ -40,7 +40,7 @@ struct IntakeSummary: View {
                     VStack(alignment: .leading, spacing: Spacing.xs) {
                         Text("Caffeine").capsLabel()
                         HStack(alignment: .lastTextBaseline, spacing: 4) {
-                            Text("\(Int(caffeineNow.rounded()))").metric(44).foregroundStyle(.wText)
+                            Text("\(Int(caffeineNow.rounded()))").metric(MetricSize.card).foregroundStyle(.wText)
                             Text("mg").capsLabel()
                         }
                         Text("in body now").font(.footnote).foregroundStyle(.wText2)
@@ -58,10 +58,10 @@ struct IntakeSummary: View {
                     VStack(alignment: .leading, spacing: Spacing.xs) {
                         Text("Water").capsLabel()
                         HStack(alignment: .lastTextBaseline, spacing: 4) {
-                            Text(String(format: "%.1f", water / 1000)).metric(44).foregroundStyle(.wText)
+                            Text(String(format: "%.1f", water / 1000)).metric(MetricSize.card).foregroundStyle(.wText)
                             Text("/ \(String(format: "%.1f", waterGoal / 1000)) L").capsLabel()
                         }
-                        Meter(value: water / max(waterGoal, 1), tint: Palette.water, height: 6)
+                        Meter(value: water / max(waterGoal, 1), stops: CategoryGradient.water, height: 6)
                             .padding(.vertical, 5)
                         Button {
                             IntakeLogger(context: context).logWater(250)
@@ -103,6 +103,7 @@ private struct CaffeineSection: View {
     @Query(sort: \IntakeEntry.date, order: .reverse) private var entries: [IntakeEntry]
     @AppStorage(SettingsKey.caffeineHalfLife) private var halfLife = 5.0
     @AppStorage(SettingsKey.caffeineSleepThreshold) private var threshold = 50.0
+    @Environment(\.colorScheme) private var scheme
     @State private var showCustom = false
     @State private var logged = 0
 
@@ -127,7 +128,7 @@ private struct CaffeineSection: View {
                         ClaimTag(kind: .estimated)
                     }
                     HStack(alignment: .lastTextBaseline, spacing: Spacing.xs) {
-                        Text("\(Int(level.rounded()))").metric(88).foregroundStyle(.wText)
+                        Text("\(Int(level.rounded()))").metric(MetricSize.hero).foregroundStyle(.wText)
                         Text("mg").capsLabel()
                     }
                     .accessibilityElement(children: .combine)
@@ -138,11 +139,11 @@ private struct CaffeineSection: View {
                     Chart {
                         ForEach(curve) { point in
                             AreaMark(x: .value("Time", point.time), y: .value("mg", point.milligrams))
-                                .foregroundStyle(Palette.caffeine.opacity(0.18))
+                                .foregroundStyle(LinearGradient(colors: [CategoryGradient.caffeine[1].opacity(scheme == .dark ? 0.32 : 0.22), CategoryGradient.caffeine[1].opacity(0)], startPoint: .top, endPoint: .bottom))
                                 .interpolationMethod(.monotone)
                             LineMark(x: .value("Time", point.time), y: .value("mg", point.milligrams))
-                                .foregroundStyle(Palette.caffeine)
-                                .lineStyle(StrokeStyle(lineWidth: 3, lineCap: .round))
+                                .foregroundStyle(CategoryGradient.horizontal(CategoryGradient.caffeine))
+                                .lineStyle(StrokeStyle(lineWidth: 2, lineCap: .round))
                                 .interpolationMethod(.monotone)
                         }
                         RuleMark(y: .value("Sleep-friendly", threshold))
@@ -152,7 +153,7 @@ private struct CaffeineSection: View {
                                 Text("\(Int(threshold)) mg").font(.caption2).foregroundStyle(.wText3)
                             }
                         RuleMark(x: .value("Now", now))
-                            .foregroundStyle(Palette.accentInk)
+                            .foregroundStyle(Palette.textSecondary)
                             .lineStyle(StrokeStyle(lineWidth: 2))
                     }
                     .chartYAxis(.hidden)
@@ -257,16 +258,16 @@ private struct WaterSection: View {
             Card(padding: Spacing.l) {
                 VStack(alignment: .leading, spacing: Spacing.m) {
                     HStack(alignment: .lastTextBaseline, spacing: Spacing.xs) {
-                        Text(Hydration.format(todayTotal)).metric(56).foregroundStyle(.wText)
+                        Text(Hydration.format(todayTotal)).metric(MetricSize.card).foregroundStyle(.wText)
                         Text("of \(Hydration.format(goal))").capsLabel()
                     }
-                    Meter(value: todayTotal / max(goal, 1), tint: Palette.water)
+                    Meter(value: todayTotal / max(goal, 1), stops: CategoryGradient.water)
 
                     // History in neutral grey, today in the data color: the eye lands on now.
                     Chart {
                         ForEach(Array(week.enumerated()), id: \.offset) { index, day in
                             BarMark(x: .value("Day", day.day, unit: .day), y: .value("ml", day.milliliters))
-                                .foregroundStyle(index == week.count - 1 ? Palette.water : Palette.textTertiary.opacity(0.45))
+                                .foregroundStyle(index == week.count - 1 ? AnyShapeStyle(CategoryGradient.diagonal(CategoryGradient.water)) : AnyShapeStyle(Palette.textTertiary.opacity(0.45)))
                                 .cornerRadius(5)
                         }
                         RuleMark(y: .value("Goal", goal))
