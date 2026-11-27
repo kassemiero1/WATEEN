@@ -7,9 +7,8 @@ computed and stored on the iPhone.
 
 ## What works now (no band needed)
 
-- **Prayer times** calculated on device: 10 published methods, Standard or Hanafi Asr, high-latitude rules, midnight and last third of the night.
-- **Sun**: sunrise, sunset, first and last light, golden hour, day length, drawn as a live sky arc.
-- **Hijri date** from the Umm al-Qura calendar, with a ±2 day adjustment and the day rolling over at Maghrib.
+- **Sun**: sunrise, sunset, first and last light, golden hour, solar noon and day length, computed on device and drawn as a live sky arc.
+- **Hijri date** from the Umm al-Qura calendar, with a ±2 day adjustment and the day rolling over at sunset.
 - **Caffeine**: one-tap logging and an estimated "caffeine in body" curve (absorption + your half-life), with the time you'll drop below a sleep-friendly level.
 - **Water**: quick logging, daily goal, 7-day history.
 - **Band layer**: the `BandTransport` interface and a `MockBand`. The real Bluetooth transport is a placeholder until it can be verified on the band.
@@ -32,7 +31,7 @@ To build a new version by hand: **Actions → Build → Run workflow**.
 ```
 project.yml                 XcodeGen spec (the .xcodeproj is generated, not committed)
 Packages/WateenCore/        Pure logic, unit-tested with `swift test`
-  Sky/                      Solar math, prayer times, sun times
+  Sky/                      Solar math, sun times
   Calendar/                 Hijri date
   Intake/                   Caffeine model, hydration
   Band/                     BandTransport interface + MockBand

@@ -38,7 +38,7 @@ struct MetricText: ViewModifier {
     }
 }
 
-/// Tracked uppercase labels: "NEXT PRAYER", "IN BODY".
+/// Tracked uppercase labels: "DAYLIGHT LEFT", "IN BODY".
 struct CapsLabel: ViewModifier {
     var color: Color = Palette.textSecondary
     func body(content: Content) -> some View {

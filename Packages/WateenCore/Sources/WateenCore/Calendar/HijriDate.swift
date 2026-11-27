@@ -2,12 +2,12 @@ import Foundation
 
 /// A Hijri date from Apple's Umm al-Qura calendar (computed on device), with an
 /// optional manual offset for local moon-sighting, and the option to roll over
-/// to the next day at Maghrib, which is when the Islamic day begins.
+/// to the next day at sunset, which is when the Islamic day begins.
 public struct HijriDate: Equatable, Sendable {
     public let day: Int
     public let month: Int
     public let year: Int
-    /// True when the date shown has already rolled over at Maghrib.
+    /// True when the date shown has already rolled over at sunset.
     public let isEvening: Bool
 
     public static let englishMonths = [
@@ -21,13 +21,13 @@ public struct HijriDate: Equatable, Sendable {
 
     /// - Parameters:
     ///   - adjustmentDays: -2...+2, for countries that follow a local sighting.
-    ///   - maghrib: if given and `date` is at or after it, the next Hijri day is returned.
-    public init(_ date: Date, timeZone: TimeZone = .current, adjustmentDays: Int = 0, maghrib: Date? = nil) {
+    ///   - sunset: if given and `date` is at or after it, the next Hijri day is returned.
+    public init(_ date: Date, timeZone: TimeZone = .current, adjustmentDays: Int = 0, sunset: Date? = nil) {
         var cal = Calendar(identifier: .islamicUmmAlQura)
         cal.timeZone = timeZone
         var shifted = date.addingTimeInterval(Double(adjustmentDays) * 86_400)
         var evening = false
-        if let maghrib, date >= maghrib {
+        if let sunset, date >= sunset {
             shifted = shifted.addingTimeInterval(86_400)
             evening = true
         }

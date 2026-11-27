@@ -7,11 +7,8 @@ struct SettingsView: View {
     @EnvironmentObject private var location: LocationStore
     @Environment(\.dismiss) private var dismiss
 
-    @AppStorage(SettingsKey.method) private var method: CalculationMethod = .muslimWorldLeague
-    @AppStorage(SettingsKey.asr) private var asr: AsrMethod = .standard
-    @AppStorage(SettingsKey.highLatitude) private var highLatitude: HighLatitudeRule = .angleBased
     @AppStorage(SettingsKey.hijriAdjustment) private var hijriAdjustment = 0
-    @AppStorage(SettingsKey.hijriAtMaghrib) private var hijriAtMaghrib = true
+    @AppStorage(SettingsKey.hijriAtSunset) private var hijriAtSunset = true
     @AppStorage(SettingsKey.waterGoal) private var waterGoal = 2500.0
     @AppStorage(SettingsKey.caffeineHalfLife) private var halfLife = 5.0
     @AppStorage(SettingsKey.caffeineSleepThreshold) private var threshold = 50.0
@@ -31,7 +28,6 @@ struct SettingsView: View {
                     set: { name in
                         guard let city = CityPreset.all.first(where: { $0.name == name }) else { return }
                         location.set(.init(name: city.name, latitude: city.latitude, longitude: city.longitude))
-                        method = city.suggestedMethod
                     })
                 ) {
                     if let place = location.place, !CityPreset.all.contains(where: { $0.name == place.name }) {
@@ -45,26 +41,14 @@ struct SettingsView: View {
             } header: {
                 Text("Location")
             } footer: {
-                Text("Used only on this iPhone to calculate prayer times and the sun. Picking a city also picks its usual calculation method.")
-            }
-
-            Section("Prayer times") {
-                Picker("Method", selection: $method) {
-                    ForEach(CalculationMethod.allCases) { Text($0.displayName).tag($0) }
-                }
-                Picker("Asr", selection: $asr) {
-                    ForEach(AsrMethod.allCases) { Text($0.displayName).tag($0) }
-                }
-                Picker("High latitudes", selection: $highLatitude) {
-                    ForEach(HighLatitudeRule.allCases) { Text($0.displayName).tag($0) }
-                }
+                Text("Used only on this iPhone to calculate sunrise, sunset and daylight.")
             }
 
             Section {
                 Stepper(value: $hijriAdjustment, in: -2...2) {
                     LabeledContent("Adjustment", value: hijriAdjustment == 0 ? "None" : String(format: "%+d day%@", hijriAdjustment, abs(hijriAdjustment) == 1 ? "" : "s"))
                 }
-                Toggle("New day starts at Maghrib", isOn: $hijriAtMaghrib)
+                Toggle("New day starts at sunset", isOn: $hijriAtSunset)
             } header: {
                 Text("Hijri date")
             } footer: {

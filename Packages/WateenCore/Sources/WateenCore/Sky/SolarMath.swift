@@ -14,7 +14,7 @@ public struct Coordinates: Codable, Hashable, Sendable {
 }
 
 /// Low-precision solar ephemeris (accurate to about a minute between 1950 and 2050),
-/// the same model used by the PrayTimes and Adhan libraries. Everything runs on device.
+/// the same model used by the NOAA low-precision formulas. Everything runs on device.
 enum SolarMath {
     static func dtr(_ d: Double) -> Double { d * .pi / 180 }
     static func rtd(_ r: Double) -> Double { r * 180 / .pi }
@@ -75,13 +75,6 @@ struct SolarDay {
         return beforeNoon ? n - t : n + t
     }
 
-    /// Asr: the time an object's shadow is `shadowFactor` times its length plus its noon shadow.
-    func asr(shadowFactor: Double, guess: Double) -> Double? {
-        let decl = SolarMath.sunPosition(jd + guess / 24).declination
-        let angle = -SolarMath.rtd(atan(1 / (shadowFactor + tan(SolarMath.dtr(abs(coordinates.latitude - decl))))))
-        return time(depression: angle, guess: guess, beforeNoon: false)
-    }
-
     /// Degrees below the horizon at which the sun's upper limb touches it,
     /// including refraction and a small elevation correction.
     var horizonDepression: Double { 0.833 + 0.0347 * max(0, coordinates.elevation).squareRoot() }
@@ -95,12 +88,5 @@ struct SolarDay {
         let midnightUTC = cal.date(from: c)!
         let utcHours = hours - coordinates.longitude / 15
         return midnightUTC.addingTimeInterval(utcHours * 3600)
-    }
-}
-
-extension Date {
-    /// Rounded to the nearest whole minute, which is how prayer times are published.
-    func roundedToMinute() -> Date {
-        Date(timeIntervalSinceReferenceDate: (timeIntervalSinceReferenceDate / 60).rounded() * 60)
     }
 }

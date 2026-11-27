@@ -1,12 +1,11 @@
 import SwiftUI
 import WateenCore
 
-/// The day as a single arc from sunrise to sunset, with prayer ticks along it and
+/// The day as a single arc from sunrise to sunset, with a solar-noon tick and
 /// the sun at its real position now. Night shows the sun below the horizon line.
 /// One glance tells you how much daylight is left and where you are in the day.
 struct SkyArc: View {
     let sun: SunTimes
-    let prayers: PrayerTimes
     let now: Date
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var drawn: CGFloat = 0
@@ -95,9 +94,8 @@ struct SkyArc: View {
             ctx.stroke(done, with: .color(Palette.accentInk), style: StrokeStyle(lineWidth: 6, lineCap: .round))
         }
 
-        // Daytime prayer ticks.
-        for prayer in [Prayer.dhuhr, .asr] {
-            guard let t = prayers.time(for: prayer), let p = sun.dayProgress(at: t), (0...1).contains(p) else { continue }
+        // Solar noon tick.
+        if let p = sun.dayProgress(at: sun.solarNoon), (0...1).contains(p) {
             let c = point(p, in: rect)
             ctx.fill(Path(ellipseIn: CGRect(x: c.x - 3.5, y: c.y - 3.5, width: 7, height: 7)), with: .color(Palette.textSecondary))
         }

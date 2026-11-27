@@ -4,19 +4,21 @@ import WateenCore
 
 struct TodayView: View {
     @EnvironmentObject private var location: LocationStore
-    private var prefs = PrayerPreferences()
+    @AppStorage(SettingsKey.hijriAdjustment) private var hijriAdjustment = 0
+    @AppStorage(SettingsKey.hijriAtSunset) private var hijriAtSunset = true
     @State private var showSettings = false
 
     var body: some View {
         TimelineView(.periodic(from: .now, by: 30)) { context in
             Screen(title: "Today") {
                 if let place = location.place {
-                    let sky = SkySnapshot(now: context.date, coordinates: place.coordinates, prefs: prefs)
+                    let sky = SkySnapshot(now: context.date, coordinates: place.coordinates,
+                                          hijriAdjustment: hijriAdjustment, hijriAtSunset: hijriAtSunset)
                     DateHeader(now: context.date, hijri: sky.hijri)
-                    NextPrayerHero(sky: sky, placeName: place.name)
-                    PrayerList(sky: sky)
+                    SunHero(sky: sky, placeName: place.name)
+                    SunList(sky: sky)
                 } else {
-                    DateHeader(now: context.date, hijri: HijriDate(context.date, adjustmentDays: prefs.hijriAdjustment))
+                    DateHeader(now: context.date, hijri: HijriDate(context.date, adjustmentDays: hijriAdjustment))
                     LocationSetupCard()
                 }
                 IntakeSummary(now: context.date)
@@ -56,7 +58,7 @@ private struct DateHeader: View {
                     .environment(\.layoutDirection, .rightToLeft)
             }
             if hijri.isEvening {
-                Text("Hijri day began at Maghrib")
+                Text("Hijri day began at sunset")
                     .font(.footnote)
                     .foregroundStyle(.wText3)
             }
@@ -67,7 +69,7 @@ private struct DateHeader: View {
 
 // MARK: - Hero
 
-private struct NextPrayerHero: View {
+private struct SunHero: View {
     let sky: SkySnapshot
     let placeName: String
 
@@ -76,19 +78,15 @@ private struct NextPrayerHero: View {
             VStack(alignment: .leading, spacing: Spacing.m) {
                 if let next = sky.next {
                     let remaining = max(0, next.time.timeIntervalSince(sky.now))
-                    HStack {
-                        Text("Next · \(next.prayer.englishName)").capsLabel()
-                        Spacer()
-                        Text(next.prayer.arabicName)
-                            .font(.subheadline.weight(.semibold))
-                            .foregroundStyle(.wText2)
-                    }
+                    Text(next.event == .sunset ? "Daylight left" : "Until sunrise").capsLabel()
                     Countdown(seconds: remaining)
-                    Text("at \(next.time.formatted(date: .omitted, time: .shortened)) · \(placeName)")
+                    Text("\(next.event.title) at \(next.time.formatted(date: .omitted, time: .shortened)) · \(placeName)")
                         .font(.subheadline)
                         .foregroundStyle(.wText2)
+                } else {
+                    Text("No sunrise or sunset today at \(placeName)").font(.headline).foregroundStyle(.wText)
                 }
-                SkyArc(sun: sky.sun, prayers: sky.prayers, now: sky.now)
+                SkyArc(sun: sky.sun, now: sky.now)
                     .frame(height: 120)
                     .padding(.top, Spacing.xs)
             }
@@ -118,43 +116,40 @@ private struct Countdown: View {
     }
 }
 
-// MARK: - Prayer list
+// MARK: - Sun list
 
-private struct PrayerList: View {
+private struct SunList: View {
     let sky: SkySnapshot
 
     var body: some View {
+        let upcoming = SunEvent.allCases.first { ($0.time(in: sky.sun) ?? .distantPast) > sky.now }
         VStack(alignment: .leading, spacing: Spacing.s) {
-            Text("Prayer times").sectionTitle()
+            Text("Light today").sectionTitle()
             VStack(spacing: 0) {
-                ForEach(Prayer.allCases) { prayer in
-                    row(prayer)
-                    if prayer != .isha { Divider().overlay(.wSeparator) }
+                ForEach(SunEvent.allCases) { event in
+                    row(event, isNext: event == upcoming)
+                    if event != .lastLight { Divider().overlay(.wSeparator) }
                 }
             }
-            HStack(spacing: Spacing.l) {
-                if let mid = sky.prayers.midnight { footnote("Midnight", mid) }
-                if let third = sky.prayers.lastThird { footnote("Last third", third) }
-            }
-            .padding(.top, Spacing.xxs)
         }
     }
 
-    private func row(_ prayer: Prayer) -> some View {
-        let time = sky.prayers.time(for: prayer)
-        let isNext = sky.next?.prayer == prayer && Calendar.current.isDate(sky.next!.time, inSameDayAs: sky.now)
+    private func row(_ event: SunEvent, isNext: Bool) -> some View {
+        let time = event.time(in: sky.sun)
         let isPast = (time ?? .distantFuture) <= sky.now
         return HStack(spacing: Spacing.s) {
             Capsule()
                 .fill(isNext ? Palette.accentFill : Color.clear)
                 .frame(width: 4, height: 22)
                 .accessibilityHidden(true)
-            Text(prayer.englishName)
+            Image(systemName: event.symbol)
+                .font(.footnote)
+                .foregroundStyle(isPast ? Palette.textTertiary : Palette.sun)
+                .frame(width: 22)
+                .accessibilityHidden(true)
+            Text(event.title)
                 .font(.body.weight(isNext ? .bold : .regular))
                 .foregroundStyle(isPast ? Palette.textTertiary : Palette.textPrimary)
-            if !prayer.isPrayer {
-                Image(systemName: "sunrise.fill").font(.footnote).foregroundStyle(.wSun).accessibilityHidden(true)
-            }
             Spacer()
             if isNext { Text("Next").capsLabel(Palette.accentInk) }
             Text(time?.formatted(date: .omitted, time: .shortened) ?? "—")
@@ -165,27 +160,17 @@ private struct PrayerList: View {
         .padding(.vertical, 12)
         .accessibilityElement(children: .combine)
     }
-
-    private func footnote(_ label: String, _ date: Date) -> some View {
-        VStack(alignment: .leading, spacing: 2) {
-            Text(label).capsLabel()
-            Text(date.formatted(date: .omitted, time: .shortened)).font(.subheadline.weight(.medium)).monospacedDigit().foregroundStyle(.wText)
-        }
-        .accessibilityElement(children: .combine)
-    }
 }
 
 // MARK: - Location setup
 
 private struct LocationSetupCard: View {
     @EnvironmentObject private var location: LocationStore
-    @AppStorage(SettingsKey.method) private var method: CalculationMethod = .muslimWorldLeague
-
     var body: some View {
         Card(hero: true, padding: Spacing.l) {
             VStack(alignment: .leading, spacing: Spacing.m) {
                 Text("Set your location").font(.title2.weight(.bold).width(.condensed)).foregroundStyle(.wText)
-                Text("Prayer times, sunrise and sunset are calculated on this iPhone. Your location never leaves it.")
+                Text("Sunrise, sunset and daylight are calculated on this iPhone. Your location never leaves it.")
                     .font(.subheadline).foregroundStyle(.wText2)
                     .fixedSize(horizontal: false, vertical: true)
                 HStack(spacing: Spacing.s) {
@@ -201,7 +186,6 @@ private struct LocationSetupCard: View {
                         ForEach(CityPreset.all) { city in
                             Button(city.name) {
                                 location.set(.init(name: city.name, latitude: city.latitude, longitude: city.longitude))
-                                method = city.suggestedMethod
                             }
                         }
                     } label: {

@@ -31,7 +31,7 @@ struct BandPendingView: View {
             switch self {
             case .sleep: "Sleep stages, efficiency, consistency and sleep need, scored against your own baseline."
             case .strain: "Day strain from heart rate, workouts detected automatically, and heart-rate zones."
-            case .lab: "Experiments on your own data: does late caffeine change your HRV? Does an earlier Isha walk help deep sleep?"
+            case .lab: "Experiments on your own data: does late caffeine change your HRV? Does an evening walk help deep sleep?"
             }
         }
     }

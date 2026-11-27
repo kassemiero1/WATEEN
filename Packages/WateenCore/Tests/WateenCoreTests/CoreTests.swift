@@ -1,7 +1,7 @@
 import XCTest
 @testable import WateenCore
 
-final class PrayerTimesTests: XCTestCase {
+final class SunTimesTests: XCTestCase {
     private func hm(_ date: Date?, _ tz: String) -> String {
         guard let date else { return "nil" }
         let f = DateFormatter()
@@ -22,23 +22,8 @@ final class PrayerTimesTests: XCTestCase {
                                  "got \(got), expected \(expected)", file: file, line: line)
     }
 
-    /// Reference values published in the Adhan library README
-    /// (Raleigh NC, 12 July 2015, ISNA, Hanafi Asr).
-    func testRaleighISNAHanafi() {
-        let t = PrayerTimes(coordinates: .init(latitude: 35.7750, longitude: -78.6336),
-                            date: DateComponents(year: 2015, month: 7, day: 12),
-                            settings: .init(method: .northAmerica, asr: .hanafi))
-        let tz = "America/New_York"
-        assertClose(t.fajr, "04:42", tz)
-        assertClose(t.sunrise, "06:08", tz)
-        assertClose(t.dhuhr, "13:21", tz)
-        assertClose(t.asr, "18:22", tz)
-        assertClose(t.maghrib, "20:32", tz)
-        assertClose(t.isha, "21:57", tz)
-    }
-
     /// NOAA solar calculator: London, 21 June 2024, sunrise 04:43, sunset 21:21 BST.
-    func testLondonSolsticeSunriseSunset() {
+    func testLondonSolstice() {
         let s = SunTimes(coordinates: .init(latitude: 51.5072, longitude: -0.1276),
                          date: DateComponents(year: 2024, month: 6, day: 21))
         assertClose(s.sunrise, "04:43", "Europe/London")
@@ -46,38 +31,31 @@ final class PrayerTimesTests: XCTestCase {
         assertClose(s.solarNoon, "13:02", "Europe/London")
     }
 
-    /// At 18° Fajr never happens in London in June; the high-latitude rule must still give a time.
-    func testHighLatitudeRuleProvidesFajr() {
-        let date = DateComponents(year: 2024, month: 6, day: 21)
-        let london = Coordinates(latitude: 51.5072, longitude: -0.1276)
-        let unbounded = PrayerTimes(coordinates: london, date: date, settings: .init(highLatitudeRule: .none))
-        XCTAssertNil(unbounded.fajr)
-        let bounded = PrayerTimes(coordinates: london, date: date, settings: .init(highLatitudeRule: .angleBased))
-        XCTAssertNotNil(bounded.fajr)
-        XCTAssertLessThan(bounded.fajr!, bounded.sunrise!)
+    /// Raleigh NC, 12 July 2015: sunrise 06:08, sunset 20:32 EDT.
+    func testRaleighSummer() {
+        let s = SunTimes(coordinates: .init(latitude: 35.7750, longitude: -78.6336),
+                         date: DateComponents(year: 2015, month: 7, day: 12))
+        assertClose(s.sunrise, "06:08", "America/New_York")
+        assertClose(s.sunset, "20:32", "America/New_York")
     }
 
-    func testUmmAlQuraIshaIsNinetyMinutesAfterMaghrib() {
-        let t = PrayerTimes(coordinates: .init(latitude: 21.4225, longitude: 39.8262),
-                            date: DateComponents(year: 2026, month: 11, day: 27),
-                            settings: .init(method: .ummAlQura))
-        XCTAssertEqual(t.isha!.timeIntervalSince(t.maghrib!), 90 * 60, accuracy: 60)
-        let ramadan = PrayerTimes(coordinates: .init(latitude: 21.4225, longitude: 39.8262),
-                                  date: DateComponents(year: 2026, month: 11, day: 27),
-                                  settings: .init(method: .ummAlQura), isRamadan: true)
-        XCTAssertEqual(ramadan.isha!.timeIntervalSince(ramadan.maghrib!), 120 * 60, accuracy: 60)
-    }
-
-    func testOrderAndNext() {
-        let t = PrayerTimes(coordinates: .init(latitude: 33.8938, longitude: 35.5018),
-                            date: DateComponents(year: 2026, month: 3, day: 1))
-        let times = Prayer.allCases.compactMap { t.time(for: $0) }
-        XCTAssertEqual(times.count, 6)
+    func testOrderingAndProgress() {
+        let s = SunTimes(coordinates: .init(latitude: 24.7136, longitude: 46.6753),
+                         date: DateComponents(year: 2026, month: 11, day: 27))
+        let times = [s.firstLight, s.sunrise, s.morningGoldenHourEnd, s.solarNoon,
+                     s.eveningGoldenHourStart, s.sunset, s.lastLight].compactMap { $0 }
+        XCTAssertEqual(times.count, 7)
         XCTAssertEqual(times, times.sorted())
-        XCTAssertEqual(t.next(after: t.dhuhr.addingTimeInterval(60)), .asr)
-        XCTAssertEqual(t.current(at: t.dhuhr.addingTimeInterval(60)), .dhuhr)
-        XCTAssertNil(t.next(after: t.isha!.addingTimeInterval(60)))
-        XCTAssertGreaterThan(t.lastThird!, t.midnight!)
+        XCTAssertEqual(s.dayProgress(at: s.sunrise!)!, 0, accuracy: 0.001)
+        XCTAssertEqual(s.dayProgress(at: s.sunset!)!, 1, accuracy: 0.001)
+    }
+
+    /// Above the Arctic Circle in December the sun never rises.
+    func testPolarNightHasNoSunrise() {
+        let s = SunTimes(coordinates: .init(latitude: 78.22, longitude: 15.65),
+                         date: DateComponents(year: 2026, month: 12, day: 21))
+        XCTAssertNil(s.sunrise)
+        XCTAssertNil(s.sunset)
     }
 }
 
@@ -95,10 +73,10 @@ final class HijriTests: XCTestCase {
         XCTAssertEqual(h.englishMonth, "Ramadan")
     }
 
-    func testRollsOverAtMaghrib() {
+    func testRollsOverAtSunset() {
         let now = Date()
-        let before = HijriDate(now, maghrib: now.addingTimeInterval(60))
-        let after = HijriDate(now, maghrib: now.addingTimeInterval(-60))
+        let before = HijriDate(now, sunset: now.addingTimeInterval(60))
+        let after = HijriDate(now, sunset: now.addingTimeInterval(-60))
         XCTAssertFalse(before.isEvening)
         XCTAssertTrue(after.isEvening)
         XCTAssertNotEqual(before, after)
