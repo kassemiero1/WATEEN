@@ -65,6 +65,17 @@ jobs:
           grep -E "warning: " xcodebuild.log | sort -u | head -50 || true
           grep -E "BUILD SUCCEEDED" xcodebuild.log
           test -x build/Build/Products/Release-iphoneos/Wateen.app/Wateen
+          ls build/Build/Products/Release-iphoneos/Wateen.app/PlugIns
+
+      # Unsigned builds carry no entitlements. Embed the App Group (shared with
+      # the widget) with ldid so the sideloading tool registers it when signing.
+      - name: Embed entitlements
+        run: |
+          brew install ldid
+          APP=build/Build/Products/Release-iphoneos/Wateen.app
+          ldid -SWateenWidget/WateenWidget.entitlements "$APP/PlugIns/WateenWidget.appex/WateenWidget"
+          ldid -SWateen/Wateen.entitlements "$APP/Wateen"
+          ldid -e "$APP/Wateen"
 
       - name: Package IPA
         run: |
@@ -74,13 +85,20 @@ jobs:
           cp -R build/Build/Products/Release-iphoneos/Wateen.app Payload/
           zip -qry "$NAME" Payload
           echo "IPA_NAME=$NAME" >> "$GITHUB_ENV"
-          ls -lh "$NAME"
+          # Fallback without the widget, in case a sideloading tool can't sign extensions.
+          LITE="Wateen-${VERSION}-${GITHUB_RUN_NUMBER}-unsigned-nowidget.ipa"
+          rm -rf Payload/Wateen.app/PlugIns
+          zip -qry "$LITE" Payload
+          echo "LITE_NAME=$LITE" >> "$GITHUB_ENV"
+          ls -lh "$NAME" "$LITE"
 
       - name: Upload IPA artifact
         uses: actions/upload-artifact@v5
         with:
           name: Wateen-unsigned-ipa
-          path: ${{ env.IPA_NAME }}
+          path: |
+            ${{ env.IPA_NAME }}
+            ${{ env.LITE_NAME }}
           retention-days: 30
 
       - name: Upload build log
@@ -98,8 +116,8 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release delete latest --yes --cleanup-tag || true
-          gh release create latest "$IPA_NAME" \
+          gh release create latest "$IPA_NAME" "$LITE_NAME" \
             --prerelease \
             --target "$GITHUB_SHA" \
             --title "Latest build (#${GITHUB_RUN_NUMBER})" \
-            --notes "Unsigned IPA built from ${GITHUB_SHA::7}. Install with iLoader → Import IPA. Free Apple ID installs expire after 7 days; re-import to renew."
+            --notes "Unsigned IPA built from ${GITHUB_SHA::7}. Install with iLoader → Import IPA. Free Apple ID installs expire after 7 days; re-import to renew. If the main IPA will not install, use the nowidget one."

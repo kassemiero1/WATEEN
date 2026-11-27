@@ -10,10 +10,17 @@ struct IntakeLogger {
 
     func logCaffeine(_ mg: Double, label: String, at date: Date = .now) {
         context.insert(IntakeEntry(kind: .caffeine, amount: mg, date: date, label: label))
+        syncWidget()
     }
 
     func logWater(_ ml: Double, at date: Date = .now) {
         context.insert(IntakeEntry(kind: .water, amount: ml, date: date, label: "Water"))
+        syncWidget()
+    }
+
+    func syncWidget() {
+        try? context.save()
+        Task { @MainActor in WidgetSync.update(context) }
     }
 }
 
@@ -82,6 +89,7 @@ struct IntakeSummary: View {
 extension IntakeLogger {
     func logMeal(_ name: String, kcal: Double, protein: Double?, carbs: Double?, fat: Double?, at date: Date = .now) {
         context.insert(IntakeEntry(kind: .meal, amount: kcal, date: date, label: name, protein: protein, carbs: carbs, fat: fat))
+        syncWidget()
     }
 }
 

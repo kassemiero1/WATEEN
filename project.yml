@@ -28,6 +28,13 @@ targets:
       - path: Wateen
     dependencies:
       - package: WateenCore
+      - target: WateenWidget
+        embed: true
+        codeSign: false
+    entitlements:
+      path: Wateen/Wateen.entitlements
+      properties:
+        com.apple.security.application-groups: [group.com.wateen.app]
     info:
       path: Wateen/Info.plist
       properties:
@@ -53,6 +60,34 @@ targets:
         ASSETCATALOG_COMPILER_INCLUDE_ALL_APPICON_ASSETS: YES
         ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
         CODE_SIGN_STYLE: Automatic
+
+  WateenWidget:
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: WateenWidget
+    dependencies:
+      - package: WateenCore
+      - sdk: WidgetKit.framework
+      - sdk: SwiftUI.framework
+    entitlements:
+      path: WateenWidget/WateenWidget.entitlements
+      properties:
+        com.apple.security.application-groups: [group.com.wateen.app]
+    info:
+      path: WateenWidget/Info.plist
+      properties:
+        CFBundleDisplayName: Wateen
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.wateen.app.widget
+        TARGETED_DEVICE_FAMILY: "1"
+        CODE_SIGN_STYLE: Automatic
+        SKIP_INSTALL: YES
 
 schemes:
   Wateen:

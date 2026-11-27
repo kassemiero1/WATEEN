@@ -1,0 +1,138 @@
+import SwiftUI
+import WateenCore
+import WidgetKit
+
+// MARK: - Home-screen widget: today's fuel at a glance
+//
+// Small: calories ring with water and caffeine. Medium adds protein and, in
+// Ramadan, the fasting countdown. Reads the snapshot the app writes to the
+// App Group; redraws every 15 minutes so the caffeine estimate keeps falling.
+
+struct Entry: TimelineEntry {
+    let date: Date
+    let snapshot: TodaySnapshot?
+}
+
+struct Provider: TimelineProvider {
+    func placeholder(in context: Context) -> Entry { Entry(date: .now, snapshot: .preview) }
+    func getSnapshot(in context: Context, completion: @escaping (Entry) -> Void) {
+        completion(Entry(date: .now, snapshot: context.isPreview ? .preview : (TodaySnapshot.load() ?? .preview)))
+    }
+    func getTimeline(in context: Context, completion: @escaping (Timeline<Entry>) -> Void) {
+        let snap = TodaySnapshot.load()
+        let now = Date.now
+        let entries = (0..<8).map { i in Entry(date: now.addingTimeInterval(Double(i) * 900), snapshot: snap) }
+        completion(Timeline(entries: entries, policy: .atEnd))
+    }
+}
+
+extension TodaySnapshot {
+    static let preview = TodaySnapshot(day: .now, kcal: 1240, kcalGoal: 2300, protein: 72, proteinGoal: 140,
+                                       waterML: 1250, waterGoalML: 2500,
+                                       caffeine: [CaffeineDose(milligrams: 95, time: .now.addingTimeInterval(-7200))],
+                                       caffeineHalfLife: 5, ramadan: false, suhoorEndMinutes: 290, iftarMinutes: 1065)
+}
+
+private enum W {
+    static let nutrition = [Color(red: 1, green: 0.91, blue: 0.63), Color(red: 1, green: 0.80, blue: 0.34), Color(red: 0.91, green: 0.64, blue: 0.23)]
+    static let water = [Color(red: 0.71, green: 0.93, blue: 1), Color(red: 0.31, green: 0.76, blue: 0.97)]
+    static let ai = [Color(red: 0.66, green: 0.55, blue: 1), Color(red: 0.49, green: 0.49, blue: 1), Color(red: 0.29, green: 0.61, blue: 1)]
+}
+
+struct WateenWidgetView: View {
+    let entry: Entry
+    @Environment(\.widgetFamily) private var family
+
+    var body: some View {
+        let s = entry.snapshot
+        let today = s?.isToday(entry.date) ?? false
+        let kcal = today ? (s?.kcal ?? 0) : 0
+        let goal = max(s?.kcalGoal ?? 2300, 1)
+        let water = today ? (s?.waterML ?? 0) : 0
+        let waterGoal = max(s?.waterGoalML ?? 2500, 1)
+        let caffeine = s.map { CaffeineModel(halfLifeHours: $0.caffeineHalfLife).amount(at: entry.date, doses: $0.caffeine) } ?? 0
+
+        HStack(spacing: 14) {
+            ZStack {
+                Circle().stroke(Color.primary.opacity(0.08), lineWidth: 9)
+                Circle()
+                    .trim(from: 0, to: min(1, kcal / goal))
+                    .stroke(AngularGradient(colors: W.nutrition, center: .center), style: StrokeStyle(lineWidth: 9, lineCap: .round))
+                    .rotationEffect(.degrees(-90))
+                VStack(spacing: 0) {
+                    Text("\(Int(max(0, goal - kcal)))").font(.system(.title3, design: .rounded).weight(.bold)).monospacedDigit()
+                        .minimumScaleFactor(0.6)
+                    Text("kcal left").font(.caption2).foregroundStyle(.secondary)
+                }
+            }
+            .frame(width: family == .systemSmall ? 84 : 96, height: family == .systemSmall ? 84 : 96)
+            .frame(maxWidth: family == .systemSmall ? .infinity : nil)
+            .padding(.bottom, family == .systemSmall ? 16 : 0)
+
+            if family != .systemSmall {
+                VStack(alignment: .leading, spacing: 8) {
+                    if let s, s.ramadan {
+                        let f = FastingDay(now: entry.date, suhoorEndMinutes: s.suhoorEndMinutes, iftarMinutes: s.iftarMinutes)
+                        Label {
+                            Text(f.state == .fasting ? "Iftar " : "Suhoor ends ") + Text(f.nextChange, style: .relative)
+                        } icon: { Image(systemName: "moon.stars.fill").foregroundStyle(LinearGradient(colors: W.ai, startPoint: .leading, endPoint: .trailing)) }
+                        .font(.caption.weight(.semibold))
+                    }
+                    row("Water", "\(String(format: "%.1f", water / 1000)) / \(String(format: "%.1f", waterGoal / 1000)) L", value: water / waterGoal, colors: W.water)
+                    row("Protein", "\(Int(today ? (s?.protein ?? 0) : 0)) / \(Int(s?.proteinGoal ?? 140)) g",
+                        value: (today ? (s?.protein ?? 0) : 0) / max(s?.proteinGoal ?? 140, 1), colors: W.nutrition)
+                    HStack(spacing: 4) {
+                        Image(systemName: "cup.and.saucer.fill").foregroundStyle(W.nutrition[2])
+                        Text("\(Int(caffeine)) mg caffeine active").foregroundStyle(.secondary)
+                    }
+                    .font(.caption2)
+                }
+            }
+        }
+        .overlay(alignment: .bottom) {
+            if family == .systemSmall {
+                HStack(spacing: 8) {
+                    Label("\(String(format: "%.1f", water / 1000)) L", systemImage: "drop.fill").foregroundStyle(W.water[1])
+                    Label("\(Int(caffeine))", systemImage: "cup.and.saucer.fill").foregroundStyle(W.nutrition[2])
+                }
+                .font(.caption2.weight(.semibold))
+                .labelStyle(.titleAndIcon)
+            }
+        }
+        .containerBackground(for: .widget) { Color(uiColor: .systemBackground) }
+    }
+
+    private func row(_ title: String, _ value: String, value v: Double, colors: [Color]) -> some View {
+        VStack(alignment: .leading, spacing: 3) {
+            HStack {
+                Text(title).font(.caption2.weight(.semibold)).foregroundStyle(.secondary)
+                Spacer()
+                Text(value).font(.caption2.weight(.semibold)).monospacedDigit()
+            }
+            GeometryReader { geo in
+                ZStack(alignment: .leading) {
+                    Capsule().fill(Color.primary.opacity(0.08))
+                    Capsule().fill(LinearGradient(colors: colors, startPoint: .leading, endPoint: .trailing))
+                        .frame(width: geo.size.width * min(1, max(0, v)))
+                }
+            }
+            .frame(height: 5)
+        }
+    }
+}
+
+struct WateenTodayWidget: Widget {
+    var body: some WidgetConfiguration {
+        StaticConfiguration(kind: "WateenToday", provider: Provider()) { entry in
+            WateenWidgetView(entry: entry)
+        }
+        .configurationDisplayName("Today's fuel")
+        .description("Calories left, water and caffeine still active.")
+        .supportedFamilies([.systemSmall, .systemMedium])
+    }
+}
+
+@main
+struct WateenWidgets: WidgetBundle {
+    var body: some Widget { WateenTodayWidget() }
+}

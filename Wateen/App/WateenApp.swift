@@ -18,6 +18,8 @@ struct RootView: View {
     @SceneStorage("tab") private var tab = Tab.today
     @AppStorage(SettingsKey.onboarded) private var onboarded = false
     @AppStorage(SettingsKey.appearance) private var appearance: Appearance = .automatic
+    @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.modelContext) private var modelContext
 
     enum Tab: String { case today, nutrition, health, lab, coach }
 
@@ -40,6 +42,10 @@ struct RootView: View {
                 .tag(Tab.coach)
         }
         .preferredColorScheme(appearance.colorScheme)
+        .onChange(of: scenePhase) {
+            // Deletes and goal changes reach the widget when you leave the app.
+            if scenePhase != .active { WidgetSync.update(modelContext) }
+        }
         .fullScreenCover(isPresented: Binding(get: { !onboarded }, set: { if !$0 { onboarded = true } })) {
             OnboardingView()
                 .preferredColorScheme(appearance.colorScheme)

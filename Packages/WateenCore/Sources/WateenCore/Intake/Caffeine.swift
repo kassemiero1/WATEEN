@@ -1,6 +1,6 @@
 import Foundation
 
-public struct CaffeineDose: Hashable, Sendable {
+public struct CaffeineDose: Hashable, Sendable, Codable {
     public var milligrams: Double
     public var time: Date
     public init(milligrams: Double, time: Date) {
