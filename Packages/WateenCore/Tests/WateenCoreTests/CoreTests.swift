@@ -155,3 +155,106 @@ final class BandCommandTests: XCTestCase {
         XCTAssertEqual(cal.component(.day, from: sun), 29)
     }
 }
+
+final class NutritionTests: XCTestCase {
+    /// Mifflin-St Jeor: man, 30, 180 cm, 80 kg -> BMR 1780; moderate x1.55 = 2759.
+    func testEnergyTarget() {
+        let t = EnergyTarget(sex: .male, age: 30, heightCm: 180, weightKg: 80, activity: .moderate, goal: .maintain)
+        XCTAssertEqual(t.restingKcal, 1780, accuracy: 0.1)
+        XCTAssertEqual(t.kcal, 2760)
+        XCTAssertEqual(t.proteinG, 128)
+        XCTAssertEqual(t.proteinG * 4 + t.carbsG * 4 + t.fatG * 9, t.kcal, accuracy: 10)
+        let w = EnergyTarget(sex: .female, age: 30, heightCm: 165, weightKg: 60, activity: .sedentary, goal: .lose)
+        XCTAssertEqual(w.restingKcal, 1320.25, accuracy: 0.1)
+        XCTAssertEqual(w.kcal, 1270)
+    }
+
+    func testArabicSearch() {
+        let kabsa = FoodLibrary.saudi.first { $0.name == "Chicken kabsa" }!
+        XCTAssertTrue(kabsa.matches("كبسة"))
+        XCTAssertTrue(kabsa.matches("كبسه"))   // ta marbuta typed as ha
+        XCTAssertTrue(kabsa.matches("KABSA"))
+        XCTAssertTrue(FoodLibrary.saudi.first { $0.name == "Lamb mandi" }!.matches("مندي"))
+        XCTAssertFalse(kabsa.matches("shawarma"))
+    }
+
+    func testOpenFoodFactsParse() {
+        let json = """
+        {"status":1,"product":{"product_name":"Fresh Milk","product_name_ar":"حليب طازج","brands":"Almarai, Al Marai",
+         "serving_size":"200 ml","serving_quantity":200,
+         "nutriments":{"energy-kcal_100g":62,"energy-kcal_serving":124,"proteins_serving":6.4,"carbohydrates_serving":9.6,"fat_serving":6.0}}}
+        """
+        let item = OpenFoodFacts.parse(Data(json.utf8), barcode: "6281007000000")!
+        XCTAssertEqual(item.kcal, 124)
+        XCTAssertEqual(item.arabicName, "حليب طازج")
+        XCTAssertEqual(item.brand, "Almarai")
+        XCTAssertEqual(item.serving, "200 ml")
+        XCTAssertNil(OpenFoodFacts.parse(Data(#"{"status":0}"#.utf8), barcode: "1"))
+        XCTAssertNil(OpenFoodFacts.productURL(barcode: "12"))
+    }
+}
+
+final class CycleRamadanTests: XCTestCase {
+    private var cal: Calendar = {
+        var c = Calendar(identifier: .gregorian); c.timeZone = TimeZone(identifier: "Asia/Riyadh")!; return c
+    }()
+    private func d(_ m: Int, _ day: Int, _ h: Int = 12, _ min: Int = 0) -> Date {
+        cal.date(from: DateComponents(year: 2026, month: m, day: day, hour: h, minute: min))!
+    }
+
+    func testCycle() {
+        let model = CycleModel(periodStarts: [d(9, 1), d(9, 29), d(10, 27)], calendar: cal)
+        XCTAssertEqual(model.averageLength, 28)
+        XCTAssertEqual(model.day(on: d(10, 27)), 1)
+        XCTAssertEqual(model.phase(on: d(10, 28)), .menstrual)
+        XCTAssertEqual(model.phase(on: d(11, 9)), .ovulation)   // day 14
+        XCTAssertEqual(model.phase(on: d(11, 15)), .luteal)
+        XCTAssertEqual(cal.component(.day, from: model.nextPeriod(after: d(11, 15))!), 24)
+        XCTAssertNil(CycleModel(periodStarts: [], calendar: cal).day(on: d(11, 1)))
+    }
+
+    func testFastingDay() {
+        let suhoor = 4 * 60 + 50, iftar = 17 * 60 + 40
+        let midday = FastingDay(now: d(2, 20, 12), suhoorEndMinutes: suhoor, iftarMinutes: iftar, calendar: cal)
+        XCTAssertEqual(midday.state, .fasting)
+        XCTAssertEqual(midday.nextChange, d(2, 20, 17, 40))
+        XCTAssertEqual(midday.progress!, (7 * 60 + 10) / (12.0 * 60 + 50), accuracy: 0.001)
+        let night = FastingDay(now: d(2, 20, 21), suhoorEndMinutes: suhoor, iftarMinutes: iftar, calendar: cal)
+        XCTAssertEqual(night.state, .eating)
+        XCTAssertEqual(night.nextChange, d(2, 21, 4, 50))
+        let early = FastingDay(now: d(2, 20, 3), suhoorEndMinutes: suhoor, iftarMinutes: iftar, calendar: cal)
+        XCTAssertEqual(early.nextChange, d(2, 20, 4, 50))
+    }
+}
+
+final class AITests: XCTestCase {
+    func testAnthropicRequestAndParse() throws {
+        let c = AIClient(config: AIConfig(provider: .anthropic, apiKey: "k", model: "claude-opus-5-5"))
+        let r = try c.makeRequest(system: "s", messages: [AIMessage(role: .user, text: "hi")], maxTokens: 100)
+        XCTAssertEqual(r.value(forHTTPHeaderField: "x-api-key"), "k")
+        XCTAssertEqual(r.value(forHTTPHeaderField: "anthropic-version"), "2026-10-21")
+        let body = try JSONSerialization.jsonObject(with: r.httpBody!) as! [String: Any]
+        XCTAssertEqual(body["model"] as? String, "claude-opus-5-5")
+        XCTAssertNil(body["temperature"])
+        let reply = #"{"content":[{"type":"thinking","thinking":""},{"type":"text","text":"Hello"}],"stop_reason":"end_turn"}"#
+        XCTAssertEqual(try AIClient.parseReply(provider: .anthropic, data: Data(reply.utf8)), "Hello")
+        XCTAssertThrowsError(try AIClient.parseReply(provider: .anthropic, data: Data(#"{"content":[],"stop_reason":"refusal"}"#.utf8)))
+    }
+
+    func testOpenAIAndGeminiParse() throws {
+        let o = #"{"choices":[{"message":{"role":"assistant","content":"Hi"}}]}"#
+        XCTAssertEqual(try AIClient.parseReply(provider: .openAI, data: Data(o.utf8)), "Hi")
+        let g = #"{"candidates":[{"content":{"parts":[{"text":"Hey"}]}}]}"#
+        XCTAssertEqual(try AIClient.parseReply(provider: .gemini, data: Data(g.utf8)), "Hey")
+        let compat = AIClient(config: AIConfig(provider: .compatible, apiKey: "k", model: "m", baseURL: "https://openrouter.ai/api/v1/"))
+        XCTAssertEqual(try compat.makeRequest(system: "", messages: [], maxTokens: 1).url?.absoluteString,
+                       "https://openrouter.ai/api/v1/chat/completions")
+    }
+
+    func testMealEstimateParse() {
+        let e = MealEstimate.parse("Sure! {\"name\":\"Chicken kabsa\",\"kcal\":650.4,\"protein\":38,\"carbs\":\"80 g\",\"fat\":19,\"note\":\"One plate\"}")!
+        XCTAssertEqual(e.kcal, 650)
+        XCTAssertEqual(e.carbs, 80)
+        XCTAssertNil(MealEstimate.parse("no json"))
+    }
+}
