@@ -37,8 +37,10 @@ public struct SleepPlan: Sendable, Equatable {
         var cutoff: Date?
         var t = bed.addingTimeInterval(-300)
         while t >= now {
-            let level = caffeine.amount(at: bed, doses: doses + [CaffeineDose(milligrams: coffeeMG, time: t)])
-            if level <= threshold { cutoff = t; break }
+            // Check bedtime and the next 90 minutes: a late coffee is still rising at bedtime.
+            let all = doses + [CaffeineDose(milligrams: coffeeMG, time: t)]
+            let peak = [0.0, 1800, 3600, 5400].map { caffeine.amount(at: bed.addingTimeInterval($0), doses: all) }.max() ?? 0
+            if peak <= threshold { cutoff = t; break }
             t = t.addingTimeInterval(-300)
         }
         // Round down to 5 minutes for display.
