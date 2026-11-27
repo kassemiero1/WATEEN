@@ -27,7 +27,7 @@ enum Radius {
 
 /// Hero numbers: "1:42", "142", "82%".
 struct MetricText: ViewModifier {
-    @ScaledMetric(relativeTo: .largeTitle) private var size: CGFloat
+    @ScaledMetric private var size: CGFloat
     init(size: CGFloat) { _size = ScaledMetric(wrappedValue: size, relativeTo: .largeTitle) }
     func body(content: Content) -> some View {
         content

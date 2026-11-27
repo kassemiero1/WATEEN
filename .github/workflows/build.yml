@@ -23,7 +23,7 @@ jobs:
     runs-on: macos-latest
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - name: Swift version
         run: swift --version
       - name: Test WateenCore
@@ -34,7 +34,7 @@ jobs:
     runs-on: macos-latest
     timeout-minutes: 40
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
       - name: Xcode version
         run: xcodebuild -version
@@ -46,8 +46,7 @@ jobs:
 
       - name: Build for iPhone (no signing)
         run: |
-          set -o pipefail
-          xcodebuild \
+          if ! xcodebuild \
             -project Wateen.xcodeproj \
             -scheme Wateen \
             -configuration Release \
@@ -58,8 +57,14 @@ jobs:
             CODE_SIGNING_ALLOWED=NO \
             CODE_SIGNING_REQUIRED=NO \
             CODE_SIGN_IDENTITY="" \
-            build | tee xcodebuild.log | grep -E "error:|warning: |BUILD (SUCCEEDED|FAILED)" || true
-          test -d build/Build/Products/Release-iphoneos/Wateen.app
+            build > xcodebuild.log 2>&1; then
+            grep -E "error:" xcodebuild.log | sort -u
+            tail -20 xcodebuild.log
+            exit 1
+          fi
+          grep -E "warning: " xcodebuild.log | sort -u | head -50 || true
+          grep -E "BUILD SUCCEEDED" xcodebuild.log
+          test -x build/Build/Products/Release-iphoneos/Wateen.app/Wateen
 
       - name: Package IPA
         run: |
@@ -72,7 +77,7 @@ jobs:
           ls -lh "$NAME"
 
       - name: Upload IPA artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v5
         with:
           name: Wateen-unsigned-ipa
           path: ${{ env.IPA_NAME }}
@@ -80,7 +85,7 @@ jobs:
 
       - name: Upload build log
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v5
         with:
           name: xcodebuild-log
           path: xcodebuild.log
