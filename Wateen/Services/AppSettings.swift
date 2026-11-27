@@ -29,6 +29,31 @@ extension SettingsKey {
     static let alarmMinutes = "alarm.minutesOfDay"
     static let alarmDays = "alarm.weekdayMask"
     static let alarmStrength = "alarm.strength"
+    static let aiProvider = "ai.provider"
+    static let aiModel = "ai.model"
+    static let aiBaseURL = "ai.baseURL"
+    static let aiConnected = "ai.connected"
+    static let activity = "profile.activity"
+    static let weightGoal = "profile.weightGoal"
+    static let cycleStarts = "cycle.starts"
+    static let periodLength = "cycle.periodLength"
+    static let ramadanMode = "ramadan.mode"
+    static let suhoorEnd = "ramadan.suhoorEndMinutes"
+    static let iftarTime = "ramadan.iftarMinutes"
+}
+
+enum RamadanMode: String, CaseIterable, Identifiable {
+    case automatic, on, off
+    var id: Self { self }
+    var title: String { rawValue.capitalized }
+}
+
+extension SettingsKey {
+    /// Age from the stored birth year.
+    static var age: Int {
+        let year = UserDefaults.standard.object(forKey: birthYear) as? Int ?? 1995
+        return max(14, Calendar.current.component(.year, from: .now) - year)
+    }
 }
 
 /// How hard the band buzzes for the wake alarm.

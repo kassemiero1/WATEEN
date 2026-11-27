@@ -8,7 +8,7 @@ struct WateenApp: App {
             RootView()
                 .tint(.wBrand)
         }
-        .modelContainer(for: IntakeEntry.self)
+        .modelContainer(for: [IntakeEntry.self, SavedFood.self])
     }
 }
 

@@ -76,6 +76,10 @@ private struct TodayContent: View {
             .padding(.top, -Spacing.m)
             .accessibilityElement(children: .combine)
 
+            if RamadanSchedule.isActive(now: now) {
+                RamadanCard(now: now, waterToday: water)
+            }
+
             // Recovery hero.
             RingSummary(progress: nil, stops: CategoryGradient.recovery, headline: "Waiting for your band",
                         rows: [("HRV", "—"), ("Resting HR", "—"), ("Sleep", "—")]) {
@@ -182,7 +186,7 @@ private struct TodayContent: View {
         }
         .sensoryFeedback(.success, trigger: logged)
         .sheet(isPresented: $showMeal) {
-            MealSheet { name, kcal, p, c, f, date in
+            AddFoodSheet { name, kcal, p, c, f, date in
                 logger.logMeal(name, kcal: kcal, protein: p, carbs: c, fat: f, at: date); logged += 1
             }
         }

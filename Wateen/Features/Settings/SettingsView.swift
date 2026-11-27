@@ -22,9 +22,45 @@ struct SettingsView: View {
     @AppStorage(SettingsKey.proteinGoal) private var proteinGoal = 140.0
     @AppStorage(SettingsKey.carbsGoal) private var carbsGoal = 260.0
     @AppStorage(SettingsKey.fatGoal) private var fatGoal = 75.0
+    @AppStorage(SettingsKey.aiConnected) private var aiConnected = false
+    @AppStorage(SettingsKey.birthYear) private var birthYear = 1995
+    @AppStorage(SettingsKey.heightCm) private var heightCm = 175.0
+    @AppStorage(SettingsKey.weightKg) private var weightKg = 75.0
+    @AppStorage(SettingsKey.activity) private var activity: ActivityLevel = .moderate
+    @AppStorage(SettingsKey.weightGoal) private var goal: WeightGoal = .maintain
+    @AppStorage(SettingsKey.ramadanMode) private var ramadanMode: RamadanMode = .automatic
+    @AppStorage(SettingsKey.suhoorEnd) private var suhoorEnd = -1
+    @AppStorage(SettingsKey.iftarTime) private var iftarTime = -1
+
+    private var target: EnergyTarget {
+        EnergyTarget(sex: sex == .woman ? .female : .male, age: SettingsKey.age, heightCm: heightCm,
+                     weightKg: weightKg, activity: activity, goal: goal)
+    }
+
+    private func timeBinding(_ value: Binding<Int>, fallback: @escaping () -> Int) -> Binding<Date> {
+        Binding {
+            let m = value.wrappedValue >= 0 ? value.wrappedValue : fallback()
+            return Calendar.current.date(bySettingHour: m / 60, minute: m % 60, second: 0, of: .now) ?? .now
+        } set: { date in
+            let c = Calendar.current.dateComponents([.hour, .minute], from: date)
+            value.wrappedValue = (c.hour ?? 0) * 60 + (c.minute ?? 0)
+        }
+    }
 
     var body: some View {
         Form {
+            Section {
+                NavigationLink { AISettingsView() } label: {
+                    HStack {
+                        Label("AI", systemImage: "sparkles")
+                        Spacer()
+                        Text(aiConnected ? AIStore.provider.title : "Not connected").foregroundStyle(.secondary)
+                    }
+                }
+            } footer: {
+                Text("Connect your own Claude, ChatGPT or Gemini to switch on Coach and AI meal logging.")
+            }
+
             Section("Appearance") {
                 Picker("Theme", selection: $appearance) {
                     ForEach(Appearance.allCases) { Text($0.title).tag($0) }
@@ -76,6 +112,41 @@ struct SettingsView: View {
                 Toggle("Caffeine", isOn: $caffeine)
                 Toggle("Hijri date", isOn: $hijri)
                 Button("Run setup again") { onboarded = false; dismiss() }
+            }
+
+            Section {
+                Stepper(value: $birthYear, in: 1930...2015) { LabeledContent("Born in", value: String(birthYear)) }
+                Stepper(value: $heightCm, in: 120...230) { LabeledContent("Height", value: "\(Int(heightCm)) cm") }
+                Stepper(value: $weightKg, in: 35...220) { LabeledContent("Weight", value: "\(Int(weightKg)) kg") }
+                Picker("Activity", selection: $activity) {
+                    ForEach(ActivityLevel.allCases) { Text($0.title).tag($0) }
+                }
+                Picker("Goal", selection: $goal) {
+                    ForEach(WeightGoal.allCases) { Text($0.title).tag($0) }
+                }
+                Button("Use \(Int(target.kcal)) kcal · \(Int(target.proteinG)) g protein") {
+                    kcalGoal = target.kcal; proteinGoal = target.proteinG
+                    carbsGoal = target.carbsG; fatGoal = target.fatG
+                }
+            } header: {
+                Text("Body and calories")
+            } footer: {
+                Text("Mifflin-St Jeor resting energy (\(Int(target.restingKcal)) kcal) times your activity, then adjusted for your goal. Carbs \(Int(target.carbsG)) g and fat \(Int(target.fatG)) g fill the rest.")
+            }
+
+            Section {
+                Picker("Ramadan mode", selection: $ramadanMode) {
+                    ForEach(RamadanMode.allCases) { Text($0.title).tag($0) }
+                }
+                DatePicker("Suhoor ends", selection: timeBinding($suhoorEnd) { RamadanSchedule.suhoorEnd }, displayedComponents: .hourAndMinute)
+                DatePicker("Iftar", selection: timeBinding($iftarTime) { RamadanSchedule.iftar() }, displayedComponents: .hourAndMinute)
+                if iftarTime >= 0 {
+                    Button("Use sunset in Riyadh for iftar") { iftarTime = -1 }
+                }
+            } header: {
+                Text("Ramadan")
+            } footer: {
+                Text("Automatic turns on with the Hijri month. Set the times from your local mosque; iftar follows Riyadh sunset until you change it.")
             }
 
             Section {

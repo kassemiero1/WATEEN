@@ -1,0 +1,192 @@
+import SwiftUI
+import WateenCore
+
+// MARK: - Connect your own AI
+//
+// Used in setup (optional) and in Settings > AI. Pick a provider, paste a key,
+// pick a model, then "Test and connect" sends one tiny request. The key goes to
+// the Keychain; nothing passes through any Wateen server (there isn't one).
+
+struct AIConnectPanel: View {
+    @AppStorage(SettingsKey.aiConnected) private var connected = false
+    @Environment(\.openURL) private var openURL
+
+    @State private var provider: AIProvider = AIStore.provider
+    @State private var key = AIStore.key(for: AIStore.provider)
+    @State private var model = AIStore.model(for: AIStore.provider)
+    @State private var baseURL = AIStore.baseURL
+    @State private var testing = false
+    @State private var status: Status?
+    @State private var reveal = false
+
+    enum Status: Equatable { case ok, failed(String) }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: Spacing.m) {
+            // Provider
+            HStack(spacing: Spacing.xs) {
+                ForEach(AIProvider.allCases) { p in
+                    Button { select(p) } label: {
+                        VStack(spacing: 4) {
+                            Image(systemName: icon(p)).font(.title3.weight(.semibold))
+                            Text(p.title).font(.caption.weight(.semibold)).lineLimit(1).minimumScaleFactor(0.8)
+                        }
+                        .frame(maxWidth: .infinity, minHeight: 64)
+                        .foregroundStyle(provider == p ? Palette.onInk : Palette.textPrimary)
+                        .background(provider == p ? Palette.ink : Palette.raised,
+                                    in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel("\(p.title), \(p.company)")
+                    .accessibilityAddTraits(provider == p ? .isSelected : [])
+                }
+            }
+            .sensoryFeedback(.selection, trigger: provider)
+
+            VStack(alignment: .leading, spacing: Spacing.s) {
+                if provider == .compatible {
+                    field("Address") {
+                        TextField("https://openrouter.ai/api/v1", text: $baseURL)
+                            .keyboardType(.URL).textInputAutocapitalization(.never).autocorrectionDisabled()
+                    }
+                }
+                field("API key") {
+                    HStack {
+                        Group {
+                            if reveal { TextField(provider.keyPrefixHint, text: $key) }
+                            else { SecureField(provider.keyPrefixHint, text: $key) }
+                        }
+                        .textInputAutocapitalization(.never).autocorrectionDisabled()
+                        .font(.body.monospaced())
+                        Button { reveal.toggle() } label: { Image(systemName: reveal ? "eye.slash" : "eye") }
+                            .foregroundStyle(.wText2)
+                            .accessibilityLabel(reveal ? "Hide key" : "Show key")
+                    }
+                }
+                field("Model") {
+                    HStack {
+                        TextField("model name", text: $model)
+                            .textInputAutocapitalization(.never).autocorrectionDisabled()
+                            .font(.body.monospaced())
+                        if !provider.models.isEmpty {
+                            Menu {
+                                ForEach(provider.models, id: \.self) { m in Button(m) { model = m } }
+                            } label: { Image(systemName: "chevron.up.chevron.down") }
+                            .foregroundStyle(.wText2)
+                            .accessibilityLabel("Choose a model")
+                        }
+                    }
+                }
+            }
+
+            if let url = provider.keyURL {
+                Button { openURL(url) } label: {
+                    Label("Get a \(provider.company) key", systemImage: "arrow.up.right.square")
+                        .font(.footnote.weight(.semibold))
+                }
+                .buttonStyle(.plain)
+                .foregroundStyle(.wBrand)
+            }
+
+            Button { Task { await test() } } label: {
+                HStack {
+                    if testing { ProgressView().tint(Palette.onInk) }
+                    Text(testing ? "Testing…" : (connected && status == nil ? "Test again" : "Test and connect"))
+                }
+                .frame(maxWidth: .infinity)
+            }
+            .buttonStyle(.wPrimary)
+            .disabled(testing || key.trimmingCharacters(in: .whitespaces).isEmpty || model.isEmpty)
+
+            Group {
+                switch status {
+                case .ok:
+                    Label("Connected to \(provider.title). Coach and AI meal logging are on.", systemImage: "checkmark.circle.fill")
+                        .foregroundStyle(Palette.recovery)
+                case .failed(let message):
+                    Label(message, systemImage: "exclamationmark.triangle.fill").foregroundStyle(Palette.alert)
+                case nil:
+                    if connected {
+                        Label("Connected to \(AIStore.provider.title) · \(AIStore.model(for: AIStore.provider))", systemImage: "checkmark.circle.fill")
+                            .foregroundStyle(Palette.recovery)
+                    }
+                }
+            }
+            .font(.footnote.weight(.semibold))
+            .transition(.opacity)
+
+            if connected {
+                Button("Disconnect", role: .destructive) {
+                    AIStore.setKey("", for: provider)
+                    key = ""
+                    connected = false
+                    status = nil
+                }
+                .font(.footnote.weight(.semibold))
+            }
+
+            Text("Your key is stored in this iPhone's Keychain and only sent to \(provider == .compatible ? "the address above" : provider.company). Coach sends your logged numbers with each question; you pay the provider for what you use.")
+                .font(.caption).foregroundStyle(.wText3)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .animation(.snappy, value: status)
+        .animation(.snappy, value: provider)
+    }
+
+    private func field<C: View>(_ label: String, @ViewBuilder content: () -> C) -> some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text(label).capsLabel()
+            content()
+                .padding(.horizontal, Spacing.s)
+                .frame(minHeight: 44)
+                .background(.wRaised, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+        }
+    }
+
+    private func icon(_ p: AIProvider) -> String {
+        switch p {
+        case .anthropic: "sparkle"
+        case .openAI: "bubble.left.and.bubble.right.fill"
+        case .gemini: "diamond.fill"
+        case .compatible: "server.rack"
+        }
+    }
+
+    private func select(_ p: AIProvider) {
+        provider = p
+        key = AIStore.key(for: p)
+        model = AIStore.model(for: p)
+        status = nil
+    }
+
+    private func test() async {
+        testing = true
+        defer { testing = false }
+        let config = AIConfig(provider: provider, apiKey: key.trimmingCharacters(in: .whitespacesAndNewlines),
+                              model: model.trimmingCharacters(in: .whitespaces), baseURL: baseURL)
+        do {
+            try await AIStore.test(config)
+            AIStore.provider = provider
+            AIStore.setKey(config.apiKey, for: provider)
+            AIStore.setModel(config.model, for: provider)
+            AIStore.baseURL = baseURL
+            connected = true
+            status = .ok
+        } catch {
+            status = .failed((error as? LocalizedError)?.errorDescription ?? error.localizedDescription)
+        }
+    }
+}
+
+/// Settings > AI.
+struct AISettingsView: View {
+    var body: some View {
+        Screen(title: "AI", glow: .coach) {
+            Text("Bring your own AI. Wateen works with Claude, ChatGPT, Gemini, or any OpenAI-compatible service.")
+                .font(.footnote.weight(.semibold)).foregroundStyle(.wText2)
+                .padding(.top, -Spacing.m)
+            Card { AIConnectPanel() }
+        }
+        .navigationBarTitleDisplayMode(.inline)
+    }
+}

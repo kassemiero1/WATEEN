@@ -133,7 +133,7 @@ private struct NutritionContent: View {
         }
         .sensoryFeedback(.success, trigger: logged)
         .sheet(isPresented: $showMeal) {
-            MealSheet { name, kcal, p, c, f, date in
+            AddFoodSheet { name, kcal, p, c, f, date in
                 logger.logMeal(name, kcal: kcal, protein: p, carbs: c, fat: f, at: date); logged += 1
             }
         }

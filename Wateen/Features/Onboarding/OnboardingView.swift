@@ -5,7 +5,7 @@ import WateenCore
 /// body basics, goals, pair the band. Everything is stored on the iPhone and can
 /// be changed later in Settings, where setup can also be run again.
 struct OnboardingView: View {
-    enum Step: Int, CaseIterable { case welcome, sex, features, body, goals, band, done }
+    enum Step: Int, CaseIterable { case welcome, sex, features, body, goals, ai, band, done }
 
     @Environment(\.dismiss) private var dismiss
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -21,6 +21,12 @@ struct OnboardingView: View {
     @AppStorage(SettingsKey.waterGoal) private var waterGoal = 2500.0
     @AppStorage(SettingsKey.kcalGoal) private var kcalGoal = 2300.0
     @AppStorage(SettingsKey.proteinGoal) private var proteinGoal = 140.0
+    @AppStorage(SettingsKey.carbsGoal) private var carbsGoal = 260.0
+    @AppStorage(SettingsKey.fatGoal) private var fatGoal = 75.0
+    @AppStorage(SettingsKey.activity) private var activity: ActivityLevel = .moderate
+    @AppStorage(SettingsKey.weightGoal) private var weightGoal: WeightGoal = .maintain
+    @AppStorage(SettingsKey.ramadanMode) private var ramadanMode: RamadanMode = .automatic
+    @AppStorage(SettingsKey.aiConnected) private var aiConnected = false
 
     @State private var step = Step.welcome
     @State private var forward = true
@@ -58,6 +64,7 @@ struct OnboardingView: View {
         case .welcome, .done: .today
         case .sex, .features: .coach
         case .body, .goals: .nutrition
+        case .ai: .coach
         case .band: .strain
         }
     }
@@ -100,6 +107,7 @@ struct OnboardingView: View {
         switch step {
         case .welcome: "Get started"
         case .band: "Pair later"
+        case .ai: aiConnected ? "Continue" : "Skip for now"
         case .done: "Open Wateen"
         default: "Continue"
         }
@@ -131,6 +139,7 @@ struct OnboardingView: View {
         case .features: featuresStep
         case .body: bodyStep
         case .goals: goalsStep
+        case .ai: aiStep
         case .band: bandStep
         case .done: doneStep
         }
@@ -205,6 +214,9 @@ struct OnboardingView: View {
                 featureRow("Caffeine", "How much is still active, and when it's sleep-safe", symbol: "cup.and.saucer.fill", color: Palette.nutrition, isOn: $caffeine)
                 Divider().overlay(.wSeparator)
                 featureRow("Hijri date", "Shown next to today's date", symbol: "moon.stars.fill", color: Palette.ai, isOn: $hijri)
+                Divider().overlay(.wSeparator)
+                featureRow("Ramadan mode", "Fasting timer and hydration plan during Ramadan", symbol: "moon.haze.fill", color: Palette.ai,
+                           isOn: Binding(get: { ramadanMode != .off }, set: { ramadanMode = $0 ? .automatic : .off }))
             }
             .padding(.horizontal, Spacing.m)
             .background(.wSurface, in: RoundedRectangle(cornerRadius: Radius.card, style: .continuous))
@@ -240,23 +252,71 @@ struct OnboardingView: View {
         }
     }
 
+    private var target: EnergyTarget {
+        EnergyTarget(sex: sex == .woman ? .female : .male, age: max(14, Calendar.current.component(.year, from: .now) - birthYear),
+                     heightCm: heightCm, weightKg: weightKg, activity: activity, goal: weightGoal)
+    }
+
+    private func applyTarget() {
+        withAnimation(.snappy) {
+            kcalGoal = target.kcal; proteinGoal = target.proteinG
+            carbsGoal = target.carbsG; fatGoal = target.fatG
+        }
+    }
+
     private var goalsStep: some View {
-        stepLayout(title: "Daily goals", subtitle: "Starting points. Wateen will suggest changes once it knows you.") {
-            VStack(spacing: 0) {
-                stepperRow("Water", Hydration.format(waterGoal)) { Stepper("", value: $waterGoal, in: 1000...5000, step: 250).labelsHidden() }
-                Divider().overlay(.wSeparator)
-                stepperRow("Calories", "\(Int(kcalGoal)) kcal") { Stepper("", value: $kcalGoal, in: 1200...4500, step: 50).labelsHidden() }
-                Divider().overlay(.wSeparator)
-                stepperRow("Protein", "\(Int(proteinGoal)) g") { Stepper("", value: $proteinGoal, in: 40...300, step: 5).labelsHidden() }
+        stepLayout(title: "Daily goals", subtitle: "Worked out from your body and activity. Adjust anything.") {
+            VStack(spacing: Spacing.s) {
+                VStack(spacing: 0) {
+                    HStack {
+                        Text("Activity").font(.subheadline).foregroundStyle(.wText)
+                        Spacer()
+                        Picker("Activity", selection: $activity) {
+                            ForEach(ActivityLevel.allCases) { Text($0.title).tag($0) }
+                        }
+                        .tint(Palette.textPrimary)
+                    }
+                    .padding(.vertical, 4)
+                    Picker("Goal", selection: $weightGoal) {
+                        ForEach(WeightGoal.allCases) { Text($0.title).tag($0) }
+                    }
+                    .pickerStyle(.segmented)
+                    .padding(.vertical, 8)
+                }
+                .padding(.horizontal, Spacing.m)
+                .background(.wSurface, in: RoundedRectangle(cornerRadius: Radius.card, style: .continuous))
+
+                VStack(spacing: 0) {
+                    stepperRow("Calories", "\(Int(kcalGoal)) kcal") { Stepper("", value: $kcalGoal, in: 1200...4500, step: 50).labelsHidden() }
+                    Divider().overlay(.wSeparator)
+                    stepperRow("Protein", "\(Int(proteinGoal)) g") { Stepper("", value: $proteinGoal, in: 40...300, step: 5).labelsHidden() }
+                    Divider().overlay(.wSeparator)
+                    stepperRow("Water", Hydration.format(waterGoal)) { Stepper("", value: $waterGoal, in: 1000...5000, step: 250).labelsHidden() }
+                }
+                .padding(.horizontal, Spacing.m)
+                .background(.wSurface, in: RoundedRectangle(cornerRadius: Radius.card, style: .continuous))
+                Text("Resting energy \(Int(target.restingKcal)) kcal (Mifflin-St Jeor), maintenance \(Int(target.maintenanceKcal)) kcal.")
+                    .font(.caption).foregroundStyle(.wText3)
             }
-            .padding(.horizontal, Spacing.m)
-            .background(.wSurface, in: RoundedRectangle(cornerRadius: Radius.card, style: .continuous))
         }
         .onAppear {
-            // Sensible starting points from body basics, only if still at the defaults.
-            if proteinGoal == 140 { proteinGoal = (weightKg * 1.6 / 5).rounded() * 5 }
-            if waterGoal == 2500 { waterGoal = (weightKg * 33 / 250).rounded() * 250 }
+            applyTarget()
+            if waterGoal == 2500 { waterGoal = (weightKg * 35 / 250).rounded() * 250 }
         }
+        .onChange(of: activity) { applyTarget() }
+        .onChange(of: weightGoal) { applyTarget() }
+    }
+
+    private var aiStep: some View {
+        ScrollView {
+            stepLayout(title: "Your AI", subtitle: "Optional. Connect your own Claude, ChatGPT or Gemini to switch on Coach and meal logging by photo or text. You can do this later in Settings.") {
+                AIConnectPanel()
+                    .padding(Spacing.m)
+                    .background(.wSurface, in: RoundedRectangle(cornerRadius: Radius.card, style: .continuous))
+            }
+        }
+        .scrollIndicators(.hidden)
+        .scrollDismissesKeyboard(.interactively)
     }
 
     private func stepperRow<S: View>(_ title: String, _ value: String, @ViewBuilder stepper: () -> S) -> some View {

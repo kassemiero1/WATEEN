@@ -1,64 +1,139 @@
+import SwiftData
 import SwiftUI
+import WateenCore
 
-/// Coach: Wateen's AI, explaining your own data. The layout is in place; answers
-/// switch on in Phase 2, once an AI provider is chosen. Until then it says so
-/// plainly instead of inventing replies.
+/// Coach: chat with your own AI about your own data. Off until an AI is
+/// connected; then every question carries the last 7 days of logs.
 struct CoachView: View {
+    @AppStorage(SettingsKey.aiConnected) private var connected = false
+    @Query(sort: \IntakeEntry.date) private var entries: [IntakeEntry]
+    @State private var messages: [AIMessage] = []
     @State private var draft = ""
-    private let suggestions = ["Why is my recovery low?", "Compare this week", "Why do I wake at 3?", "What should I eat tonight?"]
+    @State private var thinking = false
+    @State private var error: String?
+    @FocusState private var focused: Bool
+
+    private let suggestions = ["How was my week?", "Is my protein enough?", "When should I stop caffeine?", "What should I eat tonight?"]
 
     var body: some View {
-        Screen(title: "Coach", glow: .coach) {
-            HStack(spacing: Spacing.s) {
-                WateenMarkView(size: 34)
-                Text("Explains your own data, with evidence")
-                    .font(.footnote.weight(.semibold)).foregroundStyle(.wText2)
-            }
-            .padding(.top, -Spacing.m)
+        ScrollViewReader { proxy in
+            Screen(title: "Coach", glow: .coach) {
+                HStack(spacing: Spacing.s) {
+                    WateenMarkView(size: 34)
+                    Text(connected ? "Talking to \(AIStore.provider.title) about your own data" : "Explains your own data, with evidence")
+                        .font(.footnote.weight(.semibold)).foregroundStyle(.wText2)
+                }
+                .padding(.top, -Spacing.m)
 
-            AICard(title: "How Coach answers") {
-                VStack(alignment: .leading, spacing: Spacing.s) {
-                    Text("Every answer is built from numbers Wateen computed on your iPhone, and each claim carries a tag:")
-                    claim(.measured, "straight from the band or your logs.")
-                    claim(.estimate, "a model's best guess, like caffeine in your body.")
-                    claim(.pattern, "something that repeated in your data. Likely related, not proven.")
+                WeeklySummaryCard(entries: entries) {
+                    send(CoachContext.weeklyReportPrompt)
+                }
+
+                if connected {
+                    if messages.isEmpty {
+                        SectionHeader("Try asking")
+                        FlowRow(items: suggestions) { text in
+                            Button { send(text) } label: {
+                                Text(text).font(.footnote.weight(.semibold)).foregroundStyle(.wText)
+                                    .padding(.horizontal, 12).padding(.vertical, 8)
+                                    .background(.wRaised, in: Capsule())
+                            }
+                            .buttonStyle(.plain)
+                        }
+                    }
+                    ForEach(messages) { m in
+                        Bubble(message: m).id(m.id)
+                    }
+                    if thinking {
+                        HStack(spacing: Spacing.xs) {
+                            ProgressView()
+                            Text("Thinking…").font(.footnote).foregroundStyle(.wText2)
+                        }
+                        .id("thinking")
+                    }
+                    if let error {
+                        Text(error).font(.footnote).foregroundStyle(Palette.alert)
+                    }
+                    Color.clear.frame(height: 1).id("bottom")
+                } else {
+                    AICard(title: "How Coach answers") {
+                        VStack(alignment: .leading, spacing: Spacing.s) {
+                            Text("Every answer is built from numbers Wateen computed on your iPhone, and each claim carries a tag:")
+                            claim(.measured, "straight from the band or your logs.")
+                            claim(.estimate, "a model's best guess, like caffeine in your body.")
+                            claim(.pattern, "something that repeated in your data. Likely related, not proven.")
+                        }
+                    }
+                    Card {
+                        VStack(alignment: .leading, spacing: Spacing.s) {
+                            Text("Connect your AI to switch Coach on").font(.subheadline.weight(.semibold)).foregroundStyle(.wText)
+                            Text("Use your own Claude, ChatGPT or Gemini key. It stays on this iPhone.")
+                                .font(.footnote).foregroundStyle(.wText2)
+                                .fixedSize(horizontal: false, vertical: true)
+                            NavigationLink { AISettingsView() } label: {
+                                Text("Connect AI").frame(maxWidth: .infinity)
+                            }
+                            .buttonStyle(.wPrimary)
+                        }
+                    }
                 }
             }
-
-            Card {
-                VStack(alignment: .leading, spacing: Spacing.xs) {
-                    Text("Coach isn't switched on yet").font(.subheadline.weight(.semibold)).foregroundStyle(.wText)
-                    Text("It needs an AI provider, which comes in Phase 2, and a few nights of band data to talk about.")
-                        .font(.footnote).foregroundStyle(.wText2)
-                        .fixedSize(horizontal: false, vertical: true)
+            .safeAreaInset(edge: .bottom) {
+                if connected { inputBar.padding(.horizontal, Spacing.gutter).padding(.bottom, Spacing.xs) }
+            }
+            .onChange(of: messages.count) { withAnimation { proxy.scrollTo("bottom") } }
+            .toolbar {
+                if connected && !messages.isEmpty {
+                    ToolbarItem(placement: .topBarTrailing) {
+                        Button { messages = []; error = nil } label: { Image(systemName: "square.and.pencil") }
+                            .accessibilityLabel("New conversation")
+                    }
                 }
             }
+        }
+    }
 
-            SectionHeader("You'll be able to ask")
-            FlowRow(items: suggestions) { text in
-                Text(text)
-                    .font(.footnote.weight(.semibold))
-                    .foregroundStyle(.wText2)
-                    .padding(.horizontal, 12)
-                    .padding(.vertical, 8)
-                    .background(.wRaised, in: Capsule())
-            }
-
-            HStack(spacing: Spacing.xs) {
-                TextField("Ask about your health", text: $draft)
-                    .disabled(true)
-                    .padding(.horizontal, Spacing.m)
-                    .frame(minHeight: 44)
-                    .modifier(GlassCapsule())
+    private var inputBar: some View {
+        HStack(spacing: Spacing.xs) {
+            TextField("Ask about your health", text: $draft, axis: .vertical)
+                .lineLimit(1...4)
+                .focused($focused)
+                .padding(.horizontal, Spacing.m)
+                .padding(.vertical, 10)
+                .frame(minHeight: 44)
+                .modifier(GlassCapsule())
+            Button { send(draft) } label: {
                 Image(systemName: "arrow.up")
                     .font(.body.weight(.bold))
-                    .foregroundStyle(.wText3)
+                    .foregroundStyle(canSend ? Palette.onInk : Palette.textTertiary)
                     .frame(width: 44, height: 44)
-                    .modifier(GlassCapsule())
-                    .accessibilityHidden(true)
+                    .background(canSend ? Palette.ink : Palette.raised, in: Circle())
             }
-            .padding(.top, Spacing.s)
-            .accessibilityLabel("Message box, available in Phase 2")
+            .disabled(!canSend)
+            .accessibilityLabel("Send")
+        }
+    }
+
+    private var canSend: Bool { !thinking && !draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
+
+    private func send(_ text: String) {
+        let text = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !text.isEmpty, !thinking else { return }
+        guard let client = AIStore.client else { error = AIError.notConfigured.errorDescription; return }
+        draft = ""
+        error = nil
+        messages.append(AIMessage(role: .user, text: text))
+        thinking = true
+        let history = messages
+        let system = CoachContext.systemPrompt(entries: entries)
+        Task {
+            defer { thinking = false }
+            do {
+                let reply = try await client.complete(system: system, messages: history)
+                messages.append(AIMessage(role: .assistant, text: reply))
+            } catch {
+                self.error = (error as? LocalizedError)?.errorDescription ?? error.localizedDescription
+            }
         }
     }
 
@@ -67,6 +142,88 @@ struct CoachView: View {
             ClaimChip(kind: kind)
             Text(text)
         }
+    }
+}
+
+private struct Bubble: View {
+    let message: AIMessage
+    var body: some View {
+        let mine = message.role == .user
+        HStack {
+            if mine { Spacer(minLength: 48) }
+            Text(LocalizedStringKey(message.text))
+                .font(.subheadline)
+                .foregroundStyle(mine ? Palette.onInk : Palette.textPrimary)
+                .textSelection(.enabled)
+                .padding(.horizontal, 14)
+                .padding(.vertical, 10)
+                .background(mine ? Palette.ink : Palette.surface,
+                            in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+            if !mine { Spacer(minLength: 24) }
+        }
+    }
+}
+
+/// Seven-day numbers, computed locally. Works without any AI.
+struct WeeklySummaryCard: View {
+    let entries: [IntakeEntry]
+    let onAskCoach: () -> Void
+    @AppStorage(SettingsKey.aiConnected) private var connected = false
+    @AppStorage(SettingsKey.kcalGoal) private var kcalGoal = 2300.0
+    @AppStorage(SettingsKey.proteinGoal) private var proteinGoal = 140.0
+    @AppStorage(SettingsKey.waterGoal) private var waterGoal = 2500.0
+
+    var body: some View {
+        let cal = Calendar.current
+        let start = cal.date(byAdding: .day, value: -6, to: cal.startOfDay(for: .now))!
+        let week = entries.filter { $0.date >= start }
+        let loggedDays = Set(week.filter { $0.kind == .meal }.map { cal.startOfDay(for: $0.date) }).count
+        let meals = week.filter { $0.kind == .meal }
+        let kcal = loggedDays > 0 ? meals.reduce(0) { $0 + $1.amount } / Double(loggedDays) : 0
+        let protein = loggedDays > 0 ? meals.reduce(0) { $0 + ($1.protein ?? 0) } / Double(loggedDays) : 0
+        let water = week.filter { $0.kind == .water }.reduce(0) { $0 + $1.amount } / 7
+        let caffeine = week.filter { $0.kind == .caffeine }.reduce(0) { $0 + $1.amount } / 7
+
+        Card {
+            VStack(alignment: .leading, spacing: Spacing.s) {
+                HStack {
+                    CardTitle(title: "This week", symbol: "calendar", color: Palette.ai)
+                    Spacer()
+                    ClaimChip(kind: .measured)
+                }
+                if week.isEmpty {
+                    PendingNote(text: "Log meals, water and caffeine and your weekly averages show up here.")
+                } else {
+                    HStack(spacing: Spacing.xs) {
+                        StatTile(value: loggedDays > 0 ? "\(Int(kcal))" : nil, label: "kcal / day")
+                        StatTile(value: loggedDays > 0 ? "\(Int(protein)) g" : nil, label: "protein / day")
+                        StatTile(value: Hydration.format(water), label: "water / day")
+                    }
+                    Text(summary(kcal: kcal, protein: protein, water: water, caffeine: caffeine, days: loggedDays))
+                        .font(.footnote).foregroundStyle(.wText2)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                if connected && !week.isEmpty {
+                    Button(action: onAskCoach) {
+                        Label("Write my weekly report", systemImage: "sparkles").frame(maxWidth: .infinity)
+                    }
+                    .buttonStyle(.wSecondary)
+                }
+            }
+        }
+    }
+
+    private func summary(kcal: Double, protein: Double, water: Double, caffeine: Double, days: Int) -> String {
+        var parts: [String] = []
+        if days > 0 {
+            parts.append("Meals logged on \(days) of 7 days.")
+            let diff = Int(kcal - kcalGoal)
+            parts.append(abs(diff) < 100 ? "Calories on target." : "Calories \(abs(diff)) \(diff > 0 ? "over" : "under") your goal on average.")
+            if protein < proteinGoal * 0.85 { parts.append("Protein below goal.") }
+        }
+        parts.append(water >= waterGoal * 0.9 ? "Water on track." : "Water \(Int(water / max(waterGoal, 1) * 100))% of goal.")
+        if caffeine > 0 { parts.append("Caffeine about \(Int(caffeine)) mg a day.") }
+        return parts.joined(separator: " ")
     }
 }
 

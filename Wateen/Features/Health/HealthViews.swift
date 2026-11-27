@@ -49,13 +49,7 @@ struct HealthView: View {
             .buttonStyle(.plain)
 
             if sex == .woman && cycle {
-                Card {
-                    VStack(alignment: .leading, spacing: Spacing.xs) {
-                        CardTitle(title: "Cycle", symbol: "circle.circle", color: Palette.sleep)
-                        Text("—").metric(MetricSize.card).foregroundStyle(.wText3)
-                        PendingNote(text: "Cycle phases come from nightly skin temperature and resting heart rate, after about one full cycle with the band.")
-                    }
-                }
+                CycleCard()
             }
 
             BandStatusRow()

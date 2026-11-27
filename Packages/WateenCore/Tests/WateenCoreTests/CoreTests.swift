@@ -218,7 +218,8 @@ final class CycleRamadanTests: XCTestCase {
         let midday = FastingDay(now: d(2, 20, 12), suhoorEndMinutes: suhoor, iftarMinutes: iftar, calendar: cal)
         XCTAssertEqual(midday.state, .fasting)
         XCTAssertEqual(midday.nextChange, d(2, 20, 17, 40))
-        XCTAssertEqual(midday.progress!, (7 * 60 + 10) / (12.0 * 60 + 50), accuracy: 0.001)
+        let expected: Double = 430.0 / 770.0
+        XCTAssertEqual(midday.progress ?? -1, expected, accuracy: 0.001)
         let night = FastingDay(now: d(2, 20, 21), suhoorEndMinutes: suhoor, iftarMinutes: iftar, calendar: cal)
         XCTAssertEqual(night.state, .eating)
         XCTAssertEqual(night.nextChange, d(2, 21, 4, 50))
