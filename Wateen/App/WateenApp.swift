@@ -15,30 +15,30 @@ struct WateenApp: App {
     }
 }
 
-/// Five tabs from the roadmap: Today, Sleep, Strain, Nutrition, Lab.
-/// Sleep, Strain and Lab need the band and show what will appear there.
+/// Five tabs: Today, Nutrition, Health, Lab, Coach. Sleep and Strain are pushed
+/// from Health and from the cards on Today.
 struct RootView: View {
     @SceneStorage("tab") private var tab = Tab.today
 
-    enum Tab: String { case today, sleep, strain, nutrition, lab }
+    enum Tab: String { case today, nutrition, health, lab, coach }
 
     var body: some View {
         TabView(selection: $tab) {
             NavigationStack { TodayView() }
                 .tabItem { Label("Today", systemImage: "sun.horizon.fill") }
                 .tag(Tab.today)
-            NavigationStack { BandPendingView(feature: .sleep) }
-                .tabItem { Label("Sleep", systemImage: "moon.zzz.fill") }
-                .tag(Tab.sleep)
-            NavigationStack { BandPendingView(feature: .strain) }
-                .tabItem { Label("Strain", systemImage: "flame.fill") }
-                .tag(Tab.strain)
             NavigationStack { NutritionView() }
-                .tabItem { Label("Nutrition", systemImage: "drop.fill") }
+                .tabItem { Label("Nutrition", systemImage: "fork.knife") }
                 .tag(Tab.nutrition)
-            NavigationStack { BandPendingView(feature: .lab) }
-                .tabItem { Label("Lab", systemImage: "flask.fill") }
+            NavigationStack { HealthView() }
+                .tabItem { Label("Health", systemImage: "heart.fill") }
+                .tag(Tab.health)
+            NavigationStack { LabView() }
+                .tabItem { Label("Lab", systemImage: "chart.bar.xaxis") }
                 .tag(Tab.lab)
+            NavigationStack { CoachView() }
+                .tabItem { Label { Text("Coach") } icon: { Image("WateenMark") } }
+                .tag(Tab.coach)
         }
     }
 }

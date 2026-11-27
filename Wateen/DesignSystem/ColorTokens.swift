@@ -91,31 +91,51 @@ enum CategoryGradient {
     }
 }
 
-/// The one atmospheric glow per screen: recovery, HRV and sleep colors,
-/// blurred behind the top summary. Softer in light mode, where glows go muddy.
+/// Each screen's single glow, placed only at the top. Lab has none.
+enum GlowStyle {
+    case today, sleep, strain, nutrition, coach
+
+    var colors: [Color] {
+        switch self {
+        case .today: [Color(hex: 0x3CCFC4), Color(hex: 0x9278FF), Color(hex: 0xFF8C7A)]
+        case .sleep: [Color(hex: 0xFF8C7A), Color(hex: 0x9278FF), Color(hex: 0xF06292)]
+        case .strain: [Color(hex: 0x4AA8FF), Color(hex: 0x3CCFC4)]
+        case .nutrition: [Color(hex: 0xFFCB57), Color(hex: 0xFF9A4D)]
+        case .coach: [Color(hex: 0xA98BFF), Color(hex: 0x4A9BFF)]
+        }
+    }
+
+    /// Coach sits lower so the conversation stays readable.
+    var strength: Double { self == .coach ? 0.7 : 1 }
+}
+
+/// Radial glows blurred behind the top summary. Softer in light mode, where glows go muddy.
 struct AtmosphereGlow: View {
+    var style: GlowStyle = .today
     @Environment(\.colorScheme) private var scheme
+
+    private static let spots: [(x: CGFloat, y: CGFloat, rx: CGFloat, ry: CGFloat)] = [
+        (0.25, 0.45, 0.40, 0.45), (0.78, 0.35, 0.38, 0.40), (0.55, 0.75, 0.30, 0.30),
+    ]
 
     var body: some View {
         GeometryReader { geo in
             let w = geo.size.width, h = geo.size.height
             ZStack {
-                blob(CategoryGradient.recovery[1], x: 0.22, y: 0.48, rx: 0.40, ry: 0.45, w: w, h: h)
-                blob(CategoryGradient.hrv[1], x: 0.78, y: 0.38, rx: 0.38, ry: 0.40, w: w, h: h)
-                blob(CategoryGradient.sleep[1], x: 0.55, y: 0.70, rx: 0.30, ry: 0.30, w: w, h: h)
+                ForEach(Array(style.colors.prefix(3).enumerated()), id: \.offset) { i, color in
+                    let s = Self.spots[i]
+                    Ellipse()
+                        .fill(RadialGradient(colors: [color, color.opacity(0)], center: .center, startRadius: 0,
+                                             endRadius: max(s.rx * w, s.ry * h) * 0.7))
+                        .frame(width: s.rx * w * 2, height: s.ry * h * 2)
+                        .position(x: s.x * w, y: s.y * h)
+                }
             }
             .blur(radius: 30)
-            .opacity(scheme == .dark ? 0.55 : 0.28)
+            .opacity((scheme == .dark ? 0.55 : 0.28) * style.strength)
         }
         .allowsHitTesting(false)
         .accessibilityHidden(true)
-    }
-
-    private func blob(_ color: Color, x: CGFloat, y: CGFloat, rx: CGFloat, ry: CGFloat, w: CGFloat, h: CGFloat) -> some View {
-        Ellipse()
-            .fill(RadialGradient(colors: [color, color.opacity(0)], center: .center, startRadius: 0, endRadius: max(rx * w, ry * h) * 0.7))
-            .frame(width: rx * w * 2, height: ry * h * 2)
-            .position(x: x * w, y: y * h)
     }
 }
 

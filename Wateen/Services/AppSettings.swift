@@ -8,6 +8,10 @@ enum SettingsKey {
     static let waterGoal = "water.goalML"
     static let caffeineHalfLife = "caffeine.halfLifeHours"
     static let caffeineSleepThreshold = "caffeine.sleepThresholdMG"
+    static let kcalGoal = "nutrition.kcalGoal"
+    static let proteinGoal = "nutrition.proteinGoal"
+    static let carbsGoal = "nutrition.carbsGoal"
+    static let fatGoal = "nutrition.fatGoal"
 }
 
 /// Sun events shown on Today, in order.

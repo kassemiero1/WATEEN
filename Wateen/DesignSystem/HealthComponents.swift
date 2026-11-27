@@ -1,0 +1,264 @@
+import SwiftUI
+
+// MARK: - Shared screen skeleton pieces (Atmosphere screens, approved 27 Nov 2026)
+//
+// Every screen: large title + subtitle, a ring-led summary, Wateen's AI card,
+// then solid cards. These are the building blocks.
+
+/// The Wateen waw mark, drawn from the logo geometry (100-unit box).
+struct WateenMark: Shape {
+    func path(in rect: CGRect) -> Path {
+        let s = min(rect.width, rect.height) / 100
+        let ox = rect.midX - 50 * s, oy = rect.midY - 50 * s
+        func p(_ x: CGFloat, _ y: CGFloat) -> CGPoint { CGPoint(x: ox + x * s, y: oy + y * s) }
+        var path = Path()
+        path.addEllipse(in: CGRect(x: ox + 43 * s, y: oy + 24 * s, width: 28 * s, height: 28 * s))
+        path.move(to: p(71, 38))
+        path.addCurve(to: p(29, 84), control1: p(71, 66), control2: p(55, 82))
+        return path
+    }
+}
+
+struct WateenMarkView: View {
+    var size: CGFloat = 20
+    var gradient = true
+    var body: some View {
+        WateenMark()
+            .stroke(gradient ? AnyShapeStyle(CategoryGradient.diagonal(CategoryGradient.ai)) : AnyShapeStyle(.foreground),
+                    style: StrokeStyle(lineWidth: size / 10, lineCap: .round))
+            .frame(width: size, height: size)
+            .accessibilityHidden(true)
+    }
+}
+
+/// Large title and subtitle at the top of a screen.
+struct ScreenHeader<Trailing: View>: View {
+    let title: String
+    var subtitle: String?
+    @ViewBuilder var trailing: Trailing
+
+    var body: some View {
+        HStack(alignment: .top) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(title)
+                    .font(.largeTitle.bold())
+                    .foregroundStyle(.wText)
+                    .accessibilityAddTraits(.isHeader)
+                if let subtitle {
+                    Text(subtitle).font(.footnote.weight(.semibold)).foregroundStyle(.wText2)
+                }
+            }
+            Spacer()
+            trailing
+        }
+        .padding(.top, Spacing.xs)
+    }
+}
+
+extension ScreenHeader where Trailing == EmptyView {
+    init(title: String, subtitle: String? = nil) {
+        self.init(title: title, subtitle: subtitle) { EmptyView() }
+    }
+}
+
+/// Category ring. `progress == nil` draws only the track: no fake zeros.
+struct GradientRing<Center: View>: View {
+    let progress: Double?
+    let stops: [Color]
+    var size: CGFloat = 136
+    var lineWidth: CGFloat = 12
+    @ViewBuilder var center: Center
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var shown: Double = 0
+
+    var body: some View {
+        ZStack {
+            Circle().stroke(.wTrack, lineWidth: lineWidth)
+            if let progress {
+                Circle()
+                    .trim(from: 0, to: max(0.001, min(shown, 1)))
+                    .stroke(AngularGradient(colors: stops + [stops[0]], center: .center),
+                            style: StrokeStyle(lineWidth: lineWidth, lineCap: .round))
+                    .rotationEffect(.degrees(-90))
+                    .onAppear {
+                        if reduceMotion { shown = progress } else {
+                            withAnimation(.spring(response: 1.1, dampingFraction: 0.85).delay(0.15)) { shown = progress }
+                        }
+                    }
+                    .onChange(of: progress) { _, new in shown = new }
+            }
+            center
+        }
+        .frame(width: size, height: size)
+    }
+}
+
+/// Ring on the left, a headline and key–value rows on the right.
+struct RingSummary<Center: View>: View {
+    let progress: Double?
+    let stops: [Color]
+    let headline: String
+    let rows: [(label: String, value: String)]
+    @ViewBuilder var center: Center
+
+    var body: some View {
+        HStack(alignment: .center, spacing: 18) {
+            GradientRing(progress: progress, stops: stops) { center }
+            VStack(alignment: .leading, spacing: 8) {
+                Text(headline).font(.subheadline.weight(.semibold)).foregroundStyle(.wText)
+                ForEach(rows.indices, id: \.self) { i in
+                    VStack(spacing: 7) {
+                        Divider().overlay(.wSeparator)
+                        HStack(alignment: .firstTextBaseline) {
+                            Text(rows[i].label).font(.footnote).foregroundStyle(.wText2)
+                            Spacer()
+                            Text(rows[i].value).font(.subheadline.weight(.semibold)).monospacedDigit().foregroundStyle(.wText)
+                        }
+                    }
+                }
+            }
+        }
+        .padding(.top, Spacing.m)
+        .accessibilityElement(children: .combine)
+    }
+}
+
+/// Center text for a ring: a value, or a dash when there's no data.
+struct RingCenter: View {
+    let value: String?
+    let label: String
+    var body: some View {
+        VStack(spacing: 3) {
+            Text(value ?? "—")
+                .font(.system(size: (value?.count ?? 1) > 5 ? 25 : (value?.count ?? 1) > 3 ? 36 : 46, weight: .bold))
+                .tracking(-1)
+                .monospacedDigit()
+                .foregroundStyle(value == nil ? Palette.textTertiary : Palette.textPrimary)
+                .lineLimit(1)
+                .minimumScaleFactor(0.6)
+            Text(label).font(.caption.weight(.semibold)).foregroundStyle(.wText2)
+        }
+        .padding(.horizontal, 16)
+    }
+}
+
+/// How much to trust a statement.
+struct ClaimChip: View {
+    enum Kind: String { case measured = "Measured", estimate = "Estimate", pattern = "Pattern" }
+    let kind: Kind
+
+    var body: some View {
+        Text(kind.rawValue)
+            .font(.caption2.weight(.bold))
+            .foregroundStyle(kind == .pattern ? Palette.ai : kind == .estimate ? Palette.textSecondary : Palette.textPrimary)
+            .padding(.horizontal, 6)
+            .padding(.vertical, 2)
+            .background {
+                switch kind {
+                case .measured: RoundedRectangle(cornerRadius: 6).fill(.wRaised)
+                case .estimate: RoundedRectangle(cornerRadius: 6).strokeBorder(.wText3, lineWidth: 1)
+                case .pattern: RoundedRectangle(cornerRadius: 6).fill(CategoryGradient.ai[1].opacity(0.16))
+                }
+            }
+            .accessibilityLabel(kind.rawValue)
+    }
+}
+
+/// Wateen's voice: AI-gradient top edge, the waw mark, then content.
+struct AICard<Content: View>: View {
+    var title = "Wateen noticed"
+    @ViewBuilder var content: Content
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: Spacing.xs) {
+            HStack(spacing: Spacing.xs) {
+                WateenMarkView(size: 18)
+                Text(title).font(.footnote.weight(.semibold)).foregroundStyle(Palette.ai)
+            }
+            content
+                .font(.subheadline)
+                .foregroundStyle(.wText)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .padding(Spacing.m)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(.wSurface)
+        .overlay(alignment: .top) {
+            CategoryGradient.horizontal(CategoryGradient.ai).frame(height: 3)
+        }
+        .clipShape(RoundedRectangle(cornerRadius: Radius.card, style: .continuous))
+    }
+}
+
+/// Card title row: a category-colored icon and label.
+struct CardTitle: View {
+    let title: String
+    let symbol: String
+    let color: Color
+    var body: some View {
+        Label(title, systemImage: symbol)
+            .font(.footnote.weight(.semibold))
+            .foregroundStyle(color)
+    }
+}
+
+/// A section heading with an optional trailing action.
+struct SectionHeader<Trailing: View>: View {
+    let title: String
+    @ViewBuilder var trailing: Trailing
+    var body: some View {
+        HStack(alignment: .firstTextBaseline) {
+            Text(title).sectionTitle()
+            Spacer()
+            trailing
+        }
+        .padding(.top, Spacing.xs)
+    }
+}
+
+extension SectionHeader where Trailing == EmptyView {
+    init(_ title: String) { self.init(title: title) { EmptyView() } }
+}
+
+/// An honest empty state inside a card: what will appear here, and when.
+struct PendingNote: View {
+    let text: String
+    var body: some View {
+        HStack(alignment: .top, spacing: Spacing.xs) {
+            Image(systemName: "dot.radiowaves.left.and.right").foregroundStyle(.wText3).accessibilityHidden(true)
+            Text(text).font(.footnote).foregroundStyle(.wText2).fixedSize(horizontal: false, vertical: true)
+        }
+        .padding(.top, Spacing.xs)
+    }
+}
+
+/// Small stat tile used in rows of three.
+struct StatTile: View {
+    let value: String?
+    let label: String
+    var body: some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text(value ?? "—").font(.system(size: 19, weight: .bold)).monospacedDigit()
+                .foregroundStyle(value == nil ? Palette.textTertiary : Palette.textPrimary)
+            Text(label).font(.caption).foregroundStyle(.wText2)
+        }
+        .padding(.horizontal, 12)
+        .padding(.vertical, 10)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(.wSurface, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+        .accessibilityElement(children: .combine)
+    }
+}
+
+/// Five-dot strength meter for patterns.
+struct StrengthDots: View {
+    let value: Int
+    var body: some View {
+        HStack(spacing: 3) {
+            ForEach(1...5, id: \.self) { i in
+                Circle().fill(i <= value ? Palette.ai : Palette.track).frame(width: 6, height: 6)
+            }
+        }
+        .accessibilityLabel("Strength \(value) of 5")
+    }
+}

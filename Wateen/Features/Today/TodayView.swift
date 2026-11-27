@@ -10,7 +10,7 @@ struct TodayView: View {
 
     var body: some View {
         TimelineView(.periodic(from: .now, by: 30)) { context in
-            Screen(title: "Today", glow: true) {
+            Screen(title: "Today", glow: .today) {
                 if let place = location.place {
                     let sky = SkySnapshot(now: context.date, coordinates: place.coordinates,
                                           hijriAdjustment: hijriAdjustment, hijriAtSunset: hijriAtSunset)
@@ -22,7 +22,24 @@ struct TodayView: View {
                     LocationSetupCard()
                 }
                 IntakeSummary(now: context.date)
-                BandStatusRow()
+                SectionHeader("Your body")
+                VStack(spacing: Spacing.s) {
+                    NavigationLink(value: HealthRoute.sleep) {
+                        HealthLinkRow(title: "Sleep", detail: "Waiting for your band", symbol: "moon.fill",
+                                      color: Palette.sleep, stops: CategoryGradient.sleep)
+                    }
+                    NavigationLink(value: HealthRoute.strain) {
+                        HealthLinkRow(title: "Strain", detail: "Waiting for your band", symbol: "flame.fill",
+                                      color: Palette.activity, stops: CategoryGradient.activity)
+                    }
+                }
+                .buttonStyle(.plain)
+            }
+        }
+        .navigationDestination(for: HealthRoute.self) { route in
+            switch route {
+            case .sleep: SleepView()
+            case .strain: StrainView()
             }
         }
         .toolbar {

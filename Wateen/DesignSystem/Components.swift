@@ -117,10 +117,10 @@ extension ButtonStyle where Self == SecondaryButtonStyle { static var wSecondary
 // MARK: - Screen scaffold
 
 /// Standard scrolling screen: page background, gutters, large title.
-/// Pass `glow: true` on the one screen whose top summary gets the atmosphere.
+/// Standard scrolling screen. `glow` puts that screen's one atmosphere behind the top summary.
 struct Screen<Content: View>: View {
     let title: String
-    var glow = false
+    var glow: GlowStyle? = nil
     @ViewBuilder var content: Content
     var body: some View {
         ScrollView {
@@ -128,8 +128,8 @@ struct Screen<Content: View>: View {
                 .padding(.horizontal, Spacing.gutter)
                 .padding(.bottom, Spacing.xxl)
                 .background(alignment: .top) {
-                    if glow {
-                        AtmosphereGlow()
+                    if let glow {
+                        AtmosphereGlow(style: glow)
                             .frame(height: 470)
                             .padding(.horizontal, -80)
                             .offset(y: -140)
