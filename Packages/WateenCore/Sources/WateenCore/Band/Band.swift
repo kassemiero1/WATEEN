@@ -49,6 +49,16 @@ public protocol BandTransport: AnyObject, Sendable {
     func disconnect()
     /// Ask the band for stored history since a date (the strap buffers data offline).
     func requestHistory(since: Date)
+    /// Write a command (alarm, haptics) to the band. Throws if not connected
+    /// or the band rejects it.
+    func send(_ command: BandCommand) async throws
+}
+
+public enum BandError: Error, Hashable, Sendable {
+    case notConnected
+    case notImplemented
+    case rejected(detail: UInt8)
+    case invalidCommand
 }
 
 /// Synthetic heart-rate stream for building UI without the band.
@@ -91,4 +101,12 @@ public final class MockBand: BandTransport, @unchecked Sendable {
     }
 
     public func requestHistory(since: Date) {}
+
+    /// Mock accepts valid commands and does nothing.
+    public private(set) var sentCommands: [BandCommand] = []
+    public func send(_ command: BandCommand) async throws {
+        if case .setAlarm(let a) = command, !a.isValid { throw BandError.invalidCommand }
+        if case .runHaptics(let p) = command, !p.isValid { throw BandError.invalidCommand }
+        sentCommands.append(command)
+    }
 }

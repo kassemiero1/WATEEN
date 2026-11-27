@@ -17,6 +17,7 @@ struct TodayView: View {
             switch route {
             case .sleep: SleepView()
             case .strain: StrainView()
+            case .alarm: AlarmView()
             }
         }
         .toolbar {

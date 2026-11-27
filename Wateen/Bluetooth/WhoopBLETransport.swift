@@ -34,4 +34,17 @@ final class WhoopBLETransport: BandTransport, @unchecked Sendable {
     func connect() {}
     func disconnect() {}
     func requestHistory(since: Date) {}
+
+    /// Alarm and haptic commands. The frames are already built and unit-tested
+    /// (`command.frame(sequence:)`); once the connection exists this writes
+    /// them to the command characteristic fd4b0002 with response and waits for
+    /// the type-36 reply (detail 5 = haptics ran, detail 1 = alarm accepted).
+    func send(_ command: BandCommand) async throws {
+        throw BandError.notConnected
+    }
+}
+
+/// The one band connection the app uses.
+enum BandHub {
+    static let shared: BandTransport = WhoopBLETransport()
 }

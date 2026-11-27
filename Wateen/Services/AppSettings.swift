@@ -25,6 +25,18 @@ extension SettingsKey {
     static let featureCycle = "feature.cycle"
     static let featureCaffeine = "feature.caffeine"
     static let featureHijri = "feature.hijri"
+    static let alarmOn = "alarm.on"
+    static let alarmMinutes = "alarm.minutesOfDay"
+    static let alarmDays = "alarm.weekdayMask"
+    static let alarmStrength = "alarm.strength"
+}
+
+/// How hard the band buzzes for the wake alarm.
+enum AlarmStrength: String, CaseIterable, Identifiable {
+    case gentle, strong
+    var id: Self { self }
+    var title: String { rawValue.capitalized }
+    var pattern: HapticPattern { self == .gentle ? .gentle : .strong }
 }
 
 enum Appearance: String, CaseIterable, Identifiable {

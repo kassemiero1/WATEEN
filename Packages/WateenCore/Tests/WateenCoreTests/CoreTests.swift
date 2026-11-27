@@ -117,3 +117,41 @@ final class IntakeTests: XCTestCase {
         XCTAssertEqual(Hydration.format(600), "600 ml")
     }
 }
+
+final class BandCommandTests: XCTestCase {
+    /// The fixed CLIENT_HELLO used by NOOP / whoop-rs / OpenStrap.
+    func testFramingMatchesClientHello() {
+        let f = WhoopFrame.command(145, sequence: 1, body: [1])
+        XCTAssertEqual(f, [0xAA, 0x01, 0x08, 0x00, 0x00, 0x01, 0xE6, 0x71, 0x23, 0x01, 0x91, 0x01, 0x36, 0x3E, 0x5C, 0x8D])
+    }
+
+    /// NOOP's observed single-notification haptic body.
+    func testNotificationHapticBody() {
+        XCTAssertEqual(BandCommand.runHaptics(.notification).body,
+                       [0x01, 0x2F, 0x98, 0, 0, 0, 0, 0, 0, 0, 0, 0])
+    }
+
+    func testAlarmRecordLayout() {
+        let a = BandAlarmRecord(id: 2, fireAt: Date(timeIntervalSince1970: 0x6750_1234), pattern: .strong, duration: 60)
+        let b = BandCommand.setAlarm(a).body
+        XCTAssertEqual(b.count, 21)
+        XCTAssertEqual(Array(b[0...5]), [4, 2, 0x34, 0x12, 0x50, 0x67])
+        XCTAssertEqual(Array(b[8...9]), [47, 152])
+        XCTAssertEqual(Array(b[18...20]), [7, 60, 0])
+        XCTAssertTrue(a.isValid)
+        XCTAssertFalse(BandAlarmRecord(id: 1, fireAt: .now, pattern: .strong, duration: 10).isValid)
+        XCTAssertEqual(BandCommand.setAlarm(a).frame(sequence: 3).count, 36)
+    }
+
+    func testNextOccurrence() {
+        var cal = Calendar(identifier: .gregorian)
+        cal.timeZone = TimeZone(identifier: "Asia/Riyadh")!
+        // Friday 27 Nov 2026, 22:00 Riyadh
+        let now = cal.date(from: DateComponents(year: 2026, month: 11, day: 27, hour: 22))!
+        let once = WakeAlarm(hour: 6, minute: 30).nextOccurrence(after: now, calendar: cal)!
+        XCTAssertEqual(cal.dateComponents([.day, .hour, .minute], from: once), DateComponents(day: 28, hour: 6, minute: 30))
+        // Weekdays only Sunday (1) -> 29 Nov
+        let sun = WakeAlarm(hour: 6, minute: 30, weekdays: [1]).nextOccurrence(after: now, calendar: cal)!
+        XCTAssertEqual(cal.component(.day, from: sun), 29)
+    }
+}

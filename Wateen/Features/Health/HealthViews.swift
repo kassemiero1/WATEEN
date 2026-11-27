@@ -7,7 +7,7 @@ import SwiftUI
 // screen keeps its full shape but shows honest empty states: an empty ring
 // track and a dash, never a fake zero.
 
-enum HealthRoute: Hashable { case sleep, strain }
+enum HealthRoute: Hashable { case sleep, strain, alarm }
 
 struct HealthView: View {
     @AppStorage(SettingsKey.featureCycle) private var cycle = false
@@ -42,6 +42,9 @@ struct HealthView: View {
                     HealthLinkRow(title: "Strain", detail: "Day strain, heart-rate zones and activities", symbol: "flame.fill",
                                   color: Palette.activity, stops: CategoryGradient.activity)
                 }
+                NavigationLink(value: HealthRoute.alarm) {
+                    AlarmLinkRow()
+                }
             }
             .buttonStyle(.plain)
 
@@ -61,6 +64,7 @@ struct HealthView: View {
             switch route {
             case .sleep: SleepView()
             case .strain: StrainView()
+            case .alarm: AlarmView()
             }
         }
     }
@@ -94,6 +98,37 @@ struct HealthLinkRow: View {
         .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
         .accessibilityHint("Opens \(title)")
+    }
+}
+
+/// Health row for the band alarm, showing the set time.
+struct AlarmLinkRow: View {
+    @AppStorage(SettingsKey.alarmOn) private var isOn = false
+    @AppStorage(SettingsKey.alarmMinutes) private var minutesOfDay = 7 * 60
+
+    var body: some View {
+        HStack(spacing: Spacing.m) {
+            Image(systemName: "alarm.fill")
+                .font(.body.weight(.semibold))
+                .foregroundStyle(Palette.sleep)
+                .frame(width: 40, height: 40)
+                .background(.wRaised, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 2) {
+                Text("Alarm").font(.body.weight(.semibold)).foregroundStyle(.wText)
+                Text("Silent wake-up, the band vibrates").font(.caption).foregroundStyle(.wText2)
+            }
+            Spacer()
+            Text(isOn ? String(format: "%02d:%02d", minutesOfDay / 60, minutesOfDay % 60) : "Off")
+                .font(.subheadline.weight(.semibold)).monospacedDigit()
+                .foregroundStyle(isOn ? Palette.textPrimary : Palette.textTertiary)
+            Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(.wText3)
+        }
+        .padding(Spacing.m)
+        .background(.wSurface, in: RoundedRectangle(cornerRadius: Radius.card, style: .continuous))
+        .contentShape(Rectangle())
+        .accessibilityElement(children: .combine)
+        .accessibilityHint("Opens the alarm")
     }
 }
 
