@@ -48,6 +48,7 @@ struct RamadanCard: View {
     let now: Date
     let waterToday: Double
     @AppStorage(SettingsKey.waterGoal) private var waterGoal = 2500.0
+    @State private var onLockScreen = LiveActivities.isRunning(.fasting)
 
     var body: some View {
         let day = RamadanSchedule.day(now: now)
@@ -74,8 +75,18 @@ struct RamadanCard: View {
                         .font(.footnote).foregroundStyle(.wText2)
                         .fixedSize(horizontal: false, vertical: true)
                 }
+                Button {
+                    Task {
+                        if onLockScreen { await LiveActivities.stop(.fasting); onLockScreen = false }
+                        else { onLockScreen = await LiveActivities.startFasting(day) }
+                    }
+                } label: {
+                    Label(onLockScreen ? "Remove from Lock Screen" : "Show on Lock Screen",
+                          systemImage: onLockScreen ? "xmark" : "lock.iphone")
+                        .frame(maxWidth: .infinity)
+                }
+                .buttonStyle(.wSecondary)
             }
         }
-        .accessibilityElement(children: .combine)
     }
 }

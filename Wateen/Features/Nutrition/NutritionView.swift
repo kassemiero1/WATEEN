@@ -154,6 +154,7 @@ private struct CaffeineCard: View {
     @AppStorage(SettingsKey.caffeineHalfLife) private var halfLife = 5.0
     @AppStorage(SettingsKey.caffeineSleepThreshold) private var threshold = 50.0
     @Environment(\.colorScheme) private var scheme
+    @State private var onLockScreen = LiveActivities.isRunning(.caffeine)
 
     var body: some View {
         let model = CaffeineModel(halfLifeHours: halfLife)
@@ -223,6 +224,19 @@ private struct CaffeineCard: View {
                 Text(summary(level: level, clearBy: clearBy))
                     .font(.footnote).foregroundStyle(.wText2)
                     .fixedSize(horizontal: false, vertical: true)
+                if let clearBy, clearBy > now.addingTimeInterval(600) {
+                    Button {
+                        Task {
+                            if onLockScreen { await LiveActivities.stop(.caffeine); onLockScreen = false }
+                            else { onLockScreen = await LiveActivities.startCaffeine(level: level, clearBy: clearBy, threshold: threshold) }
+                        }
+                    } label: {
+                        Label(onLockScreen ? "Remove from Lock Screen" : "Count down on Lock Screen",
+                              systemImage: onLockScreen ? "xmark" : "lock.iphone")
+                            .frame(maxWidth: .infinity)
+                    }
+                    .buttonStyle(.wSecondary)
+                }
             }
         }
     }

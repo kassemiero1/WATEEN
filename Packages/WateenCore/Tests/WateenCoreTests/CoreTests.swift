@@ -259,3 +259,28 @@ final class AITests: XCTestCase {
         XCTAssertNil(MealEstimate.parse("no json"))
     }
 }
+
+final class SleepPlanTests: XCTestCase {
+    func testPlan() {
+        var cal = Calendar(identifier: .gregorian); cal.timeZone = TimeZone(identifier: "Asia/Riyadh")!
+        let now = cal.date(from: DateComponents(year: 2026, month: 11, day: 27, hour: 12))!
+        let model = CaffeineModel(halfLifeHours: 5)
+        let plan = SleepPlan(now: now, wakeMinutes: 7 * 60, needHours: 8, caffeine: model, doses: [], threshold: 50, calendar: cal)
+        XCTAssertEqual(cal.dateComponents([.day, .hour, .minute], from: plan.bedtime), DateComponents(day: 27, hour: 22, minute: 45))
+        XCTAssertEqual(cal.dateComponents([.hour, .minute], from: plan.windDown), DateComponents(hour: 22, minute: 15))
+        XCTAssertEqual(plan.caffeineAtBedtime, 0, accuracy: 0.01)
+        // 95 mg needs about one half-life (5 h) to reach ~50 mg: cut-off near 17:30-18:00.
+        let cut = plan.coffeeCutoff!
+        let hours = plan.bedtime.timeIntervalSince(cut) / 3600
+        XCTAssertGreaterThan(hours, 4.5)
+        XCTAssertLessThan(hours, 5.5)
+        // Lots of caffeine already: no more coffee today.
+        let heavy = SleepPlan(now: now, wakeMinutes: 7 * 60, needHours: 8, caffeine: model,
+                              doses: [CaffeineDose(milligrams: 400, time: now)], threshold: 50, calendar: cal)
+        XCTAssertNil(heavy.coffeeCutoff)
+        // At 02:00 the wake time is this morning.
+        let late = cal.date(from: DateComponents(year: 2026, month: 11, day: 28, hour: 2))!
+        let p2 = SleepPlan(now: late, wakeMinutes: 7 * 60, needHours: 8, caffeine: model, doses: [], threshold: 50, calendar: cal)
+        XCTAssertEqual(cal.component(.day, from: p2.wake), 28)
+    }
+}

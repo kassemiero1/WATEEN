@@ -98,6 +98,10 @@ private struct TodayContent: View {
                     if water > 0 || kcal > 0 {
                         evidence(.measured, "Logged so far: \(Hydration.format(water)) of water, \(Int(kcal)) kcal.", note: nil)
                     }
+                    let plan = SleepPlanner.plan(entries: entries, now: now)
+                    let coffeeNote: String? = !showCaffeine_ ? nil
+                        : (plan.coffeeCutoff.map { "Last coffee by \($0.formatted(date: .omitted, time: .shortened))." } ?? "No more coffee today if you want to sleep well.")
+                    evidence(.estimate, "Bed by \(plan.bedtime.formatted(date: .omitted, time: .shortened)) for your sleep need.", note: coffeeNote)
                     if (!showCaffeine_ || caffeine < 1) && water == 0 && kcal == 0 {
                         evidence(.measured, "Nothing logged yet today.", note: "Use the buttons below to log a meal, water or caffeine.")
                     }

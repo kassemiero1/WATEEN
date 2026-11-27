@@ -12,6 +12,9 @@ struct AlarmView: View {
     @AppStorage(SettingsKey.alarmMinutes) private var minutesOfDay = 7 * 60
     @AppStorage(SettingsKey.alarmDays) private var dayMask = 0
     @AppStorage(SettingsKey.alarmStrength) private var strength: AlarmStrength = .strong
+    @AppStorage(SettingsKey.phoneAlarmOn) private var phoneOn = false
+    @AppStorage(SettingsKey.breathCheck) private var breathCheck = true
+    @State private var phoneStatus: String?
 
     @State private var status: String?
     @State private var testing = false
@@ -41,13 +44,13 @@ struct AlarmView: View {
                     HStack {
                         CardTitle(title: "Wake up", symbol: "alarm.fill", color: Palette.sleep)
                         Spacer()
-                        Toggle("Alarm on", isOn: $isOn.animation(.snappy)).labelsHidden().tint(Palette.sleep)
+                        Toggle("Band alarm on", isOn: $isOn.animation(.snappy)).labelsHidden().tint(Palette.sleep)
                     }
                     DatePicker("Time", selection: time, displayedComponents: .hourAndMinute)
                         .datePickerStyle(.wheel)
                         .labelsHidden()
                         .frame(maxWidth: .infinity)
-                        .opacity(isOn ? 1 : 0.45)
+                        .opacity(isOn || phoneOn ? 1 : 0.45)
                     Text(nextLine).font(.footnote).foregroundStyle(.wText2).contentTransition(.opacity)
                 }
             }
@@ -96,12 +99,41 @@ struct AlarmView: View {
                 }
             }
 
+            SectionHeader("iPhone alarm")
+            Card {
+                VStack(alignment: .leading, spacing: Spacing.s) {
+                    Toggle(isOn: $phoneOn.animation(.snappy)) {
+                        Label("Also ring the iPhone", systemImage: "iphone.radiowaves.left.and.right")
+                            .font(.subheadline.weight(.semibold))
+                    }
+                    .tint(Palette.sleep)
+                    Toggle(isOn: $breathCheck) {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text("Breathing check to stop").font(.subheadline.weight(.semibold))
+                            Text("Three slow breaths in Wateen. Until then it rings again every 3 minutes.")
+                                .font(.caption).foregroundStyle(.wText2)
+                        }
+                    }
+                    .tint(Palette.sleep)
+                    .disabled(!phoneOn)
+                    if let phoneStatus {
+                        Text(phoneStatus).font(.footnote).foregroundStyle(.wText2)
+                    }
+                    Button("Try the breathing check") {
+                        UserDefaults.standard.set(true, forKey: SettingsKey.pendingBreathCheck)
+                    }
+                    .font(.footnote.weight(.semibold))
+                }
+            }
+
             PendingNote(text: "The band holds the alarm itself, so it goes off even if your phone is in another room. It needs the band paired, which comes with the Bluetooth layer.")
         }
         .onChange(of: isOn) { arm() }
-        .onChange(of: minutesOfDay) { arm() }
-        .onChange(of: dayMask) { arm() }
+        .onChange(of: minutesOfDay) { arm(); armPhone() }
+        .onChange(of: dayMask) { arm(); armPhone() }
         .onChange(of: strength) { arm() }
+        .onChange(of: phoneOn) { armPhone() }
+        .onChange(of: breathCheck) { armPhone() }
     }
 
     /// Weekdays starting from the locale's first day.
@@ -111,10 +143,14 @@ struct AlarmView: View {
     }
 
     private var nextLine: String {
-        guard isOn else { return "Off" }
+        guard isOn || phoneOn else { return "Off" }
         guard let next = alarm.nextOccurrence(after: .now) else { return "—" }
         let mins = Int(next.timeIntervalSinceNow / 60)
         return "Rings \(next.formatted(.dateTime.weekday(.wide).hour().minute())), in \(mins / 60) h \(mins % 60) min"
+    }
+
+    private func armPhone() {
+        Task { phoneStatus = await PhoneAlarm.sync() }
     }
 
     private func arm() {

@@ -97,8 +97,10 @@ struct HealthLinkRow: View {
 
 /// Health row for the band alarm, showing the set time.
 struct AlarmLinkRow: View {
-    @AppStorage(SettingsKey.alarmOn) private var isOn = false
+    @AppStorage(SettingsKey.alarmOn) private var bandOn = false
+    @AppStorage(SettingsKey.phoneAlarmOn) private var phoneOn = false
     @AppStorage(SettingsKey.alarmMinutes) private var minutesOfDay = 7 * 60
+    private var isOn: Bool { bandOn || phoneOn }
 
     var body: some View {
         HStack(spacing: Spacing.m) {
@@ -110,7 +112,7 @@ struct AlarmLinkRow: View {
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 2) {
                 Text("Alarm").font(.body.weight(.semibold)).foregroundStyle(.wText)
-                Text("Silent wake-up, the band vibrates").font(.caption).foregroundStyle(.wText2)
+                Text("Band vibration, iPhone alarm, breathing check").font(.caption).foregroundStyle(.wText2)
             }
             Spacer()
             Text(isOn ? String(format: "%02d:%02d", minutesOfDay / 60, minutesOfDay % 60) : "Off")
@@ -187,7 +189,10 @@ struct SleepView: View {
                 StatTile(value: nil, label: "Skin temp")
             }
 
-            SectionHeader("Sleep need")
+            SectionHeader("Tonight")
+            SleepPlanCard(now: .now)
+
+            SectionHeader("Sleep need from the band")
             Card {
                 VStack(spacing: Spacing.xs) {
                     needRow("Your baseline", nil)

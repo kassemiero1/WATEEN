@@ -40,6 +40,12 @@ extension SettingsKey {
     static let ramadanMode = "ramadan.mode"
     static let suhoorEnd = "ramadan.suhoorEndMinutes"
     static let iftarTime = "ramadan.iftarMinutes"
+    static let sleepNeed = "sleep.needHours"
+    static let usualWake = "sleep.usualWakeMinutes"
+    static let windDownReminder = "sleep.windDownReminder"
+    static let phoneAlarmOn = "alarm.phoneOn"
+    static let breathCheck = "alarm.breathCheck"
+    static let pendingBreathCheck = "alarm.pendingBreathCheck"
 }
 
 enum RamadanMode: String, CaseIterable, Identifiable {

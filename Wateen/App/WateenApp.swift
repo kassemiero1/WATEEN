@@ -1,8 +1,13 @@
 import SwiftData
 import SwiftUI
+import UserNotifications
 
 @main
 struct WateenApp: App {
+    init() {
+        UNUserNotificationCenter.current().delegate = NotificationRouter.shared
+    }
+
     var body: some Scene {
         WindowGroup {
             RootView()
@@ -19,6 +24,7 @@ struct RootView: View {
     @AppStorage(SettingsKey.onboarded) private var onboarded = false
     @AppStorage(SettingsKey.appearance) private var appearance: Appearance = .automatic
     @Environment(\.scenePhase) private var scenePhase
+    @AppStorage(SettingsKey.pendingBreathCheck) private var pendingBreathCheck = false
     @Environment(\.modelContext) private var modelContext
 
     enum Tab: String { case today, nutrition, health, lab, coach }
@@ -45,6 +51,10 @@ struct RootView: View {
         .onChange(of: scenePhase) {
             // Deletes and goal changes reach the widget when you leave the app.
             if scenePhase != .active { WidgetSync.update(modelContext) }
+        }
+        .fullScreenCover(isPresented: $pendingBreathCheck) {
+            BreathingCheckView { pendingBreathCheck = false }
+                .preferredColorScheme(appearance.colorScheme)
         }
         .fullScreenCover(isPresented: Binding(get: { !onboarded }, set: { if !$0 { onboarded = true } })) {
             OnboardingView()

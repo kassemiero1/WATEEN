@@ -26,6 +26,7 @@ targets:
     platform: iOS
     sources:
       - path: Wateen
+      - path: Shared
     dependencies:
       - package: WateenCore
       - target: WateenWidget
@@ -48,6 +49,8 @@ targets:
         UISupportedInterfaceOrientations:
           - UIInterfaceOrientationPortrait
         ITSAppUsesNonExemptEncryption: false
+        NSAlarmKitUsageDescription: Wateen sets your wake-up alarm so it rings even in Silent mode.
+        NSSupportsLiveActivities: true
         NSCameraUsageDescription: Wateen uses the camera to scan food barcodes and take photos of meals for your AI to estimate.
         NSPhotoLibraryUsageDescription: Wateen lets you pick a meal photo for your AI to estimate.
         NSBluetoothAlwaysUsageDescription: Wateen connects to your Whoop band over Bluetooth to read your heart rate, sleep and activity.
@@ -66,10 +69,12 @@ targets:
     platform: iOS
     sources:
       - path: WateenWidget
+      - path: Shared
     dependencies:
       - package: WateenCore
       - sdk: WidgetKit.framework
       - sdk: SwiftUI.framework
+      - sdk: ActivityKit.framework
     entitlements:
       path: WateenWidget/WateenWidget.entitlements
       properties:

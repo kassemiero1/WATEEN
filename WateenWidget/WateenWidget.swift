@@ -134,5 +134,8 @@ struct WateenTodayWidget: Widget {
 
 @main
 struct WateenWidgets: WidgetBundle {
-    var body: some Widget { WateenTodayWidget() }
+    var body: some Widget {
+        WateenTodayWidget()
+        WateenLiveActivity()
+    }
 }
