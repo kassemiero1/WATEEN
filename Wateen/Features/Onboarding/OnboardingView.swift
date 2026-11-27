@@ -1,0 +1,377 @@
+import SwiftUI
+import WateenCore
+
+/// First-run setup, in the Atmosphere style: welcome, man or woman, features,
+/// body basics, goals, pair the band. Everything is stored on the iPhone and can
+/// be changed later in Settings, where setup can also be run again.
+struct OnboardingView: View {
+    enum Step: Int, CaseIterable { case welcome, sex, features, body, goals, band, done }
+
+    @Environment(\.dismiss) private var dismiss
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    @AppStorage(SettingsKey.onboarded) private var onboarded = false
+    @AppStorage(SettingsKey.sex) private var sex: Sex = .unset
+    @AppStorage(SettingsKey.birthYear) private var birthYear = 1995
+    @AppStorage(SettingsKey.heightCm) private var heightCm = 175.0
+    @AppStorage(SettingsKey.weightKg) private var weightKg = 75.0
+    @AppStorage(SettingsKey.featureCycle) private var cycle = false
+    @AppStorage(SettingsKey.featureCaffeine) private var caffeine = true
+    @AppStorage(SettingsKey.featureHijri) private var hijri = true
+    @AppStorage(SettingsKey.waterGoal) private var waterGoal = 2500.0
+    @AppStorage(SettingsKey.kcalGoal) private var kcalGoal = 2300.0
+    @AppStorage(SettingsKey.proteinGoal) private var proteinGoal = 140.0
+
+    @State private var step = Step.welcome
+    @State private var forward = true
+
+    var body: some View {
+        ZStack {
+            Palette.background.ignoresSafeArea()
+            AtmosphereGlow(style: glow)
+                .frame(height: 520)
+                .frame(maxHeight: .infinity, alignment: .top)
+                .offset(y: -120)
+                .ignoresSafeArea()
+                .animation(.easeInOut(duration: 0.8), value: step)
+
+            VStack(spacing: 0) {
+                if step != .welcome && step != .done { progress.padding(.top, Spacing.s) }
+                ZStack {
+                    content
+                        .id(step)
+                        .transition(reduceMotion ? .opacity : .asymmetric(
+                            insertion: .move(edge: forward ? .trailing : .leading).combined(with: .opacity),
+                            removal: .move(edge: forward ? .leading : .trailing).combined(with: .opacity)))
+                }
+                .frame(maxHeight: .infinity)
+                controls
+            }
+            .padding(.horizontal, Spacing.l)
+            .padding(.bottom, Spacing.m)
+        }
+        .interactiveDismissDisabled()
+    }
+
+    private var glow: GlowStyle {
+        switch step {
+        case .welcome, .done: .today
+        case .sex, .features: .coach
+        case .body, .goals: .nutrition
+        case .band: .strain
+        }
+    }
+
+    // MARK: Progress and controls
+
+    private var progress: some View {
+        HStack(spacing: 6) {
+            ForEach(1..<Step.done.rawValue, id: \.self) { i in
+                Capsule()
+                    .fill(i <= step.rawValue ? AnyShapeStyle(CategoryGradient.horizontal(CategoryGradient.ai)) : AnyShapeStyle(Palette.track))
+                    .frame(height: 4)
+            }
+        }
+        .animation(.spring(response: 0.4, dampingFraction: 0.85), value: step)
+        .accessibilityElement()
+        .accessibilityLabel("Step \(step.rawValue) of \(Step.done.rawValue - 1)")
+    }
+
+    private var controls: some View {
+        HStack(spacing: Spacing.s) {
+            if step != .welcome && step != .done {
+                Button { go(-1) } label: {
+                    Image(systemName: "chevron.left").frame(width: 20)
+                }
+                .buttonStyle(.wSecondary)
+                .accessibilityLabel("Back")
+            }
+            Button { primaryAction() } label: {
+                Text(primaryTitle).frame(maxWidth: .infinity)
+            }
+            .buttonStyle(.wPrimary)
+            .disabled(step == .sex && sex == .unset)
+            .opacity(step == .sex && sex == .unset ? 0.4 : 1)
+        }
+        .sensoryFeedback(.selection, trigger: step)
+    }
+
+    private var primaryTitle: String {
+        switch step {
+        case .welcome: "Get started"
+        case .band: "Pair later"
+        case .done: "Open Wateen"
+        default: "Continue"
+        }
+    }
+
+    private func primaryAction() {
+        if step == .done {
+            onboarded = true
+            dismiss()
+        } else {
+            go(1)
+        }
+    }
+
+    private func go(_ delta: Int) {
+        guard let next = Step(rawValue: step.rawValue + delta) else { return }
+        forward = delta > 0
+        withAnimation(reduceMotion ? .easeInOut(duration: 0.2) : .spring(response: 0.5, dampingFraction: 0.88)) {
+            step = next
+        }
+    }
+
+    // MARK: Steps
+
+    @ViewBuilder private var content: some View {
+        switch step {
+        case .welcome: welcome
+        case .sex: sexStep
+        case .features: featuresStep
+        case .body: bodyStep
+        case .goals: goalsStep
+        case .band: bandStep
+        case .done: doneStep
+        }
+    }
+
+    private var welcome: some View {
+        VStack(spacing: Spacing.l) {
+            Spacer()
+            DrawnMark(size: 120)
+            VStack(spacing: Spacing.xs) {
+                Text("Wateen").font(.largeTitle.bold()).foregroundStyle(.wText)
+                Text("وتين").font(.title2.weight(.semibold)).foregroundStyle(.wText2)
+            }
+            Text("Understand your body. Own your day.")
+                .font(.headline).foregroundStyle(.wText2)
+                .multilineTextAlignment(.center)
+            Spacer()
+            Text("Everything Wateen measures and works out stays on this iPhone.")
+                .font(.footnote).foregroundStyle(.wText3)
+                .multilineTextAlignment(.center)
+        }
+    }
+
+    private var sexStep: some View {
+        stepLayout(title: "About you", subtitle: "This sets your baselines and which features Wateen turns on. You can change it later.") {
+            HStack(spacing: Spacing.s) {
+                choiceCard(.man, title: "Man", symbol: "figure.stand")
+                choiceCard(.woman, title: "Woman", symbol: "figure.stand.dress")
+            }
+        }
+    }
+
+    private func choiceCard(_ value: Sex, title: String, symbol: String) -> some View {
+        let selected = sex == value
+        return Button {
+            withAnimation(.spring(response: 0.35, dampingFraction: 0.7)) {
+                sex = value
+                cycle = value == .woman
+            }
+        } label: {
+            VStack(spacing: Spacing.s) {
+                Image(systemName: symbol)
+                    .font(.system(size: 44, weight: .semibold))
+                    .foregroundStyle(selected ? AnyShapeStyle(CategoryGradient.diagonal(CategoryGradient.ai)) : AnyShapeStyle(Palette.textSecondary))
+                    .symbolEffect(.bounce, value: selected)
+                Text(title).font(.headline).foregroundStyle(.wText)
+            }
+            .frame(maxWidth: .infinity)
+            .padding(.vertical, Spacing.xl)
+            .background(.wSurface, in: RoundedRectangle(cornerRadius: Radius.card, style: .continuous))
+            .overlay {
+                RoundedRectangle(cornerRadius: Radius.card, style: .continuous)
+                    .strokeBorder(selected ? AnyShapeStyle(CategoryGradient.diagonal(CategoryGradient.ai)) : AnyShapeStyle(Color.clear), lineWidth: 2)
+            }
+            .scaleEffect(selected && !reduceMotion ? 1.03 : 1)
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(selected ? .isSelected : [])
+    }
+
+    private var featuresStep: some View {
+        stepLayout(title: "Your features", subtitle: sex == .woman
+                   ? "Picked for you. Cycle tracking uses your skin temperature and resting heart rate once the band is on."
+                   : "Picked for you. Turn on or off anything you like.") {
+            VStack(spacing: 0) {
+                featureRow("Recovery, sleep and strain", "From your band", symbol: "heart.fill", color: Palette.recovery, isOn: .constant(true), locked: true)
+                Divider().overlay(.wSeparator)
+                if sex == .woman {
+                    featureRow("Cycle tracking", "Phases, and how they shift your recovery", symbol: "circle.circle", color: Palette.sleep, isOn: $cycle)
+                    Divider().overlay(.wSeparator)
+                }
+                featureRow("Caffeine", "How much is still active, and when it's sleep-safe", symbol: "cup.and.saucer.fill", color: Palette.nutrition, isOn: $caffeine)
+                Divider().overlay(.wSeparator)
+                featureRow("Hijri date", "Shown next to today's date", symbol: "moon.stars.fill", color: Palette.ai, isOn: $hijri)
+            }
+            .padding(.horizontal, Spacing.m)
+            .background(.wSurface, in: RoundedRectangle(cornerRadius: Radius.card, style: .continuous))
+        }
+    }
+
+    private func featureRow(_ title: String, _ detail: String, symbol: String, color: Color, isOn: Binding<Bool>, locked: Bool = false) -> some View {
+        Toggle(isOn: isOn) {
+            HStack(spacing: Spacing.s) {
+                Image(systemName: symbol).foregroundStyle(color).frame(width: 28).accessibilityHidden(true)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(title).font(.subheadline.weight(.semibold)).foregroundStyle(.wText)
+                    Text(detail).font(.caption).foregroundStyle(.wText2)
+                }
+            }
+        }
+        .disabled(locked)
+        .tint(Palette.brand)
+        .padding(.vertical, 12)
+    }
+
+    private var bodyStep: some View {
+        stepLayout(title: "Body basics", subtitle: "Used for heart-rate zones, calories and strain. Rough numbers are fine.") {
+            VStack(spacing: 0) {
+                stepperRow("Born in", "\(birthYear)") { Stepper("", value: $birthYear, in: 1930...2015).labelsHidden() }
+                Divider().overlay(.wSeparator)
+                stepperRow("Height", "\(Int(heightCm)) cm") { Stepper("", value: $heightCm, in: 120...230, step: 1).labelsHidden() }
+                Divider().overlay(.wSeparator)
+                stepperRow("Weight", "\(Int(weightKg)) kg") { Stepper("", value: $weightKg, in: 35...220, step: 1).labelsHidden() }
+            }
+            .padding(.horizontal, Spacing.m)
+            .background(.wSurface, in: RoundedRectangle(cornerRadius: Radius.card, style: .continuous))
+        }
+    }
+
+    private var goalsStep: some View {
+        stepLayout(title: "Daily goals", subtitle: "Starting points. Wateen will suggest changes once it knows you.") {
+            VStack(spacing: 0) {
+                stepperRow("Water", Hydration.format(waterGoal)) { Stepper("", value: $waterGoal, in: 1000...5000, step: 250).labelsHidden() }
+                Divider().overlay(.wSeparator)
+                stepperRow("Calories", "\(Int(kcalGoal)) kcal") { Stepper("", value: $kcalGoal, in: 1200...4500, step: 50).labelsHidden() }
+                Divider().overlay(.wSeparator)
+                stepperRow("Protein", "\(Int(proteinGoal)) g") { Stepper("", value: $proteinGoal, in: 40...300, step: 5).labelsHidden() }
+            }
+            .padding(.horizontal, Spacing.m)
+            .background(.wSurface, in: RoundedRectangle(cornerRadius: Radius.card, style: .continuous))
+        }
+        .onAppear {
+            // Sensible starting points from body basics, only if still at the defaults.
+            if proteinGoal == 140 { proteinGoal = (weightKg * 1.6 / 5).rounded() * 5 }
+            if waterGoal == 2500 { waterGoal = (weightKg * 33 / 250).rounded() * 250 }
+        }
+    }
+
+    private func stepperRow<S: View>(_ title: String, _ value: String, @ViewBuilder stepper: () -> S) -> some View {
+        HStack {
+            Text(title).font(.subheadline).foregroundStyle(.wText)
+            Spacer()
+            Text(value).font(.subheadline.weight(.semibold)).monospacedDigit().foregroundStyle(.wText)
+                .contentTransition(.numericText())
+            stepper()
+        }
+        .padding(.vertical, 10)
+    }
+
+    private var bandStep: some View {
+        stepLayout(title: "Pair your band", subtitle: "Put your Whoop 5.0 on and keep it close to this iPhone.") {
+            VStack(spacing: Spacing.l) {
+                PairingPulse()
+                    .frame(height: 200)
+                Text("Pairing arrives with the Bluetooth update. You can pair later from Health.")
+                    .font(.footnote).foregroundStyle(.wText2)
+                    .multilineTextAlignment(.center)
+            }
+        }
+    }
+
+    private var doneStep: some View {
+        VStack(spacing: Spacing.l) {
+            Spacer()
+            ZStack {
+                Circle().fill(CategoryGradient.diagonal(CategoryGradient.recovery)).frame(width: 96, height: 96)
+                Image(systemName: "checkmark").font(.system(size: 40, weight: .bold)).foregroundStyle(.white)
+                    .symbolEffect(.bounce, value: step == .done)
+            }
+            .accessibilityHidden(true)
+            Text("You're set").font(.largeTitle.bold()).foregroundStyle(.wText)
+            Text("Wear the band tonight. Your first recovery score comes tomorrow morning.")
+                .font(.headline).foregroundStyle(.wText2)
+                .multilineTextAlignment(.center)
+            Spacer()
+        }
+        .sensoryFeedback(.success, trigger: step == .done)
+    }
+
+    private func stepLayout<C: View>(title: String, subtitle: String, @ViewBuilder content: () -> C) -> some View {
+        VStack(alignment: .leading, spacing: Spacing.l) {
+            VStack(alignment: .leading, spacing: Spacing.xs) {
+                Text(title).font(.largeTitle.bold()).foregroundStyle(.wText).accessibilityAddTraits(.isHeader)
+                Text(subtitle).font(.subheadline).foregroundStyle(.wText2).fixedSize(horizontal: false, vertical: true)
+            }
+            .padding(.top, Spacing.xl)
+            content()
+            Spacer()
+        }
+    }
+}
+
+// MARK: - Animations
+
+/// The waw mark drawing itself, then breathing softly.
+struct DrawnMark: View {
+    var size: CGFloat = 120
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var drawn: CGFloat = 0
+    @State private var breathe = false
+
+    var body: some View {
+        ZStack {
+            Circle()
+                .fill(RadialGradient(colors: [CategoryGradient.ai[1].opacity(0.45), .clear], center: .center, startRadius: 0, endRadius: size))
+                .frame(width: size * 2, height: size * 2)
+                .scaleEffect(breathe ? 1.08 : 0.92)
+                .opacity(drawn)
+            WateenMark()
+                .trim(from: 0, to: drawn)
+                .stroke(CategoryGradient.diagonal(CategoryGradient.ai), style: StrokeStyle(lineWidth: size / 10, lineCap: .round))
+                .frame(width: size, height: size)
+        }
+        .accessibilityHidden(true)
+        .onAppear {
+            if reduceMotion { drawn = 1; return }
+            withAnimation(.easeInOut(duration: 1.4)) { drawn = 1 }
+            withAnimation(.easeInOut(duration: 2.4).repeatForever(autoreverses: true).delay(1.4)) { breathe = true }
+        }
+    }
+}
+
+/// Rings rippling out from the band while it searches.
+struct PairingPulse: View {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var animate = false
+
+    var body: some View {
+        ZStack {
+            ForEach(0..<3, id: \.self) { i in
+                Circle()
+                    .stroke(CategoryGradient.diagonal(CategoryGradient.activity), lineWidth: 2)
+                    .scaleEffect(animate ? 1.6 : 0.6)
+                    .opacity(animate ? 0 : 0.8)
+                    .animation(reduceMotion ? nil : .easeOut(duration: 2.4).repeatForever(autoreverses: false).delay(Double(i) * 0.8), value: animate)
+            }
+            .frame(width: 120, height: 120)
+            RoundedRectangle(cornerRadius: 18, style: .continuous)
+                .fill(.wSurface)
+                .frame(width: 70, height: 96)
+                .overlay {
+                    RoundedRectangle(cornerRadius: 10, style: .continuous)
+                        .fill(Palette.raised)
+                        .frame(width: 44, height: 60)
+                }
+                .overlay {
+                    Image(systemName: "dot.radiowaves.right").foregroundStyle(Palette.activity)
+                }
+        }
+        .frame(maxWidth: .infinity)
+        .accessibilityLabel("Looking for your band")
+        .onAppear { animate = true }
+    }
+}

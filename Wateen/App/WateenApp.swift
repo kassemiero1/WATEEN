@@ -16,6 +16,8 @@ struct WateenApp: App {
 /// from Health and from the cards on Today.
 struct RootView: View {
     @SceneStorage("tab") private var tab = Tab.today
+    @AppStorage(SettingsKey.onboarded) private var onboarded = false
+    @AppStorage(SettingsKey.appearance) private var appearance: Appearance = .automatic
 
     enum Tab: String { case today, nutrition, health, lab, coach }
 
@@ -36,6 +38,11 @@ struct RootView: View {
             NavigationStack { CoachView() }
                 .tabItem { Label { Text("Coach") } icon: { Image("WateenMark") } }
                 .tag(Tab.coach)
+        }
+        .preferredColorScheme(appearance.colorScheme)
+        .fullScreenCover(isPresented: Binding(get: { !onboarded }, set: { if !$0 { onboarded = true } })) {
+            OnboardingView()
+                .preferredColorScheme(appearance.colorScheme)
         }
     }
 }

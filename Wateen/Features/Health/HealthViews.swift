@@ -10,6 +10,9 @@ import SwiftUI
 enum HealthRoute: Hashable { case sleep, strain }
 
 struct HealthView: View {
+    @AppStorage(SettingsKey.featureCycle) private var cycle = false
+    @AppStorage(SettingsKey.sex) private var sex: Sex = .unset
+
     var body: some View {
         Screen(title: "Health") {
             Text("Recovery, sleep and strain from your band.")
@@ -41,6 +44,16 @@ struct HealthView: View {
                 }
             }
             .buttonStyle(.plain)
+
+            if sex == .woman && cycle {
+                Card {
+                    VStack(alignment: .leading, spacing: Spacing.xs) {
+                        CardTitle(title: "Cycle", symbol: "circle.circle", color: Palette.sleep)
+                        Text("—").metric(MetricSize.card).foregroundStyle(.wText3)
+                        PendingNote(text: "Cycle phases come from nightly skin temperature and resting heart rate, after about one full cycle with the band.")
+                    }
+                }
+            }
 
             BandStatusRow()
         }

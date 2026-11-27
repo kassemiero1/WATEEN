@@ -7,6 +7,14 @@ struct SettingsView: View {
     @Environment(\.dismiss) private var dismiss
 
     @AppStorage(SettingsKey.hijriAdjustment) private var hijriAdjustment = 0
+    @AppStorage(SettingsKey.appearance) private var appearance: Appearance = .automatic
+    @AppStorage(SettingsKey.appIcon) private var appIcon: AppIconChoice = .automatic
+    @AppStorage(SettingsKey.onboarded) private var onboarded = false
+    @AppStorage(SettingsKey.sex) private var sex: Sex = .unset
+    @AppStorage(SettingsKey.featureCycle) private var cycle = false
+    @AppStorage(SettingsKey.featureCaffeine) private var caffeine = true
+    @AppStorage(SettingsKey.featureHijri) private var hijri = true
+    @State private var iconError = false
     @AppStorage(SettingsKey.waterGoal) private var waterGoal = 2500.0
     @AppStorage(SettingsKey.caffeineHalfLife) private var halfLife = 5.0
     @AppStorage(SettingsKey.caffeineSleepThreshold) private var threshold = 50.0
@@ -17,6 +25,59 @@ struct SettingsView: View {
 
     var body: some View {
         Form {
+            Section("Appearance") {
+                Picker("Theme", selection: $appearance) {
+                    ForEach(Appearance.allCases) { Text($0.title).tag($0) }
+                }
+                .pickerStyle(.segmented)
+                .listRowBackground(Color.clear)
+                .listRowInsets(EdgeInsets())
+            }
+
+            Section {
+                HStack(spacing: Spacing.m) {
+                    ForEach(AppIconChoice.allCases) { choice in
+                        Button {
+                            appIcon = choice
+                            Task { iconError = !(await AppIconChoice.apply(choice)) }
+                        } label: {
+                            VStack(spacing: 6) {
+                                Image(choice.preview)
+                                    .resizable()
+                                    .frame(width: 60, height: 60)
+                                    .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+                                    .overlay {
+                                        RoundedRectangle(cornerRadius: 14, style: .continuous)
+                                            .strokeBorder(appIcon == choice ? Palette.brand : Palette.separator, lineWidth: appIcon == choice ? 2.5 : 1)
+                                    }
+                                Text(choice.title).font(.caption.weight(.semibold))
+                                    .foregroundStyle(appIcon == choice ? Palette.brand : Palette.textSecondary)
+                            }
+                            .frame(maxWidth: .infinity)
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityAddTraits(appIcon == choice ? .isSelected : [])
+                    }
+                }
+                .padding(.vertical, 6)
+            } header: {
+                Text("App icon")
+            } footer: {
+                Text(iconError ? "iOS didn't allow the icon change. Try again." : "Automatic follows your iPhone's light or dark icon style.")
+            }
+
+            Section("You") {
+                Picker("Sex", selection: $sex) {
+                    Text("Not set").tag(Sex.unset)
+                    Text("Man").tag(Sex.man)
+                    Text("Woman").tag(Sex.woman)
+                }
+                if sex == .woman { Toggle("Cycle tracking", isOn: $cycle) }
+                Toggle("Caffeine", isOn: $caffeine)
+                Toggle("Hijri date", isOn: $hijri)
+                Button("Run setup again") { onboarded = false; dismiss() }
+            }
+
             Section {
                 Stepper(value: $hijriAdjustment, in: -2...2) {
                     LabeledContent("Adjustment", value: hijriAdjustment == 0 ? "None" : String(format: "%+d day%@", hijriAdjustment, abs(hijriAdjustment) == 1 ? "" : "s"))

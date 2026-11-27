@@ -41,6 +41,8 @@ private struct TodayContent: View {
     @AppStorage(SettingsKey.waterGoal) private var waterGoal = 2500.0
     @AppStorage(SettingsKey.kcalGoal) private var kcalGoal = 2300.0
     @AppStorage(SettingsKey.proteinGoal) private var proteinGoal = 140.0
+    @AppStorage(SettingsKey.featureHijri) private var showHijri = true
+    @AppStorage(SettingsKey.featureCaffeine) private var showCaffeine_ = true
     @State private var showMeal = false
     @State private var showCaffeine = false
     @State private var logged = 0
@@ -61,11 +63,14 @@ private struct TodayContent: View {
         Screen(title: greeting, glow: .today) {
             // Header: Gregorian and Hijri dates.
             VStack(alignment: .leading, spacing: 2) {
-                Text("\(now.formatted(.dateTime.weekday(.wide).day().month(.wide))) · \(hijri.englishText)")
+                Text(showHijri ? "\(now.formatted(.dateTime.weekday(.wide).day().month(.wide))) · \(hijri.englishText)"
+                               : now.formatted(.dateTime.weekday(.wide).day().month(.wide)))
                     .font(.footnote.weight(.semibold)).foregroundStyle(.wText2)
-                Text(hijri.arabicText)
-                    .font(.footnote).foregroundStyle(.wText3)
-                    .environment(\.layoutDirection, .rightToLeft)
+                if showHijri {
+                    Text(hijri.arabicText)
+                        .font(.footnote).foregroundStyle(.wText3)
+                        .environment(\.layoutDirection, .rightToLeft)
+                }
             }
             .padding(.top, -Spacing.m)
             .accessibilityElement(children: .combine)
@@ -81,14 +86,14 @@ private struct TodayContent: View {
                 VStack(alignment: .leading, spacing: Spacing.s) {
                     Text("Your recovery, sleep and strain start after your first night with the band.")
                         .font(.subheadline.weight(.semibold))
-                    if caffeine >= 1 {
+                    if showCaffeine_ && caffeine >= 1 {
                         evidence(.estimate, "About \(Int(caffeine.rounded())) mg of caffeine is still active.",
                                  note: clearBy.map { $0 == now ? "Already below the \(Int(threshold)) mg sleep-safe level." : "Below \(Int(threshold)) mg from about \($0.formatted(date: .omitted, time: .shortened))." })
                     }
                     if water > 0 || kcal > 0 {
                         evidence(.measured, "Logged so far: \(Hydration.format(water)) of water, \(Int(kcal)) kcal.", note: nil)
                     }
-                    if caffeine < 1 && water == 0 && kcal == 0 {
+                    if (!showCaffeine_ || caffeine < 1) && water == 0 && kcal == 0 {
                         evidence(.measured, "Nothing logged yet today.", note: "Use the buttons below to log a meal, water or caffeine.")
                     }
                 }
@@ -99,16 +104,18 @@ private struct TodayContent: View {
                 quickButton("Meal", symbol: "plus", color: Palette.nutrition) { showMeal = true }
                 quickButton("Water", symbol: "drop.fill", color: Palette.water) { logger.logWater(250); logged += 1 }
                     .accessibilityLabel("Log 250 millilitres of water")
-                Menu {
-                    ForEach(CaffeinePreset.all) { preset in
-                        Button("\(preset.name), \(Int(preset.milligrams)) mg") {
-                            logger.logCaffeine(preset.milligrams, label: preset.name); logged += 1
+                if showCaffeine_ {
+                    Menu {
+                        ForEach(CaffeinePreset.all) { preset in
+                            Button("\(preset.name), \(Int(preset.milligrams)) mg") {
+                                logger.logCaffeine(preset.milligrams, label: preset.name); logged += 1
+                            }
                         }
+                        Divider()
+                        Button("Custom amount or time…") { showCaffeine = true }
+                    } label: {
+                        quickLabel("Caffeine", symbol: "cup.and.saucer.fill", color: Palette.nutrition)
                     }
-                    Divider()
-                    Button("Custom amount or time…") { showCaffeine = true }
-                } label: {
-                    quickLabel("Caffeine", symbol: "cup.and.saucer.fill", color: Palette.nutrition)
                 }
             }
 

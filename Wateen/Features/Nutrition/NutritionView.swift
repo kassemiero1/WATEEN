@@ -21,6 +21,7 @@ private struct NutritionContent: View {
     @AppStorage(SettingsKey.carbsGoal) private var carbsGoal = 260.0
     @AppStorage(SettingsKey.fatGoal) private var fatGoal = 75.0
     @AppStorage(SettingsKey.waterGoal) private var waterGoal = 2500.0
+    @AppStorage(SettingsKey.featureCaffeine) private var caffeineOn = true
     @State private var showMeal = false
     @State private var showCaffeine = false
     @State private var logged = 0
@@ -60,7 +61,7 @@ private struct NutritionContent: View {
                 }
                 .buttonStyle(.wSecondary)
                 .accessibilityLabel("Log 250 millilitres of water")
-                Menu {
+                if caffeineOn { Menu {
                     ForEach(CaffeinePreset.all) { preset in
                         Button("\(preset.name), \(Int(preset.milligrams)) mg") {
                             logger.logCaffeine(preset.milligrams, label: preset.name); logged += 1
@@ -76,10 +77,13 @@ private struct NutritionContent: View {
                         .modifier(GlassCapsule())
                 }
                 .accessibilityLabel("Log caffeine")
+                }
             }
 
-            SectionHeader("Caffeine")
-            CaffeineCard(now: now, entries: entries)
+            if caffeineOn {
+                SectionHeader("Caffeine")
+                CaffeineCard(now: now, entries: entries)
+            }
 
             SectionHeader("Water")
             Card {
