@@ -41,7 +41,6 @@ targets:
         UISupportedInterfaceOrientations:
           - UIInterfaceOrientationPortrait
         ITSAppUsesNonExemptEncryption: false
-        NSLocationWhenInUseUsageDescription: Wateen uses your location only on this iPhone to calculate prayer times, sunrise and sunset. It is never sent anywhere.
         NSBluetoothAlwaysUsageDescription: Wateen connects to your Whoop band over Bluetooth to read your heart rate, sleep and activity.
     settings:
       base:

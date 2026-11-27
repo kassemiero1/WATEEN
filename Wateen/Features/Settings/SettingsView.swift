@@ -4,51 +4,23 @@ import WateenCore
 /// Settings use the native grouped form: it's a utility screen, and the system
 /// look is the most familiar and accessible choice here.
 struct SettingsView: View {
-    @EnvironmentObject private var location: LocationStore
     @Environment(\.dismiss) private var dismiss
 
     @AppStorage(SettingsKey.hijriAdjustment) private var hijriAdjustment = 0
-    @AppStorage(SettingsKey.hijriAtSunset) private var hijriAtSunset = true
     @AppStorage(SettingsKey.waterGoal) private var waterGoal = 2500.0
     @AppStorage(SettingsKey.caffeineHalfLife) private var halfLife = 5.0
     @AppStorage(SettingsKey.caffeineSleepThreshold) private var threshold = 50.0
+    @AppStorage(SettingsKey.kcalGoal) private var kcalGoal = 2300.0
+    @AppStorage(SettingsKey.proteinGoal) private var proteinGoal = 140.0
+    @AppStorage(SettingsKey.carbsGoal) private var carbsGoal = 260.0
+    @AppStorage(SettingsKey.fatGoal) private var fatGoal = 75.0
 
     var body: some View {
         Form {
             Section {
-                LabeledContent("Place", value: location.place?.name ?? "Not set")
-                Button {
-                    location.useCurrentLocation()
-                } label: {
-                    Label(location.isLocating ? "Locating…" : "Use my location", systemImage: "location.fill")
-                }
-                .disabled(location.isLocating)
-                Picker("City", selection: Binding(
-                    get: { location.place?.name ?? "" },
-                    set: { name in
-                        guard let city = CityPreset.all.first(where: { $0.name == name }) else { return }
-                        location.set(.init(name: city.name, latitude: city.latitude, longitude: city.longitude))
-                    })
-                ) {
-                    if let place = location.place, !CityPreset.all.contains(where: { $0.name == place.name }) {
-                        Text(place.name).tag(place.name)
-                    }
-                    ForEach(CityPreset.all) { Text($0.name).tag($0.name) }
-                }
-                if let error = location.errorMessage {
-                    Text(error).font(.footnote).foregroundStyle(.secondary)
-                }
-            } header: {
-                Text("Location")
-            } footer: {
-                Text("Used only on this iPhone to calculate sunrise, sunset and daylight.")
-            }
-
-            Section {
                 Stepper(value: $hijriAdjustment, in: -2...2) {
                     LabeledContent("Adjustment", value: hijriAdjustment == 0 ? "None" : String(format: "%+d day%@", hijriAdjustment, abs(hijriAdjustment) == 1 ? "" : "s"))
                 }
-                Toggle("New day starts at sunset", isOn: $hijriAtSunset)
             } header: {
                 Text("Hijri date")
             } footer: {
@@ -65,8 +37,20 @@ struct SettingsView: View {
                 Stepper(value: $threshold, in: 20...150, step: 10) {
                     LabeledContent("Sleep-friendly level", value: "\(Int(threshold)) mg")
                 }
+                Stepper(value: $kcalGoal, in: 1200...4500, step: 50) {
+                    LabeledContent("Daily calories", value: "\(Int(kcalGoal)) kcal")
+                }
+                Stepper(value: $proteinGoal, in: 40...300, step: 5) {
+                    LabeledContent("Protein", value: "\(Int(proteinGoal)) g")
+                }
+                Stepper(value: $carbsGoal, in: 50...500, step: 10) {
+                    LabeledContent("Carbs", value: "\(Int(carbsGoal)) g")
+                }
+                Stepper(value: $fatGoal, in: 20...200, step: 5) {
+                    LabeledContent("Fat", value: "\(Int(fatGoal)) g")
+                }
             } header: {
-                Text("Intake")
+                Text("Nutrition")
             } footer: {
                 Text("Most adults clear half their caffeine in about 5 hours, but it ranges from 3 to 7. Once the band is paired, Wateen can learn yours from sleep data.")
             }

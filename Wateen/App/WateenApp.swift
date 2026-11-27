@@ -3,12 +3,9 @@ import SwiftUI
 
 @main
 struct WateenApp: App {
-    @StateObject private var location = LocationStore()
-
     var body: some Scene {
         WindowGroup {
             RootView()
-                .environmentObject(location)
                 .tint(.wBrand)
         }
         .modelContainer(for: IntakeEntry.self)

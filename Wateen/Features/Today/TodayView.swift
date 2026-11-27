@@ -2,39 +2,16 @@ import SwiftData
 import SwiftUI
 import WateenCore
 
+/// Today, per the approved homepage: date header, Recovery ring, briefing,
+/// quick log, Body, Fuel, and the day's timeline. No weather, no sun times.
+/// Band metrics show honest empty states until the band is paired.
 struct TodayView: View {
-    @EnvironmentObject private var location: LocationStore
     @AppStorage(SettingsKey.hijriAdjustment) private var hijriAdjustment = 0
-    @AppStorage(SettingsKey.hijriAtSunset) private var hijriAtSunset = true
     @State private var showSettings = false
 
     var body: some View {
-        TimelineView(.periodic(from: .now, by: 30)) { context in
-            Screen(title: "Today", glow: .today) {
-                if let place = location.place {
-                    let sky = SkySnapshot(now: context.date, coordinates: place.coordinates,
-                                          hijriAdjustment: hijriAdjustment, hijriAtSunset: hijriAtSunset)
-                    DateHeader(now: context.date, hijri: sky.hijri)
-                    SunHero(sky: sky, placeName: place.name)
-                    SunList(sky: sky)
-                } else {
-                    DateHeader(now: context.date, hijri: HijriDate(context.date, adjustmentDays: hijriAdjustment))
-                    LocationSetupCard()
-                }
-                IntakeSummary(now: context.date)
-                SectionHeader("Your body")
-                VStack(spacing: Spacing.s) {
-                    NavigationLink(value: HealthRoute.sleep) {
-                        HealthLinkRow(title: "Sleep", detail: "Waiting for your band", symbol: "moon.fill",
-                                      color: Palette.sleep, stops: CategoryGradient.sleep)
-                    }
-                    NavigationLink(value: HealthRoute.strain) {
-                        HealthLinkRow(title: "Strain", detail: "Waiting for your band", symbol: "flame.fill",
-                                      color: Palette.activity, stops: CategoryGradient.activity)
-                    }
-                }
-                .buttonStyle(.plain)
-            }
+        TimelineView(.periodic(from: .now, by: 60)) { context in
+            TodayContent(now: context.date, hijri: HijriDate(context.date, adjustmentDays: hijriAdjustment))
         }
         .navigationDestination(for: HealthRoute.self) { route in
             switch route {
@@ -50,170 +27,296 @@ struct TodayView: View {
         }
         .sheet(isPresented: $showSettings) {
             NavigationStack { SettingsView() }
-                .environmentObject(location)
         }
     }
 }
 
-// MARK: - Header
-
-private struct DateHeader: View {
+private struct TodayContent: View {
     let now: Date
     let hijri: HijriDate
+    @Environment(\.modelContext) private var context
+    @Query(sort: \IntakeEntry.date) private var entries: [IntakeEntry]
+    @AppStorage(SettingsKey.caffeineHalfLife) private var halfLife = 5.0
+    @AppStorage(SettingsKey.caffeineSleepThreshold) private var threshold = 50.0
+    @AppStorage(SettingsKey.waterGoal) private var waterGoal = 2500.0
+    @AppStorage(SettingsKey.kcalGoal) private var kcalGoal = 2300.0
+    @AppStorage(SettingsKey.proteinGoal) private var proteinGoal = 140.0
+    @State private var showMeal = false
+    @State private var showCaffeine = false
+    @State private var logged = 0
 
     var body: some View {
-        VStack(alignment: .leading, spacing: Spacing.xxs) {
-            Text(now, format: .dateTime.weekday(.wide).day().month(.wide))
-                .capsLabel()
-            HStack(alignment: .firstTextBaseline, spacing: Spacing.xs) {
-                Text(hijri.englishText)
-                    .font(.headline)
-                    .foregroundStyle(.wText)
+        let dayStart = Calendar.current.startOfDay(for: now)
+        let today = entries.filter { $0.date >= dayStart && $0.date < dayStart.addingTimeInterval(86_400) }
+        let meals = today.filter { $0.kind == .meal }
+        let kcal = meals.reduce(0) { $0 + $1.amount }
+        let protein = meals.reduce(0) { $0 + ($1.protein ?? 0) }
+        let water = today.filter { $0.kind == .water }.reduce(0) { $0 + $1.amount }
+        let doses = entries.filter { $0.kind == .caffeine && $0.date > now.addingTimeInterval(-36 * 3600) }.caffeineDoses
+        let model = CaffeineModel(halfLifeHours: halfLife)
+        let caffeine = model.amount(at: now, doses: doses)
+        let clearBy = model.timeBelow(threshold, after: now, doses: doses)
+        let logger = IntakeLogger(context: context)
+
+        Screen(title: greeting, glow: .today) {
+            // Header: Gregorian and Hijri dates.
+            VStack(alignment: .leading, spacing: 2) {
+                Text("\(now.formatted(.dateTime.weekday(.wide).day().month(.wide))) · \(hijri.englishText)")
+                    .font(.footnote.weight(.semibold)).foregroundStyle(.wText2)
                 Text(hijri.arabicText)
-                    .font(.subheadline)
-                    .foregroundStyle(.wText2)
+                    .font(.footnote).foregroundStyle(.wText3)
                     .environment(\.layoutDirection, .rightToLeft)
             }
-            if hijri.isEvening {
-                Text("Hijri day began at sunset")
-                    .font(.footnote)
-                    .foregroundStyle(.wText3)
+            .padding(.top, -Spacing.m)
+            .accessibilityElement(children: .combine)
+
+            // Recovery hero.
+            RingSummary(progress: nil, stops: CategoryGradient.recovery, headline: "Waiting for your band",
+                        rows: [("HRV", "—"), ("Resting HR", "—"), ("Sleep", "—")]) {
+                RingCenter(value: nil, label: "Recovery")
             }
-        }
-        .accessibilityElement(children: .combine)
-    }
-}
 
-// MARK: - Hero
-
-private struct SunHero: View {
-    let sky: SkySnapshot
-    let placeName: String
-
-    var body: some View {
-        Card(hero: true, padding: Spacing.l) {
-            VStack(alignment: .leading, spacing: Spacing.m) {
-                if let next = sky.next {
-                    let remaining = max(0, next.time.timeIntervalSince(sky.now))
-                    Text(next.event == .sunset ? "Daylight left" : "Until sunrise").capsLabel()
-                    Countdown(seconds: remaining)
-                    Text("\(next.event.title) at \(next.time.formatted(date: .omitted, time: .shortened)) · \(placeName)")
-                        .font(.subheadline)
-                        .foregroundStyle(.wText2)
-                } else {
-                    Text("No sunrise or sunset today at \(placeName)").font(.headline).foregroundStyle(.wText)
-                }
-                SkyArc(sun: sky.sun, now: sky.now)
-                    .frame(height: 120)
-                    .padding(.top, Spacing.xs)
-            }
-        }
-        .accessibilityElement(children: .contain)
-    }
-}
-
-private struct Countdown: View {
-    let seconds: TimeInterval
-
-    var body: some View {
-        let totalMinutes = Int((seconds / 60).rounded(.up))
-        let h = totalMinutes / 60, m = totalMinutes % 60
-        HStack(alignment: .lastTextBaseline, spacing: Spacing.xs) {
-            if h > 0 {
-                Text("\(h):\(String(format: "%02d", m))").metric(MetricSize.hero).foregroundStyle(.wText)
-                Text("hrs").capsLabel()
-            } else {
-                Text("\(m)").metric(MetricSize.hero).foregroundStyle(.wText)
-                Text("min").capsLabel()
-            }
-        }
-        .contentTransition(.numericText())
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(h > 0 ? "In \(h) hours \(m) minutes" : "In \(m) minutes")
-    }
-}
-
-// MARK: - Sun list
-
-private struct SunList: View {
-    let sky: SkySnapshot
-
-    var body: some View {
-        let upcoming = SunEvent.allCases.first { ($0.time(in: sky.sun) ?? .distantPast) > sky.now }
-        VStack(alignment: .leading, spacing: Spacing.s) {
-            Text("Light today").sectionTitle()
-            VStack(spacing: 0) {
-                ForEach(SunEvent.allCases) { event in
-                    row(event, isNext: event == upcoming)
-                    if event != .lastLight { Divider().overlay(.wSeparator) }
-                }
-            }
-        }
-    }
-
-    private func row(_ event: SunEvent, isNext: Bool) -> some View {
-        let time = event.time(in: sky.sun)
-        let isPast = (time ?? .distantFuture) <= sky.now
-        return HStack(spacing: Spacing.s) {
-            Capsule()
-                .fill(isNext ? AnyShapeStyle(CategoryGradient.diagonal(CategoryGradient.sun)) : AnyShapeStyle(Color.clear))
-                .frame(width: 4, height: 22)
-                .accessibilityHidden(true)
-            Image(systemName: event.symbol)
-                .font(.footnote)
-                .foregroundStyle(isPast ? Palette.textTertiary : Palette.sun)
-                .frame(width: 22)
-                .accessibilityHidden(true)
-            Text(event.title)
-                .font(.body.weight(isNext ? .bold : .regular))
-                .foregroundStyle(isPast ? Palette.textTertiary : Palette.textPrimary)
-            Spacer()
-            if isNext { Text("Next").capsLabel(Palette.sun) }
-            Text(time?.formatted(date: .omitted, time: .shortened) ?? "—")
-                .font(.body.weight(isNext ? .bold : .medium))
-                .monospacedDigit()
-                .foregroundStyle(isPast ? Palette.textTertiary : Palette.textPrimary)
-        }
-        .padding(.vertical, 12)
-        .accessibilityElement(children: .combine)
-    }
-}
-
-// MARK: - Location setup
-
-private struct LocationSetupCard: View {
-    @EnvironmentObject private var location: LocationStore
-    var body: some View {
-        Card(hero: true, padding: Spacing.l) {
-            VStack(alignment: .leading, spacing: Spacing.m) {
-                Text("Set your location").font(.title2.weight(.bold).width(.condensed)).foregroundStyle(.wText)
-                Text("Sunrise, sunset and daylight are calculated on this iPhone. Your location never leaves it.")
-                    .font(.subheadline).foregroundStyle(.wText2)
-                    .fixedSize(horizontal: false, vertical: true)
-                HStack(spacing: Spacing.s) {
-                    Button {
-                        location.useCurrentLocation()
-                    } label: {
-                        Label(location.isLocating ? "Locating…" : "Use my location", systemImage: "location.fill")
+            // Briefing: only things Wateen actually knows today.
+            AICard(title: "Today's briefing") {
+                VStack(alignment: .leading, spacing: Spacing.s) {
+                    Text("Your recovery, sleep and strain start after your first night with the band.")
+                        .font(.subheadline.weight(.semibold))
+                    if caffeine >= 1 {
+                        evidence(.estimate, "About \(Int(caffeine.rounded())) mg of caffeine is still active.",
+                                 note: clearBy.map { $0 == now ? "Already below the \(Int(threshold)) mg sleep-safe level." : "Below \(Int(threshold)) mg from about \($0.formatted(date: .omitted, time: .shortened))." })
                     }
-                    .buttonStyle(.wPrimary)
-                    .disabled(location.isLocating)
+                    if water > 0 || kcal > 0 {
+                        evidence(.measured, "Logged so far: \(Hydration.format(water)) of water, \(Int(kcal)) kcal.", note: nil)
+                    }
+                    if caffeine < 1 && water == 0 && kcal == 0 {
+                        evidence(.measured, "Nothing logged yet today.", note: "Use the buttons below to log a meal, water or caffeine.")
+                    }
+                }
+            }
 
-                    Menu {
-                        ForEach(CityPreset.all) { city in
-                            Button(city.name) {
-                                location.set(.init(name: city.name, latitude: city.latitude, longitude: city.longitude))
-                            }
+            // Quick log.
+            HStack(spacing: Spacing.xs) {
+                quickButton("Meal", symbol: "plus", color: Palette.nutrition) { showMeal = true }
+                quickButton("Water", symbol: "drop.fill", color: Palette.water) { logger.logWater(250); logged += 1 }
+                    .accessibilityLabel("Log 250 millilitres of water")
+                Menu {
+                    ForEach(CaffeinePreset.all) { preset in
+                        Button("\(preset.name), \(Int(preset.milligrams)) mg") {
+                            logger.logCaffeine(preset.milligrams, label: preset.name); logged += 1
                         }
-                    } label: {
-                        Label("Pick a city", systemImage: "list.bullet")
                     }
-                    .buttonStyle(.wSecondary)
-                }
-                if let error = location.errorMessage {
-                    Text(error).font(.footnote).foregroundStyle(.wText2)
+                    Divider()
+                    Button("Custom amount or time…") { showCaffeine = true }
+                } label: {
+                    quickLabel("Caffeine", symbol: "cup.and.saucer.fill", color: Palette.nutrition)
                 }
             }
+
+            // Body.
+            SectionHeader("Body")
+            HStack(alignment: .top, spacing: Spacing.s) {
+                NavigationLink(value: HealthRoute.sleep) {
+                    bodyCard(title: "Sleep", symbol: "moon.fill", color: Palette.sleep, unit: nil, note: "No night yet")
+                }
+                NavigationLink(value: HealthRoute.strain) {
+                    bodyCard(title: "Activity", symbol: "bolt.fill", color: Palette.activity, unit: "strain", note: "No band data")
+                }
+            }
+            .buttonStyle(.plain)
+            Card {
+                VStack(alignment: .leading, spacing: Spacing.xs) {
+                    HStack(alignment: .top) {
+                        VStack(alignment: .leading, spacing: 4) {
+                            CardTitle(title: "Heart rate", symbol: "heart.fill", color: Palette.heartRate)
+                            valueLine(nil, unit: "bpm")
+                        }
+                        Spacer()
+                        VStack(alignment: .trailing, spacing: 4) {
+                            CardTitle(title: "HRV", symbol: "waveform.path.ecg", color: Palette.hrv)
+                            valueLine(nil, unit: "ms")
+                        }
+                    }
+                    PendingNote(text: "Live heart rate and your usual range appear once the band is paired.")
+                }
+            }
+
+            // Fuel.
+            SectionHeader(title: "Fuel") {
+                Button("Log") { showMeal = true }.font(.subheadline.weight(.semibold))
+            }
+            Card {
+                VStack(alignment: .leading, spacing: Spacing.s) {
+                    CardTitle(title: "Nutrition", symbol: "fork.knife", color: Palette.nutrition)
+                    HStack(alignment: .lastTextBaseline, spacing: 4) {
+                        Text(kcal.formatted(.number.precision(.fractionLength(0)))).metric(MetricSize.card).foregroundStyle(.wText)
+                        Text("of \(Int(kcalGoal)) kcal").font(.caption).foregroundStyle(.wText2)
+                    }
+                    Meter(value: kcal / max(kcalGoal, 1), stops: CategoryGradient.nutrition)
+                    Text("\(Int(protein)) of \(Int(proteinGoal)) g protein").font(.caption).foregroundStyle(.wText2)
+                    Divider().overlay(.wSeparator)
+                    HStack {
+                        VStack(alignment: .leading, spacing: 4) {
+                            CardTitle(title: "Water", symbol: "drop.fill", color: Palette.water)
+                            Text("\(Hydration.format(water)) of \(Hydration.format(waterGoal))")
+                                .font(.subheadline.weight(.semibold)).monospacedDigit().foregroundStyle(.wText)
+                            Drops(filled: Int((water / max(waterGoal, 1) * 10).rounded(.down)))
+                        }
+                        Spacer()
+                        Button { logger.logWater(250); logged += 1 } label: { Label("250 ml", systemImage: "plus") }
+                            .buttonStyle(.wSecondary)
+                    }
+                }
+            }
+
+            // Timeline.
+            SectionHeader("Today")
+            Timeline(entries: today, now: now)
+        }
+        .sensoryFeedback(.success, trigger: logged)
+        .sheet(isPresented: $showMeal) {
+            MealSheet { name, kcal, p, c, f, date in
+                logger.logMeal(name, kcal: kcal, protein: p, carbs: c, fat: f, at: date); logged += 1
+            }
+        }
+        .sheet(isPresented: $showCaffeine) {
+            CustomCaffeineSheet { mg, date in
+                logger.logCaffeine(mg, label: "Caffeine", at: date); logged += 1
+            }
+            .presentationDetents([.medium])
+        }
+    }
+
+    private var greeting: String {
+        switch Calendar.current.component(.hour, from: now) {
+        case 5..<12: "Good morning"
+        case 12..<17: "Good afternoon"
+        default: "Good evening"
+        }
+    }
+
+    private func evidence(_ kind: ClaimChip.Kind, _ text: String, note: String?) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: Spacing.xs) {
+            ClaimChip(kind: kind)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(text)
+                if let note { Text(note).font(.caption).foregroundStyle(.wText2) }
+            }
+        }
+    }
+
+    private func quickLabel(_ title: String, symbol: String, color: Color) -> some View {
+        HStack(spacing: 6) {
+            Image(systemName: symbol).foregroundStyle(color)
+            Text(title).foregroundStyle(.wText)
+        }
+        .font(.subheadline.weight(.semibold))
+        .frame(maxWidth: .infinity, minHeight: 44)
+        .modifier(GlassCapsule())
+    }
+
+    private func quickButton(_ title: String, symbol: String, color: Color, action: @escaping () -> Void) -> some View {
+        Button(action: action) { quickLabel(title, symbol: symbol, color: color) }
+            .buttonStyle(.plain)
+    }
+
+    private func valueLine(_ value: String?, unit: String?) -> some View {
+        HStack(alignment: .lastTextBaseline, spacing: 4) {
+            Text(value ?? "—").metric(MetricSize.card)
+                .foregroundStyle(value == nil ? Palette.textTertiary : Palette.textPrimary)
+            if let unit { Text(unit).font(.caption).foregroundStyle(.wText2) }
+        }
+    }
+
+    private func bodyCard(title: String, symbol: String, color: Color, unit: String?, note: String) -> some View {
+        VStack(alignment: .leading, spacing: 4) {
+            CardTitle(title: title, symbol: symbol, color: color)
+            valueLine(nil, unit: unit)
+            Text(note).font(.caption).foregroundStyle(.wText2)
+        }
+        .padding(Spacing.m)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(.wSurface, in: RoundedRectangle(cornerRadius: Radius.card, style: .continuous))
+        .contentShape(Rectangle())
+        .accessibilityElement(children: .combine)
+        .accessibilityHint("Opens \(title)")
+    }
+}
+
+/// The day as a list of what happened, with a "Now" marker.
+private struct Timeline: View {
+    let entries: [IntakeEntry]
+    let now: Date
+
+    private enum Item: Identifiable {
+        case entry(IntakeEntry)
+        case now(Date)
+        var id: String {
+            switch self {
+            case .entry(let e): String(describing: e.persistentModelID)
+            case .now: "now"
+            }
+        }
+        var date: Date {
+            switch self {
+            case .entry(let e): e.date
+            case .now(let d): d
+            }
+        }
+    }
+
+    var body: some View {
+        let items = (entries.map(Item.entry) + [.now(now)]).sorted { $0.date < $1.date }
+        VStack(spacing: 0) {
+            ForEach(items) { item in
+                row(item)
+            }
+        }
+        .padding(.horizontal, Spacing.m)
+        .padding(.vertical, 6)
+        .background(.wSurface, in: RoundedRectangle(cornerRadius: Radius.card, style: .continuous))
+    }
+
+    @ViewBuilder private func row(_ item: Item) -> some View {
+        HStack(alignment: .top, spacing: Spacing.s) {
+            Text(item.date.formatted(date: .omitted, time: .shortened))
+                .font(.caption).monospacedDigit().foregroundStyle(.wText2)
+                .frame(width: 62, alignment: .leading)
+            Circle()
+                .fill(dotColor(item))
+                .frame(width: 10, height: 10)
+                .padding(.top, 3)
+            VStack(alignment: .leading, spacing: 1) {
+                switch item {
+                case .now:
+                    Text("Now").font(.subheadline.weight(.bold)).foregroundStyle(.wText)
+                    if entries.isEmpty { Text("Logs you add today appear on this line.").font(.caption).foregroundStyle(.wText2) }
+                case .entry(let e):
+                    Text(e.label).font(.subheadline.weight(.semibold)).foregroundStyle(.wText)
+                    Text(detail(e)).font(.caption).foregroundStyle(.wText2)
+                }
+            }
+            Spacer()
+        }
+        .padding(.vertical, 9)
+        .accessibilityElement(children: .combine)
+    }
+
+    private func dotColor(_ item: Item) -> Color {
+        switch item {
+        case .now: Palette.textPrimary
+        case .entry(let e):
+            switch e.kind {
+            case .water: CategoryGradient.water[1]
+            case .caffeine, .meal: CategoryGradient.nutrition[2]
+            }
+        }
+    }
+
+    private func detail(_ e: IntakeEntry) -> String {
+        switch e.kind {
+        case .water: "\(Int(e.amount)) ml"
+        case .caffeine: "\(Int(e.amount)) mg caffeine"
+        case .meal: "\(Int(e.amount)) kcal" + (e.protein.map { ", \(Int($0)) g protein" } ?? "")
         }
     }
 }

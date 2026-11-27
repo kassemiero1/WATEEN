@@ -7,8 +7,8 @@ computed and stored on the iPhone.
 
 ## What works now (no band needed)
 
-- **Sun**: sunrise, sunset, first and last light, golden hour, solar noon and day length, computed on device and drawn as a live sky arc.
-- **Hijri date** from the Umm al-Qura calendar, with a ±2 day adjustment and the day rolling over at sunset.
+- **Today**: Gregorian and Hijri dates (Umm al-Qura, ±2 day adjustment), a briefing built only from what Wateen knows, quick logging and the day's timeline. No weather.
+- **Meals**: manual logging with calories and macros against daily goals.
 - **Caffeine**: one-tap logging and an estimated "caffeine in body" curve (absorption + your half-life), with the time you'll drop below a sleep-friendly level.
 - **Water**: quick logging, daily goal, 7-day history.
 - **Band layer**: the `BandTransport` interface and a `MockBand`. The real Bluetooth transport is a placeholder until it can be verified on the band.

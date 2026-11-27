@@ -234,7 +234,7 @@ private struct CaffeineCard: View {
 
 // MARK: - Pieces
 
-private struct Drops: View {
+struct Drops: View {
     let filled: Int
     var body: some View {
         HStack(spacing: 4) {
@@ -282,7 +282,7 @@ private struct MealRow: View {
 }
 
 /// Manual meal entry. Photo logging comes later.
-private struct MealSheet: View {
+struct MealSheet: View {
     let onSave: (String, Double, Double?, Double?, Double?, Date) -> Void
     @Environment(\.dismiss) private var dismiss
     @State private var name = ""
