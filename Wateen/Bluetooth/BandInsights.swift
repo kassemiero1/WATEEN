@@ -22,6 +22,8 @@ final class BandInsights: ObservableObject {
     @Published private(set) var recoveryHistory: [(day: Date, score: Int)] = []
     /// Last 7 days of strain and recovery (Whoop's numbers for imported days).
     @Published private(set) var week: [DaySummary] = []
+    /// Recovery is compared with nights from the same half of the cycle.
+    @Published private(set) var cycleMatched = false
 
     /// Nights still needed before recovery has a baseline.
     var calibrationNightsLeft: Int { max(0, 3 - baseline.nights) }
@@ -39,8 +41,11 @@ final class BandInsights: ObservableObject {
         let age = SettingsKey.age
         let female = (UserDefaults.standard.string(forKey: SettingsKey.sex) ?? "") == Sex.woman.rawValue
         let baseNeed = UserDefaults.standard.object(forKey: SettingsKey.sleepNeed) as? Double ?? 8
+        let cycleOn = female && UserDefaults.standard.bool(forKey: SettingsKey.featureCycle)
+        let starts = CycleStore.decode(UserDefaults.standard.string(forKey: SettingsKey.cycleStarts) ?? "")
+        let cycle: CycleModel? = cycleOn && !starts.isEmpty ? CycleModel(periodStarts: starts) : nil
         Task.detached(priority: .utility) {
-            let result = Self.compute(now: now, age: age, female: female, baseNeed: baseNeed)
+            let result = Self.compute(now: now, age: age, female: female, baseNeed: baseNeed, cycle: cycle)
             await MainActor.run {
                 self.night = result.night
                 self.recovery = result.recovery
@@ -51,6 +56,7 @@ final class BandInsights: ObservableObject {
                 self.sleepNeedHours = result.need
                 self.updated = now
                 self.monthNights = result.month
+                self.cycleMatched = result.cycleMatched
                 self.recoveryHistory = result.recoveries
                 self.week = result.week
                 self.running = false
@@ -66,12 +72,13 @@ final class BandInsights: ObservableObject {
         var nights: [SleepNight]
         var steps: Int?
         var need: Double?
+        var cycleMatched: Bool
         var month: [SleepNight]
         var recoveries: [(day: Date, score: Int)]
         var week: [DaySummary]
     }
 
-    nonisolated private static func compute(now: Date, age: Int, female: Bool, baseNeed: Double) -> Result {
+    nonisolated private static func compute(now: Date, age: Int, female: Bool, baseNeed: Double, cycle: CycleModel?) -> Result {
         let store = BandStore.shared
         let cal = Calendar.current
         let dayStart = cal.startOfDay(for: now)
@@ -90,7 +97,12 @@ final class BandInsights: ObservableObject {
             night = history.last.flatMap { cal.isDate($0.outOfBed, inSameDayAs: now) ? $0 : nil }
         }
         let past = history.filter { n in night.map { !cal.isDate(n.outOfBed, inSameDayAs: $0.outOfBed) } ?? true }
-        let baseline = Baseline(history: past)
+        var baseline = Baseline(history: past)
+        var cycleMatched = false
+        if let cycle, let n = night {
+            let aware = Baseline.cycleAware(history: past, cycle: cycle, tonight: n.inBed)
+            baseline = aware.baseline; cycleMatched = aware.matched
+        }
         let recovery = night.flatMap { RecoveryScore(night: $0, baseline: baseline, sleepNeedHours: baseNeed) }
 
         // Strain counts from waking (or midnight) to now.
@@ -126,7 +138,7 @@ final class BandInsights: ObservableObject {
 
         return Result(night: night, recovery: recovery, strain: strain, baseline: baseline,
                       nights: Array(history.suffix(7)), steps: records.contains { $0.steps != nil } ? stepCount : nil, need: need,
-                      month: month, recoveries: recoveries, week: week)
+                      cycleMatched: cycleMatched, month: month, recoveries: recoveries, week: week)
     }
 }
 

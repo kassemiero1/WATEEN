@@ -125,3 +125,19 @@ public struct DaySummary: Codable, Hashable, Sendable {
         self.day = day; self.strain = strain; self.recovery = recovery; self.source = source
     }
 }
+
+// MARK: - Cycle-aware baseline
+//
+// HRV tends to dip and resting HR to rise in the luteal phase. When cycle data
+// exists, tonight is compared with nights from the same half of the cycle
+// (luteal vs the rest), so a normal luteal dip isn't read as poor recovery.
+// Falls back to the full baseline until the matching half has 3+ nights.
+extension Baseline {
+    public static func cycleAware(history: [SleepNight], cycle: CycleModel, tonight: Date) -> (baseline: Baseline, matched: Bool) {
+        guard let phase = cycle.phase(on: tonight) else { return (Baseline(history: history), false) }
+        let luteal = phase == .luteal
+        let same = history.filter { n in cycle.phase(on: n.inBed).map { ($0 == .luteal) == luteal } ?? false }
+        let b = Baseline(history: same)
+        return b.isReady ? (b, true) : (Baseline(history: history), false)
+    }
+}

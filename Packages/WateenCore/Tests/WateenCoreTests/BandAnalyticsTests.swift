@@ -423,3 +423,27 @@ final class LiveOnlySleepTests: XCTestCase {
         XCTAssertLessThan(night.asleepMinutes / 60, 5)
     }
 }
+
+final class CycleBaselineTests: XCTestCase {
+    func testLutealNightsComparedWithLuteal() {
+        let cal = Calendar(identifier: .gregorian)
+        let t0 = Date(timeIntervalSince1970: 1_800_000_000)
+        let cycle = CycleModel(periodStarts: [t0, t0.addingTimeInterval(28 * 86400), t0.addingTimeInterval(56 * 86400)], calendar: cal)
+        var nights: [SleepNight] = []
+        for i in 0..<56 {
+            let bed: Date = t0.addingTimeInterval(Double(i) * 86400 + 3600)
+            let luteal: Bool = cycle.phase(on: bed) == .luteal
+            let hrv: Double = luteal ? 50 + Double(i % 3) : 65 + Double(i % 3)
+            nights.append(SleepNight(inBed: bed, outOfBed: bed.addingTimeInterval(27000), stages: [], asleepMinutes: 450, efficiency: 0.9,
+                                     latencyMinutes: 5, wakeups: 0, minutes: [:], rmssd: hrv, restingHR: 52, skinTemp: nil))
+        }
+        let tonight = t0.addingTimeInterval(56 * 86400 + 25 * 86400)
+        let aware = Baseline.cycleAware(history: nights, cycle: cycle, tonight: tonight)
+        XCTAssertTrue(aware.matched)
+        let night = SleepNight(inBed: tonight, outOfBed: tonight.addingTimeInterval(27000), stages: [], asleepMinutes: 450, efficiency: 0.9,
+                               latencyMinutes: 5, wakeups: 0, minutes: [:], rmssd: 51, restingHR: 52, skinTemp: nil)
+        let plain = RecoveryScore(night: night, baseline: Baseline(history: nights), sleepNeedHours: 8)!
+        let matched = RecoveryScore(night: night, baseline: aware.baseline, sleepNeedHours: 8)!
+        XCTAssertGreaterThan(matched.score, plain.score)
+    }
+}

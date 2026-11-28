@@ -17,7 +17,7 @@ struct HealthView: View {
 
     private var recoveryNote: String {
         if let r = insights.recovery {
-            return "HRV \(r.hrvZ >= 0 ? "above" : "below") your baseline, resting heart rate \(r.rhrZ <= 0 ? "at or below" : "above") it. From \(insights.baseline.nights) nights."
+            return "HRV \(r.hrvZ >= 0 ? "above" : "below") your baseline, resting heart rate \(r.rhrZ <= 0 ? "at or below" : "above") it. From \(insights.baseline.nights) nights\(insights.cycleMatched ? " in the same cycle phase" : "")."
         }
         if insights.night != nil {
             return "Learning your baseline: \(insights.calibrationNightsLeft) more night\(insights.calibrationNightsLeft == 1 ? "" : "s") before your first score."
