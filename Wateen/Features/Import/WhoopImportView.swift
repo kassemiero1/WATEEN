@@ -83,7 +83,7 @@ struct WhoopImportPanel: View {
                         working = false
                         self.error = (error as? WhoopExport.ImportError) == .noWhoopFiles || (error as? ZipReader.ZipError) != nil
                             ? "That doesn't look like a Whoop export. Choose the ZIP Whoop emailed you, or the CSV files inside it."
-                            : "Couldn't read it: \(error.localizedDescription)"
+                            : tr("Couldn't read it: %@", error.localizedDescription)
                     }
                 }
             }
@@ -119,7 +119,7 @@ struct WhoopImportPanel: View {
             Label("Whoop data imported", systemImage: "checkmark.circle.fill")
                 .font(.subheadline.weight(.semibold)).foregroundStyle(Palette.recovery)
             if let a = r.first, let b = r.last {
-                Text("\(r.days.count) days from \(a.formatted(date: .abbreviated, time: .omitted)) to \(b.formatted(date: .abbreviated, time: .omitted)), \(nights.count) nights and \(r.workouts.count) workouts.")
+                Text(tr("%lld days from %@ to %@, %lld nights and %lld workouts.", r.days.count, a.formatted(date: .abbreviated, time: .omitted), b.formatted(date: .abbreviated, time: .omitted), nights.count, r.workouts.count))
                     .font(.footnote).foregroundStyle(.wText2)
             }
             Text(nights.filter { $0.rmssd != nil && $0.restingHR != nil }.count >= 3

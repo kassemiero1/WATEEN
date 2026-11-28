@@ -92,7 +92,7 @@ final class WhoopBLETransport: NSObject, ObservableObject, BandTransport, @unche
     private func protectWhoopHistory(_ why: String) {
         guard !benchmark else { return }
         benchmark = true
-        sync = .failed("Switched to benchmark mode: \(why). Wateen won't touch history so the Whoop app keeps every night.")
+        sync = .failed(tr("Switched to benchmark mode: %@. Wateen won't touch history so the Whoop app keeps every night.", tr(why)))
     }
 
     // BandTransport streams.
@@ -399,7 +399,7 @@ final class WhoopBLETransport: NSObject, ObservableObject, BandTransport, @unche
             // was written (membership activated): stop before any ack.
             if UserDefaults.standard.bool(forKey: "band.wasLocked") {
                 UserDefaults.standard.set(false, forKey: "band.wasLocked")
-                protectWhoopHistory("the band unlocked after being locked")
+                protectWhoopHistory(tr("the band unlocked after being locked"))
             }
             detector.sawHistoryData()
             UnlockWindow.sawUnlocked()
@@ -462,7 +462,7 @@ extension WhoopBLETransport: CBCentralManagerDelegate {
             if phase != .connecting && phase != .connected { phase = .idle }
             if wantScan { beginScan() } else { reconnectSaved() }
         case .unauthorized:
-            phase = .unavailable("Bluetooth is off for Wateen. Turn it on in Settings > Wateen.")
+            phase = .unavailable(tr("Bluetooth is off for Wateen. Turn it on in Settings > Wateen."))
         case .poweredOff:
             phase = .unavailable("Bluetooth is off. Turn it on in Control Center.")
         case .unsupported:
@@ -548,7 +548,7 @@ extension WhoopBLETransport: CBPeripheralDelegate {
     func peripheral(_ p: CBPeripheral, didUpdateNotificationStateFor ch: CBCharacteristic, error: Error?) {
         if let error = error as NSError?, error.domain == CBATTErrorDomain,
            error.code == CBATTError.Code.insufficientAuthentication.rawValue || error.code == CBATTError.Code.insufficientEncryption.rawValue {
-            problem = "The band and this iPhone are out of step. In Settings > Bluetooth, tap ⓘ next to the band and choose Forget This Device. Make sure no other app is using the band, then pair again here."
+            problem = tr("The band and this iPhone are out of step. In Settings > Bluetooth, tap ⓘ next to the band and choose Forget This Device. Make sure no other app is using the band, then pair again here.")
             return
         }
         if ch.uuid == WhoopUUID.data && firmware != nil { sendHelloIfReady() }
@@ -562,7 +562,7 @@ extension WhoopBLETransport: CBPeripheralDelegate {
             firmware = Self.string(ch)
             if let fw = firmware, !isFake {
                 let last = UserDefaults.standard.string(forKey: "band.lastFirmware")
-                if let last, last != fw { protectWhoopHistory("the band's firmware changed (\(last) to \(fw))") }
+                if let last, last != fw { protectWhoopHistory(tr("the band's firmware changed (%@ to %@)", last, fw)) }
                 UserDefaults.standard.set(fw, forKey: "band.lastFirmware")
             }
             sendHelloIfReady()
@@ -595,7 +595,7 @@ extension WhoopBLETransport: CBPeripheralDelegate {
     }
 
     func peripheral(_ p: CBPeripheral, didWriteValueFor ch: CBCharacteristic, error: Error?) {
-        if let error { problem = "The band refused a command: \(error.localizedDescription)" }
+        if let error { problem = tr("The band refused a command: %@", error.localizedDescription) }
     }
 }
 

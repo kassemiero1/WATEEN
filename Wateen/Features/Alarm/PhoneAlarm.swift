@@ -122,7 +122,7 @@ enum AlarmKitBridge {
             PhoneAlarm.saveIDs([id])
             return "iPhone alarm set. It rings even in Silent mode."
         } catch {
-            return "iOS didn't accept the alarm: \(error.localizedDescription)"
+            return tr("iOS didn't accept the alarm: %@", error.localizedDescription)
         }
     }
 

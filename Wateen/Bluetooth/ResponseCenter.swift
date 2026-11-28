@@ -37,7 +37,7 @@ final class ResponseCenter: ObservableObject {
                                : tr("Resting heart rate fell %lld bpm in the 90 minutes after %@, compared with the hour before.", d, label))
             : tr("No clear heart-rate change after %@ (within %lld bpm of the hour before).", label, max(d, 1))
         if let b = r.beforeRMSSD, let a = r.afterRMSSD, abs(a - b) / b >= 0.15 {
-            s += " HRV went from \(Int(b)) to \(Int(a)) ms."
+            s += " " + tr("HRV went from %lld to %lld ms.", Int(b), Int(a))
         }
         return s
     }

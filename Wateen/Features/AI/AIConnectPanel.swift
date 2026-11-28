@@ -38,7 +38,7 @@ struct AIConnectPanel: View {
                                     in: RoundedRectangle(cornerRadius: 14, style: .continuous))
                     }
                     .buttonStyle(.plain)
-                    .accessibilityLabel("\(p.title), \(p.company)")
+                    .accessibilityLabel("\(tr(p.title)), \(p.company)")
                     .accessibilityAddTraits(provider == p ? .isSelected : [])
                 }
             }
@@ -118,13 +118,13 @@ struct AIConnectPanel: View {
             Group {
                 switch status {
                 case .ok:
-                    Label("Connected to \(provider.title). Coach and AI meal logging are on.", systemImage: "checkmark.circle.fill")
+                    Label(tr("Connected to %@. Coach and AI meal logging are on.", tr(provider.title)), systemImage: "checkmark.circle.fill")
                         .foregroundStyle(Palette.recovery)
                 case .failed(let message):
                     Label(message, systemImage: "exclamationmark.triangle.fill").foregroundStyle(Palette.alert)
                 case nil:
                     if connected {
-                        Label("Connected to \(AIStore.provider.title) · \(AIStore.model(for: AIStore.provider))", systemImage: "checkmark.circle.fill")
+                        Label(tr("Connected to %@ · %@", tr(AIStore.provider.title), AIStore.model(for: AIStore.provider)), systemImage: "checkmark.circle.fill")
                             .foregroundStyle(Palette.recovery)
                     }
                 }
@@ -133,7 +133,7 @@ struct AIConnectPanel: View {
             .transition(.opacity)
 
             if connected {
-                Button("Disconnect", role: .destructive) {
+                Button("Unlink", role: .destructive) {
                     AIStore.setKey("", for: provider)
                     key = ""
                     connected = false
@@ -142,7 +142,7 @@ struct AIConnectPanel: View {
                 .font(.footnote.weight(.semibold))
             }
 
-            Text("Your key is stored in this iPhone's Keychain and only sent to \(provider == .compatible ? "the address above" : provider.company). Coach sends your logged numbers with each question; you pay the provider for what you use.")
+            Text(tr("Your key is stored in this iPhone's Keychain and only sent to %@. Coach sends your logged numbers with each question; you pay the provider for what you use.", provider == .compatible ? tr("the address above") : provider.company))
                 .font(.caption).foregroundStyle(.wText3)
                 .fixedSize(horizontal: false, vertical: true)
         }
@@ -204,7 +204,7 @@ struct AIConnectPanel: View {
             connected = true
             status = .ok
         } catch {
-            status = .failed((error as? LocalizedError)?.errorDescription ?? error.localizedDescription)
+            status = .failed(aiErrorText(error))
         }
     }
 }
@@ -268,7 +268,7 @@ struct ModelBrowser: View {
                     models = try await AIClient.listModels(baseURL: baseURL, apiKey: apiKey.trimmingCharacters(in: .whitespacesAndNewlines))
                     if models.isEmpty { error = "That address didn't return a model list." }
                 } catch {
-                    self.error = (error as? LocalizedError)?.errorDescription ?? error.localizedDescription
+                    self.error = aiErrorText(error)
                 }
                 loading = false
             }

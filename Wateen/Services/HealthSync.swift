@@ -70,7 +70,7 @@ enum HealthSync {
                 signingBlocked = true
                 lastProblem = signingMessage
             } else {
-                lastProblem = "Apple Health didn't allow access (\(text))."
+                lastProblem = tr("Apple Health didn't allow access (%@).", text)
             }
             return false
         }

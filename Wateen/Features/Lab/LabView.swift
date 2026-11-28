@@ -78,7 +78,7 @@ struct LabView: View {
                     CardTitle(title: "Resting HR", symbol: "heart.fill", color: Palette.heartRate)
                     Text(rhrs.last.map { "\(Int($0.rounded()))" } ?? "—").metric(MetricSize.card)
                         .foregroundStyle(rhrs.isEmpty ? Palette.textTertiary : Palette.textPrimary)
-                    Text(rhrs.count >= 2 ? "bpm · 30-day avg \(Int((rhrs.reduce(0, +) / Double(rhrs.count)).rounded()))" : "bpm")
+                    Text(rhrs.count >= 2 ? tr("bpm · 30-day avg %lld", Int((rhrs.reduce(0, +) / Double(rhrs.count)).rounded())) : tr("bpm"))
                         .font(.caption).foregroundStyle(.wText2)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -88,7 +88,7 @@ struct LabView: View {
                     CardTitle(title: "Recovery", symbol: "circle.dashed", color: Palette.recovery)
                     Text(recs.isEmpty ? "—" : "\(recs.reduce(0, +) / recs.count)%").metric(MetricSize.card)
                         .foregroundStyle(recs.isEmpty ? Palette.textTertiary : Palette.textPrimary)
-                    Text(recs.isEmpty ? "30-day average" : "30-day average, \(recs.count) days").font(.caption).foregroundStyle(.wText2)
+                    Text(recs.isEmpty ? tr("30-day average") : tr("30-day average, %lld days", recs.count)).font(.caption).foregroundStyle(.wText2)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
             }

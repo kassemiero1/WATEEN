@@ -224,7 +224,7 @@ struct MetricBoardView: View {
                             Text(BoardFormat.miss(v, board.metric)).font(.caption).monospacedDigit()
                         }
                         Text(tr(v.info.note)).font(.caption).foregroundStyle(.wText2)
-                        Text("\(v.pairs) night\(v.pairs == 1 ? "" : "s") compared").font(.caption2).foregroundStyle(.wText3)
+                        Text(tr(v.pairs == 1 ? "%lld night compared" : "%lld nights compared", v.pairs)).font(.caption2).foregroundStyle(.wText3)
                         if let t = BoardFormat.test(v, board.metric) {
                             Text(t).font(.caption2.weight(.semibold)).foregroundStyle(.wText2)
                         }
@@ -402,7 +402,7 @@ struct ScreenshotImportView: View {
             }
             segments = r.segments
         } catch {
-            self.error = (error as? LocalizedError)?.errorDescription ?? error.localizedDescription
+            self.error = aiErrorText(error)
         }
     }
 }

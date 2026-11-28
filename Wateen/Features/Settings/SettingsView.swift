@@ -214,7 +214,7 @@ struct SettingsView: View {
             } header: {
                 Text("Body and calories")
             } footer: {
-                Text("Mifflin-St Jeor resting energy (\(Int(target.restingKcal)) kcal) times your activity, then adjusted for your goal. Carbs \(Int(target.carbsG)) g and fat \(Int(target.fatG)) g fill the rest.")
+                Text(tr("Mifflin-St Jeor resting energy (%lld kcal) times your activity, then adjusted for your goal. Carbs %lld g and fat %lld g fill the rest.", Int(target.restingKcal), Int(target.carbsG), Int(target.fatG)))
             }
 
             Section {

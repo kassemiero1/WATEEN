@@ -42,7 +42,7 @@ enum MorningSummary {
         guard UserDefaults.standard.double(forKey: lastNotifiedKey) != stamp else { return }
         UserDefaults.standard.set(stamp, forKey: lastNotifiedKey)
         let c = UNMutableNotificationContent()
-        c.title = String(localized: "Recovery ready")
+        c.title = tr("Recovery ready")
         c.body = sentence(score: recovery.score, level: recovery.level, asleep: night.asleepMinutes)
         c.sound = nil
         UNUserNotificationCenter.current().add(UNNotificationRequest(identifier: "recovery.ready", content: c, trigger: nil))
@@ -52,10 +52,10 @@ enum MorningSummary {
         let h = Int(asleep) / 60, m = Int(asleep) % 60
         let advice: String
         switch level {
-        case .high: advice = String(localized: "ready to push")
-        case .medium: advice = String(localized: "train with care")
-        case .low: advice = String(localized: "take it easy")
+        case .high: advice = tr("ready to push")
+        case .medium: advice = tr("train with care")
+        case .low: advice = tr("take it easy")
         }
-        return String(localized: "Recovery \(score)%, \(advice). You slept \(h) h \(m) min.")
+        return tr("Recovery %lld%%, %@. You slept %lld h %lld min.", score, advice, h, m)
     }
 }

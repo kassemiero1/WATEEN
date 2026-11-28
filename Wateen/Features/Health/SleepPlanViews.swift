@@ -44,7 +44,7 @@ enum SleepPlanner {
         if minutes < 0 { minutes += 1440 }
         let content = UNMutableNotificationContent()
         content.title = "Time to wind down"
-        content.body = "Lights low, screens away. Bed in 30 minutes for \(need.formatted()) hours before you wake."
+        content.body = tr("Lights low, screens away. Bed in 30 minutes for %@ hours before you wake.", need.formatted())
         content.sound = .default
         let trigger = UNCalendarNotificationTrigger(dateMatching: DateComponents(hour: minutes / 60, minute: minutes % 60), repeats: true)
         center.add(UNNotificationRequest(identifier: "wateen.winddown", content: content, trigger: trigger))

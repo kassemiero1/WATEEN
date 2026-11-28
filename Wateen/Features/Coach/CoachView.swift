@@ -132,7 +132,7 @@ struct CoachView: View {
                 let reply = try await client.complete(system: system, messages: history)
                 messages.append(AIMessage(role: .assistant, text: reply))
             } catch {
-                self.error = (error as? LocalizedError)?.errorDescription ?? error.localizedDescription
+                self.error = aiErrorText(error)
             }
         }
     }

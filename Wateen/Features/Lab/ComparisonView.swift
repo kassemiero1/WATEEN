@@ -30,7 +30,7 @@ struct ComparisonView: View {
                             HStack {
                                 Text(tr(a.metric)).font(.subheadline.weight(.semibold))
                                 Spacer()
-                                Text("\(a.pairs) day\(a.pairs == 1 ? "" : "s")").font(.caption).foregroundStyle(.wText2)
+                                Text(tr(a.pairs == 1 ? "%lld day" : "%lld days", a.pairs)).font(.caption).foregroundStyle(.wText2)
                             }
                             Text(detail(a)).font(.caption).foregroundStyle(.wText2).monospacedDigit()
                         }

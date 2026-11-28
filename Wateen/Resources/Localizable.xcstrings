@@ -987,7 +987,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "اتصل"
+            "value": "وصّل"
           }
         }
       }
@@ -1357,7 +1357,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "قطع الاتصال"
+            "value": "افصل"
           }
         }
       }
@@ -1657,7 +1657,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "خلص"
+            "value": "خلصت"
           }
         }
       }
@@ -1707,7 +1707,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "انسَ"
+            "value": "شيله"
           }
         }
       }
@@ -1717,7 +1717,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "انسَ السوار"
+            "value": "شيل السوار"
           }
         }
       }
@@ -1727,7 +1727,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "تبي تنسى هالسوار؟"
+            "value": "تبي تشيل هالسوار؟"
           }
         }
       }
@@ -2117,7 +2117,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "الإفطار"
+            "value": "الفطور"
           }
         }
       }
@@ -4318,7 +4318,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "كافيين ما يأثر على نومك"
+            "value": "كافيين ما يأثر على النوم"
           }
         }
       }
@@ -6689,7 +6689,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "صدق في %lld%% من %lld ليالي · %lld بدونه"
+            "value": "صار في %lld%% من %lld ليلة · %lld ليلة بدونه"
           }
         }
       }
@@ -6699,7 +6699,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "%lld يوم من %@ إلى %@، فيها %lld ليلة و%lld تمرين."
+            "value": "%lld أيام من %@ إلى %@، و%lld ليالي و%lld تمارين."
           }
         }
       }
@@ -6809,7 +6809,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "تعافيك %lld%%، %@. نمت %lld س %lld د."
+            "value": "التعافي %lld%%، %@. نمت %lld س %lld د."
           }
         }
       }
@@ -8119,6 +8119,686 @@
           "stringUnit": {
             "state": "translated",
             "value": "ما استوردت من Whoop للحين."
+          }
+        }
+      }
+    },
+    "Unlink": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "إلغاء الربط"
+          }
+        }
+      }
+    },
+    "Other": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "غيرها"
+          }
+        }
+      }
+    },
+    "the address above": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "العنوان اللي فوق"
+          }
+        }
+      }
+    },
+    "Your key is stored in this iPhone's Keychain and only sent to %@. Coach sends your logged numbers with each question; you pay the provider for what you use.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مفتاحك محفوظ في سلسلة المفاتيح بجوالك، وما يروح إلا لـ %@. المدرّب يرسل أرقامك المسجّلة مع كل سؤال، والدفع يكون للمزوّد حسب استخدامك."
+          }
+        }
+      }
+    },
+    "Connected to %@ · %@": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مربوط بـ %@ · %@"
+          }
+        }
+      }
+    },
+    "%@, %lld mg": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@، %lld ملغ"
+          }
+        }
+      }
+    },
+    "Espresso": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "إسبريسو"
+          }
+        }
+      }
+    },
+    "Arabic coffee": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "قهوة عربية"
+          }
+        }
+      }
+    },
+    "Tea": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "شاي"
+          }
+        }
+      }
+    },
+    "Energy drink": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مشروب طاقة"
+          }
+        }
+      }
+    },
+    "Cola": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "كولا"
+          }
+        }
+      }
+    },
+    "mg": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ملغ"
+          }
+        }
+      }
+    },
+    "ms": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ms"
+          }
+        }
+      }
+    },
+    "Mifflin-St Jeor resting energy (%lld kcal) times your activity, then adjusted for your goal. Carbs %lld g and fat %lld g fill the rest.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "حرقك وأنت مرتاح حسب معادلة ميفلين-سانت جيور (%lld سعرة) مضروب في نشاطك، وبعدين معدّل حسب هدفك. والباقي كربوهيدرات %lld غ ودهون %lld غ."
+          }
+        }
+      }
+    },
+    "with": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "معه"
+          }
+        }
+      }
+    },
+    "without": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "بدونه"
+          }
+        }
+      }
+    },
+    "Late meal": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "عشا متأخر"
+          }
+        }
+      }
+    },
+    "Caffeine after 2 PM": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "كافيين بعد ٢ الظهر"
+          }
+        }
+      }
+    },
+    "Hard training day": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يوم تمرين قوي"
+          }
+        }
+      }
+    },
+    "deep sleep": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "النوم العميق"
+          }
+        }
+      }
+    },
+    "time to fall asleep": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "وقت ما تنام"
+          }
+        }
+      }
+    },
+    "next night's HRV": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تقلّب النبض الليلة اللي بعدها"
+          }
+        }
+      }
+    },
+    "Compares %@ during the experiment with the %lld days before. Needs 4+ nights on each side.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يقارن %@ وقت التجربة مع %lld أيام قبلها. يحتاج ٤ ليالي أو أكثر في كل جهة."
+          }
+        }
+      }
+    },
+    "Day %lld of %lld": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يوم %lld من %lld"
+          }
+        }
+      }
+    },
+    "%lld night compared": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "قارنّا ليلة وحدة"
+          }
+        }
+      }
+    },
+    "%lld nights compared": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "قارنّا %lld ليالي"
+          }
+        }
+      }
+    },
+    "%lld day": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يوم واحد"
+          }
+        }
+      }
+    },
+    "%lld days": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld أيام"
+          }
+        }
+      }
+    },
+    "to": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "إلى"
+          }
+        }
+      }
+    },
+    "bpm · 30-day avg %lld": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "نبضة/د · معدل ٣٠ يوم %lld"
+          }
+        }
+      }
+    },
+    "30-day average, %lld days": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "معدل ٣٠ يوم، %lld أيام"
+          }
+        }
+      }
+    },
+    "Couldn't read it: %@": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ما قدرنا نقراه: %@"
+          }
+        }
+      }
+    },
+    "%@ · %lld min · avg %lld bpm": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ · %lld دقيقة · معدل %lld نبضة/د"
+          }
+        }
+      }
+    },
+    "%@ · %lld min · added by you": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ · %lld دقيقة · أنت ضفته"
+          }
+        }
+      }
+    },
+    "%@ · %lld day left": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ · باقي يوم"
+          }
+        }
+      }
+    },
+    "%@ · %lld days left": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ · باقي %lld أيام"
+          }
+        }
+      }
+    },
+    "about %lld day left": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "باقي تقريباً يوم"
+          }
+        }
+      }
+    },
+    "about %lld days left": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "باقي تقريباً %lld أيام"
+          }
+        }
+      }
+    },
+    "Your data stays on this iPhone. To pair again, also forget it in Settings > Bluetooth.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "بياناتك تبقى في جوالك. وإذا بتربطه مرة ثانية، شيله بعد من الإعدادات > بلوتوث."
+          }
+        }
+      }
+    },
+    "Wateen only listens: it records live heart rate next to the Whoop app and sends nothing to the band. It never downloads or clears history, so Whoop scores every night and you can compare. Turn on \"Broadcast Heart Rate\" in the Whoop app so the live stream is available.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "وتين بس يسمع: يسجّل النبض المباشر جنب تطبيق Whoop وما يرسل شي للسوار. ما ينزّل السجل ولا يمسحه، فـ Whoop يقيّم كل ليلة وتقدر تقارن. شغّل \"Broadcast Heart Rate\" في تطبيق Whoop عشان يوصل النبض المباشر."
+          }
+        }
+      }
+    },
+    "Lights low, screens away. Bed in 30 minutes for %@ hours before you wake.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "خفّف الإضاءة وبعّد الشاشات. نام بعد ٣٠ دقيقة عشان تاخذ %@ ساعات قبل ما تصحى."
+          }
+        }
+      }
+    },
+    "Breathing circle. %@": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "دائرة التنفّس. %@"
+          }
+        }
+      }
+    },
+    "iOS didn't accept the alarm: %@": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الجوال ما قبل المنبّه: %@"
+          }
+        }
+      }
+    },
+    "Nothing to score yet. It fills in once the band has recorded nights and you've imported a Whoop export (Settings > Import from Whoop).": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ما فيه شي نقيّمه للحين. يتعبّى لما يسجّل السوار ليالي وتستورد ملف Whoop (الإعدادات > استيراد من Whoop)."
+          }
+        }
+      }
+    },
+    "Describe and Photo use your own AI. Connect one in Settings > AI.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الوصف والصورة يستخدمون ذكاءك الاصطناعي. اربطه من الإعدادات > الذكاء الاصطناعي."
+          }
+        }
+      }
+    },
+    "Looking up %@…": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ندوّر على %@…"
+          }
+        }
+      }
+    },
+    "No AI connected. Add one in Settings.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ما فيه ذكاء اصطناعي مربوط. ضيفه من الإعدادات."
+          }
+        }
+      }
+    },
+    "That address doesn't look right.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "العنوان شكله غلط."
+          }
+        }
+      }
+    },
+    "The key was rejected. Check it and try again.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "المفتاح ما انقبل. تأكد منه وجرّب مرة ثانية."
+          }
+        }
+      }
+    },
+    "The provider says you've hit a limit or are out of credit.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "المزوّد يقول إنك وصلت الحد أو خلص رصيدك."
+          }
+        }
+      }
+    },
+    "That model can't chat (%lld). Pick a chat model instead, for example with Browse models.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "هالنموذج ما يسوي محادثة (%lld). اختر نموذج محادثة، مثلاً من تصفّح النماذج."
+          }
+        }
+      }
+    },
+    "The provider returned an error (%lld).": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "المزوّد رجّع خطأ (%lld)."
+          }
+        }
+      }
+    },
+    "The model declined to answer that.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "النموذج رفض يجاوب على هذا."
+          }
+        }
+      }
+    },
+    "The provider sent back an empty answer.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "المزوّد رجّع رد فاضي."
+          }
+        }
+      }
+    },
+    "The band had a signal for only %lld %% of the night, so this night is not scored.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "السوار ما التقط إشارة إلا %lld %% من الليل، فهالليلة ما تنحسب."
+          }
+        }
+      }
+    },
+    "Too little beat-to-beat data for HRV (a loose fit, or movement), so this night is not scored.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "بيانات النبض ما كفت لحساب تقلّب النبض (السوار كان واسع أو فيه حركة)، فهالليلة ما تنحسب."
+          }
+        }
+      }
+    },
+    "Apple Health didn't allow access (%@).": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تطبيق الصحة ما سمح بالوصول (%@)."
+          }
+        }
+      }
+    },
+    "Fasting since %@": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "صايم من %@"
+          }
+        }
+      }
+    },
+    "Eat and drink before %@": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "كُل واشرب قبل %@"
+          }
+        }
+      }
+    },
+    "%lld mg now, below %lld mg at %@": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld ملغ الحين، وينزل تحت %lld ملغ الساعة %@"
+          }
+        }
+      }
+    },
+    "HRV went from %lld to %lld ms.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تقلّب النبض تغيّر من %lld إلى %lld ms."
+          }
+        }
+      }
+    },
+    "Switched to benchmark mode: %@. Wateen won't touch history so the Whoop app keeps every night.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "حوّلنا لوضع المقارنة: %@. وتين ما بيلمس السجل عشان تطبيق Whoop يحتفظ بكل ليلة."
+          }
+        }
+      }
+    },
+    "Bluetooth is off for Wateen. Turn it on in Settings > Wateen.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "البلوتوث مقفل لوتين. شغّله من الإعدادات > وتين."
+          }
+        }
+      }
+    },
+    "the band's firmware changed (%@ to %@)": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "نظام السوار تغيّر (من %@ إلى %@)"
+          }
+        }
+      }
+    },
+    "The band refused a command: %@": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "السوار رفض أمر: %@"
+          }
+        }
+      }
+    },
+    "the band unlocked after being locked": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "السوار انفتح بعد ما كان مقفل"
+          }
+        }
+      }
+    },
+    "The band and this iPhone are out of step. In Settings > Bluetooth, tap ⓘ next to the band and choose Forget This Device. Make sure no other app is using the band, then pair again here.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "السوار والجوال مو متوافقين. من الإعدادات > بلوتوث، اضغط على علامة المعلومات جنب السوار واختر تجاهل هذا الجهاز. تأكد ما فيه تطبيق ثاني يستخدم السوار، وبعدين اربطه من جديد هنا."
+          }
+        }
+      }
+    },
+    "%@ %lld h %lld min": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ %lld س %lld د"
           }
         }
       }

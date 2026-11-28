@@ -225,7 +225,7 @@ struct SleepView: View {
                     ClaimChip(kind: night == nil ? .measured : .estimate)
                     Text(night == nil
                          ? "Wear the band tonight. After the first night you'll see stages and time asleep. Patterns need about two weeks."
-                         : night?.qualityNote != nil ? night!.qualityNote!
+                         : night?.qualityNote != nil ? night!.localizedQualityNote!
                          : night?.liveOnly == true
                             ? "Measured from live heart rate only (the band's history isn't available), so sleep times and stages are rougher than usual."
                             : night?.source == "whoop" ? "Imported from Whoop: these are Whoop's numbers."
@@ -338,7 +338,7 @@ struct Hypnogram: View {
     private var summary: String {
         SleepStage.allCases.map { s in
             let m = stages.filter { $0 == s }.count / 2
-            return "\(String(localized: String.LocalizationValue(s.title))) \(m / 60) h \(m % 60) min"
+            return tr("%@ %lld h %lld min", tr(s.title), m / 60, m % 60)
         }.joined(separator: ", ")
     }
 }

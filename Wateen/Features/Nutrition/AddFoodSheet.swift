@@ -276,7 +276,7 @@ struct BarcodeLookupSheet: View {
                         .buttonStyle(.wSecondary)
                         .disabled(code.count < 6 || looking)
                 }
-                if looking { ProgressView("Looking up \(code)…") }
+                if looking { ProgressView(tr("Looking up %@…", code)) }
                 if let message { Text(tr(message)).font(.footnote).foregroundStyle(.wText2).multilineTextAlignment(.center) }
                 Spacer()
             }
@@ -371,7 +371,7 @@ struct DescribeMealSheet: View {
     }
 
     private func run() async {
-        guard let client = AIStore.client else { error = AIError.notConfigured.errorDescription; return }
+        guard let client = AIStore.client else { error = aiErrorText(AIError.notConfigured); return }
         working = true; error = nil
         defer { working = false }
         do {
@@ -380,7 +380,7 @@ struct DescribeMealSheet: View {
             guard let e = MealEstimate.parse(reply) else { error = "The AI's answer wasn't readable. Try again."; return }
             onEstimate(Draft(estimate: e))
         } catch {
-            self.error = (error as? LocalizedError)?.errorDescription ?? error.localizedDescription
+            self.error = aiErrorText(error)
         }
     }
 }
@@ -455,7 +455,7 @@ struct PhotoMealSheet: View {
     }
 
     private func run() async {
-        guard let client = AIStore.client else { error = AIError.notConfigured.errorDescription; return }
+        guard let client = AIStore.client else { error = aiErrorText(AIError.notConfigured); return }
         guard let jpeg = image.flatMap({ PhotoMealSheet.jpeg($0) }) else { return }
         working = true; error = nil
         defer { working = false }
@@ -466,7 +466,7 @@ struct PhotoMealSheet: View {
             guard let e = MealEstimate.parse(reply) else { error = "The AI's answer wasn't readable. Try again."; return }
             onEstimate(Draft(estimate: e))
         } catch {
-            self.error = (error as? LocalizedError)?.errorDescription ?? error.localizedDescription
+            self.error = aiErrorText(error)
         }
     }
 

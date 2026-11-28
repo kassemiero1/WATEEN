@@ -202,7 +202,7 @@ private struct TodayContent: View {
                 if showCaffeine_ {
                     Menu {
                         ForEach(CaffeinePreset.all) { preset in
-                            Button("\(preset.name), \(Int(preset.milligrams)) mg") {
+                            Button(tr("%@, %lld mg", tr(preset.name), Int(preset.milligrams))) {
                                 logger.logCaffeine(preset.milligrams, label: preset.name); logged += 1
                             }
                         }

@@ -116,11 +116,11 @@ struct BandView: View {
                         }), displayedComponents: .date)
                         .font(.subheadline)
                         if let end = UnlockWindow.membershipEnd, let left = UnlockWindow.daysLeft(until: end) {
-                            row("Membership ends", "\(end.formatted(date: .abbreviated, time: .omitted)) · \(left) day\(left == 1 ? "" : "s") left")
+                            row("Membership ends", tr(left == 1 ? "%@ · %lld day left" : "%@ · %lld days left", end.formatted(date: .abbreviated, time: .omitted), left))
                         }
                     }
                     if let end = UnlockWindow.windowEnd, let left = UnlockWindow.daysLeft(until: end) {
-                        row("Unlock window", "about \(left) day\(left == 1 ? "" : "s") left")
+                        row("Unlock window", tr(left == 1 ? "about %lld day left" : "about %lld days left", left))
                         row("Last seen unlocked", UnlockWindow.lastUnlocked?.formatted(date: .abbreviated, time: .shortened))
                     }
                     Text("You'll get a reminder the day before and on the last day to sync the Whoop app and export your data. The unlock window is an estimate (about 45 days from when the band first unlocked).")
@@ -147,7 +147,7 @@ struct BandView: View {
             .animation(.snappy, value: band.liveBPM)
             .accessibilityElement(children: .ignore)
             .accessibilityLabel("Live heart rate")
-            .accessibilityValue(band.liveBPM.map { "\($0) bpm" } ?? String(localized: "No data yet"))
+            .accessibilityValue(band.liveBPM.map { "\($0) bpm" } ?? tr("No data yet"))
         }
 
         Card {

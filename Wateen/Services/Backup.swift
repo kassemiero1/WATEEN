@@ -20,7 +20,7 @@ enum Backup {
 
     enum BackupError: LocalizedError {
         case notBackup
-        var errorDescription: String? { String(localized: "That isn't a Wateen backup.") }
+        var errorDescription: String? { tr("That isn't a Wateen backup.") }
     }
 
     @MainActor

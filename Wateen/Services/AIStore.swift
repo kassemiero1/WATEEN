@@ -45,3 +45,32 @@ enum AIStore {
                                                         maxTokens: 2000, effort: "low")
     }
 }
+
+/// AI errors in the app's language (WateenCore's messages are English only).
+func aiErrorText(_ error: Error) -> String {
+    guard let e = error as? AIError else { return error.localizedDescription }
+    switch e {
+    case .notConfigured: return tr("No AI connected. Add one in Settings.")
+    case .badURL: return tr("That address doesn't look right.")
+    case .http(401, _), .http(403, _): return tr("The key was rejected. Check it and try again.")
+    case .http(429, _): return tr("The provider says you've hit a limit or are out of credit.")
+    case .http(let code, let message) where message.contains("chat/completions"):
+        return tr("That model can't chat (%lld). Pick a chat model instead, for example with Browse models.", code)
+    case .http(let code, let message): return tr("The provider returned an error (%lld).", code) + " " + message
+    case .refused: return tr("The model declined to answer that.")
+    case .emptyReply: return tr("The provider sent back an empty answer.")
+    }
+}
+
+extension SleepNight {
+    /// `qualityNote` in the app's language.
+    var localizedQualityNote: String? {
+        if let c = coverage, c < 0.7 {
+            return tr("The band had a signal for only %lld %% of the night, so this night is not scored.", Int((c * 100).rounded()))
+        }
+        if let h = hrvCoverage, h < 0.25 {
+            return tr("Too little beat-to-beat data for HRV (a loose fit, or movement), so this night is not scored.")
+        }
+        return nil
+    }
+}

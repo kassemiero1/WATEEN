@@ -59,7 +59,7 @@ struct BreathingCheckView: View {
                 .onChanged { _ in if phase == .ready { beginInhale() } }
                 .onEnded { _ in endInhale() })
             .accessibilityElement()
-            .accessibilityLabel("Breathing circle. \(hint)")
+            .accessibilityLabel(tr("Breathing circle. %@", tr(hint)))
             .accessibilityAddTraits(.isButton)
             .accessibilityAction { accessibleBreath() }
 

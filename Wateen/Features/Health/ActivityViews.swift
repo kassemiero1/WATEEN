@@ -53,13 +53,13 @@ struct ActivitiesCard: View {
                         naming = w
                     } label: {
                         row(title: ActivityStore.name(for: w) ?? w.guess,
-                            detail: "\(w.start.formatted(date: .omitted, time: .shortened)) · \(Int(w.minutes.rounded())) min · avg \(Int(w.avgHR)) bpm",
+                            detail: tr("%@ · %lld min · avg %lld bpm", w.start.formatted(date: .omitted, time: .shortened), Int(w.minutes.rounded()), Int(w.avgHR)),
                             trailing: String(format: "%.1f", w.strain), symbol: "figure.run")
                     }
                     .buttonStyle(.plain)
                 }
                 ForEach(today) { m in
-                    row(title: m.name, detail: "\(m.start.formatted(date: .omitted, time: .shortened)) · \(Int(m.minutes)) min · added by you",
+                    row(title: m.name, detail: tr("%@ · %lld min · added by you", m.start.formatted(date: .omitted, time: .shortened), Int(m.minutes)),
                         trailing: nil, symbol: "plus.circle")
                         .contextMenu {
                             Button("Delete", role: .destructive) {

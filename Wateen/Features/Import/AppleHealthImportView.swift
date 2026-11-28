@@ -76,7 +76,7 @@ struct AppleHealthImportView: View {
                         working = false
                         self.error = (error as? AppleHealthExport.ImportError) != nil || (error as? ZipReader.ZipError) != nil
                             ? "That doesn't look like an Apple Health export. Choose export.zip, or export.xml inside it."
-                            : "Couldn't read it: \(error.localizedDescription)"
+                            : tr("Couldn't read it: %@", error.localizedDescription)
                     }
                 }
             }

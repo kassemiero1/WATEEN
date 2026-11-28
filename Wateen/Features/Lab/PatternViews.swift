@@ -103,7 +103,7 @@ struct PatternCard: View {
         Card {
             VStack(alignment: .leading, spacing: Spacing.s) {
                 HStack(alignment: .firstTextBaseline) {
-                    Text("\(result.title) → \(result.outcome)").font(.subheadline.weight(.semibold)).foregroundStyle(.wText)
+                    Text("\(tr(result.title)) → \(tr(result.outcome))").font(.subheadline.weight(.semibold)).foregroundStyle(.wText)
                     Spacer()
                     ClaimChip(kind: .pattern)
                 }
@@ -112,7 +112,7 @@ struct PatternCard: View {
                 DotStrip(points: result.points).frame(height: 54).environment(\.layoutDirection, .leftToRight)
                 HStack(spacing: Spacing.s) {
                     StrengthDots(value: result.strength)
-                    Text("Held on \(Int((result.hitRate * 100).rounded()))% of \(result.exposedCount) nights · \(result.controlCount) without")
+                    Text(tr("Held on %lld%% of %lld nights · %lld without", Int((result.hitRate * 100).rounded()), result.exposedCount, result.controlCount))
                         .font(.caption).foregroundStyle(.wText2)
                 }
                 Text("Likely related, not proven. Other things you did may explain it.")
@@ -171,7 +171,7 @@ struct ExperimentCard: View {
                 HStack {
                     Text(experiment.name).font(.subheadline.weight(.semibold)).foregroundStyle(.wText)
                     Spacer()
-                    Text(day >= experiment.days ? "Finished" : "Day \(day + 1) of \(experiment.days)")
+                    Text(day >= experiment.days ? tr("Finished") : tr("Day %lld of %lld", day + 1, experiment.days))
                         .font(.caption.weight(.semibold)).foregroundStyle(.wText2)
                 }
                 Meter(value: Double(day) / Double(experiment.days), stops: CategoryGradient.ai)
@@ -187,7 +187,7 @@ struct ExperimentCard: View {
                         Text("\(r.exposedCount) nights during vs \(r.controlCount) before. Not proven.").font(.caption).foregroundStyle(.wText2)
                     }
                 } else {
-                    Text("Compares \(experiment.metric.title.lowercased()) during the experiment with the \(experiment.days) days before. Needs 4+ nights on each side.")
+                    Text(tr("Compares %@ during the experiment with the %lld days before. Needs 4+ nights on each side.", AppLanguage.isArabic ? tr(experiment.metric.title) : experiment.metric.title.lowercased(), experiment.days))
                         .font(.caption).foregroundStyle(.wText2)
                 }
                 Button("Remove", role: .destructive) { confirm = true }.font(.caption.weight(.semibold))
