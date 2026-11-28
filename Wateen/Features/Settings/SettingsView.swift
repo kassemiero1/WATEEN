@@ -88,31 +88,7 @@ struct SettingsView: View {
                 Text("Moving from the Whoop app, or have years of sleep in Apple Health? Bring your history over from their data exports.")
             }
 
-            Section {
-                Toggle("Save logs to Apple Health", isOn: $healthSync)
-                    .disabled(!HealthSync.isAvailable)
-                    .onChange(of: healthSync) {
-                        guard healthSync else { return }
-                        Task { if !(await HealthSync.requestAccess()) { healthSync = false; healthNote = HealthSync.lastProblem ?? "Apple Health didn't allow access." } }
-                    }
-                Button("Use weight and height from Apple Health") {
-                    Task {
-                        _ = await HealthSync.requestAccess()
-                        let body = await HealthSync.latestBody()
-                        if let w = body.weightKg { weightKg = w.rounded() }
-                        if let h = body.heightCm { heightCm = h.rounded() }
-                        healthNote = body.weightKg == nil && body.heightCm == nil ? "No weight or height found in Apple Health."
-                            : "Updated from Apple Health."
-                    }
-                }
-                .disabled(!HealthSync.isAvailable)
-            } header: {
-                Text("Apple Health")
-            } footer: {
-                Text(healthNote ?? (HealthSync.isAvailable
-                     ? "Water, caffeine and meal calories and macros go to Health as you log them. Deleting an entry here removes it there."
-                     : (HealthSync.signingBlocked ? HealthSync.signingMessage : "This install has no Apple Health access. Use the main IPA to turn it on.")))
-            }
+            AppleHealthSection(note: $healthNote, weightKg: $weightKg, heightCm: $heightCm)
 
             Section {
                 Toggle("Recovery ready", isOn: $recoveryReady)

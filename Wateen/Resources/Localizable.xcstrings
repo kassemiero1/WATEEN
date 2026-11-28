@@ -3118,7 +3118,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "ما لقينا وزن ولا طول في تطبيق الصحة."
+            "value": "ما لقينا وزن ولا طول في Apple Health."
           }
         }
       }
@@ -3158,7 +3158,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "مو متصل"
+            "value": "غير متصل"
           }
         }
       }
@@ -5098,7 +5098,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "تحدّث من تطبيق الصحة."
+            "value": "تحدّث من Apple Health."
           }
         }
       }
@@ -5138,7 +5138,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "استخدم الوزن والطول من تطبيق الصحة"
+            "value": "خذ الوزن والطول من Apple Health"
           }
         }
       }
@@ -9085,6 +9085,126 @@
           "stringUnit": {
             "state": "translated",
             "value": "اسمك الأول"
+          }
+        }
+      }
+    },
+    "Sync with Apple Health": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "المزامنة مع Apple Health"
+          }
+        }
+      }
+    },
+    "Water, caffeine and meals": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الموية والكافيين والوجبات"
+          }
+        }
+      }
+    },
+    "Manage in Apple Health": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "إدارة الوصول في Apple Health"
+          }
+        }
+      }
+    },
+    "See or remove Wateen's access": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "شوف أو شيل وصول وتين"
+          }
+        }
+      }
+    },
+    "Your logs are saved to Apple Health as you add them.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "سجلاتك تنحفظ في Apple Health أول ما تضيفها."
+          }
+        }
+      }
+    },
+    "Nothing is sent to Apple Health.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ما يروح شي لـ Apple Health."
+          }
+        }
+      }
+    },
+    "This copy of Wateen can't use Apple Health.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "هالنسخة من وتين ما تقدر تستخدم Apple Health."
+          }
+        }
+      }
+    },
+    "Turning sync off stops Wateen sending data. To remove access completely, use Manage in Apple Health.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "إذا طفيت المزامنة، وتين يوقف إرسال البيانات. وعشان تشيل الوصول كله، روح لإدارة الوصول في Apple Health."
+          }
+        }
+      }
+    },
+    "Turn it on and iOS will ask which data Wateen may save.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "شغّلها والآيفون بيسألك وش البيانات اللي يقدر وتين يحفظها."
+          }
+        }
+      }
+    },
+    "This install was signed without the Apple Health permission. Reinstall Wateen with the iLoader Health build to turn it on.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "هالنسخة انوقّعت بدون صلاحية Apple Health. نزّل وتين من جديد بنسخة iLoader الخاصة بالصحة عشان تشغّله."
+          }
+        }
+      }
+    },
+    "Apple Health didn't allow saving. Allow it in Manage in Apple Health.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apple Health ما سمح بالحفظ. اسمح له من إدارة الوصول في Apple Health."
+          }
+        }
+      }
+    },
+    "Not available": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "غير متاح"
           }
         }
       }
