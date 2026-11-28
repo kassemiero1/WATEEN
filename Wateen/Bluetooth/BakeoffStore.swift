@@ -48,9 +48,9 @@ enum BakeoffStore {
     static func references() -> [Date: ReferenceDay] {
         let store = BandStore.shared
         let shots = screenshots().map { s in
-            ReferenceDay(wakeDay: s.wakeDay, asleepMinutes: s.asleepMinutes, stages: s, sources: ["screenshot"])
+            ReferenceDay(wakeDay: s.wakeDay, values: [.sleepTime: s.asleepMinutes], stages: s, sources: ["screenshot"])
         }
-        let whoop = store.savedImport().map { ReferenceDay.from(whoop: $0.days) } ?? []
+        let whoop = store.savedImport().map { ReferenceDay.from(whoop: $0) } ?? []
         let apple = store.savedAppleImport()?.whoopReference ?? []
         // Screenshots first: the person checked them.
         return ReferenceDay.merge([shots, whoop, apple])
@@ -75,15 +75,17 @@ enum BakeoffStore {
 
     /// Runs the whole bake-off and updates the versions in use.
     static func run() -> [MetricBoard] {
-        let age = SettingsKey.age
-        let female = (d.string(forKey: SettingsKey.sex) ?? "") == Sex.woman.rawValue
+        let profile = BakeoffProfile(age: SettingsKey.age,
+                                     female: (d.string(forKey: SettingsKey.sex) ?? "") == Sex.woman.rawValue,
+                                     weightKg: d.object(forKey: SettingsKey.weightKg) as? Double,
+                                     heightCm: d.object(forKey: SettingsKey.heightCm) as? Double)
         let need = d.object(forKey: SettingsKey.sleepNeed) as? Double ?? 8
-        let boards = Bakeoff.run(nights: recordedNights(), references: references(), age: age, female: female, needHours: need)
+        let boards = Bakeoff.run(nights: recordedNights(), references: references(), profile: profile, needHours: need)
         var ids: [BakeoffMetric: String] = [:]
-        for b in boards { ids[b.metric] = b.inUse(manual: manual(b.metric)).id }
+        for b in boards { ids[b.metric] = b.inUse(manual: manual(b.metric))?.id }
         // Sleep time and stages come from one detector: stages lead when scored.
         if let st = boards.first(where: { $0.metric == .stages }), st.winner != nil || manual(.stages) != nil {
-            ids[.sleepTime] = st.inUse(manual: manual(.stages)).id
+            ids[.sleepTime] = st.inUse(manual: manual(.stages))?.id
         }
         choice = BakeoffChoice(ids: ids)
         return boards

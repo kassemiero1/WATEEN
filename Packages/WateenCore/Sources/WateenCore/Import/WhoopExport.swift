@@ -30,6 +30,21 @@ public struct WhoopDay: Hashable, Sendable, Codable {
     public var sleepNeedMin: Double?
     public var efficiency: Double?
     public var respiratoryRate: Double?
+    public var sleepPerformance: Double?
+    public var sleepDebtMin: Double?
+    public var sleepConsistency: Double?
+}
+
+/// A nap from sleeps.csv, kept apart from the main night.
+public struct WhoopNap: Hashable, Sendable, Codable {
+    public var onset: Date
+    public var wake: Date?
+    public var asleepMin: Double?
+    public var inBedMin: Double?
+    public var lightMin: Double?
+    public var deepMin: Double?
+    public var remMin: Double?
+    public var awakeMin: Double?
 }
 
 public struct WhoopWorkout: Hashable, Sendable, Codable {
@@ -40,12 +55,16 @@ public struct WhoopWorkout: Hashable, Sendable, Codable {
     public var kcal: Double?
     public var avgHR: Double?
     public var maxHR: Double?
+    public var durationMin: Double?
+    /// Minutes in Whoop's HR zones 1-5 (from the zone % columns and duration).
+    public var zoneMinutes: [Double]?
 }
 
 public struct WhoopImport: Sendable, Codable {
     public var days: [WhoopDay]
     public var workouts: [WhoopWorkout]
     public var journalRows: Int
+    public var naps: [WhoopNap]?
 
     public var first: Date? { days.map(\.cycleStart).min() }
     public var last: Date? { days.map(\.cycleStart).max() }
@@ -92,12 +111,25 @@ public enum WhoopExport {
                 sleepOnset: r.date("sleep onset"), wakeOnset: r.date("wake onset"), asleepMin: r.num("asleep duration"),
                 inBedMin: r.num("in bed duration"), lightMin: r.num("light sleep"), deepMin: r.num("deep"),
                 remMin: r.num("rem duration"), awakeMin: r.num("awake duration"), sleepNeedMin: r.num("sleep need"),
-                efficiency: r.num("sleep efficiency"), respiratoryRate: r.num("respiratory rate"))
+                efficiency: r.num("sleep efficiency"), respiratoryRate: r.num("respiratory rate"),
+                sleepPerformance: r.num("sleep performance"), sleepDebtMin: r.num("sleep debt"),
+                sleepConsistency: r.num("sleep consistency"))
         }
         // Fill sleep from sleeps.csv (main sleeps only, not naps) where cycles lacked it.
-        for r in sleeps where !(r.text("nap")?.lowercased() == "true") {
-            guard let start = r.date("cycle start"), let onset = r.date("sleep onset") else { continue }
+        var naps: [WhoopNap] = []
+        for r in sleeps {
+            guard let onset = r.date("sleep onset") else { continue }
+            if r.text("nap")?.lowercased() == "true" {
+                naps.append(WhoopNap(onset: onset, wake: r.date("wake onset"), asleepMin: r.num("asleep duration"),
+                                     inBedMin: r.num("in bed duration"), lightMin: r.num("light sleep"), deepMin: r.num("deep"),
+                                     remMin: r.num("rem duration"), awakeMin: r.num("awake duration")))
+                continue
+            }
+            guard let start = r.date("cycle start") else { continue }
             var d = days[start] ?? WhoopDay(cycleStart: start)
+            d.sleepPerformance = d.sleepPerformance ?? r.num("sleep performance")
+            d.sleepDebtMin = d.sleepDebtMin ?? r.num("sleep debt")
+            d.sleepConsistency = d.sleepConsistency ?? r.num("sleep consistency")
             if d.sleepOnset == nil {
                 d.sleepOnset = onset; d.wakeOnset = r.date("wake onset")
                 d.asleepMin = r.num("asleep duration"); d.inBedMin = r.num("in bed duration")
@@ -109,12 +141,19 @@ public enum WhoopExport {
         }
         let w: [WhoopWorkout] = workouts.compactMap { r in
             guard let start = r.date("workout start") else { return nil }
-            return WhoopWorkout(start: start, end: r.date("workout end"), name: r.text("activity name") ?? "Workout",
+            let end = r.date("workout end")
+            let duration = r.num("duration") ?? end.map { $0.timeIntervalSince(start) / 60 }
+            let pcts = (1...5).map { r.num("hr zone \($0)") }
+            let zones: [Double]? = duration.flatMap { dur in
+                pcts.allSatisfy({ $0 == nil }) ? nil : pcts.map { ($0 ?? 0) / 100 * dur }
+            }
+            return WhoopWorkout(start: start, end: end, name: r.text("activity name") ?? "Workout",
                                 strain: r.num("activity strain"), kcal: r.num("energy burned"),
-                                avgHR: r.num("average hr"), maxHR: r.num("max hr"))
+                                avgHR: r.num("average hr"), maxHR: r.num("max hr"), durationMin: duration, zoneMinutes: zones)
         }
         return WhoopImport(days: days.values.sorted { $0.cycleStart < $1.cycleStart },
-                           workouts: w.sorted { $0.start < $1.start }, journalRows: journal.count)
+                           workouts: w.sorted { $0.start < $1.start }, journalRows: journal.count,
+                           naps: naps.isEmpty ? nil : naps.sorted { $0.onset < $1.onset })
     }
 }
 

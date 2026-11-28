@@ -138,11 +138,11 @@ public enum AppleHealthExport {
             var refs: [Date: ReferenceDay] = [:]
             for n in AppleHealthExport.nights(from: whoopSleep, minAsleep: 60) {
                 let d = cal.startOfDay(for: n.outOfBed)
-                refs[d] = ReferenceDay(wakeDay: d, asleepMinutes: n.asleepMinutes,
+                refs[d] = ReferenceDay(wakeDay: d, values: [.sleepTime: n.asleepMinutes],
                                        stages: ReferenceStages.from(night: n, calendar: cal), sources: ["apple-health"])
             }
-            for (d, v) in whoopRHR { refs[d, default: ReferenceDay(wakeDay: d, sources: ["apple-health"])].restingHR = v }
-            for (d, v) in whoopHRV { refs[d, default: ReferenceDay(wakeDay: d, sources: ["apple-health"])].hrv = v }
+            for (d, v) in whoopRHR { refs[d, default: ReferenceDay(wakeDay: d, sources: ["apple-health"])][.restingHR] = v }
+            for (d, v) in whoopHRV { refs[d, default: ReferenceDay(wakeDay: d, sources: ["apple-health"])][.hrv] = v }
             return AppleHealthImport(nights: AppleHealthExport.nights(from: sleep), days: days, recordsRead: count,
                                      whoopReference: refs.isEmpty ? nil : refs.values.sorted { $0.wakeDay < $1.wakeDay })
         }

@@ -614,10 +614,10 @@ final class BakeoffTests: XCTestCase {
         let wake: Date = cal.date(from: DateComponents(year: 2026, month: 12, day: 8, hour: 7))!
         let reply = """
         Here you go: {"segments":[{"stage":"awake","start":"23:10","end":"23:30"},{"stage":"light","start":"23:30","end":"01:00"},
-        {"stage":"SWS","start":"01:00","end":"02:00"},{"stage":"rem","start":"02:00","end":"06:40"}]}
+        {"stage":"SWS","start":"01:00","end":"02:00"},{"stage":"rem","start":"02:00","end":"04:00"},{"stage":"light","start":"04:00","end":"06:40"}]}
         """
         guard let ref = ReferenceStages.parse(reply, wakeDay: wake, calendar: cal) else { return XCTFail("no parse") }
-        XCTAssertEqual(ref.segments.count, 4)
+        XCTAssertEqual(ref.segments.count, 5)
         XCTAssertEqual(ref.asleepMinutes, 430, accuracy: 0.1)
         XCTAssertEqual(ref.minutes(.deep), 60, accuracy: 0.1)
         XCTAssertTrue(ref.start! < cal.startOfDay(for: wake))
@@ -642,17 +642,18 @@ final class BakeoffTests: XCTestCase {
             guard let n = SleepAnalyzer.analyze(epochs) else { return XCTFail("no night") }
             let day = cal.startOfDay(for: n.outOfBed)
             nights.append(BakeoffNight(wakeDay: day, sleepWindow: epochs, dayEpochs: Array(epochs.suffix(120))))
-            refs[day] = ReferenceDay(wakeDay: day, hrv: 50, restingHR: 52, asleepMinutes: 420, strain: 5)
+            refs[day] = ReferenceDay(wakeDay: day, values: [.hrv: 50, .restingHR: 52, .sleepTime: 420, .strain: 5])
         }
-        let boards = Bakeoff.run(nights: nights, references: refs, age: 30, female: false, needHours: 8, calendar: cal)
+        let profile = BakeoffProfile(age: 30, female: false, weightKg: 75, heightCm: 178)
+        let boards = Bakeoff.run(nights: nights, references: refs, profile: profile, needHours: 8, calendar: cal)
         XCTAssertEqual(boards.count, BakeoffMetric.allCases.count)
         let sleep = boards.first { $0.metric == .sleepTime }!
         XCTAssertEqual(sleep.versions.first?.pairs, 5)
         let hrv = boards.first { $0.metric == .hrv }!
         XCTAssertGreaterThan(hrv.versions.first?.pairs ?? 0, 0)
         XCTAssertNil(hrv.winner)
-        XCTAssertEqual(hrv.inUse(manual: nil).id, "hrv.wateen.1")
-        XCTAssertEqual(hrv.inUse(manual: "hrv.noop.1").id, "hrv.noop.1")
+        XCTAssertEqual(hrv.inUse(manual: nil)?.id, "hrv.wateen.1")
+        XCTAssertEqual(hrv.inUse(manual: "hrv.noop.1")?.id, "hrv.noop.1")
     }
 
     func testStrainMethodsRankHardDayAboveEasyDay() {
@@ -665,5 +666,29 @@ final class BakeoffTests: XCTestCase {
             let hard = fn(day(165), 55, 30, false) ?? 0
             XCTAssertGreaterThan(hard, easy, info.id)
         }
+    }
+}
+
+final class WhoopExtrasTests: XCTestCase {
+    func testNapsDebtPerformanceAndZonesAreImported() throws {
+        let sleeps = """
+        Cycle start time,Sleep onset,Wake onset,Sleep performance %,Asleep duration (min),Sleep need (min),Sleep debt (min),Nap
+        2026-12-07 07:00:00,2026-12-07 23:00:00,2026-12-08 07:00:00,88,420,480,35,false
+        2026-12-08 07:00:00,2026-12-08 14:00:00,2026-12-08 14:30:00,,25,,,true
+        """
+        let workouts = """
+        Workout start time,Workout end time,Duration (min),Activity name,Activity Strain,HR Zone 1 %,HR Zone 2 %,HR Zone 3 %,HR Zone 4 %,HR Zone 5 %
+        2026-12-08 18:00:00,2026-12-08 19:00:00,60,Padel,12.5,10,20,40,20,10
+        """
+        let imp = try WhoopExport.parse(files: ["sleeps.csv": Data(sleeps.utf8), "workouts.csv": Data(workouts.utf8)])
+        XCTAssertEqual(imp.naps?.count, 1)
+        XCTAssertEqual(imp.days.count, 1)
+        XCTAssertEqual(imp.days[0].sleepDebtMin, 35)
+        XCTAssertEqual(imp.days[0].sleepPerformance, 88)
+        let z: [Double] = imp.workouts[0].zoneMinutes ?? []
+        XCTAssertEqual(z, [6, 12, 24, 12, 6])
+        let refs = ReferenceDay.from(whoop: imp)
+        XCTAssertTrue(refs.contains { $0.values[.sleepDebt] == 35 })
+        XCTAssertTrue(refs.contains { !$0.workouts.isEmpty })
     }
 }

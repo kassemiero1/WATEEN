@@ -10,26 +10,73 @@ import Foundation
 // raw 3-axis gravity, LF/HF); each version's `note` says what was simplified.
 
 public enum BakeoffMetric: String, CaseIterable, Codable, Sendable, Identifiable {
-    case hrv, restingHR, sleepTime, stages, recovery, strain
+    // Recovery
+    case recovery, hrv, restingHR, respiratoryRate, skinTemp, spo2
+    // Sleep
+    case sleepTime, inBed, efficiency, lightMin, deepMin, remMin, awakeMin, stages
+    case sleepPerformance, sleepNeed, sleepDebt
+    // Day
+    case strain, calories, dayAvgHR, dayMaxHR
+    // Workouts
+    case workoutFound, workoutStrain, workoutAvgHR, workoutMaxHR, workoutZones, workoutCalories
+
     public var id: Self { self }
-    public var title: String {
+
+    public enum Group: String, CaseIterable, Sendable { case recovery = "Recovery", sleep = "Sleep", day = "Strain", workouts = "Workouts" }
+
+    public var group: Group {
         switch self {
-        case .hrv: "HRV"
-        case .restingHR: "Resting HR"
-        case .sleepTime: "Time asleep"
-        case .stages: "Sleep stages"
-        case .recovery: "Recovery"
-        case .strain: "Strain"
+        case .recovery, .hrv, .restingHR, .respiratoryRate, .skinTemp, .spo2: .recovery
+        case .sleepTime, .inBed, .efficiency, .lightMin, .deepMin, .remMin, .awakeMin, .stages,
+             .sleepPerformance, .sleepNeed, .sleepDebt: .sleep
+        case .strain, .calories, .dayAvgHR, .dayMaxHR: .day
+        default: .workouts
         }
     }
+
+    public var title: String {
+        switch self {
+        case .recovery: "Recovery"
+        case .hrv: "HRV"
+        case .restingHR: "Resting HR"
+        case .respiratoryRate: "Respiratory rate"
+        case .skinTemp: "Skin temperature"
+        case .spo2: "Blood oxygen"
+        case .sleepTime: "Time asleep"
+        case .inBed: "Time in bed"
+        case .efficiency: "Sleep efficiency"
+        case .lightMin: "Light sleep"
+        case .deepMin: "Deep sleep"
+        case .remMin: "REM sleep"
+        case .awakeMin: "Awake in bed"
+        case .stages: "Stage timeline"
+        case .sleepPerformance: "Sleep performance"
+        case .sleepNeed: "Sleep need"
+        case .sleepDebt: "Sleep debt"
+        case .strain: "Day strain"
+        case .calories: "Calories"
+        case .dayAvgHR: "Day average HR"
+        case .dayMaxHR: "Day max HR"
+        case .workoutFound: "Workouts found"
+        case .workoutStrain: "Workout strain"
+        case .workoutAvgHR: "Workout average HR"
+        case .workoutMaxHR: "Workout max HR"
+        case .workoutZones: "Workout HR zones"
+        case .workoutCalories: "Workout calories"
+        }
+    }
+
     public var unit: String {
         switch self {
         case .hrv: "ms"
-        case .restingHR: "bpm"
-        case .sleepTime: "min"
+        case .restingHR, .dayAvgHR, .dayMaxHR, .workoutAvgHR, .workoutMaxHR: "bpm"
+        case .respiratoryRate: "/min"
+        case .skinTemp: "°C"
+        case .recovery, .spo2, .efficiency, .sleepPerformance, .workoutFound: "%"
         case .stages: "% agree"
-        case .recovery: "%"
-        case .strain: ""
+        case .calories, .workoutCalories: "kcal"
+        case .strain, .workoutStrain: ""
+        default: "min"
         }
     }
 }
@@ -488,5 +535,110 @@ public enum StrainMethods {
         let livingNet = max(0, living.reduce(0) { $0 + load($1) - load(q) })
         let u = min(1, max(0, exercise + livingNet) / 400)
         return 21 * log(1 + u * 14) / log(15)
+    }
+}
+
+// MARK: Respiratory rate (from breathing's effect on heart rate)
+
+public enum RespMethods {
+    public typealias Fn = @Sendable (_ night: SleepNight, _ epochs: [Epoch]) -> Double?
+
+    public static let all: [(MethodInfo, Fn)] = [
+        (MethodInfo(id: "resp.wateen.peaks", name: "Wateen peaks", version: "1",
+                    note: "Breathing speeds and slows the heart (RSA). R-R detrended by a 7-beat mean; peaks counted per 5-min sleep window; median of windows."),
+         { n, e in rate(n, e, zeroCrossings: false) }),
+        (MethodInfo(id: "resp.wateen.zc", name: "Wateen crossings", version: "1",
+                    note: "Same RSA signal, counting zero crossings (two per breath) instead of peaks."),
+         { n, e in rate(n, e, zeroCrossings: true) }),
+    ]
+
+    static func rate(_ n: SleepNight, _ e: [Epoch], zeroCrossings: Bool) -> Double? {
+        let sleep = BK.sleepEpochs(n, e).filter { $0.1 != .awake }.map(\.0)
+        let rates: [Double] = BK.windows(sleep, seconds: 300).compactMap { w in
+            let rr = BK.malik(w.flatMap(\.rr))
+            guard rr.count >= 120 else { return nil }
+            var d: [Double] = []
+            for i in 3..<(rr.count - 3) { d.append(rr[i] - rr[(i - 3)...(i + 3)].reduce(0, +) / 7) }
+            var count = 0
+            if zeroCrossings {
+                for i in 1..<d.count where (d[i - 1] < 0) != (d[i] < 0) { count += 1 }
+                count /= 2
+            } else {
+                for i in 1..<(d.count - 1) where d[i] > d[i - 1] && d[i] >= d[i + 1] && d[i] > 2 { count += 1 }
+            }
+            let minutes = rr.reduce(0, +) / 60000
+            let r = Double(count) / max(0.1, minutes)
+            return (6...30).contains(r) ? r : nil
+        }
+        return BK.median(rates)
+    }
+}
+
+// MARK: Skin temperature
+
+public enum TempMethods {
+    public typealias Fn = @Sendable (_ night: SleepNight, _ epochs: [Epoch]) -> Double?
+
+    public static let all: [(MethodInfo, Fn)] = [
+        (MethodInfo(id: "temp.wateen.1", name: "Whole night", version: "1", note: "Mean skin temperature over the sleep window."),
+         { n, _ in n.skinTemp }),
+        (MethodInfo(id: "temp.settled.1", name: "Settled sleep", version: "1",
+                    note: "Mean over sleep only, skipping the first hour while the band warms up."),
+         { n, e in
+             let s = BK.sleepEpochs(n, e).filter { $0.1 != .awake && $0.0.start > n.inBed.addingTimeInterval(3600) }
+             return Stats.mean(s.compactMap { $0.0.skinTemp }.filter { $0 >= Wear.offWristTemp })
+         }),
+    ]
+}
+
+// MARK: Calories and day heart rate
+
+public struct BakeoffProfile: Sendable {
+    public let age: Int
+    public let female: Bool
+    public let weightKg: Double?
+    public let heightCm: Double?
+    public init(age: Int, female: Bool, weightKg: Double?, heightCm: Double?) {
+        self.age = age; self.female = female; self.weightKg = weightKg; self.heightCm = heightCm
+    }
+
+    /// Mifflin-St Jeor (1990), kcal per day.
+    public var bmr: Double? {
+        guard let w = weightKg, let h = heightCm else { return nil }
+        return 10 * w + 6.25 * h - 5 * Double(age) + (female ? -161 : 5)
+    }
+
+    /// Keytel et al. (2005) energy from heart rate, kcal per minute.
+    public func keytel(_ hr: Double) -> Double? {
+        guard let w = weightKg else { return nil }
+        let a = Double(age)
+        let kj = female ? (-20.4022 + 0.4472 * hr - 0.1263 * w + 0.074 * a) : (-55.0969 + 0.6309 * hr + 0.1988 * w + 0.2017 * a)
+        return max(0, kj / 4.184)
+    }
+}
+
+public enum CalorieMethods {
+    public typealias Fn = @Sendable (_ epochs: [Epoch], _ minutes: Double, _ rest: Double, _ p: BakeoffProfile) -> Double?
+
+    public static let all: [(MethodInfo, Fn)] = [
+        (MethodInfo(id: "kcal.keytel.1", name: "Keytel + BMR", version: "1",
+                    note: "Resting burn from Mifflin-St Jeor; minutes at 30 %+ of heart-rate reserve use Keytel 2005's heart-rate formula instead."),
+         { e, mins, rest, p in total(e, mins, rest, p, activeFrom: 0.30) }),
+        (MethodInfo(id: "kcal.keytel.40", name: "Keytel from 40 %", version: "1",
+                    note: "Same, but only minutes at 40 %+ of heart-rate reserve count as active."),
+         { e, mins, rest, p in total(e, mins, rest, p, activeFrom: 0.40) }),
+    ]
+
+    static func total(_ e: [Epoch], _ minutes: Double, _ rest: Double, _ p: BakeoffProfile, activeFrom: Double) -> Double? {
+        guard let bmr = p.bmr, e.compactMap(\.bpm).count >= 120 else { return nil }
+        let perMin = bmr / 1440
+        let hrr = StrainMethods.minutes(e, rest, p.age)
+        let hrMax = 208 - 0.7 * Double(p.age)
+        var kcal = minutes * perMin
+        for x in hrr where x >= activeFrom {
+            let hr = rest + x * (hrMax - rest)
+            if let k = p.keytel(hr), k > perMin { kcal += k - perMin }
+        }
+        return kcal
     }
 }
