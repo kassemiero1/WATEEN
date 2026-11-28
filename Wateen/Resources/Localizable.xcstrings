@@ -10316,6 +10316,16 @@
           }
         }
       }
+    },
+    "Below %lld mg from about %@ tomorrow.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ينزل تحت %lld ملغ تقريباً الساعة %@ بكرة."
+          }
+        }
+      }
     }
   }
 }

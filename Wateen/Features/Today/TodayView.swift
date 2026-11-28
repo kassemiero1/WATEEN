@@ -153,7 +153,7 @@ private struct TodayContent: View {
                     }
                     if showCaffeine_ && caffeine >= 1 {
                         evidence(.estimate, tr("About %lld mg of caffeine is still active.", Int(caffeine.rounded())),
-                                 note: clearBy.map { $0 == now ? tr("Already below the %lld mg sleep-safe level.", Int(threshold)) : tr("Below %lld mg from about %@.", Int(threshold), $0.wTime) })
+                                 note: clearBy.map { $0 == now ? tr("Already below the %lld mg sleep-safe level.", Int(threshold)) : tr(Calendar.current.isDate($0, inSameDayAs: now) ? "Below %lld mg from about %@." : "Below %lld mg from about %@ tomorrow.", Int(threshold), $0.wTime) })
                     }
                     if water > 0 || kcal > 0 {
                         evidence(.measured, tr("Logged so far: %@ of water, %lld kcal.", Fmt.water(water), Int(kcal)), note: nil)
