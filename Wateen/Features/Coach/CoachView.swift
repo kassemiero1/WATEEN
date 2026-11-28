@@ -12,6 +12,10 @@ struct CoachView: View {
     @State private var thinking = false
     @State private var error: String?
     @FocusState private var focused: Bool
+    @State private var request: Task<Void, Never>?
+
+    /// Free or busy models can hang; give up after this and say so.
+    private static let timeout: UInt64 = 90
 
     private let suggestions = ["How was my week?", "Is my protein enough?", "When should I stop caffeine?", "What should I eat tonight?"]
 
@@ -20,7 +24,7 @@ struct CoachView: View {
             Screen(title: "Coach", glow: .coach) {
                 HStack(spacing: Spacing.s) {
                     WateenMarkView(size: 34)
-                    Text(connected ? tr("Talking to %@ about your own data", AIStore.provider.title) : tr("Explains your own data, with evidence"))
+                    Text(connected ? tr("Talking to %@ about your own data", assistantName) : tr("Explains your own data, with evidence"))
                         .font(.footnote.weight(.semibold)).foregroundStyle(.wText2)
                 }
                 .padding(.top, -Spacing.m)
@@ -78,14 +82,20 @@ struct CoachView: View {
                     }
                 }
             }
+            .scrollDismissesKeyboard(.interactively)
+            .simultaneousGesture(TapGesture().onEnded { focused = false })
             .safeAreaInset(edge: .bottom) {
                 if connected { inputBar.padding(.horizontal, Spacing.gutter).padding(.bottom, Spacing.xs) }
             }
             .onChange(of: messages.count) { withAnimation { proxy.scrollTo("bottom") } }
             .toolbar {
+                ToolbarItemGroup(placement: .keyboard) {
+                    Spacer()
+                    Button("Done") { focused = false }
+                }
                 if connected && !messages.isEmpty {
                     ToolbarItem(placement: .topBarTrailing) {
-                        Button { messages = []; error = nil } label: { Image(systemName: "square.and.pencil") }
+                        Button { request?.cancel(); messages = []; error = nil } label: { Image(systemName: "square.and.pencil") }
                             .accessibilityLabel("New conversation")
                     }
                 }
@@ -102,16 +112,36 @@ struct CoachView: View {
                 .padding(.vertical, 10)
                 .frame(minHeight: 44)
                 .modifier(GlassCapsule())
-            Button { send(draft) } label: {
-                Image(systemName: "arrow.up")
-                    .font(.body.weight(.bold))
-                    .foregroundStyle(canSend ? Palette.onInk : Palette.textTertiary)
-                    .frame(width: 44, height: 44)
-                    .background(canSend ? Palette.ink : Palette.raised, in: Circle())
+            if thinking {
+                Button { request?.cancel() } label: {
+                    Image(systemName: "stop.fill")
+                        .font(.body.weight(.bold))
+                        .foregroundStyle(Palette.onInk)
+                        .frame(width: 44, height: 44)
+                        .background(Palette.ink, in: Circle())
+                }
+                .accessibilityLabel("Stop")
+            } else {
+                Button { send(draft) } label: {
+                    Image(systemName: "arrow.up")
+                        .font(.body.weight(.bold))
+                        .foregroundStyle(canSend ? Palette.onInk : Palette.textTertiary)
+                        .frame(width: 44, height: 44)
+                        .background(canSend ? Palette.ink : Palette.raised, in: Circle())
+                }
+                .disabled(!canSend)
+                .accessibilityLabel("Send")
             }
-            .disabled(!canSend)
-            .accessibilityLabel("Send")
         }
+    }
+
+    /// Provider name, or the model's short name for "Other" (e.g. nemotron-3.5-super-vl).
+    private var assistantName: String {
+        let p = AIStore.provider
+        guard p == .compatible else { return tr(p.title) }
+        let model = AIStore.model(for: p)
+        let short = model.split(separator: "/").last.map(String.init)?.split(separator: ":").first.map(String.init) ?? ""
+        return short.isEmpty ? tr(p.title) : short
     }
 
     private var canSend: Bool { !thinking && !draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
@@ -119,20 +149,33 @@ struct CoachView: View {
     private func send(_ text: String) {
         let text = text.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !text.isEmpty, !thinking else { return }
-        guard let client = AIStore.client else { error = AIError.notConfigured.errorDescription; return }
+        guard let client = AIStore.client else { error = aiErrorText(AIError.notConfigured); return }
+        focused = false
         draft = ""
         error = nil
         messages.append(AIMessage(role: .user, text: text))
         thinking = true
         let history = messages
         let system = CoachContext.systemPrompt(entries: entries)
-        Task {
-            defer { thinking = false }
+        request = Task {
+            defer { thinking = false; request = nil }
             do {
-                let reply = try await client.complete(system: system, messages: history)
+                let reply = try await withThrowingTaskGroup(of: String.self) { group -> String in
+                    group.addTask { try await client.complete(system: system, messages: history) }
+                    group.addTask {
+                        try await Task.sleep(nanoseconds: Self.timeout * 1_000_000_000)
+                        throw CancellationError()
+                    }
+                    defer { group.cancelAll() }
+                    guard let first = try await group.next() else { throw CancellationError() }
+                    return first
+                }
                 messages.append(AIMessage(role: .assistant, text: reply))
             } catch {
-                self.error = aiErrorText(error)
+                if Task.isCancelled { self.error = tr("Stopped.") }
+                else if error is CancellationError || (error as? URLError)?.code == .timedOut {
+                    self.error = tr("No answer after %lld seconds. The model may be busy or slow; try again, or pick another model in Settings > AI.", Int(Self.timeout))
+                } else { self.error = aiErrorText(error) }
             }
         }
     }

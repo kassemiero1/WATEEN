@@ -8802,6 +8802,26 @@
           }
         }
       }
+    },
+    "Stopped.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "وقّفناه."
+          }
+        }
+      }
+    },
+    "No answer after %lld seconds. The model may be busy or slow; try again, or pick another model in Settings > AI.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ما جا رد بعد %lld ثانية. يمكن النموذج مشغول أو بطيء، جرّب مرة ثانية أو اختر نموذج ثاني من الإعدادات > الذكاء الاصطناعي."
+          }
+        }
+      }
     }
   }
 }
