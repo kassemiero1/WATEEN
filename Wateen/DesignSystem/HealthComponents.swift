@@ -12,8 +12,14 @@ struct WateenMark: Shape {
         let ox = rect.midX - 50 * s, oy = rect.midY - 50 * s
         func p(_ x: CGFloat, _ y: CGFloat) -> CGPoint { CGPoint(x: ox + x * s, y: oy + y * s) }
         var path = Path()
-        path.addEllipse(in: CGRect(x: ox + 43 * s, y: oy + 24 * s, width: 28 * s, height: 28 * s))
+        // One continuous stroke, the way و is handwritten: start where the head
+        // meets the tail, circle the head anticlockwise (up, left, down, back),
+        // then sweep down into the tail. Explicit cubics keep the direction fixed.
         path.move(to: p(71, 38))
+        path.addCurve(to: p(57, 24), control1: p(71, 30.27), control2: p(64.73, 24))
+        path.addCurve(to: p(43, 38), control1: p(49.27, 24), control2: p(43, 30.27))
+        path.addCurve(to: p(57, 52), control1: p(43, 45.73), control2: p(49.27, 52))
+        path.addCurve(to: p(71, 38), control1: p(64.73, 52), control2: p(71, 45.73))
         path.addCurve(to: p(29, 84), control1: p(71, 66), control2: p(55, 82))
         return path
     }
