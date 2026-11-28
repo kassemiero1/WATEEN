@@ -171,10 +171,10 @@ extension Fmt {
     /// Water: "250 ml" / "250 مل", "1.25 L" / "1.25 لتر".
     static func water(_ ml: Double) -> String {
         guard ml >= 1000 else { return Self.ml(ml) }
-        return tr("%@ L", litres(ml))
+        return tr("%@ L", litresNumber(ml))
     }
     /// Litres as a bare number, up to 2 decimals: 2.45, 2.5, 0.25.
-    static func litres(_ ml: Double) -> String {
+    static func litresNumber(_ ml: Double) -> String {
         var s = decimal(ml / 1000, 2)
         while s.hasSuffix("0") { s.removeLast() }
         if s.hasSuffix(".") { s.removeLast() }
