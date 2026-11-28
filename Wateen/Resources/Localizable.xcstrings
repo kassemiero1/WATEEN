@@ -10080,6 +10080,46 @@
           }
         }
       }
+    },
+    "Wateen stops opening tomorrow": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "وتين بيوقف يفتح بكرة"
+          }
+        }
+      }
+    },
+    "Reinstall it with iloader-health on your Mac before %@. Your data stays.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "نزّله من جديد بـ iloader-health من الماك قبل %@. بياناتك تبقى."
+          }
+        }
+      }
+    },
+    "Reinstall with iloader-health by %@": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "نزّله من جديد بـ iloader-health قبل %@"
+          }
+        }
+      }
+    },
+    "Free Apple ID installs stop opening after 7 days. You'll get a reminder a day before.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "النسخ المثبّتة بحساب Apple مجاني توقف تفتح بعد 7 أيام. بيوصلك تذكير قبلها بيوم."
+          }
+        }
+      }
     }
   }
 }

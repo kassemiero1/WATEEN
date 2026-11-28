@@ -66,6 +66,7 @@ struct RootView: View {
             // Reconnect to a paired band and work out the latest scores.
             BandHub.ble.resume()
             BandInsights.shared.refresh()
+            SigningExpiry.reschedule()
         }
         .onChange(of: scenePhase) {
             if scenePhase == .active { BandInsights.shared.refresh() }
