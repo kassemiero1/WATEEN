@@ -381,7 +381,7 @@ struct DescribeMealSheet: View {
         do {
             let reply = try await client.complete(system: MealEstimate.instructions + (AppLanguage.isArabic ? "\nWrite \"name\" and \"note\" in natural Saudi Arabic (e.g. \"كبسة دجاج ولبن\", \"افترضت صحن متوسط\"), not formal Arabic." : ""),
                                                   messages: [AIMessage(role: .user, text: text)], maxTokens: 3000, effort: "low")
-            guard let e = MealEstimate.parse(reply) else { error = "The AI's answer wasn't readable. Try again."; return }
+            guard let e = MealEstimate.parse(reply.latinDigits) else { error = "The AI's answer wasn't readable. Try again."; return }
             onEstimate(Draft(estimate: e))
         } catch {
             self.error = aiErrorText(error)
@@ -467,7 +467,7 @@ struct PhotoMealSheet: View {
             let prompt = "Estimate this meal." + (extra.isEmpty ? "" : " Note from me: \(extra)")
             let reply = try await client.complete(system: MealEstimate.instructions + (AppLanguage.isArabic ? "\nWrite \"name\" and \"note\" in natural Saudi Arabic (e.g. \"كبسة دجاج ولبن\", \"افترضت صحن متوسط\"), not formal Arabic." : ""),
                                                   messages: [AIMessage(role: .user, text: prompt, image: jpeg)], maxTokens: 3000, effort: "low")
-            guard let e = MealEstimate.parse(reply) else { error = "The AI's answer wasn't readable. Try again."; return }
+            guard let e = MealEstimate.parse(reply.latinDigits) else { error = "The AI's answer wasn't readable. Try again."; return }
             onEstimate(Draft(estimate: e))
         } catch {
             self.error = aiErrorText(error)

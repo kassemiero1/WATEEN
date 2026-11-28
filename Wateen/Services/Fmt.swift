@@ -20,6 +20,7 @@ extension String {
             case 0x06F0...0x06F9: out.unicodeScalars.append(Unicode.Scalar(u.value - 0x06F0 + 48)!)
             case 0x066B: out.append(".")   // Arabic decimal separator
             case 0x066C: out.append(",")   // Arabic thousands separator
+            case 0x066A: out.append("%")   // Arabic percent sign
             default: out.unicodeScalars.append(u)
             }
         }

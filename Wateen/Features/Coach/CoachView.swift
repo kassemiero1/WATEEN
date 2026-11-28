@@ -89,10 +89,6 @@ struct CoachView: View {
             }
             .onChange(of: messages.count) { withAnimation { proxy.scrollTo("bottom") } }
             .toolbar {
-                ToolbarItemGroup(placement: .keyboard) {
-                    Spacer()
-                    Button("Done") { focused = false }
-                }
                 if connected && !messages.isEmpty {
                     ToolbarItem(placement: .topBarTrailing) {
                         Button { request?.cancel(); messages = []; error = nil } label: { Image(systemName: "square.and.pencil") }
@@ -182,7 +178,7 @@ struct CoachView: View {
                     guard let first = try await group.next() else { throw CancellationError() }
                     return first
                 }
-                messages.append(AIMessage(role: .assistant, text: reply))
+                messages.append(AIMessage(role: .assistant, text: reply.latinDigits))
             } catch {
                 if Task.isCancelled { self.error = tr("Stopped.") }
                 else if error is CancellationError || (error as? URLError)?.code == .timedOut {
@@ -207,7 +203,7 @@ private struct Bubble: View {
         HStack {
             if mine { Spacer(minLength: 48) }
             VStack(alignment: .leading, spacing: 4) {
-            Text(tr(message.text))
+            Text(verbatim: message.text.latinDigits)
                 .font(.subheadline)
                 .foregroundStyle(mine ? Palette.onInk : Palette.textPrimary)
                 .textSelection(.enabled)
