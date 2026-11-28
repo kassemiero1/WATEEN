@@ -110,6 +110,17 @@ jobs:
           echo "LITE_NAME=$BASE-nohealth-nowidget.ipa" >> "$GITHUB_ENV"
           ls -lh *.ipa
 
+      # The Mac test band (Tools/FakeBand), for Intel and Apple silicon Macs.
+      - name: Build fakeband
+        run: |
+          cd Tools/FakeBand
+          sed -i '' 's#"Tools/FakeBand/Info.plist"#"'"$PWD"'/Info.plist"#' Package.swift
+          swift build -c release --arch x86_64 --arch arm64
+          BIN=$(swift build -c release --arch x86_64 --arch arm64 --show-bin-path)/fakeband
+          lipo -info "$BIN"
+          cp "$BIN" ../../fakeband
+          cd ../.. && zip -q fakeband-macos.zip fakeband && ls -lh fakeband-macos.zip
+
       - name: Upload IPA artifact
         uses: actions/upload-artifact@v5
         with:
@@ -135,7 +146,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release delete latest --yes --cleanup-tag || true
-          gh release create latest "$IPA_NAME" "$NOHEALTH_NAME" "$LITE_NAME" \
+          gh release create latest "$IPA_NAME" "$NOHEALTH_NAME" "$LITE_NAME" fakeband-macos.zip \
             --prerelease \
             --target "$GITHUB_SHA" \
             --title "Latest build (#${GITHUB_RUN_NUMBER})" \

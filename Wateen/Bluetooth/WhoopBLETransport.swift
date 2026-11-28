@@ -82,6 +82,12 @@ final class WhoopBLETransport: NSObject, ObservableObject, BandTransport, @unche
         (UserDefaults.standard.object(forKey: "band.benchmark") as? Bool) ?? true
     }
 
+    /// The Mac test band (Tools/FakeBand). Nothing it sends is saved, and it
+    /// leaves no trace in the real band's state (saved band, firmware, lock).
+    var isFake: Bool {
+        (firmware?.hasPrefix("FAKE") ?? false) || (peripheral?.name?.localizedCaseInsensitiveContains("fake") ?? false)
+    }
+
     /// Signs that the Whoop membership just started: switch to listening.
     private func protectWhoopHistory(_ why: String) {
         guard !benchmark else { return }
@@ -183,9 +189,12 @@ final class WhoopBLETransport: NSObject, ObservableObject, BandTransport, @unche
             wantScan = false
             central.stopScan()
             userDisconnected = false
-            savedID = id
-            UserDefaults.standard.set(id.uuidString, forKey: Keys.peripheral)
             peripheral = p
+            savedID = id
+            // The Mac test band is remembered for this session only.
+            if !(p.name?.localizedCaseInsensitiveContains("fake") ?? false) {
+                UserDefaults.standard.set(id.uuidString, forKey: Keys.peripheral)
+            }
             p.delegate = self
             phase = .connecting
             stateOut.yield(.connecting)
@@ -313,7 +322,7 @@ final class WhoopBLETransport: NSObject, ObservableObject, BandTransport, @unche
         let state = detector.evaluate(now: now, firmware: fw)
         if state != lock {
             lock = state
-            if case .locked = state { UserDefaults.standard.set(true, forKey: "band.wasLocked") }
+            if case .locked = state, !isFake { UserDefaults.standard.set(true, forKey: "band.wasLocked") }
         }
         if case .locked = state, case .syncing = sync {
             sync = .failed("The band didn't send history. Live heart rate still works.")
@@ -325,6 +334,7 @@ final class WhoopBLETransport: NSObject, ObservableObject, BandTransport, @unche
     }
 
     private func flushLive() {
+        if isFake { liveBuffer.removeAll(); return }
         guard !liveBuffer.isEmpty else { return }
         if BandStore.shared.save(liveBuffer) { liveBuffer.removeAll() }
         BandStore.shared.flushRaw()
@@ -356,6 +366,12 @@ final class WhoopBLETransport: NSObject, ObservableObject, BandTransport, @unche
 
     private func handle(_ p: WhoopPacket, channel: BandStore.Channel) {
         let isHello = p.kind == .commandResponse && p.byte10 == BandCommand.hello.number
+        if isFake {
+            // Test band: show live heart rate and battery only.
+            if p.kind == .realtimeHR, let beat = HeartRateDecoder.realtime(p) { lastType40 = .now; live(beat) }
+            if p.kind == .event, let e = BatteryEvent(p) { battery = e.percent; charging = e.charging }
+            return
+        }
         if !isHello && p.kind != .console { BandStore.shared.logRaw(p.raw, channel: channel) }
 
         switch p.kind {
@@ -544,7 +560,7 @@ extension WhoopBLETransport: CBPeripheralDelegate {
         switch ch.uuid {
         case WhoopUUID.firmware:
             firmware = Self.string(ch)
-            if let fw = firmware {
+            if let fw = firmware, !isFake {
                 let last = UserDefaults.standard.string(forKey: "band.lastFirmware")
                 if let last, last != fw { protectWhoopHistory("the band's firmware changed (\(last) to \(fw))") }
                 UserDefaults.standard.set(fw, forKey: "band.lastFirmware")
@@ -560,7 +576,7 @@ extension WhoopBLETransport: CBPeripheralDelegate {
         case WhoopUUID.batteryLevel:
             if let b = bytes.first, b <= 100 { battery = Double(b) }
         case WhoopUUID.hrMeasurement:
-            BandStore.shared.logRaw(bytes, channel: .standardHR)
+            if !isFake { BandStore.shared.logRaw(bytes, channel: .standardHR) }
             // Type 40 is richer; use the standard one when it's absent (locked firmware).
             if lastType40.map({ Date().timeIntervalSince($0) > 5 }) ?? true,
                let beat = HeartRateDecoder.standard(bytes, at: .now) { live(beat) }

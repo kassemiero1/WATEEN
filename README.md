@@ -28,6 +28,7 @@ your own API key.
 - **Siri and Shortcuts**: log water, caffeine and meals, and ask for today's recovery. There is also an optional "recovery ready" morning notification.
 - **Arabic**: full Arabic UI with right-to-left layout. Choose the language and the digits (Western or Arabic-Indic) in Settings.
 - **Backup**: one file with everything, saved to Files, and restore from it.
+- **Demo mode** (Settings): three weeks of made-up band data and a matching Whoop export, so every screen can be reviewed without a band. It's kept apart from real data and deleted when turned off.
 
 ## Install on iPhone (no Mac build needed)
 
@@ -36,6 +37,19 @@ Every push to `main` builds unsigned IPAs in GitHub Actions. The repo is private
 1. Open **Releases → Latest build** and download `Wateen.ipa`. If it won't install, try `-nohealth`, then `-nohealth-nowidget`.
 2. On the Mac, open **iLoader → Import IPA** and choose the file. iLoader signs it with your Apple ID.
 3. With a free Apple ID the install lasts 7 days. Re-import to renew; your data stays. Make a backup (Settings → Backup) before you reinstall.
+
+## Test band on the Mac
+
+`fakeband` (in `Tools/FakeBand`, built by CI into the latest release as `fakeband-macos.zip`) makes a Mac look like a band, so pairing and live heart rate can be tested without one.
+
+```
+unzip fakeband-macos.zip && xattr -d com.apple.quarantine fakeband
+./fakeband              # resting heart rate
+./fakeband --workout    # ramps up to about 150 bpm and back
+./fakeband --replay raw-20261207.bin --speed 10
+```
+
+Allow Terminal under System Settings → Privacy & Security → Bluetooth, then in Wateen go to Band → Search for bands. Wateen recognises the test band and saves nothing from it. It has no Whoop token and doesn't answer commands, so it behaves like a band that only shares live heart rate.
 
 ## Project layout
 
@@ -53,6 +67,7 @@ Wateen/                     The SwiftUI app
   Intents/                  Siri and Shortcuts
   Resources/                String catalogs (English, Arabic), fonts, pairing media
 WateenWidget/               Home and Lock Screen widgets, Live Activities
+Tools/FakeBand/             Mac command-line test band
 ```
 
 ## Algorithms
