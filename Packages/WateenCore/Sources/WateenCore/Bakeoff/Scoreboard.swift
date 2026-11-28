@@ -388,7 +388,7 @@ public struct BakeoffChoice: Codable, Hashable, Sendable {
     }
 
     /// The method id without the calibration suffix.
-    func base(_ m: BakeoffMetric) -> String? {
+    func baseID(_ m: BakeoffMetric) -> String? {
         ids[m].map { $0.hasSuffix(Calibration.suffix) ? String($0.dropLast(Calibration.suffix.count)) : $0 }
     }
 
@@ -402,8 +402,8 @@ public struct BakeoffChoice: Codable, Hashable, Sendable {
     public func night(from epochs: [Epoch]) -> SleepNight? {
         let sleepFn = SleepMethods.all.first { $0.0.id == ids[.sleepTime] }?.1 ?? SleepMethods.all[0].1
         guard var n = sleepFn(epochs) else { return nil }
-        let h = HRVMethods.all.first { $0.0.id == base(.hrv) }
-        let r = RHRMethods.all.first { $0.0.id == base(.restingHR) }
+        let h = HRVMethods.all.first { $0.0.id == baseID(.hrv) }
+        let r = RHRMethods.all.first { $0.0.id == baseID(.restingHR) }
         if h != nil || r != nil || cal[.hrv] != nil || cal[.restingHR] != nil {
             n = n.with(rmssd: adjust(.hrv, h.map { $0.1(n, epochs) } ?? n.rmssd),
                        restingHR: adjust(.restingHR, r.map { $0.1(n, epochs) } ?? n.restingHR))
@@ -413,14 +413,14 @@ public struct BakeoffChoice: Codable, Hashable, Sendable {
 
     /// Breaths per minute in sleep, with the chosen method (Wateen peaks by default).
     public func respiratoryRate(night: SleepNight, epochs: [Epoch]) -> Double? {
-        let fn = RespMethods.all.first { $0.0.id == base(.respiratoryRate) }?.1 ?? RespMethods.all[0].1
+        let fn = RespMethods.all.first { $0.0.id == baseID(.respiratoryRate) }?.1 ?? RespMethods.all[0].1
         return adjust(.respiratoryRate, fn(night, epochs))
     }
 
     /// Wateen's recovery, with the chosen method's score when it isn't Wateen's own.
     public func recovery(base: RecoveryScore?, night: SleepNight, history: [SleepNight], needHours: Double) -> RecoveryScore? {
         guard let base, !Self.isOwn(ids[.recovery]),
-              let fn = RecoveryMethods.all.first(where: { $0.0.id == base(.recovery) })?.1,
+              let fn = RecoveryMethods.all.first(where: { $0.0.id == baseID(.recovery) })?.1,
               let hrv = night.rmssd, let rhr = night.restingHR else { return base }
         let inputs: [RecoveryInput] = history.compactMap { h in
             guard let v = h.rmssd, let r = h.restingHR, !h.lowQuality else { return nil }
@@ -433,7 +433,7 @@ public struct BakeoffChoice: Codable, Hashable, Sendable {
 
     public func strain(base: StrainScore?, epochs: [Epoch], restingHR: Double, age: Int, female: Bool) -> StrainScore? {
         guard let base, !Self.isOwn(ids[.strain]),
-              let fn = StrainMethods.all.first(where: { $0.0.id == base(.strain) })?.1,
+              let fn = StrainMethods.all.first(where: { $0.0.id == baseID(.strain) })?.1,
               let s = adjust(.strain, fn(epochs, restingHR, age, female)) else { return base }
         return base.overriding(strain: s)
     }
