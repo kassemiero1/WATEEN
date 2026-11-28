@@ -135,13 +135,25 @@ struct CoachView: View {
         }
     }
 
-    /// Provider name, or the model's short name for "Other" (e.g. nemotron-3.5-super-vl).
+    /// Claude, ChatGPT or Gemini by name; for "Other", a friendly name from the
+    /// model id ("nvidia/nemotron-3.5-super-vl:free" → Nemotron).
     private var assistantName: String {
         let p = AIStore.provider
-        guard p == .compatible else { return tr(p.title) }
-        let model = AIStore.model(for: p)
-        let short = model.split(separator: "/").last.map(String.init)?.split(separator: ":").first.map(String.init) ?? ""
-        return short.isEmpty ? tr(p.title) : short
+        guard p == .compatible else { return p.title }
+        return Self.friendlyName(AIStore.model(for: p)) ?? tr(p.title)
+    }
+
+    static func friendlyName(_ id: String) -> String? {
+        let tail = id.split(separator: "/").last.map(String.init) ?? id
+        let base = tail.split(separator: ":").first.map(String.init) ?? tail
+        guard var word = base.split(whereSeparator: { $0 == "-" || $0 == "_" || $0 == "." || $0 == " " }).first.map(String.init),
+              !word.isEmpty else { return nil }
+        while let last = word.last, last.isNumber, word.count > 2 { word.removeLast() }
+        let known: [String: String] = ["gpt": "ChatGPT", "chatgpt": "ChatGPT", "o": "ChatGPT", "claude": "Claude", "gemini": "Gemini",
+                                       "gemma": "Gemma", "deepseek": "DeepSeek", "llama": "Llama", "qwen": "Qwen", "glm": "GLM",
+                                       "mistral": "Mistral", "kimi": "Kimi", "grok": "Grok", "phi": "Phi", "nemotron": "Nemotron"]
+        let key = word.lowercased()
+        return known[key] ?? (key.prefix(1).uppercased() + key.dropFirst())
     }
 
     private var canSend: Bool { !thinking && !draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }

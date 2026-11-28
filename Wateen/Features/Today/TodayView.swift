@@ -295,10 +295,11 @@ private struct TodayContent: View {
     }
 
     private var greeting: String {
+        let name = (UserDefaults.standard.string(forKey: SettingsKey.name) ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
         switch Calendar.current.component(.hour, from: now) {
-        case 5..<12: "Good morning"
-        case 12..<17: "Good afternoon"
-        default: "Good evening"
+        case 5..<12: return name.isEmpty ? tr("Good morning") : tr("Good morning, %@", name)
+        case 12..<17: return name.isEmpty ? tr("Good afternoon") : tr("Good afternoon, %@", name)
+        default: return name.isEmpty ? tr("Good evening") : tr("Good evening, %@", name)
         }
     }
 

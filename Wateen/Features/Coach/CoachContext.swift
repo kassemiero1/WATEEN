@@ -59,6 +59,8 @@ enum CoachContext {
         let halfLife = d.object(forKey: SettingsKey.caffeineHalfLife) as? Double ?? 5
 
         var lines: [String] = []
+        let name = (UserDefaults.standard.string(forKey: SettingsKey.name) ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+        if !name.isEmpty { lines.append("Name: \(name). Address them by first name now and then, not in every reply.") }
         lines.append("Profile: \(sex == .unset ? "sex not set" : sex.rawValue), age \(SettingsKey.age), \(Int(height)) cm, \(Int(weight)) kg. Lives in Saudi Arabia. Time zone \(TimeZone.current.identifier).")
         lines.append("Daily goals: \(Int(kcalGoal)) kcal, \(Int(proteinGoal)) g protein, \(Hydration.format(waterGoal)) water.")
         lines.append("Now: \(now.formatted(.dateTime.weekday(.wide).day().month(.wide).hour().minute())).")

@@ -12,6 +12,7 @@ struct OnboardingView: View {
 
     @AppStorage(SettingsKey.onboarded) private var onboarded = false
     @AppStorage(SettingsKey.sex) private var sex: Sex = .unset
+    @AppStorage(SettingsKey.name) private var name = ""
     @AppStorage(SettingsKey.birthYear) private var birthYear = 1995
     @AppStorage(SettingsKey.heightCm) private var heightCm = 175.0
     @AppStorage(SettingsKey.weightKg) private var weightKg = 75.0
@@ -176,6 +177,13 @@ struct OnboardingView: View {
 
     private var sexStep: some View {
         stepLayout(title: "About you", subtitle: "This sets your baselines and which features Wateen turns on. You can change it later.") {
+            TextField("Your first name", text: $name)
+                .textContentType(.givenName)
+                .submitLabel(.done)
+                .font(.headline)
+                .padding(.horizontal, Spacing.m)
+                .frame(minHeight: 52)
+                .background(.wSurface, in: RoundedRectangle(cornerRadius: Radius.card, style: .continuous))
             HStack(spacing: Spacing.s) {
                 choiceCard(.man, title: "Male", symbol: "figure.stand")
                 choiceCard(.woman, title: "Female", symbol: "figure.stand.dress")

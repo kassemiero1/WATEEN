@@ -8,6 +8,7 @@ struct SettingsView: View {
     @Environment(\.dismiss) private var dismiss
 
     @AppStorage(SettingsKey.hijriAdjustment) private var hijriAdjustment = 0
+    @AppStorage(SettingsKey.name) private var name = ""
     @AppStorage(SettingsKey.appearance) private var appearance: Appearance = .automatic
     @AppStorage(AppLanguage.digitsKey) private var arabicIndic = false
     @AppStorage(MorningSummary.notifyKey) private var recoveryReady = false
@@ -186,6 +187,8 @@ struct SettingsView: View {
             }
 
             Section("You") {
+                TextField("Your first name", text: $name)
+                    .textContentType(.givenName)
                 Picker("Sex", selection: $sex) {
                     Text("Not set").tag(Sex.unset)
                     Text("Male").tag(Sex.man)

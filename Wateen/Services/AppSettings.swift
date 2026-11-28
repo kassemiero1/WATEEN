@@ -19,6 +19,7 @@ extension SettingsKey {
     static let appIcon = "ui.appIcon"
     static let onboarded = "onboarding.done"
     static let sex = "profile.sex"
+    static let name = "profile.name"
     static let birthYear = "profile.birthYear"
     static let heightCm = "profile.heightCm"
     static let weightKg = "profile.weightKg"
@@ -74,7 +75,8 @@ enum AlarmStrength: String, CaseIterable, Identifiable {
 enum Appearance: String, CaseIterable, Identifiable {
     case automatic, light, dark
     var id: Self { self }
-    var title: String { rawValue.capitalized }
+    /// "Light (appearance)" keeps it apart from light sleep (خفيف) in the catalog.
+    var title: String { self == .light ? "Light (appearance)" : rawValue.capitalized }
     var colorScheme: ColorScheme? {
         switch self {
         case .automatic: nil
@@ -93,7 +95,8 @@ enum Sex: String, CaseIterable, Identifiable {
 enum AppIconChoice: String, CaseIterable, Identifiable {
     case automatic, light, dark
     var id: Self { self }
-    var title: String { rawValue.capitalized }
+    /// "Light (appearance)" keeps it apart from light sleep (خفيف) in the catalog.
+    var title: String { self == .light ? "Light (appearance)" : rawValue.capitalized }
     /// Name of the alternate icon set in the asset catalog (nil = primary).
     var iconName: String? {
         switch self {
