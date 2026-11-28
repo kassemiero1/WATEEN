@@ -193,9 +193,18 @@ struct SleepView: View {
     @AppStorage(SettingsKey.sleepNeed) private var baseNeed = 8.0
 
     static let stageColors: [SleepStage: Color] = [
-        .deep: Color(hex: 0xF06292), .rem: Color(hex: 0xFF8C7A), .light: Color(hex: 0xFFC59E), .awake: Palette.textTertiary,
+        .deep: StageColor.deep, .rem: StageColor.rem, .light: StageColor.light, .awake: StageColor.awake,
     ]
     private let order: [SleepStage] = [.deep, .rem, .light, .awake]
+
+    /// Skin temperature against your normal (as on the approved Sleep screen),
+    /// or the reading itself until there's a baseline.
+    private var skinTempText: String? {
+        guard let t = insights.night?.skinTemp else { return nil }
+        guard let base = insights.baseline.skinTemp else { return String(format: "%.1f°", t) }
+        let d = t - base
+        return (d >= 0 ? "+" : "−") + String(format: "%.1f°", abs(d))
+    }
 
     var body: some View {
         let night = insights.night
@@ -246,9 +255,10 @@ struct SleepView: View {
             }
 
             HStack(spacing: Spacing.xs) {
-                StatTile(value: night?.rmssd.map { "\(Int($0.rounded())) ms" }, label: "HRV")
+                // As on the approved Sleep screen: breathing, lowest HR, skin temp vs your normal.
+                StatTile(value: insights.respiratoryRate.map { String(format: "%.1f", $0) }, label: "Breaths / min")
                 StatTile(value: night?.restingHR.map { "\(Int($0.rounded())) bpm" }, label: "Lowest HR")
-                StatTile(value: night?.skinTemp.map { String(format: "%.1f°", $0) }, label: "Skin temp")
+                StatTile(value: skinTempText, label: "Skin temp")
             }
 
             SectionHeader("Tonight")
@@ -372,9 +382,9 @@ struct StrainView: View {
     @ScaledMetric(relativeTo: .footnote) private var zoneValueWidth: CGFloat = 52
     @ObservedObject private var insights = BandInsights.shared
     private let zones: [(name: String, range: String, color: Color)] = [
-        ("Zone 1", "50–60%", Color(hex: 0xFFE2A3)), ("Zone 2", "60–70%", Color(hex: 0xFFD27A)),
-        ("Zone 3", "70–80%", Color(hex: 0xFF9A4D)), ("Zone 4", "80–90%", Color(hex: 0xFF7A55)),
-        ("Zone 5", "90–100%", Color(hex: 0xFF5A5A)),
+        ("Zone 1", "50–60%", ZoneColor.all[0]), ("Zone 2", "60–70%", ZoneColor.all[1]),
+        ("Zone 3", "70–80%", ZoneColor.all[2]), ("Zone 4", "80–90%", ZoneColor.all[3]),
+        ("Zone 5", "90–100%", ZoneColor.all[4]),
     ]
 
     var body: some View {

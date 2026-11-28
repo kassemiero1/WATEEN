@@ -87,16 +87,29 @@ struct ActivitiesCard: View {
         }
     }
 
+    /// Matches the approved Strain screen: tinted icon tile, title and detail,
+    /// strain on the right with a small label.
     private func row(title: String, detail: String, trailing: String?, symbol: String) -> some View {
         HStack(spacing: Spacing.s) {
-            Image(systemName: symbol).foregroundStyle(Palette.activity).frame(width: 28)
+            Image(systemName: symbol)
+                .font(.body.weight(.semibold))
+                .foregroundStyle(Palette.activity)
+                .frame(width: 40, height: 40)
+                .background(Palette.raised, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 2) {
                 Text(LocalizedStringKey(title)).font(.subheadline.weight(.semibold)).foregroundStyle(.wText)
                 Text(detail).font(.caption).foregroundStyle(.wText2)
             }
             Spacer()
-            if let trailing { Text(trailing).font(.subheadline.weight(.bold)).monospacedDigit().foregroundStyle(.wText) }
+            if let trailing {
+                VStack(alignment: .trailing, spacing: 0) {
+                    Text(trailing).font(.system(.title3, design: .rounded).weight(.bold)).monospacedDigit().foregroundStyle(.wText)
+                    Text("strain").font(.caption2).foregroundStyle(.wText2)
+                }
+            }
         }
+        .padding(.vertical, 4)
         .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
     }

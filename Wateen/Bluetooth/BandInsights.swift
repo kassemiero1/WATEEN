@@ -26,6 +26,8 @@ final class BandInsights: ObservableObject {
     @Published private(set) var cycleMatched = false
     /// Workouts found in today's heart rate.
     @Published private(set) var workouts: [DetectedWorkout] = []
+    /// Breaths per minute last night (from heart rate's breathing rhythm).
+    @Published private(set) var respiratoryRate: Double?
 
     /// Nights still needed before recovery has a baseline.
     var calibrationNightsLeft: Int { max(0, 3 - baseline.nights) }
@@ -60,6 +62,7 @@ final class BandInsights: ObservableObject {
                 self.monthNights = result.month
                 self.cycleMatched = result.cycleMatched
                 self.workouts = result.workouts
+                self.respiratoryRate = result.resp
                 self.recoveryHistory = result.recoveries
                 self.week = result.week
                 self.running = false
@@ -81,6 +84,7 @@ final class BandInsights: ObservableObject {
         var month: [SleepNight]
         var recoveries: [(day: Date, score: Int)]
         var week: [DaySummary]
+        var resp: Double?
     }
 
     nonisolated private static func compute(now: Date, age: Int, female: Bool, baseNeed: Double, cycle: CycleModel?) -> Result {
@@ -94,9 +98,11 @@ final class BandInsights: ObservableObject {
 
         var history = store.nights()
         var night: SleepNight?
+        var resp: Double?
         let choice = BakeoffStore.choice
         if let n = choice.night(from: epochs), n.outOfBed > dayStart.addingTimeInterval(-3 * 3600) {
             night = n
+            resp = choice.respiratoryRate(night: n, epochs: epochs)
             store.upsert(n)
             history = store.nights()
         } else {
@@ -150,7 +156,7 @@ final class BandInsights: ObservableObject {
                       nights: Array(history.suffix(7)), steps: records.contains { $0.steps != nil } ? stepCount : nil, need: need,
                       cycleMatched: cycleMatched,
                       workouts: WorkoutDetector.detect(epochs.filter { $0.start >= dayStart }, restingHR: resting, age: age, female: female),
-                      month: month, recoveries: recoveries, week: week)
+                      month: month, recoveries: recoveries, week: week, resp: resp)
     }
 }
 

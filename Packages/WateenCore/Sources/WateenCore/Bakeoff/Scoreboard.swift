@@ -325,6 +325,12 @@ public struct BakeoffChoice: Codable, Hashable, Sendable {
         return n
     }
 
+    /// Breaths per minute in sleep, with the chosen method (Wateen peaks by default).
+    public func respiratoryRate(night: SleepNight, epochs: [Epoch]) -> Double? {
+        let fn = RespMethods.all.first { $0.0.id == ids[.respiratoryRate] }?.1 ?? RespMethods.all[0].1
+        return fn(night, epochs)
+    }
+
     /// Wateen's recovery, with the chosen method's score when it isn't Wateen's own.
     public func recovery(base: RecoveryScore?, night: SleepNight, history: [SleepNight], needHours: Double) -> RecoveryScore? {
         guard let base, !Self.isOwn(ids[.recovery]),

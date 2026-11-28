@@ -5,7 +5,7 @@ import PackageDescription
 // Wateen before the real band arrives. macOS only (CoreBluetooth peripheral).
 let package = Package(
     name: "FakeBand",
-    platforms: [.macOS(.v13)],
+    platforms: [.macOS(.v14)],
     dependencies: [.package(path: "../../Packages/WateenCore")],
     targets: [
         .executableTarget(name: "fakeband", dependencies: [.product(name: "WateenCore", package: "WateenCore")],

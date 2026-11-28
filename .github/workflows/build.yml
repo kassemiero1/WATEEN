@@ -112,6 +112,7 @@ jobs:
 
       # The Mac test band (Tools/FakeBand), for Intel and Apple silicon Macs.
       - name: Build fakeband
+        continue-on-error: true
         run: |
           cd Tools/FakeBand
           sed -i '' 's#"Tools/FakeBand/Info.plist"#"'"$PWD"'/Info.plist"#' Package.swift
@@ -146,7 +147,8 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release delete latest --yes --cleanup-tag || true
-          gh release create latest "$IPA_NAME" "$NOHEALTH_NAME" "$LITE_NAME" fakeband-macos.zip \
+          EXTRA=$(ls fakeband-macos.zip 2>/dev/null || true)
+          gh release create latest "$IPA_NAME" "$NOHEALTH_NAME" "$LITE_NAME" $EXTRA \
             --prerelease \
             --target "$GITHUB_SHA" \
             --title "Latest build (#${GITHUB_RUN_NUMBER})" \

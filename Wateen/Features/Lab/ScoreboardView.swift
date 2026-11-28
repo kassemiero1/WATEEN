@@ -64,6 +64,37 @@ struct ScoreboardSection: View {
     }
 }
 
+/// Each metric wears its category colour, as on the approved Lab screen.
+extension BakeoffMetric {
+    var tint: Color {
+        switch self {
+        case .recovery, .respiratoryRate, .spo2: Palette.recovery
+        case .hrv: Palette.hrv
+        case .restingHR, .skinTemp, .dayAvgHR, .dayMaxHR, .workoutAvgHR, .workoutMaxHR, .workoutZones: Palette.heartRate
+        case .strain, .calories, .workoutFound, .workoutStrain, .workoutCalories: Palette.activity
+        default: Palette.sleep
+        }
+    }
+
+    var symbol: String {
+        switch self {
+        case .recovery: "bolt.heart.fill"
+        case .hrv: "waveform.path.ecg"
+        case .restingHR, .dayAvgHR, .dayMaxHR, .workoutAvgHR, .workoutMaxHR: "heart.fill"
+        case .respiratoryRate: "lungs.fill"
+        case .skinTemp: "thermometer.medium"
+        case .spo2: "drop.fill"
+        case .stages: "chart.bar.xaxis"
+        case .sleepNeed, .sleepDebt, .sleepPerformance: "bed.double.fill"
+        case .strain: "bolt.fill"
+        case .calories, .workoutCalories: "flame.fill"
+        case .workoutZones: "chart.bar.fill"
+        case .workoutFound, .workoutStrain: "figure.run"
+        default: "moon.fill"
+        }
+    }
+}
+
 enum BoardFormat {
     static func value(_ v: Double, _ m: BakeoffMetric) -> String {
         switch m {
@@ -96,7 +127,7 @@ struct BoardCard: View {
         Card {
             VStack(alignment: .leading, spacing: Spacing.xs) {
                 HStack {
-                    Text(LocalizedStringKey(board.metric.title)).font(.subheadline.weight(.semibold)).foregroundStyle(.wText)
+                    CardTitle(title: board.metric.title, symbol: board.metric.symbol, color: board.metric.tint)
                     Spacer()
                     Text("\(board.whoopNights) with Whoop").font(.caption).foregroundStyle(.wText2)
                     Image(systemName: "chevron.right").font(.caption).foregroundStyle(.wText3)
@@ -108,7 +139,7 @@ struct BoardCard: View {
                 ForEach(board.versions) { v in
                     HStack(spacing: 6) {
                         Image(systemName: v.info.id == inUse?.id ? "checkmark.circle.fill" : "circle")
-                            .foregroundStyle(v.info.id == inUse?.id ? Palette.recovery : Palette.textTertiary)
+                            .foregroundStyle(v.info.id == inUse?.id ? board.metric.tint : Palette.textTertiary)
                             .font(.caption)
                         Text(v.info.name).font(.caption.weight(.semibold)).foregroundStyle(.wText)
                         Spacer()
@@ -192,7 +223,7 @@ struct MetricBoardView: View {
                 }
             }
         }
-        .navigationTitle(board.metric.title)
+        .navigationTitle(LocalizedStringKey(board.metric.title))
         .navigationBarTitleDisplayMode(.inline)
     }
 
@@ -211,6 +242,10 @@ struct MetricBoardView: View {
                 }
             }
         }
+        .chartForegroundStyleScale(domain: ["Whoop"] + board.versions.map(\.info.name),
+                                   range: [Palette.textPrimary] + board.versions.indices.map { i in
+                                       [board.metric.tint, Palette.ai, Palette.caution, Palette.textTertiary][i % 4]
+                                   })
         .chartLegend(position: .bottom)
     }
 }

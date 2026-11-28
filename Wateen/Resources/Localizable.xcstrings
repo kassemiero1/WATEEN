@@ -7131,6 +7131,26 @@
           }
         }
       }
+    },
+    "Breaths / min": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أنفاس / دقيقة"
+          }
+        }
+      }
+    },
+    "strain": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "إجهاد"
+          }
+        }
+      }
     }
   }
 }

@@ -92,6 +92,19 @@ enum CategoryGradient {
 }
 
 /// Each screen's single glow, placed only at the top. Lab has none.
+/// Sleep stages, from the sleep gradient (approved Sleep screen).
+enum StageColor {
+    static let deep = CategoryGradient.sleep[2]
+    static let rem = CategoryGradient.sleep[1]
+    static let light = CategoryGradient.sleep[0]
+    static let awake = Palette.textTertiary
+}
+
+/// Heart-rate zones 1-5, light gold to red (approved Strain screen).
+enum ZoneColor {
+    static let all = [Color(hex: 0xFFE2A3), Color(hex: 0xFFD27A), Color(hex: 0xFF9A4D), Color(hex: 0xFF7A55), Color(hex: 0xFF5A5A)]
+}
+
 enum GlowStyle {
     case today, sleep, strain, nutrition, coach
 
