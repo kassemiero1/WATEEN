@@ -335,7 +335,7 @@ struct OnboardingView: View {
                                 ? "Connected. No weight or height in Health yet, so you'll enter them next."
                                 : "Connected. Weight and height filled in from Health."
                         } else {
-                            healthNote = "Apple Health didn't allow access. You can try again later in Settings."
+                            healthNote = HealthSync.lastProblem ?? "Apple Health didn't allow access. You can try again later in Settings."
                         }
                     }
                 } label: {

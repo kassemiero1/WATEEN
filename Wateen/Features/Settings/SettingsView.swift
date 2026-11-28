@@ -68,7 +68,7 @@ struct SettingsView: View {
                     .disabled(!HealthSync.isAvailable)
                     .onChange(of: healthSync) {
                         guard healthSync else { return }
-                        Task { if !(await HealthSync.requestAccess()) { healthSync = false; healthNote = "Apple Health didn't allow access." } }
+                        Task { if !(await HealthSync.requestAccess()) { healthSync = false; healthNote = HealthSync.lastProblem ?? "Apple Health didn't allow access." } }
                     }
                 Button("Use weight and height from Apple Health") {
                     Task {
@@ -86,7 +86,7 @@ struct SettingsView: View {
             } footer: {
                 Text(healthNote ?? (HealthSync.isAvailable
                      ? "Water, caffeine and meal calories and macros go to Health as you log them. Deleting an entry here removes it there."
-                     : "This install has no Apple Health access. Use the main IPA to turn it on."))
+                     : (HealthSync.signingBlocked ? HealthSync.signingMessage : "This install has no Apple Health access. Use the main IPA to turn it on.")))
             }
 
             Section("Appearance") {

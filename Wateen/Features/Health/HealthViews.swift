@@ -1,4 +1,5 @@
 import SwiftUI
+import WateenCore
 
 // MARK: - Health tab
 //

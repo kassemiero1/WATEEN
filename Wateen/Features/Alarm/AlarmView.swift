@@ -197,6 +197,7 @@ enum BandAlarmSync {
         case .notConnected, .notImplemented: "Saved in Wateen. It goes to the band once it's paired."
         case .rejected(let detail): "The band refused it (code \(detail))."
         case .invalidCommand: "That pattern isn't valid for the band."
+        case .timeout: "The band didn't answer in time."
         case nil: "Couldn't reach the band."
         }
     }

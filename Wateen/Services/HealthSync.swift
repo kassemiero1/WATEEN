@@ -13,7 +13,7 @@ enum HealthSync {
     static let store = HKHealthStore()
 
     static var isAvailable: Bool {
-        guard HKHealthStore.isHealthDataAvailable() else { return false }
+        guard HKHealthStore.isHealthDataAvailable(), !signingBlocked else { return false }
         // The fallback IPA is built without the entitlement; asking then would fail.
         return Bundle.main.object(forInfoDictionaryKey: "WateenHealthKit") as? Bool ?? true
     }
@@ -27,12 +27,32 @@ enum HealthSync {
     private static let readTypes: Set<HKObjectType> = [HKQuantityType(.bodyMass), HKQuantityType(.height)]
 
     /// Asks for permission. Returns false when Health isn't usable in this build.
+    /// Set when iOS says this install has no HealthKit entitlement (the
+    /// sideloading tool's signing dropped it). Health is then hidden.
+    static var signingBlocked: Bool {
+        get { UserDefaults.standard.bool(forKey: "health.signingBlocked") }
+        set { UserDefaults.standard.set(newValue, forKey: "health.signingBlocked") }
+    }
+
+    /// Why the last request failed, in plain words (nil if it worked).
+    static var lastProblem: String?
+
+    static let signingMessage = "This copy of Wateen was signed without the Apple Health permission, so iOS won't let it ask. That comes from the free Apple ID signing in iLoader, not from your settings. Everything else works; Health sync stays off."
+
     static func requestAccess() async -> Bool {
         guard isAvailable else { return false }
         do {
             try await store.requestAuthorization(toShare: writeTypes, read: readTypes)
+            lastProblem = nil
             return true
         } catch {
+            let text = (error as NSError).localizedDescription
+            if text.localizedCaseInsensitiveContains("entitlement") {
+                signingBlocked = true
+                lastProblem = signingMessage
+            } else {
+                lastProblem = "Apple Health didn't allow access (\(text))."
+            }
             return false
         }
     }
