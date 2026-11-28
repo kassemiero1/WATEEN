@@ -64,6 +64,14 @@ public enum BandCommand: Hashable, Sendable {
     case disableAllAlarms
     case runHaptics(HapticPattern)
     case stopHaptics
+    // Session and data (safe commands only; nothing that can wipe, reboot or
+    // load firmware is in this enum, by design).
+    case hello
+    case battery
+    case dataRange
+    case startHistory
+    case historyAck(token: [UInt8])
+    case realtimeHR(on: Bool)
 
     public var number: UInt8 {
         switch self {
@@ -72,6 +80,12 @@ public enum BandCommand: Hashable, Sendable {
         case .disableAlarm, .disableAllAlarms: 69
         case .runHaptics: 19
         case .stopHaptics: 122
+        case .hello: 145
+        case .battery: 26
+        case .dataRange: 34
+        case .startHistory: 22
+        case .historyAck: 23
+        case .realtimeHR: 3
         }
     }
 
@@ -92,6 +106,12 @@ public enum BandCommand: Hashable, Sendable {
         case .runHaptics(let p):
             return [1] + p.effectBytes + p.loopControl.littleEndianBytes + [p.repeats]   // 12 bytes
         case .stopHaptics: return [1]
+        case .hello: return [1]                    // revision 1 -> the known CLIENT_HELLO
+        case .battery: return [0]                  // verify on the band
+        case .dataRange: return [0]                // verify on the band
+        case .startHistory: return [0]
+        case .historyAck(let token): return [1] + token
+        case .realtimeHR(let on): return [on ? 1 : 0]
         }
     }
 

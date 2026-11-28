@@ -1,0 +1,103 @@
+import Foundation
+
+// MARK: - Baselines, recovery and strain (estimates)
+//
+// Baseline: mean and SD of the last up to 30 nights (needs 3+). HRV is
+// compared on ln(RMSSD), the usual way to normalise it (Plews et al. 2013).
+//
+// Recovery (1-99): a weighted z-score blend, in the spirit of the published
+// HRV-guided training literature (Kiviniemi 2007, Plews 2013):
+//   z = 0.55 * z(lnRMSSD) - 0.25 * z(resting HR) + 0.20 * sleepScore
+//   sleepScore = clamp((asleep / need - 0.85) / 0.15, -2, 1)
+//   recovery = clamp(55 + 20 z, 1, 99)
+// Strain (0-21): Banister TRIMP (1991) per minute,
+//   TRIMP = sum(minutes * HRr * a * e^(b * HRr)), HRr = (HR - rest)/(max - rest)
+//   a, b = 0.64, 1.92 for men; 0.86, 1.67 for women
+// mapped to 0-21 with strain = 21 * (1 - e^(-TRIMP / 250)). HR max by Tanaka
+// (208 - 0.7 * age).
+
+public struct Baseline: Sendable, Equatable {
+    public let nights: Int
+    public let lnRMSSD: (mean: Double, sd: Double)?
+    public let restingHR: (mean: Double, sd: Double)?
+    public let skinTemp: Double?
+
+    public static func == (a: Baseline, b: Baseline) -> Bool { a.nights == b.nights }
+
+    public init(history: [SleepNight]) {
+        let recent = Array(history.suffix(30))
+        nights = recent.count
+        let ln = recent.compactMap(\.rmssd).filter { $0 > 0 }.map { log($0) }
+        let rhr = recent.compactMap(\.restingHR)
+        func pair(_ x: [Double]) -> (Double, Double)? {
+            guard x.count >= 3, let m = Stats.mean(x), let s = Stats.sd(x) else { return nil }
+            return (m, max(s, 0.01))
+        }
+        lnRMSSD = pair(ln).map { (mean: $0.0, sd: max($0.1, 0.05)) }
+        restingHR = pair(rhr).map { (mean: $0.0, sd: max($0.1, 1)) }
+        skinTemp = Stats.mean(recent.compactMap(\.skinTemp))
+    }
+
+    public var isReady: Bool { lnRMSSD != nil && restingHR != nil }
+}
+
+public struct RecoveryScore: Sendable, Equatable {
+    public let score: Int
+    public let hrvZ: Double
+    public let rhrZ: Double
+    public let sleepScore: Double
+    /// Skin temperature vs baseline, °C.
+    public let tempDelta: Double?
+
+    public init?(night: SleepNight, baseline: Baseline, sleepNeedHours: Double) {
+        guard let h = baseline.lnRMSSD, let r = baseline.restingHR,
+              let rmssd = night.rmssd, rmssd > 0, let rhr = night.restingHR else { return nil }
+        hrvZ = (log(rmssd) - h.mean) / h.sd
+        rhrZ = (rhr - r.mean) / r.sd
+        sleepScore = min(1, max(-2, (night.asleepMinutes / 60 / sleepNeedHours - 0.85) / 0.15))
+        let z = 0.55 * hrvZ - 0.25 * rhrZ + 0.20 * sleepScore
+        score = Int(min(99, max(1, (55 + 20 * z).rounded())))
+        tempDelta = night.skinTemp.flatMap { t in baseline.skinTemp.map { t - $0 } }
+    }
+
+    public enum Level: String, Sendable { case low, medium, high }
+    public var level: Level { score >= 67 ? .high : score >= 34 ? .medium : .low }
+}
+
+public struct StrainScore: Sendable, Equatable {
+    public let strain: Double
+    public let trimp: Double
+    /// Minutes in zones 1-5 (50-60 ... 90-100 % of HR max).
+    public let zoneMinutes: [Double]
+    public let maxHR: Double
+
+    public init(epochs: [Epoch], restingHR: Double, age: Int, female: Bool) {
+        let hrMax = 208 - 0.7 * Double(age)
+        maxHR = hrMax
+        let a = female ? 0.86 : 0.64, b = female ? 1.67 : 1.92
+        var t = 0.0
+        var zones = [Double](repeating: 0, count: 5)
+        for e in epochs {
+            guard let hr = e.bpm else { continue }
+            let minutes = Epoch.length / 60
+            let hrr = max(0, min(1, (hr - restingHR) / max(1, hrMax - restingHR)))
+            t += minutes * hrr * a * exp(b * hrr)
+            let pct = hr / hrMax
+            if pct >= 0.5 { zones[min(4, Int((pct - 0.5) / 0.1))] += minutes }
+        }
+        trimp = t
+        strain = (21 * (1 - exp(-t / 250)) * 10).rounded() / 10
+        zoneMinutes = zones
+    }
+}
+
+/// Tonight's need: base + strain + part of the recent debt (estimate).
+public enum SleepNeed {
+    public static func hours(base: Double, strain: Double?, recentNights: [SleepNight]) -> Double {
+        var need = base
+        if let s = strain, s > 10 { need += (s - 10) * 0.05 }          // up to ~33 min at 21
+        let debt = recentNights.suffix(3).map { max(0, base - $0.asleepMinutes / 60) }.reduce(0, +)
+        need += min(1.5, debt * 0.33)
+        return (need * 4).rounded() / 4
+    }
+}

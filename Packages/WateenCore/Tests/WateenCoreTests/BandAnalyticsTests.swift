@@ -1,0 +1,217 @@
+import XCTest
+@testable import WateenCore
+
+/// Builds a valid frame of any type: payload starts at frame byte 10.
+func testFrame(type: UInt8, seq: UInt8, payload: [UInt8]) -> [UInt8] {
+    var inner: [UInt8] = [type, seq] + payload
+    while inner.count % 4 != 0 { inner.append(0) }
+    let declared = UInt16(inner.count + 4)
+    var f: [UInt8] = [0xAA, 0x01] + declared.littleEndianBytes + [0x00, 0x01]
+    f += WhoopFrame.crc16Modbus(f).littleEndianBytes
+    f += inner
+    f += WhoopFrame.crc32(inner).littleEndianBytes
+    return f
+}
+
+/// Sets bytes at a frame offset inside a payload (frame offset o = payload o - 10).
+func put(_ payload: inout [UInt8], at o: Int, _ bytes: [UInt8]) {
+    for (i, b) in bytes.enumerated() { payload[o - 10 + i] = b }
+}
+
+func r18(unix: UInt32, hr: UInt8, rr: [UInt16] = [], tempCenti: UInt16 = 3350, motion: UInt8 = 2) -> [UInt8] {
+    var p = [UInt8](repeating: 0, count: 120)
+    put(&p, at: 15, unix.littleEndianBytes)
+    put(&p, at: 22, [hr, UInt8(rr.count)])
+    for (i, v) in rr.enumerated() { put(&p, at: 24 + 2 * i, v.littleEndianBytes) }
+    put(&p, at: 73, tempCenti.littleEndianBytes)
+    put(&p, at: 81, [motion << 4])
+    return testFrame(type: 47, seq: 18, payload: p)
+}
+
+final class PacketTests: XCTestCase {
+    func testAssemblerResyncsAndSplits() {
+        let f = WhoopFrame.command(145, sequence: 1, body: [1])
+        var a = FrameAssembler()
+        XCTAssertTrue(a.feed([0x00, 0x13] + Array(f[0..<5])).isEmpty)
+        let out = a.feed(Array(f[5...]))
+        XCTAssertEqual(out.count, 1)
+        XCTAssertEqual(out.first?.raw, f)
+        XCTAssertEqual(a.droppedBytes, 2)
+    }
+
+    func testAssemblerRejectsBadCRC() {
+        var f = WhoopFrame.command(145, sequence: 1, body: [1])
+        f[12] ^= 0xFF
+        var a = FrameAssembler()
+        XCTAssertTrue(a.feed(f).isEmpty)
+        XCTAssertEqual(a.badFrames, 1)
+    }
+
+    func testCommandResponse() {
+        var a = FrameAssembler()
+        let p = a.feed(testFrame(type: 36, seq: 9, payload: [26, 4, 1, 0x10, 0x20]))[0]
+        let r = CommandResponse(p)
+        XCTAssertEqual(r?.command, 26)
+        XCTAssertEqual(r?.originSeq, 4)
+        XCTAssertEqual(r?.result, .success)
+    }
+
+    func testStandardHeartRate() {
+        let b = HeartRateDecoder.standard([0x10, 60, 0x00, 0x04], at: .now)
+        XCTAssertEqual(b?.bpm, 60)
+        XCTAssertEqual(b?.rr, [1000])
+        let wide = HeartRateDecoder.standard([0x01, 0x2C, 0x01], at: .now)
+        XCTAssertEqual(wide?.bpm, 300)
+    }
+
+    func testRealtimeHeartRate() {
+        var p = [UInt8](repeating: 0, count: 12)
+        put(&p, at: 10, UInt32(1_800_000_000).littleEndianBytes)
+        put(&p, at: 16, [72, 1, 0x00, 0x04])
+        var a = FrameAssembler()
+        let beat = HeartRateDecoder.realtime(a.feed(testFrame(type: 40, seq: 0, payload: p))[0])
+        XCTAssertEqual(beat?.bpm, 72)
+        XCTAssertEqual(beat?.rr, [1000])
+    }
+
+    func testHistoryRecord() {
+        var a = FrameAssembler()
+        let rec = HistoryDecoder.record(a.feed(r18(unix: 1_800_000_000, hr: 55, rr: [1100]))[0])
+        XCTAssertEqual(rec?.bpm, 55)
+        XCTAssertEqual(rec?.rr.count, 1)
+        XCTAssertEqual(rec?.motion, .sleep)
+        XCTAssertEqual(rec?.skinTemp ?? 0, 33.5, accuracy: 0.001)
+    }
+
+    func testOffloadAcksOnlyAfterSave() {
+        var a = FrameAssembler()
+        var off = HistoryOffload()
+        let token: [UInt8] = [1, 2, 3, 4, 5, 6, 7, 8]
+        var end = [UInt8](repeating: 0, count: 24)
+        end[0] = 2
+        put(&end, at: 21, token)
+        let frames = r18(unix: 1_800_000_000, hr: 55) + r18(unix: 1_800_000_000, hr: 55) + r18(unix: 1_800_000_001, hr: 56)
+            + testFrame(type: 49, seq: 0, payload: end)
+        var chunk: HistoryChunk?
+        for p in a.feed(frames) {
+            if case .persist(let c)? = off.handle(p) { chunk = c }
+        }
+        XCTAssertEqual(chunk?.records.count, 2)
+        XCTAssertEqual(chunk?.token, token)
+        XCTAssertNil(off.saved(token: [9, 9, 9, 9, 9, 9, 9, 9]))
+        XCTAssertEqual(off.saved(token: token), .historyAck(token: token))
+        XCTAssertNil(off.saved(token: token))
+    }
+
+    func testLockDetector() {
+        var d = LockDetector()
+        let t0 = Date(timeIntervalSince1970: 1_800_000_000)
+        d.historyRequested(at: t0)
+        XCTAssertEqual(d.evaluate(now: t0.addingTimeInterval(10), firmware: FirmwareVersion("50.43.1.0")), .unknown)
+        if case .locked = d.evaluate(now: t0.addingTimeInterval(50), firmware: FirmwareVersion("50.43.1.0")) {} else { XCTFail() }
+        d.sawHistoryData()
+        XCTAssertEqual(d.evaluate(now: t0.addingTimeInterval(60), firmware: nil), .unlocked)
+    }
+
+    func testFirmwareAndRedaction() {
+        XCTAssertTrue(FirmwareVersion("50.43.0.1")!.mayNeedToken)
+        XCTAssertFalse(FirmwareVersion("50.42.1.0")!.mayNeedToken)
+        XCTAssertEqual(ConsoleDecoder.redact("serial 4A7F2C9B10D3E8F6A1 ok"), "serial [redacted] ok")
+    }
+}
+
+/// A synthetic day: 2 h awake, 8 h asleep in 90-minute cycles, 1 h awake.
+func syntheticDay(start: Date, deepHR: Double = 50, hrvAmp: Double = 40) -> [Epoch] {
+    var out: [Epoch] = []
+    var t = start
+    func add(_ hr: Double, amp: Double, motion: MotionState, move: Double) {
+        let base = 60000 / hr
+        let n = Int(30 * hr / 60)
+        let rr = (0..<n).map { base + ($0 % 2 == 0 ? amp : -amp) / 2 }
+        out.append(Epoch(start: t, bpm: hr, rr: rr, movement: move, steps: motion == .wake ? 3 : 0, skinTemp: 33.4, motion: motion))
+        t = t.addingTimeInterval(30)
+    }
+    for i in 0..<240 { add(i % 2 == 0 ? 80 : 84, amp: 20, motion: .wake, move: 0.2) }
+    for cycle in 0..<5 {
+        let deep = cycle < 3 ? 100 : 0
+        for _ in 0..<deep { add(deepHR, amp: hrvAmp, motion: .sleep, move: 0.004) }
+        for _ in 0..<(cycle < 3 ? 40 : 120) { add(deepHR + 6, amp: hrvAmp * 0.6, motion: .sleep, move: 0.006) }
+        for i in 0..<(cycle < 3 ? 40 : 60) { add(i % 2 == 0 ? deepHR + 8 : deepHR + 14, amp: hrvAmp * 0.3, motion: .sleep, move: 0.006) }
+    }
+    for _ in 0..<60 { add(deepHR + 6, amp: hrvAmp * 0.6, motion: .sleep, move: 0.006) }
+    for i in 0..<120 { add(i % 2 == 0 ? 85 : 90, amp: 20, motion: .wake, move: 0.25) }
+    return out
+}
+
+final class AnalyticsTests: XCTestCase {
+    let start = Date(timeIntervalSince1970: 1_800_000_000)
+
+    func testRMSSD() {
+        let rr = (0..<40).map { $0 % 2 == 0 ? 1000.0 : 1040.0 }
+        XCTAssertEqual(HRV.rmssd(rr) ?? 0, 40, accuracy: 0.001)
+        XCTAssertEqual(HRV.rmssd(rr + [3000]) ?? 0, 40, accuracy: 0.001)
+        XCTAssertNil(HRV.rmssd([1000, 1010]))
+    }
+
+    func testEpochsFromRecords() {
+        let recs = (0..<60).map { BandRecord(time: start.addingTimeInterval(Double($0)), bpm: 60, rr: [1000], steps: $0 / 10) }
+        let e = Epoch.build(from: recs)
+        XCTAssertEqual(e.count, 2)
+        XCTAssertEqual(e[0].bpm, 60)
+        XCTAssertEqual(e[0].rr.count, 30)
+        XCTAssertEqual(e[0].steps + e[1].steps, 5)
+    }
+
+    func testSleepNight() throws {
+        let night = try XCTUnwrap(SleepAnalyzer.analyze(syntheticDay(start: start)))
+        let hours = night.asleepMinutes / 60
+        XCTAssertGreaterThan(hours, 7.5)
+        XCTAssertLessThan(hours, 8.6)
+        XCTAssertEqual(night.inBed.timeIntervalSince(start), 7200, accuracy: 120)
+        XCTAssertGreaterThan(night.minutes[.deep] ?? 0, 100)
+        XCTAssertGreaterThan(night.minutes[.rem] ?? 0, 30)
+        XCTAssertEqual(night.restingHR ?? 0, 50, accuracy: 1)
+        XCTAssertNotNil(night.rmssd)
+        XCTAssertGreaterThan(night.efficiency, 0.9)
+    }
+
+    func testNoSleepWhenAwake() {
+        let day = (0..<1000).map { Epoch(start: start.addingTimeInterval(Double($0) * 30), bpm: 90, rr: [], movement: 0.3, steps: 4, skinTemp: nil, motion: .wake) }
+        XCTAssertNil(SleepAnalyzer.analyze(day))
+    }
+
+    func testRecoveryFollowsBaseline() throws {
+        let history = (0..<5).compactMap { i -> SleepNight? in
+            SleepAnalyzer.analyze(syntheticDay(start: start.addingTimeInterval(Double(i) * 86400),
+                                               deepHR: 50 + Double(i % 3), hrvAmp: 40 + Double(i % 2) * 6))
+        }
+        XCTAssertEqual(history.count, 5)
+        let baseline = Baseline(history: history)
+        XCTAssertTrue(baseline.isReady)
+        XCTAssertFalse(Baseline(history: Array(history.prefix(2))).isReady)
+
+        let good = try XCTUnwrap(SleepAnalyzer.analyze(syntheticDay(start: start, deepHR: 47, hrvAmp: 60)))
+        let bad = try XCTUnwrap(SleepAnalyzer.analyze(syntheticDay(start: start, deepHR: 58, hrvAmp: 22)))
+        let g = try XCTUnwrap(RecoveryScore(night: good, baseline: baseline, sleepNeedHours: 8))
+        let b = try XCTUnwrap(RecoveryScore(night: bad, baseline: baseline, sleepNeedHours: 8))
+        XCTAssertGreaterThan(g.score, b.score)
+        XCTAssertEqual(g.level, .high)
+        XCTAssertEqual(b.level, .low)
+        XCTAssertNil(RecoveryScore(night: good, baseline: Baseline(history: []), sleepNeedHours: 8))
+    }
+
+    func testStrain() {
+        let rest = (0..<120).map { Epoch(start: start.addingTimeInterval(Double($0) * 30), bpm: 56, rr: [], movement: 0, steps: 0, skinTemp: nil, motion: .still) }
+        XCTAssertLessThan(StrainScore(epochs: rest, restingHR: 55, age: 30, female: false).strain, 0.5)
+        let run = (0..<120).map { Epoch(start: start.addingTimeInterval(Double($0) * 30), bpm: 160, rr: [], movement: 0.5, steps: 5, skinTemp: nil, motion: .wake) }
+        let s = StrainScore(epochs: run, restingHR: 55, age: 30, female: false)
+        XCTAssertGreaterThan(s.strain, 6)
+        XCTAssertLessThan(s.strain, 12)
+        XCTAssertEqual(s.zoneMinutes[3], 60, accuracy: 0.01)
+    }
+
+    func testSleepNeed() {
+        XCTAssertEqual(SleepNeed.hours(base: 8, strain: nil, recentNights: []), 8)
+        XCTAssertGreaterThan(SleepNeed.hours(base: 8, strain: 18, recentNights: []), 8)
+    }
+}

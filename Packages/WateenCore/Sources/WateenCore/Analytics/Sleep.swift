@@ -1,0 +1,146 @@
+import Foundation
+
+// MARK: - Sleep detection and staging (estimate)
+//
+// Open heuristic, not a clinical hypnogram:
+// 1. Sleep period: the longest run of epochs that are still (band flag
+//    still/sleep, or movement below a threshold) with HR under the day's
+//    median, allowing breaks up to 20 minutes. At least 3 hours.
+// 2. Stages, per epoch inside the period, from heart rate and HRV relative
+//    to that night (the autonomic signature of each stage: deep sleep has the
+//    lowest, steadiest HR and highest parasympathetic HRV; REM has higher,
+//    more variable HR with stillness; see Herzig et al. 2017, Fonseca et al.
+//    2018 on cardiorespiratory sleep staging):
+//      wake  = movement, or HR well above the night median
+//      deep  = HR at or below the night's 30th percentile and high RMSSD, mostly
+//              in the first half of the night
+//      REM   = still, HR above the night median and HR swinging (5-min SD high),
+//              not in the first 60 minutes
+//      light = everything else
+//    Stages are smoothed (isolated single epochs take their neighbours' stage).
+
+public enum SleepStage: Int, Codable, Sendable, CaseIterable {
+    case awake = 0, light = 1, deep = 2, rem = 3
+    public var title: String {
+        switch self {
+        case .awake: "Awake"
+        case .light: "Light"
+        case .deep: "Deep"
+        case .rem: "REM"
+        }
+    }
+}
+
+public struct SleepNight: Sendable, Equatable, Codable {
+    public let inBed: Date
+    public let outOfBed: Date
+    public let stages: [SleepStage]      // one per 30 s epoch from inBed
+    public let asleepMinutes: Double
+    public let efficiency: Double        // asleep / in bed
+    public let latencyMinutes: Double    // in bed -> first 10 min of sleep
+    public let wakeups: Int              // wake bouts >= 2 min after sleep onset
+    public let minutes: [SleepStage: Double]
+    public let rmssd: Double?            // over deep + light epochs
+    public let restingHR: Double?        // lowest 5-min mean HR
+    public let skinTemp: Double?
+
+    public var fellAsleep: Date { inBed.addingTimeInterval(latencyMinutes * 60) }
+}
+
+public enum SleepAnalyzer {
+    public static let movementThreshold = 0.03   // g, gravity removed; verify on real data
+    static let epochsPerMinute = 2.0
+
+    public static func analyze(_ epochs: [Epoch], minHours: Double = 3) -> SleepNight? {
+        let e = epochs.sorted { $0.start < $1.start }
+        guard e.count >= Int(minHours * 120) else { return nil }
+        let hrs = e.compactMap(\.bpm)
+        guard let medianHR = Stats.percentile(hrs, 50) else { return nil }
+
+        func still(_ x: Epoch) -> Bool {
+            if let m = x.motion { return m == .sleep || m == .still }
+            if let mv = x.movement { return mv < movementThreshold }
+            return x.steps == 0
+        }
+        func sleepy(_ x: Epoch) -> Bool { still(x) && (x.bpm ?? medianHR) <= medianHR + 2 }
+
+        // Longest run of sleepy epochs, bridging gaps up to 20 min (40 epochs).
+        var best: Range<Int>?, runStart: Int?, gap = 0, lastSleepy = -1
+        for i in e.indices {
+            if sleepy(e[i]) {
+                if runStart == nil { runStart = i }
+                gap = 0; lastSleepy = i
+            } else if let s = runStart {
+                gap += 1
+                // A gap in time (missing data) also counts.
+                if gap > 40 {
+                    let r = s..<(lastSleepy + 1)
+                    if best == nil || r.count > best!.count { best = r }
+                    runStart = nil; gap = 0
+                }
+            }
+        }
+        if let s = runStart, lastSleepy >= s {
+            let r = s..<(lastSleepy + 1)
+            if best == nil || r.count > best!.count { best = r }
+        }
+        guard let period = best, Double(period.count) / 120 >= minHours else { return nil }
+        let night = Array(e[period])
+
+        let nightHR = night.compactMap(\.bpm)
+        let p30 = Stats.percentile(nightHR, 30) ?? medianHR
+        let nightMedian = Stats.percentile(nightHR, 50) ?? medianHR
+        let epochRMSSD = night.map { HRV.rmssd($0.rr) }
+        let rmssdMedian = Stats.percentile(epochRMSSD.compactMap { $0 }, 50)
+
+        var stages: [SleepStage] = night.indices.map { i in
+            let x = night[i]
+            let hr = x.bpm ?? nightMedian
+            if !still(x) || hr > nightMedian + 10 { return .awake }
+            // Rolling 5-minute HR swing.
+            let lo = max(0, i - 5), hi = min(night.count - 1, i + 5)
+            let window = night[lo...hi].compactMap(\.bpm)
+            let swing = Stats.sd(window) ?? 0
+            let fraction = Double(i) / Double(night.count)
+            if hr <= p30, (epochRMSSD[i] ?? rmssdMedian ?? 0) >= (rmssdMedian ?? 0), fraction < 0.7 { return .deep }
+            if hr > nightMedian, swing >= 2.5, i > 120 { return .rem }
+            return .light
+        }
+        // Smooth isolated epochs.
+        for i in 1..<max(1, stages.count - 1) where stages[i - 1] == stages[i + 1] && stages[i] != stages[i - 1] {
+            stages[i] = stages[i - 1]
+        }
+
+        let asleep = stages.filter { $0 != .awake }.count
+        // Latency: first epoch that starts 10 minutes (20 epochs) of sleep.
+        var onset = 0
+        for i in stages.indices {
+            let end = min(stages.count, i + 20)
+            if stages[i..<end].allSatisfy({ $0 != .awake }) { onset = i; break }
+        }
+        var wakeups = 0, run = 0
+        for s in stages[onset...] {
+            if s == .awake { run += 1 } else { if run >= 4 { wakeups += 1 }; run = 0 }
+        }
+        var mins: [SleepStage: Double] = [:]
+        for s in SleepStage.allCases { mins[s] = Double(stages.filter { $0 == s }.count) / epochsPerMinute }
+
+        let sleepRR = zip(night, stages).filter { $0.1 == .deep || $0.1 == .light }.flatMap { $0.0.rr }
+        // Lowest rolling 5-min (10-epoch) mean HR while asleep.
+        let asleepHR: [Double?] = zip(night, stages).map { $0.1 == .awake ? nil : $0.0.bpm }
+        var lowest: Double?
+        if asleepHR.count >= 10 {
+            for i in 0...(asleepHR.count - 10) {
+                let w = asleepHR[i..<(i + 10)].compactMap { $0 }
+                if w.count >= 8, let m = Stats.mean(w) { lowest = min(lowest ?? m, m) }
+            }
+        }
+        let temps = night.compactMap(\.skinTemp)
+
+        return SleepNight(inBed: night.first!.start, outOfBed: night.last!.start.addingTimeInterval(Epoch.length),
+                          stages: stages, asleepMinutes: Double(asleep) / epochsPerMinute,
+                          efficiency: Double(asleep) / Double(stages.count),
+                          latencyMinutes: Double(onset) / epochsPerMinute, wakeups: wakeups, minutes: mins,
+                          rmssd: HRV.rmssd(sleepRR), restingHR: lowest, skinTemp: Stats.mean(temps))
+    }
+}
