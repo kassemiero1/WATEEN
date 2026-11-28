@@ -7932,6 +7932,26 @@
           }
         }
       }
+    },
+    "Held-out %lld nights: %@": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "على %lld ليالي مخبّاة: %@"
+          }
+        }
+      }
+    },
+    "Every 4th night is held out to check the pick, and when versions are within noise the simplest one wins.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "كل رابع ليلة نخبيها عشان نتأكد من الاختيار، وإذا تقاربت النسخ نختار الأبسط."
+          }
+        }
+      }
     }
   }
 }

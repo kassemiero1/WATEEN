@@ -25,4 +25,26 @@ final class SweepTests: XCTestCase {
         XCTAssertEqual(f?.a ?? 0, 5, accuracy: 0.001)
         XCTAssertEqual(f?.b ?? 0, 1.2, accuracy: 0.001)
     }
+
+    func testHoldoutAndSimplerWinner() {
+        let start: Date = Date(timeIntervalSince1970: 1_800_000_000)
+        let rows: [NightValues] = (0..<20).map { (i: Int) -> NightValues in
+            let ref: Double = 50 + Double(i % 5)
+            return NightValues(day: start.addingTimeInterval(Double(i) * 86_400), reference: ref,
+                               values: ["hrv.wateen.1": ref + 2, "hrv.sweep.x": ref + 1.9])
+        }
+        let test: Set<Date> = Holdout.testDays(rows)
+        XCTAssertEqual(test.count, 5)
+        func score(_ id: String) -> VersionScore {
+            let d: [Double] = rows.filter { !test.contains($0.day) }.map { $0.values[id]! - $0.reference! }
+            var v = VersionScore(info: MethodInfo(id: id, name: id, version: "1", note: ""), pairs: d.count,
+                                 miss: Stats.mean(d.map(abs)), bias: Stats.mean(d), kappa: nil)
+            v.missSE = 0.2
+            v.testPairs = 5
+            return v
+        }
+        let board = MetricBoard(metric: .hrv, versions: [score("hrv.sweep.x"), score("hrv.wateen.1")], nights: rows)
+        // The sweep is 0.1 closer, inside the noise, so the hand-written version wins.
+        XCTAssertEqual(board.winner?.info.id, "hrv.wateen.1")
+    }
 }

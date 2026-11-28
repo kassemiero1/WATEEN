@@ -112,10 +112,24 @@ enum BoardFormat {
         }
         if m == .workoutZones { return tr("%@ min apart", String(format: "%.0f", miss)) }
         if m == .workoutFound { return tr("%@%% missed", String(format: "%.0f", miss)) }
-        let unit = m.unit.isEmpty ? "" : " " + tr(m.unit)
-        var t = "±" + value(miss, m) + unit
+        var t = plain(miss, m)
         if let b = s.bias, abs(b) >= 0.05 { t += " " + tr(b > 0 ? "(reads high)" : "(reads low)") }
         return t
+    }
+
+    /// A miss alone, no bias note.
+    static func plain(_ miss: Double, _ m: BakeoffMetric) -> String {
+        if m == .stages { return tr("%@%% agree", String(format: "%.0f", 100 - miss)) }
+        if m == .workoutZones { return tr("%@ min apart", String(format: "%.0f", miss)) }
+        if m == .workoutFound { return tr("%@%% missed", String(format: "%.0f", miss)) }
+        let unit = m.unit.isEmpty ? "" : " " + tr(m.unit)
+        return "±" + value(miss, m) + unit
+    }
+
+    /// The honest check on nights that choosing never saw.
+    static func test(_ s: VersionScore, _ m: BakeoffMetric) -> String? {
+        guard let t = s.testMiss, s.testPairs > 0 else { return nil }
+        return tr("Held-out %lld nights: %@", s.testPairs, plain(t, m))
     }
 }
 
@@ -148,6 +162,9 @@ struct BoardCard: View {
                     .accessibilityElement(children: .combine)
                     .accessibilityLabel("\(v.info.name)\(v.info.id == inUse?.id ? ", in use" : ""), \(BoardFormat.miss(v, board.metric)), \(v.pairs) nights")
                 }
+                if let v = board.versions.first(where: { $0.info.id == inUse?.id }), let t = BoardFormat.test(v, board.metric) {
+                    Text(t).font(.caption2).foregroundStyle(.wText2)
+                }
                 if board.versions.count > 3 {
                     Text(tr("%lld versions tested", board.versions.count)).font(.caption2).foregroundStyle(.wText3)
                 }
@@ -177,8 +194,9 @@ struct MetricBoardView: View {
                         ForEach(board.ranked) { Text("\($0.info.name) v\($0.info.version)").tag($0.info.id) }
                     }
                 } footer: {
-                    Text(board.winner.map { tr("Closest after %lld nights: %@.", $0.pairs, $0.info.name) }
+                    Text((board.winner.map { tr("Closest after %lld nights: %@.", $0.allPairs, $0.info.name) }
                          ?? tr("Automatic keeps Wateen's own until one version has %lld nights to compare.", MetricBoard.autoPickNights))
+                         + " " + tr("Every 4th night is held out to check the pick, and when versions are within noise the simplest one wins."))
                 }
             }
             Section(tr("Versions, closest first (%lld)", board.versions.count)) {
@@ -191,6 +209,9 @@ struct MetricBoardView: View {
                         }
                         Text(tr(v.info.note)).font(.caption).foregroundStyle(.wText2)
                         Text("\(v.pairs) night\(v.pairs == 1 ? "" : "s") compared").font(.caption2).foregroundStyle(.wText3)
+                        if let t = BoardFormat.test(v, board.metric) {
+                            Text(t).font(.caption2.weight(.semibold)).foregroundStyle(.wText2)
+                        }
                     }
                 }
             }

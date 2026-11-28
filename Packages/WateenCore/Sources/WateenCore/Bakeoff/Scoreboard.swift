@@ -89,12 +89,53 @@ public struct BakeoffNight: Sendable {
 public struct VersionScore: Hashable, Sendable, Identifiable {
     public var id: String { info.id }
     public let info: MethodInfo
+    /// Nights used to choose (the training nights).
     public let pairs: Int
-    /// Mean absolute miss (numbers) or mean disagreement in % (stages).
+    /// Mean absolute miss (numbers) or mean disagreement in % (stages), on the training nights.
     public let miss: Double?
     /// Mean of (version - Whoop).
     public let bias: Double?
     public let kappa: Double?
+    /// Standard error of `miss`, the "noise" used to prefer simpler versions.
+    public var missSE: Double? = nil
+    /// Held-out nights: never used to choose or calibrate, only to check.
+    public var testPairs: Int = 0
+    public var testMiss: Double? = nil
+
+    public var allPairs: Int { pairs + testPairs }
+
+    /// 0 = a hand-written version (Wateen, NOOP, OpenStrap); sweeps and calibration add more knobs.
+    public var complexity: Int {
+        (info.id.contains(".sweep.") ? 1 : 0) + (info.id.hasSuffix(Calibration.suffix) ? 2 : 0)
+    }
+}
+
+/// With hundreds of versions and a few dozen nights, the best training score is
+/// partly luck. Every 4th paired night is held out: choosing and calibrating
+/// never see it, so its miss is an honest check of the winner.
+public enum Holdout {
+    public static let every = 4
+    public static let minNights = 8
+
+    /// The held-out days among rows that have Whoop and at least one value.
+    public static func testDays(_ rows: [NightValues]) -> Set<Date> {
+        let paired = rows.filter { $0.reference != nil && !$0.values.isEmpty }.map { $0.day }.sorted()
+        guard paired.count >= minNights else { return [] }
+        return Set(paired.indices.filter { $0 % every == every - 1 }.map { paired[$0] })
+    }
+
+    static func errors(_ id: String, _ rows: [NightValues]) -> [Double] {
+        rows.compactMap { row in
+            guard let r = row.reference, let v = row.values[id] else { return nil }
+            return v - r
+        }
+    }
+
+    static func se(_ misses: [Double]) -> Double? {
+        guard misses.count >= 2, let m = Stats.mean(misses) else { return nil }
+        let v = misses.map { ($0 - m) * ($0 - m) }.reduce(0, +) / Double(misses.count - 1)
+        return v.squareRoot() / Double(misses.count).squareRoot()
+    }
 }
 
 /// One night (or one workout) with Whoop's value and each version's.
@@ -137,9 +178,14 @@ public struct MetricBoard: Hashable, Sendable, Identifiable {
     public var pairedNights: Int { nights.filter { $0.reference != nil && !$0.values.isEmpty }.count }
     public var whoopNights: Int { nights.filter { $0.reference != nil }.count }
 
-    /// The version with the smallest miss once it has enough pairs.
+    /// The smallest training miss once there are enough nights, but when versions
+    /// are within noise of it (one standard error), the simplest of them wins.
     public var winner: VersionScore? {
-        versions.filter { $0.pairs >= Self.autoPickNights && $0.miss != nil }.min { $0.miss! < $1.miss! }
+        let ok = versions.filter { $0.allPairs >= Self.autoPickNights && $0.miss != nil }
+        guard let best = ok.min(by: { $0.miss! < $1.miss! }) else { return nil }
+        let limit = best.miss! + (best.missSE ?? 0)
+        return ok.filter { $0.miss! <= limit + 1e-9 }
+            .min { ($0.complexity, $0.miss!, $0.info.id) < ($1.complexity, $1.miss!, $1.info.id) }
     }
 
     /// The version in use: a manual choice, else the winner, else Wateen's own.
@@ -301,23 +347,23 @@ public enum Bakeoff {
 
         return BakeoffMetric.allCases.map { m in
             let list = (rows[m] ?? []).sorted { $0.day > $1.day }
+            let test = Holdout.testDays(list)
+            let train = list.filter { !test.contains($0.day) }
+            let held = list.filter { test.contains($0.day) }
             let versions: [VersionScore] = infos(m).map { info in
-                if m == .stages {
-                    let a = stageScores[info.id] ?? []
-                    let agreeMean = Stats.mean(a.map(\.agreement))
-                    return VersionScore(info: info, pairs: a.count, miss: agreeMean.map { (1 - $0) * 100 },
-                                        bias: nil, kappa: Stats.mean(a.compactMap(\.kappa)))
-                }
-                let diffs: [Double] = list.compactMap { row in
-                    guard let r = row.reference, let v = row.values[info.id] else { return nil }
-                    return v - r
-                }
-                return VersionScore(info: info, pairs: diffs.count, miss: Stats.mean(diffs.map(abs)),
-                                    bias: Stats.mean(diffs), kappa: nil)
+                let diffs = Holdout.errors(info.id, train)
+                let testDiffs = Holdout.errors(info.id, held)
+                let kappa = m == .stages ? Stats.mean((stageScores[info.id] ?? []).compactMap(\.kappa)) : nil
+                var v = VersionScore(info: info, pairs: diffs.count, miss: Stats.mean(diffs.map(abs)),
+                                     bias: m == .stages ? nil : Stats.mean(diffs), kappa: kappa)
+                v.missSE = Holdout.se(diffs.map(abs))
+                v.testPairs = testDiffs.count
+                v.testMiss = Stats.mean(testDiffs.map(abs))
+                return v
             }
             var board = MetricBoard(metric: m, versions: versions, nights: list)
             if Calibration.metrics.contains(m) {
-                let extra = Calibration.versions(for: versions, rows: list)
+                let extra = Calibration.versions(for: versions, train: train, test: held)
                 board = MetricBoard(metric: m, versions: versions + extra.map { $0.score }, nights: list)
                 for x in extra { board.calibration[x.score.info.id] = x.coefficients }
             }
@@ -343,13 +389,18 @@ public enum Calibration {
         return (my - b * mx, b)
     }
 
-    static func versions(for raw: [VersionScore], rows: [NightValues]) -> [(score: VersionScore, coefficients: [Double])] {
+    /// Fitted and scored (leave-one-out) on training nights only; the held-out
+    /// nights get the training fit, so their miss stays honest.
+    static func versions(for raw: [VersionScore], train: [NightValues], test: [NightValues]) -> [(score: VersionScore, coefficients: [Double])] {
         let top = raw.filter { $0.pairs >= 5 && $0.miss != nil }.sorted { $0.miss! < $1.miss! }.prefix(8)
-        return top.compactMap { v in
-            let pairs: [(Double, Double)] = rows.compactMap { r in
-                guard let ref = r.reference, let x = r.values[v.info.id] else { return nil }
+        func xy(_ id: String, _ rows: [NightValues]) -> [(Double, Double)] {
+            rows.compactMap { r in
+                guard let ref = r.reference, let x = r.values[id] else { return nil }
                 return (x, ref)
             }
+        }
+        return top.compactMap { v in
+            let pairs = xy(v.info.id, train)
             var misses: [Double] = [], diffs: [Double] = []
             for i in pairs.indices {
                 var xs: [Double] = [], ys: [Double] = []
@@ -360,8 +411,13 @@ public enum Calibration {
             }
             guard let all = fit(pairs.map { $0.0 }, pairs.map { $0.1 }), !misses.isEmpty else { return nil }
             let info = MethodInfo(id: v.info.id + suffix, name: v.info.name + ", calibrated", version: v.info.version,
-                                  note: v.info.note + String(format: " Then corrected to Whoop's scale: %.2f + %.3f × value, fitted on your own nights.", all.a, all.b))
-            return (VersionScore(info: info, pairs: misses.count, miss: Stats.mean(misses), bias: Stats.mean(diffs), kappa: nil), [all.a, all.b])
+                                  note: v.info.note + String(format: " Then corrected to Whoop's scale: %.2f + %.3f × value, fitted on your training nights.", all.a, all.b))
+            var score = VersionScore(info: info, pairs: misses.count, miss: Stats.mean(misses), bias: Stats.mean(diffs), kappa: nil)
+            score.missSE = Holdout.se(misses)
+            let held = xy(v.info.id, test).map { abs(all.a + all.b * $0.0 - $0.1) }
+            score.testPairs = held.count
+            score.testMiss = Stats.mean(held)
+            return (score, [all.a, all.b])
         }
     }
 }
