@@ -2677,7 +2677,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "وجبة"
+            "value": "الوجبة"
           }
         }
       }
@@ -6768,6 +6768,206 @@
           "stringUnit": {
             "state": "translated",
             "value": "الدورة القادمة نحو %@، بعد %lld يوم%@"
+          }
+        }
+      }
+    },
+    "Recovery ready": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "التعافي جاهز"
+          }
+        }
+      }
+    },
+    "ready to push": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "جاهز للجهد"
+          }
+        }
+      }
+    },
+    "train with care": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تمرّن بحذر"
+          }
+        }
+      }
+    },
+    "take it easy": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "خذها بهدوء"
+          }
+        }
+      }
+    },
+    "Recovery %lld%%, %@. You slept %lld h %lld min.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "التعافي %lld%%، %@. نمت %lld س %lld د."
+          }
+        }
+      }
+    },
+    "Morning notification": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "إشعار الصباح"
+          }
+        }
+      }
+    },
+    "One quiet notification when last night has synced and your recovery is scored.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "إشعار هادئ واحد حين تتم مزامنة الليلة الماضية وتقييم تعافيك."
+          }
+        }
+      }
+    },
+    "Log water": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "سجّل ماء"
+          }
+        }
+      }
+    },
+    "Today's recovery": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تعافي اليوم"
+          }
+        }
+      }
+    },
+    "Millilitres": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ملليلتر"
+          }
+        }
+      }
+    },
+    "Milligrams": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ملليغرام"
+          }
+        }
+      }
+    },
+    "Drink": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "المشروب"
+          }
+        }
+      }
+    },
+    "Protein (g)": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "البروتين (غ)"
+          }
+        }
+      }
+    },
+    "Logged %lld ml of water.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "سُجّل %lld مل من الماء."
+          }
+        }
+      }
+    },
+    "Logged %@, %lld mg of caffeine.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "سُجّل %@، %lld ملغ كافيين."
+          }
+        }
+      }
+    },
+    "Logged %@, %lld kcal.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "سُجّل %@، %lld سعرة."
+          }
+        }
+      }
+    },
+    "No recovery yet. Wear the band tonight.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لا تعافٍ بعد. البس السوار الليلة."
+          }
+        }
+      }
+    },
+    "Last night wasn't scored: the band had too little data.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لم تُقيَّم الليلة الماضية: بيانات السوار قليلة."
+          }
+        }
+      }
+    },
+    "No recovery yet. Wateen needs a few nights to learn your baseline.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لا تعافٍ بعد. يحتاج وتين بضع ليالٍ ليتعلم خط أساسك."
+          }
+        }
+      }
+    },
+    "Wateen couldn't open its log. Open the app once and try again.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تعذّر على وتين فتح سجله. افتح التطبيق مرة وحاول مجددًا."
           }
         }
       }

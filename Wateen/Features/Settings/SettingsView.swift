@@ -1,3 +1,4 @@
+import UserNotifications
 import SwiftUI
 import WateenCore
 
@@ -9,6 +10,7 @@ struct SettingsView: View {
     @AppStorage(SettingsKey.hijriAdjustment) private var hijriAdjustment = 0
     @AppStorage(SettingsKey.appearance) private var appearance: Appearance = .automatic
     @AppStorage(AppLanguage.digitsKey) private var arabicIndic = false
+    @AppStorage(MorningSummary.notifyKey) private var recoveryReady = false
     @State private var language = AppLanguage.current
     @State private var languageChanged = false
     @AppStorage(SettingsKey.appIcon) private var appIcon: AppIconChoice = .automatic
@@ -109,6 +111,19 @@ struct SettingsView: View {
                 Text(healthNote ?? (HealthSync.isAvailable
                      ? "Water, caffeine and meal calories and macros go to Health as you log them. Deleting an entry here removes it there."
                      : (HealthSync.signingBlocked ? HealthSync.signingMessage : "This install has no Apple Health access. Use the main IPA to turn it on.")))
+            }
+
+            Section {
+                Toggle("Recovery ready", isOn: $recoveryReady)
+                    .onChange(of: recoveryReady) {
+                        if recoveryReady {
+                            UNUserNotificationCenter.current().requestAuthorization(options: [.alert]) { _, _ in }
+                        }
+                    }
+            } header: {
+                Text("Morning notification")
+            } footer: {
+                Text("One quiet notification when last night has synced and your recovery is scored.")
             }
 
             Section {

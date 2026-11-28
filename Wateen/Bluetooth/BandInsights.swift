@@ -63,6 +63,7 @@ final class BandInsights: ObservableObject {
                 self.recoveryHistory = result.recoveries
                 self.week = result.week
                 self.running = false
+                MorningSummary.update(night: result.night, recovery: result.recovery, strain: result.strain)
             }
         }
     }
