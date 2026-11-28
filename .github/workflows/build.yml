@@ -9,6 +9,11 @@ on:
     branches: [main]
   pull_request:
   workflow_dispatch:
+    inputs:
+      audit_only:
+        description: "Arabic audit: only these screens (comma-separated names, empty = all)"
+        required: false
+        default: ""
 
 concurrency:
   group: build-${{ github.ref }}
@@ -43,6 +48,8 @@ jobs:
           brew install xcodegen
           xcodegen generate
       - name: Render every screen in Arabic
+        env:
+          TEST_RUNNER_WATEEN_AUDIT_ONLY: ${{ github.event.inputs.audit_only }}
         run: |
           SIM=$(xcrun simctl list devices available | grep -Eo "iPhone [0-9]+ Pro \(" | head -1 | sed 's/ ($//')
           [ -z "$SIM" ] && SIM=$(xcrun simctl list devices available | grep -Eo "iPhone [^(]+\(" | head -1 | sed 's/ ($//')

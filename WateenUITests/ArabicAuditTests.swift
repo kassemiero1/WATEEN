@@ -73,7 +73,7 @@ final class ArabicAuditTests: XCTestCase {
         try? FileManager.default.createDirectory(at: outDir.appendingPathComponent("shots"), withIntermediateDirectories: true)
         var report: [String] = []
         var total = 0
-        let only = ProcessInfo.processInfo.environment["WATEEN_AUDIT_ONLY"].map { Set($0.split(separator: ",").map(String.init)) }
+        let only = ProcessInfo.processInfo.environment["WATEEN_AUDIT_ONLY"].flatMap { $0.isEmpty ? nil : $0 }.map { Set($0.split(separator: ",").map(String.init)) }
 
         for (name, args) in Self.screens where only?.contains(name) ?? true {
             for dark in [false, true] {
