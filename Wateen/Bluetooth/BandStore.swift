@@ -151,6 +151,11 @@ final class BandStore: @unchecked Sendable {
         if let d = try? JSONEncoder().encode(Array(all.suffix(120))) { try? d.write(to: nightsURL, options: .atomic) }
     }
 
+    /// When the Whoop export was last imported (the saved file's date).
+    var importDate: Date? {
+        (try? FileManager.default.attributesOfItem(atPath: importURL.path))?[.modificationDate] as? Date
+    }
+
     func savedImport() -> WhoopImport? {
         guard let d = try? Data(contentsOf: importURL) else { return nil }
         return try? JSONDecoder().decode(WhoopImport.self, from: d)

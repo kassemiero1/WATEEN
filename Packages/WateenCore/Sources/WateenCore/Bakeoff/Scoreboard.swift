@@ -106,7 +106,8 @@ public struct VersionScore: Hashable, Sendable, Identifiable {
 
     /// 0 = a hand-written version (Wateen, NOOP, OpenStrap); sweeps and calibration add more knobs.
     public var complexity: Int {
-        (info.id.contains(".sweep.") ? 1 : 0) + (info.id.hasSuffix(Calibration.suffix) ? 2 : 0)
+        (info.id.contains(".sweep.") ? 1 : 0) + (info.id.contains(Blend.marker) ? 2 : 0)
+            + (info.id.hasSuffix(Calibration.suffix) ? 2 : 0)
     }
 }
 
@@ -158,6 +159,8 @@ public struct MetricBoard: Hashable, Sendable, Identifiable {
     public let nights: [NightValues]
     /// Linear corrections (a, b: Whoop ≈ a + b × value) for "… calibrated" versions, by id.
     public var calibration: [String: [Double]] = [:]
+    /// The versions a blend averages, by the blend's id.
+    public var blends: [String: [String]] = [:]
 
     public static let autoPickNights = 10
 
@@ -361,14 +364,58 @@ public enum Bakeoff {
                 v.testMiss = Stats.mean(testDiffs.map(abs))
                 return v
             }
-            var board = MetricBoard(metric: m, versions: versions, nights: list)
+            var all = versions
+            var rows = list
+            var blendParts: [String: [String]] = [:]
+            if Calibration.metrics.contains(m), let b = Blend.make(m, versions: versions, rows: list) {
+                rows = b.rows
+                let trainB = rows.filter { !test.contains($0.day) }, heldB = rows.filter { test.contains($0.day) }
+                let diffs = Holdout.errors(b.info.id, trainB), testDiffs = Holdout.errors(b.info.id, heldB)
+                var v = VersionScore(info: b.info, pairs: diffs.count, miss: Stats.mean(diffs.map(abs)), bias: Stats.mean(diffs), kappa: nil)
+                v.missSE = Holdout.se(diffs.map(abs))
+                v.testPairs = testDiffs.count
+                v.testMiss = Stats.mean(testDiffs.map(abs))
+                all.append(v)
+                blendParts[b.info.id] = b.parts
+            }
+            var board = MetricBoard(metric: m, versions: all, nights: rows)
+            board.blends = blendParts
             if Calibration.metrics.contains(m) {
-                let extra = Calibration.versions(for: versions, train: train, test: held)
-                board = MetricBoard(metric: m, versions: versions + extra.map { $0.score }, nights: list)
+                let extra = Calibration.versions(for: all, train: rows.filter { !test.contains($0.day) },
+                                                 test: rows.filter { test.contains($0.day) })
+                board = MetricBoard(metric: m, versions: all + extra.map { $0.score }, nights: rows)
+                board.blends = blendParts
                 for x in extra { board.calibration[x.score.info.id] = x.coefficients }
             }
             return board
         }
+    }
+}
+
+/// The average of the three versions closest to Whoop on the training nights.
+/// Different methods often err in different directions, so their mean can beat
+/// each one. The parts are chosen on training nights only, so the held-out check
+/// stays honest.
+public enum Blend {
+    public static let marker = ".blend."
+
+    public static func id(_ m: BakeoffMetric) -> String { m.rawValue + marker + "top3" }
+
+    static func make(_ m: BakeoffMetric, versions: [VersionScore], rows: [NightValues]) -> (info: MethodInfo, parts: [String], rows: [NightValues])? {
+        let top = versions.filter { $0.pairs >= 5 && $0.miss != nil }.sorted { $0.miss! < $1.miss! }.prefix(3)
+        guard top.count == 3 else { return nil }
+        let parts = top.map { $0.info.id }
+        let blendID = id(m)
+        let out: [NightValues] = rows.map { r in
+            let xs = parts.compactMap { r.values[$0] }
+            guard xs.count == parts.count, let mean = Stats.mean(xs) else { return r }
+            var v = r.values
+            v[blendID] = mean
+            return NightValues(day: r.day, label: r.label, reference: r.reference, values: v)
+        }
+        let info = MethodInfo(id: blendID, name: "Blend of top 3", version: "1",
+                              note: "The average of the three closest versions: " + top.map { $0.info.name }.joined(separator: "; ") + ".")
+        return (info, parts, out)
     }
 }
 
@@ -429,13 +476,35 @@ public struct BakeoffChoice: Codable, Hashable, Sendable {
     public var ids: [BakeoffMetric: String]
     /// (a, b) for metrics whose chosen version is a calibrated one.
     public var cal: [BakeoffMetric: [Double]]
-    public init(ids: [BakeoffMetric: String] = [:], cal: [BakeoffMetric: [Double]] = [:]) { self.ids = ids; self.cal = cal }
+    /// The parts, for metrics whose chosen version is a blend.
+    public var blend: [BakeoffMetric: [String]]
+    public init(ids: [BakeoffMetric: String] = [:], cal: [BakeoffMetric: [Double]] = [:], blend: [BakeoffMetric: [String]] = [:]) {
+        self.ids = ids; self.cal = cal; self.blend = blend
+    }
 
-    enum CodingKeys: String, CodingKey { case ids, cal }
+    enum CodingKeys: String, CodingKey { case ids, cal, blend }
     public init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
         ids = try c.decodeIfPresent([BakeoffMetric: String].self, forKey: .ids) ?? [:]
         cal = try c.decodeIfPresent([BakeoffMetric: [Double]].self, forKey: .cal) ?? [:]
+        blend = try c.decodeIfPresent([BakeoffMetric: [String]].self, forKey: .blend) ?? [:]
+    }
+
+    /// The method(s) to run for a metric: one, or a blend's parts. nil = keep the default.
+    func methods<F>(_ m: BakeoffMetric, _ list: [(MethodInfo, F)]) -> [F]? {
+        guard let id = baseID(m) else { return nil }
+        if id.contains(Blend.marker) {
+            guard let parts = blend[m], !parts.isEmpty else { return nil }
+            let fns = parts.compactMap { p in list.first { $0.0.id == p }?.1 }
+            return fns.count == parts.count ? fns : nil
+        }
+        return list.first { $0.0.id == id }.map { [$0.1] }
+    }
+
+    /// The mean when every part gave a value.
+    static func mean(_ xs: [Double?]) -> Double? {
+        let v = xs.compactMap { $0 }
+        return v.count == xs.count ? Stats.mean(v) : nil
     }
 
     public static func isOwn(_ id: String?) -> Bool {
@@ -458,39 +527,40 @@ public struct BakeoffChoice: Codable, Hashable, Sendable {
     public func night(from epochs: [Epoch]) -> SleepNight? {
         let sleepFn = SleepMethods.all.first { $0.0.id == ids[.sleepTime] }?.1 ?? SleepMethods.all[0].1
         guard var n = sleepFn(epochs) else { return nil }
-        let h = HRVMethods.all.first { $0.0.id == baseID(.hrv) }
-        let r = RHRMethods.all.first { $0.0.id == baseID(.restingHR) }
+        let h = methods(.hrv, HRVMethods.all)
+        let r = methods(.restingHR, RHRMethods.all)
         if h != nil || r != nil || cal[.hrv] != nil || cal[.restingHR] != nil {
-            n = n.with(rmssd: adjust(.hrv, h.map { $0.1(n, epochs) } ?? n.rmssd),
-                       restingHR: adjust(.restingHR, r.map { $0.1(n, epochs) } ?? n.restingHR))
+            let base = n
+            n = n.with(rmssd: adjust(.hrv, h.map { fs in Self.mean(fs.map { $0(base, epochs) }) } ?? base.rmssd),
+                       restingHR: adjust(.restingHR, r.map { fs in Self.mean(fs.map { $0(base, epochs) }) } ?? base.restingHR))
         }
         return n
     }
 
     /// Breaths per minute in sleep, with the chosen method (Wateen peaks by default).
     public func respiratoryRate(night: SleepNight, epochs: [Epoch]) -> Double? {
-        let fn = RespMethods.all.first { $0.0.id == baseID(.respiratoryRate) }?.1 ?? RespMethods.all[0].1
-        return adjust(.respiratoryRate, fn(night, epochs))
+        let fns = methods(.respiratoryRate, RespMethods.all) ?? [RespMethods.all[0].1]
+        return adjust(.respiratoryRate, Self.mean(fns.map { $0(night, epochs) }))
     }
 
     /// Wateen's recovery, with the chosen method's score when it isn't Wateen's own.
     public func recovery(base: RecoveryScore?, night: SleepNight, history: [SleepNight], needHours: Double) -> RecoveryScore? {
         guard let base, !Self.isOwn(ids[.recovery]),
-              let fn = RecoveryMethods.all.first(where: { $0.0.id == baseID(.recovery) })?.1,
+              let fns = methods(.recovery, RecoveryMethods.all),
               let hrv = night.rmssd, let rhr = night.restingHR else { return base }
         let inputs: [RecoveryInput] = history.compactMap { h in
             guard let v = h.rmssd, let r = h.restingHR, !h.lowQuality else { return nil }
             return RecoveryInput(hrv: v, restingHR: r, asleepHours: h.asleepMinutes / 60, efficiency: h.efficiency, skinTemp: h.skinTemp)
         }
         let t = RecoveryInput(hrv: hrv, restingHR: rhr, asleepHours: night.asleepMinutes / 60, efficiency: night.efficiency, skinTemp: night.skinTemp)
-        guard let s = adjust(.recovery, fn(t, inputs, needHours)) else { return base }
+        guard let s = adjust(.recovery, Self.mean(fns.map { $0(t, inputs, needHours) })) else { return base }
         return base.overriding(score: Int(s.rounded()))
     }
 
     public func strain(base: StrainScore?, epochs: [Epoch], restingHR: Double, age: Int, female: Bool) -> StrainScore? {
         guard let base, !Self.isOwn(ids[.strain]),
-              let fn = StrainMethods.all.first(where: { $0.0.id == baseID(.strain) })?.1,
-              let s = adjust(.strain, fn(epochs, restingHR, age, female)) else { return base }
+              let fns = methods(.strain, StrainMethods.all),
+              let s = adjust(.strain, Self.mean(fns.map { $0(epochs, restingHR, age, female) })) else { return base }
         return base.overriding(strain: s)
     }
 }

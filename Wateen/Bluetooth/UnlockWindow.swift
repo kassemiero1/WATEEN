@@ -43,26 +43,32 @@ enum UnlockWindow {
                                                        to: Calendar.current.startOfDay(for: end)).day ?? 0)
     }
 
-    /// 10:00 on the membership's last day, and the day before.
+    /// Weekly check-ins (days 7, 14 and 21, 20:00), a last-chance reminder two days
+    /// before the end, and the last day itself (10:00).
     static func scheduleReminder() {
         let center = UNUserNotificationCenter.current()
+        let weekly = ["whoop.membership.week1", "whoop.membership.week2", "whoop.membership.week3"]
         let ids = ["whoop.membership.last", "whoop.membership.eve"]
-        center.removePendingNotificationRequests(withIdentifiers: ids)
-        guard let end = membershipEnd else { return }
+        center.removePendingNotificationRequests(withIdentifiers: ids + weekly)
+        guard let start = membershipStart, let end = membershipEnd else { return }
         let cal = Calendar.current
         let lastDay = cal.date(byAdding: .day, value: -1, to: end)!
-        let plans: [(String, Date, String)] = [
-            (ids[1], cal.date(byAdding: .day, value: -1, to: lastDay)!, "Your Whoop membership ends tomorrow. Open the Whoop app and let it sync so every night is scored, and export your Whoop data."),
-            (ids[0], lastDay, "Last day of your Whoop membership. Open the Whoop app to sync, request the data export, and import it in Wateen."),
+        var plans: [(String, Date, Int, String)] = [
+            (ids[1], cal.date(byAdding: .day, value: -1, to: lastDay)!, 10, tr("Last chance: your Whoop membership ends in 2 days. Export your Whoop data, import it in Wateen and share results from Lab > Scores.")),
+            (ids[0], lastDay, 10, tr("Last day of your Whoop membership. Open the Whoop app to sync, request the data export, and import it in Wateen.")),
         ]
+        for (i, id) in weekly.enumerated() {
+            let day = cal.date(byAdding: .day, value: 7 * (i + 1), to: start)!
+            plans.append((id, day, 20, tr("Weekly Whoop check: export your Whoop data, import it in Wateen, then share results from Lab > Scores.")))
+        }
         center.requestAuthorization(options: [.alert, .sound]) { ok, _ in
             guard ok else { return }
-            for (id, day, body) in plans {
+            for (id, day, hour, body) in plans {
                 var c = cal.dateComponents([.year, .month, .day], from: day)
-                c.hour = 10
+                c.hour = hour
                 guard let fire = cal.date(from: c), fire > .now else { continue }
                 let content = UNMutableNotificationContent()
-                content.title = "Whoop membership"
+                content.title = tr("Whoop membership")
                 content.body = body
                 content.sound = .default
                 center.add(UNNotificationRequest(identifier: id, content: content,

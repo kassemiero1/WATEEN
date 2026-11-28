@@ -41,6 +41,8 @@ struct ScoreboardSection: View {
                 .buttonStyle(.wSecondary)
             }
 
+            if !boards.isEmpty { LockRow(onChange: run) }
+
             Picker("Group", selection: $group) {
                 ForEach(BakeoffMetric.Group.allCases, id: \.self) { Text(LocalizedStringKey($0.rawValue)).tag($0) }
             }
@@ -412,5 +414,30 @@ struct ScoresFile: Transferable, Sendable {
     static var transferRepresentation: some TransferRepresentation {
         DataRepresentation(exportedContentType: .commaSeparatedText) { file in Data(file.csv.utf8) }
             .suggestedFileName("wateen-scores.csv")
+    }
+}
+
+/// Lock-in: freezes the picks at the end of the Whoop month.
+struct LockRow: View {
+    var onChange: () -> Void
+    @State private var lockedOn = BakeoffStore.lockedOn
+
+    var body: some View {
+        Card {
+            VStack(alignment: .leading, spacing: Spacing.s) {
+                CardTitle(title: lockedOn == nil ? "Picks update automatically" : "Picks locked in",
+                          symbol: lockedOn == nil ? "lock.open" : "lock.fill", color: Palette.ai)
+                Text(lockedOn.map { tr("Locked on %@. With no new Whoop numbers to check against, the versions in use stay as they were. Your own picks still apply.", $0.formatted(date: .abbreviated, time: .omitted)) }
+                     ?? tr("They lock in by themselves 3 days after your Whoop membership ends, so they don't drift once there's nothing to check against."))
+                    .font(.caption).foregroundStyle(.wText2)
+                    .fixedSize(horizontal: false, vertical: true)
+                Button(lockedOn == nil ? "Lock in now" : "Unlock") {
+                    if lockedOn == nil { BakeoffStore.lock(BakeoffStore.choice) } else { BakeoffStore.unlock() }
+                    lockedOn = BakeoffStore.lockedOn
+                    onChange()
+                }
+                .buttonStyle(.wSecondary)
+            }
+        }
     }
 }

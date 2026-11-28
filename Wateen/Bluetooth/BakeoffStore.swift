@@ -27,6 +27,32 @@ enum BakeoffStore {
         set { d.set(try? JSONEncoder().encode(newValue), forKey: prefix + "choice") }
     }
 
+    // MARK: Lock-in
+
+    /// After the Whoop month there are no new Whoop numbers to check against, so
+    /// the picks are frozen as they stood. Manual picks still apply on top.
+    static var lockedOn: Date? { d.object(forKey: prefix + "lockedOn") as? Date }
+    private static var locked: BakeoffChoice? {
+        d.data(forKey: prefix + "locked").flatMap { try? JSONDecoder().decode(BakeoffChoice.self, from: $0) }
+    }
+
+    static func lock(_ c: BakeoffChoice, on day: Date = .now) {
+        d.set(try? JSONEncoder().encode(c), forKey: prefix + "locked")
+        d.set(day, forKey: prefix + "lockedOn")
+    }
+
+    static func unlock() {
+        d.removeObject(forKey: prefix + "locked")
+        d.removeObject(forKey: prefix + "lockedOn")
+    }
+
+    /// Three days after the membership ends, which leaves time to import the final export.
+    static var shouldAutoLock: Bool {
+        guard !DemoMode.isOn, lockedOn == nil, !d.bool(forKey: "bakeoff.autoLockDone"),
+              let end = UnlockWindow.membershipEnd else { return false }
+        return Date.now >= end.addingTimeInterval(3 * 86_400)
+    }
+
     // MARK: Screenshot stages
 
     static func screenshots() -> [ReferenceStages] {
@@ -85,16 +111,31 @@ enum BakeoffStore {
         let boards = Bakeoff.run(nights: recordedNights(), references: references(), profile: profile, needHours: need)
         var ids: [BakeoffMetric: String] = [:]
         var cal: [BakeoffMetric: [Double]] = [:]
-        for b in boards {
-            let id = b.inUse(manual: manual(b.metric))?.id
+        var blend: [BakeoffMetric: [String]] = [:]
+        func take(_ b: MetricBoard, _ id: String?) {
             ids[b.metric] = id
-            if let id, let c = b.calibration[id] { cal[b.metric] = c }
+            cal[b.metric] = nil; blend[b.metric] = nil
+            guard let id else { return }
+            if let c = b.calibration[id] { cal[b.metric] = c }
+            let base = id.hasSuffix(Calibration.suffix) ? String(id.dropLast(Calibration.suffix.count)) : id
+            if let parts = b.blends[base] { blend[b.metric] = parts }
+        }
+        if let frozen = locked {
+            ids = frozen.ids; cal = frozen.cal; blend = frozen.blend
+            for b in boards where manual(b.metric) != nil { take(b, b.inUse(manual: manual(b.metric))?.id) }
+        } else {
+            for b in boards { take(b, b.inUse(manual: manual(b.metric))?.id) }
         }
         // Sleep time and stages come from one detector: stages lead when scored.
-        if let st = boards.first(where: { $0.metric == .stages }), st.winner != nil || manual(.stages) != nil {
+        if locked == nil, let st = boards.first(where: { $0.metric == .stages }), st.winner != nil || manual(.stages) != nil {
             ids[.sleepTime] = st.inUse(manual: manual(.stages))?.id
         }
-        choice = BakeoffChoice(ids: ids, cal: cal)
+        let next = BakeoffChoice(ids: ids, cal: cal, blend: blend)
+        choice = next
+        if shouldAutoLock && boards.contains(where: { $0.winner != nil }) {
+            lock(next)
+            d.set(true, forKey: "bakeoff.autoLockDone")
+        }
         return boards
     }
 }

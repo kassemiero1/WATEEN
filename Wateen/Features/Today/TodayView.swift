@@ -131,6 +131,10 @@ private struct TodayContent: View {
                 RamadanCard(now: now, waterToday: water)
             }
 
+            if MembershipCard.isVisible(now: now) {
+                MembershipCard(now: now)
+            }
+
             // Recovery hero.
             NavigationLink(value: HealthRoute.sleep) {
                 RingSummary(progress: insights.recovery.map { Double($0.score) / 100 }, stops: CategoryGradient.recovery,

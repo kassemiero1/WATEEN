@@ -7962,6 +7962,166 @@
           }
         }
       }
+    },
+    "Last chance: your Whoop membership ends in 2 days. Export your Whoop data, import it in Wateen and share results from Lab > Scores.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "آخر فرصة: اشتراك Whoop يخلص بعد يومين. صدّر بياناتك من Whoop، واستوردها في وتين، وشارك النتائج من المختبر > التقييم."
+          }
+        }
+      }
+    },
+    "Weekly Whoop check: export your Whoop data, import it in Wateen, then share results from Lab > Scores.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تذكير الأسبوع: صدّر بياناتك من Whoop، واستوردها في وتين، وبعدين شارك النتائج من المختبر > التقييم."
+          }
+        }
+      }
+    },
+    "Picks update automatically": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الاختيارات تتحدّث تلقائي"
+          }
+        }
+      }
+    },
+    "Picks locked in": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الاختيارات مثبّتة"
+          }
+        }
+      }
+    },
+    "Locked on %@. With no new Whoop numbers to check against, the versions in use stay as they were. Your own picks still apply.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ثبّتناها في %@. ما فيه أرقام Whoop جديدة نقارن فيها، فالنسخ المستخدمة تبقى مثل ما هي. واختياراتك اليدوية تمشي."
+          }
+        }
+      }
+    },
+    "They lock in by themselves 3 days after your Whoop membership ends, so they don't drift once there's nothing to check against.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تتثبّت لحالها بعد ٣ أيام من نهاية اشتراك Whoop، عشان ما تتغيّر وما فيه شي نقارن فيه."
+          }
+        }
+      }
+    },
+    "Lock in now": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ثبّتها الحين"
+          }
+        }
+      }
+    },
+    "Unlock": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "فكّ التثبيت"
+          }
+        }
+      }
+    },
+    "Ended": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "خلص"
+          }
+        }
+      }
+    },
+    "day left": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يوم باقي"
+          }
+        }
+      }
+    },
+    "days left": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أيام باقية"
+          }
+        }
+      }
+    },
+    "Import your final Whoop export now. The picks lock in 3 days after the end.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "استورد آخر ملف من Whoop الحين. الاختيارات تتثبّت بعد ٣ أيام من النهاية."
+          }
+        }
+      }
+    },
+    "Last chance: export your Whoop data, import it here and share results from Lab > Scores.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "آخر فرصة: صدّر بياناتك من Whoop، واستوردها هنا، وشارك النتائج من المختبر > التقييم."
+          }
+        }
+      }
+    },
+    "Once a week: export your Whoop data, import it here, then share results from Lab > Scores.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مرة بالأسبوع: صدّر بياناتك من Whoop، واستوردها هنا، وبعدين شارك النتائج من المختبر > التقييم."
+          }
+        }
+      }
+    },
+    "Last Whoop import: %@.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "آخر استيراد من Whoop: %@."
+          }
+        }
+      }
+    },
+    "No Whoop import yet.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ما استوردت من Whoop للحين."
+          }
+        }
+      }
     }
   }
 }

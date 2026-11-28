@@ -62,4 +62,20 @@ final class SweepTests: XCTestCase {
         XCTAssertTrue(lines[2].hasPrefix("night,hrv,"))
         XCTAssertTrue(lines[2].contains(",57,55,"))
     }
+
+    func testBlendAveragesTopThree() {
+        let start: Date = Date(timeIntervalSince1970: 1_800_000_000)
+        let rows: [NightValues] = (0..<6).map { (i: Int) -> NightValues in
+            NightValues(day: start.addingTimeInterval(Double(i) * 86_400), reference: 50,
+                        values: ["a": 52, "b": 48, "c": 51, "d": 60])
+        }
+        func v(_ id: String, _ miss: Double) -> VersionScore {
+            VersionScore(info: MethodInfo(id: id, name: id, version: "1", note: ""), pairs: 6, miss: miss, bias: nil, kappa: nil)
+        }
+        let b = Blend.make(.hrv, versions: [v("a", 2), v("b", 2), v("c", 1), v("d", 10)], rows: rows)
+        XCTAssertEqual(Set(b?.parts ?? []), ["a", "b", "c"])
+        XCTAssertEqual(b?.rows.first?.values[Blend.id(.hrv)] ?? 0, 50.333, accuracy: 0.01)
+        let choice = BakeoffChoice(ids: [.hrv: Blend.id(.hrv)], blend: [.hrv: ["hrv.wateen.1", "hrv.noop.1"]])
+        XCTAssertEqual(choice.methods(.hrv, HRVMethods.all)?.count, 2)
+    }
 }
