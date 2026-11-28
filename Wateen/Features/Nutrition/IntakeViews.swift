@@ -121,7 +121,7 @@ struct CustomCaffeineSheet: View {
                 Stepper(value: $mg, in: 5...500, step: 5) {
                     LabeledContent("Amount", value: Fmt.mg(mg))
                 }
-                DatePicker("Time", selection: $date, in: ...Date.now.addingTimeInterval(60), displayedComponents: [.date, .hourAndMinute])
+                WDatePicker("Time", selection: $date, maximum: Date.now.addingTimeInterval(60), mode: .dateAndTime)
             }
             .navigationTitle("Log caffeine")
             .navigationBarTitleDisplayMode(.inline)

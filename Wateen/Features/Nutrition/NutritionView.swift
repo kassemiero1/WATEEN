@@ -340,7 +340,7 @@ struct MealSheet: View {
                 } footer: {
                     if let k = kcal, !MealValues.valid(kcal: k, protein, carbs, fat) { Text(MealValues.hint) }
                 }
-                DatePicker("Time", selection: $date, in: ...Date.now.addingTimeInterval(60), displayedComponents: [.date, .hourAndMinute])
+                WDatePicker("Time", selection: $date, maximum: Date.now.addingTimeInterval(60), mode: .dateAndTime)
             }
             .navigationTitle("Log a meal")
             .navigationBarTitleDisplayMode(.inline)

@@ -312,7 +312,7 @@ struct ScreenshotImportView: View {
         NavigationStack {
             Form {
                 Section {
-                    DatePicker("Night ending", selection: $wakeDay, in: ...Date.now, displayedComponents: .date)
+                    WDatePicker("Night ending", selection: $wakeDay, maximum: Date.now)
                         .onChange(of: wakeDay) { old, new in
                             // Keep already-read segments on the night now chosen.
                             let cal = Fmt.calendar

@@ -126,7 +126,7 @@ struct AddActivitySheet: View {
         NavigationStack {
             Form {
                 TextField("Activity, e.g. Padel", text: $name)
-                DatePicker("Started", selection: $start, in: ...Date.now)
+                WDatePicker("Started", selection: $start, maximum: Date.now, mode: .dateAndTime)
                 Stepper(Fmt.duration(minutes: minutes), value: $minutes, in: 5...300, step: 5)
             }
             .navigationTitle("Add activity")

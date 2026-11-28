@@ -111,9 +111,9 @@ struct BandView: View {
                 VStack(alignment: .leading, spacing: Spacing.s) {
                     CardTitle(title: "Whoop month", symbol: "calendar", color: Palette.ai)
                     if UnlockWindow.membershipStart != nil {
-                        DatePicker("Membership started", selection: Binding(get: { membershipStart }, set: {
+                        WDatePicker("Membership started", selection: Binding(get: { membershipStart }, set: {
                             membershipStart = $0; UnlockWindow.membershipStart = Fmt.calendar.startOfDay(for: $0)
-                        }), displayedComponents: .date)
+                        }))
                         .font(.subheadline)
                         if let end = UnlockWindow.membershipEnd, let left = UnlockWindow.daysLeft(until: end) {
                             row("Membership ends", tr(left == 1 ? "%@ · %lld day left" : "%@ · %lld days left", end.wDate, left))

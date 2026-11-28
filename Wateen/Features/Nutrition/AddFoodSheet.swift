@@ -305,7 +305,7 @@ struct FoodReviewForm: View {
                 optionalNumber("Fat", $draft.fat)
             }
             Section {
-                DatePicker("Time", selection: $draft.date, in: ...Date.now.addingTimeInterval(60), displayedComponents: [.date, .hourAndMinute])
+                WDatePicker("Time", selection: $draft.date, maximum: Date.now.addingTimeInterval(60), mode: .dateAndTime)
                 if draft.savedID == nil { Toggle("Save to My foods", isOn: $save) }
             }
         }
