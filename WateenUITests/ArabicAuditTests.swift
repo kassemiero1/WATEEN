@@ -60,7 +60,7 @@ final class ArabicAuditTests: XCTestCase {
         "iPhone", "iOS", "Siri", "Health", "Open", "Food", "Facts", "Strap", "Mac", "AI", "GPT", "Opus", "Sonnet",
         "Haiku", "Fable", "Llama", "Mistral", "DeepSeek", "Qwen", "Grok", "SpO", "VO", "max", "mini", "pro",
         "Pro", "Max", "English", "Mini", "Flash", "Lite", "Turbo", "o", "x", "ms",
-        "Banister", "TRIMP", "ZIP", "export", "xml", "zip", "r", "sk", "ant", "IPA", "iLoader", "Mifflin", "St", "Jeor",
+        "Banister", "TRIMP", "ZIP", "export", "xml", "zip", "r", "sk", "ant", "IPA", "iLoader", "iloader", "health", "Mifflin", "St", "Jeor",
     ]
 
     var outDir: URL {
