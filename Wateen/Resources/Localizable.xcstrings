@@ -6971,6 +6971,116 @@
           }
         }
       }
+    },
+    "Include raw frame logs": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تضمين سجلات الإطارات الخام"
+          }
+        }
+      }
+    },
+    "Make a backup": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أنشئ نسخة احتياطية"
+          }
+        }
+      }
+    },
+    "Save %@": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "احفظ %@"
+          }
+        }
+      }
+    },
+    "Restore from a backup": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "استعد من نسخة احتياطية"
+          }
+        }
+      }
+    },
+    "Backup": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "النسخ الاحتياطي"
+          }
+        }
+      }
+    },
+    "Your logs, saved foods, band data, imports and settings in one file. Save it to Files so a reinstall never loses anything. AI keys stay in the Keychain and aren't included.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "سجلاتك وأطعمتك المحفوظة وبيانات السوار والملفات المستوردة والإعدادات في ملف واحد. احفظه في الملفات حتى لا تفقد شيئًا عند إعادة التثبيت. مفاتيح الذكاء الاصطناعي تبقى في سلسلة المفاتيح ولا تُضمَّن."
+          }
+        }
+      }
+    },
+    "Replace everything on this iPhone with the backup?": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "استبدال كل شيء على هذا iPhone بالنسخة الاحتياطية؟"
+          }
+        }
+      }
+    },
+    "Restore": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "استعادة"
+          }
+        }
+      }
+    },
+    "Logs, foods, band data and settings are replaced. This can't be undone.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ستُستبدل السجلات والأطعمة وبيانات السوار والإعدادات. لا يمكن التراجع."
+          }
+        }
+      }
+    },
+    "Restored the backup from %@.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "استُعيدت النسخة الاحتياطية من %@."
+          }
+        }
+      }
+    },
+    "That isn't a Wateen backup.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "هذا ليس ملف نسخة احتياطية من وتين."
+          }
+        }
+      }
     }
   }
 }

@@ -692,3 +692,18 @@ final class WhoopExtrasTests: XCTestCase {
         XCTAssertTrue(refs.contains { !$0.workouts.isEmpty })
     }
 }
+
+final class ZipWriterTests: XCTestCase {
+    func testRoundTripThroughReader() throws {
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent("wateen-test-\(UUID().uuidString).zip")
+        defer { try? FileManager.default.removeItem(at: url) }
+        let w = try ZipWriter(url: url)
+        try w.add(name: "a.json", data: Data("{\"x\":1}".utf8))
+        try w.add(name: "band/records-20261206.bin", data: Data([1, 2, 3, 4, 5]))
+        try w.finish()
+        let files = try ZipReader.files(in: Data(contentsOf: url))
+        XCTAssertEqual(files["a.json"], Data("{\"x\":1}".utf8))
+        XCTAssertEqual(files["band/records-20261206.bin"], Data([1, 2, 3, 4, 5]))
+        XCTAssertEqual(ZipWriter.crc32(Data("123456789".utf8)), 0xCBF4_3926)
+    }
+}

@@ -140,6 +140,8 @@ struct SettingsView: View {
                 Text(languageChanged ? "Restart Wateen to switch the language." : "Arabic switches the whole app to right-to-left. Digits stay Western unless you pick Arabic-Indic.")
             }
 
+            BackupSection()
+
             Section("Appearance") {
                 Picker("Theme", selection: $appearance) {
                     ForEach(Appearance.allCases) { Text(LocalizedStringKey($0.title)).tag($0) }
