@@ -3,51 +3,64 @@
 *Understand your body. Own your day.*
 
 Wateen is a personal, open-source iOS app for the Whoop 5.0 band. Everything is
-computed and stored on the iPhone.
+computed and stored on the iPhone. No account and no cloud. The AI features use
+your own API key.
 
-## What works now (no band needed)
+## What it does
 
-- **Today**: Gregorian and Hijri dates (Umm al-Qura, ±2 day adjustment), a briefing built only from what Wateen knows, quick logging and the day's timeline. No weather.
-- **Meals**: manual logging with calories and macros against daily goals.
-- **Caffeine**: one-tap logging and an estimated "caffeine in body" curve (absorption + your half-life), with the time you'll drop below a sleep-friendly level.
-- **Water**: quick logging, daily goal, 7-day history.
-- **Band layer**: the `BandTransport` interface and a `MockBand`. The real Bluetooth transport is a placeholder until it can be verified on the band.
-
-Sleep, Strain and Lab tabs are placeholders until the band is paired.
+- **Today**: recovery, sleep and strain at a glance, plus the day's timeline (logs, sleep, workouts), a short briefing and the Gregorian and Hijri dates.
+- **Band (Whoop 5.0)**: CoreBluetooth pairing, live heart rate, history offload (each chunk is saved before it is acknowledged), battery, and firmware lock detection.
+  - Benchmark mode only listens, so the Whoop app keeps scoring nights during the membership month.
+  - Live-only recording works when the firmware holds back history.
+  - Raw frames are logged; hello replies and diagnostics are never stored.
+- **Sleep**: detection, stages, hypnogram, sleep need and debt, and a 7-night trend. Patchy nights are marked rather than scored.
+- **Recovery and strain**: baselines (cycle-aware for women), recovery from HRV, resting HR and sleep, Banister TRIMP strain, heart-rate zones and detected workouts. Every number is labelled measured, estimate or pattern.
+- **Lab**:
+  - 30-day trends.
+  - Patterns tested with permutation tests and labelled "not proven".
+  - Two-week N-of-1 experiments.
+  - Wateen vs Whoop comparison.
+  - **Scoreboard**: every metric in the Whoop export is worked out with several method versions (Wateen's own, plus NOOP-style, OpenStrap-style and published methods) and scored against Whoop's numbers. The closest version is picked after 10 nights.
+- **Nutrition**: meals with macros, Saudi and Arabic dishes, barcode lookup (Open Food Facts), AI estimates from a photo or a description, caffeine-in-body curve, water and Ramadan mode.
+- **Coach**: answers questions about your own data, with each claim tagged by how certain it is. Uses your own Claude, ChatGPT, Gemini or OpenAI-compatible key.
+- **Alarm**: a silent band vibration alarm, plus an iPhone alarm with a breathing check to stop it.
+- **Imports**: the Whoop data export (cycles, sleeps, naps, workouts and zones), Apple Health export.zip/export.xml, and Whoop sleep stage screenshots read by your AI.
+- **Siri and Shortcuts**: log water, caffeine and meals, and ask for today's recovery. There is also an optional "recovery ready" morning notification.
+- **Arabic**: full Arabic UI with right-to-left layout. Choose the language and the digits (Western or Arabic-Indic) in Settings.
+- **Backup**: one file with everything, saved to Files, and restore from it.
 
 ## Install on iPhone (no Mac build needed)
 
-Every push to `main` builds an unsigned IPA in GitHub Actions.
+Every push to `main` builds unsigned IPAs in GitHub Actions. The repo is private, so you need to sign in to GitHub to download them.
 
-1. Open the repo's **Releases** and download the IPA from **Latest build**
-   (or open **Actions → Build → latest run → Artifacts**).
-2. On the Mac, open **iLoader → Import IPA** and choose it. iLoader signs it with your Apple ID.
-3. With a free Apple ID the install lasts 7 days. Re-import to renew; your data stays.
-
-To build a new version by hand: **Actions → Build → Run workflow**.
+1. Open **Releases → Latest build** and download `Wateen.ipa`. If it won't install, try `-nohealth`, then `-nohealth-nowidget`.
+2. On the Mac, open **iLoader → Import IPA** and choose the file. iLoader signs it with your Apple ID.
+3. With a free Apple ID the install lasts 7 days. Re-import to renew; your data stays. Make a backup (Settings → Backup) before you reinstall.
 
 ## Project layout
 
 ```
 project.yml                 XcodeGen spec (the .xcodeproj is generated, not committed)
 Packages/WateenCore/        Pure logic, unit-tested with `swift test`
-  Sky/                      Solar math, sun times
-  Calendar/                 Hijri date
-  Intake/                   Caffeine model, hydration
-  Band/                     BandTransport interface + MockBand
+  Band/                     Whoop 5.0 frames, decoders, history offload, replay harness
+  Analytics/                Epochs, HRV, sleep, recovery, strain, workouts, wear, patterns
+  Bakeoff/                  Method versions per metric, scoreboard, reference stages
+  Import/                   ZIP read/write, Whoop export, Apple Health export
+  Intake/ Nutrition/ Cycle/ Calendar/ AI/
 Wateen/                     The SwiftUI app
-  DesignSystem/             Color tokens, type scale, components
-  Features/                 Today, Nutrition, Settings, band-pending tabs
-  Services/                 Location, settings, SwiftData model
-  Bluetooth/                Placeholder for the Whoop BLE transport
+  Bluetooth/                CoreBluetooth transport, band store, insights, bake-off store
+  Features/                 Today, Nutrition, Health (Sleep, Strain, Band), Lab, Coach, Alarm, Settings
+  Intents/                  Siri and Shortcuts
+  Resources/                String catalogs (English, Arabic), fonts, pairing media
+WateenWidget/               Home and Lock Screen widgets, Live Activities
 ```
 
-## Design system
+## Algorithms
 
-Views never use raw colors. They use semantic roles in
-`Wateen/DesignSystem/ColorTokens.swift` (`background`, `surface`, `raised`,
-`textPrimary`, `accentFill`, `accentInk`, data colors...). The palette is a
-placeholder (dark-first, lime accent) and is swapped in that one file.
+All methods are open and cited in the source. These are estimates, not medical
+measurements. Whoop's own algorithms are proprietary, so Wateen doesn't
+reproduce them. Instead, the Scoreboard measures how close each open method
+gets to Whoop's numbers on your own nights.
 
 ## Build locally (optional)
 
@@ -63,4 +76,5 @@ Core logic tests run anywhere Swift runs: `swift test --package-path Packages/Wa
 
 ## License
 
-MIT
+MIT for Wateen's own code. The bundled pairing clips are Whoop's media, kept
+for personal use only, which is why the repository is private.
