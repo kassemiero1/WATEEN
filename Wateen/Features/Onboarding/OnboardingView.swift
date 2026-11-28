@@ -5,7 +5,7 @@ import WateenCore
 /// body basics, goals, pair the band. Everything is stored on the iPhone and can
 /// be changed later in Settings, where setup can also be run again.
 struct OnboardingView: View {
-    enum Step: Int, CaseIterable { case welcome, sex, features, body, goals, ai, band, done }
+    enum Step: Int, CaseIterable { case welcome, sex, features, health, body, goals, ai, band, done }
 
     @Environment(\.dismiss) private var dismiss
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -27,6 +27,8 @@ struct OnboardingView: View {
     @AppStorage(SettingsKey.weightGoal) private var weightGoal: WeightGoal = .maintain
     @AppStorage(SettingsKey.ramadanMode) private var ramadanMode: RamadanMode = .automatic
     @AppStorage(SettingsKey.aiConnected) private var aiConnected = false
+    @AppStorage(SettingsKey.healthSync) private var healthSync = false
+    @State private var healthNote: String?
 
     @State private var step = Step.welcome
     @State private var forward = true
@@ -65,6 +67,7 @@ struct OnboardingView: View {
         case .sex, .features: .coach
         case .body, .goals: .nutrition
         case .ai: .coach
+        case .health: .sleep
         case .band: .strain
         }
     }
@@ -108,6 +111,7 @@ struct OnboardingView: View {
         case .welcome: "Get started"
         case .band: "Pair later"
         case .ai: aiConnected ? "Continue" : "Skip for now"
+        case .health: healthSync ? "Continue" : "Skip for now"
         case .done: "Open Wateen"
         default: "Continue"
         }
@@ -123,7 +127,9 @@ struct OnboardingView: View {
     }
 
     private func go(_ delta: Int) {
-        guard let next = Step(rawValue: step.rawValue + delta) else { return }
+        guard var next = Step(rawValue: step.rawValue + delta) else { return }
+        // Builds without Apple Health skip that step.
+        if next == .health && !HealthSync.isAvailable, let skip = Step(rawValue: next.rawValue + delta) { next = skip }
         forward = delta > 0
         withAnimation(reduceMotion ? .easeInOut(duration: 0.2) : .spring(response: 0.5, dampingFraction: 0.88)) {
             step = next
@@ -139,6 +145,7 @@ struct OnboardingView: View {
         case .features: featuresStep
         case .body: bodyStep
         case .goals: goalsStep
+        case .health: healthStep
         case .ai: aiStep
         case .band: bandStep
         case .done: doneStep
@@ -305,6 +312,46 @@ struct OnboardingView: View {
         }
         .onChange(of: activity) { applyTarget() }
         .onChange(of: weightGoal) { applyTarget() }
+    }
+
+    private var healthStep: some View {
+        stepLayout(title: "Apple Health", subtitle: "Optional. Save what you log to Health, and fill in your weight and height from it.") {
+            VStack(spacing: Spacing.m) {
+                ZStack {
+                    Circle().fill(CategoryGradient.diagonal(CategoryGradient.sleep)).frame(width: 96, height: 96)
+                    Image(systemName: "heart.fill").font(.system(size: 42, weight: .semibold)).foregroundStyle(.white)
+                        .symbolEffect(.bounce, value: healthSync)
+                }
+                .frame(maxWidth: .infinity)
+                .accessibilityHidden(true)
+                Button {
+                    Task {
+                        if await HealthSync.requestAccess() {
+                            healthSync = true
+                            let body = await HealthSync.latestBody()
+                            if let w = body.weightKg { weightKg = w.rounded() }
+                            if let h = body.heightCm { heightCm = h.rounded() }
+                            healthNote = body.weightKg == nil && body.heightCm == nil
+                                ? "Connected. No weight or height in Health yet, so you'll enter them next."
+                                : "Connected. Weight and height filled in from Health."
+                        } else {
+                            healthNote = "Apple Health didn't allow access. You can try again later in Settings."
+                        }
+                    }
+                } label: {
+                    Label(healthSync ? "Connected to Apple Health" : "Connect Apple Health",
+                          systemImage: healthSync ? "checkmark" : "heart.text.square")
+                        .frame(maxWidth: .infinity)
+                }
+                .buttonStyle(.wSecondary)
+                .disabled(healthSync)
+                if let healthNote {
+                    Text(healthNote).font(.footnote).foregroundStyle(.wText2).multilineTextAlignment(.center)
+                }
+                Text("Water, caffeine and meal calories and macros go to Health as you log them.")
+                    .font(.caption).foregroundStyle(.wText3).multilineTextAlignment(.center)
+            }
+        }
     }
 
     private var aiStep: some View {
