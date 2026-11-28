@@ -248,7 +248,7 @@ struct SettingsView: View {
                 LabeledContent("Version", value: Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "—")
                 if let expiry = SigningExpiry.expiry {
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(tr("Reinstall with iloader-health by %@", expiry.formatted(.dateTime.weekday(.wide).day().month(.abbreviated).hour().minute())))
+                        Text(tr("Reinstall with iloader-health by %@", expiry.wFormatted(.dateTime.weekday(.wide).day().month(.abbreviated).hour().minute())))
                             .foregroundStyle(expiry.timeIntervalSinceNow < 86_400 ? Palette.caution : Palette.textPrimary)
                         Text("Free Apple ID installs stop opening after 7 days. You'll get a reminder a day before.")
                             .font(.footnote).foregroundStyle(.secondary)

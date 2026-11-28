@@ -27,7 +27,7 @@ enum SigningExpiry {
             guard ok else { return }
             let content = UNMutableNotificationContent()
             content.title = tr("Wateen stops opening tomorrow")
-            content.body = tr("Reinstall it with iloader-health on your Mac before %@. Your data stays.", expiry.formatted(date: .abbreviated, time: .shortened))
+            content.body = tr("Reinstall it with iloader-health on your Mac before %@. Your data stays.", expiry.wDateTime)
             content.sound = .default
             let trigger = UNTimeIntervalNotificationTrigger(timeInterval: fire.timeIntervalSinceNow, repeats: false)
             center.add(UNNotificationRequest(identifier: notificationID, content: content, trigger: trigger))

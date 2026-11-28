@@ -10230,6 +10230,16 @@
           }
         }
       }
+    },
+    "Asleep %@: light %@, deep %@, REM %@. Awake %@.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "نوم %@: خفيف %@، عميق %@، نوم الأحلام %@. صحيان %@."
+          }
+        }
+      }
     }
   }
 }

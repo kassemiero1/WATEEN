@@ -374,8 +374,9 @@ struct ScreenshotImportView: View {
 
     private var summary: String {
         let r = ReferenceStages(wakeDay: wakeDay, segments: fixed(), source: "screenshot")
-        return String(format: "Asleep %.0f min: light %.0f, deep %.0f, REM %.0f. Awake %.0f.",
-                      r.asleepMinutes, r.minutes(.light), r.minutes(.deep), r.minutes(.rem), r.minutes(.awake))
+        return tr("Asleep %@: light %@, deep %@, REM %@. Awake %@.",
+                  Fmt.duration(minutes: r.asleepMinutes), Fmt.duration(minutes: r.minutes(.light)),
+                  Fmt.duration(minutes: r.minutes(.deep)), Fmt.duration(minutes: r.minutes(.rem)), Fmt.duration(minutes: r.minutes(.awake)))
     }
 
     /// Time pickers edit only the clock time: keep each end after its start.
