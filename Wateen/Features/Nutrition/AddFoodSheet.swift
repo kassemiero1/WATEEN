@@ -8,7 +8,8 @@ import WateenCore
 // MARK: - Add food
 //
 // One sheet for every way of logging a meal: search (your saved foods plus a
-// built-in list of Saudi and Arabic dishes, English or Arabic), scan a barcode
+// built-in library of a few hundred everyday foods and drinks, English or
+// Arabic, browsable by category), scan a barcode
 // (Open Food Facts), describe it in words or snap a photo (your own AI), or
 // type the numbers by hand. Everything lands in the same review form.
 
@@ -53,20 +54,37 @@ struct AddFoodSheet: View {
                         .onDelete { idx in for i in idx { context.delete(mine[i]) } }
                     }
                 }
-                let library = FoodLibrary.saudi.filter { $0.matches(query) }
-                if !library.isEmpty {
-                    Section {
-                        ForEach(library) { item in
-                            FoodRow(item: item) { review = Draft(item: item, estimate: true) }
+                if query.trimmingCharacters(in: .whitespaces).isEmpty {
+                    // Browse: one section per category.
+                    ForEach(FoodLibrary.categories, id: \.self) { category in
+                        Section {
+                            ForEach(FoodLibrary.all.filter { $0.category == category }) { item in
+                                FoodRow(item: item) { review = Draft(item: item, estimate: true) }
+                            }
+                        } header: {
+                            Text(tr(category))
+                        } footer: {
+                            if category == FoodLibrary.categories.last {
+                                Text("Typical portions. Recipes and brands vary, so treat these as estimates.")
+                            }
                         }
-                    } header: {
-                        Text("Saudi and Arabic dishes")
-                    } footer: {
-                        Text("Typical portions. Home cooking varies, so treat these as estimates.")
+                    }
+                } else {
+                    let library = FoodLibrary.search(query)
+                    if !library.isEmpty {
+                        Section {
+                            ForEach(library) { item in
+                                FoodRow(item: item) { review = Draft(item: item, estimate: true) }
+                            }
+                        } header: {
+                            Text("Foods and drinks")
+                        } footer: {
+                            Text("Typical portions. Recipes and brands vary, so treat these as estimates.")
+                        }
                     }
                 }
             }
-            .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .always), prompt: "Search foods, e.g. kabsa or كبسة")
+            .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .always), prompt: "Search foods and drinks, e.g. eggs or بيض")
             .navigationTitle("Add food")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -82,6 +100,10 @@ struct AddFoodSheet: View {
             .navigationDestination(item: $review) { draft in
                 FoodReviewForm(draft: draft) { final, save in
                     onLog(final.name.isEmpty ? "Meal" : final.name, final.kcal, final.protein, final.carbs, final.fat, final.date)
+                    // Coffees, teas, colas and energy drinks count toward caffeine too.
+                    if let mg = final.caffeine, mg > 0 {
+                        IntakeLogger(context: context).logCaffeine(mg, label: final.name, at: final.date)
+                    }
                     if save { remember(final) }
                     if let id = draft.savedID, let food = context.model(for: id) as? SavedFood {
                         food.lastUsed = .now; food.uses += 1
@@ -131,6 +153,9 @@ struct Draft: Hashable, Identifiable {
     var fat: Double?
     var barcode: String?
     var brand: String?
+    var arabicServing: String?
+    /// Caffeine in mg for the amount eaten (built-in drinks).
+    var caffeine: Double?
     var note: String?
     var estimate = false
     var date = Date.now
@@ -144,6 +169,7 @@ struct Draft: Hashable, Identifiable {
         name = AppLanguage.isArabic ? (item.arabicName ?? item.name) : item.name; arabicName = item.arabicName; serving = item.serving
         kcal = item.kcal; protein = item.protein; carbs = item.carbs; fat = item.fat
         barcode = item.barcode; brand = item.brand
+        arabicServing = item.arabicServing; caffeine = item.caffeine
         self.estimate = estimate; self.savedID = savedID; base = item
     }
 
@@ -157,6 +183,21 @@ struct Draft: Hashable, Identifiable {
         guard let b = base else { return }
         kcal = (b.kcal * n).rounded(); protein = (b.protein * n).rounded()
         carbs = (b.carbs * n).rounded(); fat = (b.fat * n).rounded()
+        caffeine = b.caffeine.map { ($0 * n).rounded() }
+    }
+
+    /// The serving in the app's language.
+    var shownServing: String { FoodItem.shownServing(serving, arabic: arabicServing) }
+}
+
+extension FoodItem {
+    /// The serving in the app's language: the library's own Arabic when there
+    /// is one, otherwise the catalog or a unit swap.
+    var shownServing: String { Self.shownServing(serving, arabic: arabicServing) }
+
+    static func shownServing(_ serving: String, arabic: String?) -> String {
+        if AppLanguage.isArabic, let arabic { return arabic }
+        return Fmt.serving(serving)
     }
 }
 
@@ -175,7 +216,7 @@ struct FoodRow: View {
                             if let ar = item.arabicName { Text(ar).font(.subheadline).foregroundStyle(.wText2) }
                         }
                     }
-                    Text([item.brand, Fmt.serving(item.serving)].compactMap { $0 }.joined(separator: " · "))
+                    Text([item.brand, item.shownServing].compactMap { $0 }.joined(separator: " · "))
                         .font(.caption).foregroundStyle(.wText2)
                 }
                 Spacer()
@@ -200,10 +241,13 @@ struct FoodReviewForm: View {
                 TextField("What did you eat?", text: $draft.name)
                 if draft.base != nil {
                     Stepper(value: Binding(get: { draft.servings }, set: { draft.rescale(to: $0) }), in: 0.5...10, step: 0.5) {
-                        LabeledContent("Servings", value: Fmt.decimal(draft.servings, draft.servings == draft.servings.rounded() ? 0 : 2) + " × " + Fmt.serving(draft.serving))
+                        LabeledContent("Servings", value: Fmt.decimal(draft.servings, draft.servings == draft.servings.rounded() ? 0 : 2) + " × " + draft.shownServing)
                     }
                 }
                 number("Calories", $draft.kcal, unit: "kcal")
+                if let mg = draft.caffeine, mg > 0 {
+                    LabeledContent(tr("Caffeine"), value: Fmt.mg(mg))
+                }
             } footer: {
                 if let note = draft.note { Text(tr(note)) }
                 else if draft.estimate { Text("Estimate. Adjust the numbers if you know better.") }
