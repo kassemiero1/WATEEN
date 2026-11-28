@@ -103,7 +103,7 @@ struct CycleLogSheet: View {
         NavigationStack {
             Form {
                 Section {
-                    DatePicker("First day", selection: $date, in: ...Date.now, displayedComponents: .date)
+                    WDatePicker("First day", selection: $date, maximum: Date.now)
                     Button("Add") {
                         var all = CycleStore.decode(raw)
                         all.append(Fmt.calendar.startOfDay(for: date))
