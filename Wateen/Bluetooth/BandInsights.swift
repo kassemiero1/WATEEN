@@ -24,6 +24,8 @@ final class BandInsights: ObservableObject {
     @Published private(set) var week: [DaySummary] = []
     /// Recovery is compared with nights from the same half of the cycle.
     @Published private(set) var cycleMatched = false
+    /// Workouts found in today's heart rate.
+    @Published private(set) var workouts: [DetectedWorkout] = []
 
     /// Nights still needed before recovery has a baseline.
     var calibrationNightsLeft: Int { max(0, 3 - baseline.nights) }
@@ -57,6 +59,7 @@ final class BandInsights: ObservableObject {
                 self.updated = now
                 self.monthNights = result.month
                 self.cycleMatched = result.cycleMatched
+                self.workouts = result.workouts
                 self.recoveryHistory = result.recoveries
                 self.week = result.week
                 self.running = false
@@ -73,6 +76,7 @@ final class BandInsights: ObservableObject {
         var steps: Int?
         var need: Double?
         var cycleMatched: Bool
+        var workouts: [DetectedWorkout]
         var month: [SleepNight]
         var recoveries: [(day: Date, score: Int)]
         var week: [DaySummary]
@@ -138,7 +142,9 @@ final class BandInsights: ObservableObject {
 
         return Result(night: night, recovery: recovery, strain: strain, baseline: baseline,
                       nights: Array(history.suffix(7)), steps: records.contains { $0.steps != nil } ? stepCount : nil, need: need,
-                      cycleMatched: cycleMatched, month: month, recoveries: recoveries, week: week)
+                      cycleMatched: cycleMatched,
+                      workouts: WorkoutDetector.detect(epochs.filter { $0.start >= dayStart }, restingHR: resting, age: age, female: female),
+                      month: month, recoveries: recoveries, week: week)
     }
 }
 

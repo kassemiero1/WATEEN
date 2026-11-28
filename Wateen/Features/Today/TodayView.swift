@@ -67,6 +67,22 @@ private struct TodayContent: View {
         return BandHub.ble.isPaired ? "Wear the band tonight" : "Waiting for your band"
     }
 
+    private func bandEvents(dayStart: Date) -> [Timeline.BandEvent] {
+        var out: [Timeline.BandEvent] = []
+        if let n = insights.night, n.outOfBed >= dayStart.addingTimeInterval(-6 * 3600) {
+            if n.inBed >= dayStart {
+                out.append(.init(date: n.inBed, title: "In bed", detail: "Sleep started", symbol: "moon.fill"))
+            }
+            out.append(.init(date: max(n.outOfBed, dayStart), title: "Woke up",
+                             detail: "\((n.asleepMinutes / 60).hoursMinutes) asleep\(n.isImported ? " (Whoop)" : "")", symbol: "sun.max.fill"))
+        }
+        for w in insights.workouts {
+            out.append(.init(date: w.start, title: ActivityStore.name(for: w) ?? w.guess,
+                             detail: "\(Int(w.minutes.rounded())) min · strain \(String(format: "%.1f", w.strain))", symbol: "figure.run"))
+        }
+        return out
+    }
+
     private func tempNote(_ r: RecoveryScore) -> String? {
         guard let d = r.tempDelta, abs(d) >= 0.5 else { return nil }
         return String(format: "Skin temperature is %+.1f° from your normal.", d)
@@ -256,7 +272,7 @@ private struct TodayContent: View {
 
             // Timeline.
             SectionHeader("Today")
-            Timeline(entries: today, now: now, responses: responses.responses)
+            Timeline(entries: today, now: now, responses: responses.responses, bandEvents: bandEvents(dayStart: dayStart))
         }
         .sensoryFeedback(.success, trigger: logged)
         .onAppear { responses.evaluate(entries.filter { $0.kind != .water && $0.date > now.addingTimeInterval(-86400) }.map(\.date)) }
@@ -335,26 +351,37 @@ private struct Timeline: View {
     let entries: [IntakeEntry]
     let now: Date
     var responses: [TimeInterval: InstantResponse] = [:]
+    var bandEvents: [BandEvent] = []
+
+    struct BandEvent: Hashable {
+        let date: Date
+        let title: String
+        let detail: String
+        let symbol: String
+    }
 
     private enum Item: Identifiable {
         case entry(IntakeEntry)
+        case band(BandEvent)
         case now(Date)
         var id: String {
             switch self {
             case .entry(let e): String(describing: e.persistentModelID)
+            case .band(let b): "band-\(b.date.timeIntervalSince1970)-\(b.title)"
             case .now: "now"
             }
         }
         var date: Date {
             switch self {
             case .entry(let e): e.date
+            case .band(let b): b.date
             case .now(let d): d
             }
         }
     }
 
     var body: some View {
-        let items = (entries.map(Item.entry) + [.now(now)]).sorted { $0.date < $1.date }
+        let items = (entries.map(Item.entry) + bandEvents.map(Item.band) + [.now(now)]).sorted { $0.date < $1.date }
         VStack(spacing: 0) {
             ForEach(items) { item in
                 row(item)
@@ -379,6 +406,9 @@ private struct Timeline: View {
                 case .now:
                     Text("Now").font(.subheadline.weight(.bold)).foregroundStyle(.wText)
                     if entries.isEmpty { Text("Logs you add today appear on this line.").font(.caption).foregroundStyle(.wText2) }
+                case .band(let b):
+                    Label(b.title, systemImage: b.symbol).font(.subheadline.weight(.semibold)).foregroundStyle(.wText)
+                    Text(b.detail).font(.caption).foregroundStyle(.wText2)
                 case .entry(let e):
                     Text(e.label).font(.subheadline.weight(.semibold)).foregroundStyle(.wText)
                     Text(detail(e)).font(.caption).foregroundStyle(.wText2)
@@ -400,6 +430,7 @@ private struct Timeline: View {
     private func dotColor(_ item: Item) -> Color {
         switch item {
         case .now: Palette.textPrimary
+        case .band(let b): b.symbol == "moon.fill" || b.symbol == "sun.max.fill" ? Palette.sleep : Palette.activity
         case .entry(let e):
             switch e.kind {
             case .water: CategoryGradient.water[1]

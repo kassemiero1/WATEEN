@@ -447,3 +447,21 @@ final class CycleBaselineTests: XCTestCase {
         XCTAssertGreaterThan(matched.score, plain.score)
     }
 }
+
+final class WorkoutTests: XCTestCase {
+    func testDetectsRunWithShortDip() {
+        let t0 = Date(timeIntervalSince1970: 1_800_000_000)
+        var e: [Epoch] = []
+        for i in 0..<200 {
+            let inRun = i >= 40 && i < 120 && !(i >= 80 && i < 84)
+            let bpm: Double = inRun ? 155 : 70
+            e.append(Epoch(start: t0.addingTimeInterval(Double(i) * 30), bpm: bpm, rr: [], movement: inRun ? 0.6 : 0.01,
+                           steps: inRun ? 80 : 0, skinTemp: nil, motion: inRun ? .wake : .still))
+        }
+        let w = WorkoutDetector.detect(e, restingHR: 55, age: 30, female: false)
+        XCTAssertEqual(w.count, 1)
+        XCTAssertEqual(w.first?.minutes ?? 0, 40, accuracy: 1)
+        XCTAssertEqual(w.first?.guess, "Run")
+        XCTAssertGreaterThan(w.first?.strain ?? 0, 3)
+    }
+}

@@ -414,7 +414,7 @@ struct StrainView: View {
             }
 
             SectionHeader("Activities")
-            Card { PendingNote(text: "Workouts are detected from heart rate and movement. You'll be able to add or name them.") }
+            ActivitiesCard(workouts: insights.workouts)
 
             SectionHeader("Strain and recovery, 7 days")
             Card {
