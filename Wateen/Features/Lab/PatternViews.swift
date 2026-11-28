@@ -109,7 +109,7 @@ struct PatternCard: View {
                 }
                 Text("On those nights: \(effect), on average.")
                     .font(.footnote).foregroundStyle(.wText)
-                DotStrip(points: result.points).frame(height: 54)
+                DotStrip(points: result.points).frame(height: 54).environment(\.layoutDirection, .leftToRight)
                 HStack(spacing: Spacing.s) {
                     StrengthDots(value: result.strength)
                     Text("Held on \(Int((result.hitRate * 100).rounded()))% of \(result.exposedCount) nights · \(result.controlCount) without")
@@ -221,7 +221,7 @@ struct NewExperimentSheet: View {
                 }
                 Section {
                     Picker("Watch", selection: $metric) {
-                        ForEach(Experiment.Metric.allCases, id: \.self) { Text($0.title).tag($0) }
+                        ForEach(Experiment.Metric.allCases, id: \.self) { Text(LocalizedStringKey($0.title)).tag($0) }
                     }
                 } footer: {
                     Text("Starts today and runs 14 days. Keep everything else as usual so the comparison is fair.")

@@ -8,6 +8,9 @@ struct SettingsView: View {
 
     @AppStorage(SettingsKey.hijriAdjustment) private var hijriAdjustment = 0
     @AppStorage(SettingsKey.appearance) private var appearance: Appearance = .automatic
+    @AppStorage(AppLanguage.digitsKey) private var arabicIndic = false
+    @State private var language = AppLanguage.current
+    @State private var languageChanged = false
     @AppStorage(SettingsKey.appIcon) private var appIcon: AppIconChoice = .automatic
     @AppStorage(SettingsKey.onboarded) private var onboarded = false
     @AppStorage(SettingsKey.sex) private var sex: Sex = .unset
@@ -108,9 +111,23 @@ struct SettingsView: View {
                      : (HealthSync.signingBlocked ? HealthSync.signingMessage : "This install has no Apple Health access. Use the main IPA to turn it on.")))
             }
 
+            Section {
+                Picker("Language", selection: Binding(get: { language }, set: { language = $0; AppLanguage.current = $0; languageChanged = true })) {
+                    ForEach(AppLanguage.allCases) { Text(LocalizedStringKey($0.title)).tag($0) }
+                }
+                Picker("Digits", selection: $arabicIndic) {
+                    Text("Western (123)").tag(false)
+                    Text("Arabic-Indic (١٢٣)").tag(true)
+                }
+            } header: {
+                Text("Language and digits")
+            } footer: {
+                Text(languageChanged ? "Restart Wateen to switch the language." : "Arabic switches the whole app to right-to-left. Digits stay Western unless you pick Arabic-Indic.")
+            }
+
             Section("Appearance") {
                 Picker("Theme", selection: $appearance) {
-                    ForEach(Appearance.allCases) { Text($0.title).tag($0) }
+                    ForEach(Appearance.allCases) { Text(LocalizedStringKey($0.title)).tag($0) }
                 }
                 .pickerStyle(.segmented)
                 .listRowBackground(Color.clear)
@@ -133,7 +150,7 @@ struct SettingsView: View {
                                         RoundedRectangle(cornerRadius: 14, style: .continuous)
                                             .strokeBorder(appIcon == choice ? Palette.brand : Palette.separator, lineWidth: appIcon == choice ? 2.5 : 1)
                                     }
-                                Text(choice.title).font(.caption.weight(.semibold))
+                                Text(LocalizedStringKey(choice.title)).font(.caption.weight(.semibold))
                                     .foregroundStyle(appIcon == choice ? Palette.brand : Palette.textSecondary)
                             }
                             .frame(maxWidth: .infinity)
@@ -166,10 +183,10 @@ struct SettingsView: View {
                 Stepper(value: $heightCm, in: 120...230) { LabeledContent("Height", value: "\(Int(heightCm)) cm") }
                 Stepper(value: $weightKg, in: 35...220) { LabeledContent("Weight", value: "\(Int(weightKg)) kg") }
                 Picker("Activity", selection: $activity) {
-                    ForEach(ActivityLevel.allCases) { Text($0.title).tag($0) }
+                    ForEach(ActivityLevel.allCases) { Text(LocalizedStringKey($0.title)).tag($0) }
                 }
                 Picker("Goal", selection: $goal) {
-                    ForEach(WeightGoal.allCases) { Text($0.title).tag($0) }
+                    ForEach(WeightGoal.allCases) { Text(LocalizedStringKey($0.title)).tag($0) }
                 }
                 Button("Use \(Int(target.kcal)) kcal · \(Int(target.proteinG)) g protein") {
                     kcalGoal = target.kcal; proteinGoal = target.proteinG
@@ -183,7 +200,7 @@ struct SettingsView: View {
 
             Section {
                 Picker("Ramadan mode", selection: $ramadanMode) {
-                    ForEach(RamadanMode.allCases) { Text($0.title).tag($0) }
+                    ForEach(RamadanMode.allCases) { Text(LocalizedStringKey($0.title)).tag($0) }
                 }
                 DatePicker("Suhoor ends", selection: timeBinding($suhoorEnd) { RamadanSchedule.suhoorEnd }, displayedComponents: .hourAndMinute)
                 DatePicker("Iftar", selection: timeBinding($iftarTime) { RamadanSchedule.iftar() }, displayedComponents: .hourAndMinute)

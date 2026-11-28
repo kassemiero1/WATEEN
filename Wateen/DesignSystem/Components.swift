@@ -22,7 +22,7 @@ struct ClaimTag: View {
     enum Kind: String { case measured = "Measured", estimated = "Estimated", calculated = "Calculated" }
     let kind: Kind
     var body: some View {
-        Text(kind.rawValue)
+        Text(LocalizedStringKey(kind.rawValue))
             .font(.caption2.weight(.semibold))
             .foregroundStyle(.wText2)
             .padding(.horizontal, 7)
@@ -139,6 +139,6 @@ struct Screen<Content: View>: View {
                 }
         }
         .background(.wBackground)
-        .navigationTitle(title)
+        .navigationTitle(LocalizedStringKey(title))
     }
 }

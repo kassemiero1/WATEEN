@@ -109,7 +109,7 @@ struct AddFoodSheet: View {
         Button(action: action) {
             VStack(spacing: 6) {
                 Image(systemName: symbol).font(.title3.weight(.semibold)).foregroundStyle(color)
-                Text(title).font(.caption.weight(.semibold)).foregroundStyle(.wText)
+                Text(LocalizedStringKey(title)).font(.caption.weight(.semibold)).foregroundStyle(.wText)
             }
             .frame(maxWidth: .infinity, minHeight: 72)
             .background(.wSurface, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
@@ -226,7 +226,7 @@ struct FoodReviewForm: View {
 
     private func number(_ title: String, _ value: Binding<Double>, unit: String) -> some View {
         HStack {
-            Text(title)
+            Text(LocalizedStringKey(title))
             Spacer()
             TextField("0", value: value, format: .number).keyboardType(.decimalPad)
                 .multilineTextAlignment(.trailing).frame(maxWidth: 100)
@@ -236,7 +236,7 @@ struct FoodReviewForm: View {
 
     private func optionalNumber(_ title: String, _ value: Binding<Double?>) -> some View {
         HStack {
-            Text(title)
+            Text(LocalizedStringKey(title))
             Spacer()
             TextField("0", value: value, format: .number).keyboardType(.decimalPad)
                 .multilineTextAlignment(.trailing).frame(maxWidth: 100)

@@ -66,7 +66,7 @@ struct ComparisonView: View {
     @ViewBuilder private func pair(_ name: String, _ a: Double?, _ b: Double?, _ fmt: String) -> some View {
         if a != nil || b != nil {
             GridRow {
-                Text(name).foregroundStyle(.wText2)
+                Text(LocalizedStringKey(name)).foregroundStyle(.wText2)
                 Text(a.map { String(format: fmt, $0) } ?? "—").foregroundStyle(.wText)
                 Text(b.map { String(format: fmt, $0) } ?? "—").foregroundStyle(Palette.ai)
             }

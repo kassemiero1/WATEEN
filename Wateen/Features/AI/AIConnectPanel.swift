@@ -30,7 +30,7 @@ struct AIConnectPanel: View {
                     Button { select(p) } label: {
                         VStack(spacing: 4) {
                             Image(systemName: icon(p)).font(.title3.weight(.semibold))
-                            Text(p.title).font(.caption.weight(.semibold)).lineLimit(1).minimumScaleFactor(0.8)
+                            Text(LocalizedStringKey(p.title)).font(.caption.weight(.semibold)).lineLimit(1).minimumScaleFactor(0.8)
                         }
                         .frame(maxWidth: .infinity, minHeight: 64)
                         .foregroundStyle(provider == p ? Palette.onInk : Palette.textPrimary)
@@ -152,7 +152,7 @@ struct AIConnectPanel: View {
 
     private func field<C: View>(_ label: String, @ViewBuilder content: () -> C) -> some View {
         VStack(alignment: .leading, spacing: 4) {
-            Text(label).capsLabel()
+            Text(LocalizedStringKey(label)).capsLabel()
             content()
                 .padding(.horizontal, Spacing.s)
                 .frame(minHeight: 44)

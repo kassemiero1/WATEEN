@@ -52,7 +52,7 @@ struct BreathingCheckView: View {
                     .frame(width: 280, height: 280)
                     .scaleEffect(scale)
                     .shadow(color: CategoryGradient.ai[1].opacity(0.45), radius: 30)
-                Text(label).font(.title3.weight(.semibold)).foregroundStyle(.white)
+                Text(LocalizedStringKey(label)).font(.title3.weight(.semibold)).foregroundStyle(.white)
             }
             .contentShape(Circle())
             .gesture(DragGesture(minimumDistance: 0)

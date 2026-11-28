@@ -129,7 +129,7 @@ struct PairingFlow: View {
 
     private func copy(k: CGFloat) -> some View {
         VStack(alignment: .leading, spacing: 10) {
-            Text(current.title)
+            Text(LocalizedStringKey(current.title))
                 .font(.system(size: 28, weight: .bold))
                 .tracking(-0.56)
                 .foregroundStyle(.wText)
@@ -184,7 +184,7 @@ struct PairingFlow: View {
                 .frame(width: 40, height: 40)
                 .overlay { Image(systemName: "dot.radiowaves.right").font(.system(size: 17, weight: .semibold)).foregroundStyle(Color(hex: 0x4AA8FF)) }
             VStack(alignment: .leading, spacing: 2) {
-                Text(title).font(.system(size: 15, weight: .semibold)).foregroundStyle(.wText)
+                Text(LocalizedStringKey(title)).font(.system(size: 15, weight: .semibold)).foregroundStyle(.wText)
                 Text(detail).font(.system(size: 13)).foregroundStyle(.wText2)
             }
             Spacer(minLength: 0)

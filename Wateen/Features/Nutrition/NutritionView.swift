@@ -342,7 +342,7 @@ struct MealSheet: View {
 
     private func numberField(_ title: String, value: Binding<Double?>, unit: String) -> some View {
         HStack {
-            Text(title)
+            Text(LocalizedStringKey(title))
             Spacer()
             TextField("0", value: value, format: .number)
                 .keyboardType(.decimalPad)

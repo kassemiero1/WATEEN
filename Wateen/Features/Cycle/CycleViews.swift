@@ -34,7 +34,7 @@ struct CycleCard: View {
                 if let day = model.day(on: now), let phase = model.phase(on: now) {
                     HStack(alignment: .lastTextBaseline, spacing: 6) {
                         Text("Day \(day)").metric(MetricSize.card).foregroundStyle(.wText)
-                        Text(phase.title).font(.subheadline.weight(.semibold)).foregroundStyle(Palette.sleep)
+                        Text(LocalizedStringKey(phase.title)).font(.subheadline.weight(.semibold)).foregroundStyle(Palette.sleep)
                     }
                     CycleBar(day: day, length: model.averageLength, periodLength: periodLength)
                     if let next = model.nextPeriod(after: now) {

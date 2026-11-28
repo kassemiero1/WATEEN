@@ -92,7 +92,7 @@ struct AppleHealthImportView: View {
         HStack(alignment: .firstTextBaseline, spacing: Spacing.s) {
             Text("\(n)").font(.footnote.bold()).foregroundStyle(Palette.onInk)
                 .frame(width: 22, height: 22).background(Palette.ink, in: Circle())
-            Text(text).font(.subheadline).fixedSize(horizontal: false, vertical: true)
+            Text(LocalizedStringKey(text)).font(.subheadline).fixedSize(horizontal: false, vertical: true)
         }
     }
 }

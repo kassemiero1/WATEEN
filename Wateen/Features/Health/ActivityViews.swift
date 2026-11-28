@@ -91,7 +91,7 @@ struct ActivitiesCard: View {
         HStack(spacing: Spacing.s) {
             Image(systemName: symbol).foregroundStyle(Palette.activity).frame(width: 28)
             VStack(alignment: .leading, spacing: 2) {
-                Text(title).font(.subheadline.weight(.semibold)).foregroundStyle(.wText)
+                Text(LocalizedStringKey(title)).font(.subheadline.weight(.semibold)).foregroundStyle(.wText)
                 Text(detail).font(.caption).foregroundStyle(.wText2)
             }
             Spacer()

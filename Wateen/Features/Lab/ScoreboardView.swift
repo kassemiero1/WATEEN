@@ -34,7 +34,7 @@ struct ScoreboardSection: View {
             }
 
             Picker("Group", selection: $group) {
-                ForEach(BakeoffMetric.Group.allCases, id: \.self) { Text($0.rawValue).tag($0) }
+                ForEach(BakeoffMetric.Group.allCases, id: \.self) { Text(LocalizedStringKey($0.rawValue)).tag($0) }
             }
             .pickerStyle(.segmented)
 
@@ -96,7 +96,7 @@ struct BoardCard: View {
         Card {
             VStack(alignment: .leading, spacing: Spacing.xs) {
                 HStack {
-                    Text(board.metric.title).font(.subheadline.weight(.semibold)).foregroundStyle(.wText)
+                    Text(LocalizedStringKey(board.metric.title)).font(.subheadline.weight(.semibold)).foregroundStyle(.wText)
                     Spacer()
                     Text("\(board.whoopNights) with Whoop").font(.caption).foregroundStyle(.wText2)
                     Image(systemName: "chevron.right").font(.caption).foregroundStyle(.wText3)
@@ -257,7 +257,7 @@ struct ScreenshotImportView: View {
                         ForEach($segments) { $s in
                             VStack(alignment: .leading) {
                                 Picker("Stage", selection: $s.stage) {
-                                    ForEach(SleepStage.allCases, id: \.self) { Text($0.title).tag($0) }
+                                    ForEach(SleepStage.allCases, id: \.self) { Text(LocalizedStringKey($0.title)).tag($0) }
                                 }
                                 HStack {
                                     DatePicker("From", selection: $s.start, displayedComponents: .hourAndMinute).labelsHidden()

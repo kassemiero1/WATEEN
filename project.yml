@@ -42,6 +42,8 @@ targets:
       path: Wateen/Info.plist
       properties:
         CFBundleDisplayName: Wateen
+        CFBundleLocalizations: [en, ar]
+        CFBundleDevelopmentRegion: en
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         UILaunchScreen:

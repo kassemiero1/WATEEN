@@ -22,7 +22,7 @@ struct LabView: View {
                 .padding(.top, -Spacing.xxs)
 
             Picker("Section", selection: $segment) {
-                ForEach(Segment.allCases) { Text($0.rawValue).tag($0) }
+                ForEach(Segment.allCases) { Text(LocalizedStringKey($0.rawValue)).tag($0) }
             }
             .pickerStyle(.segmented)
 
@@ -134,7 +134,7 @@ struct LabView: View {
 
     private func dataRow(_ title: String, _ value: String, symbol: String?) -> some View {
         HStack {
-            Text(title).font(.subheadline).foregroundStyle(.wText)
+            Text(LocalizedStringKey(title)).font(.subheadline).foregroundStyle(.wText)
             Spacer()
             Text(value).font(.footnote).foregroundStyle(.wText2).multilineTextAlignment(.trailing)
             if let symbol { Image(systemName: symbol).foregroundStyle(.wText2).accessibilityHidden(true) }

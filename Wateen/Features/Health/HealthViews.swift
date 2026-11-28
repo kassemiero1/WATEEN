@@ -100,7 +100,7 @@ struct HealthLinkRow: View {
                 .background(.wRaised, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 2) {
-                Text(title).font(.body.weight(.semibold)).foregroundStyle(.wText)
+                Text(LocalizedStringKey(title)).font(.body.weight(.semibold)).foregroundStyle(.wText)
                 Text(detail).font(.caption).foregroundStyle(.wText2)
             }
             Spacer()
@@ -157,7 +157,7 @@ struct BandStatusRow: View {
         HStack(spacing: Spacing.s) {
             StatusDot(phase: band.phase)
             VStack(alignment: .leading, spacing: 2) {
-                Text(title).font(.subheadline.weight(.semibold)).foregroundStyle(.wText)
+                Text(LocalizedStringKey(title)).font(.subheadline.weight(.semibold)).foregroundStyle(.wText)
                 Text(detail).font(.footnote).foregroundStyle(.wText2)
             }
             Spacer()
@@ -228,11 +228,11 @@ struct SleepView: View {
             Card {
                 VStack(alignment: .leading, spacing: Spacing.s) {
                     CardTitle(title: "Stages", symbol: "moon.fill", color: Palette.sleep)
-                    if let night { Hypnogram(stages: night.stages).frame(height: 84) }
+                    if let night { Hypnogram(stages: night.stages).frame(height: 84).environment(\.layoutDirection, .leftToRight) }
                     ForEach(order, id: \.self) { stage in
                         HStack {
                             Circle().fill(Self.stageColors[stage]!).frame(width: 8, height: 8).accessibilityHidden(true)
-                            Text(stage.title).font(.subheadline).foregroundStyle(.wText)
+                            Text(LocalizedStringKey(stage.title)).font(.subheadline).foregroundStyle(.wText)
                             Spacer()
                             Text(night.flatMap { $0.minutes[stage] }.map { ($0 / 60).hoursMinutes } ?? "—")
                                 .font(.subheadline.weight(.semibold)).monospacedDigit()
@@ -291,7 +291,7 @@ struct SleepView: View {
 
     private func needRow(_ label: String, _ value: String?, bold: Bool = false) -> some View {
         HStack {
-            Text(label).font(bold ? .subheadline.bold() : .subheadline).foregroundStyle(.wText)
+            Text(LocalizedStringKey(label)).font(bold ? .subheadline.bold() : .subheadline).foregroundStyle(.wText)
             Spacer()
             Text(value ?? "—").font(.subheadline.weight(bold ? .bold : .regular)).monospacedDigit()
                 .foregroundStyle(value == nil ? Palette.textTertiary : Palette.textPrimary)

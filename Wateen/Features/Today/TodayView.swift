@@ -305,7 +305,7 @@ private struct TodayContent: View {
         HStack(alignment: .firstTextBaseline, spacing: Spacing.xs) {
             ClaimChip(kind: kind)
             VStack(alignment: .leading, spacing: 2) {
-                Text(text)
+                Text(LocalizedStringKey(text))
                 if let note { Text(note).font(.caption).foregroundStyle(.wText2) }
             }
         }
@@ -314,7 +314,7 @@ private struct TodayContent: View {
     private func quickLabel(_ title: String, symbol: String, color: Color) -> some View {
         HStack(spacing: 6) {
             Image(systemName: symbol).foregroundStyle(color)
-            Text(title).foregroundStyle(.wText)
+            Text(LocalizedStringKey(title)).foregroundStyle(.wText)
         }
         .font(.subheadline.weight(.semibold))
         .frame(maxWidth: .infinity, minHeight: 44)

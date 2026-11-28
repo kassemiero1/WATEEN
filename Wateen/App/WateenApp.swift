@@ -4,6 +4,8 @@ import UserNotifications
 
 @main
 struct WateenApp: App {
+    @AppStorage(AppLanguage.digitsKey) private var arabicIndic = false
+
     init() {
         UNUserNotificationCenter.current().delegate = NotificationRouter.shared
     }
@@ -12,6 +14,7 @@ struct WateenApp: App {
         WindowGroup {
             RootView()
                 .tint(.wBrand)
+                .environment(\.locale, AppLanguage.formattingLocale(arabicIndic: arabicIndic))
         }
         .modelContainer(for: [IntakeEntry.self, SavedFood.self])
     }
@@ -66,5 +69,43 @@ struct RootView: View {
             OnboardingView()
                 .preferredColorScheme(appearance.colorScheme)
         }
+    }
+}
+
+/// In-app language and digit choice. The language is applied by iOS at the
+/// next launch (AppleLanguages), which also turns on right-to-left layout.
+/// Digits: Western by default, Arabic-Indic as an option.
+enum AppLanguage: String, CaseIterable, Identifiable {
+    case system, english, arabic
+    var id: Self { self }
+    var title: String {
+        switch self {
+        case .system: "System"
+        case .english: "English"
+        case .arabic: "Arabic"
+        }
+    }
+
+    static let key = "app.language"
+    static let digitsKey = "app.digits.arabicIndic"
+
+    static var current: AppLanguage {
+        get { AppLanguage(rawValue: UserDefaults.standard.string(forKey: key) ?? "") ?? .system }
+        set {
+            UserDefaults.standard.set(newValue.rawValue, forKey: key)
+            switch newValue {
+            case .system: UserDefaults.standard.removeObject(forKey: "AppleLanguages")
+            case .english: UserDefaults.standard.set(["en"], forKey: "AppleLanguages")
+            case .arabic: UserDefaults.standard.set(["ar"], forKey: "AppleLanguages")
+            }
+        }
+    }
+
+    static var isArabic: Bool { Bundle.main.preferredLocalizations.first == "ar" }
+
+    /// Number and date formatting: Arabic with Western digits unless asked.
+    static func formattingLocale(arabicIndic: Bool) -> Locale {
+        guard isArabic else { return .current }
+        return Locale(identifier: arabicIndic ? "ar_SA" : "ar_SA@numbers=latn")
     }
 }

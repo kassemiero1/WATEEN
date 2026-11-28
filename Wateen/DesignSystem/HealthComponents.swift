@@ -46,12 +46,12 @@ struct ScreenHeader<Trailing: View>: View {
     var body: some View {
         HStack(alignment: .top) {
             VStack(alignment: .leading, spacing: 2) {
-                Text(title)
+                Text(LocalizedStringKey(title))
                     .font(.largeTitle.bold())
                     .foregroundStyle(.wText)
                     .accessibilityAddTraits(.isHeader)
                 if let subtitle {
-                    Text(subtitle).font(.footnote.weight(.semibold)).foregroundStyle(.wText2)
+                    Text(LocalizedStringKey(subtitle)).font(.footnote.weight(.semibold)).foregroundStyle(.wText2)
                 }
             }
             Spacer()
@@ -142,7 +142,7 @@ struct RingCenter: View {
                 .foregroundStyle(value == nil ? Palette.textTertiary : Palette.textPrimary)
                 .lineLimit(1)
                 .minimumScaleFactor(0.6)
-            Text(label).font(.caption.weight(.semibold)).foregroundStyle(.wText2)
+            Text(LocalizedStringKey(label)).font(.caption.weight(.semibold)).foregroundStyle(.wText2)
         }
         .padding(.horizontal, 16)
     }
@@ -154,7 +154,7 @@ struct ClaimChip: View {
     let kind: Kind
 
     var body: some View {
-        Text(kind.rawValue)
+        Text(LocalizedStringKey(kind.rawValue))
             .font(.caption2.weight(.bold))
             .foregroundStyle(kind == .pattern ? Palette.ai : kind == .estimate ? Palette.textSecondary : Palette.textPrimary)
             .padding(.horizontal, 6)
@@ -179,7 +179,7 @@ struct AICard<Content: View>: View {
         VStack(alignment: .leading, spacing: Spacing.xs) {
             HStack(spacing: Spacing.xs) {
                 WateenMarkView(size: 18)
-                Text(title).font(.footnote.weight(.semibold)).foregroundStyle(Palette.ai)
+                Text(LocalizedStringKey(title)).font(.footnote.weight(.semibold)).foregroundStyle(Palette.ai)
             }
             content
                 .font(.subheadline)
@@ -214,7 +214,7 @@ struct SectionHeader<Trailing: View>: View {
     @ViewBuilder var trailing: Trailing
     var body: some View {
         HStack(alignment: .firstTextBaseline) {
-            Text(title).sectionTitle()
+            Text(LocalizedStringKey(title)).sectionTitle()
             Spacer()
             trailing
         }
@@ -232,7 +232,7 @@ struct PendingNote: View {
     var body: some View {
         HStack(alignment: .top, spacing: Spacing.xs) {
             Image(systemName: "dot.radiowaves.left.and.right").foregroundStyle(.wText3).accessibilityHidden(true)
-            Text(text).font(.footnote).foregroundStyle(.wText2).fixedSize(horizontal: false, vertical: true)
+            Text(LocalizedStringKey(text)).font(.footnote).foregroundStyle(.wText2).fixedSize(horizontal: false, vertical: true)
         }
         .padding(.top, Spacing.xs)
     }
@@ -246,7 +246,7 @@ struct StatTile: View {
         VStack(alignment: .leading, spacing: 2) {
             Text(value ?? "—").font(.system(size: 19, weight: .bold)).monospacedDigit()
                 .foregroundStyle(value == nil ? Palette.textTertiary : Palette.textPrimary)
-            Text(label).font(.caption).foregroundStyle(.wText2)
+            Text(LocalizedStringKey(label)).font(.caption).foregroundStyle(.wText2)
         }
         .padding(.horizontal, 12)
         .padding(.vertical, 10)

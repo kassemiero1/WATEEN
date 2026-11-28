@@ -81,7 +81,7 @@ struct AlarmView: View {
             Card {
                 VStack(alignment: .leading, spacing: Spacing.s) {
                     Picker("Strength", selection: $strength) {
-                        ForEach(AlarmStrength.allCases) { Text($0.title).tag($0) }
+                        ForEach(AlarmStrength.allCases) { Text(LocalizedStringKey($0.title)).tag($0) }
                     }
                     .pickerStyle(.segmented)
                     Button {

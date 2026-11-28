@@ -227,7 +227,7 @@ struct BandView: View {
 
     private func row(_ label: String, _ value: String?) -> some View {
         HStack(alignment: .firstTextBaseline) {
-            Text(label).font(.subheadline).foregroundStyle(.wText2)
+            Text(LocalizedStringKey(label)).font(.subheadline).foregroundStyle(.wText2)
             Spacer()
             Text(value ?? "—").font(.subheadline.weight(.semibold)).foregroundStyle(value == nil ? Palette.textTertiary : Palette.textPrimary)
                 .multilineTextAlignment(.trailing)
