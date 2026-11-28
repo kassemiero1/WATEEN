@@ -8,7 +8,8 @@ import Compression
 public enum ZipReader {
     public enum ZipError: Error, Equatable { case notZip, unsupported, corrupt }
 
-    public static func files(in data: Data, maxFileSize: Int = 200_000_000) throws -> [String: Data] {
+    public static func files(in data: Data, maxFileSize: Int = 200_000_000,
+                             only: ((String) -> Bool)? = nil) throws -> [String: Data] {
         let b = [UInt8](data)
         guard b.count >= 22, b[0] == 0x50, b[1] == 0x4B else { throw ZipError.notZip }
         // End of central directory: signature 50 4B 05 06, searched from the end.
@@ -33,6 +34,7 @@ public enum ZipReader {
             let name = String(decoding: b[(p + 46)..<(p + 46 + nameLen)], as: UTF8.self)
             p += 46 + nameLen + extraLen + commentLen
             if name.hasSuffix("/") || size > maxFileSize { continue }
+            if let only, !only(name) { continue }
             guard local + 30 <= b.count, b.u32(at: local) == 0x0403_4B50 else { throw ZipError.corrupt }
             let start = local + 30 + Int(b.u16(at: local + 26)) + Int(b.u16(at: local + 28))
             guard start + compressed <= b.count else { throw ZipError.corrupt }

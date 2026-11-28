@@ -122,10 +122,13 @@ final class BandStore: @unchecked Sendable {
     /// replacing any night the band measured.
     func saveImport(_ data: WhoopImport) {
         if let d = try? JSONEncoder().encode(data) { try? d.write(to: importURL, options: .atomic) }
-        let measured = nights().filter { !$0.isImported }
+        // Band nights win over Whoop's, Whoop's over Apple Health's.
         let cal = Calendar.current
+        let current = nights().filter { $0.source != "whoop" }
+        let measured = current.filter { !$0.isImported }
         let imported = data.nights.filter { n in !measured.contains { cal.isDate($0.outOfBed, inSameDayAs: n.outOfBed) } }
-        let all = (measured + imported).sorted { $0.outOfBed < $1.outOfBed }
+        let apple = current.filter { a in a.source == "apple" && !imported.contains { cal.isDate($0.outOfBed, inSameDayAs: a.outOfBed) } }
+        let all = (measured + imported + apple).sorted { $0.outOfBed < $1.outOfBed }
         if let d = try? JSONEncoder().encode(Array(all.suffix(120))) { try? d.write(to: nightsURL, options: .atomic) }
     }
 
@@ -136,7 +139,34 @@ final class BandStore: @unchecked Sendable {
 
     func removeImport() {
         try? FileManager.default.removeItem(at: importURL)
-        let kept = nights().filter { !$0.isImported }
+        let kept = nights().filter { $0.source != "whoop" }
+        if let d = try? JSONEncoder().encode(kept) { try? d.write(to: nightsURL, options: .atomic) }
+    }
+
+    // MARK: Apple Health import
+
+    private var appleURL: URL { folder.appendingPathComponent("apple-health-import.json") }
+
+    /// Keeps the import, and fills nights only where neither the band nor Whoop has one.
+    func saveAppleImport(_ data: AppleHealthImport) {
+        if let d = try? JSONEncoder().encode(data) { try? d.write(to: appleURL, options: .atomic) }
+        let cal = Calendar.current
+        let current = nights().filter { $0.source != "apple" }
+        let added = data.nights.filter { n in !current.contains { cal.isDate($0.outOfBed, inSameDayAs: n.outOfBed) } }
+        let all = (current + added).sorted { $0.outOfBed < $1.outOfBed }
+        if let d = try? JSONEncoder().encode(Array(all.suffix(120))) { try? d.write(to: nightsURL, options: .atomic) }
+    }
+
+    var hasAppleImport: Bool { FileManager.default.fileExists(atPath: appleURL.path) }
+
+    func savedAppleImport() -> AppleHealthImport? {
+        guard let d = try? Data(contentsOf: appleURL) else { return nil }
+        return try? JSONDecoder().decode(AppleHealthImport.self, from: d)
+    }
+
+    func removeAppleImport() {
+        try? FileManager.default.removeItem(at: appleURL)
+        let kept = nights().filter { $0.source != "apple" }
         if let d = try? JSONEncoder().encode(kept) { try? d.write(to: nightsURL, options: .atomic) }
     }
 

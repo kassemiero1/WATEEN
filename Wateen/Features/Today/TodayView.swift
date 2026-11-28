@@ -77,7 +77,7 @@ private struct TodayContent: View {
                 out.append(.init(date: n.inBed, title: "In bed", detail: "Sleep started", symbol: "moon.fill"))
             }
             out.append(.init(date: max(n.outOfBed, dayStart), title: "Woke up",
-                             detail: "\((n.asleepMinutes / 60).hoursMinutes) asleep\(n.isImported ? " (Whoop)" : "")", symbol: "sun.max.fill"))
+                             detail: "\((n.asleepMinutes / 60).hoursMinutes) asleep\(n.source == "whoop" ? " (Whoop)" : n.source == "apple" ? " (Apple Health)" : "")", symbol: "sun.max.fill"))
         }
         for w in insights.workouts {
             out.append(.init(date: w.start, title: ActivityStore.name(for: w) ?? w.guess,

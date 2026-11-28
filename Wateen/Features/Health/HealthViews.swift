@@ -219,7 +219,8 @@ struct SleepView: View {
                          : night?.qualityNote != nil ? night!.qualityNote!
                          : night?.liveOnly == true
                             ? "Measured from live heart rate only (the band's history isn't available), so sleep times and stages are rougher than usual."
-                            : night?.isImported == true ? "Imported from Whoop: these are Whoop's numbers."
+                            : night?.source == "whoop" ? "Imported from Whoop: these are Whoop's numbers."
+                            : night?.source == "apple" ? "Imported from Apple Health: these are its sleep stages."
                             : "Stages are estimated from heart rate, HRV and stillness, not brain waves. Treat them as a guide, and watch the trend.")
                 }
             }

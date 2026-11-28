@@ -71,8 +71,15 @@ struct SettingsView: View {
                         Text(BandStore.shared.savedImport() == nil ? "" : "Imported").foregroundStyle(.secondary)
                     }
                 }
+                NavigationLink { AppleHealthImportView() } label: {
+                    HStack {
+                        Label("Import from Apple Health", systemImage: "heart.text.square")
+                        Spacer()
+                        Text(!BandStore.shared.hasAppleImport ? "" : "Imported").foregroundStyle(.secondary)
+                    }
+                }
             } footer: {
-                Text("Moving from the Whoop app? Bring your history over from its data export.")
+                Text("Moving from the Whoop app, or have years of sleep in Apple Health? Bring your history over from their data exports.")
             }
 
             Section {

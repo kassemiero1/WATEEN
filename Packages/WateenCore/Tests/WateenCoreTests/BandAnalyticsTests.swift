@@ -568,3 +568,39 @@ final class ComparisonTests: XCTestCase {
         XCTAssertEqual(rec.correlation ?? 0, 1, accuracy: 0.001)
     }
 }
+
+final class AppleHealthImportTests: XCTestCase {
+    func testParsesSleepStepsAndPicksOneSource() throws {
+        let xml = """
+        <?xml version="1.0" encoding="UTF-8"?>
+        <HealthData locale="en_SA">
+         <Record type="HKCategoryTypeIdentifierSleepAnalysis" sourceName="Watch" startDate="2026-11-20 23:00:00 +0300" endDate="2026-11-20 23:20:00 +0300" value="HKCategoryValueSleepAnalysisAwake"/>
+         <Record type="HKCategoryTypeIdentifierSleepAnalysis" sourceName="Watch" startDate="2026-11-20 23:20:00 +0300" endDate="2026-11-21 02:00:00 +0300" value="HKCategoryValueSleepAnalysisAsleepCore"/>
+         <Record type="HKCategoryTypeIdentifierSleepAnalysis" sourceName="Watch" startDate="2026-11-21 02:00:00 +0300" endDate="2026-11-21 03:00:00 +0300" value="HKCategoryValueSleepAnalysisAsleepDeep"/>
+         <Record type="HKCategoryTypeIdentifierSleepAnalysis" sourceName="Watch" startDate="2026-11-21 03:00:00 +0300" endDate="2026-11-21 06:00:00 +0300" value="HKCategoryValueSleepAnalysisAsleepREM"/>
+         <Record type="HKCategoryTypeIdentifierSleepAnalysis" sourceName="iPhone" startDate="2026-11-20 23:30:00 +0300" endDate="2026-11-21 03:00:00 +0300" value="HKCategoryValueSleepAnalysisAsleepUnspecified"/>
+         <Record type="HKQuantityTypeIdentifierStepCount" sourceName="iPhone" unit="count" startDate="2026-11-21 10:00:00 +0300" endDate="2026-11-21 10:10:00 +0300" value="1000"/>
+         <Record type="HKQuantityTypeIdentifierStepCount" sourceName="Watch" unit="count" startDate="2026-11-21 10:00:00 +0300" endDate="2026-11-21 10:10:00 +0300" value="1200"/>
+         <Record type="HKQuantityTypeIdentifierRestingHeartRate" sourceName="Watch" unit="count/min" startDate="2026-11-21 08:00:00 +0300" endDate="2026-11-21 08:00:00 +0300" value="58"/>
+         <Record type="HKQuantityTypeIdentifierHeartRate" sourceName="Watch" unit="count/min" startDate="2026-11-21 08:00:00 +0300" endDate="2026-11-21 08:00:00 +0300" value="70"/>
+        </HealthData>
+        """
+        var cal = Calendar(identifier: .gregorian)
+        cal.timeZone = TimeZone(identifier: "Asia/Riyadh")!
+        let r = try AppleHealthExport.parse(Data(xml.utf8), calendar: cal)
+        XCTAssertEqual(r.recordsRead, 8)
+        XCTAssertEqual(r.nights.count, 1)
+        let n: SleepNight = r.nights[0]
+        XCTAssertEqual(n.source, "apple")
+        XCTAssertEqual(n.asleepMinutes, 400, accuracy: 0.5)
+        XCTAssertEqual(n.minutes[.deep] ?? 0, 60, accuracy: 0.5)
+        XCTAssertEqual(n.latencyMinutes, 20, accuracy: 0.5)
+        XCTAssertEqual(r.days.count, 1)
+        XCTAssertEqual(r.days[0].steps ?? 0, 1200, accuracy: 0.1)
+        XCTAssertEqual(r.days[0].restingHR ?? 0, 58, accuracy: 0.1)
+    }
+
+    func testRejectsOtherXML() {
+        XCTAssertThrowsError(try AppleHealthExport.parse(Data("<foo/>".utf8)))
+    }
+}
