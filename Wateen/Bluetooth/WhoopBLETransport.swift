@@ -14,6 +14,12 @@ import WateenCore
 // Wateen never forges, replays or extracts the WHOOP token. On firmware that
 // withholds data it falls back to the standard live heart rate.
 // Everything runs on the main queue.
+//
+// Whoop MG: same service, hello, framing and history as the 5.0, so it pairs
+// and syncs through the same path. Which one it is comes from Device
+// Information and the hello (BandVariant.swift). MG-only ECG (R16/R17) is in
+// ECG.swift; it is only started when the band is known to be an MG.
+// None of the MG parts are verified on hardware (Mazen owns a 5.0).
 
 enum WhoopUUID {
     static func whoop(_ n: Int) -> CBUUID { CBUUID(string: String(format: "FD4B%04X-CCE1-4033-93CE-002D5875F58A", n)) }
@@ -63,6 +69,14 @@ final class WhoopBLETransport: NSObject, ObservableObject, BandTransport, @unche
     @Published private(set) var problem: String?
     @Published private(set) var lastSync: Date? = UserDefaults.standard.object(forKey: Keys.lastSync) as? Date
     @Published private(set) var savedID: UUID? = UserDefaults.standard.string(forKey: Keys.peripheral).flatMap(UUID.init)
+    /// Whoop 5.0 or MG. Remembered, so it shows before Device Information answers.
+    @Published private(set) var variant: BandVariant =
+        UserDefaults.standard.string(forKey: "band.variant").flatMap(BandVariant.init) ?? .unknown
+    /// MG ECG: what the current or last reading did, and its filtered waveform
+    /// (raw, uncalibrated amplitude, newest last).
+    @Published private(set) var ecgOutcome: ECGSessionOutcome?
+    @Published private(set) var ecgWave: [Int32] = []
+    var ecgRunning: Bool { ecgOpen }
 
     var isPaired: Bool { savedID != nil }
 
@@ -106,6 +120,9 @@ final class WhoopBLETransport: NSObject, ObservableObject, BandTransport, @unche
         static let lastSync = "band.lastSync"
         static let restore = "com.wateen.band.central"
         static let benchmark = "band.benchmark"
+        static let variant = "band.variant"
+        /// An ECG start went out and no stop has been confirmed yet.
+        static let ecgOpen = "band.ecgOpen"
     }
 
     private var central: CBCentralManager?
@@ -123,6 +140,11 @@ final class WhoopBLETransport: NSObject, ObservableObject, BandTransport, @unche
     private var liveBuffer: [BandRecord] = []
     private var timer: Timer?
     private var helloFallback: DispatchWorkItem?
+    private var variantDetector = BandVariantDetector()
+    private var ecgOpen = UserDefaults.standard.bool(forKey: "band.ecgOpen") {
+        didSet { UserDefaults.standard.set(ecgOpen, forKey: Keys.ecgOpen) }
+    }
+    private var ecgRecords = 0
 
     private struct PendingKey: Hashable { let command: UInt8; let sequence: UInt8 }
     private var pending: [PendingKey: CheckedContinuation<Void, Error>] = [:]
@@ -219,6 +241,8 @@ final class WhoopBLETransport: NSObject, ObservableObject, BandTransport, @unche
             UserDefaults.standard.removeObject(forKey: Keys.peripheral)
             firmware = nil; model = nil; serialSuffix = nil; battery = nil; liveBPM = nil
             lock = .unknown; problem = nil
+            variant = .unknown; UserDefaults.standard.removeObject(forKey: Keys.variant)
+            ecgOpen = false; ecgOutcome = nil; ecgWave = []
             phase = .idle
             stateOut.yield(.unpaired)
         }
@@ -276,7 +300,7 @@ final class WhoopBLETransport: NSObject, ObservableObject, BandTransport, @unche
         for p in central.retrieveConnectedPeripherals(withServices: [WhoopUUID.service]) {
             discovered[p.identifier] = p
             if !found.contains(where: { $0.id == p.identifier }) {
-                found.append(Found(id: p.identifier, name: p.name ?? "Whoop 5.0", rssi: -40))
+                found.append(Found(id: p.identifier, name: p.name ?? "Whoop", rssi: -40))
             }
         }
         central.scanForPeripherals(withServices: [WhoopUUID.service], options: [CBCentralManagerScanOptionAllowDuplicatesKey: false])
@@ -306,7 +330,8 @@ final class WhoopBLETransport: NSObject, ObservableObject, BandTransport, @unche
         sequence = 1
         detector = LockDetector()
         lock = .unknown
-        stateOut.yield(.connected(BandInfo(name: p.name ?? "Whoop 5.0", firmware: firmware, batteryPercent: battery.map { Int($0) })))
+        variantDetector = BandVariantDetector()
+        stateOut.yield(.connected(BandInfo(name: p.name ?? variant.displayName, firmware: firmware, batteryPercent: battery.map { Int($0) })))
         p.discoverServices([WhoopUUID.service, WhoopUUID.deviceInfo, WhoopUUID.heartRate, WhoopUUID.battery])
         startTimer()
     }
@@ -350,6 +375,8 @@ final class WhoopBLETransport: NSObject, ObservableObject, BandTransport, @unche
         fire(.hello, sequence: 1)
         DispatchQueue.main.asyncAfter(deadline: .now() + 1) { [self] in
             fire(.battery)
+            // A reading left open by a disconnect or a crash: stop it first.
+            if ecgOpen { Task { await self.stopECG() } }
             DispatchQueue.main.asyncAfter(deadline: .now() + 1) { [self] in syncNow() }
         }
     }
@@ -360,6 +387,75 @@ final class WhoopBLETransport: NSObject, ObservableObject, BandTransport, @unche
         UserDefaults.standard.set(lastSync, forKey: Keys.lastSync)
         sync = .done(records: records, at: .now)
         onNewData?()
+    }
+
+    // MARK: Whoop MG
+
+    /// Takes what the signals agree on. An unclear answer keeps the last one.
+    private func updateVariant() {
+        guard !isFake else { return }
+        let v = variantDetector.variant
+        guard v != .unknown, v != variant else { return }
+        variant = v
+        UserDefaults.standard.set(v.rawValue, forKey: Keys.variant)
+    }
+
+    private func liveECG(_ e: ECGRecord) {
+        guard ecgOpen else { return }
+        ecgRecords += 1
+        ecgOutcome = .receiving(records: ecgRecords)
+        if e.kind == .filtered {
+            ecgWave.append(contentsOf: e.samples)
+            if ecgWave.count > 2_000 { ecgWave.removeFirst(ecgWave.count - 2_000) }
+        }
+    }
+
+    /// One MG ECG reading: wrist, then outputs (live filtered, raw saved to
+    /// history), then start. Success here means the band accepted it; samples
+    /// show up in `ecgWave` only if it really runs. Call `stopECG` to end.
+    @discardableResult
+    func startECG(wrist: ECGWrist) async -> ECGSessionOutcome {
+        let ready: ECGSessionOutcome? = await MainActor.run { () -> ECGSessionOutcome? in
+            guard variant.hasECG else { return .notMG }
+            if ecgOpen { return ecgOutcome ?? .acknowledgedNoData }   // one session at a time
+            ecgOpen = true; ecgRecords = 0; ecgWave = []; ecgOutcome = nil
+            return nil
+        }
+        if let ready { return ready }
+        let plan = ECGSessionPlan.start(wrist: wrist)
+        for (i, command) in plan.enumerated() {
+            do { try await send(command) } catch {
+                var refused = false
+                if let e = error as? BandError, case .rejected = e { refused = true }
+                let outcome: ECGSessionOutcome = !refused ? .notReady : i == 0 ? .wristRefused : .startRefused
+                // Undo the gates that did go on. If the band may not have
+                // heard us, the stop is retried after the next hello.
+                if i > 0 { await stopECG() } else { await MainActor.run { ecgOpen = false } }
+                await MainActor.run { ecgOutcome = outcome }
+                return outcome
+            }
+        }
+        return await MainActor.run { () -> ECGSessionOutcome in
+            if ecgOutcome == nil { ecgOutcome = .acknowledgedNoData }
+            return ecgOutcome!
+        }
+    }
+
+    /// Stops generation and turns the outputs off. Safe to call twice.
+    func stopECG() async {
+        // A refusal still means the band heard it; only an unheard stop
+        // (not connected, timeout) is retried after the next hello.
+        var unheard = false
+        for c in ECGSessionPlan.stop() {
+            do { try await send(c) } catch {
+                if let e = error as? BandError, case .rejected = e { continue }
+                unheard = true
+            }
+        }
+        await MainActor.run {
+            ecgOpen = unheard
+            ecgOutcome = .stopped(records: ecgRecords)
+        }
     }
 
     // MARK: Incoming frames
@@ -379,6 +475,8 @@ final class WhoopBLETransport: NSObject, ObservableObject, BandTransport, @unche
             guard let r = CommandResponse(p) else { return }
             if isHello, r.result == .success {
                 let info = HelloInfo(body: r.body)
+                variantDetector.helloInfo(info)
+                updateVariant()
                 if let b = info.batteryPercent, b > 0, b <= 100 { battery = b }
                 if firmware == nil { firmware = info.firmware }
             }
@@ -394,6 +492,9 @@ final class WhoopBLETransport: NSObject, ObservableObject, BandTransport, @unche
             }
         case .realtimeHR:
             if let beat = HeartRateDecoder.realtime(p) { lastType40 = .now; live(beat) }
+        case .realtimeRaw:
+            // Type 43 with layout 16/17 is MG ECG (already in the raw log).
+            if let ecg = ECGRecord(p) { liveECG(ecg) }
         case .history:
             // History arriving after the band was locked means a WHOOP token
             // was written (membership activated): stop before any ack.
@@ -482,7 +583,7 @@ extension WhoopBLETransport: CBCentralManagerDelegate {
 
     func centralManager(_ c: CBCentralManager, didDiscover p: CBPeripheral, advertisementData: [String: Any], rssi: NSNumber) {
         discovered[p.identifier] = p
-        let name = (advertisementData[CBAdvertisementDataLocalNameKey] as? String) ?? p.name ?? "Whoop 5.0"
+        let name = (advertisementData[CBAdvertisementDataLocalNameKey] as? String) ?? p.name ?? "Whoop"
         let item = Found(id: p.identifier, name: name, rssi: rssi.intValue)
         if let i = found.firstIndex(where: { $0.id == p.identifier }) { found[i] = item } else { found.append(item) }
     }
@@ -505,6 +606,9 @@ extension WhoopBLETransport: CBCentralManagerDelegate {
         if case .syncing = sync { sync = .failed("The band disconnected. Sync resumes next time.") }
         helloSent = false
         liveBPM = nil
+        // An ECG session isn't resumed on reconnect (the doc says never resend
+        // start); ecgOpen stays set so the next hello sends the stop.
+        if ecgOpen, case .receiving(let n)? = ecgOutcome { ecgOutcome = .stopped(records: n) }
         phase = .idle
         stateOut.yield(.disconnected(reason: error?.localizedDescription))
         // Stay connected: queue a reconnect unless the person disconnected.
@@ -568,11 +672,18 @@ extension WhoopBLETransport: CBPeripheralDelegate {
             sendHelloIfReady()
         case WhoopUUID.model:
             model = Self.string(ch)
+            variantDetector.modelNumber(model)
+            updateVariant()
         case WhoopUUID.serial:
             // Only the last four characters are kept, for matching the sensor.
-            serialSuffix = Self.string(ch).map { String($0.suffix(4)) }
+            // The prefix (5AM MG, 5AG 5.0) is read here and not stored.
+            let full = Self.string(ch)
+            serialSuffix = full.map { String($0.suffix(4)) }
+            variantDetector.serialNumber(full)
+            updateVariant()
         case WhoopUUID.hardware:
-            break
+            variantDetector.hardwareRevision(Self.string(ch))
+            updateVariant()
         case WhoopUUID.batteryLevel:
             if let b = bytes.first, b <= 100 { battery = Double(b) }
         case WhoopUUID.hrMeasurement:

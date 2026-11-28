@@ -82,13 +82,20 @@ public struct CommandResponse: Hashable, Sendable {
     }
 }
 
-/// GET_HELLO final body: battery tenths at 1, unix at 6, firmware at 91.
+/// GET_HELLO final body: revision at 0, battery tenths at 1, unix at 6,
+/// optical id u32 at 87 (tells MG from 5.0, see BandVariant), firmware at 91.
+/// The serial at 14 and the session token are never read out here.
 public struct HelloInfo: Hashable, Sendable {
+    public let revision: UInt8?
     public let batteryPercent: Double?
     public let bandTime: Date?
     public let firmware: String?
+    /// OpenStrap's "optical discriminator": 0..<38 MG, 48..<86 5.0. Revision 1 only.
+    public let opticalDiscriminator: UInt32?
 
     public init(body b: [UInt8]) {
+        revision = b.first
+        opticalDiscriminator = b.count > 90 ? b.u32(at: 87) : nil
         batteryPercent = b.count > 2 ? Double(b.u16(at: 1)) / 10 : nil
         let t = b.u32(at: 6)
         bandTime = t > 1_500_000_000 ? Date(timeIntervalSince1970: TimeInterval(t)) : nil

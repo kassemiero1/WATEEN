@@ -53,7 +53,7 @@ struct BandView: View {
         Card {
             VStack(alignment: .leading, spacing: Spacing.s) {
                 HStack {
-                    CardTitle(title: "Whoop 5.0", symbol: "applewatch.side.right", color: Palette.activity)
+                    CardTitle(title: band.variant.displayName, symbol: "applewatch.side.right", color: Palette.activity)
                     Spacer()
                     StatusDot(phase: band.phase)
                 }
