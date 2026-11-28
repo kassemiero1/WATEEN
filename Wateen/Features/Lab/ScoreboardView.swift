@@ -13,7 +13,7 @@ struct ScoreboardSection: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: Spacing.m) {
-            Text("Each metric is worked out several ways (Wateen's own, NOOP's, OpenStrap's and published methods) on the same recorded nights, then checked against Whoop's numbers from your exports. After \(MetricBoard.autoPickNights) nights with both, the closest one is used.")
+            Text("Each metric is worked out many ways (Wateen's own, NOOP's, OpenStrap's, published methods and their variations) on the same recorded nights, then checked against Whoop's numbers from your exports. After \(MetricBoard.autoPickNights) nights with both, the closest one is used.")
                 .font(.footnote).foregroundStyle(.wText2)
                 .fixedSize(horizontal: false, vertical: true)
 
@@ -31,6 +31,14 @@ struct ScoreboardSection: View {
                 }
                 .buttonStyle(.wSecondary)
                 .disabled(running)
+            }
+
+            if !boards.isEmpty {
+                ShareLink(item: ScoresFile(csv: ScoresExport.csv(boards: boards, inUse: inUseIDs)),
+                          preview: SharePreview("Wateen scores.csv")) {
+                    Label("Share results", systemImage: "square.and.arrow.up").frame(maxWidth: .infinity)
+                }
+                .buttonStyle(.wSecondary)
             }
 
             Picker("Group", selection: $group) {
@@ -52,6 +60,12 @@ struct ScoreboardSection: View {
         }
         .task { if boards.isEmpty { run() } }
         .sheet(isPresented: $importing, onDismiss: run) { ScreenshotImportView() }
+    }
+
+    private var inUseIDs: [BakeoffMetric: String] {
+        var out: [BakeoffMetric: String] = [:]
+        for b in boards { out[b.metric] = b.inUse(manual: BakeoffStore.manual(b.metric))?.id }
+        return out
     }
 
     private func run() {
@@ -388,5 +402,15 @@ struct ScreenshotImportView: View {
         } catch {
             self.error = (error as? LocalizedError)?.errorDescription ?? error.localizedDescription
         }
+    }
+}
+
+/// The scoreboard as a CSV file for the share sheet.
+struct ScoresFile: Transferable, Sendable {
+    let csv: String
+
+    static var transferRepresentation: some TransferRepresentation {
+        DataRepresentation(exportedContentType: .commaSeparatedText) { file in Data(file.csv.utf8) }
+            .suggestedFileName("wateen-scores.csv")
     }
 }

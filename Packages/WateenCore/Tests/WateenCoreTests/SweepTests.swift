@@ -47,4 +47,19 @@ final class SweepTests: XCTestCase {
         // The sweep is 0.1 closer, inside the noise, so the hand-written version wins.
         XCTAssertEqual(board.winner?.info.id, "hrv.wateen.1")
     }
+
+    func testScoresExportHasHeaderAndRows() {
+        let day: Date = Date(timeIntervalSince1970: 1_800_000_000)
+        let rows: [NightValues] = [NightValues(day: day, reference: 55, values: ["hrv.wateen.1": 57])]
+        let v = VersionScore(info: MethodInfo(id: "hrv.wateen.1", name: "Wateen, v1", version: "1", note: ""),
+                             pairs: 1, miss: 2, bias: 2, kappa: nil)
+        let csv: String = ScoresExport.csv(boards: [MetricBoard(metric: .hrv, versions: [v], nights: rows)],
+                                           inUse: [.hrv: "hrv.wateen.1"], timeZone: TimeZone(identifier: "Asia/Riyadh")!)
+        let lines: [String] = csv.split(separator: "\n").map(String.init)
+        XCTAssertEqual(lines.count, 3)
+        XCTAssertTrue(lines[1].hasPrefix("version,hrv,"))
+        XCTAssertTrue(lines[1].contains("\"Wateen, v1\""))
+        XCTAssertTrue(lines[2].hasPrefix("night,hrv,"))
+        XCTAssertTrue(lines[2].contains(",57,55,"))
+    }
 }

@@ -6694,16 +6694,6 @@
         }
       }
     },
-    "Each metric is worked out several ways (Wateen's own, NOOP's, OpenStrap's and published methods) on the same recorded nights, then checked against Whoop's numbers from your exports. After %lld nights with both, the closest one is used.": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "كل مقياس ينحسب بأكثر من طريقة (طريقة وتين وNOOP وOpenStrap وطرق منشورة) على نفس الليالي، وبعدين يتقارن بأرقام Whoop من ملفاتك. بعد %lld ليالي فيها الاثنين، نستخدم الأقرب."
-          }
-        }
-      }
-    },
     "%lld days from %@ to %@, %lld nights and %lld workouts.": {
       "localizations": {
         "ar": {
@@ -7949,6 +7939,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "كل رابع ليلة نخبيها عشان نتأكد من الاختيار، وإذا تقاربت النسخ نختار الأبسط."
+          }
+        }
+      }
+    },
+    "Each metric is worked out many ways (Wateen's own, NOOP's, OpenStrap's, published methods and their variations) on the same recorded nights, then checked against Whoop's numbers from your exports. After %lld nights with both, the closest one is used.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "كل مقياس ينحسب بطرق كثيرة (طريقة وتين وNOOP وOpenStrap وطرق منشورة وتنويعاتها) على نفس الليالي، وبعدين يتقارن بأرقام Whoop من ملفاتك. بعد %lld ليالي فيها الاثنين، نستخدم الأقرب."
+          }
+        }
+      }
+    },
+    "Share results": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "شارك النتائج"
           }
         }
       }
