@@ -223,10 +223,23 @@ struct ModelBrowser: View {
     @State private var imagesOnly = true
 
     private var shown: [AIModelInfo] {
-        models.filter { m in
+        let list = models.filter { m in
             (!freeOnly || m.free) && (!imagesOnly || m.images)
                 && (search.isEmpty || m.name.localizedCaseInsensitiveContains(search) || m.id.localizedCaseInsensitiveContains(search))
         }
+        // Stable: Arabic-capable families first, otherwise the provider's order.
+        return list.enumerated().sorted { a, b in
+            let x = Self.goodAtArabic(a.element.id), y = Self.goodAtArabic(b.element.id)
+            return x != y ? x : a.offset < b.offset
+        }.map { $0.element }
+    }
+
+    /// Model families known to write Arabic well (a rule of thumb, not a test).
+    static func goodAtArabic(_ id: String) -> Bool {
+        let s = id.lowercased()
+        return ["anthropic/", "openai/", "google/gemini", "google/gemma-3", "qwen/qwen3", "qwen/qwen-2.5-72", "deepseek/",
+                "meta-llama/llama-4", "meta-llama/llama-3.3", "mistralai/mistral-large", "mistralai/mistral-medium", "mistralai/mistral-saba",
+                "cohere/command-a", "cohere/command-r", "jais", "allam", "fanar"].contains { s.contains($0) }
     }
 
     var body: some View {
@@ -250,7 +263,14 @@ struct ModelBrowser: View {
                             dismiss()
                         } label: {
                             VStack(alignment: .leading, spacing: 2) {
-                                Text(m.name).font(.subheadline.weight(.semibold)).foregroundStyle(.wText)
+                                HStack(spacing: 6) {
+                                    Text(m.name).font(.subheadline.weight(.semibold)).foregroundStyle(.wText)
+                                    if Self.goodAtArabic(m.id) {
+                                        Text("Good at Arabic").font(.caption2.weight(.semibold)).foregroundStyle(Palette.recovery)
+                                            .padding(.horizontal, 6).padding(.vertical, 2)
+                                            .background(Palette.recovery.opacity(0.15), in: Capsule())
+                                    }
+                                }
                                 Text(m.id).font(.caption.monospaced()).foregroundStyle(.wText2)
                             }
                         }

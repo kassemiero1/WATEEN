@@ -525,6 +525,7 @@ struct DrawnMark: View {
                 .stroke(CategoryGradient.diagonal(CategoryGradient.ai), style: StrokeStyle(lineWidth: size / 10, lineCap: .round))
                 .frame(width: size, height: size)
         }
+        .environment(\.layoutDirection, .leftToRight)
         .accessibilityHidden(true)
         .onAppear {
             if reduceMotion { drawn = 1; return }

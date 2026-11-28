@@ -362,7 +362,7 @@ struct DescribeMealSheet: View {
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
                 ToolbarItem(placement: .confirmationAction) {
-                    if working { ProgressView() }
+                    if working { WateenSpinner(size: 18) }
                     else { Button("Estimate") { Task { await run() } }.bold().disabled(text.trimmingCharacters(in: .whitespaces).isEmpty) }
                 }
             }
@@ -426,7 +426,7 @@ struct PhotoMealSheet: View {
                         .background(.wRaised, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
                     Button { Task { await run() } } label: {
                         HStack {
-                            if working { ProgressView().tint(Palette.onInk) }
+                            if working { WateenSpinner(size: 18) }
                             Text(working ? "Estimating…" : "Estimate")
                         }
                             .frame(maxWidth: .infinity)

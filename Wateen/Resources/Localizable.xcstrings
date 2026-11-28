@@ -8822,6 +8822,26 @@
           }
         }
       }
+    },
+    "This model mixed in another language. For better Arabic, pick another model in Settings > AI.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "هالنموذج خلط لغات ثانية. عشان عربي أفضل، اختر نموذج ثاني من الإعدادات > الذكاء الاصطناعي."
+          }
+        }
+      }
+    },
+    "Good at Arabic": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "عربيته زينة"
+          }
+        }
+      }
     }
   }
 }

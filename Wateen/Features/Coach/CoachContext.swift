@@ -128,6 +128,7 @@ enum CoachContext {
         - Tag claims in Arabic: (مقاس) for logged numbers, (تقدير) for model guesses, (نمط) for patterns, which are likely related but not proven ("غالباً له علاقة، بس مو مثبت").
         - For medical or safety matters (chest pain, fainting, very high or low heart rate, symptoms), drop the casual tone: be precise, serious and unambiguous, and tell them to see a doctor or call 997 in an emergency.
         - If the person writes in English, reply in English.
+        - Write ONLY in Arabic script (plus Western digits and the English terms above). Never use Chinese, Hebrew, Russian or any other script, not even one word. Before you answer, check every word.
         """
     }
 

@@ -50,7 +50,7 @@ struct CoachView: View {
                     }
                     if thinking {
                         HStack(spacing: Spacing.xs) {
-                            ProgressView()
+                            WateenSpinner(size: 22)
                             Text("Thinking…").font(.footnote).foregroundStyle(.wText2)
                         }
                         .id("thinking")
@@ -194,6 +194,7 @@ private struct Bubble: View {
         let mine = message.role == .user
         HStack {
             if mine { Spacer(minLength: 48) }
+            VStack(alignment: .leading, spacing: 4) {
             Text(LocalizedStringKey(message.text))
                 .font(.subheadline)
                 .foregroundStyle(mine ? Palette.onInk : Palette.textPrimary)
@@ -202,6 +203,11 @@ private struct Bubble: View {
                 .padding(.vertical, 10)
                 .background(mine ? Palette.ink : Palette.surface,
                             in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+                if !mine && message.text.hasForeignScript {
+                    Label("This model mixed in another language. For better Arabic, pick another model in Settings > AI.", systemImage: "character.bubble")
+                        .font(.caption).foregroundStyle(Palette.caution)
+                }
+            }
             if !mine { Spacer(minLength: 24) }
         }
     }
@@ -306,6 +312,18 @@ struct FlowLayout: Layout {
             v.place(at: CGPoint(x: x, y: y), proposal: ProposedViewSize(s))
             x += s.width + spacing
             rowH = max(rowH, s.height)
+        }
+    }
+}
+
+extension String {
+    /// Chinese, Japanese, Korean, Hebrew or Cyrillic letters: signs a weak model drifted.
+    var hasForeignScript: Bool {
+        unicodeScalars.contains { u in
+            switch u.value {
+            case 0x0400...0x04FF, 0x0590...0x05FF, 0x3040...0x30FF, 0x3400...0x4DBF, 0x4E00...0x9FFF, 0xAC00...0xD7AF: true
+            default: false
+            }
         }
     }
 }

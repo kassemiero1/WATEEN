@@ -33,7 +33,25 @@ struct WateenMarkView: View {
             .stroke(gradient ? AnyShapeStyle(CategoryGradient.diagonal(CategoryGradient.ai)) : AnyShapeStyle(.foreground),
                     style: StrokeStyle(lineWidth: size / 10, lineCap: .round))
             .frame(width: size, height: size)
+            // The logo is a letter, not a direction: never mirror it in Arabic.
+            .environment(\.layoutDirection, .leftToRight)
             .accessibilityHidden(true)
+    }
+}
+
+/// Loading indicator: the waw mark turning around itself.
+struct WateenSpinner: View {
+    var size: CGFloat = 22
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var turning = false
+
+    var body: some View {
+        WateenMarkView(size: size)
+            .rotationEffect(.degrees(reduceMotion ? 0 : (turning ? 360 : 0)))
+            .opacity(reduceMotion ? (turning ? 1 : 0.4) : 1)
+            .animation(reduceMotion ? .easeInOut(duration: 0.9).repeatForever(autoreverses: true)
+                                    : .linear(duration: 1.1).repeatForever(autoreverses: false), value: turning)
+            .onAppear { turning = true }
     }
 }
 
