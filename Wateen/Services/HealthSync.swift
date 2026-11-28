@@ -42,7 +42,26 @@ enum HealthSync {
     static func requestAccess() async -> Bool {
         guard isAvailable else { return false }
         do {
-            try await store.requestAuthorization(toShare: writeTypes, read: readTypes)
+            // On an install signed without the Health permission iOS may never
+            // answer, so give up after 10 seconds instead of hanging.
+            let answered = try await withThrowingTaskGroup(of: Bool.self) { group in
+                group.addTask {
+                    try await store.requestAuthorization(toShare: writeTypes, read: readTypes)
+                    return true
+                }
+                group.addTask {
+                    try await Task.sleep(nanoseconds: 10_000_000_000)
+                    return false
+                }
+                let first = try await group.next() ?? false
+                group.cancelAll()
+                return first
+            }
+            guard answered else {
+                signingBlocked = true
+                lastProblem = "Apple Health didn't answer. " + signingMessage
+                return false
+            }
             lastProblem = nil
             return true
         } catch {

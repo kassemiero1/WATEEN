@@ -29,6 +29,7 @@ struct OnboardingView: View {
     @AppStorage(SettingsKey.aiConnected) private var aiConnected = false
     @AppStorage(SettingsKey.healthSync) private var healthSync = false
     @State private var healthNote: String?
+    @State private var healthBusy = false
 
     @State private var step = Step.welcome
     @State private var forward = true
@@ -325,7 +326,10 @@ struct OnboardingView: View {
                 .frame(maxWidth: .infinity)
                 .accessibilityHidden(true)
                 Button {
+                    healthNote = nil
+                    healthBusy = true
                     Task {
+                        defer { healthBusy = false }
                         if await HealthSync.requestAccess() {
                             healthSync = true
                             let body = await HealthSync.latestBody()
@@ -339,12 +343,15 @@ struct OnboardingView: View {
                         }
                     }
                 } label: {
-                    Label(healthSync ? "Connected to Apple Health" : "Connect Apple Health",
-                          systemImage: healthSync ? "checkmark" : "heart.text.square")
-                        .frame(maxWidth: .infinity)
+                    HStack(spacing: Spacing.xs) {
+                        if healthBusy { ProgressView() }
+                        Label(healthBusy ? "Asking Apple Health…" : healthSync ? "Connected to Apple Health" : "Connect Apple Health",
+                              systemImage: healthSync ? "checkmark" : "heart.text.square")
+                    }
+                    .frame(maxWidth: .infinity)
                 }
                 .buttonStyle(.wSecondary)
-                .disabled(healthSync)
+                .disabled(healthSync || healthBusy)
                 if let healthNote {
                     Text(healthNote).font(.footnote).foregroundStyle(.wText2).multilineTextAlignment(.center)
                 }
