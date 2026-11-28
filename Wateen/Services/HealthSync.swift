@@ -34,6 +34,12 @@ enum HealthSync {
         set { UserDefaults.standard.set(newValue, forKey: "health.signingBlocked") }
     }
 
+    /// iOS only reveals write permission. True when any type Wateen saves is allowed.
+    static var writeAuthorized: Bool {
+        guard isAvailable else { return false }
+        return writeTypes.contains { store.authorizationStatus(for: $0) == .sharingAuthorized }
+    }
+
     /// Why the last request failed, in plain words (nil if it worked).
     static var lastProblem: String?
 
