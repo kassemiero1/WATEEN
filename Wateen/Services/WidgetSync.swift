@@ -7,7 +7,7 @@ import WidgetKit
 enum WidgetSync {
     @MainActor
     static func update(_ context: ModelContext, now: Date = .now) {
-        let start = Calendar.current.startOfDay(for: now)
+        let start = Fmt.calendar.startOfDay(for: now)
         let since = min(start, now.addingTimeInterval(-36 * 3600))
         let descriptor = FetchDescriptor<IntakeEntry>(predicate: #Predicate { $0.date >= since })
         let entries = (try? context.fetch(descriptor)) ?? []

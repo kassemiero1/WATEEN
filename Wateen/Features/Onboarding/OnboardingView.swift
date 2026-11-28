@@ -277,7 +277,7 @@ struct OnboardingView: View {
     }
 
     private var target: EnergyTarget {
-        EnergyTarget(sex: sex == .woman ? .female : .male, age: max(14, Calendar.current.component(.year, from: .now) - birthYear),
+        EnergyTarget(sex: sex == .woman ? .female : .male, age: max(14, Fmt.calendar.component(.year, from: .now) - birthYear),
                      heightCm: heightCm, weightKg: weightKg, activity: activity, goal: weightGoal)
     }
 

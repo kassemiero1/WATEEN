@@ -27,7 +27,7 @@ private struct NutritionContent: View {
     @State private var logged = 0
 
     var body: some View {
-        let dayStart = Calendar.current.startOfDay(for: now)
+        let dayStart = Fmt.calendar.startOfDay(for: now)
         let today = entries.filter { $0.date >= dayStart && $0.date < dayStart.addingTimeInterval(86_400) }
         let meals = today.filter { $0.kind == .meal }
         let kcal = meals.reduce(0) { $0 + $1.amount }
@@ -159,7 +159,7 @@ private struct CaffeineCard: View {
 
     var body: some View {
         let model = CaffeineModel(halfLifeHours: halfLife)
-        let cal = Calendar.current
+        let cal = Fmt.calendar
         // A moving window: 6 hours back, 18 ahead, so "now" and the
         // sleep-safe time are both on screen, even late in the evening.
         let start = now.addingTimeInterval(-6 * 3600)
@@ -254,7 +254,7 @@ private struct CaffeineCard: View {
         if level < 1 { return tr("No caffeine logged in the last day. The dashed line is the %lld mg sleep-safe level.", t) }
         if clearBy == now { return tr("Below %lld mg, the dashed line. You're clear for sleep.", t) }
         guard let clearBy else { return tr("Stays above %lld mg for more than a day.", t) }
-        if Calendar.current.isDate(clearBy, inSameDayAs: now) {
+        if Fmt.calendar.isDate(clearBy, inSameDayAs: now) {
             return tr("Halves about every %@. Drops below %lld mg, okay for sleep, around %@.", Fmt.duration(hours: halfLife), t, clearBy.wTime)
         }
         return tr("Halves about every %@. Drops below %lld mg, okay for sleep, around %@ tomorrow.", Fmt.duration(hours: halfLife), t, clearBy.wTime)

@@ -31,9 +31,9 @@ enum RamadanSchedule {
     static func iftar(on date: Date = .now) -> Int {
         let v = UserDefaults.standard.object(forKey: SettingsKey.iftarTime) as? Int ?? -1
         if v >= 0 { return v }
-        let comps = Calendar.current.dateComponents([.year, .month, .day], from: date)
+        let comps = Fmt.calendar.dateComponents([.year, .month, .day], from: date)
         if let sunset = SunTimes(coordinates: riyadh, date: comps).sunset {
-            let c = Calendar.current.dateComponents([.hour, .minute], from: sunset)
+            let c = Fmt.calendar.dateComponents([.hour, .minute], from: sunset)
             return (c.hour ?? 17) * 60 + (c.minute ?? 45)
         }
         return 17 * 60 + 45

@@ -42,7 +42,7 @@ enum DemoMode {
     /// Nights and day summaries for the past days, as if the band had been worn.
     nonisolated private static func seedHistory(records: [BandRecord], age: Int, female: Bool, need: Double) {
         let store = BandStore.shared
-        let cal = Calendar.current
+        let cal = Fmt.calendar
         let today = cal.startOfDay(for: .now)
         let byTime = records.sorted { $0.time < $1.time }
         var nights: [SleepNight] = []

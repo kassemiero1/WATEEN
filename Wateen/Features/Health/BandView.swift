@@ -78,7 +78,7 @@ struct BandView: View {
                     HStack {
                         Button("Yes, keep listening") {
                             band.benchmark = true; membershipAsked = true
-                            if UnlockWindow.membershipStart == nil { UnlockWindow.membershipStart = Calendar.current.startOfDay(for: .now) }
+                            if UnlockWindow.membershipStart == nil { UnlockWindow.membershipStart = Fmt.calendar.startOfDay(for: .now) }
                             membershipStart = UnlockWindow.membershipStart ?? .now
                         }
                             .buttonStyle(.wPrimary)
@@ -112,7 +112,7 @@ struct BandView: View {
                     CardTitle(title: "Whoop month", symbol: "calendar", color: Palette.ai)
                     if UnlockWindow.membershipStart != nil {
                         DatePicker("Membership started", selection: Binding(get: { membershipStart }, set: {
-                            membershipStart = $0; UnlockWindow.membershipStart = Calendar.current.startOfDay(for: $0)
+                            membershipStart = $0; UnlockWindow.membershipStart = Fmt.calendar.startOfDay(for: $0)
                         }), displayedComponents: .date)
                         .font(.subheadline)
                         if let end = UnlockWindow.membershipEnd, let left = UnlockWindow.daysLeft(until: end) {

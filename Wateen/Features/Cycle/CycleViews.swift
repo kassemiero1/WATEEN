@@ -38,7 +38,7 @@ struct CycleCard: View {
                     }
                     CycleBar(day: day, length: model.averageLength, periodLength: periodLength)
                     if let next = model.nextPeriod(after: now) {
-                        let days = Calendar.current.dateComponents([.day], from: Calendar.current.startOfDay(for: now), to: next).day ?? 0
+                        let days = Fmt.calendar.dateComponents([.day], from: Fmt.calendar.startOfDay(for: now), to: next).day ?? 0
                         Text(tr("Next period around %@, in %lld days. Average cycle %lld days.", next.wFormatted(.dateTime.weekday(.abbreviated).day().month()), days, model.averageLength))
                             .font(.footnote).foregroundStyle(.wText2)
                     }
@@ -97,7 +97,7 @@ struct CycleLogSheet: View {
                     DatePicker("First day", selection: $date, in: ...Date.now, displayedComponents: .date)
                     Button("Add") {
                         var all = CycleStore.decode(raw)
-                        all.append(Calendar.current.startOfDay(for: date))
+                        all.append(Fmt.calendar.startOfDay(for: date))
                         raw = CycleStore.encode(Array(Set(all)).sorted())
                     }
                 } footer: {

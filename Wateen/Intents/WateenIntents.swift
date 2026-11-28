@@ -73,7 +73,7 @@ struct TodayRecoveryIntent: AppIntent {
 
     @MainActor
     func perform() async throws -> some IntentResult & ProvidesDialog & ReturnsValue<Int> {
-        guard let r = MorningSummary.latest, Calendar.current.isDateInToday(r.date) || r.recovery != nil else {
+        guard let r = MorningSummary.latest, Fmt.calendar.isDateInToday(r.date) || r.recovery != nil else {
             return .result(value: 0, dialog: IntentDialog(stringLiteral: tr("No recovery yet. Wear the band tonight.")))
         }
         if r.notScored { return .result(value: 0, dialog: IntentDialog(stringLiteral: tr("Last night wasn't scored: the band had too little data."))) }

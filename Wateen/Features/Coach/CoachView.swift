@@ -231,7 +231,7 @@ struct WeeklySummaryCard: View {
     @AppStorage(SettingsKey.waterGoal) private var waterGoal = 2500.0
 
     var body: some View {
-        let cal = Calendar.current
+        let cal = Fmt.calendar
         let start = cal.date(byAdding: .day, value: -6, to: cal.startOfDay(for: .now))!
         let week = entries.filter { $0.date >= start }
         let loggedDays = Set(week.filter { $0.kind == .meal }.map { cal.startOfDay(for: $0.date) }).count

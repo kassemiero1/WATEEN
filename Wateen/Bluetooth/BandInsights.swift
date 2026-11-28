@@ -89,7 +89,7 @@ final class BandInsights: ObservableObject {
 
     nonisolated private static func compute(now: Date, age: Int, female: Bool, baseNeed: Double, cycle: CycleModel?) -> Result {
         let store = BandStore.shared
-        let cal = Calendar.current
+        let cal = Fmt.calendar
         let dayStart = cal.startOfDay(for: now)
         // Last night: from 18:00 yesterday until now.
         let windowStart = dayStart.addingTimeInterval(-6 * 3600)

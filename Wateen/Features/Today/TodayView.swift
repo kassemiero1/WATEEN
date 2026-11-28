@@ -99,7 +99,7 @@ private struct TodayContent: View {
     }
 
     var body: some View {
-        let dayStart = Calendar.current.startOfDay(for: now)
+        let dayStart = Fmt.calendar.startOfDay(for: now)
         let today = entries.filter { $0.date >= dayStart && $0.date < dayStart.addingTimeInterval(86_400) }
         let meals = today.filter { $0.kind == .meal }
         let kcal = meals.reduce(0) { $0 + $1.amount }
@@ -153,7 +153,7 @@ private struct TodayContent: View {
                     }
                     if showCaffeine_ && caffeine >= 1 {
                         evidence(.estimate, tr("About %lld mg of caffeine is still active.", Int(caffeine.rounded())),
-                                 note: clearBy.map { $0 == now ? tr("Already below the %lld mg sleep-safe level.", Int(threshold)) : tr(Calendar.current.isDate($0, inSameDayAs: now) ? "Below %lld mg from about %@." : "Below %lld mg from about %@ tomorrow.", Int(threshold), $0.wTime) })
+                                 note: clearBy.map { $0 == now ? tr("Already below the %lld mg sleep-safe level.", Int(threshold)) : tr(Fmt.calendar.isDate($0, inSameDayAs: now) ? "Below %lld mg from about %@." : "Below %lld mg from about %@ tomorrow.", Int(threshold), $0.wTime) })
                     }
                     if water > 0 || kcal > 0 {
                         evidence(.measured, tr("Logged so far: %@ of water, %lld kcal.", Fmt.water(water), Int(kcal)), note: nil)
@@ -296,7 +296,7 @@ private struct TodayContent: View {
 
     private var greeting: String {
         let name = (UserDefaults.standard.string(forKey: SettingsKey.name) ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
-        switch Calendar.current.component(.hour, from: now) {
+        switch Fmt.calendar.component(.hour, from: now) {
         case 5..<12: return name.isEmpty ? tr("Good morning") : tr("Good morning, %@", name)
         case 12..<17: return name.isEmpty ? tr("Good afternoon") : tr("Good afternoon, %@", name)
         default: return name.isEmpty ? tr("Good evening") : tr("Good evening, %@", name)

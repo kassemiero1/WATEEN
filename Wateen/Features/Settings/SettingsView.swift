@@ -47,9 +47,9 @@ struct SettingsView: View {
     private func timeBinding(_ value: Binding<Int>, fallback: @escaping () -> Int) -> Binding<Date> {
         Binding {
             let m = value.wrappedValue >= 0 ? value.wrappedValue : fallback()
-            return Calendar.current.date(bySettingHour: m / 60, minute: m % 60, second: 0, of: .now) ?? .now
+            return Fmt.calendar.date(bySettingHour: m / 60, minute: m % 60, second: 0, of: .now) ?? .now
         } set: { date in
-            let c = Calendar.current.dateComponents([.hour, .minute], from: date)
+            let c = Fmt.calendar.dateComponents([.hour, .minute], from: date)
             value.wrappedValue = (c.hour ?? 0) * 60 + (c.minute ?? 0)
         }
     }

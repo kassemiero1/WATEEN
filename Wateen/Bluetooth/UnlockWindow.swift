@@ -23,7 +23,7 @@ enum UnlockWindow {
     }
 
     static var membershipEnd: Date? {
-        membershipStart.flatMap { Calendar.current.date(byAdding: .day, value: membershipDays, to: $0) }
+        membershipStart.flatMap { Fmt.calendar.date(byAdding: .day, value: membershipDays, to: $0) }
     }
 
     static func sawUnlocked(now: Date = .now) {
@@ -39,8 +39,8 @@ enum UnlockWindow {
 
     static func daysLeft(until end: Date?, now: Date = .now) -> Int? {
         guard let end else { return nil }
-        return max(0, Calendar.current.dateComponents([.day], from: Calendar.current.startOfDay(for: now),
-                                                       to: Calendar.current.startOfDay(for: end)).day ?? 0)
+        return max(0, Fmt.calendar.dateComponents([.day], from: Fmt.calendar.startOfDay(for: now),
+                                                       to: Fmt.calendar.startOfDay(for: end)).day ?? 0)
     }
 
     /// Weekly check-ins (days 7, 14 and 21, 20:00), a last-chance reminder two days
@@ -51,7 +51,7 @@ enum UnlockWindow {
         let ids = ["whoop.membership.last", "whoop.membership.eve"]
         center.removePendingNotificationRequests(withIdentifiers: ids + weekly)
         guard let start = membershipStart, let end = membershipEnd else { return }
-        let cal = Calendar.current
+        let cal = Fmt.calendar
         let lastDay = cal.date(byAdding: .day, value: -1, to: end)!
         var plans: [(String, Date, Int, String)] = [
             (ids[1], cal.date(byAdding: .day, value: -1, to: lastDay)!, 10, tr("Last chance: your Whoop membership ends in 2 days. Export your Whoop data, import it in Wateen and share results from Lab > Scores.")),

@@ -129,7 +129,7 @@ struct BreathingCheckView: View {
 
     private var morning: some View {
         let plan = SleepPlanner.plan(entries: entries)
-        let start = Calendar.current.startOfDay(for: .now)
+        let start = Fmt.calendar.startOfDay(for: .now)
         let yesterday = entries.filter { $0.date >= start.addingTimeInterval(-86_400) && $0.date < start }
         let lastCaffeine = yesterday.filter { $0.kind == .caffeine }.map(\.date).max()
         return VStack(alignment: .leading, spacing: Spacing.l) {

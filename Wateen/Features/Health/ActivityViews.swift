@@ -41,7 +41,7 @@ struct ActivitiesCard: View {
 
     var body: some View {
         let _ = refresh
-        let today = manual.filter { Calendar.current.isDateInToday($0.start) }
+        let today = manual.filter { Fmt.calendar.isDateInToday($0.start) }
         Card {
             VStack(alignment: .leading, spacing: Spacing.s) {
                 if workouts.isEmpty && today.isEmpty {

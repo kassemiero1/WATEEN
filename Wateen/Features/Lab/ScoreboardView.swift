@@ -299,7 +299,7 @@ struct ScreenshotImportView: View {
     @Environment(\.dismiss) private var dismiss
     @State private var pick: PhotosPickerItem?
     @State private var image: UIImage?
-    @State private var wakeDay = Calendar.current.startOfDay(for: .now)
+    @State private var wakeDay = Fmt.calendar.startOfDay(for: .now)
     @State private var segments: [StageSegment] = []
     @State private var working = false
     @State private var error: String?

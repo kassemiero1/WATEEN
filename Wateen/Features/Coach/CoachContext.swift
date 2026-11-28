@@ -49,7 +49,7 @@ enum CoachContext {
 
     @MainActor static func systemPrompt(entries: [IntakeEntry], now: Date = .now) -> String {
         let d = UserDefaults.standard
-        let cal = Calendar.current
+        let cal = Fmt.calendar
         let sex = Sex(rawValue: d.string(forKey: SettingsKey.sex) ?? "") ?? .unset
         let height = d.object(forKey: SettingsKey.heightCm) as? Double ?? 175
         let weight = d.object(forKey: SettingsKey.weightKg) as? Double ?? 75

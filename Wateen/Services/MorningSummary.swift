@@ -37,7 +37,7 @@ enum MorningSummary {
     /// One notification per wake-up, only for a night Wateen measured this morning.
     static func notifyIfNew(night: SleepNight, recovery: RecoveryScore) {
         guard UserDefaults.standard.bool(forKey: notifyKey), !night.isImported,
-              Calendar.current.isDateInToday(night.outOfBed), Date.now.timeIntervalSince(night.outOfBed) < 6 * 3600 else { return }
+              Fmt.calendar.isDateInToday(night.outOfBed), Date.now.timeIntervalSince(night.outOfBed) < 6 * 3600 else { return }
         let stamp = night.outOfBed.timeIntervalSince1970
         guard UserDefaults.standard.double(forKey: lastNotifiedKey) != stamp else { return }
         UserDefaults.standard.set(stamp, forKey: lastNotifiedKey)

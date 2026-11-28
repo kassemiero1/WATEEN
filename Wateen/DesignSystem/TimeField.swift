@@ -93,10 +93,10 @@ extension TimeField {
         self.title = title
         self.labelsHidden = labelsHidden
         self._minutes = Binding {
-            let c = Calendar.current.dateComponents([.hour, .minute], from: date.wrappedValue)
+            let c = Fmt.calendar.dateComponents([.hour, .minute], from: date.wrappedValue)
             return (c.hour ?? 0) * 60 + (c.minute ?? 0)
         } set: { m in
-            date.wrappedValue = Calendar.current.date(bySettingHour: m / 60, minute: m % 60, second: 0, of: date.wrappedValue) ?? date.wrappedValue
+            date.wrappedValue = Fmt.calendar.date(bySettingHour: m / 60, minute: m % 60, second: 0, of: date.wrappedValue) ?? date.wrappedValue
         }
     }
     init(_ title: LocalizedStringKey, minutes: Binding<Int>, labelsHidden: Bool = false) {

@@ -81,7 +81,7 @@ struct PatternsSection: View {
             let nights = store.nights()
             var days = store.days()
             if let imp = store.savedImport() {
-                days += imp.days.map { DaySummary(day: Calendar.current.startOfDay(for: $0.cycleStart), strain: $0.strain, recovery: nil, source: "whoop") }
+                days += imp.days.map { DaySummary(day: Fmt.calendar.startOfDay(for: $0.cycleStart), strain: $0.strain, recovery: nil, source: "whoop") }
             }
             return (PatternEngine.run(nights: nights, events: events, days: days), nights)
         }.value
@@ -165,7 +165,7 @@ struct ExperimentCard: View {
     @State private var confirm = false
 
     var body: some View {
-        let day = min(experiment.days, max(0, Calendar.current.dateComponents([.day], from: experiment.start, to: .now).day ?? 0))
+        let day = min(experiment.days, max(0, Fmt.calendar.dateComponents([.day], from: experiment.start, to: .now).day ?? 0))
         let result = experiment.result(nights: nights)
         Card {
             VStack(alignment: .leading, spacing: Spacing.s) {
@@ -235,7 +235,7 @@ struct NewExperimentSheet: View {
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Start") {
                         onStart(Experiment(name: name.trimmingCharacters(in: .whitespaces), metric: metric,
-                                           start: Calendar.current.startOfDay(for: .now)))
+                                           start: Fmt.calendar.startOfDay(for: .now)))
                         dismiss()
                     }
                     .disabled(name.trimmingCharacters(in: .whitespaces).isEmpty)

@@ -24,6 +24,9 @@ struct WateenApp: App {
                 // Live switch: SwiftUI text, layout direction and formats follow the
                 // in-app choice right away; iOS-level strings follow on next launch.
                 .environment(\.locale, AppLanguage.formattingLocale(raw: languageRaw))
+                // Date pickers follow the environment calendar, not the locale's:
+                // on a Saudi-region iPhone that is Hijri, so pin Gregorian.
+                .environment(\.calendar, AppLanguage.formattingCalendar(raw: languageRaw))
                 .environment(\.layoutDirection, AppLanguage.resolved(raw: languageRaw) == .arabic ? .rightToLeft : .leftToRight)
                 .id(languageRaw)
                 .onAppear { KeyboardDismissTap.shared.install() }
@@ -134,6 +137,15 @@ enum AppLanguage: String, CaseIterable, Identifiable {
     static func formattingLocale(raw: String) -> Locale {
         guard resolved(raw: raw) == .arabic else { return Locale(identifier: "en_SA") }
         return Locale(identifier: "ar_SA@calendar=gregorian;numbers=latn")
+    }
+
+    /// Gregorian, in the app language, first day Sunday (Saudi week).
+    static func formattingCalendar(raw: String) -> Calendar {
+        var c = Calendar(identifier: .gregorian)
+        c.locale = formattingLocale(raw: raw)
+        c.timeZone = .current
+        c.firstWeekday = 1
+        return c
     }
 }
 
