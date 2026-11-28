@@ -84,12 +84,17 @@ enum BakeoffStore {
         let need = d.object(forKey: SettingsKey.sleepNeed) as? Double ?? 8
         let boards = Bakeoff.run(nights: recordedNights(), references: references(), profile: profile, needHours: need)
         var ids: [BakeoffMetric: String] = [:]
-        for b in boards { ids[b.metric] = b.inUse(manual: manual(b.metric))?.id }
+        var cal: [BakeoffMetric: [Double]] = [:]
+        for b in boards {
+            let id = b.inUse(manual: manual(b.metric))?.id
+            ids[b.metric] = id
+            if let id, let c = b.calibration[id] { cal[b.metric] = c }
+        }
         // Sleep time and stages come from one detector: stages lead when scored.
         if let st = boards.first(where: { $0.metric == .stages }), st.winner != nil || manual(.stages) != nil {
             ids[.sleepTime] = st.inUse(manual: manual(.stages))?.id
         }
-        choice = BakeoffChoice(ids: ids)
+        choice = BakeoffChoice(ids: ids, cal: cal)
         return boards
     }
 }

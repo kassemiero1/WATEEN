@@ -169,7 +169,7 @@ enum BK {
 public enum HRVMethods {
     public typealias Fn = @Sendable (_ night: SleepNight, _ epochs: [Epoch]) -> Double?
 
-    public static let all: [(MethodInfo, Fn)] = [
+    public static let core: [(MethodInfo, Fn)] = [
         (MethodInfo(id: "hrv.wateen.1", name: "Wateen", version: "1",
                     note: "RMSSD over all light and deep sleep beats pooled, 20 % step filter."),
          { n, _ in n.rmssd }),
@@ -211,7 +211,7 @@ public enum HRVMethods {
 public enum RHRMethods {
     public typealias Fn = @Sendable (_ night: SleepNight, _ epochs: [Epoch]) -> Double?
 
-    public static let all: [(MethodInfo, Fn)] = [
+    public static let core: [(MethodInfo, Fn)] = [
         (MethodInfo(id: "rhr.wateen.1", name: "Wateen / NOOP", version: "1",
                     note: "Lowest 5-minute mean while asleep. NOOP ships the same five-minute floor."),
          { n, _ in n.restingHR }),
@@ -239,7 +239,7 @@ public enum RHRMethods {
 public enum SleepMethods {
     public typealias Fn = @Sendable (_ epochs: [Epoch]) -> SleepNight?
 
-    public static let all: [(MethodInfo, Fn)] = [
+    public static let core: [(MethodInfo, Fn)] = [
         (MethodInfo(id: "sleep.wateen.1", name: "Wateen", version: "1",
                     note: "Longest still, low-HR run (gaps up to 20 min bridged); stages from HR, HRV and stillness."),
          { SleepAnalyzer.analyze($0) }),
@@ -412,7 +412,7 @@ public struct RecoveryInput: Sendable {
 public enum RecoveryMethods {
     public typealias Fn = @Sendable (_ tonight: RecoveryInput, _ history: [RecoveryInput], _ needHours: Double) -> Double?
 
-    public static let all: [(MethodInfo, Fn)] = [
+    public static let core: [(MethodInfo, Fn)] = [
         (MethodInfo(id: "rec.wateen.1", name: "Wateen", version: "1",
                     note: "z blend on ln RMSSD (0.55), resting HR (0.25), sleep vs need (0.20); 55 + 20 z."),
          { t, h, need in wateen(t, h, need) }),
@@ -489,7 +489,7 @@ public enum RecoveryMethods {
 public enum StrainMethods {
     public typealias Fn = @Sendable (_ epochs: [Epoch], _ restingHR: Double, _ age: Int, _ female: Bool) -> Double?
 
-    public static let all: [(MethodInfo, Fn)] = [
+    public static let core: [(MethodInfo, Fn)] = [
         (MethodInfo(id: "strain.wateen.1", name: "Wateen", version: "1",
                     note: "Banister TRIMP per minute; 21 x (1 - e^(-TRIMP/250))."),
          { e, r, a, f in e.compactMap(\.bpm).count >= 20 ? StrainScore(epochs: e, restingHR: r, age: a, female: f).strain : nil }),
@@ -543,7 +543,7 @@ public enum StrainMethods {
 public enum RespMethods {
     public typealias Fn = @Sendable (_ night: SleepNight, _ epochs: [Epoch]) -> Double?
 
-    public static let all: [(MethodInfo, Fn)] = [
+    public static let core: [(MethodInfo, Fn)] = [
         (MethodInfo(id: "resp.wateen.peaks", name: "Wateen peaks", version: "1",
                     note: "Breathing speeds and slows the heart (RSA). R-R detrended by a 7-beat mean; peaks counted per 5-min sleep window; median of windows."),
          { n, e in rate(n, e, zeroCrossings: false) }),
@@ -579,7 +579,7 @@ public enum RespMethods {
 public enum TempMethods {
     public typealias Fn = @Sendable (_ night: SleepNight, _ epochs: [Epoch]) -> Double?
 
-    public static let all: [(MethodInfo, Fn)] = [
+    public static let core: [(MethodInfo, Fn)] = [
         (MethodInfo(id: "temp.wateen.1", name: "Whole night", version: "1", note: "Mean skin temperature over the sleep window."),
          { n, _ in n.skinTemp }),
         (MethodInfo(id: "temp.settled.1", name: "Settled sleep", version: "1",
@@ -620,7 +620,7 @@ public struct BakeoffProfile: Sendable {
 public enum CalorieMethods {
     public typealias Fn = @Sendable (_ epochs: [Epoch], _ minutes: Double, _ rest: Double, _ p: BakeoffProfile) -> Double?
 
-    public static let all: [(MethodInfo, Fn)] = [
+    public static let core: [(MethodInfo, Fn)] = [
         (MethodInfo(id: "kcal.keytel.1", name: "Keytel + BMR", version: "1",
                     note: "Resting burn from Mifflin-St Jeor; minutes at 30 %+ of heart-rate reserve use Keytel 2005's heart-rate formula instead."),
          { e, mins, rest, p in total(e, mins, rest, p, activeFrom: 0.30) }),

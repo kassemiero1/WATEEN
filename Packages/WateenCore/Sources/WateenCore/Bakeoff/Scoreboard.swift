@@ -115,8 +115,24 @@ public struct MetricBoard: Hashable, Sendable, Identifiable {
     public let metric: BakeoffMetric
     public let versions: [VersionScore]
     public let nights: [NightValues]
+    /// Linear corrections (a, b: Whoop ≈ a + b × value) for "… calibrated" versions, by id.
+    public var calibration: [String: [Double]] = [:]
 
     public static let autoPickNights = 10
+
+    /// Versions sorted closest to Whoop first; ones without a score keep their order at the end.
+    public var ranked: [VersionScore] {
+        let scored = versions.filter { $0.miss != nil }.sorted { ($0.miss!, $0.info.id) < ($1.miss!, $1.info.id) }
+        return scored + versions.filter { $0.miss == nil }
+    }
+
+    /// The closest few, always including the version in use.
+    public func top(_ n: Int, manual: String?) -> [VersionScore] {
+        var list = Array(ranked.prefix(n))
+        if let id = inUse(manual: manual)?.id, !list.contains(where: { $0.info.id == id }),
+           let v = versions.first(where: { $0.info.id == id }) { list.append(v) }
+        return list
+    }
 
     public var pairedNights: Int { nights.filter { $0.reference != nil && !$0.values.isEmpty }.count }
     public var whoopNights: Int { nights.filter { $0.reference != nil }.count }
@@ -299,7 +315,53 @@ public enum Bakeoff {
                 return VersionScore(info: info, pairs: diffs.count, miss: Stats.mean(diffs.map(abs)),
                                     bias: Stats.mean(diffs), kappa: nil)
             }
-            return MetricBoard(metric: m, versions: versions, nights: list)
+            var board = MetricBoard(metric: m, versions: versions, nights: list)
+            if Calibration.metrics.contains(m) {
+                let extra = Calibration.versions(for: versions, rows: list)
+                board = MetricBoard(metric: m, versions: versions + extra.map { $0.score }, nights: list)
+                for x in extra { board.calibration[x.score.info.id] = x.coefficients }
+            }
+            return board
+        }
+    }
+}
+
+/// A version's numbers can be close in shape but off by a steady amount or
+/// scale (say, HRV always reading 12 % low). Calibration fits Whoop ≈ a + b × value
+/// and scores it leave-one-out (each night predicted from the others), so a
+/// correction only wins if it holds on nights it wasn't fitted to.
+public enum Calibration {
+    public static let suffix = ".cal"
+    static let metrics: Set<BakeoffMetric> = [.hrv, .restingHR, .recovery, .strain, .respiratoryRate, .skinTemp, .calories]
+
+    public static func fit(_ x: [Double], _ y: [Double]) -> (a: Double, b: Double)? {
+        guard x.count >= 3, let mx = Stats.mean(x), let my = Stats.mean(y) else { return nil }
+        var sxy = 0.0, sxx = 0.0
+        for (xi, yi) in zip(x, y) { sxy += (xi - mx) * (yi - my); sxx += (xi - mx) * (xi - mx) }
+        guard sxx > 1e-9 else { return (my - mx, 1) }
+        let b = min(3, max(0.33, sxy / sxx))
+        return (my - b * mx, b)
+    }
+
+    static func versions(for raw: [VersionScore], rows: [NightValues]) -> [(score: VersionScore, coefficients: [Double])] {
+        let top = raw.filter { $0.pairs >= 5 && $0.miss != nil }.sorted { $0.miss! < $1.miss! }.prefix(8)
+        return top.compactMap { v in
+            let pairs: [(Double, Double)] = rows.compactMap { r in
+                guard let ref = r.reference, let x = r.values[v.info.id] else { return nil }
+                return (x, ref)
+            }
+            var misses: [Double] = [], diffs: [Double] = []
+            for i in pairs.indices {
+                var xs: [Double] = [], ys: [Double] = []
+                for j in pairs.indices where j != i { xs.append(pairs[j].0); ys.append(pairs[j].1) }
+                guard let f = fit(xs, ys) else { continue }
+                let d = f.a + f.b * pairs[i].0 - pairs[i].1
+                misses.append(abs(d)); diffs.append(d)
+            }
+            guard let all = fit(pairs.map { $0.0 }, pairs.map { $0.1 }), !misses.isEmpty else { return nil }
+            let info = MethodInfo(id: v.info.id + suffix, name: v.info.name + ", calibrated", version: v.info.version,
+                                  note: v.info.note + String(format: " Then corrected to Whoop's scale: %.2f + %.3f × value, fitted on your own nights.", all.a, all.b))
+            return (VersionScore(info: info, pairs: misses.count, miss: Stats.mean(misses), bias: Stats.mean(diffs), kappa: nil), [all.a, all.b])
         }
     }
 }
@@ -309,46 +371,70 @@ public enum Bakeoff {
 /// The version id in use per metric. Missing ids mean Wateen's own.
 public struct BakeoffChoice: Codable, Hashable, Sendable {
     public var ids: [BakeoffMetric: String]
-    public init(ids: [BakeoffMetric: String] = [:]) { self.ids = ids }
+    /// (a, b) for metrics whose chosen version is a calibrated one.
+    public var cal: [BakeoffMetric: [Double]]
+    public init(ids: [BakeoffMetric: String] = [:], cal: [BakeoffMetric: [Double]] = [:]) { self.ids = ids; self.cal = cal }
 
-    public static func isOwn(_ id: String?) -> Bool { id == nil || id!.contains(".wateen.") }
+    enum CodingKeys: String, CodingKey { case ids, cal }
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        ids = try c.decodeIfPresent([BakeoffMetric: String].self, forKey: .ids) ?? [:]
+        cal = try c.decodeIfPresent([BakeoffMetric: [Double]].self, forKey: .cal) ?? [:]
+    }
+
+    public static func isOwn(_ id: String?) -> Bool {
+        guard let id else { return true }
+        return id.contains(".wateen.") && !id.hasSuffix(Calibration.suffix)
+    }
+
+    /// The method id without the calibration suffix.
+    func base(_ m: BakeoffMetric) -> String? {
+        ids[m].map { $0.hasSuffix(Calibration.suffix) ? String($0.dropLast(Calibration.suffix.count)) : $0 }
+    }
+
+    /// Applies the calibration for a metric, if its chosen version has one.
+    public func adjust(_ m: BakeoffMetric, _ x: Double?) -> Double? {
+        guard let x, let c = cal[m], c.count == 2, ids[m]?.hasSuffix(Calibration.suffix) == true else { return x }
+        return c[0] + c[1] * x
+    }
 
     /// Tonight's night with the chosen sleep, HRV and resting HR methods.
     public func night(from epochs: [Epoch]) -> SleepNight? {
         let sleepFn = SleepMethods.all.first { $0.0.id == ids[.sleepTime] }?.1 ?? SleepMethods.all[0].1
         guard var n = sleepFn(epochs) else { return nil }
-        let h = HRVMethods.all.first { $0.0.id == ids[.hrv] }
-        let r = RHRMethods.all.first { $0.0.id == ids[.restingHR] }
-        if h != nil || r != nil {
-            n = n.with(rmssd: h.map { $0.1(n, epochs) } ?? n.rmssd, restingHR: r.map { $0.1(n, epochs) } ?? n.restingHR)
+        let h = HRVMethods.all.first { $0.0.id == base(.hrv) }
+        let r = RHRMethods.all.first { $0.0.id == base(.restingHR) }
+        if h != nil || r != nil || cal[.hrv] != nil || cal[.restingHR] != nil {
+            n = n.with(rmssd: adjust(.hrv, h.map { $0.1(n, epochs) } ?? n.rmssd),
+                       restingHR: adjust(.restingHR, r.map { $0.1(n, epochs) } ?? n.restingHR))
         }
         return n
     }
 
     /// Breaths per minute in sleep, with the chosen method (Wateen peaks by default).
     public func respiratoryRate(night: SleepNight, epochs: [Epoch]) -> Double? {
-        let fn = RespMethods.all.first { $0.0.id == ids[.respiratoryRate] }?.1 ?? RespMethods.all[0].1
-        return fn(night, epochs)
+        let fn = RespMethods.all.first { $0.0.id == base(.respiratoryRate) }?.1 ?? RespMethods.all[0].1
+        return adjust(.respiratoryRate, fn(night, epochs))
     }
 
     /// Wateen's recovery, with the chosen method's score when it isn't Wateen's own.
     public func recovery(base: RecoveryScore?, night: SleepNight, history: [SleepNight], needHours: Double) -> RecoveryScore? {
         guard let base, !Self.isOwn(ids[.recovery]),
-              let fn = RecoveryMethods.all.first(where: { $0.0.id == ids[.recovery] })?.1,
+              let fn = RecoveryMethods.all.first(where: { $0.0.id == base(.recovery) })?.1,
               let hrv = night.rmssd, let rhr = night.restingHR else { return base }
         let inputs: [RecoveryInput] = history.compactMap { h in
             guard let v = h.rmssd, let r = h.restingHR, !h.lowQuality else { return nil }
             return RecoveryInput(hrv: v, restingHR: r, asleepHours: h.asleepMinutes / 60, efficiency: h.efficiency, skinTemp: h.skinTemp)
         }
         let t = RecoveryInput(hrv: hrv, restingHR: rhr, asleepHours: night.asleepMinutes / 60, efficiency: night.efficiency, skinTemp: night.skinTemp)
-        guard let s = fn(t, inputs, needHours) else { return base }
+        guard let s = adjust(.recovery, fn(t, inputs, needHours)) else { return base }
         return base.overriding(score: Int(s.rounded()))
     }
 
     public func strain(base: StrainScore?, epochs: [Epoch], restingHR: Double, age: Int, female: Bool) -> StrainScore? {
         guard let base, !Self.isOwn(ids[.strain]),
-              let fn = StrainMethods.all.first(where: { $0.0.id == ids[.strain] })?.1,
-              let s = fn(epochs, restingHR, age, female) else { return base }
+              let fn = StrainMethods.all.first(where: { $0.0.id == base(.strain) })?.1,
+              let s = adjust(.strain, fn(epochs, restingHR, age, female)) else { return base }
         return base.overriding(strain: s)
     }
 }

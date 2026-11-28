@@ -7912,6 +7912,26 @@
           }
         }
       }
+    },
+    "%lld versions tested": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "جرّبنا %lld نسخة"
+          }
+        }
+      }
+    },
+    "Versions, closest first (%lld)": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "النسخ، الأقرب أول (%lld)"
+          }
+        }
+      }
     }
   }
 }

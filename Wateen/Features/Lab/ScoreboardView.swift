@@ -136,7 +136,7 @@ struct BoardCard: View {
                     Text("Wateen doesn't measure this yet; Whoop's numbers are kept for later.")
                         .font(.caption).foregroundStyle(.wText2)
                 }
-                ForEach(board.versions) { v in
+                ForEach(board.top(3, manual: BakeoffStore.manual(board.metric))) { v in
                     HStack(spacing: 6) {
                         Image(systemName: v.info.id == inUse?.id ? "checkmark.circle.fill" : "circle")
                             .foregroundStyle(v.info.id == inUse?.id ? board.metric.tint : Palette.textTertiary)
@@ -147,6 +147,9 @@ struct BoardCard: View {
                     }
                     .accessibilityElement(children: .combine)
                     .accessibilityLabel("\(v.info.name)\(v.info.id == inUse?.id ? ", in use" : ""), \(BoardFormat.miss(v, board.metric)), \(v.pairs) nights")
+                }
+                if board.versions.count > 3 {
+                    Text(tr("%lld versions tested", board.versions.count)).font(.caption2).foregroundStyle(.wText3)
                 }
             }
         }
@@ -171,15 +174,15 @@ struct MetricBoardView: View {
                         BakeoffStore.setManual(manual, for: board.metric)
                     })) {
                         Text("Automatic (closest to Whoop)").tag("auto")
-                        ForEach(board.versions) { Text("\($0.info.name) v\($0.info.version)").tag($0.info.id) }
+                        ForEach(board.ranked) { Text("\($0.info.name) v\($0.info.version)").tag($0.info.id) }
                     }
                 } footer: {
                     Text(board.winner.map { tr("Closest after %lld nights: %@.", $0.pairs, $0.info.name) }
                          ?? tr("Automatic keeps Wateen's own until one version has %lld nights to compare.", MetricBoard.autoPickNights))
                 }
             }
-            Section("Versions") {
-                ForEach(board.versions) { v in
+            Section(tr("Versions, closest first (%lld)", board.versions.count)) {
+                ForEach(board.ranked) { v in
                     VStack(alignment: .leading, spacing: 2) {
                         HStack {
                             Text("\(v.info.name) v\(v.info.version)").font(.subheadline.weight(.semibold))
@@ -209,7 +212,7 @@ struct MetricBoardView: View {
                             }
                         }
                         .font(.caption.weight(.semibold))
-                        ForEach(board.versions) { v in
+                        ForEach(shown) { v in
                             if let x = n.values[v.info.id] {
                                 HStack {
                                     Text(v.info.name).foregroundStyle(.wText2)
@@ -227,6 +230,9 @@ struct MetricBoardView: View {
         .navigationBarTitleDisplayMode(.inline)
     }
 
+    /// Night rows and the chart show only the closest few, so a big batch stays readable.
+    private var shown: [VersionScore] { board.top(3, manual: manual) }
+
     private var chart: some View {
         let rows = board.nights.filter { $0.reference != nil }.sorted { $0.day < $1.day }
         return Chart {
@@ -235,15 +241,15 @@ struct MetricBoardView: View {
                     .foregroundStyle(by: .value("Who", "Whoop"))
                     .lineStyle(StrokeStyle(lineWidth: 3))
             }
-            ForEach(board.versions) { v in
+            ForEach(shown) { v in
                 ForEach(rows.filter { $0.values[v.info.id] != nil }) { n in
                     LineMark(x: .value("Day", n.day), y: .value("Value", n.values[v.info.id]!), series: .value("Who", v.info.name))
                         .foregroundStyle(by: .value("Who", v.info.name))
                 }
             }
         }
-        .chartForegroundStyleScale(domain: ["Whoop"] + board.versions.map(\.info.name),
-                                   range: [Palette.textPrimary] + board.versions.indices.map { i in
+        .chartForegroundStyleScale(domain: ["Whoop"] + shown.map { $0.info.name },
+                                   range: [Palette.textPrimary] + shown.indices.map { i in
                                        [board.metric.tint, Palette.ai, Palette.caution, Palette.textTertiary][i % 4]
                                    })
         .chartLegend(position: .bottom)
