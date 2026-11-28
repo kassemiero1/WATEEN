@@ -42,13 +42,15 @@ private struct NutritionContent: View {
                 .font(.footnote.weight(.semibold)).foregroundStyle(.wText2)
                 .padding(.top, -Spacing.xxs)
 
-            RingSummary(progress: kcal / max(kcalGoal, 1), stops: CategoryGradient.nutrition,
+            let over = kcal > kcalGoal
+            RingSummary(progress: kcal / max(kcalGoal, 1), stops: over ? CategoryGradient.heartRate : CategoryGradient.nutrition,
                         headline: tr("%@ of %@ kcal", Fmt.number(kcal), Fmt.number(kcalGoal)),
                         rows: [("Protein", tr("%lld / %lld g", Int(protein), Int(proteinGoal))),
                                ("Carbs", tr("%lld / %lld g", Int(carbs), Int(carbsGoal))),
                                ("Fat", tr("%lld / %lld g", Int(fat), Int(fatGoal)))]) {
-                RingCenter(value: Fmt.number(abs(kcalGoal - kcal)),
-                           label: kcal > kcalGoal ? "kcal over" : "kcal left")
+                // Over the goal shows the real overage ("+15 سعرة زيادة"), never 0.
+                RingCenter(value: (over ? "+" : "") + Fmt.number(abs(kcalGoal - kcal)),
+                           label: over ? "kcal over" : "kcal left")
             }
 
             HStack(spacing: Spacing.s) {
