@@ -465,3 +465,42 @@ final class WorkoutTests: XCTestCase {
         XCTAssertGreaterThan(w.first?.strain ?? 0, 3)
     }
 }
+
+final class WearTests: XCTestCase {
+    let start = Date(timeIntervalSince1970: 1_800_000_000)
+
+    func testGapsFindOffWristAndMissingTime() {
+        var e: [Epoch] = []
+        for i in 0..<60 {
+            let cold: Bool = i >= 20 && i < 50
+            e.append(Epoch(start: start.addingTimeInterval(Double(i) * 30), bpm: cold ? nil : 60, rr: [],
+                           movement: 0, steps: 0, skinTemp: cold ? 24 : 33, motion: .still))
+        }
+        let end: Date = start.addingTimeInterval(3600)
+        let gaps = Wear.gaps(e, from: start, to: end)
+        XCTAssertEqual(gaps.count, 2)
+        XCTAssertEqual(gaps[0].minutes, 15, accuracy: 0.01)
+        XCTAssertEqual(gaps[1].minutes, 30, accuracy: 0.01)
+        XCTAssertEqual(Wear.wornMinutes(e, from: start, to: end), 15, accuracy: 0.01)
+    }
+
+    func testPatchyNightIsMarkedAndNotScored() {
+        let good = syntheticDay(start: start)
+        let goodNight = SleepAnalyzer.analyze(good)
+        XCTAssertNotNil(goodNight)
+        XCTAssertFalse(goodNight!.lowQuality)
+
+        var patchy = good
+        for i in patchy.indices where i >= 240 && i % 5 < 2 { patchy[i].bpm = nil; patchy[i].skinTemp = 24 }
+        guard let night = SleepAnalyzer.analyze(patchy) else { return XCTFail("no night") }
+        XCTAssertTrue(night.lowQuality)
+        XCTAssertNotNil(night.qualityNote)
+
+        let history: [SleepNight] = (0..<5).compactMap { d in
+            SleepAnalyzer.analyze(syntheticDay(start: start.addingTimeInterval(Double(d - 6) * 86400)))
+        }
+        let base = Baseline(history: history + [night])
+        XCTAssertEqual(base.nights, history.count)
+        XCTAssertNil(RecoveryScore(night: night, baseline: base, sleepNeedHours: 8))
+    }
+}

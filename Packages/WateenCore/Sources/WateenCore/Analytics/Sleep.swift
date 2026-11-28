@@ -47,17 +47,23 @@ public struct SleepNight: Sendable, Equatable, Codable {
     public var source: String?
     /// Measured from live heart rate only (no motion), so less certain.
     public var liveOnly: Bool?
+    /// Share of the night with on-wrist heart rate (0-1). nil for imported nights.
+    public var coverage: Double?
+    /// Share of sleep epochs with usable beat-to-beat intervals (0-1).
+    public var hrvCoverage: Double?
 
     public var fellAsleep: Date { inBed.addingTimeInterval(latencyMinutes * 60) }
     public var isImported: Bool { source != nil }
 
     public init(inBed: Date, outOfBed: Date, stages: [SleepStage], asleepMinutes: Double, efficiency: Double,
                 latencyMinutes: Double, wakeups: Int, minutes: [SleepStage: Double], rmssd: Double?,
-                restingHR: Double?, skinTemp: Double?, source: String? = nil, liveOnly: Bool? = nil) {
+                restingHR: Double?, skinTemp: Double?, source: String? = nil, liveOnly: Bool? = nil,
+                coverage: Double? = nil, hrvCoverage: Double? = nil) {
         self.inBed = inBed; self.outOfBed = outOfBed; self.stages = stages; self.asleepMinutes = asleepMinutes
         self.efficiency = efficiency; self.latencyMinutes = latencyMinutes; self.wakeups = wakeups
         self.minutes = minutes; self.rmssd = rmssd; self.restingHR = restingHR; self.skinTemp = skinTemp
         self.source = source; self.liveOnly = liveOnly
+        self.coverage = coverage; self.hrvCoverage = hrvCoverage
     }
 }
 
@@ -162,10 +168,20 @@ public enum SleepAnalyzer {
         }
         let temps = night.compactMap(\.skinTemp)
 
-        return SleepNight(inBed: night.first!.start, outOfBed: night.last!.start.addingTimeInterval(Epoch.length),
+        // Data quality: time with on-wrist heart rate, and sleep with R-R data.
+        let inBed = night.first!.start, outOfBed = night.last!.start.addingTimeInterval(Epoch.length)
+        let expected = max(1.0, outOfBed.timeIntervalSince(inBed) / Epoch.length)
+        let covered = Double(night.filter { Wear.onWrist($0) }.count) / expected
+        let sleepEpochs = zip(night, stages).filter { $0.1 != .awake }
+        let withRR = sleepEpochs.filter { $0.0.rr.count >= 10 }.count
+        let rrShare: Double? = sleepEpochs.isEmpty || !night.contains(where: { !$0.rr.isEmpty })
+            ? nil : Double(withRR) / Double(sleepEpochs.count)
+
+        return SleepNight(inBed: inBed, outOfBed: outOfBed,
                           stages: stages, asleepMinutes: Double(asleep) / epochsPerMinute,
                           efficiency: Double(asleep) / Double(stages.count),
                           latencyMinutes: Double(onset) / epochsPerMinute, wakeups: wakeups, minutes: mins,
-                          rmssd: HRV.rmssd(sleepRR), restingHR: lowest, skinTemp: Stats.mean(temps), liveOnly: liveOnly ? true : nil)
+                          rmssd: HRV.rmssd(sleepRR), restingHR: lowest, skinTemp: Stats.mean(temps), liveOnly: liveOnly ? true : nil,
+                          coverage: min(1, covered), hrvCoverage: rrShare)
     }
 }

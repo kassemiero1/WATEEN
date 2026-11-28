@@ -25,7 +25,7 @@ public struct Baseline: Sendable, Equatable {
     public static func == (a: Baseline, b: Baseline) -> Bool { a.nights == b.nights }
 
     public init(history: [SleepNight]) {
-        let recent = Array(history.suffix(30))
+        let recent = Array(history.filter { !$0.lowQuality }.suffix(30))
         nights = recent.count
         let ln = recent.compactMap(\.rmssd).filter { $0 > 0 }.map { log($0) }
         let rhr = recent.compactMap(\.restingHR)
@@ -50,7 +50,7 @@ public struct RecoveryScore: Sendable, Equatable {
     public let tempDelta: Double?
 
     public init?(night: SleepNight, baseline: Baseline, sleepNeedHours: Double) {
-        guard let h = baseline.lnRMSSD, let r = baseline.restingHR,
+        guard !night.lowQuality, let h = baseline.lnRMSSD, let r = baseline.restingHR,
               let rmssd = night.rmssd, rmssd > 0, let rhr = night.restingHR else { return nil }
         hrvZ = (log(rmssd) - h.mean) / h.sd
         rhrZ = (rhr - r.mean) / r.sd
