@@ -38,16 +38,16 @@ private struct NutritionContent: View {
         let logger = IntakeLogger(context: context)
 
         Screen(title: "Nutrition", glow: .nutrition) {
-            Text(now, format: .dateTime.weekday(.wide).day().month(.wide))
+            Text(now.wFormatted(.dateTime.weekday(.wide).day().month(.wide)))
                 .font(.footnote.weight(.semibold)).foregroundStyle(.wText2)
                 .padding(.top, -Spacing.xxs)
 
             RingSummary(progress: kcal / max(kcalGoal, 1), stops: CategoryGradient.nutrition,
-                        headline: "\(kcal.formatted(.number.precision(.fractionLength(0)))) of \(kcalGoal.formatted(.number.precision(.fractionLength(0)))) kcal",
-                        rows: [("Protein", "\(Int(protein)) / \(Int(proteinGoal)) g"),
-                               ("Carbs", "\(Int(carbs)) / \(Int(carbsGoal)) g"),
-                               ("Fat", "\(Int(fat)) / \(Int(fatGoal)) g")]) {
-                RingCenter(value: max(0, kcalGoal - kcal).formatted(.number.precision(.fractionLength(0))),
+                        headline: tr("%@ of %@ kcal", Fmt.number(kcal), Fmt.number(kcalGoal)),
+                        rows: [("Protein", tr("%lld / %lld g", Int(protein), Int(proteinGoal))),
+                               ("Carbs", tr("%lld / %lld g", Int(carbs), Int(carbsGoal))),
+                               ("Fat", tr("%lld / %lld g", Int(fat), Int(fatGoal)))]) {
+                RingCenter(value: Fmt.number(abs(kcalGoal - kcal)),
                            label: kcal > kcalGoal ? "kcal over" : "kcal left")
             }
 
@@ -60,7 +60,7 @@ private struct NutritionContent: View {
                     Label("250 ml", systemImage: "drop.fill")
                 }
                 .buttonStyle(.wSecondary)
-                .accessibilityLabel("Log 250 millilitres of water")
+                .accessibilityLabel(tr("Log 250 millilitres of water"))
                 if caffeineOn { Menu {
                     ForEach(CaffeinePreset.all) { preset in
                         Button(tr("%@, %lld mg", tr(preset.name), Int(preset.milligrams))) {
@@ -76,7 +76,7 @@ private struct NutritionContent: View {
                         .frame(width: 44, height: 44)
                         .modifier(GlassCapsule())
                 }
-                .accessibilityLabel("Log caffeine")
+                .accessibilityLabel(tr("Log caffeine"))
                 }
             }
 
@@ -90,23 +90,23 @@ private struct NutritionContent: View {
                 HStack(alignment: .center) {
                     VStack(alignment: .leading, spacing: 6) {
                         HStack(alignment: .lastTextBaseline, spacing: 4) {
-                            let parts = Hydration.format(water).split(separator: " ")
+                            let parts = Fmt.water(water).split(separator: " ")
                             Text(String(parts.first ?? "0"))
                                 .metric(MetricSize.card).foregroundStyle(.wText)
-                            Text("\(parts.last ?? "ml") of \(Hydration.format(waterGoal))")
+                            Text(tr("%@ of %@", String(parts.last ?? ""), Fmt.water(waterGoal)))
                                 .font(.caption).foregroundStyle(.wText2)
                         }
                         Drops(filled: Int((water / max(waterGoal, 1) * 10).rounded(.down)))
                     }
                     Spacer()
                     Button { logger.logWater(250); logged += 1 } label: {
-                        Label("250 ml", systemImage: "plus")
+                        Label(Fmt.ml(250), systemImage: "plus")
                     }
                     .buttonStyle(.wSecondary)
                 }
                 .contextMenu {
                     if let last = today.last(where: { $0.kind == .water }) {
-                        Button("Undo last \(Int(last.amount)) ml", role: .destructive) { logger.delete(last) }
+                        Button(tr("Undo last %lld ml", Int(last.amount)), role: .destructive) { logger.delete(last) }
                     }
                 }
             }
@@ -177,7 +177,7 @@ private struct CaffeineCard: View {
                         CardTitle(title: "Active now", symbol: "cup.and.saucer.fill", color: Palette.nutrition)
                         HStack(alignment: .lastTextBaseline, spacing: 4) {
                             Text("\(Int(level.rounded()))").metric(MetricSize.card).foregroundStyle(.wText)
-                            Text("mg").font(.caption).foregroundStyle(.wText2)
+                            Text(tr("mg")).font(.caption).foregroundStyle(.wText2)
                         }
                     }
                     Spacer()
@@ -219,7 +219,7 @@ private struct CaffeineCard: View {
                     }
                 }
                 .frame(height: 100)
-                .accessibilityLabel("Estimated caffeine in your body today. Dashed part is a projection.")
+                .accessibilityLabel(tr("Estimated caffeine in your body today. Dashed part is a projection."))
 
                 Text(summary(level: level, clearBy: clearBy))
                     .font(.footnote).foregroundStyle(.wText2)
@@ -231,7 +231,7 @@ private struct CaffeineCard: View {
                             else { onLockScreen = await LiveActivities.startCaffeine(level: level, clearBy: clearBy, threshold: threshold) }
                         }
                     } label: {
-                        Label(onLockScreen ? "Remove from Lock Screen" : "Count down on Lock Screen",
+                        Label(tr(onLockScreen ? "Remove from Lock Screen" : "Count down on Lock Screen"),
                               systemImage: onLockScreen ? "xmark" : "lock.iphone")
                             .frame(maxWidth: .infinity)
                     }
@@ -246,7 +246,7 @@ private struct CaffeineCard: View {
         if level < 1 { return tr("No caffeine logged in the last day. The dashed line is the %lld mg sleep-safe level.", t) }
         if clearBy == now { return tr("Below %lld mg, the dashed line. You're clear for sleep.", t) }
         guard let clearBy else { return tr("Stays above %lld mg for more than a day.", t) }
-        return tr("Below %lld mg, the dashed line, from about %@.", t, clearBy.formatted(date: .omitted, time: .shortened))
+        return tr("Below %lld mg, the dashed line, from about %@.", t, clearBy.wTime)
     }
 }
 
@@ -271,16 +271,16 @@ private struct MealRow: View {
 
     var body: some View {
         HStack(alignment: .firstTextBaseline, spacing: Spacing.s) {
-            Text(entry.date.formatted(date: .omitted, time: .shortened))
+            Text(entry.date.wTime)
                 .font(.footnote).monospacedDigit().foregroundStyle(.wText2)
                 .frame(width: 64, alignment: .leading)
             VStack(alignment: .leading, spacing: 2) {
-                Text(entry.label).font(.subheadline.weight(.semibold)).foregroundStyle(.wText)
+                Text(tr(entry.label)).font(.subheadline.weight(.semibold)).foregroundStyle(.wText)
                 Text(tr(detail)).font(.caption).foregroundStyle(.wText2)
             }
             Spacer()
             if entry.kind == .meal {
-                Text("\(Int(entry.amount))").font(.subheadline.weight(.bold)).monospacedDigit().foregroundStyle(.wText)
+                Text(Fmt.kcal(entry.amount)).font(.subheadline.weight(.bold)).monospacedDigit().foregroundStyle(.wText)
             }
         }
         .padding(.vertical, 10)
@@ -289,12 +289,12 @@ private struct MealRow: View {
 
     private var detail: String {
         switch entry.kind {
-        case .caffeine: return "\(Int(entry.amount)) mg caffeine"
-        case .water: return "\(Int(entry.amount)) ml water"
+        case .caffeine: return tr("%lld mg caffeine", Int(entry.amount))
+        case .water: return tr("%lld ml water", Int(entry.amount))
         case .meal:
-            let parts = [entry.protein.map { "\(Int($0)) g protein" }, entry.carbs.map { "\(Int($0)) g carbs" }, entry.fat.map { "\(Int($0)) g fat" }]
+            let parts = [entry.protein.map { tr("%lld g protein", Int($0)) }, entry.carbs.map { tr("%lld g carbs", Int($0)) }, entry.fat.map { tr("%lld g fat", Int($0)) }]
                 .compactMap { $0 }
-            return parts.isEmpty ? "kcal" : parts.joined(separator: " · ")
+            return parts.isEmpty ? tr("kcal") : parts.joined(separator: " · ")
         }
     }
 }
@@ -342,13 +342,13 @@ struct MealSheet: View {
 
     private func numberField(_ title: String, value: Binding<Double?>, unit: String) -> some View {
         HStack {
-            Text(LocalizedStringKey(title))
+            Text(tr(title))
             Spacer()
             TextField("0", value: value, format: .number)
                 .keyboardType(.decimalPad)
                 .multilineTextAlignment(.trailing)
                 .frame(maxWidth: 100)
-            Text(unit).foregroundStyle(.secondary)
+            Text(tr(unit)).foregroundStyle(.secondary)
         }
     }
 }

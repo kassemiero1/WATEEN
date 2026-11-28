@@ -100,19 +100,19 @@ struct HealthLinkRow: View {
                 .background(.wRaised, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 2) {
-                Text(LocalizedStringKey(title)).font(.body.weight(.semibold)).foregroundStyle(.wText)
+                Text(tr(title)).font(.body.weight(.semibold)).foregroundStyle(.wText)
                 Text(tr(detail)).font(.caption).foregroundStyle(.wText2)
             }
             Spacer()
-            Text(value ?? "No data yet").font(value == nil ? .caption : .subheadline.weight(.semibold)).monospacedDigit()
+            Text(value ?? tr("No data yet")).font(value == nil ? .caption : .subheadline.weight(.semibold)).monospacedDigit()
                 .foregroundStyle(value == nil ? Palette.textTertiary : Palette.textPrimary)
-            Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(.wText3)
+            Image(systemName: "chevron.forward").font(.footnote.weight(.semibold)).foregroundStyle(.wText3)
         }
         .padding(Spacing.m)
         .background(.wSurface, in: RoundedRectangle(cornerRadius: Radius.card, style: .continuous))
         .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
-        .accessibilityHint("Opens \(title)")
+        .accessibilityHint(tr("Opens %@", tr(title)))
     }
 }
 
@@ -136,16 +136,16 @@ struct AlarmLinkRow: View {
                 Text("Band vibration, iPhone alarm, breathing check").font(.caption).foregroundStyle(.wText2)
             }
             Spacer()
-            Text(isOn ? String(format: "%02d:%02d", minutesOfDay / 60, minutesOfDay % 60) : "Off")
+            Text(isOn ? Fmt.time(minutesOfDay: minutesOfDay) : tr("Off"))
                 .font(.subheadline.weight(.semibold)).monospacedDigit()
                 .foregroundStyle(isOn ? Palette.textPrimary : Palette.textTertiary)
-            Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(.wText3)
+            Image(systemName: "chevron.forward").font(.footnote.weight(.semibold)).foregroundStyle(.wText3)
         }
         .padding(Spacing.m)
         .background(.wSurface, in: RoundedRectangle(cornerRadius: Radius.card, style: .continuous))
         .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
-        .accessibilityHint("Opens the alarm")
+        .accessibilityHint(tr("Opens the alarm"))
     }
 }
 
@@ -157,17 +157,17 @@ struct BandStatusRow: View {
         HStack(spacing: Spacing.s) {
             StatusDot(phase: band.phase)
             VStack(alignment: .leading, spacing: 2) {
-                Text(LocalizedStringKey(title)).font(.subheadline.weight(.semibold)).foregroundStyle(.wText)
+                Text(tr(title)).font(.subheadline.weight(.semibold)).foregroundStyle(.wText)
                 Text(tr(detail)).font(.footnote).foregroundStyle(.wText2)
             }
             Spacer()
-            Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(.wText3)
+            Image(systemName: "chevron.forward").font(.footnote.weight(.semibold)).foregroundStyle(.wText3)
         }
         .padding(Spacing.m)
         .background(.wRaised, in: RoundedRectangle(cornerRadius: Radius.card, style: .continuous))
         .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
-        .accessibilityHint("Opens band settings")
+        .accessibilityHint(tr("Opens band settings"))
     }
 
     private var title: String {
@@ -181,8 +181,8 @@ struct BandStatusRow: View {
 
     private var detail: String {
         if !band.isPaired { return "Tap to pair your band." }
-        if let bpm = band.liveBPM { return tr("Live %lld bpm", bpm) + (band.lastSync.map { " · " + tr("synced %@", $0.formatted(.relative(presentation: .named))) } ?? "") }
-        return band.lastSync.map { tr("Last sync %@", $0.formatted(.relative(presentation: .named))) } ?? tr("Not synced yet")
+        if let bpm = band.liveBPM { return tr("Live %lld bpm", bpm) + (band.lastSync.map { " · " + tr("synced %@", $0.wRelative) } ?? "") }
+        return band.lastSync.map { tr("Last sync %@", $0.wRelative) } ?? tr("Not synced yet")
     }
 }
 
@@ -201,9 +201,8 @@ struct SleepView: View {
     /// or the reading itself until there's a baseline.
     private var skinTempText: String? {
         guard let t = insights.night?.skinTemp else { return nil }
-        guard let base = insights.baseline.skinTemp else { return String(format: "%.1f°", t) }
-        let d = t - base
-        return (d >= 0 ? "+" : "−") + String(format: "%.1f°", abs(d))
+        guard let base = insights.baseline.skinTemp else { return Fmt.decimal(t) + "°" }
+        return Fmt.signed(t - base) + "°"
     }
 
     var body: some View {
@@ -213,35 +212,46 @@ struct SleepView: View {
 
             RingSummary(progress: night.map { min(1, $0.asleepMinutes / 60 / (insights.sleepNeedHours ?? baseNeed)) },
                         stops: CategoryGradient.sleep,
-                        headline: night.map { "\(($0.asleepMinutes / 60).hoursMinutes) asleep" } ?? "No night recorded yet",
-                        rows: [("Efficiency", night.map { "\(Int(($0.efficiency * 100).rounded()))%" } ?? "—"),
-                               ("Fell asleep in", night.map { "\(Int($0.latencyMinutes.rounded())) min" } ?? "—"),
-                               ("Woke up", night.map { $0.outOfBed.formatted(date: .omitted, time: .shortened) } ?? "—")]) {
+                        headline: night.map { tr("%@ asleep", ($0.asleepMinutes / 60).hoursMinutes) } ?? "No night recorded yet",
+                        rows: [("Efficiency", night.map { Fmt.percent($0.efficiency * 100) } ?? "—"),
+                               ("Fell asleep in", night.map { Fmt.minutes($0.latencyMinutes) } ?? "—"),
+                               ("Woke up", night.map { $0.outOfBed.wTime } ?? "—")]) {
                 RingCenter(value: night.map { clock($0.asleepMinutes) }, label: "asleep")
             }
 
             AICard {
                 HStack(alignment: .firstTextBaseline, spacing: Spacing.xs) {
                     ClaimChip(kind: night == nil ? .measured : .estimate)
-                    Text(night == nil
+                    Text(tr(night == nil
                          ? "Wear the band tonight. After the first night you'll see stages and time asleep. Patterns need about two weeks."
                          : night?.qualityNote != nil ? night!.localizedQualityNote!
                          : night?.liveOnly == true
                             ? "Measured from live heart rate only (the band's history isn't available), so sleep times and stages are rougher than usual."
                             : night?.source == "whoop" ? "Imported from Whoop: these are Whoop's numbers."
                             : night?.source == "apple" ? "Imported from Apple Health: these are its sleep stages."
-                            : "Stages are estimated from heart rate, HRV and stillness, not brain waves. Treat them as a guide, and watch the trend.")
+                            : "Stages are estimated from heart rate, HRV and stillness, not brain waves. Treat them as a guide, and watch the trend."))
                 }
             }
 
             Card {
                 VStack(alignment: .leading, spacing: Spacing.s) {
                     CardTitle(title: "Stages", symbol: "moon.fill", color: Palette.sleep)
-                    if let night { Hypnogram(stages: night.stages).frame(height: 84).environment(\.layoutDirection, .leftToRight) }
+                    if let night {
+                        Hypnogram(stages: night.stages).frame(height: 84)
+                        // Bedtime at the start of the chart, wake-up at the end
+                        // (right to left in Arabic, like the chart itself).
+                        HStack {
+                            Text(night.inBed.wTime)
+                            Spacer()
+                            Text(night.outOfBed.wTime)
+                        }
+                        .font(.caption2.weight(.medium)).monospacedDigit().foregroundStyle(.wText3)
+                        .padding(.top, -Spacing.xs)
+                    }
                     ForEach(order, id: \.self) { stage in
                         HStack {
                             Circle().fill(Self.stageColors[stage]!).frame(width: 8, height: 8).accessibilityHidden(true)
-                            Text(LocalizedStringKey(stage.title)).font(.subheadline).foregroundStyle(.wText)
+                            Text(tr(stage.title)).font(.subheadline).foregroundStyle(.wText)
                             Spacer()
                             Text(night.flatMap { $0.minutes[stage] }.map { ($0 / 60).hoursMinutes } ?? "—")
                                 .font(.subheadline.weight(.semibold)).monospacedDigit()
@@ -256,8 +266,8 @@ struct SleepView: View {
 
             HStack(spacing: Spacing.xs) {
                 // As on the approved Sleep screen: breathing, lowest HR, skin temp vs your normal.
-                StatTile(value: insights.respiratoryRate.map { String(format: "%.1f", $0) }, label: "Breaths / min")
-                StatTile(value: night?.restingHR.map { "\(Int($0.rounded())) bpm" }, label: "Lowest HR")
+                StatTile(value: insights.respiratoryRate.map { Fmt.decimal($0) }, label: "Breaths / min")
+                StatTile(value: night?.restingHR.map { Fmt.bpm($0) }, label: "Lowest HR")
                 StatTile(value: skinTempText, label: "Skin temp")
             }
 
@@ -301,7 +311,7 @@ struct SleepView: View {
 
     private func needRow(_ label: String, _ value: String?, bold: Bool = false) -> some View {
         HStack {
-            Text(LocalizedStringKey(label)).font(bold ? .subheadline.bold() : .subheadline).foregroundStyle(.wText)
+            Text(tr(label)).font(bold ? .subheadline.bold() : .subheadline).foregroundStyle(.wText)
             Spacer()
             Text(value ?? "—").font(.subheadline.weight(bold ? .bold : .regular)).monospacedDigit()
                 .foregroundStyle(value == nil ? Palette.textTertiary : Palette.textPrimary)
@@ -331,14 +341,16 @@ struct Hypnogram: View {
                 i = j
             }
         }
-        .accessibilityLabel("Hypnogram of last night")
+        // Time runs from the leading edge: left to right in English, right to left in Arabic.
+        .flipsForRightToLeftLayoutDirection(true)
+        .accessibilityLabel(tr("Hypnogram of last night"))
         .accessibilityValue(summary)
     }
 
     private var summary: String {
         SleepStage.allCases.map { s in
             let m = stages.filter { $0 == s }.count / 2
-            return tr("%@ %lld h %lld min", tr(s.title), m / 60, m % 60)
+            return tr(s.title) + " " + Fmt.spokenDuration(minutes: Double(m))
         }.joined(separator: ", ")
     }
 }
@@ -362,12 +374,12 @@ struct NightBars: View {
                             RoundedRectangle(cornerRadius: 6, style: .continuous)
                                 .fill(CategoryGradient.diagonal(CategoryGradient.sleep))
                                 .frame(width: barW, height: geo.size.height * 0.82 * h / top)
-                            Text(nights[i].outOfBed.formatted(.dateTime.weekday(.narrow)))
+                            Text(nights[i].outOfBed.wFormatted(.dateTime.weekday(.narrow)))
                                 .font(.caption2).foregroundStyle(.wText3)
                         }
                         .frame(maxWidth: .infinity)
                         .accessibilityElement()
-                        .accessibilityLabel("\(nights[i].outOfBed.formatted(.dateTime.weekday(.wide))), \(h.hoursMinutes)")
+                        .accessibilityLabel(nights[i].outOfBed.wFormatted(.dateTime.weekday(.wide)) + "، " + Fmt.spokenDuration(minutes: h * 60))
                     }
                 }
             }
@@ -395,9 +407,9 @@ struct StrainView: View {
 
             RingSummary(progress: strain.map { $0.strain / 21 }, stops: CategoryGradient.activity,
                         headline: strain.map { strainWord($0.strain) } ?? "No band data yet",
-                        rows: [("Target today", target ?? "—"), ("Steps", insights.steps.map { $0.formatted() } ?? "—"),
-                               ("Max HR used", strain.map { "\(Int($0.maxHR)) bpm" } ?? "—")]) {
-                RingCenter(value: strain.map { String(format: "%.1f", $0.strain) }, label: "of 21")
+                        rows: [("Target today", target ?? "—"), ("Steps", insights.steps.map { Fmt.number($0) } ?? "—"),
+                               ("Max HR used", strain.map { Fmt.bpm($0.maxHR) } ?? "—")]) {
+                RingCenter(value: strain.map { Fmt.decimal($0.strain) }, label: "of 21")
             }
 
             AICard(title: "Today's target") {
@@ -427,12 +439,12 @@ struct StrainView: View {
                                     }
                             }
                             .frame(height: 8)
-                            Text(minutes.map { "\(Int($0.rounded())) min" } ?? "—").font(.footnote.weight(.semibold)).monospacedDigit()
+                            Text(minutes.map { Fmt.minutes($0) } ?? "—").font(.footnote.weight(.semibold)).monospacedDigit()
                                 .foregroundStyle(minutes == nil ? Palette.textTertiary : Palette.textPrimary).frame(width: zoneValueWidth, alignment: .trailing)
                         }
                         .accessibilityElement(children: .ignore)
-                        .accessibilityLabel("\(zone.name), \(zone.range)")
-                        .accessibilityValue(minutes.map { "\(Int($0.rounded())) min" } ?? "—")
+                        .accessibilityLabel(tr(zone.name) + "، " + zone.range)
+                        .accessibilityValue(minutes.map { Fmt.minutes($0) } ?? "—")
                     }
                     if strain == nil { PendingNote(text: "Minutes in each zone, from your max heart rate.") }
                 }
@@ -447,8 +459,8 @@ struct StrainView: View {
                     VStack(alignment: .leading, spacing: Spacing.xs) {
                         WeekStrainChart(week: insights.week).frame(height: 150)
                         HStack(spacing: Spacing.m) {
-                            Label("Strain", systemImage: "square.fill").foregroundStyle(Palette.activity)
-                            Label("Recovery", systemImage: "circle.fill").foregroundStyle(Palette.recovery)
+                            Label(tr("Strain"), systemImage: "square.fill").foregroundStyle(Palette.activity)
+                            Label(tr("Recovery"), systemImage: "circle.fill").foregroundStyle(Palette.recovery)
                             if insights.week.contains(where: { $0.source != nil }) {
                                 Text("Faded bars are from Whoop").foregroundStyle(.wText3)
                             }

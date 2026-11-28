@@ -14,7 +14,7 @@ enum CoachContext {
         }
         out.append("Band: Whoop 5.0 \(band.isPaired ? "paired" : "not paired")\(band.firmware.map { ", firmware \($0)" } ?? ""). Sleep stages, recovery and strain are Wateen's estimates from open methods (estimate).")
         if let n = i.night {
-            var line = "Last night\(n.isImported ? " (imported from Whoop)" : ""): asleep \((n.asleepMinutes / 60).hoursMinutes), in bed \(n.inBed.formatted(date: .omitted, time: .shortened))-\(n.outOfBed.formatted(date: .omitted, time: .shortened)), efficiency \(Int(n.efficiency * 100))%"
+            var line = "Last night\(n.isImported ? " (imported from Whoop)" : ""): asleep \((n.asleepMinutes / 60).hoursMinutes), in bed \(n.inBed.wTime)-\(n.outOfBed.wTime), efficiency \(Int(n.efficiency * 100))%"
             let stages = [SleepStage.deep, .rem, .light, .awake].compactMap { s in n.minutes[s].map { "\(s.title.lowercased()) \(Int($0)) min" } }
             if !stages.isEmpty { line += ", " + stages.joined(separator: ", ") }
             if let h = n.rmssd { line += ", HRV \(Int(h)) ms" }
@@ -38,7 +38,7 @@ enum CoachContext {
         let week = i.week.filter { $0.strain != nil || $0.recovery != nil }
         if !week.isEmpty {
             out.append("Last 7 days: " + week.map { d in
-                "\(d.day.formatted(.dateTime.weekday(.abbreviated))) strain \(d.strain.map { String(format: "%.1f", $0) } ?? "-") recovery \(d.recovery.map { "\($0)%" } ?? "-")\(d.source == nil ? "" : " (Whoop)")"
+                "\(d.day.wFormatted(.dateTime.weekday(.abbreviated))) strain \(d.strain.map { String(format: "%.1f", $0) } ?? "-") recovery \(d.recovery.map { "\($0)%" } ?? "-")\(d.source == nil ? "" : " (Whoop)")"
             }.joined(separator: "; ") + ".")
         }
         if band.isPaired, case .locked = band.lock {
@@ -62,8 +62,8 @@ enum CoachContext {
         let name = (UserDefaults.standard.string(forKey: SettingsKey.name) ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
         if !name.isEmpty { lines.append("Name: \(name). Address them by first name now and then, not in every reply.") }
         lines.append("Profile: \(sex == .unset ? "sex not set" : sex.rawValue), age \(SettingsKey.age), \(Int(height)) cm, \(Int(weight)) kg. Lives in Saudi Arabia. Time zone \(TimeZone.current.identifier).")
-        lines.append("Daily goals: \(Int(kcalGoal)) kcal, \(Int(proteinGoal)) g protein, \(Hydration.format(waterGoal)) water.")
-        lines.append("Now: \(now.formatted(.dateTime.weekday(.wide).day().month(.wide).hour().minute())).")
+        lines.append("Daily goals: \(Int(kcalGoal)) kcal, \(Int(proteinGoal)) g protein, \(Fmt.water(waterGoal)) water.")
+        lines.append("Now: \(now.wFormatted(.dateTime.weekday(.wide).day().month(.wide).hour().minute())).")
 
         for offset in (0..<7).reversed() {
             guard let day = cal.date(byAdding: .day, value: -offset, to: cal.startOfDay(for: now)),
@@ -75,11 +75,11 @@ enum CoachContext {
             let water = list.filter { $0.kind == .water }.reduce(0) { $0 + $1.amount }
             let caffeine = list.filter { $0.kind == .caffeine }
             let caffeineMG = caffeine.reduce(0) { $0 + $1.amount }
-            let lastCaffeine = caffeine.map(\.date).max().map { " (last at \($0.formatted(date: .omitted, time: .shortened)))" } ?? ""
-            var line = "\(day.formatted(.dateTime.weekday(.abbreviated).day().month())): "
+            let lastCaffeine = caffeine.map(\.date).max().map { " (last at \($0.wTime))" } ?? ""
+            var line = "\(day.wFormatted(.dateTime.weekday(.abbreviated).day().month())): "
             line += list.isEmpty ? "nothing logged" : "\(Int(kcal)) kcal, \(Int(protein)) g protein, \(Int(water)) ml water, \(Int(caffeineMG)) mg caffeine\(lastCaffeine)"
             if offset == 0 && !meals.isEmpty {
-                line += ". Meals today: " + meals.map { "\($0.label) \(Int($0.amount)) kcal at \($0.date.formatted(date: .omitted, time: .shortened))" }.joined(separator: "; ")
+                line += ". Meals today: " + meals.map { "\($0.label) \(Int($0.amount)) kcal at \($0.date.wTime)" }.joined(separator: "; ")
             }
             lines.append(line)
         }
@@ -96,7 +96,7 @@ enum CoachContext {
         }
         if RamadanSchedule.isActive(now: now) {
             let f = RamadanSchedule.day(now: now)
-            lines.append("Ramadan: fasting from \(f.fastStart.formatted(date: .omitted, time: .shortened)) to iftar at \(f.iftar.formatted(date: .omitted, time: .shortened)); currently \(f.state == .fasting ? "fasting" : "in the eating window").")
+            lines.append("Ramadan: fasting from \(f.fastStart.wTime) to iftar at \(f.iftar.wTime); currently \(f.state == .fasting ? "fasting" : "in the eating window").")
         }
         lines += bandLines()
 

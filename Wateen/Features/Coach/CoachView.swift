@@ -207,7 +207,7 @@ private struct Bubble: View {
         HStack {
             if mine { Spacer(minLength: 48) }
             VStack(alignment: .leading, spacing: 4) {
-            Text(LocalizedStringKey(message.text))
+            Text(tr(message.text))
                 .font(.subheadline)
                 .foregroundStyle(mine ? Palette.onInk : Palette.textPrimary)
                 .textSelection(.enabled)
@@ -258,7 +258,7 @@ struct WeeklySummaryCard: View {
                     HStack(spacing: Spacing.xs) {
                         StatTile(value: loggedDays > 0 ? "\(Int(kcal))" : nil, label: "kcal / day")
                         StatTile(value: loggedDays > 0 ? "\(Int(protein)) g" : nil, label: "protein / day")
-                        StatTile(value: Hydration.format(water), label: "water / day")
+                        StatTile(value: Fmt.water(water), label: "water / day")
                     }
                     Text(summary(kcal: kcal, protein: protein, water: water, caffeine: caffeine, days: loggedDays))
                         .font(.footnote).foregroundStyle(.wText2)

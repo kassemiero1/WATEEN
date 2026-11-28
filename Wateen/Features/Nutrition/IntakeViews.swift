@@ -52,7 +52,7 @@ struct IntakeSummary: View {
                         Text("Caffeine").capsLabel()
                         HStack(alignment: .lastTextBaseline, spacing: 4) {
                             Text("\(Int(caffeineNow.rounded()))").metric(MetricSize.card).foregroundStyle(.wText)
-                            Text("mg").capsLabel()
+                            Text(tr("mg")).capsLabel()
                         }
                         Text("in body now").font(.footnote).foregroundStyle(.wText2)
                         Button {
@@ -62,7 +62,7 @@ struct IntakeSummary: View {
                             Label("Coffee", systemImage: "plus").frame(maxWidth: .infinity)
                         }
                         .buttonStyle(.wSecondary)
-                        .accessibilityLabel("Log a coffee, 95 milligrams")
+                        .accessibilityLabel(tr("Log a coffee, 95 milligrams"))
                     }
                 }
                 Card {
@@ -70,7 +70,7 @@ struct IntakeSummary: View {
                         Text("Water").capsLabel()
                         HStack(alignment: .lastTextBaseline, spacing: 4) {
                             Text(String(format: "%.1f", water / 1000)).metric(MetricSize.card).foregroundStyle(.wText)
-                            Text("/ \(String(format: "%.1f", waterGoal / 1000)) L").capsLabel()
+                            Text("/ " + Fmt.water(waterGoal)).capsLabel()
                         }
                         Meter(value: water / max(waterGoal, 1), stops: CategoryGradient.water, height: 6)
                             .padding(.vertical, 5)
@@ -81,7 +81,7 @@ struct IntakeSummary: View {
                             Label("250 ml", systemImage: "plus").frame(maxWidth: .infinity)
                         }
                         .buttonStyle(.wSecondary)
-                        .accessibilityLabel("Log 250 millilitres of water")
+                        .accessibilityLabel(tr("Log 250 millilitres of water"))
                     }
                 }
             }
@@ -117,7 +117,7 @@ struct CustomCaffeineSheet: View {
         NavigationStack {
             Form {
                 Stepper(value: $mg, in: 5...500, step: 5) {
-                    LabeledContent("Amount", value: "\(Int(mg)) mg")
+                    LabeledContent("Amount", value: Fmt.mg(mg))
                 }
                 DatePicker("Time", selection: $date, in: ...Date.now.addingTimeInterval(60), displayedComponents: [.date, .hourAndMinute])
             }

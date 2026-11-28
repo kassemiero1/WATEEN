@@ -134,7 +134,7 @@ struct PairingFlow: View {
 
     private func copy(k: CGFloat) -> some View {
         VStack(alignment: .leading, spacing: 10) {
-            Text(LocalizedStringKey(current.title))
+            Text(tr(current.title))
                 .font(.system(size: 28, weight: .bold))
                 .tracking(-0.56)
                 .foregroundStyle(.wText)
@@ -189,7 +189,7 @@ struct PairingFlow: View {
                 .frame(width: 40, height: 40)
                 .overlay { Image(systemName: "dot.radiowaves.right").font(.system(size: 17, weight: .semibold)).foregroundStyle(Color(hex: 0x4AA8FF)) }
             VStack(alignment: .leading, spacing: 2) {
-                Text(LocalizedStringKey(title)).font(.system(size: 15, weight: .semibold)).foregroundStyle(.wText)
+                Text(tr(title)).font(.system(size: 15, weight: .semibold)).foregroundStyle(.wText)
                 Text(tr(detail)).font(.system(size: 13)).foregroundStyle(.wText2)
             }
             Spacer(minLength: 0)
@@ -215,7 +215,7 @@ struct PairingFlow: View {
     private var topRow: some View {
         HStack {
             Button { back() } label: {
-                Image(systemName: "chevron.left")
+                Image(systemName: "chevron.backward")
                     .font(.system(size: 17, weight: .semibold))
                     .foregroundStyle(.wText)
                     .frame(width: 44, height: 44)
@@ -326,7 +326,7 @@ private struct NextRing: View {
                     .frame(width: 52, height: 52)
                     .shadow(color: Color(red: 47 / 255, green: 107 / 255, blue: 239 / 255).opacity(ready ? 0.35 : 0), radius: 10, y: 8)
                 Circle().strokeBorder(Color.white.opacity(ready ? 0 : 0.28), lineWidth: 1.5).frame(width: 52, height: 52)
-                Image(systemName: "arrow.right")
+                Image(systemName: "arrow.forward")
                     .font(.system(size: 18, weight: .semibold))
                     .foregroundStyle(ready ? Color.white : Color.wText.opacity(0.6))
             }

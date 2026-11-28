@@ -36,7 +36,7 @@ struct MembershipCard: View {
                      : tr("Once a week: export your Whoop data, import it here, then share results from Lab > Scores."))
                     .font(.footnote).foregroundStyle(.wText2)
                     .fixedSize(horizontal: false, vertical: true)
-                Text(lastImport.map { tr("Last Whoop import: %@.", $0.formatted(.relative(presentation: .named))) } ?? tr("No Whoop import yet."))
+                Text(lastImport.map { tr("Last Whoop import: %@.", $0.wRelative) } ?? tr("No Whoop import yet."))
                     .font(.caption).foregroundStyle(.wText3)
                 NavigationLink { WhoopImportView() } label: {
                     Label("Import from Whoop", systemImage: "square.and.arrow.down").frame(maxWidth: .infinity)

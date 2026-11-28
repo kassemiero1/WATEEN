@@ -116,12 +116,12 @@ struct BandView: View {
                         }), displayedComponents: .date)
                         .font(.subheadline)
                         if let end = UnlockWindow.membershipEnd, let left = UnlockWindow.daysLeft(until: end) {
-                            row("Membership ends", tr(left == 1 ? "%@ · %lld day left" : "%@ · %lld days left", end.formatted(date: .abbreviated, time: .omitted), left))
+                            row("Membership ends", tr(left == 1 ? "%@ · %lld day left" : "%@ · %lld days left", end.wDate, left))
                         }
                     }
                     if let end = UnlockWindow.windowEnd, let left = UnlockWindow.daysLeft(until: end) {
                         row("Unlock window", tr(left == 1 ? "about %lld day left" : "about %lld days left", left))
-                        row("Last seen unlocked", UnlockWindow.lastUnlocked?.formatted(date: .abbreviated, time: .shortened))
+                        row("Last seen unlocked", UnlockWindow.lastUnlocked?.wDateTime)
                     }
                     Text("You'll get a reminder the day before and on the last day to sync the Whoop app and export your data. The unlock window is an estimate (about 45 days from when the band first unlocked).")
                         .font(.caption).foregroundStyle(.wText3)
@@ -154,7 +154,7 @@ struct BandView: View {
             VStack(alignment: .leading, spacing: Spacing.s) {
                 CardTitle(title: "Sync", symbol: "arrow.triangle.2.circlepath", color: Palette.recovery)
                 row("Status", syncText)
-                row("Last sync", band.lastSync?.formatted(date: .abbreviated, time: .shortened))
+                row("Last sync", band.lastSync?.wDateTime)
                 row("Nights recorded", "\(insights.baseline.nights + (insights.night == nil ? 0 : 1))")
                 Button("Sync now") { band.syncNow() }
                     .buttonStyle(.wSecondary)
@@ -231,7 +231,7 @@ struct BandView: View {
 
     private func row(_ label: String, _ value: String?) -> some View {
         HStack(alignment: .firstTextBaseline) {
-            Text(LocalizedStringKey(label)).font(.subheadline).foregroundStyle(.wText2)
+            Text(tr(label)).font(.subheadline).foregroundStyle(.wText2)
             Spacer()
             Text(value ?? "—").font(.subheadline.weight(.semibold)).foregroundStyle(value == nil ? Palette.textTertiary : Palette.textPrimary)
                 .multilineTextAlignment(.trailing)

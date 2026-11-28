@@ -109,7 +109,7 @@ struct WhoopImportPanel: View {
         HStack(alignment: .firstTextBaseline, spacing: Spacing.s) {
             Text("\(n)").font(.footnote.bold()).foregroundStyle(Palette.onInk)
                 .frame(width: 22, height: 22).background(Palette.ink, in: Circle())
-            Text(LocalizedStringKey(text)).font(.subheadline).foregroundStyle(.wText).fixedSize(horizontal: false, vertical: true)
+            Text(tr(text)).font(.subheadline).foregroundStyle(.wText).fixedSize(horizontal: false, vertical: true)
         }
     }
 
@@ -119,7 +119,7 @@ struct WhoopImportPanel: View {
             Label("Whoop data imported", systemImage: "checkmark.circle.fill")
                 .font(.subheadline.weight(.semibold)).foregroundStyle(Palette.recovery)
             if let a = r.first, let b = r.last {
-                Text(tr("%lld days from %@ to %@, %lld nights and %lld workouts.", r.days.count, a.formatted(date: .abbreviated, time: .omitted), b.formatted(date: .abbreviated, time: .omitted), nights.count, r.workouts.count))
+                Text(tr("%lld days from %@ to %@, %lld nights and %lld workouts.", r.days.count, a.wDate, b.wDate, nights.count, r.workouts.count))
                     .font(.footnote).foregroundStyle(.wText2)
             }
             Text(nights.filter { $0.rmssd != nil && $0.restingHR != nil }.count >= 3

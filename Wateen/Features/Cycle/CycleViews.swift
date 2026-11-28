@@ -34,12 +34,12 @@ struct CycleCard: View {
                 if let day = model.day(on: now), let phase = model.phase(on: now) {
                     HStack(alignment: .lastTextBaseline, spacing: 6) {
                         Text("Day \(day)").metric(MetricSize.card).foregroundStyle(.wText)
-                        Text(LocalizedStringKey(phase.title)).font(.subheadline.weight(.semibold)).foregroundStyle(Palette.sleep)
+                        Text(tr(phase.title)).font(.subheadline.weight(.semibold)).foregroundStyle(Palette.sleep)
                     }
                     CycleBar(day: day, length: model.averageLength, periodLength: periodLength)
                     if let next = model.nextPeriod(after: now) {
                         let days = Calendar.current.dateComponents([.day], from: Calendar.current.startOfDay(for: now), to: next).day ?? 0
-                        Text(tr("Next period around %@, in %lld days. Average cycle %lld days.", next.formatted(.dateTime.weekday(.abbreviated).day().month()), days, model.averageLength))
+                        Text(tr("Next period around %@, in %lld days. Average cycle %lld days.", next.wFormatted(.dateTime.weekday(.abbreviated).day().month()), days, model.averageLength))
                             .font(.footnote).foregroundStyle(.wText2)
                     }
                 } else {
@@ -111,7 +111,7 @@ struct CycleLogSheet: View {
                 if !dates.isEmpty {
                     Section("Logged") {
                         ForEach(dates, id: \.self) { d in
-                            Text(d.formatted(date: .long, time: .omitted))
+                            Text(d.wLongDate)
                         }
                         .onDelete { idx in
                             let remove = Set(idx.map { dates[$0] })

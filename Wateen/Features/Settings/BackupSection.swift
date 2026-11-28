@@ -43,7 +43,7 @@ struct BackupSection: View {
                 guard let url = pendingRestore else { return }
                 do {
                     let m = try Backup.restore(from: url, context: context)
-                    message = tr("Restored the backup from %@.", m.created.formatted(date: .abbreviated, time: .shortened))
+                    message = tr("Restored the backup from %@.", m.created.wDateTime)
                     BandInsights.shared.refresh()
                 } catch {
                     message = error.localizedDescription

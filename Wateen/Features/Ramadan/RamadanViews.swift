@@ -65,13 +65,13 @@ struct RamadanCard: View {
                 }
                 if let p = day.progress {
                     Meter(value: p, stops: CategoryGradient.ai, height: 8)
-                    Text("Iftar at \(day.iftar.formatted(date: .omitted, time: .shortened)).")
+                    Text("Iftar at \(day.iftar.wTime).")
                         .font(.footnote).foregroundStyle(.wText2)
                 } else {
                     let need = max(0, waterGoal - waterToday)
                     Text(need > 0
-                         ? tr("Suhoor ends at %@. About %@ of water to go, spread across the evening.", day.fastStart.formatted(date: .omitted, time: .shortened), Hydration.format(need))
-                         : tr("Suhoor ends at %@. Water goal reached.", day.fastStart.formatted(date: .omitted, time: .shortened)))
+                         ? tr("Suhoor ends at %@. About %@ of water to go, spread across the evening.", day.fastStart.wTime, Fmt.water(need))
+                         : tr("Suhoor ends at %@. Water goal reached.", day.fastStart.wTime))
                         .font(.footnote).foregroundStyle(.wText2)
                         .fixedSize(horizontal: false, vertical: true)
                 }

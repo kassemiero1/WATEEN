@@ -161,9 +161,6 @@ final class BandInsights: ObservableObject {
 }
 
 extension Double {
-    /// 7h 12m
-    var hoursMinutes: String {
-        let m = Int((self * 60).rounded())
-        return tr("%lldh %@m", m / 60, String(format: "%02d", m % 60))
-    }
+    /// Hours as "7h 12m" / "7 س 12 د".
+    var hoursMinutes: String { Fmt.duration(hours: self) }
 }

@@ -35,16 +35,16 @@ enum LiveActivities {
 
     static func startFasting(_ day: FastingDay) async -> Bool {
         if day.state == .fasting {
-            return await start(.fasting, title: tr("Iftar"), detail: tr("Fasting since %@", day.fastStart.formatted(date: .omitted, time: .shortened)),
+            return await start(.fasting, title: tr("Iftar"), detail: tr("Fasting since %@", day.fastStart.wTime),
                                start: day.fastStart, end: day.iftar)
         }
-        return await start(.fasting, title: tr("Suhoor ends"), detail: tr("Eat and drink before %@", day.fastStart.formatted(date: .omitted, time: .shortened)),
+        return await start(.fasting, title: tr("Suhoor ends"), detail: tr("Eat and drink before %@", day.fastStart.wTime),
                            start: .now, end: day.fastStart)
     }
 
     static func startCaffeine(level: Double, clearBy: Date, threshold: Double) async -> Bool {
         await start(.caffeine, title: tr("Sleep-safe caffeine"),
-                    detail: tr("%lld mg now, below %lld mg at %@", Int(level), Int(threshold), clearBy.formatted(date: .omitted, time: .shortened)),
+                    detail: tr("%lld mg now, below %lld mg at %@", Int(level), Int(threshold), clearBy.wTime),
                     start: .now, end: clearBy)
     }
 }

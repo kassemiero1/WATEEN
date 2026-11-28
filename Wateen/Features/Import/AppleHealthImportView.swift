@@ -52,7 +52,7 @@ struct AppleHealthImportView: View {
             if let r = result {
                 Section("Imported") {
                     if let a = r.first, let b = r.last {
-                        Text("\(r.days.count) days from \(a.formatted(date: .abbreviated, time: .omitted)) to \(b.formatted(date: .abbreviated, time: .omitted)), \(r.nights.count) nights of sleep.")
+                        Text("\(r.days.count) days from \(a.wDate) to \(b.wDate), \(r.nights.count) nights of sleep.")
                             .font(.footnote)
                     }
                     Text("Sleep nights fill your history where the band and Whoop have none. Apple's HRV is a different measure (SDNN), so it's kept apart and doesn't set your recovery baseline.")
@@ -92,7 +92,7 @@ struct AppleHealthImportView: View {
         HStack(alignment: .firstTextBaseline, spacing: Spacing.s) {
             Text("\(n)").font(.footnote.bold()).foregroundStyle(Palette.onInk)
                 .frame(width: 22, height: 22).background(Palette.ink, in: Circle())
-            Text(LocalizedStringKey(text)).font(.subheadline).fixedSize(horizontal: false, vertical: true)
+            Text(tr(text)).font(.subheadline).fixedSize(horizontal: false, vertical: true)
         }
     }
 }

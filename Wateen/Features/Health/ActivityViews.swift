@@ -53,13 +53,13 @@ struct ActivitiesCard: View {
                         naming = w
                     } label: {
                         row(title: ActivityStore.name(for: w) ?? w.guess,
-                            detail: tr("%@ · %lld min · avg %lld bpm", w.start.formatted(date: .omitted, time: .shortened), Int(w.minutes.rounded()), Int(w.avgHR)),
+                            detail: tr("%@ · %lld min · avg %lld bpm", w.start.wTime, Int(w.minutes.rounded()), Int(w.avgHR)),
                             trailing: String(format: "%.1f", w.strain), symbol: "figure.run")
                     }
                     .buttonStyle(.plain)
                 }
                 ForEach(today) { m in
-                    row(title: m.name, detail: tr("%@ · %lld min · added by you", m.start.formatted(date: .omitted, time: .shortened), Int(m.minutes)),
+                    row(title: m.name, detail: tr("%@ · %lld min · added by you", m.start.wTime, Int(m.minutes)),
                         trailing: nil, symbol: "plus.circle")
                         .contextMenu {
                             Button("Delete", role: .destructive) {
@@ -98,7 +98,7 @@ struct ActivitiesCard: View {
                 .background(Palette.raised, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 2) {
-                Text(LocalizedStringKey(title)).font(.subheadline.weight(.semibold)).foregroundStyle(.wText)
+                Text(tr(title)).font(.subheadline.weight(.semibold)).foregroundStyle(.wText)
                 Text(detail).font(.caption).foregroundStyle(.wText2)
             }
             Spacer()

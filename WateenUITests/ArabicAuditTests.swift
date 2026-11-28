@@ -59,7 +59,7 @@ final class ArabicAuditTests: XCTestCase {
         "OpenRouter", "Anthropic", "Google", "Apple", "Watch", "API", "CSV", "JSON", "URL", "Bluetooth",
         "iPhone", "iOS", "Siri", "Open", "Food", "Facts", "Strap", "Mac", "AI", "GPT", "Opus", "Sonnet",
         "Haiku", "Fable", "Llama", "Mistral", "DeepSeek", "Qwen", "Grok", "SpO", "VO", "max", "mini", "pro",
-        "Pro", "Max", "Mini", "Flash", "Lite", "Turbo", "o", "x", "ms",
+        "Pro", "Max", "English", "Mini", "Flash", "Lite", "Turbo", "o", "x", "ms",
     ]
 
     var outDir: URL {

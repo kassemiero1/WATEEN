@@ -24,15 +24,6 @@ struct AlarmView: View {
                   weekdays: Set((1...7).filter { dayMask & (1 << $0) != 0 }))
     }
 
-    private var time: Binding<Date> {
-        Binding {
-            Calendar.current.date(bySettingHour: minutesOfDay / 60, minute: minutesOfDay % 60, second: 0, of: .now) ?? .now
-        } set: { date in
-            let c = Calendar.current.dateComponents([.hour, .minute], from: date)
-            minutesOfDay = (c.hour ?? 7) * 60 + (c.minute ?? 0)
-        }
-    }
-
     var body: some View {
         Screen(title: "Alarm", glow: .sleep) {
             Text("A silent alarm on your wrist. Only you feel it.")
@@ -46,10 +37,9 @@ struct AlarmView: View {
                         Spacer()
                         Toggle("Band alarm on", isOn: $isOn.animation(.snappy)).labelsHidden().tint(Palette.sleep)
                     }
-                    DatePicker("Time", selection: time, displayedComponents: .hourAndMinute)
-                        .datePickerStyle(.wheel)
-                        .labelsHidden()
+                    TimeWheelPicker(minutes: $minutesOfDay)
                         .frame(maxWidth: .infinity)
+                        .accessibilityLabel(tr("Time"))
                         .opacity(isOn || phoneOn ? 1 : 0.45)
                     Text(tr(nextLine)).font(.footnote).foregroundStyle(.wText2).contentTransition(.opacity)
                 }
@@ -62,32 +52,32 @@ struct AlarmView: View {
                     Button {
                         withAnimation(.snappy) { dayMask ^= (1 << day) }
                     } label: {
-                        Text(Calendar.current.veryShortWeekdaySymbols[day - 1])
+                        Text(Fmt.calendar.veryShortWeekdaySymbols[day - 1])
                             .font(.subheadline.weight(.semibold))
                             .frame(maxWidth: .infinity, minHeight: 40)
                             .foregroundStyle(on ? Palette.onInk : Palette.textPrimary)
                             .background(on ? Palette.sleep : Palette.raised, in: Circle())
                     }
                     .buttonStyle(.plain)
-                    .accessibilityLabel(Calendar.current.weekdaySymbols[day - 1])
+                    .accessibilityLabel(Fmt.calendar.weekdaySymbols[day - 1])
                     .accessibilityAddTraits(on ? .isSelected : [])
                 }
             }
             .sensoryFeedback(.selection, trigger: dayMask)
-            Text(dayMask == 0 ? "No days picked: it rings once." : "Wateen re-arms the band for each picked day.")
+            Text(tr(dayMask == 0 ? "No days picked: it rings once." : "Wateen re-arms the band for each picked day."))
                 .font(.caption).foregroundStyle(.wText3)
 
             SectionHeader("Vibration")
             Card {
                 VStack(alignment: .leading, spacing: Spacing.s) {
                     Picker("Strength", selection: $strength) {
-                        ForEach(AlarmStrength.allCases) { Text(LocalizedStringKey($0.title)).tag($0) }
+                        ForEach(AlarmStrength.allCases) { Text(tr($0.title)).tag($0) }
                     }
                     .pickerStyle(.segmented)
                     Button {
                         Task { await testBuzz() }
                     } label: {
-                        Label(testing ? "Buzzing…" : "Test on band", systemImage: "waveform")
+                        Label(tr(testing ? "Buzzing…" : "Test on band"), systemImage: "waveform")
                             .frame(maxWidth: .infinity)
                     }
                     .buttonStyle(SecondaryButtonStyle())
@@ -138,7 +128,7 @@ struct AlarmView: View {
 
     /// Weekdays starting from the locale's first day.
     private var weekdayOrder: [Int] {
-        let first = Calendar.current.firstWeekday
+        let first = Fmt.calendar.firstWeekday
         return (0..<7).map { (first - 1 + $0) % 7 + 1 }
     }
 
@@ -146,7 +136,7 @@ struct AlarmView: View {
         guard isOn || phoneOn else { return tr("Off") }
         guard let next = alarm.nextOccurrence(after: .now) else { return "—" }
         let mins = Int(next.timeIntervalSinceNow / 60)
-        return tr("Rings %@, in %lld h %lld min", next.formatted(.dateTime.weekday(.wide).hour().minute()), mins / 60, mins % 60)
+        return tr("Rings %@, in %@", next.wFormatted(.dateTime.weekday(.wide).hour().minute()), Fmt.duration(minutes: Double(mins)))
     }
 
     private func armPhone() {

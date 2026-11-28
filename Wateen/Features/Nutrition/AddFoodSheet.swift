@@ -109,7 +109,7 @@ struct AddFoodSheet: View {
         Button(action: action) {
             VStack(spacing: 6) {
                 Image(systemName: symbol).font(.title3.weight(.semibold)).foregroundStyle(color)
-                Text(LocalizedStringKey(title)).font(.caption.weight(.semibold)).foregroundStyle(.wText)
+                Text(tr(title)).font(.caption.weight(.semibold)).foregroundStyle(.wText)
             }
             .frame(maxWidth: .infinity, minHeight: 72)
             .background(.wSurface, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
@@ -141,7 +141,7 @@ struct Draft: Hashable, Identifiable {
     init() {}
 
     init(item: FoodItem, estimate: Bool = false, savedID: PersistentIdentifier? = nil) {
-        name = item.name; arabicName = item.arabicName; serving = item.serving
+        name = AppLanguage.isArabic ? (item.arabicName ?? item.name) : item.name; arabicName = item.arabicName; serving = item.serving
         kcal = item.kcal; protein = item.protein; carbs = item.carbs; fat = item.fat
         barcode = item.barcode; brand = item.brand
         self.estimate = estimate; self.savedID = savedID; base = item
@@ -168,14 +168,18 @@ struct FoodRow: View {
             HStack(spacing: Spacing.s) {
                 VStack(alignment: .leading, spacing: 2) {
                     HStack(spacing: 6) {
-                        Text(item.name).font(.subheadline.weight(.semibold)).foregroundStyle(.wText)
-                        if let ar = item.arabicName { Text(ar).font(.subheadline).foregroundStyle(.wText2) }
+                        if AppLanguage.isArabic, let ar = item.arabicName {
+                            Text(ar).font(.subheadline.weight(.semibold)).foregroundStyle(.wText)
+                        } else {
+                            Text(item.name).font(.subheadline.weight(.semibold)).foregroundStyle(.wText)
+                            if let ar = item.arabicName { Text(ar).font(.subheadline).foregroundStyle(.wText2) }
+                        }
                     }
-                    Text([item.brand, item.serving].compactMap { $0 }.joined(separator: " · "))
+                    Text([item.brand, Fmt.serving(item.serving)].compactMap { $0 }.joined(separator: " · "))
                         .font(.caption).foregroundStyle(.wText2)
                 }
                 Spacer()
-                Text("\(Int(item.kcal))").font(.subheadline.weight(.bold)).monospacedDigit().foregroundStyle(.wText)
+                Text(Fmt.number(item.kcal)).font(.subheadline.weight(.bold)).monospacedDigit().foregroundStyle(.wText)
                 Text("kcal").font(.caption).foregroundStyle(.wText3)
             }
         }
@@ -196,7 +200,7 @@ struct FoodReviewForm: View {
                 TextField("What did you eat?", text: $draft.name)
                 if draft.base != nil {
                     Stepper(value: Binding(get: { draft.servings }, set: { draft.rescale(to: $0) }), in: 0.5...10, step: 0.5) {
-                        LabeledContent("Servings", value: "\(draft.servings.formatted()) × \(draft.serving)")
+                        LabeledContent("Servings", value: Fmt.decimal(draft.servings, draft.servings == draft.servings.rounded() ? 0 : 2) + " × " + Fmt.serving(draft.serving))
                     }
                 }
                 number("Calories", $draft.kcal, unit: "kcal")
@@ -214,7 +218,7 @@ struct FoodReviewForm: View {
                 if draft.savedID == nil { Toggle("Save to My foods", isOn: $save) }
             }
         }
-        .navigationTitle(draft.estimate ? "Check the estimate" : "Log food")
+        .navigationTitle(tr(draft.estimate ? "Check the estimate" : "Log food"))
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .confirmationAction) {
@@ -226,21 +230,21 @@ struct FoodReviewForm: View {
 
     private func number(_ title: String, _ value: Binding<Double>, unit: String) -> some View {
         HStack {
-            Text(LocalizedStringKey(title))
+            Text(tr(title))
             Spacer()
             TextField("0", value: value, format: .number).keyboardType(.decimalPad)
                 .multilineTextAlignment(.trailing).frame(maxWidth: 100)
-            Text(unit).foregroundStyle(.secondary)
+            Text(tr(unit)).foregroundStyle(.secondary)
         }
     }
 
     private func optionalNumber(_ title: String, _ value: Binding<Double?>) -> some View {
         HStack {
-            Text(LocalizedStringKey(title))
+            Text(tr(title))
             Spacer()
             TextField("0", value: value, format: .number).keyboardType(.decimalPad)
                 .multilineTextAlignment(.trailing).frame(maxWidth: 100)
-            Text("g").foregroundStyle(.secondary)
+            Text(tr("g")).foregroundStyle(.secondary)
         }
     }
 }
@@ -353,7 +357,7 @@ struct DescribeMealSheet: View {
                     TextField("e.g. a plate of chicken kabsa and a laban, or نص دجاج مع رز", text: $text, axis: .vertical)
                         .lineLimit(3...6)
                 } footer: {
-                    Text(error ?? "Your AI estimates calories and macros. English or Arabic both work.")
+                    Text(tr(error ?? "Your AI estimates calories and macros. English or Arabic both work."))
                         .foregroundStyle(error == nil ? Color.secondary : Palette.alert)
                 }
             }
@@ -427,7 +431,7 @@ struct PhotoMealSheet: View {
                     Button { Task { await run() } } label: {
                         HStack {
                             if working { WateenSpinner(size: 18) }
-                            Text(working ? "Estimating…" : "Estimate")
+                            Text(tr(working ? "Estimating…" : "Estimate"))
                         }
                             .frame(maxWidth: .infinity)
                     }

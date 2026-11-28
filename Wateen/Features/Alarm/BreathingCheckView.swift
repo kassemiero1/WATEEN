@@ -52,7 +52,7 @@ struct BreathingCheckView: View {
                     .frame(width: 280, height: 280)
                     .scaleEffect(scale)
                     .shadow(color: CategoryGradient.ai[1].opacity(0.45), radius: 30)
-                Text(LocalizedStringKey(label)).font(.title3.weight(.semibold)).foregroundStyle(.white)
+                Text(tr(label)).font(.title3.weight(.semibold)).foregroundStyle(.white)
             }
             .contentShape(Circle())
             .gesture(DragGesture(minimumDistance: 0)
@@ -139,9 +139,9 @@ struct BreathingCheckView: View {
             Text("Good morning").font(.largeTitle.bold()).foregroundStyle(.wText)
             VStack(alignment: .leading, spacing: Spacing.s) {
                 if let lastCaffeine {
-                    Text("Your last caffeine yesterday was at \(lastCaffeine.formatted(date: .omitted, time: .shortened)).")
+                    Text("Your last caffeine yesterday was at \(lastCaffeine.wTime).")
                 }
-                Text("Tonight, aim to be in bed by \(plan.bedtime.formatted(date: .omitted, time: .shortened)).")
+                Text("Tonight, aim to be in bed by \(plan.bedtime.wTime).")
                 Text("Once the band is on, this is where your recovery score shows up.")
                     .foregroundStyle(.wText3)
             }

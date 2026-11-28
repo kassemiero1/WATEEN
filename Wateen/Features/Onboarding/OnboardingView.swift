@@ -106,7 +106,7 @@ struct OnboardingView: View {
         HStack(spacing: Spacing.s) {
             if step != .welcome && step != .done {
                 Button { go(-1) } label: {
-                    Image(systemName: "chevron.left").frame(width: 20)
+                    Image(systemName: "chevron.backward").frame(width: 20)
                 }
                 .buttonStyle(.wSecondary)
                 .accessibilityLabel("Back")
@@ -209,7 +209,7 @@ struct OnboardingView: View {
                     .font(.system(size: 44, weight: .semibold))
                     .foregroundStyle(selected ? AnyShapeStyle(CategoryGradient.diagonal(CategoryGradient.ai)) : AnyShapeStyle(Palette.textSecondary))
                     .symbolEffect(.bounce, value: selected)
-                Text(LocalizedStringKey(title)).font(.headline).foregroundStyle(.wText)
+                Text(tr(title)).font(.headline).foregroundStyle(.wText)
             }
             .frame(maxWidth: .infinity)
             .padding(.vertical, Spacing.xl)
@@ -252,7 +252,7 @@ struct OnboardingView: View {
             HStack(spacing: Spacing.s) {
                 Image(systemName: symbol).foregroundStyle(color).frame(width: 28).accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(LocalizedStringKey(title)).font(.subheadline.weight(.semibold)).foregroundStyle(.wText)
+                    Text(tr(title)).font(.subheadline.weight(.semibold)).foregroundStyle(.wText)
                     Text(tr(detail)).font(.caption).foregroundStyle(.wText2)
                 }
             }
@@ -296,13 +296,13 @@ struct OnboardingView: View {
                         Text("Activity").font(.subheadline).foregroundStyle(.wText)
                         Spacer()
                         Picker("Activity", selection: $activity) {
-                            ForEach(ActivityLevel.allCases) { Text(LocalizedStringKey($0.title)).tag($0) }
+                            ForEach(ActivityLevel.allCases) { Text(tr($0.title)).tag($0) }
                         }
                         .tint(Palette.textPrimary)
                     }
                     .padding(.vertical, 4)
                     Picker("Goal", selection: $weightGoal) {
-                        ForEach(WeightGoal.allCases) { Text(LocalizedStringKey($0.title)).tag($0) }
+                        ForEach(WeightGoal.allCases) { Text(tr($0.title)).tag($0) }
                     }
                     .pickerStyle(.segmented)
                     .padding(.vertical, 8)
@@ -315,7 +315,7 @@ struct OnboardingView: View {
                     Divider().overlay(.wSeparator)
                     stepperRow("Protein", "\(Int(proteinGoal)) g") { Stepper("", value: $proteinGoal, in: 40...300, step: 5).labelsHidden() }
                     Divider().overlay(.wSeparator)
-                    stepperRow("Water", Hydration.format(waterGoal)) { Stepper("", value: $waterGoal, in: 1000...5000, step: 250).labelsHidden() }
+                    stepperRow("Water", Fmt.water(waterGoal)) { Stepper("", value: $waterGoal, in: 1000...5000, step: 250).labelsHidden() }
                 }
                 .padding(.horizontal, Spacing.m)
                 .background(.wSurface, in: RoundedRectangle(cornerRadius: Radius.card, style: .continuous))
@@ -391,7 +391,7 @@ struct OnboardingView: View {
 
     private func stepperRow<S: View>(_ title: String, _ value: String, @ViewBuilder stepper: () -> S) -> some View {
         HStack {
-            Text(LocalizedStringKey(title)).font(.subheadline).foregroundStyle(.wText)
+            Text(tr(title)).font(.subheadline).foregroundStyle(.wText)
             Spacer()
             Text(value).font(.subheadline.weight(.semibold)).monospacedDigit().foregroundStyle(.wText)
                 .contentTransition(.numericText())
@@ -432,8 +432,8 @@ struct OnboardingView: View {
     private func stepLayout<C: View>(title: String, subtitle: String, @ViewBuilder content: () -> C) -> some View {
         VStack(alignment: .leading, spacing: Spacing.l) {
             VStack(alignment: .leading, spacing: Spacing.xs) {
-                Text(LocalizedStringKey(title)).font(.largeTitle.bold()).foregroundStyle(.wText).accessibilityAddTraits(.isHeader)
-                Text(LocalizedStringKey(subtitle)).font(.subheadline).foregroundStyle(.wText2).fixedSize(horizontal: false, vertical: true)
+                Text(tr(title)).font(.largeTitle.bold()).foregroundStyle(.wText).accessibilityAddTraits(.isHeader)
+                Text(tr(subtitle)).font(.subheadline).foregroundStyle(.wText2).fixedSize(horizontal: false, vertical: true)
             }
             .padding(.top, Spacing.xl)
             content()

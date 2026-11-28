@@ -10,7 +10,6 @@ struct SettingsView: View {
     @AppStorage(SettingsKey.hijriAdjustment) private var hijriAdjustment = 0
     @AppStorage(SettingsKey.name) private var name = ""
     @AppStorage(SettingsKey.appearance) private var appearance: Appearance = .automatic
-    @AppStorage(AppLanguage.digitsKey) private var arabicIndic = false
     @AppStorage(MorningSummary.notifyKey) private var recoveryReady = false
     @State private var language = AppLanguage.current
     @State private var languageChanged = false
@@ -132,14 +131,10 @@ struct SettingsView: View {
                                                       set: { language = $0; AppLanguage.current = $0; languageChanged = true })) {
                     ForEach(AppLanguage.choices) { Text(verbatim: $0.nativeName).tag($0) }
                 }
-                Picker("Digits", selection: $arabicIndic) {
-                    Text("Western (123)").tag(false)
-                    Text("Arabic-Indic (١٢٣)").tag(true)
-                }
             } header: {
-                Text("Language and digits")
+                Text("Language")
             } footer: {
-                Text(languageChanged ? "Done. A few system texts, like Siri and notifications, switch the next time you open Wateen." : "Arabic switches the whole app to right-to-left. Digits stay Western unless you pick Arabic-Indic.")
+                Text(tr(languageChanged ? "Done. A few system texts, like Siri and notifications, switch the next time you open Wateen." : "Arabic switches the whole app to right-to-left. Numbers stay in Western digits (123)."))
             }
 
             BackupSection()
@@ -147,7 +142,7 @@ struct SettingsView: View {
 
             Section("Appearance") {
                 Picker("Theme", selection: $appearance) {
-                    ForEach(Appearance.allCases) { Text(LocalizedStringKey($0.title)).tag($0) }
+                    ForEach(Appearance.allCases) { Text(tr($0.title)).tag($0) }
                 }
                 .pickerStyle(.segmented)
                 .listRowBackground(Color.clear)
@@ -170,7 +165,7 @@ struct SettingsView: View {
                                         RoundedRectangle(cornerRadius: 14, style: .continuous)
                                             .strokeBorder(appIcon == choice ? Palette.brand : Palette.separator, lineWidth: appIcon == choice ? 2.5 : 1)
                                     }
-                                Text(LocalizedStringKey(choice.title)).font(.caption.weight(.semibold))
+                                Text(tr(choice.title)).font(.caption.weight(.semibold))
                                     .foregroundStyle(appIcon == choice ? Palette.brand : Palette.textSecondary)
                             }
                             .frame(maxWidth: .infinity)
@@ -205,10 +200,10 @@ struct SettingsView: View {
                 Stepper(value: $heightCm, in: 120...230) { LabeledContent("Height", value: "\(Int(heightCm)) cm") }
                 Stepper(value: $weightKg, in: 35...220) { LabeledContent("Weight", value: "\(Int(weightKg)) kg") }
                 Picker("Activity", selection: $activity) {
-                    ForEach(ActivityLevel.allCases) { Text(LocalizedStringKey($0.title)).tag($0) }
+                    ForEach(ActivityLevel.allCases) { Text(tr($0.title)).tag($0) }
                 }
                 Picker("Goal", selection: $goal) {
-                    ForEach(WeightGoal.allCases) { Text(LocalizedStringKey($0.title)).tag($0) }
+                    ForEach(WeightGoal.allCases) { Text(tr($0.title)).tag($0) }
                 }
                 Button("Use \(Int(target.kcal)) kcal · \(Int(target.proteinG)) g protein") {
                     kcalGoal = target.kcal; proteinGoal = target.proteinG
@@ -222,10 +217,10 @@ struct SettingsView: View {
 
             Section {
                 Picker("Ramadan mode", selection: $ramadanMode) {
-                    ForEach(RamadanMode.allCases) { Text(LocalizedStringKey($0.title)).tag($0) }
+                    ForEach(RamadanMode.allCases) { Text(tr($0.title)).tag($0) }
                 }
-                DatePicker("Suhoor ends", selection: timeBinding($suhoorEnd) { RamadanSchedule.suhoorEnd }, displayedComponents: .hourAndMinute)
-                DatePicker("Iftar", selection: timeBinding($iftarTime) { RamadanSchedule.iftar() }, displayedComponents: .hourAndMinute)
+                TimeField("Suhoor ends", date: timeBinding($suhoorEnd) { RamadanSchedule.suhoorEnd })
+                TimeField("Iftar", date: timeBinding($iftarTime) { RamadanSchedule.iftar() })
                 if iftarTime >= 0 {
                     Button("Use sunset in Riyadh for iftar") { iftarTime = -1 }
                 }
@@ -247,7 +242,7 @@ struct SettingsView: View {
 
             Section {
                 Stepper(value: $waterGoal, in: 1000...5000, step: 250) {
-                    LabeledContent("Daily water goal", value: Hydration.format(waterGoal))
+                    LabeledContent("Daily water goal", value: Fmt.water(waterGoal))
                 }
                 Stepper(value: $halfLife, in: 3...8, step: 0.5) {
                     LabeledContent("Caffeine half-life", value: String(format: "%.1f h", halfLife))
