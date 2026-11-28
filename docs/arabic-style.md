@@ -40,19 +40,25 @@ local to be understood across Saudi Arabia.
 ## Terms
 - Recovery = التعافي, Strain = الإجهاد, Sleep need = احتياجك من النوم, Sleep debt = نقص النوم.
 - HRV = تقلّب النبض (keep "HRV" in charts and where space is tight), Resting HR = نبض الراحة.
-- REM = نوم الأحلام / أحلام, Deep = عميق, Light = خفيف, Awake = صاحي.
+- REM = نوم الأحلام (never «أحلام» alone), Deep = عميق, Light = خفيف, Awake = صاحي.
 - Band = السوار, Sensor = الحساس, Strap = السير, Pair = اقرن, Sync = زامن.
 - Claim tags: Measured = مقاس, Estimate = تقدير, Pattern = نمط; "Likely related, not proven" = غالباً له علاقة، بس مو مثبت.
 - Brand and tech names stay in Latin script: Whoop, Apple Health stays تطبيق الصحة, iPhone in prose = الآيفون.
 - The person is addressed in the masculine by default; cycle-tracking text addresses women (سجّلي، تلبسين).
 
 ## Numbers, dates and units
-Western digits by default (Arabic-Indic is a Settings option). Metric units:
-ملغ، مل، سعرة، نبضة/د، دقيقة، ساعة. 24-hour Riyadh time. The Hijri date (Umm
-al-Qura) is shown in Arabic beside the Gregorian date.
+Western digits (0-9) everywhere, in both languages; there is no Arabic-Indic
+option. Times are 12-hour with ص/م (7:13 ص). Durations: «7 س 13 د», «45 د»,
+«8 س» (a zero part is dropped). Units: ملغ، مل، لتر، غ، سعرة، نبضة/د، ملي ثانية،
+دقيقة. Gregorian calendar for dates; the Hijri date (Umm al-Qura) is shown beside
+it. Every number goes through `Fmt` (Wateen/Services/Fmt.swift); never call
+`.formatted()` or `String(format:)` with the Arabic locale directly.
 
 ## How it's built
 - All UI text lives in `Wateen/Resources/Localizable.xcstrings` (English keys, Saudi Arabic values). Text built in code goes through `tr("English format %@", …)`.
 - The language is chosen in setup (first screen) and in Settings, independent of the iPhone language, and saved. Switching is live for the UI; Siri and notification texts follow on the next launch.
-- Arabic turns on right-to-left layout. Charts with a time axis (hypnogram, dot strips) stay left-to-right, as time runs left to right in both languages.
+- Arabic turns on right-to-left layout. The hypnogram and night bars run right to left (bedtime on the right). Value scales (dot strips) stay left to right.
+- Time-of-day pickers use `TimeField`/`TimeWheelPicker` (the system wheel shows Arabic-Indic digits).
+- The widget reads the language from the App Group (`widget.arabic`) and has its own small string table.
+- `WateenUITests/ArabicAuditTests` renders every screen in Arabic and fails on Latin words outside the brand/unit allowlist or on Arabic-Indic digits. CI publishes the report and screenshots to the `ui-audit` branch.
 - Coach and the meal estimator are told to reply in Saudi dialect when the app is in Arabic (`CoachContext.languageRules`).

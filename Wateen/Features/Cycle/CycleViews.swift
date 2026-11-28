@@ -33,7 +33,7 @@ struct CycleCard: View {
                 }
                 if let day = model.day(on: now), let phase = model.phase(on: now) {
                     HStack(alignment: .lastTextBaseline, spacing: 6) {
-                        Text("Day \(day)").metric(MetricSize.card).foregroundStyle(.wText)
+                        Text(tr("Day %lld", day)).metric(MetricSize.card).foregroundStyle(.wText)
                         Text(tr(phase.title)).font(.subheadline.weight(.semibold)).foregroundStyle(Palette.sleep)
                     }
                     CycleBar(day: day, length: model.averageLength, periodLength: periodLength)
@@ -105,7 +105,7 @@ struct CycleLogSheet: View {
                 }
                 Section {
                     Stepper(value: $periodLength, in: 2...10) {
-                        LabeledContent("Period length", value: "\(periodLength) days")
+                        LabeledContent("Period length", value: tr(periodLength == 1 ? "%lld day" : "%lld days", periodLength))
                     }
                 }
                 if !dates.isEmpty {

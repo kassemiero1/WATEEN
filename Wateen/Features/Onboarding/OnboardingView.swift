@@ -267,9 +267,9 @@ struct OnboardingView: View {
             VStack(spacing: 0) {
                 stepperRow("Born in", "\(birthYear)") { Stepper("", value: $birthYear, in: 1930...2015).labelsHidden() }
                 Divider().overlay(.wSeparator)
-                stepperRow("Height", "\(Int(heightCm)) cm") { Stepper("", value: $heightCm, in: 120...230, step: 1).labelsHidden() }
+                stepperRow("Height", tr("%lld cm", Int(heightCm))) { Stepper("", value: $heightCm, in: 120...230, step: 1).labelsHidden() }
                 Divider().overlay(.wSeparator)
-                stepperRow("Weight", "\(Int(weightKg)) kg") { Stepper("", value: $weightKg, in: 35...220, step: 1).labelsHidden() }
+                stepperRow("Weight", tr("%lld kg", Int(weightKg))) { Stepper("", value: $weightKg, in: 35...220, step: 1).labelsHidden() }
             }
             .padding(.horizontal, Spacing.m)
             .background(.wSurface, in: RoundedRectangle(cornerRadius: Radius.card, style: .continuous))
@@ -311,9 +311,9 @@ struct OnboardingView: View {
                 .background(.wSurface, in: RoundedRectangle(cornerRadius: Radius.card, style: .continuous))
 
                 VStack(spacing: 0) {
-                    stepperRow("Calories", "\(Int(kcalGoal)) kcal") { Stepper("", value: $kcalGoal, in: 1200...4500, step: 50).labelsHidden() }
+                    stepperRow("Calories", Fmt.kcal(kcalGoal)) { Stepper("", value: $kcalGoal, in: 1200...4500, step: 50).labelsHidden() }
                     Divider().overlay(.wSeparator)
-                    stepperRow("Protein", "\(Int(proteinGoal)) g") { Stepper("", value: $proteinGoal, in: 40...300, step: 5).labelsHidden() }
+                    stepperRow("Protein", Fmt.grams(proteinGoal)) { Stepper("", value: $proteinGoal, in: 40...300, step: 5).labelsHidden() }
                     Divider().overlay(.wSeparator)
                     stepperRow("Water", Fmt.water(waterGoal)) { Stepper("", value: $waterGoal, in: 1000...5000, step: 250).labelsHidden() }
                 }
@@ -361,7 +361,7 @@ struct OnboardingView: View {
                 } label: {
                     HStack(spacing: Spacing.xs) {
                         if healthBusy { ProgressView() }
-                        Label(healthBusy ? "Asking Apple Health…" : healthSync ? "Connected to Apple Health" : "Connect Apple Health",
+                        Label(tr(healthBusy ? "Asking Apple Health…" : healthSync ? "Connected to Apple Health" : "Connect Apple Health"),
                               systemImage: healthSync ? "checkmark" : "heart.text.square")
                     }
                     .frame(maxWidth: .infinity)
@@ -470,7 +470,7 @@ struct WelcomeLockup: View {
                     .foregroundStyle(gradient)
                     .environment(\.layoutDirection, .rightToLeft)
                     .mask { InkWipe(progress: ink) }
-                    .accessibilityLabel("Wateen")
+                    .accessibilityLabel(tr("Wateen"))
                 Text("WATEEN")
                     .font(.system(size: 13, weight: .semibold))
                     .tracking(13 * 0.32)

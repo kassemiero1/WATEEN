@@ -53,13 +53,13 @@ struct ActivitiesCard: View {
                         naming = w
                     } label: {
                         row(title: ActivityStore.name(for: w) ?? w.guess,
-                            detail: tr("%@ · %lld min · avg %lld bpm", w.start.wTime, Int(w.minutes.rounded()), Int(w.avgHR)),
-                            trailing: String(format: "%.1f", w.strain), symbol: "figure.run")
+                            detail: tr("%@ · %@ · avg %@", w.start.wTime, Fmt.duration(minutes: w.minutes), Fmt.bpm(w.avgHR)),
+                            trailing: Fmt.decimal(w.strain), symbol: "figure.run")
                     }
                     .buttonStyle(.plain)
                 }
                 ForEach(today) { m in
-                    row(title: m.name, detail: tr("%@ · %lld min · added by you", m.start.wTime, Int(m.minutes)),
+                    row(title: m.name, detail: tr("%@ · %@ · added by you", m.start.wTime, Fmt.duration(minutes: m.minutes)),
                         trailing: nil, symbol: "plus.circle")
                         .contextMenu {
                             Button("Delete", role: .destructive) {
@@ -105,7 +105,7 @@ struct ActivitiesCard: View {
             if let trailing {
                 VStack(alignment: .trailing, spacing: 0) {
                     Text(trailing).font(.system(.title3, design: .rounded).weight(.bold)).monospacedDigit().foregroundStyle(.wText)
-                    Text("strain").font(.caption2).foregroundStyle(.wText2)
+                    Text(tr("strain")).font(.caption2).foregroundStyle(.wText2)
                 }
             }
         }
@@ -127,7 +127,7 @@ struct AddActivitySheet: View {
             Form {
                 TextField("Activity, e.g. Padel", text: $name)
                 DatePicker("Started", selection: $start, in: ...Date.now)
-                Stepper("\(Int(minutes)) min", value: $minutes, in: 5...300, step: 5)
+                Stepper(Fmt.duration(minutes: minutes), value: $minutes, in: 5...300, step: 5)
             }
             .navigationTitle("Add activity")
             .navigationBarTitleDisplayMode(.inline)

@@ -40,19 +40,19 @@ struct AppleHealthImportView: View {
                 } label: {
                     HStack(spacing: Spacing.xs) {
                         if working { ProgressView() }
-                        Text(working ? "Reading your export… this can take a minute" : result == nil ? "Choose the Health export" : "Import a newer export")
+                        Text(tr(working ? "Reading your export… this can take a minute" : result == nil ? "Choose the Health export" : "Import a newer export"))
                     }
                 }
                 .disabled(working)
                 if let error {
-                    Label(error, systemImage: "exclamationmark.triangle.fill")
+                    Label(tr(error), systemImage: "exclamationmark.triangle.fill")
                         .font(.footnote.weight(.semibold)).foregroundStyle(Palette.alert)
                 }
             }
             if let r = result {
                 Section("Imported") {
                     if let a = r.first, let b = r.last {
-                        Text("\(r.days.count) days from \(a.wDate) to \(b.wDate), \(r.nights.count) nights of sleep.")
+                        Text(tr("%lld days from %@ to %@, %lld nights of sleep.", r.days.count, a.wDate, b.wDate, r.nights.count))
                             .font(.footnote)
                     }
                     Text("Sleep nights fill your history where the band and Whoop have none. Apple's HRV is a different measure (SDNN), so it's kept apart and doesn't set your recovery baseline.")
@@ -90,7 +90,7 @@ struct AppleHealthImportView: View {
 
     private func step(_ n: Int, _ text: String) -> some View {
         HStack(alignment: .firstTextBaseline, spacing: Spacing.s) {
-            Text("\(n)").font(.footnote.bold()).foregroundStyle(Palette.onInk)
+            Text(verbatim: String(n)).font(.footnote.bold()).foregroundStyle(Palette.onInk)
                 .frame(width: 22, height: 22).background(Palette.ink, in: Circle())
             Text(tr(text)).font(.subheadline).fixedSize(horizontal: false, vertical: true)
         }

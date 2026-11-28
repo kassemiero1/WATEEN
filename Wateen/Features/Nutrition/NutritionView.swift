@@ -176,7 +176,7 @@ private struct CaffeineCard: View {
                     VStack(alignment: .leading, spacing: 2) {
                         CardTitle(title: "Active now", symbol: "cup.and.saucer.fill", color: Palette.nutrition)
                         HStack(alignment: .lastTextBaseline, spacing: 4) {
-                            Text("\(Int(level.rounded()))").metric(MetricSize.card).foregroundStyle(.wText)
+                            Text(verbatim: String(Int(level.rounded()))).metric(MetricSize.card).foregroundStyle(.wText)
                             Text(tr("mg")).font(.caption).foregroundStyle(.wText2)
                         }
                     }

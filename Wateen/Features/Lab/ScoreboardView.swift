@@ -252,7 +252,7 @@ struct MetricBoardView: View {
                         ForEach(shown) { v in
                             if let x = n.values[v.info.id] {
                                 HStack {
-                                    Text(v.info.name).foregroundStyle(.wText2)
+                                    Text(MethodNames.display(v.info.name)).foregroundStyle(.wText2)
                                     Spacer()
                                     Text(BoardFormat.value(x, board.metric)).monospacedDigit()
                                 }
@@ -280,12 +280,12 @@ struct MetricBoardView: View {
             }
             ForEach(shown) { v in
                 ForEach(rows.filter { $0.values[v.info.id] != nil }) { n in
-                    LineMark(x: .value("Day", n.day), y: .value("Value", n.values[v.info.id]!), series: .value("Who", v.info.name))
-                        .foregroundStyle(by: .value("Who", v.info.name))
+                    LineMark(x: .value("Day", n.day), y: .value("Value", n.values[v.info.id]!), series: .value("Who", MethodNames.display(v.info.name)))
+                        .foregroundStyle(by: .value("Who", MethodNames.display(v.info.name)))
                 }
             }
         }
-        .chartForegroundStyleScale(domain: ["Whoop"] + shown.map { $0.info.name },
+        .chartForegroundStyleScale(domain: ["Whoop"] + shown.map { MethodNames.display($0.info.name) },
                                    range: [Palette.textPrimary] + shown.indices.map { i in
                                        [board.metric.tint, Palette.ai, Palette.caution, Palette.textTertiary][i % 4]
                                    })

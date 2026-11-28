@@ -28,6 +28,7 @@ enum WidgetSync {
             suhoorEndMinutes: RamadanSchedule.suhoorEnd,
             iftarMinutes: RamadanSchedule.iftar(on: now))
         snapshot.save()
+        UserDefaults(suiteName: TodaySnapshot.appGroup)?.set(AppLanguage.isArabic, forKey: "widget.arabic")
         WidgetCenter.shared.reloadAllTimelines()
     }
 }

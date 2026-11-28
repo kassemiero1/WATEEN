@@ -139,9 +139,9 @@ struct BreathingCheckView: View {
             Text("Good morning").font(.largeTitle.bold()).foregroundStyle(.wText)
             VStack(alignment: .leading, spacing: Spacing.s) {
                 if let lastCaffeine {
-                    Text("Your last caffeine yesterday was at \(lastCaffeine.wTime).")
+                    Text(tr("Your last caffeine yesterday was at %@.", lastCaffeine.wTime))
                 }
-                Text("Tonight, aim to be in bed by \(plan.bedtime.wTime).")
+                Text(tr("Tonight, aim to be in bed by %@.", plan.bedtime.wTime))
                 Text("Once the band is on, this is where your recovery score shows up.")
                     .foregroundStyle(.wText3)
             }

@@ -100,16 +100,16 @@ enum AlarmKitBridge {
     }
 
     private static var attributes: AlarmAttributes<WakeMetadata> {
-        let label: LocalizedStringResource = PhoneAlarm.breathCheckOn ? "Breathe to stop" : "Stop"
+        let label = LocalizedStringResource(String.LocalizationValue(tr(PhoneAlarm.breathCheckOn ? "Breathe to stop" : "Stop")))
         let stop = AlarmButton(text: label,
                                textColor: .white, systemImageName: PhoneAlarm.breathCheckOn ? "wind" : "stop.fill")
-        let alert = AlarmPresentation.Alert(title: "Good morning", stopButton: stop)
+        let alert = AlarmPresentation.Alert(title: LocalizedStringResource(String.LocalizationValue(tr("Good morning"))), stopButton: stop)
         return AlarmAttributes(presentation: AlarmPresentation(alert: alert), metadata: WakeMetadata(),
                                tintColor: Color(red: 0.49, green: 0.49, blue: 1))
     }
 
     static func schedule(hour: Int, minute: Int, weekdays: [Int]) async -> String {
-        guard await authorize() else { return "Allow Alarms for Wateen in Settings to use the iPhone alarm." }
+        guard await authorize() else { return tr("Allow Alarms for Wateen in Settings to use the iPhone alarm.") }
         let time = Alarm.Schedule.Relative.Time(hour: hour, minute: minute)
         let all: [Locale.Weekday] = [.sunday, .monday, .tuesday, .wednesday, .thursday, .friday, .saturday]
         let recurrence: Alarm.Schedule.Relative.Recurrence = weekdays.isEmpty ? .never : .weekly(weekdays.map { all[$0 - 1] })
@@ -120,7 +120,7 @@ enum AlarmKitBridge {
                                                                       stopIntent: WakeStopIntent())
             _ = try await AlarmManager.shared.schedule(id: id, configuration: config)
             PhoneAlarm.saveIDs([id])
-            return "iPhone alarm set. It rings even in Silent mode."
+            return tr("iPhone alarm set. It rings even in Silent mode.")
         } catch {
             return tr("iOS didn't accept the alarm: %@", error.localizedDescription)
         }
@@ -170,7 +170,7 @@ enum NotificationAlarm {
     static func schedule(hour: Int, minute: Int, weekdays: [Int]) async -> String {
         let center = UNUserNotificationCenter.current()
         guard (try? await center.requestAuthorization(options: [.alert, .sound])) == true else {
-            return "Allow notifications for Wateen to use the iPhone alarm."
+            return tr("Allow notifications for Wateen to use the iPhone alarm.")
         }
         let days: [Int?] = weekdays.isEmpty ? [nil] : weekdays
         for day in days {
@@ -179,13 +179,13 @@ enum NotificationAlarm {
             let trigger = UNCalendarNotificationTrigger(dateMatching: comps, repeats: day != nil)
             try? await center.add(UNNotificationRequest(identifier: prefix + "main.\(day ?? 0)", content: content(), trigger: trigger))
         }
-        return "iPhone alarm set as a notification. Older iOS can't ring through Silent mode."
+        return tr("iPhone alarm set as a notification. Older iOS can't ring through Silent mode.")
     }
 
     static func content() -> UNMutableNotificationContent {
         let c = UNMutableNotificationContent()
-        c.title = "Good morning"
-        c.body = PhoneAlarm.breathCheckOn ? "Open Wateen and breathe to stop the alarm." : "Time to wake up."
+        c.title = tr("Good morning")
+        c.body = tr(PhoneAlarm.breathCheckOn ? "Open Wateen and breathe to stop the alarm." : "Time to wake up.")
         c.sound = .default
         c.interruptionLevel = .active
         return c

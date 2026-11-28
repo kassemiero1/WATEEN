@@ -61,12 +61,12 @@ struct AIConnectPanel: View {
                         .font(.body.monospaced())
                         Button { reveal.toggle() } label: { Image(systemName: reveal ? "eye.slash" : "eye") }
                             .foregroundStyle(.wText2)
-                            .accessibilityLabel(reveal ? "Hide key" : "Show key")
+                            .accessibilityLabel(tr(reveal ? "Hide key" : "Show key"))
                     }
                 }
                 field("Model") {
                     HStack {
-                        TextField(provider == .compatible ? "e.g. openai/gpt-4o-mini" : "model name", text: $model)
+                        TextField(tr(provider == .compatible ? "e.g. openai/gpt-4o-mini" : "model name"), text: $model)
                             .textInputAutocapitalization(.never).autocorrectionDisabled()
                             .font(.body.monospaced())
                         if !provider.models.isEmpty {
@@ -74,7 +74,7 @@ struct AIConnectPanel: View {
                                 ForEach(provider.models, id: \.self) { m in Button(m) { model = m } }
                             } label: { Image(systemName: "chevron.up.chevron.down") }
                             .foregroundStyle(.wText2)
-                            .accessibilityLabel("Choose a model")
+                            .accessibilityLabel(tr("Choose a model"))
                         }
                     }
                 }
@@ -108,7 +108,7 @@ struct AIConnectPanel: View {
             Button { Task { await test() } } label: {
                 HStack {
                     if testing { ProgressView().tint(Palette.onInk) }
-                    Text(testing ? "Testing…" : (connected && status == nil ? "Test again" : "Test and connect"))
+                    Text(tr(testing ? "Testing…" : (connected && status == nil ? "Test again" : "Test and connect")))
                 }
                 .frame(maxWidth: .infinity)
             }
@@ -121,7 +121,7 @@ struct AIConnectPanel: View {
                     Label(tr("Connected to %@. Coach and AI meal logging are on.", tr(provider.title)), systemImage: "checkmark.circle.fill")
                         .foregroundStyle(Palette.recovery)
                 case .failed(let message):
-                    Label(message, systemImage: "exclamationmark.triangle.fill").foregroundStyle(Palette.alert)
+                    Label(tr(message), systemImage: "exclamationmark.triangle.fill").foregroundStyle(Palette.alert)
                 case nil:
                     if connected {
                         Label(tr("Connected to %@ · %@", tr(AIStore.provider.title), AIStore.model(for: AIStore.provider)), systemImage: "checkmark.circle.fill")
@@ -276,7 +276,7 @@ struct ModelBrowser: View {
                         }
                     }
                 } footer: {
-                    if !loading && error == nil { Text("\(shown.count) of \(models.count) models. Free models have daily limits.") }
+                    if !loading && error == nil { Text(tr("%lld of %lld models. Free models have daily limits.", shown.count, models.count)) }
                 }
             }
             .searchable(text: $search, prompt: "Search models")

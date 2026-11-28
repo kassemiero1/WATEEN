@@ -145,7 +145,7 @@ struct PairingFlow: View {
                 .foregroundStyle(.wText2)
                 .fixedSize(horizontal: false, vertical: true)
             if let link = current.link {
-                Button(link) { help = page == 1 ? .fit : .light }
+                Button(tr(link)) { help = page == 1 ? .fit : .light }
                     .font(.system(size: 14, weight: .semibold))
                     .foregroundStyle(Color(hex: 0x6FB4FF))
                     .frame(minHeight: 44)
@@ -246,7 +246,7 @@ struct PairingFlow: View {
             .accessibilityElement()
             .accessibilityLabel("Page \(page + 1) of \(Self.pages.count)")
             Spacer()
-            Text(current.button.uppercased())
+            Text(tr(current.button).uppercased())
                 .font(.system(size: 13, weight: .bold))
                 .tracking(1.04)
                 .foregroundStyle(.wText)
@@ -254,7 +254,7 @@ struct PairingFlow: View {
                 .contentTransition(.opacity)
                 .accessibilityHidden(true)
             NextRing(fill: fill, ready: ready) { next() }
-                .accessibilityLabel(current.button)
+                .accessibilityLabel(tr(current.button))
         }
     }
 
@@ -444,11 +444,11 @@ private struct HelpSheet: View {
     let kind: PairingFlow.Help
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text(kind == .fit ? "Getting the fit right" : "No blue light?")
+            Text(tr(kind == .fit ? "Getting the fit right" : "No blue light?"))
                 .font(.title3.bold()).foregroundStyle(.wText)
-            Text(kind == .fit
+            Text(tr(kind == .fit
                  ? "Wear the sensor on top of your wrist, about a finger's width above the wrist bone. It should not slide around when you move your arm, and you should still be able to fit a finger under the strap."
-                 : "Charge the sensor for at least 10 minutes, then slide the charger on again. If the band was paired with another phone, remove it from that phone's Bluetooth settings first, and keep it close to this iPhone.")
+                 : "Charge the sensor for at least 10 minutes, then slide the charger on again. If the band was paired with another phone, remove it from that phone's Bluetooth settings first, and keep it close to this iPhone."))
                 .font(.body).foregroundStyle(.wText2)
                 .fixedSize(horizontal: false, vertical: true)
             Spacer(minLength: 0)

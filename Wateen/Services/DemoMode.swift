@@ -73,7 +73,7 @@ struct DemoBadge: View {
                 Label("Demo data", systemImage: "sparkles")
                     .font(.caption.weight(.semibold))
             }
-            .accessibilityLabel("Demo data is showing")
+            .accessibilityLabel(tr("Demo data is showing"))
         }
     }
 }

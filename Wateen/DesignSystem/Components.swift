@@ -28,7 +28,7 @@ struct ClaimTag: View {
             .padding(.horizontal, 7)
             .padding(.vertical, 3)
             .background(.wRaised, in: Capsule())
-            .accessibilityLabel("\(kind.rawValue) value")
+            .accessibilityLabel(tr(kind.rawValue))
     }
 }
 

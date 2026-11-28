@@ -49,13 +49,12 @@ enum MorningSummary {
     }
 
     static func sentence(score: Int, level: RecoveryScore.Level, asleep: Double) -> String {
-        let h = Int(asleep) / 60, m = Int(asleep) % 60
         let advice: String
         switch level {
         case .high: advice = tr("ready to push")
         case .medium: advice = tr("train with care")
         case .low: advice = tr("take it easy")
         }
-        return tr("Recovery %lld%%, %@. You slept %lld h %lld min.", score, advice, h, m)
+        return tr("Recovery %lld%%, %@. You slept %@.", score, advice, Fmt.spokenDuration(minutes: asleep))
     }
 }

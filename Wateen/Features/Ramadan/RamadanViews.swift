@@ -58,14 +58,14 @@ struct RamadanCard: View {
             VStack(alignment: .leading, spacing: Spacing.s) {
                 CardTitle(title: day.state == .fasting ? "Fasting" : "Ramadan · eating window", symbol: "moon.stars.fill", color: Palette.ai)
                 HStack(alignment: .lastTextBaseline, spacing: 6) {
-                    Text("\(h) h \(m) min").metric(MetricSize.card).foregroundStyle(.wText)
+                    Text(Fmt.duration(minutes: Double(h * 60 + m))).metric(MetricSize.card).foregroundStyle(.wText)
                         .contentTransition(.numericText())
-                    Text(day.state == .fasting ? "to iftar" : "until suhoor ends")
+                    Text(tr(day.state == .fasting ? "to iftar" : "until suhoor ends"))
                         .font(.subheadline).foregroundStyle(.wText2)
                 }
                 if let p = day.progress {
                     Meter(value: p, stops: CategoryGradient.ai, height: 8)
-                    Text("Iftar at \(day.iftar.wTime).")
+                    Text(tr("Iftar at %@.", day.iftar.wTime))
                         .font(.footnote).foregroundStyle(.wText2)
                 } else {
                     let need = max(0, waterGoal - waterToday)
@@ -81,7 +81,7 @@ struct RamadanCard: View {
                         else { onLockScreen = await LiveActivities.startFasting(day) }
                     }
                 } label: {
-                    Label(onLockScreen ? "Remove from Lock Screen" : "Show on Lock Screen",
+                    Label(tr(onLockScreen ? "Remove from Lock Screen" : "Show on Lock Screen"),
                           systemImage: onLockScreen ? "xmark" : "lock.iphone")
                         .frame(maxWidth: .infinity)
                 }

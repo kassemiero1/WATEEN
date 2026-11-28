@@ -9,6 +9,8 @@ struct WateenLiveActivity: Widget {
         ActivityConfiguration(for: WateenActivityAttributes.self) { context in
             LockScreenActivity(kind: context.attributes.kind, state: context.state)
                 .padding(16)
+                .environment(\.locale, WL.locale)
+                .environment(\.layoutDirection, WL.arabic ? .rightToLeft : .leftToRight)
                 .activityBackgroundTint(Color.black.opacity(0.55))
                 .activitySystemActionForegroundColor(.white)
         } dynamicIsland: { context in

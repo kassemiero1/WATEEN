@@ -46,7 +46,7 @@ struct WhoopImportPanel: View {
             } label: {
                 HStack(spacing: Spacing.xs) {
                     if working { ProgressView() }
-                    Label(working ? "Reading your export…" : result == nil ? "Choose the Whoop export" : "Import a newer export",
+                    Label(tr(working ? "Reading your export…" : result == nil ? "Choose the Whoop export" : "Import a newer export"),
                           systemImage: "square.and.arrow.down")
                 }
                 .frame(maxWidth: .infinity)
@@ -55,7 +55,7 @@ struct WhoopImportPanel: View {
             .disabled(working)
 
             if let error {
-                Label(error, systemImage: "exclamationmark.triangle.fill")
+                Label(tr(error), systemImage: "exclamationmark.triangle.fill")
                     .font(.footnote.weight(.semibold)).foregroundStyle(Palette.alert)
             }
 
@@ -107,7 +107,7 @@ struct WhoopImportPanel: View {
 
     private func step(_ n: Int, _ text: String) -> some View {
         HStack(alignment: .firstTextBaseline, spacing: Spacing.s) {
-            Text("\(n)").font(.footnote.bold()).foregroundStyle(Palette.onInk)
+            Text(verbatim: String(n)).font(.footnote.bold()).foregroundStyle(Palette.onInk)
                 .frame(width: 22, height: 22).background(Palette.ink, in: Circle())
             Text(tr(text)).font(.subheadline).foregroundStyle(.wText).fixedSize(horizontal: false, vertical: true)
         }
@@ -122,9 +122,9 @@ struct WhoopImportPanel: View {
                 Text(tr("%lld days from %@ to %@, %lld nights and %lld workouts.", r.days.count, a.wDate, b.wDate, nights.count, r.workouts.count))
                     .font(.footnote).foregroundStyle(.wText2)
             }
-            Text(nights.filter { $0.rmssd != nil && $0.restingHR != nil }.count >= 3
+            Text(tr(nights.filter { $0.rmssd != nil && $0.restingHR != nil }.count >= 3
                  ? "Your recent nights set your starting baseline, so recovery works from your first night with the band."
-                 : "Not enough nights with HRV and resting heart rate to set a baseline yet.")
+                 : "Not enough nights with HRV and resting heart rate to set a baseline yet."))
                 .font(.footnote).foregroundStyle(.wText2)
                 .fixedSize(horizontal: false, vertical: true)
         }

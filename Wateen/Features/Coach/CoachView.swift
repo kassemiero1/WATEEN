@@ -96,7 +96,7 @@ struct CoachView: View {
                 if connected && !messages.isEmpty {
                     ToolbarItem(placement: .topBarTrailing) {
                         Button { request?.cancel(); messages = []; error = nil } label: { Image(systemName: "square.and.pencil") }
-                            .accessibilityLabel("New conversation")
+                            .accessibilityLabel(tr("New conversation"))
                     }
                 }
             }
@@ -120,7 +120,7 @@ struct CoachView: View {
                         .frame(width: 44, height: 44)
                         .background(Palette.ink, in: Circle())
                 }
-                .accessibilityLabel("Stop")
+                .accessibilityLabel(tr("Stop"))
             } else {
                 Button { send(draft) } label: {
                     Image(systemName: "arrow.up")
@@ -130,7 +130,7 @@ struct CoachView: View {
                         .background(canSend ? Palette.ink : Palette.raised, in: Circle())
                 }
                 .disabled(!canSend)
-                .accessibilityLabel("Send")
+                .accessibilityLabel(tr("Send"))
             }
         }
     }
@@ -195,7 +195,7 @@ struct CoachView: View {
     private func claim(_ kind: ClaimChip.Kind, _ text: String) -> some View {
         HStack(alignment: .firstTextBaseline, spacing: Spacing.xs) {
             ClaimChip(kind: kind)
-            Text(text)
+            Text(tr(text))
         }
     }
 }
@@ -256,8 +256,8 @@ struct WeeklySummaryCard: View {
                     PendingNote(text: "Log meals, water and caffeine and your weekly averages show up here.")
                 } else {
                     HStack(spacing: Spacing.xs) {
-                        StatTile(value: loggedDays > 0 ? "\(Int(kcal))" : nil, label: "kcal / day")
-                        StatTile(value: loggedDays > 0 ? "\(Int(protein)) g" : nil, label: "protein / day")
+                        StatTile(value: loggedDays > 0 ? Fmt.number(kcal) : nil, label: "kcal / day")
+                        StatTile(value: loggedDays > 0 ? Fmt.grams(protein) : nil, label: "protein / day")
                         StatTile(value: Fmt.water(water), label: "water / day")
                     }
                     Text(summary(kcal: kcal, protein: protein, water: water, caffeine: caffeine, days: loggedDays))

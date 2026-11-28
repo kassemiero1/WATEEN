@@ -39,6 +39,19 @@ private enum W {
     static let ai = [Color(red: 0.66, green: 0.55, blue: 1), Color(red: 0.49, green: 0.49, blue: 1), Color(red: 0.29, green: 0.61, blue: 1)]
 }
 
+/// The widget follows the app's language (written by the app to the App
+/// Group), with Western digits like the app.
+enum WL {
+    static var arabic: Bool { UserDefaults(suiteName: TodaySnapshot.appGroup)?.bool(forKey: "widget.arabic") ?? false }
+    static var locale: Locale { Locale(identifier: arabic ? "ar_SA@calendar=gregorian;numbers=latn" : "en_SA") }
+    static let ar: [String: String] = [
+        "kcal left": "سعرة باقية", "Iftar": "الإفطار", "Suhoor ends": "ينتهي السحور",
+        "Water": "الموية", "Protein": "البروتين", "L": "لتر", "g": "غ",
+    ]
+    static func t(_ s: String) -> String { arabic ? (ar[s] ?? s) : s }
+    static func d(_ v: Double) -> String { String(format: "%.1f", locale: Locale(identifier: "en_US_POSIX"), v) }
+}
+
 struct WateenWidgetView: View {
     let entry: Entry
     @Environment(\.widgetFamily) private var family
@@ -60,9 +73,9 @@ struct WateenWidgetView: View {
                     .stroke(AngularGradient(colors: W.nutrition, center: .center), style: StrokeStyle(lineWidth: 9, lineCap: .round))
                     .rotationEffect(.degrees(-90))
                 VStack(spacing: 0) {
-                    Text("\(Int(max(0, goal - kcal)))").font(.system(.title3, design: .rounded).weight(.bold)).monospacedDigit()
+                    Text(verbatim: "\(Int(max(0, goal - kcal)))").font(.system(.title3, design: .rounded).weight(.bold)).monospacedDigit()
                         .minimumScaleFactor(0.6)
-                    Text("kcal left").font(.caption2).foregroundStyle(.secondary)
+                    Text(verbatim: WL.t("kcal left")).font(.caption2).foregroundStyle(.secondary)
                 }
             }
             .frame(width: family == .systemSmall ? 84 : 96, height: family == .systemSmall ? 84 : 96)
@@ -74,16 +87,16 @@ struct WateenWidgetView: View {
                     if let s, s.ramadan {
                         let f = FastingDay(now: entry.date, suhoorEndMinutes: s.suhoorEndMinutes, iftarMinutes: s.iftarMinutes)
                         Label {
-                            Text(f.state == .fasting ? "Iftar " : "Suhoor ends ") + Text(f.nextChange, style: .relative)
+                            Text(verbatim: WL.t(f.state == .fasting ? "Iftar" : "Suhoor ends") + " ") + Text(f.nextChange, style: .relative)
                         } icon: { Image(systemName: "moon.stars.fill").foregroundStyle(LinearGradient(colors: W.ai, startPoint: .leading, endPoint: .trailing)) }
                         .font(.caption.weight(.semibold))
                     }
-                    row("Water", "\(String(format: "%.1f", water / 1000)) / \(String(format: "%.1f", waterGoal / 1000)) L", value: water / waterGoal, colors: W.water)
-                    row("Protein", "\(Int(today ? (s?.protein ?? 0) : 0)) / \(Int(s?.proteinGoal ?? 140)) g",
+                    row(WL.t("Water"), "\(WL.d(water / 1000)) / \(WL.d(waterGoal / 1000)) \(WL.t("L"))", value: water / waterGoal, colors: W.water)
+                    row(WL.t("Protein"), "\(Int(today ? (s?.protein ?? 0) : 0)) / \(Int(s?.proteinGoal ?? 140)) \(WL.t("g"))",
                         value: (today ? (s?.protein ?? 0) : 0) / max(s?.proteinGoal ?? 140, 1), colors: W.nutrition)
                     HStack(spacing: 4) {
                         Image(systemName: "cup.and.saucer.fill").foregroundStyle(W.nutrition[2])
-                        Text("\(Int(caffeine)) mg caffeine active").foregroundStyle(.secondary)
+                        Text(verbatim: WL.arabic ? "\(Int(caffeine)) ملغ كافيين نشط" : "\(Int(caffeine)) mg caffeine active").foregroundStyle(.secondary)
                     }
                     .font(.caption2)
                 }
@@ -92,22 +105,24 @@ struct WateenWidgetView: View {
         .overlay(alignment: .bottom) {
             if family == .systemSmall {
                 HStack(spacing: 8) {
-                    Label("\(String(format: "%.1f", water / 1000)) L", systemImage: "drop.fill").foregroundStyle(W.water[1])
-                    Label("\(Int(caffeine))", systemImage: "cup.and.saucer.fill").foregroundStyle(W.nutrition[2])
+                    Label { Text(verbatim: "\(WL.d(water / 1000)) \(WL.t("L"))") } icon: { Image(systemName: "drop.fill") }.foregroundStyle(W.water[1])
+                    Label { Text(verbatim: "\(Int(caffeine))") } icon: { Image(systemName: "cup.and.saucer.fill") }.foregroundStyle(W.nutrition[2])
                 }
                 .font(.caption2.weight(.semibold))
                 .labelStyle(.titleAndIcon)
             }
         }
+        .environment(\.layoutDirection, WL.arabic ? .rightToLeft : .leftToRight)
+        .environment(\.locale, WL.locale)
         .containerBackground(for: .widget) { Color(uiColor: .systemBackground) }
     }
 
     private func row(_ title: String, _ value: String, value v: Double, colors: [Color]) -> some View {
         VStack(alignment: .leading, spacing: 3) {
             HStack {
-                Text(title).font(.caption2.weight(.semibold)).foregroundStyle(.secondary)
+                Text(verbatim: title).font(.caption2.weight(.semibold)).foregroundStyle(.secondary)
                 Spacer()
-                Text(value).font(.caption2.weight(.semibold)).monospacedDigit()
+                Text(verbatim: value).font(.caption2.weight(.semibold)).monospacedDigit()
             }
             GeometryReader { geo in
                 ZStack(alignment: .leading) {
@@ -126,8 +141,8 @@ struct WateenTodayWidget: Widget {
         StaticConfiguration(kind: "WateenToday", provider: Provider()) { entry in
             WateenWidgetView(entry: entry)
         }
-        .configurationDisplayName("Today's fuel")
-        .description("Calories left, water and caffeine still active.")
+        .configurationDisplayName(WL.arabic ? "أكلك وموية اليوم" : "Today's fuel")
+        .description(WL.arabic ? "السعرات الباقية والموية والكافيين اللي باقي مفعوله." : "Calories left, water and caffeine still active.")
         .supportedFamilies([.systemSmall, .systemMedium])
     }
 }

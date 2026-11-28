@@ -37,7 +37,7 @@ enum HealthSync {
     /// Why the last request failed, in plain words (nil if it worked).
     static var lastProblem: String?
 
-    static let signingMessage = "This copy of Wateen was signed without the Apple Health permission, so iOS won't let it ask. That comes from the free Apple ID signing in iLoader, not from your settings. Everything else works; Health sync stays off."
+    static var signingMessage: String { tr("This copy of Wateen was signed without the Apple Health permission, so iOS won't let it ask. That comes from the free Apple ID signing in iLoader, not from your settings. Everything else works; Health sync stays off.") }
 
     static func requestAccess() async -> Bool {
         guard isAvailable else { return false }
@@ -59,7 +59,7 @@ enum HealthSync {
             }
             guard answered else {
                 signingBlocked = true
-                lastProblem = "Apple Health didn't answer. " + signingMessage
+                lastProblem = tr("Apple Health didn't answer.") + " " + signingMessage
                 return false
             }
             lastProblem = nil

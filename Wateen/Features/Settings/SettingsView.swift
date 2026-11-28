@@ -61,7 +61,7 @@ struct SettingsView: View {
                     HStack {
                         Label("AI", systemImage: "sparkles")
                         Spacer()
-                        Text(aiConnected ? AIStore.provider.title : "Not connected").foregroundStyle(.secondary)
+                        Text(tr(aiConnected ? AIStore.provider.title : "Not connected")).foregroundStyle(.secondary)
                     }
                 }
             } footer: {
@@ -73,14 +73,14 @@ struct SettingsView: View {
                     HStack {
                         Label("Import from Whoop", systemImage: "square.and.arrow.down")
                         Spacer()
-                        Text(BandStore.shared.savedImport() == nil ? "" : "Imported").foregroundStyle(.secondary)
+                        Text(BandStore.shared.savedImport() == nil ? "" : tr("Imported")).foregroundStyle(.secondary)
                     }
                 }
                 NavigationLink { AppleHealthImportView() } label: {
                     HStack {
                         Label("Import from Apple Health", systemImage: "heart.text.square")
                         Spacer()
-                        Text(!BandStore.shared.hasAppleImport ? "" : "Imported").foregroundStyle(.secondary)
+                        Text(!BandStore.shared.hasAppleImport ? "" : tr("Imported")).foregroundStyle(.secondary)
                     }
                 }
             } footer: {
@@ -108,9 +108,9 @@ struct SettingsView: View {
             } header: {
                 Text("Apple Health")
             } footer: {
-                Text(healthNote ?? (HealthSync.isAvailable
+                Text(tr(healthNote ?? (HealthSync.isAvailable
                      ? "Water, caffeine and meal calories and macros go to Health as you log them. Deleting an entry here removes it there."
-                     : (HealthSync.signingBlocked ? HealthSync.signingMessage : "This install has no Apple Health access. Use the main IPA to turn it on.")))
+                     : (HealthSync.signingBlocked ? HealthSync.signingMessage : "This install has no Apple Health access. Use the main IPA to turn it on."))))
             }
 
             Section {
@@ -178,7 +178,7 @@ struct SettingsView: View {
             } header: {
                 Text("App icon")
             } footer: {
-                Text(iconError ? "iOS didn't allow the icon change. Try again." : "Automatic follows your iPhone's light or dark icon style.")
+                Text(tr(iconError ? "iOS didn't allow the icon change. Try again." : "Automatic follows your iPhone's light or dark icon style."))
             }
 
             Section("You") {
@@ -197,15 +197,15 @@ struct SettingsView: View {
 
             Section {
                 Stepper(value: $birthYear, in: 1930...2015) { LabeledContent("Born in", value: String(birthYear)) }
-                Stepper(value: $heightCm, in: 120...230) { LabeledContent("Height", value: "\(Int(heightCm)) cm") }
-                Stepper(value: $weightKg, in: 35...220) { LabeledContent("Weight", value: "\(Int(weightKg)) kg") }
+                Stepper(value: $heightCm, in: 120...230) { LabeledContent("Height", value: tr("%lld cm", Int(heightCm))) }
+                Stepper(value: $weightKg, in: 35...220) { LabeledContent("Weight", value: tr("%lld kg", Int(weightKg))) }
                 Picker("Activity", selection: $activity) {
                     ForEach(ActivityLevel.allCases) { Text(tr($0.title)).tag($0) }
                 }
                 Picker("Goal", selection: $goal) {
                     ForEach(WeightGoal.allCases) { Text(tr($0.title)).tag($0) }
                 }
-                Button("Use \(Int(target.kcal)) kcal · \(Int(target.proteinG)) g protein") {
+                Button(tr("Use %lld kcal · %lld g protein", Int(target.kcal), Int(target.proteinG))) {
                     kcalGoal = target.kcal; proteinGoal = target.proteinG
                     carbsGoal = target.carbsG; fatGoal = target.fatG
                 }
@@ -232,7 +232,7 @@ struct SettingsView: View {
 
             Section {
                 Stepper(value: $hijriAdjustment, in: -2...2) {
-                    LabeledContent("Adjustment", value: hijriAdjustment == 0 ? "None" : String(format: "%+d day%@", hijriAdjustment, abs(hijriAdjustment) == 1 ? "" : "s"))
+                    LabeledContent("Adjustment", value: hijriAdjustment == 0 ? tr("None") : (hijriAdjustment > 0 ? "+" : "−") + tr(abs(hijriAdjustment) == 1 ? "%lld day" : "%lld days", abs(hijriAdjustment)))
                 }
             } header: {
                 Text("Hijri date")
@@ -245,22 +245,22 @@ struct SettingsView: View {
                     LabeledContent("Daily water goal", value: Fmt.water(waterGoal))
                 }
                 Stepper(value: $halfLife, in: 3...8, step: 0.5) {
-                    LabeledContent("Caffeine half-life", value: String(format: "%.1f h", halfLife))
+                    LabeledContent("Caffeine half-life", value: Fmt.duration(hours: halfLife))
                 }
                 Stepper(value: $threshold, in: 20...150, step: 10) {
-                    LabeledContent("Sleep-friendly level", value: "\(Int(threshold)) mg")
+                    LabeledContent("Sleep-friendly level", value: Fmt.mg(threshold))
                 }
                 Stepper(value: $kcalGoal, in: 1200...4500, step: 50) {
-                    LabeledContent("Daily calories", value: "\(Int(kcalGoal)) kcal")
+                    LabeledContent("Daily calories", value: Fmt.kcal(kcalGoal))
                 }
                 Stepper(value: $proteinGoal, in: 40...300, step: 5) {
-                    LabeledContent("Protein", value: "\(Int(proteinGoal)) g")
+                    LabeledContent("Protein", value: Fmt.grams(proteinGoal))
                 }
                 Stepper(value: $carbsGoal, in: 50...500, step: 10) {
-                    LabeledContent("Carbs", value: "\(Int(carbsGoal)) g")
+                    LabeledContent("Carbs", value: Fmt.grams(carbsGoal))
                 }
                 Stepper(value: $fatGoal, in: 20...200, step: 5) {
-                    LabeledContent("Fat", value: "\(Int(fatGoal)) g")
+                    LabeledContent("Fat", value: Fmt.grams(fatGoal))
                 }
             } header: {
                 Text("Nutrition")

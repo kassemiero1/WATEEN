@@ -277,7 +277,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "عشان تستخدم منبّه الآيفون، اسمح لوتين بالمنبّهات من الإعدادات."
+            "value": "فعّل المنبهات لوتين من الإعدادات عشان يشتغل منبه الآيفون."
           }
         }
       }
@@ -287,7 +287,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "عشان تستخدم منبّه الآيفون، اسمح لوتين بالإشعارات."
+            "value": "فعّل الإشعارات لوتين عشان يشتغل منبه الآيفون."
           }
         }
       }
@@ -6018,7 +6018,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "منبّه الآيفون انضبط كتنبيه. نسخ iOS القديمة ما ترن في الصامت."
+            "value": "انضبط منبه الآيفون كإشعار. نسخ iOS القديمة ما ترن والجوال صامت."
           }
         }
       }
@@ -6028,7 +6028,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "انضبط منبّه الآيفون. يرن حتى لو الجوال صامت."
+            "value": "انضبط منبه الآيفون. يرن حتى لو الجوال صامت."
           }
         }
       }
@@ -9667,6 +9667,266 @@
           "stringUnit": {
             "state": "translated",
             "value": "حرارة جلدك %@° عن معدلك."
+          }
+        }
+      }
+    },
+    "%@, %@": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@، %@"
+          }
+        }
+      }
+    },
+    "%@ · %@ · avg %@": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ · %@ · متوسط %@"
+          }
+        }
+      }
+    },
+    "%@ · %@ · added by you": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ · %@ · أضفته أنت"
+          }
+        }
+      }
+    },
+    "ending %@": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ينتهي بـ %@"
+          }
+        }
+      }
+    },
+    "%lld entries": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld إدخال"
+          }
+        }
+      }
+    },
+    "%@ more %@ (better)": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "زيادة %@ في %@ (أحسن)"
+          }
+        }
+      }
+    },
+    "%@ more %@ (worse)": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "زيادة %@ في %@ (أسوأ)"
+          }
+        }
+      }
+    },
+    "%@ less %@ (better)": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "نقص %@ في %@ (أحسن)"
+          }
+        }
+      }
+    },
+    "%@ less %@ (worse)": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "نقص %@ في %@ (أسوأ)"
+          }
+        }
+      }
+    },
+    "(better)": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "(أحسن)"
+          }
+        }
+      }
+    },
+    "(worse)": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "(أسوأ)"
+          }
+        }
+      }
+    },
+    "in use": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "المستخدمة الحين"
+          }
+        }
+      }
+    },
+    "%lld nights": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld ليلة"
+          }
+        }
+      }
+    },
+    "v%@": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "نسخة %@"
+          }
+        }
+      }
+    },
+    "charging": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يشحن"
+          }
+        }
+      }
+    },
+    "%lld cm": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld سم"
+          }
+        }
+      }
+    },
+    "%lld kg": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld كجم"
+          }
+        }
+      }
+    },
+    "Logged %@ of water.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "سجّلت %@ موية."
+          }
+        }
+      }
+    },
+    "Logged %@, %@ of caffeine.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "سجّلت %@، %@ كافيين."
+          }
+        }
+      }
+    },
+    "Logged %@, %@.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "سجّلت %@، %@."
+          }
+        }
+      }
+    },
+    "Apple Health didn't answer.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تطبيق الصحة ما رد."
+          }
+        }
+      }
+    },
+    "Recovery %lld%%, %@. You slept %@.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "التعافي %lld%%، %@. نمت %@."
+          }
+        }
+      }
+    },
+    "Adds water to today's log in Wateen.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يضيف موية لسجل اليوم في وتين."
+          }
+        }
+      }
+    },
+    "Adds a caffeinated drink to today's log in Wateen.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يضيف مشروب فيه كافيين لسجل اليوم في وتين."
+          }
+        }
+      }
+    },
+    "Adds a meal with its calories (and protein, if you know it) to Wateen.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يضيف وجبة بسعراتها (والبروتين لو تعرفه) في وتين."
+          }
+        }
+      }
+    },
+    "Tells you this morning's recovery, sleep and strain from Wateen.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يعطيك تعافي الصباح ونومك ومجهودك من وتين."
           }
         }
       }
