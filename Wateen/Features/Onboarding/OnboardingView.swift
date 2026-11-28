@@ -46,17 +46,24 @@ struct OnboardingView: View {
             VStack(spacing: 0) {
                 if step != .welcome && step != .done { progress.padding(.top, Spacing.s) }
                 ZStack {
-                    content
+                    if step != .band { content
                         .id(step)
                         .transition(reduceMotion ? .opacity : .asymmetric(
                             insertion: .move(edge: forward ? .trailing : .leading).combined(with: .opacity),
                             removal: .move(edge: forward ? .leading : .trailing).combined(with: .opacity)))
+                    }
                 }
                 .frame(maxHeight: .infinity)
                 controls
             }
             .padding(.horizontal, Spacing.l)
             .padding(.bottom, Spacing.m)
+            .opacity(step == .band ? 0 : 1)
+
+            if step == .band {
+                PairingFlow(onBack: { go(-1) }, onSkip: { go(1) }, onFinish: { go(1) })
+                    .transition(.opacity)
+            }
         }
         .interactiveDismissDisabled()
     }
@@ -147,7 +154,7 @@ struct OnboardingView: View {
         case .goals: goalsStep
         case .health: healthStep
         case .ai: aiStep
-        case .band: bandStep
+        case .band: EmptyView()
         case .done: doneStep
         }
     }
@@ -155,14 +162,7 @@ struct OnboardingView: View {
     private var welcome: some View {
         VStack(spacing: Spacing.l) {
             Spacer()
-            DrawnMark(size: 120)
-            VStack(spacing: Spacing.xs) {
-                Text("Wateen").font(.largeTitle.bold()).foregroundStyle(.wText)
-                Text("وتين").font(.title2.weight(.semibold)).foregroundStyle(.wText2)
-            }
-            Text("Understand your body. Own your day.")
-                .font(.headline).foregroundStyle(.wText2)
-                .multilineTextAlignment(.center)
+            WelcomeLockup()
             Spacer()
             Text("Everything Wateen measures and works out stays on this iPhone.")
                 .font(.footnote).foregroundStyle(.wText3)
@@ -173,8 +173,8 @@ struct OnboardingView: View {
     private var sexStep: some View {
         stepLayout(title: "About you", subtitle: "This sets your baselines and which features Wateen turns on. You can change it later.") {
             HStack(spacing: Spacing.s) {
-                choiceCard(.man, title: "Man", symbol: "figure.stand")
-                choiceCard(.woman, title: "Woman", symbol: "figure.stand.dress")
+                choiceCard(.man, title: "Male", symbol: "figure.stand")
+                choiceCard(.woman, title: "Female", symbol: "figure.stand.dress")
             }
         }
     }
@@ -377,18 +377,6 @@ struct OnboardingView: View {
         .padding(.vertical, 10)
     }
 
-    private var bandStep: some View {
-        stepLayout(title: "Pair your band", subtitle: "Put your Whoop 5.0 on and keep it close to this iPhone.") {
-            VStack(spacing: Spacing.l) {
-                PairingPulse()
-                    .frame(height: 200)
-                Text("Pairing arrives with the Bluetooth update. You can pair later from Health.")
-                    .font(.footnote).foregroundStyle(.wText2)
-                    .multilineTextAlignment(.center)
-            }
-        }
-    }
-
     private var doneStep: some View {
         VStack(spacing: Spacing.l) {
             Spacer()
@@ -421,6 +409,81 @@ struct OnboardingView: View {
 }
 
 // MARK: - Animations
+
+/// Welcome: the waw draws itself, moves up, then وتين in El Messiri Bold is
+/// revealed by an ink wipe from right to left, the way Arabic is written.
+struct WelcomeLockup: View {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.colorScheme) private var scheme
+    @State private var lifted = false
+    @State private var ink: CGFloat = 0
+    @State private var latin = false
+    @State private var tagline = false
+
+    private var gradient: LinearGradient {
+        scheme == .dark
+            ? LinearGradient(colors: [Color(hex: 0xA98BFF), Color(hex: 0x7C7CFF), Color(hex: 0x4A9BFF)], startPoint: .leading, endPoint: .trailing)
+            : LinearGradient(colors: [Color(hex: 0x7C5CFF), Color(hex: 0x3D6BEF)], startPoint: .leading, endPoint: .trailing)
+    }
+
+    var body: some View {
+        VStack(spacing: Spacing.m) {
+            DrawnMark(size: 104)
+                .offset(y: lifted ? 0 : 70)
+            VStack(spacing: Spacing.s) {
+                Text("وتين")
+                    .font(.custom("ElMessiri-Bold", size: 64, relativeTo: .largeTitle))
+                    .foregroundStyle(gradient)
+                    .environment(\.layoutDirection, .rightToLeft)
+                    .mask { InkWipe(progress: ink) }
+                    .accessibilityLabel("Wateen")
+                Text("WATEEN")
+                    .font(.system(size: 13, weight: .semibold))
+                    .tracking(13 * 0.32)
+                    .foregroundStyle(.wText2)
+                    .opacity(latin ? 1 : 0)
+                    .offset(y: latin ? 0 : 8)
+                    .accessibilityHidden(true)
+                Text("Understand your body. Own your day.")
+                    .font(.headline).foregroundStyle(.wText2)
+                    .multilineTextAlignment(.center)
+                    .opacity(tagline ? 1 : 0)
+                    .offset(y: tagline ? 0 : 8)
+                    .padding(.top, Spacing.xs)
+            }
+            .opacity(lifted ? 1 : 0)
+        }
+        .onAppear {
+            if reduceMotion { lifted = true; ink = 1; latin = true; tagline = true; return }
+            withAnimation(.spring(response: 0.7, dampingFraction: 0.9).delay(1.5)) { lifted = true }
+            withAnimation(.timingCurve(0.45, 0, 0.25, 1, duration: 1.5).delay(1.8)) { ink = 1 }
+            withAnimation(.easeOut(duration: 0.6).delay(3.2)) { latin = true }
+            withAnimation(.easeOut(duration: 0.6).delay(3.32)) { tagline = true }
+        }
+    }
+}
+
+/// Mask strip [clear | 10 % soft edge | black] sliding left, so ink appears
+/// from the right edge and runs leftwards.
+private struct InkWipe: View, Animatable {
+    var progress: CGFloat
+    var animatableData: CGFloat {
+        get { progress }
+        set { progress = newValue }
+    }
+
+    var body: some View {
+        GeometryReader { geo in
+            let w = geo.size.width
+            HStack(spacing: 0) {
+                Color.clear.frame(width: w)
+                LinearGradient(colors: [.clear, .black], startPoint: .leading, endPoint: .trailing).frame(width: w * 0.1)
+                Color.black.frame(width: w)
+            }
+            .offset(x: -w * 1.1 * progress)
+        }
+    }
+}
 
 /// The waw mark drawing itself, then breathing softly.
 struct DrawnMark: View {

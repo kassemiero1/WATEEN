@@ -133,8 +133,8 @@ struct SettingsView: View {
             Section("You") {
                 Picker("Sex", selection: $sex) {
                     Text("Not set").tag(Sex.unset)
-                    Text("Man").tag(Sex.man)
-                    Text("Woman").tag(Sex.woman)
+                    Text("Male").tag(Sex.man)
+                    Text("Female").tag(Sex.woman)
                 }
                 if sex == .woman { Toggle("Cycle tracking", isOn: $cycle) }
                 Toggle("Caffeine", isOn: $caffeine)
