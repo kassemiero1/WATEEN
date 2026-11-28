@@ -30,17 +30,24 @@ public struct Epoch: Hashable, Sendable, Codable {
 
     /// Folds records into epochs, sorted by time.
     public static func build(from records: [BandRecord]) -> [Epoch] {
-        let groups = Dictionary(grouping: records, by: { bucket($0.time) })
+        // Steps are a running counter: credit each increment to the epoch it lands in.
+        var stepsIn: [Date: Int] = [:]
+        let sorted = records.sorted { $0.time < $1.time }
+        var last: Int?
+        for r in sorted {
+            guard let s = r.steps else { continue }
+            if let l = last { stepsIn[bucket(r.time), default: 0] += max(0, min(5, s - l)) }
+            last = s
+        }
+        let groups = Dictionary(grouping: sorted, by: { bucket($0.time) })
         return groups.keys.sorted().map { start in
-            let g = groups[start]!.sorted { $0.time < $1.time }
+            let g = groups[start]!
             let hrs = g.compactMap(\.bpm).map(Double.init)
             let acc = g.compactMap(\.accel)
             let temps = g.compactMap(\.skinTemp)
             let motions = g.compactMap(\.motion)
             let mode = Dictionary(grouping: motions, by: { $0 }).max { $0.value.count < $1.value.count }?.key
-            // Steps are a running counter: count increments within the epoch.
-            let counter = g.compactMap(\.steps)
-            let steps = zip(counter, counter.dropFirst()).reduce(0) { $0 + max(0, min(5, $1.1 - $1.0)) }
+            let steps = stepsIn[start] ?? 0
             return Epoch(start: start,
                          bpm: hrs.isEmpty ? nil : hrs.reduce(0, +) / Double(hrs.count),
                          rr: g.flatMap(\.rr),
