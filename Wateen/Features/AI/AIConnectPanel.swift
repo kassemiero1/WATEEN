@@ -65,7 +65,7 @@ struct AIConnectPanel: View {
                 }
                 field("Model") {
                     HStack {
-                        TextField("model name", text: $model)
+                        TextField(provider == .compatible ? "e.g. openai/gpt-4o-mini" : "model name", text: $model)
                             .textInputAutocapitalization(.never).autocorrectionDisabled()
                             .font(.body.monospaced())
                         if !provider.models.isEmpty {
@@ -96,7 +96,7 @@ struct AIConnectPanel: View {
                 .frame(maxWidth: .infinity)
             }
             .buttonStyle(.wPrimary)
-            .disabled(testing || key.trimmingCharacters(in: .whitespaces).isEmpty || model.isEmpty)
+            .disabled(testing)
 
             Group {
                 switch status {
@@ -160,6 +160,20 @@ struct AIConnectPanel: View {
     }
 
     private func test() async {
+        UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
+        if provider == .compatible && baseURL.trimmingCharacters(in: .whitespaces).isEmpty {
+            baseURL = "https://openrouter.ai/api/v1"
+        }
+        // Say what's missing instead of doing nothing.
+        if key.trimmingCharacters(in: .whitespaces).isEmpty {
+            status = .failed("Paste your API key first."); return
+        }
+        if model.trimmingCharacters(in: .whitespaces).isEmpty {
+            status = .failed(provider == .compatible
+                             ? "Type a model name. On OpenRouter it looks like openai/gpt-4o-mini (copy it from the model's page)."
+                             : "Choose a model."); return
+        }
+        status = nil
         testing = true
         defer { testing = false }
         let config = AIConfig(provider: provider, apiKey: key.trimmingCharacters(in: .whitespacesAndNewlines),

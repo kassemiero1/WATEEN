@@ -57,6 +57,7 @@ struct Meter: View {
 
 /// Solid ink with an inverted label. At most one per section.
 struct PrimaryButtonStyle: ButtonStyle {
+    @Environment(\.isEnabled) private var isEnabled
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .font(.subheadline.weight(.semibold))
@@ -65,6 +66,7 @@ struct PrimaryButtonStyle: ButtonStyle {
             .padding(.horizontal, Spacing.m)
             .frame(minHeight: 44)
             .background(.wInk, in: Capsule())
+            .opacity(isEnabled ? 1 : 0.4)
             .modifier(PressSquash(isPressed: configuration.isPressed))
     }
 }
