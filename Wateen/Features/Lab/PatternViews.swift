@@ -180,7 +180,7 @@ struct ExperimentCard: View {
                     let better = r.higherIsBetter ? r.delta > 0 : r.delta < 0
                     HStack(alignment: .firstTextBaseline, spacing: Spacing.xs) {
                         ClaimChip(kind: .pattern)
-                        Text(tr(experiment.metric.title) + ": " + Fmt.amount(r.meanControl, unit: r.unit) + " " + Fmt.arrow + " " + Fmt.amount(r.meanExposed, unit: r.unit) + " " + tr(better ? "(better)" : "(worse)"))
+                        Text([tr(experiment.metric.title) + ":", Fmt.amount(r.meanControl, unit: r.unit), Fmt.arrow, Fmt.amount(r.meanExposed, unit: r.unit), tr(better ? "(better)" : "(worse)")].joined(separator: " "))
                             .font(.footnote).foregroundStyle(.wText)
                     }
                     HStack(spacing: Spacing.s) {

@@ -176,7 +176,7 @@ struct BoardCard: View {
                         Text(BoardFormat.miss(v, board.metric)).font(.caption).monospacedDigit().foregroundStyle(.wText2)
                     }
                     .accessibilityElement(children: .combine)
-                    .accessibilityLabel(MethodNames.display(v.info.name) + (v.info.id == inUse?.id ? "، " + tr("in use") : "") + "، " + BoardFormat.miss(v, board.metric) + "، " + tr("%lld nights", v.pairs))
+                    .accessibilityLabel(versionA11y(v.info.name, inUse: v.info.id == inUse?.id, miss: BoardFormat.miss(v, board.metric), pairs: v.pairs))
                 }
                 if let v = board.versions.first(where: { $0.info.id == inUse?.id }), let t = BoardFormat.test(v, board.metric) {
                     Text(t).font(.caption2).foregroundStyle(.wText2)
@@ -440,4 +440,13 @@ struct LockRow: View {
             }
         }
     }
+}
+
+/// VoiceOver label for one version row (split out to keep type-checking fast).
+private func versionA11y(_ name: String, inUse: Bool, miss: String, pairs: Int) -> String {
+    var parts = [MethodNames.display(name)]
+    if inUse { parts.append(tr("in use")) }
+    parts.append(miss)
+    parts.append(tr("%lld nights", pairs))
+    return parts.joined(separator: "، ")
 }
