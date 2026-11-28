@@ -60,6 +60,9 @@ private struct TodayContent: View {
             case .low: return "Low, take it easy"
             }
         }
+        if let n = insights.night, n.lowQuality {
+            return "Not scored: patchy data last night"
+        }
         if insights.night != nil {
             let left = insights.calibrationNightsLeft
             return "Learning you: \(left) more night\(left == 1 ? "" : "s")"

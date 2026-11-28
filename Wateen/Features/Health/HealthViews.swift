@@ -216,6 +216,7 @@ struct SleepView: View {
                     ClaimChip(kind: night == nil ? .measured : .estimate)
                     Text(night == nil
                          ? "Wear the band tonight. After the first night you'll see stages and time asleep. Patterns need about two weeks."
+                         : night?.qualityNote != nil ? night!.qualityNote!
                          : night?.liveOnly == true
                             ? "Measured from live heart rate only (the band's history isn't available), so sleep times and stages are rougher than usual."
                             : night?.isImported == true ? "Imported from Whoop: these are Whoop's numbers."
