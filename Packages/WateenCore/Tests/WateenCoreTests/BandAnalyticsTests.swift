@@ -258,3 +258,50 @@ final class AIModelListTests: XCTestCase {
         XCTAssertTrue(list[1].images)
     }
 }
+
+final class WhoopImportTests: XCTestCase {
+    /// A ZIP like Whoop's export: deflated cycles, stored workouts, a folder entry.
+    static let zip = "UEsDBBQAAAAIAIgufF0Yw/4zoQEAACcDAAAmAAAAbXlfd2hvb3BfZGF0YS9waHlzaW9sb2dpY2FsX2N5Y2xlcy5jc3Ztj01vozAQQO/5Fb6sFLRTZJuPQG5tWqkrbS/Jrno2MKFWwSDjtGV//Y4hahPUA5L9sJ/f7MayQTY4ZR1zukXYTQBNdbn1y3+dQdhj2b2hHdlQdhbZDwKD06ZmL+gNVjlk66JvA3j8Am/KalXoRruRrdshgMOrNsxh27N1ic2gT8Tumq6rWPcx1mjIe69GdnBWaQMPBm09suJkDVZ0QzUBPKkP9rg/P3VLRarGL3BoEHvWmQEdPKtXPC9n3KM9drZVpjz395oqO5pprreTcpjOVidiujOUrU0AvwwrKGFBf+v6xbFvL9x7tj48H4Lln/3D0xLdvvvUBZybDfrJL0CFhbsCeDzqUqMpRxpqRiVNrQc3s5XkMr0R4oYLJqOt4FvO4ZNJz3ji2d8/u5888qs0hUTCRkAUhSnkaZiAkGEMMhYcBPE0g2urXFp5uk0ma5aBSEIJsRQQJwlIUuTkEylEMcSZvwW5hIyvvou6qIoFJBsfRlU5OUIBGX0kpKhkqr42RNdRkY+KJ7bJfRQVUF0c+TMUShZOWzlFxQnkdC5b/QdQSwMEFAAAAAAAiC58XYGba5ozAQAAMwEAABoAAABteV93aG9vcF9kYXRhL3dvcmtvdXRzLmNzdkN5Y2xlIHN0YXJ0IHRpbWUsQ3ljbGUgZW5kIHRpbWUsQ3ljbGUgdGltZXpvbmUsV29ya291dCBzdGFydCB0aW1lLFdvcmtvdXQgZW5kIHRpbWUsRHVyYXRpb24gKG1pbiksQWN0aXZpdHkgbmFtZSxBY3Rpdml0eSBTdHJhaW4sRW5lcmd5IGJ1cm5lZCAoY2FsKSxNYXggSFIgKGJwbSksQXZlcmFnZSBIUiAoYnBtKQoyMDI2LTExLTAxIDIzOjEwOjAwLDIwMjYtMTEtMDIgMjM6MDU6MDAsVVRDKzAzOjAwLDIwMjYtMTEtMDIgMTc6MDA6MDAsMjAyNi0xMS0wMiAxNzo0NTowMCw0NSwiUnVubmluZywgb3V0ZG9vciIsMTEuMiw1MjAsMTcxLDE0OApQSwMEFAAAAAAAiC58XQAAAAAAAAAAAAAAAA4AAABteV93aG9vcF9kYXRhL1BLAQIUAxQAAAAIAIgufF0Yw/4zoQEAACcDAAAmAAAAAAAAAAAAAACAAQAAAABteV93aG9vcF9kYXRhL3BoeXNpb2xvZ2ljYWxfY3ljbGVzLmNzdlBLAQIUAxQAAAAAAIgufF2Bm2uaMwEAADMBAAAaAAAAAAAAAAAAAACAAeUBAABteV93aG9vcF9kYXRhL3dvcmtvdXRzLmNzdlBLAQIUAxQAAAAAAIgufF0AAAAAAAAAAAAAAAAOAAAAAAAAAAAAEAD9QVADAABteV93aG9vcF9kYXRhL1BLBQYAAAAAAwADANgAAAB8AwAAAAA="
+
+    func testZipAndParse() throws {
+        let data = try XCTUnwrap(Data(base64Encoded: Self.zip))
+        let files = try ZipReader.files(in: data)
+        XCTAssertEqual(files.count, 2)
+        let result = try WhoopExport.parse(files: files)
+        XCTAssertEqual(result.days.count, 2)
+        let d = result.days[0]
+        XCTAssertEqual(d.recovery, 66)
+        XCTAssertEqual(d.restingHR, 52)
+        XCTAssertEqual(d.hrv, 71)
+        XCTAssertEqual(d.deepMin, 95)
+        XCTAssertEqual(d.remMin, 116)
+        XCTAssertEqual(d.strain, 12.4)
+        XCTAssertEqual(result.workouts.first?.name, "Running, outdoor")
+        let nights = result.nights
+        XCTAssertEqual(nights.count, 2)
+        XCTAssertEqual(nights[0].asleepMinutes, 421)
+        XCTAssertEqual(nights[0].efficiency, 0.92, accuracy: 0.001)
+        XCTAssertTrue(nights[0].isImported)
+    }
+
+    func testBaselineFromImportedNights() throws {
+        var nights: [SleepNight] = []
+        let t0 = Date(timeIntervalSince1970: 1_800_000_000)
+        for i in 0..<5 {
+            nights.append(SleepNight(inBed: t0.addingTimeInterval(Double(i) * 86400), outOfBed: t0.addingTimeInterval(Double(i) * 86400 + 28000),
+                                     stages: [], asleepMinutes: 420, efficiency: 0.9, latencyMinutes: 0, wakeups: 0, minutes: [:],
+                                     rmssd: 60 + Double(i), restingHR: 52 + Double(i % 2), skinTemp: nil, source: "whoop"))
+        }
+        XCTAssertTrue(Baseline(history: nights).isReady)
+    }
+
+    func testCSVQuotesAndBOM() {
+        let rows = CSV.split("\u{FEFF}a,b\r\n\"x, \"\"y\"\"\",2\n")
+        XCTAssertEqual(rows[0], ["a", "b"])
+        XCTAssertEqual(rows[1], ["x, \"y\"", "2"])
+    }
+
+    func testNotWhoop() {
+        XCTAssertThrowsError(try WhoopExport.parse(files: ["notes.txt": Data("hi".utf8)]))
+    }
+}

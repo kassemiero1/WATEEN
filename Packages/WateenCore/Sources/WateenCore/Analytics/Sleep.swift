@@ -43,8 +43,20 @@ public struct SleepNight: Sendable, Equatable, Codable {
     public let rmssd: Double?            // over deep + light epochs
     public let restingHR: Double?        // lowest 5-min mean HR
     public let skinTemp: Double?
+    /// nil for nights Wateen measured, "whoop" for nights from a Whoop export.
+    public var source: String?
 
     public var fellAsleep: Date { inBed.addingTimeInterval(latencyMinutes * 60) }
+    public var isImported: Bool { source != nil }
+
+    public init(inBed: Date, outOfBed: Date, stages: [SleepStage], asleepMinutes: Double, efficiency: Double,
+                latencyMinutes: Double, wakeups: Int, minutes: [SleepStage: Double], rmssd: Double?,
+                restingHR: Double?, skinTemp: Double?, source: String? = nil) {
+        self.inBed = inBed; self.outOfBed = outOfBed; self.stages = stages; self.asleepMinutes = asleepMinutes
+        self.efficiency = efficiency; self.latencyMinutes = latencyMinutes; self.wakeups = wakeups
+        self.minutes = minutes; self.rmssd = rmssd; self.restingHR = restingHR; self.skinTemp = skinTemp
+        self.source = source
+    }
 }
 
 public enum SleepAnalyzer {
