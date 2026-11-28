@@ -48,6 +48,15 @@ enum AIStore {
 
 /// AI errors in the app's language (WateenCore's messages are English only).
 func aiErrorText(_ error: Error) -> String {
+    if let u = error as? URLError {
+        switch u.code {
+        case .notConnectedToInternet, .networkConnectionLost, .dataNotAllowed:
+            return tr("No internet connection. Connect to Wi-Fi and try again.")
+        case .cannotFindHost, .cannotConnectToHost, .dnsLookupFailed:
+            return tr("Couldn't reach the AI provider. Check the address and your connection.")
+        default: break
+        }
+    }
     guard let e = error as? AIError else { return error.localizedDescription }
     switch e {
     case .notConfigured: return tr("No AI connected. Add one in Settings.")

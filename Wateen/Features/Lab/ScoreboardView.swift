@@ -49,7 +49,7 @@ struct ScoreboardSection: View {
             .pickerStyle(.segmented)
 
             ForEach(boards.filter { $0.metric.group == group }) { b in
-                NavigationLink { MetricBoardView(board: b) } label: { BoardCard(board: b) }
+                NavigationLink { MetricBoardView(board: b, onChange: run) } label: { BoardCard(board: b) }
                     .buttonStyle(.plain)
             }
             if boards.isEmpty && !running {
@@ -191,10 +191,13 @@ struct BoardCard: View {
 
 struct MetricBoardView: View {
     let board: MetricBoard
+    /// Re-runs the scoreboard so live analytics switch to the new pick at once.
+    var onChange: () -> Void = {}
     @State private var manual: String?
 
-    init(board: MetricBoard) {
+    init(board: MetricBoard, onChange: @escaping () -> Void = {}) {
         self.board = board
+        self.onChange = onChange
         _manual = State(initialValue: BakeoffStore.manual(board.metric))
     }
 
@@ -205,6 +208,7 @@ struct MetricBoardView: View {
                     Picker("Use", selection: Binding(get: { manual ?? "auto" }, set: { v in
                         manual = v == "auto" ? nil : v
                         BakeoffStore.setManual(manual, for: board.metric)
+                        onChange()
                     })) {
                         Text("Automatic (closest to Whoop)").tag("auto")
                         ForEach(board.ranked) { Text(MethodNames.versioned($0.info.name, $0.info.version)).tag($0.info.id) }
@@ -309,6 +313,18 @@ struct ScreenshotImportView: View {
             Form {
                 Section {
                     DatePicker("Night ending", selection: $wakeDay, in: ...Date.now, displayedComponents: .date)
+                        .onChange(of: wakeDay) { old, new in
+                            // Keep already-read segments on the night now chosen.
+                            let cal = Fmt.calendar
+                            let d = cal.dateComponents([.day], from: cal.startOfDay(for: old), to: cal.startOfDay(for: new)).day ?? 0
+                            guard d != 0 else { return }
+                            segments = segments.map { seg in
+                                var s = seg
+                                s.start = cal.date(byAdding: .day, value: d, to: s.start) ?? s.start
+                                s.end = cal.date(byAdding: .day, value: d, to: s.end) ?? s.end
+                                return s
+                            }
+                        }
                     PhotosPicker(selection: $pick, matching: .images) {
                         Label(tr(image == nil ? "Choose the screenshot" : "Choose another"), systemImage: "photo")
                     }
@@ -398,7 +414,7 @@ struct ScreenshotImportView: View {
                                                   messages: [AIMessage(role: .user, text: "Read the sleep stages from this chart.", image: jpeg)],
                                                   maxTokens: 4000, effort: "medium")
             guard let r = ReferenceStages.parse(reply.latinDigits, wakeDay: wakeDay) else {
-                error = "The AI couldn't read a stage chart from that image. Try a clearer screenshot with the time axis."
+                error = tr("The AI couldn't read a stage chart from that image. Try a clearer screenshot with the time axis.")
                 return
             }
             segments = r.segments

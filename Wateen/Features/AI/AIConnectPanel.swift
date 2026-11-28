@@ -98,7 +98,7 @@ struct AIConnectPanel: View {
 
             if let url = provider.keyURL {
                 Button { openURL(url) } label: {
-                    Label("Get a \(provider.company) key", systemImage: "arrow.up.right.square")
+                    Label(tr("Get an API key from %@", provider.company), systemImage: "arrow.up.right.square")
                         .font(.footnote.weight(.semibold))
                 }
                 .buttonStyle(.plain)
@@ -134,8 +134,9 @@ struct AIConnectPanel: View {
 
             if connected {
                 Button("Unlink", role: .destructive) {
-                    AIStore.setKey("", for: provider)
-                    key = ""
+                    // Unlink the provider in use, even if another tile is selected.
+                    AIStore.setKey("", for: AIStore.provider)
+                    if provider == AIStore.provider { key = "" }
                     connected = false
                     status = nil
                 }

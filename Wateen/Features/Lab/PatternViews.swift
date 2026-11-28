@@ -16,6 +16,7 @@ struct PatternsSection: View {
     }
 
     var body: some View {
+        VStack(alignment: .leading, spacing: Spacing.l) {
         AICard(title: "How patterns work") {
             VStack(alignment: .leading, spacing: Spacing.xs) {
                 Text("Wateen compares nights and days with and without something you did, like a late meal or afternoon coffee.")
@@ -56,12 +57,14 @@ struct PatternsSection: View {
                 experimentsJSON = encode(experiments.filter { $0.id != e.id })
             }
         }
-        EmptyView()
-            .task(id: insights.updated) { await compute() }
-            .sheet(isPresented: $showNew) {
-                NewExperimentSheet { e in experimentsJSON = encode(experiments + [e]) }
-                    .presentationDetents([.medium, .large])
-            }
+        }
+        // On the container: modifiers on an EmptyView never run, which left
+        // patterns uncomputed and the Start button dead.
+        .task(id: insights.updated) { await compute() }
+        .sheet(isPresented: $showNew) {
+            NewExperimentSheet { e in experimentsJSON = encode(experiments + [e]) }
+                .presentationDetents([.medium, .large])
+        }
     }
 
     private func encode(_ list: [Experiment]) -> String {
@@ -188,7 +191,7 @@ struct ExperimentCard: View {
                         Text(tr("%lld nights during vs %lld before. Not proven.", r.exposedCount, r.controlCount)).font(.caption).foregroundStyle(.wText2)
                     }
                 } else {
-                    Text(tr("Compares %@ during the experiment with the %lld days before. Needs 4+ nights on each side.", AppLanguage.isArabic ? tr(experiment.metric.title) : experiment.metric.title.lowercased(), experiment.days))
+                    Text(tr("Compares %@ during the experiment with the %lld days before. Needs 4+ nights on each side.", AppLanguage.isArabic ? tr(experiment.metric.title) : (experiment.metric == .hrv ? "HRV" : experiment.metric.title.lowercased()), experiment.days))
                         .font(.caption).foregroundStyle(.wText2)
                 }
                 Button("Remove", role: .destructive) { confirm = true }.font(.caption.weight(.semibold))
@@ -217,7 +220,15 @@ struct NewExperimentSheet: View {
                 Section("Change") {
                     TextField("What you'll do", text: $name)
                     ForEach(presets, id: \.0) { p in
-                        Button(tr(p.0)) { name = tr(p.0); metric = p.1 }
+                        Button { name = tr(p.0); metric = p.1 } label: {
+                            HStack {
+                                Text(tr(p.0)).foregroundStyle(.wText)
+                                Spacer()
+                                if name == tr(p.0) && metric == p.1 {
+                                    Image(systemName: "checkmark").foregroundStyle(.wBrand)
+                                }
+                            }
+                        }
                     }
                 }
                 Section {

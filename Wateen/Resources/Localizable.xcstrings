@@ -10516,6 +10516,116 @@
           }
         }
       }
+    },
+    "Get an API key from %@": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "احصل على مفتاح API من %@"
+          }
+        }
+      }
+    },
+    "No internet connection. Connect to Wi-Fi and try again.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ما فيه اتصال بالإنترنت. اتصل بالواي فاي وجرّب مرة ثانية."
+          }
+        }
+      }
+    },
+    "Couldn't reach the AI provider. Check the address and your connection.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ما قدرنا نوصل لمزوّد الذكاء الاصطناعي. تأكد من العنوان والاتصال."
+          }
+        }
+      }
+    },
+    "Run": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "جري"
+          }
+        }
+      }
+    },
+    "Walk": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مشي"
+          }
+        }
+      }
+    },
+    "Workout": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تمرين"
+          }
+        }
+      }
+    },
+    "Not scored: no HRV or resting heart rate last night": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "بدون تقييم: ما فيه HRV أو نبض راحة البارحة"
+          }
+        }
+      }
+    },
+    "Last night didn't have enough heart-rate data for a score.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "بيانات النبض البارحة ما كانت كافية عشان نطلع تقييم."
+          }
+        }
+      }
+    },
+    "Period expected 1 day ago. Log the start when it comes.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "كان متوقع تبدأ الدورة قبل يوم. سجّلي البداية إذا جت."
+          }
+        }
+      }
+    },
+    "Period expected %lld days ago. Log the start when it comes.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "كان متوقع تبدأ الدورة قبل %lld أيام. سجّلي البداية إذا جت."
+          }
+        }
+      }
+    },
+    "Pair the band to feel a test buzz.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اقرن السوار عشان تحس باهتزاز التجربة."
+          }
+        }
+      }
     }
   }
 }

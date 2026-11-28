@@ -42,7 +42,7 @@ enum MethodNames {
         ("All sleep", "كل النوم"), ("all sleep", "كل النوم"), ("Light + deep", "الخفيف والعميق"), ("light + deep", "الخفيف والعميق"),
         ("Deep only", "العميق بس"), ("deep only", "العميق بس"), ("REM only", "نوم الأحلام بس"),
         ("First 4 h", "أول 4 س"), ("first 4 h", "أول 4 س"), ("Last 4 h", "آخر 4 س"), ("last 4 h", "آخر 4 س"),
-        ("pooled", "مجمّع"), ("log-mean", "متوسط لوغاريتمي"), ("trimmed", "متوسط مشذّب"),
+        ("calibrated", "معايَر"), ("pooled", "مجمّع"), ("log-mean", "متوسط لوغاريتمي"), ("trimmed", "متوسط مشذّب"),
         ("HRV-heavy blend", "مزيج يميل لـ HRV"), ("HRV only", "HRV بس"), ("resting HR", "نبض الراحة"),
         ("sleep, temp", "النوم، الحرارة"), ("sleep", "النوم"),
         ("Banister log", "Banister لوغاريتمي"), ("scale", "مقياس"), ("Fox 220 − age", "Fox 220 − العمر"),

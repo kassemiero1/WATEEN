@@ -36,11 +36,18 @@ struct CycleCard: View {
                         Text(tr("Day %lld", day)).metric(MetricSize.card).foregroundStyle(.wText)
                         Text(tr(phase.title)).font(.subheadline.weight(.semibold)).foregroundStyle(Palette.sleep)
                     }
-                    CycleBar(day: day, length: model.averageLength, periodLength: periodLength)
+                    CycleBar(day: min(day, model.averageLength), length: model.averageLength, periodLength: periodLength)
                     if let next = model.nextPeriod(after: now) {
                         let days = Fmt.calendar.dateComponents([.day], from: Fmt.calendar.startOfDay(for: now), to: next).day ?? 0
-                        Text(tr("Next period around %@, in %lld days. Average cycle %lld days.", next.wFormatted(.dateTime.weekday(.abbreviated).day().month()), days, model.averageLength))
-                            .font(.footnote).foregroundStyle(.wText2)
+                        Group {
+                            if days < 0 {
+                                Text(-days == 1 ? tr("Period expected 1 day ago. Log the start when it comes.")
+                                                : tr("Period expected %lld days ago. Log the start when it comes.", -days))
+                            } else {
+                                Text(tr("Next period around %@, in %lld days. Average cycle %lld days.", next.wFormatted(.dateTime.weekday(.abbreviated).day().month()), days, model.averageLength))
+                            }
+                        }
+                        .font(.footnote).foregroundStyle(.wText2)
                     }
                 } else {
                     Text("—").metric(MetricSize.card).foregroundStyle(.wText3)
@@ -77,6 +84,8 @@ struct CycleBar: View {
                 Circle().fill(.wText).frame(width: 12, height: 12)
                     .offset(x: min(w - 12, unit * CGFloat((day - 1) % max(length, 1))))
             }
+            // offset(x:) doesn't mirror; flip the whole track so it runs right to left in Arabic.
+            .flipsForRightToLeftLayoutDirection(true)
         }
         .frame(height: 12)
         .accessibilityHidden(true)

@@ -91,7 +91,7 @@ struct CoachView: View {
             .toolbar {
                 if connected && !messages.isEmpty {
                     ToolbarItem(placement: .topBarTrailing) {
-                        Button { request?.cancel(); messages = []; error = nil } label: { Image(systemName: "square.and.pencil") }
+                        Button { request?.cancel(); request = nil; messages = []; error = nil } label: { Image(systemName: "square.and.pencil") }
                             .accessibilityLabel(tr("New conversation"))
                     }
                 }
@@ -180,7 +180,7 @@ struct CoachView: View {
                 }
                 messages.append(AIMessage(role: .assistant, text: reply.latinDigits))
             } catch {
-                if Task.isCancelled { self.error = tr("Stopped.") }
+                if Task.isCancelled { if !messages.isEmpty { self.error = tr("Stopped.") } }
                 else if error is CancellationError || (error as? URLError)?.code == .timedOut {
                     self.error = tr("No answer after %lld seconds. The model may be busy or slow; try again, or pick another model in Settings > AI.", Int(Self.timeout))
                 } else { self.error = aiErrorText(error) }

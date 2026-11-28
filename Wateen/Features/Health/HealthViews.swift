@@ -20,6 +20,7 @@ struct HealthView: View {
             return tr(r.hrvZ >= 0 ? "HRV is above your baseline." : "HRV is below your baseline.") + " " + tr(r.rhrZ <= 0 ? "Resting heart rate is at or below it." : "Resting heart rate is above it.") + " " + (insights.cycleMatched ? tr("From %lld nights in the same cycle phase.", insights.baseline.nights) : tr("From %lld nights.", insights.baseline.nights))
         }
         if insights.night != nil {
+            if insights.calibrationNightsLeft == 0 { return tr("Last night didn't have enough heart-rate data for a score.") }
             return insights.calibrationNightsLeft == 1 ? tr("Learning your baseline: 1 more night before your first score.") : tr("Learning your baseline: %lld more nights before your first score.", insights.calibrationNightsLeft)
         }
         return "Your recovery score needs a few nights with the band to learn your baseline HRV and resting heart rate."
@@ -56,7 +57,7 @@ struct HealthView: View {
                 }
                 NavigationLink(value: HealthRoute.strain) {
                     HealthLinkRow(title: "Strain", detail: "Day strain, heart-rate zones and activities", symbol: "flame.fill",
-                                  color: Palette.activity, stops: CategoryGradient.activity, value: insights.strain.map { String(format: "%.1f", $0.strain) })
+                                  color: Palette.activity, stops: CategoryGradient.activity, value: insights.strain.map { Fmt.decimal($0.strain) })
                 }
                 NavigationLink(value: HealthRoute.alarm) {
                     AlarmLinkRow()
@@ -278,7 +279,7 @@ struct SleepView: View {
             Card {
                 VStack(spacing: Spacing.xs) {
                     needRow("Your baseline", baseNeed.hoursMinutes)
-                    needRow("Yesterday's strain", insights.strain.map { String(format: "%.1f", $0.strain) })
+                    needRow("Yesterday's strain", insights.strain.map { Fmt.decimal($0.strain) })
                     needRow("Sleep debt, 3 nights", insights.recentNights.isEmpty ? nil : debt.hoursMinutes)
                     Divider().overlay(.wSeparator)
                     needRow("Tonight's need", insights.sleepNeedHours?.hoursMinutes, bold: true)
@@ -478,7 +479,7 @@ struct StrainView: View {
     private var target: String? {
         guard let r = insights.recovery else { return nil }
         let t = 6 + 12 * Double(r.score) / 100
-        return String(format: "%.0f–%.0f", t - 1.5, t + 1.5)
+        return Fmt.decimal(t - 1.5, 0) + "–" + Fmt.decimal(t + 1.5, 0)
     }
 
     private func strainWord(_ s: Double) -> String {

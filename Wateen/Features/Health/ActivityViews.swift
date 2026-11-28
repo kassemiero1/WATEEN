@@ -49,7 +49,7 @@ struct ActivitiesCard: View {
                 }
                 ForEach(workouts) { w in
                     Button {
-                        draftName = ActivityStore.name(for: w) ?? w.guess
+                        draftName = ActivityStore.name(for: w) ?? tr(w.guess)
                         naming = w
                     } label: {
                         row(title: ActivityStore.name(for: w) ?? w.guess,

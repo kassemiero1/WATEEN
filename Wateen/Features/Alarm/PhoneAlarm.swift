@@ -193,19 +193,20 @@ enum NotificationAlarm {
 
     static func scheduleFollowUps() async {
         let center = UNUserNotificationCenter.current()
-        for i in 1...5 {
-            let trigger = UNTimeIntervalNotificationTrigger(timeInterval: Double(i) * 120, repeats: false)
+        // Matches the "rings again every 3 minutes" promise, for half an hour.
+        for i in 1...10 {
+            let trigger = UNTimeIntervalNotificationTrigger(timeInterval: Double(i) * PhoneAlarm.followUpDelay, repeats: false)
             try? await center.add(UNNotificationRequest(identifier: prefix + "follow.\(i)", content: content(), trigger: trigger))
         }
     }
 
     static func cancelFollowUps() {
-        UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: (1...5).map { prefix + "follow.\($0)" })
+        UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: (1...10).map { prefix + "follow.\($0)" })
     }
 
     static func cancelAll() {
         UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers:
-            (0...7).map { prefix + "main.\($0)" } + (1...5).map { prefix + "follow.\($0)" })
+            (0...7).map { prefix + "main.\($0)" } + (1...10).map { prefix + "follow.\($0)" })
     }
 }
 

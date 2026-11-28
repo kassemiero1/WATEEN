@@ -68,6 +68,7 @@ private struct TodayContent: View {
         }
         if insights.night != nil {
             let left = insights.calibrationNightsLeft
+            if left == 0 { return "Not scored: no HRV or resting heart rate last night" }
             return left == 1 ? tr("Learning you: 1 more night") : tr("Learning you: %lld more nights", left)
         }
         return BandHub.ble.isPaired ? "Wear the band tonight" : "Waiting for your band"

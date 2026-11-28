@@ -91,7 +91,7 @@ struct LabView: View {
             Card {
                 VStack(alignment: .leading, spacing: 4) {
                     CardTitle(title: "Recovery", symbol: "circle.dashed", color: Palette.recovery)
-                    Text(recs.isEmpty ? "—" : Fmt.percent(Double(recs.reduce(0, +) / recs.count))).metric(MetricSize.card)
+                    Text(recs.isEmpty ? "—" : Fmt.percent(Double(recs.reduce(0, +)) / Double(recs.count))).metric(MetricSize.card)
                         .foregroundStyle(recs.isEmpty ? Palette.textTertiary : Palette.textPrimary)
                     Text(recs.isEmpty ? tr("30-day average") : tr("30-day average, %lld days", recs.count)).font(.caption).foregroundStyle(.wText2)
                 }

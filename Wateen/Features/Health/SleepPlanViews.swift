@@ -39,7 +39,7 @@ enum SleepPlanner {
         let d = UserDefaults.standard
         guard d.bool(forKey: SettingsKey.windDownReminder) else { return }
         let need = d.object(forKey: SettingsKey.sleepNeed) as? Double ?? 8
-        let wake = d.object(forKey: SettingsKey.usualWake) as? Int ?? 7 * 60
+        let wake = wakeMinutes()   // the alarm when one is on, like the plan card
         var minutes = (wake - Int(need * 60) - 15 - 30) % 1440
         if minutes < 0 { minutes += 1440 }
         let content = UNMutableNotificationContent()

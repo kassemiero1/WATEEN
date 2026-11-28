@@ -14,6 +14,7 @@ struct AlarmView: View {
     @AppStorage(SettingsKey.alarmStrength) private var strength: AlarmStrength = .strong
     @AppStorage(SettingsKey.phoneAlarmOn) private var phoneOn = false
     @AppStorage(SettingsKey.breathCheck) private var breathCheck = true
+    @State private var phoneTask: Task<Void, Never>?
     @State private var phoneStatus: String?
 
     @State private var status: String?
@@ -118,9 +119,9 @@ struct AlarmView: View {
 
             PendingNote(text: "The band holds the alarm itself, so it goes off even if your phone is in another room. It needs the band paired, which comes with the Bluetooth layer.")
         }
-        .onChange(of: isOn) { arm() }
-        .onChange(of: minutesOfDay) { arm(); armPhone() }
-        .onChange(of: dayMask) { arm(); armPhone() }
+        .onChange(of: isOn) { arm(); SleepPlanner.syncReminder() }
+        .onChange(of: minutesOfDay) { arm(); armPhone(); SleepPlanner.syncReminder() }
+        .onChange(of: dayMask) { arm(); armPhone(); SleepPlanner.syncReminder() }
         .onChange(of: strength) { arm() }
         .onChange(of: phoneOn) { armPhone() }
         .onChange(of: breathCheck) { armPhone() }
@@ -139,8 +140,17 @@ struct AlarmView: View {
         return tr("Rings %@, in %@", next.wFormatted(.dateTime.weekday(.wide).hour().minute()), Fmt.duration(minutes: Double(mins)))
     }
 
+    /// One sync at a time, after taps settle: overlapping syncs could leave an
+    /// old iPhone alarm scheduled that Wateen no longer knows to cancel.
     private func armPhone() {
-        Task { phoneStatus = await PhoneAlarm.sync() }
+        phoneTask?.cancel()
+        let previous = phoneTask
+        phoneTask = Task {
+            try? await Task.sleep(for: .milliseconds(400))
+            guard !Task.isCancelled else { return }
+            await previous?.value
+            phoneStatus = await PhoneAlarm.sync()
+        }
     }
 
     private func arm() {
@@ -153,6 +163,8 @@ struct AlarmView: View {
         do {
             try await BandHub.shared.send(.runHaptics(strength.pattern))
             status = "Sent to the band."
+        } catch BandError.notConnected, BandError.notImplemented {
+            status = "Pair the band to feel a test buzz."
         } catch {
             status = BandAlarmSync.message(for: error)
         }
