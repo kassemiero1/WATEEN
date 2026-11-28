@@ -1,0 +1,330 @@
+import Charts
+import PhotosUI
+import SwiftUI
+import WateenCore
+
+/// Lab > Scoreboard: every metric, every method version, against Whoop.
+struct ScoreboardSection: View {
+    @State private var boards: [MetricBoard] = []
+    @State private var running = false
+    @State private var importing = false
+    @State private var group = BakeoffMetric.Group.recovery
+    @State private var lastRun: Date?
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: Spacing.m) {
+            Text("Each metric is worked out several ways (Wateen's own, NOOP's, OpenStrap's and published methods) on the same recorded nights, then checked against Whoop's numbers from your exports. After \(MetricBoard.autoPickNights) nights with both, the closest one is used.")
+                .font(.footnote).foregroundStyle(.wText2)
+                .fixedSize(horizontal: false, vertical: true)
+
+            HStack(spacing: Spacing.s) {
+                Button { importing = true } label: {
+                    Label("Whoop sleep screenshot", systemImage: "photo.badge.plus").frame(maxWidth: .infinity)
+                }
+                .buttonStyle(.wSecondary)
+                Button { run() } label: {
+                    HStack(spacing: 6) {
+                        if running { ProgressView() }
+                        Text(running ? "Scoring…" : "Score again")
+                    }
+                    .frame(maxWidth: .infinity)
+                }
+                .buttonStyle(.wSecondary)
+                .disabled(running)
+            }
+
+            Picker("Group", selection: $group) {
+                ForEach(BakeoffMetric.Group.allCases, id: \.self) { Text($0.rawValue).tag($0) }
+            }
+            .pickerStyle(.segmented)
+
+            ForEach(boards.filter { $0.metric.group == group }) { b in
+                NavigationLink { MetricBoardView(board: b) } label: { BoardCard(board: b) }
+                    .buttonStyle(.plain)
+            }
+            if boards.isEmpty && !running {
+                PendingNote(text: "Nothing to score yet. It fills in once the band has recorded nights and you've imported a Whoop export (Settings > Import from Whoop).")
+            }
+            if let lastRun {
+                Text("Scored \(lastRun.formatted(date: .omitted, time: .shortened)). Whoop's numbers come from its data export, Apple Health and your screenshots.")
+                    .font(.caption).foregroundStyle(.wText3)
+            }
+        }
+        .task { if boards.isEmpty { run() } }
+        .sheet(isPresented: $importing, onDismiss: run) { ScreenshotImportView() }
+    }
+
+    private func run() {
+        guard !running else { return }
+        running = true
+        Task.detached(priority: .userInitiated) {
+            let b = BakeoffStore.run()
+            await MainActor.run { boards = b; running = false; lastRun = .now; BandInsights.shared.refresh() }
+        }
+    }
+}
+
+enum BoardFormat {
+    static func value(_ v: Double, _ m: BakeoffMetric) -> String {
+        switch m {
+        case .skinTemp, .respiratoryRate, .strain, .workoutStrain: String(format: "%.1f", v)
+        default: String(format: "%.0f", v)
+        }
+    }
+
+    static func miss(_ s: VersionScore, _ m: BakeoffMetric) -> String {
+        guard let miss = s.miss else { return "no pairs yet" }
+        if m == .stages {
+            var t = String(format: "%.0f %% agree", 100 - miss)
+            if let k = s.kappa { t += String(format: " · κ %.2f", k) }
+            return t
+        }
+        if m == .workoutZones { return String(format: "%.0f min apart", miss) }
+        if m == .workoutFound { return String(format: "%.0f %% missed", miss) }
+        let unit = m.unit.isEmpty ? "" : " " + m.unit
+        var t = "±" + value(miss, m) + unit
+        if let b = s.bias, abs(b) >= 0.05 { t += " (reads " + (b > 0 ? "high" : "low") + ")" }
+        return t
+    }
+}
+
+struct BoardCard: View {
+    let board: MetricBoard
+
+    var body: some View {
+        let inUse = board.inUse(manual: BakeoffStore.manual(board.metric))
+        Card {
+            VStack(alignment: .leading, spacing: Spacing.xs) {
+                HStack {
+                    Text(board.metric.title).font(.subheadline.weight(.semibold)).foregroundStyle(.wText)
+                    Spacer()
+                    Text("\(board.whoopNights) with Whoop").font(.caption).foregroundStyle(.wText2)
+                    Image(systemName: "chevron.right").font(.caption).foregroundStyle(.wText3)
+                }
+                if board.versions.isEmpty {
+                    Text("Wateen doesn't measure this yet; Whoop's numbers are kept for later.")
+                        .font(.caption).foregroundStyle(.wText2)
+                }
+                ForEach(board.versions) { v in
+                    HStack(spacing: 6) {
+                        Image(systemName: v.info.id == inUse?.id ? "checkmark.circle.fill" : "circle")
+                            .foregroundStyle(v.info.id == inUse?.id ? Palette.recovery : Palette.textTertiary)
+                            .font(.caption)
+                        Text(v.info.name).font(.caption.weight(.semibold)).foregroundStyle(.wText)
+                        Spacer()
+                        Text(BoardFormat.miss(v, board.metric)).font(.caption).monospacedDigit().foregroundStyle(.wText2)
+                    }
+                    .accessibilityElement(children: .combine)
+                    .accessibilityLabel("\(v.info.name)\(v.info.id == inUse?.id ? ", in use" : ""), \(BoardFormat.miss(v, board.metric)), \(v.pairs) nights")
+                }
+            }
+        }
+    }
+}
+
+struct MetricBoardView: View {
+    let board: MetricBoard
+    @State private var manual: String?
+
+    init(board: MetricBoard) {
+        self.board = board
+        _manual = State(initialValue: BakeoffStore.manual(board.metric))
+    }
+
+    var body: some View {
+        List {
+            if !board.versions.isEmpty {
+                Section {
+                    Picker("Use", selection: Binding(get: { manual ?? "auto" }, set: { v in
+                        manual = v == "auto" ? nil : v
+                        BakeoffStore.setManual(manual, for: board.metric)
+                    })) {
+                        Text("Automatic (closest to Whoop)").tag("auto")
+                        ForEach(board.versions) { Text("\($0.info.name) v\($0.info.version)").tag($0.info.id) }
+                    }
+                } footer: {
+                    Text(board.winner.map { "Closest after \($0.pairs) nights: \($0.info.name)." }
+                         ?? "Automatic keeps Wateen's own until one version has \(MetricBoard.autoPickNights) nights to compare.")
+                }
+            }
+            Section("Versions") {
+                ForEach(board.versions) { v in
+                    VStack(alignment: .leading, spacing: 2) {
+                        HStack {
+                            Text("\(v.info.name) v\(v.info.version)").font(.subheadline.weight(.semibold))
+                            Spacer()
+                            Text(BoardFormat.miss(v, board.metric)).font(.caption).monospacedDigit()
+                        }
+                        Text(v.info.note).font(.caption).foregroundStyle(.wText2)
+                        Text("\(v.pairs) night\(v.pairs == 1 ? "" : "s") compared").font(.caption2).foregroundStyle(.wText3)
+                    }
+                }
+            }
+            if board.nights.filter({ $0.reference != nil }).count >= 2 && board.metric != .workoutZones && board.metric != .workoutFound {
+                Section("Against Whoop") {
+                    chart.frame(height: 200)
+                }
+            }
+            Section(board.metric.group == .workouts ? "Workout by workout" : "Night by night") {
+                ForEach(board.nights) { n in
+                    VStack(alignment: .leading, spacing: 2) {
+                        HStack {
+                            Text(n.label.map { "\($0), " } ?? "")
+                                + Text(n.day.formatted(.dateTime.weekday(.abbreviated).day().month(.abbreviated)))
+                            Spacer()
+                            if board.metric != .workoutZones && board.metric != .workoutFound && board.metric != .stages {
+                                Text("Whoop " + (n.reference.map { BoardFormat.value($0, board.metric) } ?? "—"))
+                                    .foregroundStyle(.wText2)
+                            }
+                        }
+                        .font(.caption.weight(.semibold))
+                        ForEach(board.versions) { v in
+                            if let x = n.values[v.info.id] {
+                                HStack {
+                                    Text(v.info.name).foregroundStyle(.wText2)
+                                    Spacer()
+                                    Text(BoardFormat.value(x, board.metric)).monospacedDigit()
+                                }
+                                .font(.caption)
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        .navigationTitle(board.metric.title)
+        .navigationBarTitleDisplayMode(.inline)
+    }
+
+    private var chart: some View {
+        let rows = board.nights.filter { $0.reference != nil }.sorted { $0.day < $1.day }
+        return Chart {
+            ForEach(rows) { n in
+                LineMark(x: .value("Day", n.day), y: .value("Value", n.reference!), series: .value("Who", "Whoop"))
+                    .foregroundStyle(by: .value("Who", "Whoop"))
+                    .lineStyle(StrokeStyle(lineWidth: 3))
+            }
+            ForEach(board.versions) { v in
+                ForEach(rows.filter { $0.values[v.info.id] != nil }) { n in
+                    LineMark(x: .value("Day", n.day), y: .value("Value", n.values[v.info.id]!), series: .value("Who", v.info.name))
+                        .foregroundStyle(by: .value("Who", v.info.name))
+                }
+            }
+        }
+        .chartLegend(position: .bottom)
+    }
+}
+
+/// Reads Whoop's sleep stage chart from a screenshot with the person's own AI,
+/// then lets them check and correct every segment before saving.
+struct ScreenshotImportView: View {
+    @Environment(\.dismiss) private var dismiss
+    @State private var pick: PhotosPickerItem?
+    @State private var image: UIImage?
+    @State private var wakeDay = Calendar.current.startOfDay(for: .now)
+    @State private var segments: [StageSegment] = []
+    @State private var working = false
+    @State private var error: String?
+
+    var body: some View {
+        NavigationStack {
+            Form {
+                Section {
+                    DatePicker("Night ending", selection: $wakeDay, in: ...Date.now, displayedComponents: .date)
+                    PhotosPicker(selection: $pick, matching: .images) {
+                        Label(image == nil ? "Choose the screenshot" : "Choose another", systemImage: "photo")
+                    }
+                    if let image {
+                        Image(uiImage: image).resizable().scaledToFit().frame(maxHeight: 220)
+                            .accessibilityLabel("The chosen screenshot")
+                    }
+                    Button {
+                        Task { await read() }
+                    } label: {
+                        HStack { if working { ProgressView() }; Text(working ? "Reading the chart…" : "Read the stages with AI") }
+                    }
+                    .disabled(image == nil || working || AIStore.client == nil)
+                } footer: {
+                    Text(AIStore.client == nil
+                         ? "Connect your AI in Settings first. The image goes only to your own AI provider."
+                         : "In the Whoop app, open last night's sleep and screenshot the stage chart with its time axis. The image goes only to your own AI provider.")
+                }
+                if let error {
+                    Section { Label(error, systemImage: "exclamationmark.triangle.fill").foregroundStyle(Palette.alert) }
+                }
+                if !segments.isEmpty {
+                    Section {
+                        ForEach($segments) { $s in
+                            VStack(alignment: .leading) {
+                                Picker("Stage", selection: $s.stage) {
+                                    ForEach(SleepStage.allCases, id: \.self) { Text($0.title).tag($0) }
+                                }
+                                HStack {
+                                    DatePicker("From", selection: $s.start, displayedComponents: .hourAndMinute).labelsHidden()
+                                    Text("to")
+                                    DatePicker("To", selection: $s.end, displayedComponents: .hourAndMinute).labelsHidden()
+                                }
+                            }
+                        }
+                        .onDelete { segments.remove(atOffsets: $0) }
+                    } header: {
+                        Text("Check against the screenshot")
+                    } footer: {
+                        Text(summary)
+                    }
+                }
+            }
+            .navigationTitle("Whoop sleep screenshot")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Save") {
+                        BakeoffStore.save(ReferenceStages(wakeDay: wakeDay, segments: fixed(), source: "screenshot", checked: true))
+                        dismiss()
+                    }
+                    .disabled(segments.isEmpty)
+                }
+            }
+            .onChange(of: pick) {
+                Task {
+                    if let data = try? await pick?.loadTransferable(type: Data.self) { image = UIImage(data: data); segments = [] }
+                }
+            }
+        }
+    }
+
+    private var summary: String {
+        let r = ReferenceStages(wakeDay: wakeDay, segments: fixed(), source: "screenshot")
+        return String(format: "Asleep %.0f min: light %.0f, deep %.0f, REM %.0f. Awake %.0f.",
+                      r.asleepMinutes, r.minutes(.light), r.minutes(.deep), r.minutes(.rem), r.minutes(.awake))
+    }
+
+    /// Time pickers edit only the clock time: keep each end after its start.
+    private func fixed() -> [StageSegment] {
+        segments.map { s in
+            var x = s
+            while x.end <= x.start { x.end = x.end.addingTimeInterval(86400) }
+            while x.end.timeIntervalSince(x.start) > 86400 { x.end = x.end.addingTimeInterval(-86400) }
+            return x
+        }
+    }
+
+    private func read() async {
+        guard let client = AIStore.client, let image, let jpeg = PhotoMealSheet.jpeg(image) else { return }
+        working = true; error = nil
+        defer { working = false }
+        do {
+            let reply = try await client.complete(system: ReferenceStages.instructions,
+                                                  messages: [AIMessage(role: .user, text: "Read the sleep stages from this chart.", image: jpeg)],
+                                                  maxTokens: 4000, effort: "medium")
+            guard let r = ReferenceStages.parse(reply, wakeDay: wakeDay) else {
+                error = "The AI couldn't read a stage chart from that image. Try a clearer screenshot with the time axis."
+                return
+            }
+            segments = r.segments
+        } catch {
+            self.error = (error as? LocalizedError)?.errorDescription ?? error.localizedDescription
+        }
+    }
+}

@@ -5,7 +5,7 @@ import WateenCore
 /// Lab: the raw data room. Trends, patterns with their evidence, and the data
 /// itself. No glow here on purpose.
 struct LabView: View {
-    enum Segment: String, CaseIterable, Identifiable { case trends = "Trends", patterns = "Patterns", data = "Data"
+    enum Segment: String, CaseIterable, Identifiable { case trends = "Trends", patterns = "Patterns", scoreboard = "Scores", data = "Data"
         var id: Self { self }
     }
 
@@ -29,6 +29,7 @@ struct LabView: View {
             switch segment {
             case .trends: trends
             case .patterns: PatternsSection(entries: entries)
+            case .scoreboard: ScoreboardSection()
             case .data: data
             }
         }
