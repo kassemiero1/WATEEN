@@ -134,7 +134,7 @@ struct PairingFlow: View {
                 .tracking(-0.56)
                 .foregroundStyle(.wText)
                 .accessibilityAddTraits(.isHeader)
-            Text(current.body)
+            Text(tr(current.body))
                 .font(.system(size: 16))
                 .lineSpacing(16 * 0.45 - 4)
                 .foregroundStyle(.wText2)
@@ -185,11 +185,11 @@ struct PairingFlow: View {
                 .overlay { Image(systemName: "dot.radiowaves.right").font(.system(size: 17, weight: .semibold)).foregroundStyle(Color(hex: 0x4AA8FF)) }
             VStack(alignment: .leading, spacing: 2) {
                 Text(LocalizedStringKey(title)).font(.system(size: 15, weight: .semibold)).foregroundStyle(.wText)
-                Text(detail).font(.system(size: 13)).foregroundStyle(.wText2)
+                Text(tr(detail)).font(.system(size: 13)).foregroundStyle(.wText2)
             }
             Spacer(minLength: 0)
             if let trailing {
-                Text(trailing).font(.system(size: 13, weight: .semibold)).foregroundStyle(Color(hex: 0x6FB4FF))
+                Text(tr(trailing)).font(.system(size: 13, weight: .semibold)).foregroundStyle(Color(hex: 0x6FB4FF))
             } else {
                 ProgressView().tint(.wText2)
             }

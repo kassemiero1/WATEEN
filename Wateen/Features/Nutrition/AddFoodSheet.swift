@@ -201,7 +201,7 @@ struct FoodReviewForm: View {
                 }
                 number("Calories", $draft.kcal, unit: "kcal")
             } footer: {
-                if let note = draft.note { Text(note) }
+                if let note = draft.note { Text(tr(note)) }
                 else if draft.estimate { Text("Estimate. Adjust the numbers if you know better.") }
             }
             Section("Macros") {
@@ -277,7 +277,7 @@ struct BarcodeLookupSheet: View {
                         .disabled(code.count < 6 || looking)
                 }
                 if looking { ProgressView("Looking up \(code)…") }
-                if let message { Text(message).font(.footnote).foregroundStyle(.wText2).multilineTextAlignment(.center) }
+                if let message { Text(tr(message)).font(.footnote).foregroundStyle(.wText2).multilineTextAlignment(.center) }
                 Spacer()
             }
             .padding(Spacing.gutter)
@@ -375,7 +375,7 @@ struct DescribeMealSheet: View {
         working = true; error = nil
         defer { working = false }
         do {
-            let reply = try await client.complete(system: MealEstimate.instructions,
+            let reply = try await client.complete(system: MealEstimate.instructions + (AppLanguage.isArabic ? "\nWrite \"name\" and \"note\" in natural Saudi Arabic (e.g. \"كبسة دجاج ولبن\", \"افترضت صحن متوسط\"), not formal Arabic." : ""),
                                                   messages: [AIMessage(role: .user, text: text)], maxTokens: 3000, effort: "low")
             guard let e = MealEstimate.parse(reply) else { error = "The AI's answer wasn't readable. Try again."; return }
             onEstimate(Draft(estimate: e))
@@ -433,7 +433,7 @@ struct PhotoMealSheet: View {
                     }
                     .buttonStyle(.wPrimary)
                     .disabled(image == nil || working)
-                    if let error { Text(error).font(.footnote).foregroundStyle(Palette.alert) }
+                    if let error { Text(tr(error)).font(.footnote).foregroundStyle(Palette.alert) }
                     Text("The photo goes to your AI provider for this estimate and isn't stored by Wateen.")
                         .font(.caption).foregroundStyle(.wText3).multilineTextAlignment(.center)
                 }
@@ -461,7 +461,7 @@ struct PhotoMealSheet: View {
         defer { working = false }
         do {
             let prompt = "Estimate this meal." + (extra.isEmpty ? "" : " Note from me: \(extra)")
-            let reply = try await client.complete(system: MealEstimate.instructions,
+            let reply = try await client.complete(system: MealEstimate.instructions + (AppLanguage.isArabic ? "\nWrite \"name\" and \"note\" in natural Saudi Arabic (e.g. \"كبسة دجاج ولبن\", \"افترضت صحن متوسط\"), not formal Arabic." : ""),
                                                   messages: [AIMessage(role: .user, text: prompt, image: jpeg)], maxTokens: 3000, effort: "low")
             guard let e = MealEstimate.parse(reply) else { error = "The AI's answer wasn't readable. Try again."; return }
             onEstimate(Draft(estimate: e))

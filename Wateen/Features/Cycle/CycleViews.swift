@@ -39,7 +39,7 @@ struct CycleCard: View {
                     CycleBar(day: day, length: model.averageLength, periodLength: periodLength)
                     if let next = model.nextPeriod(after: now) {
                         let days = Calendar.current.dateComponents([.day], from: Calendar.current.startOfDay(for: now), to: next).day ?? 0
-                        Text("Next period around \(next.formatted(.dateTime.weekday(.abbreviated).day().month())), in \(days) day\(days == 1 ? "" : "s"). Average cycle \(model.averageLength) days.")
+                        Text(tr("Next period around %@, in %lld days. Average cycle %lld days.", next.formatted(.dateTime.weekday(.abbreviated).day().month()), days, model.averageLength))
                             .font(.footnote).foregroundStyle(.wText2)
                     }
                 } else {

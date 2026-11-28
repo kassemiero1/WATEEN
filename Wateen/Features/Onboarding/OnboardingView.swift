@@ -106,7 +106,7 @@ struct OnboardingView: View {
                 .accessibilityLabel("Back")
             }
             Button { primaryAction() } label: {
-                Text(primaryTitle).frame(maxWidth: .infinity)
+                Text(tr(primaryTitle)).frame(maxWidth: .infinity)
             }
             .buttonStyle(.wPrimary)
             .disabled(step == .sex && sex == .unset)
@@ -167,6 +167,7 @@ struct OnboardingView: View {
             Spacer()
             WelcomeLockup()
             Spacer()
+            LanguageChoice()
             Text("Everything Wateen measures and works out stays on this iPhone.")
                 .font(.footnote).foregroundStyle(.wText3)
                 .multilineTextAlignment(.center)
@@ -239,7 +240,7 @@ struct OnboardingView: View {
                 Image(systemName: symbol).foregroundStyle(color).frame(width: 28).accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(LocalizedStringKey(title)).font(.subheadline.weight(.semibold)).foregroundStyle(.wText)
-                    Text(detail).font(.caption).foregroundStyle(.wText2)
+                    Text(tr(detail)).font(.caption).foregroundStyle(.wText2)
                 }
             }
         }
@@ -355,7 +356,7 @@ struct OnboardingView: View {
                 .buttonStyle(.wSecondary)
                 .disabled(healthSync || healthBusy)
                 if let healthNote {
-                    Text(healthNote).font(.footnote).foregroundStyle(.wText2).multilineTextAlignment(.center)
+                    Text(tr(healthNote)).font(.footnote).foregroundStyle(.wText2).multilineTextAlignment(.center)
                 }
                 Text("Water, caffeine and meal calories and macros go to Health as you log them.")
                     .font(.caption).foregroundStyle(.wText3).multilineTextAlignment(.center)
@@ -563,5 +564,33 @@ struct PairingPulse: View {
         .frame(maxWidth: .infinity)
         .accessibilityLabel("Looking for your band")
         .onAppear { animate = true }
+    }
+}
+
+/// First thing in setup: English or Saudi Arabic. Switches the app at once.
+struct LanguageChoice: View {
+    @AppStorage(AppLanguage.key) private var raw = ""
+
+    var body: some View {
+        let current = AppLanguage.resolved(raw: raw)
+        HStack(spacing: 4) {
+            ForEach(AppLanguage.choices) { lang in
+                Button {
+                    withAnimation(.spring(response: 0.35, dampingFraction: 0.8)) { AppLanguage.current = lang }
+                } label: {
+                    Text(verbatim: lang.nativeName)
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(current == lang ? Palette.onInk : Palette.textSecondary)
+                        .frame(minWidth: 96, minHeight: 40)
+                        .background(current == lang ? Palette.ink : .clear, in: Capsule())
+                }
+                .buttonStyle(.plain)
+                .accessibilityAddTraits(current == lang ? .isSelected : [])
+            }
+        }
+        .padding(4)
+        .background(Palette.track, in: Capsule())
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel("Language")
     }
 }

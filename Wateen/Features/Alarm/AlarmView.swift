@@ -51,7 +51,7 @@ struct AlarmView: View {
                         .labelsHidden()
                         .frame(maxWidth: .infinity)
                         .opacity(isOn || phoneOn ? 1 : 0.45)
-                    Text(nextLine).font(.footnote).foregroundStyle(.wText2).contentTransition(.opacity)
+                    Text(tr(nextLine)).font(.footnote).foregroundStyle(.wText2).contentTransition(.opacity)
                 }
             }
 
@@ -93,7 +93,7 @@ struct AlarmView: View {
                     .buttonStyle(SecondaryButtonStyle())
                     .disabled(testing)
                     if let status {
-                        Text(status).font(.footnote).foregroundStyle(.wText2)
+                        Text(tr(status)).font(.footnote).foregroundStyle(.wText2)
                             .transition(.opacity)
                     }
                 }
@@ -117,7 +117,7 @@ struct AlarmView: View {
                     .tint(Palette.sleep)
                     .disabled(!phoneOn)
                     if let phoneStatus {
-                        Text(phoneStatus).font(.footnote).foregroundStyle(.wText2)
+                        Text(tr(phoneStatus)).font(.footnote).foregroundStyle(.wText2)
                     }
                     Button("Try the breathing check") {
                         UserDefaults.standard.set(true, forKey: SettingsKey.pendingBreathCheck)
@@ -143,10 +143,10 @@ struct AlarmView: View {
     }
 
     private var nextLine: String {
-        guard isOn || phoneOn else { return "Off" }
+        guard isOn || phoneOn else { return tr("Off") }
         guard let next = alarm.nextOccurrence(after: .now) else { return "—" }
         let mins = Int(next.timeIntervalSinceNow / 60)
-        return "Rings \(next.formatted(.dateTime.weekday(.wide).hour().minute())), in \(mins / 60) h \(mins % 60) min"
+        return tr("Rings %@, in %lld h %lld min", next.formatted(.dateTime.weekday(.wide).hour().minute()), mins / 60, mins % 60)
     }
 
     private func armPhone() {
@@ -195,7 +195,7 @@ enum BandAlarmSync {
     static func message(for error: Error) -> String {
         switch error as? BandError {
         case .notConnected, .notImplemented: "Saved in Wateen. It goes to the band once it's paired."
-        case .rejected(let detail): "The band refused it (code \(detail))."
+        case .rejected(let detail): tr("The band refused it (code %@).", "\(detail)")
         case .invalidCommand: "That pattern isn't valid for the band."
         case .timeout: "The band didn't answer in time."
         case .listenOnly: "Benchmark mode is on, so Wateen sends nothing to the band. Use the Whoop app's alarm this month."

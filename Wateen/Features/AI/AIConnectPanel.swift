@@ -240,7 +240,7 @@ struct ModelBrowser: View {
                     if loading {
                         HStack { ProgressView(); Text("Loading models…").foregroundStyle(.wText2) }
                     } else if let error {
-                        Text(error).foregroundStyle(Palette.alert)
+                        Text(tr(error)).foregroundStyle(Palette.alert)
                     } else if shown.isEmpty {
                         Text("No models match.").foregroundStyle(.wText2)
                     }

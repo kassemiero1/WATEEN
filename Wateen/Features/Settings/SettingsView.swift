@@ -127,8 +127,9 @@ struct SettingsView: View {
             }
 
             Section {
-                Picker("Language", selection: Binding(get: { language }, set: { language = $0; AppLanguage.current = $0; languageChanged = true })) {
-                    ForEach(AppLanguage.allCases) { Text(LocalizedStringKey($0.title)).tag($0) }
+                Picker("Language", selection: Binding(get: { AppLanguage.resolved(raw: language.rawValue) },
+                                                      set: { language = $0; AppLanguage.current = $0; languageChanged = true })) {
+                    ForEach(AppLanguage.choices) { Text(verbatim: $0.nativeName).tag($0) }
                 }
                 Picker("Digits", selection: $arabicIndic) {
                     Text("Western (123)").tag(false)
@@ -137,7 +138,7 @@ struct SettingsView: View {
             } header: {
                 Text("Language and digits")
             } footer: {
-                Text(languageChanged ? "Restart Wateen to switch the language." : "Arabic switches the whole app to right-to-left. Digits stay Western unless you pick Arabic-Indic.")
+                Text(languageChanged ? "Done. A few system texts, like Siri and notifications, switch the next time you open Wateen." : "Arabic switches the whole app to right-to-left. Digits stay Western unless you pick Arabic-Indic.")
             }
 
             BackupSection()

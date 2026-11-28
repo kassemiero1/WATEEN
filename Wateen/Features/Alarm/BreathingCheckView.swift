@@ -69,7 +69,7 @@ struct BreathingCheckView: View {
                         .frame(width: 12, height: 12)
                 }
             }
-            Text(hint).font(.subheadline).foregroundStyle(.wText2).multilineTextAlignment(.center)
+            Text(tr(hint)).font(.subheadline).foregroundStyle(.wText2).multilineTextAlignment(.center)
                 .contentTransition(.opacity)
             Spacer()
         }

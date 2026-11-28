@@ -104,17 +104,17 @@ enum BoardFormat {
     }
 
     static func miss(_ s: VersionScore, _ m: BakeoffMetric) -> String {
-        guard let miss = s.miss else { return "no pairs yet" }
+        guard let miss = s.miss else { return tr("no pairs yet") }
         if m == .stages {
-            var t = String(format: "%.0f %% agree", 100 - miss)
+            var t = tr("%@%% agree", String(format: "%.0f", 100 - miss))
             if let k = s.kappa { t += String(format: " · κ %.2f", k) }
             return t
         }
-        if m == .workoutZones { return String(format: "%.0f min apart", miss) }
-        if m == .workoutFound { return String(format: "%.0f %% missed", miss) }
-        let unit = m.unit.isEmpty ? "" : " " + m.unit
+        if m == .workoutZones { return tr("%@ min apart", String(format: "%.0f", miss)) }
+        if m == .workoutFound { return tr("%@%% missed", String(format: "%.0f", miss)) }
+        let unit = m.unit.isEmpty ? "" : " " + tr(m.unit)
         var t = "±" + value(miss, m) + unit
-        if let b = s.bias, abs(b) >= 0.05 { t += " (reads " + (b > 0 ? "high" : "low") + ")" }
+        if let b = s.bias, abs(b) >= 0.05 { t += " " + tr(b > 0 ? "(reads high)" : "(reads low)") }
         return t
     }
 }
@@ -174,8 +174,8 @@ struct MetricBoardView: View {
                         ForEach(board.versions) { Text("\($0.info.name) v\($0.info.version)").tag($0.info.id) }
                     }
                 } footer: {
-                    Text(board.winner.map { "Closest after \($0.pairs) nights: \($0.info.name)." }
-                         ?? "Automatic keeps Wateen's own until one version has \(MetricBoard.autoPickNights) nights to compare.")
+                    Text(board.winner.map { tr("Closest after %lld nights: %@.", $0.pairs, $0.info.name) }
+                         ?? tr("Automatic keeps Wateen's own until one version has %lld nights to compare.", MetricBoard.autoPickNights))
                 }
             }
             Section("Versions") {
@@ -186,7 +186,7 @@ struct MetricBoardView: View {
                             Spacer()
                             Text(BoardFormat.miss(v, board.metric)).font(.caption).monospacedDigit()
                         }
-                        Text(v.info.note).font(.caption).foregroundStyle(.wText2)
+                        Text(tr(v.info.note)).font(.caption).foregroundStyle(.wText2)
                         Text("\(v.pairs) night\(v.pairs == 1 ? "" : "s") compared").font(.caption2).foregroundStyle(.wText3)
                     }
                 }

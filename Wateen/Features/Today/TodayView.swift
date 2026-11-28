@@ -66,7 +66,7 @@ private struct TodayContent: View {
         }
         if insights.night != nil {
             let left = insights.calibrationNightsLeft
-            return "Learning you: \(left) more night\(left == 1 ? "" : "s")"
+            return left == 1 ? tr("Learning you: 1 more night") : tr("Learning you: %lld more nights", left)
         }
         return BandHub.ble.isPaired ? "Wear the band tonight" : "Waiting for your band"
     }
@@ -78,18 +78,18 @@ private struct TodayContent: View {
                 out.append(.init(date: n.inBed, title: "In bed", detail: "Sleep started", symbol: "moon.fill"))
             }
             out.append(.init(date: max(n.outOfBed, dayStart), title: "Woke up",
-                             detail: "\((n.asleepMinutes / 60).hoursMinutes) asleep\(n.source == "whoop" ? " (Whoop)" : n.source == "apple" ? " (Apple Health)" : "")", symbol: "sun.max.fill"))
+                             detail: tr("%@ asleep", (n.asleepMinutes / 60).hoursMinutes) + (n.source == "whoop" ? " (Whoop)" : n.source == "apple" ? " (" + tr("Apple Health") + ")" : ""), symbol: "sun.max.fill"))
         }
         for w in insights.workouts {
             out.append(.init(date: w.start, title: ActivityStore.name(for: w) ?? w.guess,
-                             detail: "\(Int(w.minutes.rounded())) min · strain \(String(format: "%.1f", w.strain))", symbol: "figure.run"))
+                             detail: tr("%lld min · strain %@", Int(w.minutes.rounded()), String(format: "%.1f", w.strain)), symbol: "figure.run"))
         }
         return out
     }
 
     private func tempNote(_ r: RecoveryScore) -> String? {
         guard let d = r.tempDelta, abs(d) >= 0.5 else { return nil }
-        return String(format: "Skin temperature is %+.1f° from your normal.", d)
+        return tr("Skin temperature is %+.1f° from your normal.", d)
     }
 
     private var briefingLine: String {
@@ -114,10 +114,11 @@ private struct TodayContent: View {
         Screen(title: greeting, glow: .today) {
             // Header: Gregorian and Hijri dates.
             VStack(alignment: .leading, spacing: 2) {
-                Text(showHijri ? "\(now.formatted(.dateTime.weekday(.wide).day().month(.wide))) · \(hijri.englishText)"
+                // In Arabic the Hijri date reads once, in Arabic, beside the Gregorian one.
+                Text(showHijri ? "\(now.formatted(.dateTime.weekday(.wide).day().month(.wide))) · \(AppLanguage.isArabic ? hijri.arabicText : hijri.englishText)"
                                : now.formatted(.dateTime.weekday(.wide).day().month(.wide)))
                     .font(.footnote.weight(.semibold)).foregroundStyle(.wText2)
-                if showHijri {
+                if showHijri && !AppLanguage.isArabic {
                     Text(hijri.arabicText)
                         .font(.footnote).foregroundStyle(.wText3)
                         .environment(\.layoutDirection, .rightToLeft)
@@ -145,23 +146,23 @@ private struct TodayContent: View {
             // Briefing: only things Wateen actually knows today.
             AICard(title: "Today's briefing") {
                 VStack(alignment: .leading, spacing: Spacing.s) {
-                    Text(briefingLine)
+                    Text(tr(briefingLine))
                         .font(.subheadline.weight(.semibold))
                     if let r = insights.recovery {
-                        evidence(.estimate, "Recovery \(r.score)%: HRV is \(r.hrvZ >= 0 ? "above" : "below") your baseline and resting heart rate is \(r.rhrZ <= 0 ? "at or below" : "above") it.",
+                        evidence(.estimate, tr("Recovery %lld%%.", r.score) + " " + tr(r.hrvZ >= 0 ? "HRV is above your baseline." : "HRV is below your baseline.") + " " + tr(r.rhrZ <= 0 ? "Resting heart rate is at or below it." : "Resting heart rate is above it."),
                                  note: tempNote(r))
                     }
                     if showCaffeine_ && caffeine >= 1 {
-                        evidence(.estimate, "About \(Int(caffeine.rounded())) mg of caffeine is still active.",
-                                 note: clearBy.map { $0 == now ? "Already below the \(Int(threshold)) mg sleep-safe level." : "Below \(Int(threshold)) mg from about \($0.formatted(date: .omitted, time: .shortened))." })
+                        evidence(.estimate, tr("About %lld mg of caffeine is still active.", Int(caffeine.rounded())),
+                                 note: clearBy.map { $0 == now ? tr("Already below the %lld mg sleep-safe level.", Int(threshold)) : tr("Below %lld mg from about %@.", Int(threshold), $0.formatted(date: .omitted, time: .shortened)) })
                     }
                     if water > 0 || kcal > 0 {
-                        evidence(.measured, "Logged so far: \(Hydration.format(water)) of water, \(Int(kcal)) kcal.", note: nil)
+                        evidence(.measured, tr("Logged so far: %@ of water, %lld kcal.", Hydration.format(water), Int(kcal)), note: nil)
                     }
                     let plan = SleepPlanner.plan(entries: entries, now: now)
                     let coffeeNote: String? = !showCaffeine_ ? nil
-                        : (plan.coffeeCutoff.map { "Last coffee by \($0.formatted(date: .omitted, time: .shortened))." } ?? "No more coffee today if you want to sleep well.")
-                    evidence(.estimate, "Bed by \(plan.bedtime.formatted(date: .omitted, time: .shortened)) for your sleep need.", note: coffeeNote)
+                        : (plan.coffeeCutoff.map { tr("Last coffee by %@.", $0.formatted(date: .omitted, time: .shortened)) } ?? tr("No more coffee today if you want to sleep well."))
+                    evidence(.estimate, tr("Bed by %@ for your sleep need.", plan.bedtime.formatted(date: .omitted, time: .shortened)), note: coffeeNote)
                     if (!showCaffeine_ || caffeine < 1) && water == 0 && kcal == 0 {
                         evidence(.measured, "Nothing logged yet today.", note: "Use the buttons below to log a meal, water or caffeine.")
                     }
@@ -307,7 +308,7 @@ private struct TodayContent: View {
             ClaimChip(kind: kind)
             VStack(alignment: .leading, spacing: 2) {
                 Text(LocalizedStringKey(text))
-                if let note { Text(note).font(.caption).foregroundStyle(.wText2) }
+                if let note { Text(LocalizedStringKey(note)).font(.caption).foregroundStyle(.wText2) }
             }
         }
     }
@@ -339,7 +340,7 @@ private struct TodayContent: View {
         VStack(alignment: .leading, spacing: 4) {
             CardTitle(title: title, symbol: symbol, color: color)
             valueLine(value, unit: unit)
-            Text(note).font(.caption).foregroundStyle(.wText2)
+            Text(tr(note)).font(.caption).foregroundStyle(.wText2)
         }
         .padding(Spacing.m)
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -412,15 +413,15 @@ private struct Timeline: View {
                     Text("Now").font(.subheadline.weight(.bold)).foregroundStyle(.wText)
                     if entries.isEmpty { Text("Logs you add today appear on this line.").font(.caption).foregroundStyle(.wText2) }
                 case .band(let b):
-                    Label(b.title, systemImage: b.symbol).font(.subheadline.weight(.semibold)).foregroundStyle(.wText)
-                    Text(b.detail).font(.caption).foregroundStyle(.wText2)
+                    Label(tr(b.title), systemImage: b.symbol).font(.subheadline.weight(.semibold)).foregroundStyle(.wText)
+                    Text(tr(b.detail)).font(.caption).foregroundStyle(.wText2)
                 case .entry(let e):
                     Text(e.label).font(.subheadline.weight(.semibold)).foregroundStyle(.wText)
                     Text(detail(e)).font(.caption).foregroundStyle(.wText2)
                     if let r = responses[e.date.timeIntervalSince1970], r.isNotable {
                         HStack(spacing: 4) {
                             ClaimChip(kind: .measured)
-                            Text("HR \(r.deltaBPM > 0 ? "+" : "−")\(Int(abs(r.deltaBPM).rounded())) bpm after")
+                            Text(tr("HR %@%lld bpm after", r.deltaBPM > 0 ? "+" : "−", Int(abs(r.deltaBPM).rounded())))
                                 .font(.caption.weight(.semibold)).foregroundStyle(Palette.heartRate)
                         }
                     }

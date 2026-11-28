@@ -16,14 +16,14 @@ struct BandView: View {
         Screen(title: "Band", glow: .strain) {
             if let problem = band.problem {
                 Card {
-                    Label { Text(problem).font(.subheadline) } icon: {
+                    Label { Text(tr(problem)).font(.subheadline) } icon: {
                         Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(Palette.caution)
                     }
                     .foregroundStyle(.wText)
                 }
             }
             if case .unavailable(let why) = band.phase {
-                Card { Text(why).font(.subheadline).foregroundStyle(.wText) }
+                Card { Text(tr(why)).font(.subheadline).foregroundStyle(.wText) }
             }
 
             if band.isPaired { pairedCards } else { pairCard }
@@ -217,16 +217,16 @@ struct BandView: View {
 
     private var syncText: String {
         switch band.sync {
-        case .idle: "Idle"
-        case .syncing(let n): "Syncing, \(n) seconds saved"
-        case .done(let n, _): "Done, \(n) seconds saved"
+        case .idle: tr("Idle")
+        case .syncing(let n): tr("Syncing, %lld seconds saved", n)
+        case .done(let n, _): tr("Done, %lld seconds saved", n)
         case .failed(let why): why
         }
     }
 
     private func refreshStorage() {
         let bytes = BandStore.shared.totalBytes
-        storage = bytes == 0 ? "" : "Using \(ByteCountFormatter.string(fromByteCount: Int64(bytes), countStyle: .file))."
+        storage = bytes == 0 ? "" : tr("Using %@.", ByteCountFormatter.string(fromByteCount: Int64(bytes), countStyle: .file))
     }
 
     private func row(_ label: String, _ value: String?) -> some View {

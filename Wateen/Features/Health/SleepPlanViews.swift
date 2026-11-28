@@ -83,7 +83,9 @@ struct SleepPlanCard: View {
                     row("cup.and.saucer.fill", "Last coffee",
                         plan.coffeeCutoff.map { $0 <= now.addingTimeInterval(300) ? "Now at the latest" : $0.formatted(date: .omitted, time: .shortened) } ?? "None today")
                     if plan.caffeineAtBedtime >= 1 {
-                        Text("About \(Int(plan.caffeineAtBedtime)) mg of caffeine will still be active at bedtime\(plan.caffeineAtBedtime > threshold ? ", above your \(Int(threshold)) mg sleep-safe level" : "").")
+                        Text(plan.caffeineAtBedtime > threshold
+                         ? tr("About %lld mg of caffeine will still be active at bedtime, above your %lld mg sleep-safe level.", Int(plan.caffeineAtBedtime), Int(threshold))
+                         : tr("About %lld mg of caffeine will still be active at bedtime.", Int(plan.caffeineAtBedtime)))
                             .font(.caption).foregroundStyle(plan.caffeineAtBedtime > threshold ? Palette.caution : Palette.textSecondary)
                     }
                 }
@@ -122,7 +124,7 @@ struct SleepPlanCard: View {
 
     private func row(_ symbol: String, _ title: String, _ value: String) -> some View {
         HStack {
-            Label(title, systemImage: symbol).font(.subheadline).foregroundStyle(.wText)
+            Label(tr(title), systemImage: symbol).font(.subheadline).foregroundStyle(.wText)
             Spacer()
             Text(value).font(.subheadline.weight(.semibold)).monospacedDigit().foregroundStyle(.wText)
         }

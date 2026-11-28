@@ -164,6 +164,6 @@ extension Double {
     /// 7h 12m
     var hoursMinutes: String {
         let m = Int((self * 60).rounded())
-        return "\(m / 60)h \(String(format: "%02d", m % 60))m"
+        return tr("%lldh %@m", m / 60, String(format: "%02d", m % 60))
     }
 }

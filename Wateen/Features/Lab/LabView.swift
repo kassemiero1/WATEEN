@@ -113,7 +113,7 @@ struct LabView: View {
             }
             .buttonStyle(.plain)
             Divider().overlay(.wSeparator)
-            dataRow("Algorithms", "Caffeine model v1 · \(String(format: "%.1f", halfLife)) h half-life\nSleep, recovery and strain v1 (open methods, estimates)", symbol: nil)
+            dataRow("Algorithms", tr("Caffeine model v1 · %@ h half-life", String(format: "%.1f", halfLife)) + "\n" + tr("Sleep, recovery and strain v1 (open methods, estimates)"), symbol: nil)
             Divider().overlay(.wSeparator)
             dataRow("Band", bandText, symbol: nil)
         }
@@ -128,15 +128,15 @@ struct LabView: View {
     }
 
     private var bandText: String {
-        guard band.isPaired else { return "Whoop 5.0, not paired" }
-        return "Whoop 5.0" + (band.firmware.map { ", firmware \($0)" } ?? "") + (band.phase == .connected ? ", connected" : "")
+        guard band.isPaired else { return tr("Whoop 5.0, not paired") }
+        return "Whoop 5.0" + (band.firmware.map { tr(", firmware %@", $0) } ?? "") + (band.phase == .connected ? tr(", connected") : "")
     }
 
     private func dataRow(_ title: String, _ value: String, symbol: String?) -> some View {
         HStack {
             Text(LocalizedStringKey(title)).font(.subheadline).foregroundStyle(.wText)
             Spacer()
-            Text(value).font(.footnote).foregroundStyle(.wText2).multilineTextAlignment(.trailing)
+            Text(tr(value)).font(.footnote).foregroundStyle(.wText2).multilineTextAlignment(.trailing)
             if let symbol { Image(systemName: symbol).foregroundStyle(.wText2).accessibilityHidden(true) }
         }
         .padding(.vertical, 14)

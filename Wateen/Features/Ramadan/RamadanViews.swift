@@ -70,8 +70,8 @@ struct RamadanCard: View {
                 } else {
                     let need = max(0, waterGoal - waterToday)
                     Text(need > 0
-                         ? "Suhoor ends at \(day.fastStart.formatted(date: .omitted, time: .shortened)). About \(Hydration.format(need)) of water to go, spread across the evening."
-                         : "Suhoor ends at \(day.fastStart.formatted(date: .omitted, time: .shortened)). Water goal reached.")
+                         ? tr("Suhoor ends at %@. About %@ of water to go, spread across the evening.", day.fastStart.formatted(date: .omitted, time: .shortened), Hydration.format(need))
+                         : tr("Suhoor ends at %@. Water goal reached.", day.fastStart.formatted(date: .omitted, time: .shortened)))
                         .font(.footnote).foregroundStyle(.wText2)
                         .fixedSize(horizontal: false, vertical: true)
                 }

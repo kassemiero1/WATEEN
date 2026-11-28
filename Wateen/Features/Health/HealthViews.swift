@@ -17,10 +17,10 @@ struct HealthView: View {
 
     private var recoveryNote: String {
         if let r = insights.recovery {
-            return "HRV \(r.hrvZ >= 0 ? "above" : "below") your baseline, resting heart rate \(r.rhrZ <= 0 ? "at or below" : "above") it. From \(insights.baseline.nights) nights\(insights.cycleMatched ? " in the same cycle phase" : "")."
+            return tr(r.hrvZ >= 0 ? "HRV is above your baseline." : "HRV is below your baseline.") + " " + tr(r.rhrZ <= 0 ? "Resting heart rate is at or below it." : "Resting heart rate is above it.") + " " + (insights.cycleMatched ? tr("From %lld nights in the same cycle phase.", insights.baseline.nights) : tr("From %lld nights.", insights.baseline.nights))
         }
         if insights.night != nil {
-            return "Learning your baseline: \(insights.calibrationNightsLeft) more night\(insights.calibrationNightsLeft == 1 ? "" : "s") before your first score."
+            return insights.calibrationNightsLeft == 1 ? tr("Learning your baseline: 1 more night before your first score.") : tr("Learning your baseline: %lld more nights before your first score.", insights.calibrationNightsLeft)
         }
         return "Your recovery score needs a few nights with the band to learn your baseline HRV and resting heart rate."
     }
@@ -41,7 +41,7 @@ struct HealthView: View {
                         }
                         VStack(alignment: .leading, spacing: 4) {
                             if insights.recovery != nil { ClaimChip(kind: .estimate) }
-                            Text(recoveryNote)
+                            Text(tr(recoveryNote))
                                 .font(.footnote).foregroundStyle(.wText2)
                                 .fixedSize(horizontal: false, vertical: true)
                         }
@@ -101,7 +101,7 @@ struct HealthLinkRow: View {
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 2) {
                 Text(LocalizedStringKey(title)).font(.body.weight(.semibold)).foregroundStyle(.wText)
-                Text(detail).font(.caption).foregroundStyle(.wText2)
+                Text(tr(detail)).font(.caption).foregroundStyle(.wText2)
             }
             Spacer()
             Text(value ?? "No data yet").font(value == nil ? .caption : .subheadline.weight(.semibold)).monospacedDigit()
@@ -158,7 +158,7 @@ struct BandStatusRow: View {
             StatusDot(phase: band.phase)
             VStack(alignment: .leading, spacing: 2) {
                 Text(LocalizedStringKey(title)).font(.subheadline.weight(.semibold)).foregroundStyle(.wText)
-                Text(detail).font(.footnote).foregroundStyle(.wText2)
+                Text(tr(detail)).font(.footnote).foregroundStyle(.wText2)
             }
             Spacer()
             Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(.wText3)
@@ -173,7 +173,7 @@ struct BandStatusRow: View {
     private var title: String {
         guard band.isPaired else { return "Whoop 5.0 · not paired" }
         switch band.phase {
-        case .connected: return "Whoop 5.0 · connected" + (band.battery.map { " · \(Int($0.rounded()))%" } ?? "")
+        case .connected: return tr("Whoop 5.0 · connected") + (band.battery.map { " · \(Int($0.rounded()))%" } ?? "")
         case .connecting: return "Whoop 5.0 · waiting for the band"
         default: return "Whoop 5.0 · not connected"
         }
@@ -181,8 +181,8 @@ struct BandStatusRow: View {
 
     private var detail: String {
         if !band.isPaired { return "Tap to pair your band." }
-        if let bpm = band.liveBPM { return "Live \(bpm) bpm" + (band.lastSync.map { " · synced \($0.formatted(.relative(presentation: .named)))" } ?? "") }
-        return band.lastSync.map { "Last sync \($0.formatted(.relative(presentation: .named)))" } ?? "Not synced yet"
+        if let bpm = band.liveBPM { return tr("Live %lld bpm", bpm) + (band.lastSync.map { " · " + tr("synced %@", $0.formatted(.relative(presentation: .named))) } ?? "") }
+        return band.lastSync.map { tr("Last sync %@", $0.formatted(.relative(presentation: .named))) } ?? tr("Not synced yet")
     }
 }
 
@@ -403,8 +403,8 @@ struct StrainView: View {
             AICard(title: "Today's target") {
                 HStack(alignment: .firstTextBaseline, spacing: Spacing.xs) {
                     ClaimChip(kind: .estimate)
-                    Text(target.map { "Aim for about \($0) today, from your recovery. Strain is worked out from heart rate (Banister TRIMP), so it's an estimate." }
-                         ?? "Your daily strain target will come from your recovery and your recent training, once the band is on.")
+                    Text(target.map { tr("Aim for about %@ today, from your recovery. Strain is worked out from heart rate (Banister TRIMP), so it's an estimate.", "\($0)") }
+                         ?? tr("Your daily strain target will come from your recovery and your recent training, once the band is on."))
                 }
             }
 
@@ -416,7 +416,7 @@ struct StrainView: View {
                         let minutes = strain?.zoneMinutes[i]
                         HStack(spacing: Spacing.s) {
                             VStack(alignment: .leading, spacing: 0) {
-                                Text(zone.name).font(.footnote).foregroundStyle(.wText)
+                                Text(tr(zone.name)).font(.footnote).foregroundStyle(.wText)
                                 Text(zone.range).font(.caption2).foregroundStyle(.wText2)
                             }
                             .frame(width: zoneLabelWidth, alignment: .leading)

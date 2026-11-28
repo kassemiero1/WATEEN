@@ -33,8 +33,9 @@ final class ResponseCenter: ObservableObject {
     static func sentence(_ r: InstantResponse, label: String) -> String {
         let d = Int(abs(r.deltaBPM).rounded())
         var s = r.isNotable
-            ? "Resting heart rate \(r.deltaBPM > 0 ? "rose" : "fell") \(d) bpm in the 90 minutes after \(label), compared with the hour before."
-            : "No clear heart-rate change after \(label) (within \(max(d, 1)) bpm of the hour before)."
+            ? (r.deltaBPM > 0 ? tr("Resting heart rate rose %lld bpm in the 90 minutes after %@, compared with the hour before.", d, label)
+                               : tr("Resting heart rate fell %lld bpm in the 90 minutes after %@, compared with the hour before.", d, label))
+            : tr("No clear heart-rate change after %@ (within %lld bpm of the hour before).", label, max(d, 1))
         if let b = r.beforeRMSSD, let a = r.afterRMSSD, abs(a - b) / b >= 0.15 {
             s += " HRV went from \(Int(b)) to \(Int(a)) ms."
         }

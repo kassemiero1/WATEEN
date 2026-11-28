@@ -243,10 +243,10 @@ private struct CaffeineCard: View {
 
     private func summary(level: Double, clearBy: Date?) -> String {
         let t = Int(threshold)
-        if level < 1 { return "No caffeine logged in the last day. The dashed line is the \(t) mg sleep-safe level." }
-        if clearBy == now { return "Below \(t) mg, the dashed line. You're clear for sleep." }
-        guard let clearBy else { return "Stays above \(t) mg for more than a day." }
-        return "Below \(t) mg, the dashed line, from about \(clearBy.formatted(date: .omitted, time: .shortened))."
+        if level < 1 { return tr("No caffeine logged in the last day. The dashed line is the %lld mg sleep-safe level.", t) }
+        if clearBy == now { return tr("Below %lld mg, the dashed line. You're clear for sleep.", t) }
+        guard let clearBy else { return tr("Stays above %lld mg for more than a day.", t) }
+        return tr("Below %lld mg, the dashed line, from about %@.", t, clearBy.formatted(date: .omitted, time: .shortened))
     }
 }
 
@@ -276,7 +276,7 @@ private struct MealRow: View {
                 .frame(width: 64, alignment: .leading)
             VStack(alignment: .leading, spacing: 2) {
                 Text(entry.label).font(.subheadline.weight(.semibold)).foregroundStyle(.wText)
-                Text(detail).font(.caption).foregroundStyle(.wText2)
+                Text(tr(detail)).font(.caption).foregroundStyle(.wText2)
             }
             Spacer()
             if entry.kind == .meal {

@@ -20,21 +20,21 @@ struct CoachView: View {
             Screen(title: "Coach", glow: .coach) {
                 HStack(spacing: Spacing.s) {
                     WateenMarkView(size: 34)
-                    Text(connected ? "Talking to \(AIStore.provider.title) about your own data" : "Explains your own data, with evidence")
+                    Text(connected ? tr("Talking to %@ about your own data", AIStore.provider.title) : tr("Explains your own data, with evidence"))
                         .font(.footnote.weight(.semibold)).foregroundStyle(.wText2)
                 }
                 .padding(.top, -Spacing.m)
 
                 WeeklySummaryCard(entries: entries) {
-                    send(CoachContext.weeklyReportPrompt)
+                    send(tr(CoachContext.weeklyReportPrompt))
                 }
 
                 if connected {
                     if messages.isEmpty {
                         SectionHeader("Try asking")
                         FlowRow(items: suggestions) { text in
-                            Button { send(text) } label: {
-                                Text(text).font(.footnote.weight(.semibold)).foregroundStyle(.wText)
+                            Button { send(tr(text)) } label: {
+                                Text(tr(text)).font(.footnote.weight(.semibold)).foregroundStyle(.wText)
                                     .padding(.horizontal, 12).padding(.vertical, 8)
                                     .background(.wRaised, in: Capsule())
                             }
@@ -216,13 +216,13 @@ struct WeeklySummaryCard: View {
     private func summary(kcal: Double, protein: Double, water: Double, caffeine: Double, days: Int) -> String {
         var parts: [String] = []
         if days > 0 {
-            parts.append("Meals logged on \(days) of 7 days.")
+            parts.append(tr("Meals logged on %lld of 7 days.", days))
             let diff = Int(kcal - kcalGoal)
-            parts.append(abs(diff) < 100 ? "Calories on target." : "Calories \(abs(diff)) \(diff > 0 ? "over" : "under") your goal on average.")
-            if protein < proteinGoal * 0.85 { parts.append("Protein below goal.") }
+            parts.append(abs(diff) < 100 ? tr("Calories on target.") : diff > 0 ? tr("Calories %lld over your goal on average.", abs(diff)) : tr("Calories %lld under your goal on average.", abs(diff)))
+            if protein < proteinGoal * 0.85 { parts.append(tr("Protein below goal.")) }
         }
-        parts.append(water >= waterGoal * 0.9 ? "Water on track." : "Water \(Int(water / max(waterGoal, 1) * 100))% of goal.")
-        if caffeine > 0 { parts.append("Caffeine about \(Int(caffeine)) mg a day.") }
+        parts.append(water >= waterGoal * 0.9 ? tr("Water on track.") : tr("Water %lld%% of goal.", Int(water / max(waterGoal, 1) * 100)))
+        if caffeine > 0 { parts.append(tr("Caffeine about %lld mg a day.", Int(caffeine))) }
         return parts.joined(separator: " ")
     }
 }

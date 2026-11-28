@@ -28,7 +28,7 @@ struct ComparisonView: View {
                     ForEach(agreement) { a in
                         VStack(alignment: .leading, spacing: 2) {
                             HStack {
-                                Text(a.metric).font(.subheadline.weight(.semibold))
+                                Text(tr(a.metric)).font(.subheadline.weight(.semibold))
                                 Spacer()
                                 Text("\(a.pairs) day\(a.pairs == 1 ? "" : "s")").font(.caption).foregroundStyle(.wText2)
                             }
@@ -76,7 +76,7 @@ struct ComparisonView: View {
     private func detail(_ a: MetricAgreement) -> String {
         let unit = a.unit.isEmpty ? "" : " \(a.unit)"
         let sign = a.meanDiff >= 0 ? "+" : "−"
-        var s = "Wateen reads \(sign)\(String(format: "%.1f", abs(a.meanDiff)))\(unit) on average, typically \(String(format: "%.1f", a.meanAbsDiff))\(unit) apart"
+        var s = tr("Wateen reads %@ on average, typically %@ apart", sign + String(format: "%.1f", abs(a.meanDiff)) + unit, String(format: "%.1f", a.meanAbsDiff) + unit)
         if let r = a.correlation { s += String(format: " · r = %.2f", r) }
         return s
     }

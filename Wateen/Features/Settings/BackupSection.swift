@@ -27,7 +27,7 @@ struct BackupSection: View {
                 ShareLink(item: file) { Label("Save \(file.lastPathComponent)", systemImage: "square.and.arrow.up") }
             }
             Button("Restore from a backup") { picking = true }
-            if let message { Text(message).font(.footnote).foregroundStyle(.wText2) }
+            if let message { Text(tr(message)).font(.footnote).foregroundStyle(.wText2) }
         } header: {
             Text("Backup")
         } footer: {

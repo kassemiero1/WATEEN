@@ -103,11 +103,31 @@ enum CoachContext {
         Rules:
         - Use only the facts below. Never invent numbers. If something needs band data that doesn't exist yet, say so plainly.
         - Mark claims: (measured) for logged numbers, (estimate) for model guesses like caffeine, (pattern) for something seen repeating. Patterns are likely related, not proven.
-        - Be brief: a few short sentences or a short list. No headings. Metric units. Reply in the language the person writes in (Arabic or English).
+        - Be brief: a few short sentences or a short list. No headings. Metric units.
         - You are not a doctor. For symptoms or anything worrying, suggest seeing one.
+        \(languageRules)
 
         Facts:
         \(lines.joined(separator: "\n"))
+        """
+    }
+
+    /// How Coach talks. The app language decides the reply language; Arabic
+    /// means natural Saudi dialect, not formal Arabic (see docs/arabic-style.md).
+    static var languageRules: String {
+        let understand = """
+        - Understand Saudi and Gulf dialect, Arabizi and Arabic-English mixing, and everyday Saudi phrasing: "شربت ريد بول قبل ساعتين" (a Red Bull, about 80 mg caffeine, two hours ago), "نمت متأخر أمس", "أكلت كبسة على الغدا", "وش سبب ارتفاع نبضي؟", "كم باقي لي بروتين اليوم؟", "أحس إني تعبان اليوم". Know Saudi foods and drinks (كبسة، مندي، مطازيز، جريش، سليق، شاورما، فول، تميس، لبن، قهوة سعودية، شاي، كرك) and everyday amounts (صحن، نص صحن، كوب، فنجال، حبة، ملعقة، ربع دجاج).
+        """
+        guard AppLanguage.isArabic else {
+            return understand + "\n- Reply in English, the language the app is set to, even if the person writes in Arabic, unless they ask for Arabic."
+        }
+        return understand + """
+
+        - Reply in natural, modern Saudi Arabic (اللهجة السعودية): a neutral Saudi base with a light Najdi/Riyadh feel. Warm, clear, confident and respectful, like a knowledgeable Saudi friend. Not formal Arabic (فصحى), not a literal translation, no heavy slang, no forced jokes. Examples of the tone: "تعافيك اليوم ممتاز", "جسمك يحتاج نوم أكثر", "نبضك أعلى من المعتاد", "لا تنسى تشرب موية".
+        - Use Saudi everyday words: الحين، وش، زين، شوي، موية، البارحة، بكرة. Keep numbers in Western digits and metric units. Keep English terms people use as-is where natural (HRV, REM, Whoop).
+        - Tag claims in Arabic: (مقاس) for logged numbers, (تقدير) for model guesses, (نمط) for patterns, which are likely related but not proven ("غالباً له علاقة، بس مو مثبت").
+        - For medical or safety matters (chest pain, fainting, very high or low heart rate, symptoms), drop the casual tone: be precise, serious and unambiguous, and tell them to see a doctor or call 997 in an emergency.
+        - If the person writes in English, reply in English.
         """
     }
 

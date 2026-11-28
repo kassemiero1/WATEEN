@@ -111,12 +111,12 @@ struct RingSummary<Center: View>: View {
         HStack(alignment: .center, spacing: 18) {
             GradientRing(progress: progress, stops: stops) { center }
             VStack(alignment: .leading, spacing: 8) {
-                Text(headline).font(.subheadline.weight(.semibold)).foregroundStyle(.wText)
+                Text(tr(headline)).font(.subheadline.weight(.semibold)).foregroundStyle(.wText)
                 ForEach(rows.indices, id: \.self) { i in
                     VStack(spacing: 7) {
                         Divider().overlay(.wSeparator)
                         HStack(alignment: .firstTextBaseline) {
-                            Text(rows[i].label).font(.footnote).foregroundStyle(.wText2)
+                            Text(tr(rows[i].label)).font(.footnote).foregroundStyle(.wText2)
                             Spacer()
                             Text(rows[i].value).font(.subheadline.weight(.semibold)).monospacedDigit().foregroundStyle(.wText)
                         }
@@ -202,7 +202,7 @@ struct CardTitle: View {
     let symbol: String
     let color: Color
     var body: some View {
-        Label(title, systemImage: symbol)
+        Label(tr(title), systemImage: symbol)
             .font(.footnote.weight(.semibold))
             .foregroundStyle(color)
     }
@@ -265,6 +265,6 @@ struct StrengthDots: View {
                 Circle().fill(i <= value ? Palette.ai : Palette.track).frame(width: 6, height: 6)
             }
         }
-        .accessibilityLabel("Strength \(value) of 5")
+        .accessibilityLabel(tr("Strength %lld of 5", value))
     }
 }
