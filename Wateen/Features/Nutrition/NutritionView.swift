@@ -331,10 +331,14 @@ struct MealSheet: View {
                     TextField("What did you eat?", text: $name)
                     numberField("Calories", value: $kcal, unit: "kcal")
                 }
-                Section("Macros (optional)") {
+                Section {
                     numberField("Protein", value: $protein, unit: "g")
                     numberField("Carbs", value: $carbs, unit: "g")
                     numberField("Fat", value: $fat, unit: "g")
+                } header: {
+                    Text("Macros (optional)")
+                } footer: {
+                    if let k = kcal, !MealValues.valid(kcal: k, protein, carbs, fat) { Text(MealValues.hint) }
                 }
                 DatePicker("Time", selection: $date, in: ...Date.now.addingTimeInterval(60), displayedComponents: [.date, .hourAndMinute])
             }
@@ -348,7 +352,7 @@ struct MealSheet: View {
                         dismiss()
                     }
                     .bold()
-                    .disabled(kcal == nil)
+                    .disabled((kcal ?? 0) <= 0 || !MealValues.valid(kcal: kcal ?? 0, protein, carbs, fat))
                 }
             }
         }
@@ -358,7 +362,7 @@ struct MealSheet: View {
         HStack {
             Text(tr(title))
             Spacer()
-            TextField("0", value: value, format: .number)
+            TextField("0", value: value, format: MealValues.format)
                 .keyboardType(.decimalPad)
                 .multilineTextAlignment(.trailing)
                 .frame(maxWidth: 100)
