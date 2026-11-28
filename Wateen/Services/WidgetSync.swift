@@ -8,7 +8,8 @@ enum WidgetSync {
     @MainActor
     static func update(_ context: ModelContext, now: Date = .now) {
         let start = Calendar.current.startOfDay(for: now)
-        let since = min(start, now.addingTimeInterval(-36 * 3600))
+        let halfLife = UserDefaults.standard.object(forKey: SettingsKey.caffeineHalfLife) as? Double ?? 5
+        let since = min(start, now.addingTimeInterval(-CaffeineModel(halfLifeHours: halfLife).lookback))
         let descriptor = FetchDescriptor<IntakeEntry>(predicate: #Predicate { $0.date >= since })
         let entries = (try? context.fetch(descriptor)) ?? []
         let today = entries.filter { $0.date >= start }

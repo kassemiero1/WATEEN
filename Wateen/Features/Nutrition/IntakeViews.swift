@@ -40,8 +40,10 @@ struct IntakeSummary: View {
     @State private var logged = 0
 
     var body: some View {
-        let recent = entries.filter { $0.date > now.addingTimeInterval(-36 * 3600) }
-        let caffeineNow = CaffeineModel(halfLifeHours: halfLife).amount(at: now, doses: recent.caffeineDoses)
+        let now = max(self.now, Date.now)
+        let model = CaffeineModel(halfLifeHours: halfLife)
+        let recent = entries.filter { $0.date > now.addingTimeInterval(-model.lookback) }
+        let caffeineNow = model.amount(at: now, doses: recent.caffeineDoses)
         let water = Hydration.total(recent.waterEntries, on: now)
 
         VStack(alignment: .leading, spacing: Spacing.s) {

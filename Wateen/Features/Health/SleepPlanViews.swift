@@ -27,7 +27,7 @@ enum SleepPlanner {
         let need = d.object(forKey: SettingsKey.sleepNeed) as? Double ?? 8
         let halfLife = d.object(forKey: SettingsKey.caffeineHalfLife) as? Double ?? 5
         let threshold = d.object(forKey: SettingsKey.caffeineSleepThreshold) as? Double ?? 50
-        let doses = entries.filter { $0.kind == .caffeine && $0.date > now.addingTimeInterval(-36 * 3600) }.caffeineDoses
+        let doses = entries.filter { $0.kind == .caffeine && $0.date > now.addingTimeInterval(-CaffeineModel(halfLifeHours: halfLife).lookback) }.caffeineDoses
         return SleepPlan(now: now, wakeMinutes: wakeMinutes(now: now), needHours: need,
                          caffeine: CaffeineModel(halfLifeHours: halfLife), doses: doses, threshold: threshold)
     }

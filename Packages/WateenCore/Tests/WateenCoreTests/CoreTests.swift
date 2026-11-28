@@ -120,6 +120,15 @@ final class IntakeTests: XCTestCase {
         XCTAssertGreaterThan(model.amount(at: clear.addingTimeInterval(-120), doses: doses), 50)
     }
 
+    func testLookbackCoversLongHalfLives() {
+        XCTAssertEqual(CaffeineModel(halfLifeHours: 5).lookback, 36 * 3600)
+        let slow = CaffeineModel(halfLifeHours: 8)
+        XCTAssertEqual(slow.lookback, 56 * 3600)
+        // 400 mg is under 1% left by the end of the window.
+        let t0 = Date(timeIntervalSinceReferenceDate: 0)
+        XCTAssertLessThan(slow.amount(at: t0.addingTimeInterval(slow.lookback), doses: [CaffeineDose(milligrams: 400, time: t0)]), 4)
+    }
+
     /// The exact log from Mazen's screenshot: 430 mg between 21:20 and 21:21 showed 19 mg.
     func testScreenshotLogReadsAbout430() {
         var cal = Calendar(identifier: .gregorian); cal.timeZone = TimeZone(identifier: "Asia/Riyadh")!
