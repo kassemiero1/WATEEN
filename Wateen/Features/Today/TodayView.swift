@@ -178,7 +178,7 @@ private struct TodayContent: View {
                             let pair = reacted[i]
                             HStack(alignment: .firstTextBaseline, spacing: Spacing.xs) {
                                 ClaimChip(kind: .measured)
-                                Text(ResponseCenter.sentence(pair.1, label: tr(pair.0.label)))
+                                Text(ResponseCenter.sentence(pair.1, label: pair.0.displayName))
                                     .font(.subheadline).foregroundStyle(.wText)
                                     .fixedSize(horizontal: false, vertical: true)
                             }
@@ -416,7 +416,7 @@ private struct Timeline: View {
                     Label(tr(b.title), systemImage: b.symbol).font(.subheadline.weight(.semibold)).foregroundStyle(.wText)
                     Text(tr(b.detail)).font(.caption).foregroundStyle(.wText2)
                 case .entry(let e):
-                    Text(tr(e.label)).font(.subheadline.weight(.semibold)).foregroundStyle(.wText)
+                    Text(e.displayName).font(.subheadline.weight(.semibold)).foregroundStyle(.wText)
                     Text(detail(e)).font(.caption).foregroundStyle(.wText2)
                     if let r = responses[e.date.timeIntervalSince1970], r.isNotable {
                         HStack(spacing: 4) {
@@ -449,7 +449,7 @@ private struct Timeline: View {
         switch e.kind {
         case .water: Fmt.ml(e.amount)
         case .caffeine: tr("%lld mg caffeine", Int(e.amount))
-        case .meal: Fmt.kcal(e.amount) + (e.protein.map { "، " + tr("%lld g protein", Int($0)) } ?? "")
+        case .meal: e.protein.map { tr("%@, %@", Fmt.kcal(e.amount), tr("%lld g protein", Int($0))) } ?? Fmt.kcal(e.amount)
         }
     }
 }

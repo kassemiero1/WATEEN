@@ -84,20 +84,49 @@ final class HijriTests: XCTestCase {
 }
 
 final class IntakeTests: XCTestCase {
-    func testCaffeinePeaksThenHalves() {
+    func testCaffeineCountsInFullThenHalves() {
         let model = CaffeineModel(halfLifeHours: 5)
         let t0 = Date(timeIntervalSinceReferenceDate: 0)
         let doses = [CaffeineDose(milligrams: 100, time: t0)]
-        XCTAssertEqual(model.amount(at: t0, doses: doses), 0)
-        let at45 = model.amount(at: t0.addingTimeInterval(45 * 60), doses: doses)
-        XCTAssertGreaterThan(at45, 85)
+        XCTAssertEqual(model.amount(at: t0, doses: doses), 100, accuracy: 0.01)
+        XCTAssertEqual(model.amount(at: t0.addingTimeInterval(-60), doses: doses), 0)
+        XCTAssertEqual(model.amount(at: t0.addingTimeInterval(5 * 3600), doses: doses), 50, accuracy: 0.01)
         let at6h = model.amount(at: t0.addingTimeInterval(6 * 3600), doses: doses)
         let at11h = model.amount(at: t0.addingTimeInterval(11 * 3600), doses: doses)
         XCTAssertEqual(at11h / at6h, 0.5, accuracy: 0.01)
         let below = model.timeBelow(50, after: t0, doses: doses)!
-        XCTAssertGreaterThan(below, t0.addingTimeInterval(4 * 3600))
-        XCTAssertLessThan(below, t0.addingTimeInterval(6 * 3600))
+        XCTAssertEqual(below.timeIntervalSince(t0) / 3600, 5, accuracy: 0.01)
         XCTAssertEqual(model.timeBelow(50, after: t0, doses: []), t0)
+    }
+
+    /// Mazen's evening: four coffees (380 mg) between 21:00 and 21:15, checked at 21:22.
+    func testEveningCoffeesShowWhatYouDrank() {
+        var cal = Calendar(identifier: .gregorian); cal.timeZone = TimeZone(identifier: "Asia/Riyadh")!
+        let at = { (h: Int, m: Int) in cal.date(from: DateComponents(year: 2026, month: 11, day: 28, hour: h, minute: m))! }
+        let doses = [0, 5, 10, 15].map { CaffeineDose(milligrams: 95, time: at(21, $0)) }
+        let model = CaffeineModel(halfLifeHours: 5)
+        let now = at(21, 22)
+        let level = model.amount(at: now, doses: doses)
+        XCTAssertGreaterThan(level, 360)   // not 19
+        XCTAssertLessThan(level, 380)
+        // A drink logged for later doesn't count yet.
+        XCTAssertEqual(model.amount(at: now, doses: doses + [CaffeineDose(milligrams: 200, time: at(23, 0))]), level, accuracy: 0.001)
+        // log2(~370/50) ≈ 2.9 half-lives ≈ 14.4 h: sleep-safe around 11:50 tomorrow.
+        let clear = model.timeBelow(50, after: now, doses: doses)!
+        let c = cal.dateComponents([.day, .hour], from: clear)
+        XCTAssertEqual(c.day, 29)
+        XCTAssertEqual(c.hour, 11)
+        XCTAssertLessThan(model.amount(at: clear, doses: doses), 50)
+        XCTAssertGreaterThan(model.amount(at: clear.addingTimeInterval(-120), doses: doses), 50)
+    }
+
+    /// The exact log from Mazen's screenshot: 430 mg between 21:20 and 21:21 showed 19 mg.
+    func testScreenshotLogReadsAbout430() {
+        var cal = Calendar(identifier: .gregorian); cal.timeZone = TimeZone(identifier: "Asia/Riyadh")!
+        let at = { (h: Int, m: Int) in cal.date(from: DateComponents(year: 2026, month: 11, day: 28, hour: h, minute: m))! }
+        let doses = [(80.0, 20), (80, 20), (30, 20), (135, 21), (105, 21)].map { CaffeineDose(milligrams: $0.0, time: at(21, $0.1)) }
+        let level = CaffeineModel(halfLifeHours: 5).amount(at: at(21, 24), doses: doses)
+        XCTAssertEqual(level, 430, accuracy: 5)
     }
 
     func testWaterTotalsAndFormat() {

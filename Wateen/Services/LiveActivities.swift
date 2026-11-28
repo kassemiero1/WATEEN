@@ -41,10 +41,4 @@ enum LiveActivities {
         return await start(.fasting, title: tr("Suhoor ends"), detail: tr("Eat and drink before %@", day.fastStart.wTime),
                            start: .now, end: day.fastStart)
     }
-
-    static func startCaffeine(level: Double, clearBy: Date, threshold: Double) async -> Bool {
-        await start(.caffeine, title: tr("Sleep-safe caffeine"),
-                    detail: tr("%lld mg now, below %lld mg at %@", Int(level), Int(threshold), clearBy.wTime),
-                    start: .now, end: clearBy)
-    }
 }

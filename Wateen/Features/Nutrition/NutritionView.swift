@@ -156,30 +156,35 @@ private struct CaffeineCard: View {
     @AppStorage(SettingsKey.caffeineHalfLife) private var halfLife = 5.0
     @AppStorage(SettingsKey.caffeineSleepThreshold) private var threshold = 50.0
     @Environment(\.colorScheme) private var scheme
-    @State private var onLockScreen = LiveActivities.isRunning(.caffeine)
 
     var body: some View {
         let model = CaffeineModel(halfLifeHours: halfLife)
         let cal = Calendar.current
-        let dayStart = cal.startOfDay(for: now)
-        let start = cal.date(byAdding: .hour, value: 6, to: dayStart)!
-        let end = cal.date(byAdding: .day, value: 1, to: dayStart)!
-        let doses = entries.filter { $0.kind == .caffeine && $0.date > now.addingTimeInterval(-36 * 3600) }.caffeineDoses
+        // A moving window: 6 hours back, 18 ahead, so "now" and the
+        // sleep-safe time are both on screen, even late in the evening.
+        let start = now.addingTimeInterval(-6 * 3600)
+        let end = now.addingTimeInterval(18 * 3600)
+        let doses = entries.filter { $0.kind == .caffeine && $0.date > now.addingTimeInterval(-36 * 3600) && $0.date <= now }.caffeineDoses
+        let loggedToday = doses.filter { cal.isDate($0.time, inSameDayAs: now) }.reduce(0) { $0 + $1.milligrams }
         let level = model.amount(at: now, doses: doses)
         let curve = model.curve(from: start, to: end, step: 600, doses: doses)
-        let past = curve.filter { $0.time <= now }
-        let future = curve.filter { $0.time >= now }
+        let past = curve.filter { $0.time <= now } + [CaffeinePoint(time: now, milligrams: level)]
+        let future = [CaffeinePoint(time: now, milligrams: level)] + curve.filter { $0.time > now }
         let clearBy = model.timeBelow(threshold, after: now, doses: doses)
-        let top = max(threshold * 2, (curve.map(\.milligrams).max() ?? 0) * 1.1)
+        let top = max(threshold * 2, level * 1.15, (curve.map(\.milligrams).max() ?? 0) * 1.1)
 
         Card {
             VStack(alignment: .leading, spacing: Spacing.s) {
                 HStack(alignment: .top) {
                     VStack(alignment: .leading, spacing: 2) {
-                        CardTitle(title: "Active now", symbol: "cup.and.saucer.fill", color: Palette.nutrition)
+                        CardTitle(title: "Caffeine in your body", symbol: "cup.and.saucer.fill", color: Palette.nutrition)
                         HStack(alignment: .lastTextBaseline, spacing: 4) {
                             Text(verbatim: String(Int(level.rounded()))).metric(MetricSize.card).foregroundStyle(.wText)
-                            Text(tr("mg")).font(.caption).foregroundStyle(.wText2)
+                            Text(tr("mg now")).font(.caption).foregroundStyle(.wText2)
+                        }
+                        if loggedToday > 0 {
+                            Text(tr("%lld mg logged today", Int(loggedToday.rounded())))
+                                .font(.caption).foregroundStyle(.wText3)
                         }
                     }
                     Spacer()
@@ -189,56 +194,57 @@ private struct CaffeineCard: View {
                     RuleMark(y: .value("Sleep-safe", threshold))
                         .foregroundStyle(Palette.textTertiary)
                         .lineStyle(StrokeStyle(lineWidth: 1, dash: [3, 4]))
+                        .annotation(position: .top, alignment: .trailing, spacing: 2) {
+                            Text(tr("Sleep-safe %lld mg", Int(threshold))).font(.caption2).foregroundStyle(.wText3)
+                        }
                     ForEach(past) { p in
                         AreaMark(x: .value("Time", p.time), y: .value("mg", p.milligrams))
                             .foregroundStyle(LinearGradient(colors: [CategoryGradient.nutrition[1].opacity(scheme == .dark ? 0.32 : 0.22),
                                                                      CategoryGradient.nutrition[1].opacity(0)],
                                                             startPoint: .top, endPoint: .bottom))
-                            .interpolationMethod(.monotone)
                         LineMark(x: .value("Time", p.time), y: .value("mg", p.milligrams), series: .value("Part", "Past"))
                             .foregroundStyle(CategoryGradient.horizontal(CategoryGradient.nutrition))
                             .lineStyle(StrokeStyle(lineWidth: 2, lineCap: .round))
-                            .interpolationMethod(.monotone)
                     }
                     ForEach(future) { p in
                         LineMark(x: .value("Time", p.time), y: .value("mg", p.milligrams), series: .value("Part", "Projection"))
                             .foregroundStyle(Palette.textTertiary)
                             .lineStyle(StrokeStyle(lineWidth: 1.6, dash: [3, 3]))
-                            .interpolationMethod(.monotone)
                     }
-                    if now >= start && now <= end {
-                        PointMark(x: .value("Now", now), y: .value("mg", level))
-                            .foregroundStyle(CategoryGradient.nutrition[2])
-                            .symbolSize(70)
+                    RuleMark(x: .value("Now", now))
+                        .foregroundStyle(Palette.textTertiary.opacity(0.5))
+                        .lineStyle(StrokeStyle(lineWidth: 1))
+                        .annotation(position: .top, spacing: 2) {
+                            Text(tr("Now")).font(.caption2.weight(.semibold)).foregroundStyle(.wText2)
+                        }
+                    PointMark(x: .value("Now", now), y: .value("mg", level))
+                        .foregroundStyle(CategoryGradient.nutrition[2])
+                        .symbolSize(70)
+                    if let clearBy, clearBy > now, clearBy < end {
+                        PointMark(x: .value("Sleep-safe", clearBy), y: .value("mg", threshold))
+                            .foregroundStyle(Palette.textTertiary)
+                            .symbolSize(36)
                     }
                 }
                 .chartYScale(domain: 0...top)
                 .chartYAxis(.hidden)
                 .chartXScale(domain: start...end)
                 .chartXAxis {
-                    AxisMarks(values: .stride(by: .hour, count: 6)) { _ in
-                        AxisValueLabel(format: .dateTime.hour(.twoDigits(amPM: .omitted)).minute())
+                    AxisMarks(values: .stride(by: .hour, count: 6)) { value in
+                        AxisGridLine().foregroundStyle(Palette.textTertiary.opacity(0.15))
+                        AxisValueLabel {
+                            if let d = value.as(Date.self) { Text(verbatim: d.wFormatted(.dateTime.hour())) }
+                        }
                     }
                 }
-                .frame(height: 100)
-                .accessibilityLabel(tr("Estimated caffeine in your body today. Dashed part is a projection."))
+                .frame(height: 120)
+                .accessibilityElement()
+                .accessibilityLabel(tr("Caffeine in your body"))
+                .accessibilityValue(summary(level: level, clearBy: clearBy))
 
                 Text(summary(level: level, clearBy: clearBy))
                     .font(.footnote).foregroundStyle(.wText2)
                     .fixedSize(horizontal: false, vertical: true)
-                if let clearBy, clearBy > now.addingTimeInterval(600) {
-                    Button {
-                        Task {
-                            if onLockScreen { await LiveActivities.stop(.caffeine); onLockScreen = false }
-                            else { onLockScreen = await LiveActivities.startCaffeine(level: level, clearBy: clearBy, threshold: threshold) }
-                        }
-                    } label: {
-                        Label(tr(onLockScreen ? "Remove from Lock Screen" : "Count down on Lock Screen"),
-                              systemImage: onLockScreen ? "xmark" : "lock.iphone")
-                            .frame(maxWidth: .infinity)
-                    }
-                    .buttonStyle(.wSecondary)
-                }
             }
         }
     }
@@ -248,7 +254,10 @@ private struct CaffeineCard: View {
         if level < 1 { return tr("No caffeine logged in the last day. The dashed line is the %lld mg sleep-safe level.", t) }
         if clearBy == now { return tr("Below %lld mg, the dashed line. You're clear for sleep.", t) }
         guard let clearBy else { return tr("Stays above %lld mg for more than a day.", t) }
-        return tr("Below %lld mg, the dashed line, from about %@.", t, clearBy.wTime)
+        if Calendar.current.isDate(clearBy, inSameDayAs: now) {
+            return tr("Halves about every %@. Drops below %lld mg, okay for sleep, around %@.", Fmt.duration(hours: halfLife), t, clearBy.wTime)
+        }
+        return tr("Halves about every %@. Drops below %lld mg, okay for sleep, around %@ tomorrow.", Fmt.duration(hours: halfLife), t, clearBy.wTime)
     }
 }
 
@@ -277,7 +286,7 @@ private struct MealRow: View {
                 .font(.footnote).monospacedDigit().foregroundStyle(.wText2)
                 .frame(width: 64, alignment: .leading)
             VStack(alignment: .leading, spacing: 2) {
-                Text(tr(entry.label)).font(.subheadline.weight(.semibold)).foregroundStyle(.wText)
+                Text(entry.displayName).font(.subheadline.weight(.semibold)).foregroundStyle(.wText)
                 Text(tr(detail)).font(.caption).foregroundStyle(.wText2)
             }
             Spacer()

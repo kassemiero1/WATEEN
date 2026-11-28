@@ -10240,6 +10240,82 @@
           }
         }
       }
+    },
+    "Caffeine (logged)": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "كافيين"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Caffeine"
+          }
+        }
+      }
+    },
+    "Caffeine in your body": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الكافيين في جسمك"
+          }
+        }
+      }
+    },
+    "mg now": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ملغ الحين"
+          }
+        }
+      }
+    },
+    "%lld mg logged today": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "سجّلت %lld ملغ اليوم"
+          }
+        }
+      }
+    },
+    "Sleep-safe %lld mg": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "حد النوم %lld ملغ"
+          }
+        }
+      }
+    },
+    "Halves about every %@. Drops below %lld mg, okay for sleep, around %@.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ينقص للنص كل %@ تقريباً. ينزل تحت %lld ملغ، وما يأثر على نومك، تقريباً الساعة %@."
+          }
+        }
+      }
+    },
+    "Halves about every %@. Drops below %lld mg, okay for sleep, around %@ tomorrow.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ينقص للنص كل %@ تقريباً. ينزل تحت %lld ملغ، وما يأثر على نومك، تقريباً الساعة %@ بكرة."
+          }
+        }
+      }
     }
   }
 }

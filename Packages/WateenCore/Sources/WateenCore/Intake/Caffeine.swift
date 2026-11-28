@@ -9,14 +9,13 @@ public struct CaffeineDose: Hashable, Sendable, Codable {
     }
 }
 
-/// Estimates how much caffeine is still in the body with a one-compartment
-/// model: first-order absorption (peak about 45 minutes after a drink) and
-/// first-order elimination with the user's half-life (average adult about 5 h,
-/// commonly 3 to 7 h). This is an estimate, and the UI labels it that way.
+/// Estimates how much caffeine is still in the body: each drink counts in full
+/// from the moment it's logged, then halves every `halfLifeHours` (average
+/// adult about 5 h, commonly 3 to 7 h). Absorption (the ~45 min rise) is left
+/// out on purpose: "I just had 400 mg" should read 400, not 19. This is an
+/// estimate, and the UI labels it that way.
 public struct CaffeineModel: Sendable {
     public var halfLifeHours: Double
-    /// Absorption rate constant per hour. 5/h puts the peak near 45 minutes.
-    public var absorptionRate: Double = 5
 
     public init(halfLifeHours: Double = 5) {
         self.halfLifeHours = halfLifeHours
@@ -24,14 +23,14 @@ public struct CaffeineModel: Sendable {
 
     var eliminationRate: Double { log(2) / halfLifeHours }
 
-    /// Milligrams of caffeine in the body at `date` from all doses taken before it.
+    /// Milligrams of caffeine in the body at `date` from all doses taken at or before it.
+    /// Drinks logged for a later time don't count yet.
     public func amount(at date: Date, doses: [CaffeineDose]) -> Double {
-        let ka = absorptionRate, ke = eliminationRate
+        let ke = eliminationRate
         return doses.reduce(0) { sum, dose in
             let t = date.timeIntervalSince(dose.time) / 3600
-            guard t > 0 else { return sum }
-            let bateman = ka / (ka - ke) * (exp(-ke * t) - exp(-ka * t))
-            return sum + dose.milligrams * bateman
+            guard t >= 0 else { return sum }
+            return sum + dose.milligrams * exp(-ke * t)
         }
     }
 
@@ -44,20 +43,16 @@ public struct CaffeineModel: Sendable {
         }
     }
 
-    /// First time at or after `date` when the level is below `threshold` and no longer rising.
-    /// Returns `date` itself if it is already below and recent drinks won't push it back over.
-    public func timeBelow(_ threshold: Double, after date: Date, doses: [CaffeineDose], horizonHours: Double = 36) -> Date? {
-        let peakCheck = [0.0, 1800, 3600].map { amount(at: date.addingTimeInterval($0), doses: doses) }
-        if peakCheck.allSatisfy({ $0 < threshold }) { return date }
-        // Start after the most recent drink has peaked so we don't stop on the way up.
-        let lastDose = doses.map(\.time).filter { $0 <= date }.max() ?? date
-        var t = max(date, lastDose.addingTimeInterval(3600))
-        let end = date.addingTimeInterval(horizonHours * 3600)
-        while t <= end {
-            if amount(at: t, doses: doses) < threshold { return t }
-            t = t.addingTimeInterval(300)
-        }
-        return nil
+    /// First time at or after `date` when the level is below `threshold`, counting
+    /// only drinks already taken. Returns `date` itself if it is already below.
+    public func timeBelow(_ threshold: Double, after date: Date, doses: [CaffeineDose], horizonHours: Double = 48) -> Date? {
+        let taken = doses.filter { $0.time <= date }
+        let now = amount(at: date, doses: taken)
+        if now < threshold { return date }
+        // One exponential: solve exactly instead of stepping.
+        let hours = log(now / threshold) / eliminationRate
+        guard hours <= horizonHours else { return nil }
+        return date.addingTimeInterval(hours * 3600 + 1)
     }
 }
 
@@ -65,6 +60,11 @@ public struct CaffeinePoint: Hashable, Sendable, Identifiable {
     public let time: Date
     public let milligrams: Double
     public var id: Date { time }
+
+    public init(time: Date, milligrams: Double) {
+        self.time = time
+        self.milligrams = milligrams
+    }
 }
 
 /// Common drinks with typical caffeine content (milligrams per serving).
