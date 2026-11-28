@@ -6,7 +6,7 @@ import Foundation
 //   men:   10 kg + 6.25 cm - 5 age + 5
 //   women: 10 kg + 6.25 cm - 5 age - 161
 // Daily energy = resting x activity factor, then a goal adjustment.
-// Protein by body weight (1.6 g/kg, or 2.0 g/kg when losing), fat 27 % of
+// Protein by body weight (1.6-2.2 g/kg by goal), fat 27 % of
 // calories, carbs fill the rest. Metric only.
 
 public enum BiologicalSex: String, Sendable, CaseIterable { case male, female }
@@ -35,17 +35,52 @@ public enum ActivityLevel: String, Sendable, CaseIterable, Identifiable {
 }
 
 public enum WeightGoal: String, Sendable, CaseIterable, Identifiable {
-    case lose, maintain, gain
+    // Raw values "lose", "maintain" and "gain" are kept so saved choices carry over
+    // ("gain" is now Bulk).
+    case lose, cut, recomp, maintain, muscle, gain
     public var id: Self { self }
     /// Fraction of maintenance calories.
     public var multiplier: Double {
         switch self {
         case .lose: 0.8
+        case .cut: 0.8
+        case .recomp: 0.95
         case .maintain: 1.0
-        case .gain: 1.1
+        case .muscle: 1.08
+        case .gain: 1.15
         }
     }
-    public var title: String { rawValue.capitalized }
+    /// Protein in g per kg of body weight. Higher in a deficit to hold on to muscle.
+    public var proteinPerKg: Double {
+        switch self {
+        case .lose: 2.0
+        case .cut, .recomp: 2.2
+        case .maintain: 1.6
+        case .muscle: 2.0
+        case .gain: 1.8
+        }
+    }
+    public var title: String {
+        switch self {
+        case .lose: "Lose weight"
+        case .cut: "Cut"
+        case .recomp: "Recomp"
+        case .maintain: "Maintain"
+        case .muscle: "Gain muscle"
+        case .gain: "Bulk"
+        }
+    }
+    /// One line on what the goal does, shown under the picker.
+    public var detail: String {
+        switch self {
+        case .lose: "About 20% under maintenance."
+        case .cut: "About 20% under maintenance, high protein to keep muscle."
+        case .recomp: "Slightly under maintenance, high protein. Lose fat and build muscle slowly."
+        case .maintain: "Eat what you burn."
+        case .muscle: "A small surplus (lean bulk) for muscle with little fat."
+        case .gain: "A bigger surplus to gain size and strength faster."
+        }
+    }
 }
 
 public struct EnergyTarget: Equatable, Sendable {
@@ -65,7 +100,7 @@ public struct EnergyTarget: Equatable, Sendable {
         let floor: Double = sex == .male ? 1500 : 1200
         let target = max(floor, maintenanceKcal * goal.multiplier)
         kcal = (target / 10).rounded() * 10
-        proteinG = (weightKg * (goal == .lose ? 2.0 : 1.6)).rounded()
+        proteinG = (weightKg * goal.proteinPerKg).rounded()
         fatG = (kcal * 0.27 / 9).rounded()
         carbsG = max(0, ((kcal - proteinG * 4 - fatG * 9) / 4).rounded())
     }

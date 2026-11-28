@@ -169,6 +169,18 @@ final class NutritionTests: XCTestCase {
         XCTAssertEqual(w.kcal, 1270)
     }
 
+    /// Same man: cut 2210 kcal with 176 g protein, gain muscle 2980, bulk 3170.
+    func testTrainingGoals() {
+        func t(_ g: WeightGoal) -> EnergyTarget {
+            EnergyTarget(sex: .male, age: 30, heightCm: 180, weightKg: 80, activity: .moderate, goal: g)
+        }
+        XCTAssertEqual(t(.cut).kcal, 2210)
+        XCTAssertEqual(t(.cut).proteinG, 176)
+        XCTAssertEqual(t(.muscle).kcal, 2980)
+        XCTAssertEqual(t(.gain).kcal, 3170)
+        XCTAssertEqual(WeightGoal(rawValue: "gain"), .gain)   // saved "Gain" carries over as Bulk
+    }
+
     func testArabicSearch() {
         let kabsa = FoodLibrary.saudi.first { $0.name == "Chicken kabsa" }!
         XCTAssertTrue(kabsa.matches("كبسة"))

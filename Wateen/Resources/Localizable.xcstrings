@@ -8954,7 +8954,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "أثبّت وزني"
+            "value": "ثبات الوزن"
           }
         }
       }
@@ -10117,6 +10117,116 @@
           "stringUnit": {
             "state": "translated",
             "value": "النسخ المثبّتة بحساب Apple مجاني توقف تفتح بعد 7 أيام. بيوصلك تذكير قبلها بيوم."
+          }
+        }
+      }
+    },
+    "Lose weight": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "نزول الوزن"
+          }
+        }
+      }
+    },
+    "Cut": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تنشيف"
+          }
+        }
+      }
+    },
+    "Recomp": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "نزول دهون وبناء عضل"
+          }
+        }
+      }
+    },
+    "Gain muscle": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "بناء عضل"
+          }
+        }
+      }
+    },
+    "Bulk": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تضخيم"
+          }
+        }
+      }
+    },
+    "About 20% under maintenance.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أقل من احتياجك بحوالي 20%."
+          }
+        }
+      }
+    },
+    "About 20% under maintenance, high protein to keep muscle.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أقل من احتياجك بحوالي 20%، مع بروتين عالي عشان تحافظ على العضل."
+          }
+        }
+      }
+    },
+    "Slightly under maintenance, high protein. Lose fat and build muscle slowly.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أقل من احتياجك بشوي، مع بروتين عالي. تنزل دهون وتبني عضل بهدوء."
+          }
+        }
+      }
+    },
+    "Eat what you burn.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تاكل قد ما تحرق."
+          }
+        }
+      }
+    },
+    "A small surplus (lean bulk) for muscle with little fat.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "زيادة بسيطة فوق احتياجك عشان تبني عضل بأقل دهون."
+          }
+        }
+      }
+    },
+    "A bigger surplus to gain size and strength faster.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "زيادة أكبر فوق احتياجك عشان تكبر وتقوى أسرع."
           }
         }
       }
