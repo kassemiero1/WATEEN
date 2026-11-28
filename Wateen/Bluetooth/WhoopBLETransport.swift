@@ -386,6 +386,7 @@ final class WhoopBLETransport: NSObject, ObservableObject, BandTransport, @unche
                 protectWhoopHistory("the band unlocked after being locked")
             }
             detector.sawHistoryData()
+            UnlockWindow.sawUnlocked()
             lock = .unlocked
             _ = offload.handle(p)
         case .event:

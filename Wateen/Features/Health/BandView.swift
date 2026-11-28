@@ -10,6 +10,7 @@ struct BandView: View {
     @State private var confirmErase = false
     @State private var storage = ""
     @AppStorage("band.membershipAsked") private var membershipAsked = false
+    @State private var membershipStart = UnlockWindow.membershipStart ?? .now
 
     var body: some View {
         Screen(title: "Band", glow: .strain) {
@@ -75,7 +76,11 @@ struct BandView: View {
                     Text("While it's active, Wateen should only listen, so the Whoop app scores every night.")
                         .font(.footnote).foregroundStyle(.wText2)
                     HStack {
-                        Button("Yes, keep listening") { band.benchmark = true; membershipAsked = true }
+                        Button("Yes, keep listening") {
+                            band.benchmark = true; membershipAsked = true
+                            if UnlockWindow.membershipStart == nil { UnlockWindow.membershipStart = Calendar.current.startOfDay(for: .now) }
+                            membershipStart = UnlockWindow.membershipStart ?? .now
+                        }
                             .buttonStyle(.wPrimary)
                         Button("No Whoop app") { band.benchmark = false; membershipAsked = true }
                             .buttonStyle(.wSecondary)
@@ -98,6 +103,30 @@ struct BandView: View {
                      : "Wateen talks to the band itself and downloads history, which removes it from the band. Don't use this while the Whoop app is scoring your nights.")
                     .font(.caption).foregroundStyle(.wText2)
                     .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+
+        if UnlockWindow.membershipStart != nil || UnlockWindow.firstUnlocked != nil {
+            Card {
+                VStack(alignment: .leading, spacing: Spacing.s) {
+                    CardTitle(title: "Whoop month", symbol: "calendar", color: Palette.ai)
+                    if UnlockWindow.membershipStart != nil {
+                        DatePicker("Membership started", selection: Binding(get: { membershipStart }, set: {
+                            membershipStart = $0; UnlockWindow.membershipStart = Calendar.current.startOfDay(for: $0)
+                        }), displayedComponents: .date)
+                        .font(.subheadline)
+                        if let end = UnlockWindow.membershipEnd, let left = UnlockWindow.daysLeft(until: end) {
+                            row("Membership ends", "\(end.formatted(date: .abbreviated, time: .omitted)) · \(left) day\(left == 1 ? "" : "s") left")
+                        }
+                    }
+                    if let end = UnlockWindow.windowEnd, let left = UnlockWindow.daysLeft(until: end) {
+                        row("Unlock window", "about \(left) day\(left == 1 ? "" : "s") left")
+                        row("Last seen unlocked", UnlockWindow.lastUnlocked?.formatted(date: .abbreviated, time: .shortened))
+                    }
+                    Text("You'll get a reminder the day before and on the last day to sync the Whoop app and export your data. The unlock window is an estimate (about 45 days from when the band first unlocked).")
+                        .font(.caption).foregroundStyle(.wText3)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
             }
         }
 

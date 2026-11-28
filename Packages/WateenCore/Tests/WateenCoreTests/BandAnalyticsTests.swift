@@ -400,3 +400,26 @@ final class PatternTests: XCTestCase {
         XCTAssertGreaterThan(r?.delta ?? 0, 10)
     }
 }
+
+final class LiveOnlySleepTests: XCTestCase {
+    func testSleepFromHeartRateAlone() throws {
+        let start = Date(timeIntervalSince1970: 1_800_000_000)
+        let live = syntheticDay(start: start).map {
+            Epoch(start: $0.start, bpm: $0.bpm, rr: $0.rr, movement: nil, steps: 0, skinTemp: nil, motion: nil)
+        }
+        let night = try XCTUnwrap(SleepAnalyzer.analyze(live))
+        XCTAssertEqual(night.liveOnly, true)
+        XCTAssertGreaterThan(night.asleepMinutes / 60, 6.5)
+        XCTAssertLessThan(night.asleepMinutes / 60, 8.8)
+    }
+
+    func testGapEndsTheNight() throws {
+        let start = Date(timeIntervalSince1970: 1_800_000_000)
+        var day = syntheticDay(start: start)
+        // Remove 2 hours in the middle of the night (band off).
+        let cutFrom = start.addingTimeInterval(7200 + 4 * 3600), cutTo = cutFrom.addingTimeInterval(7200)
+        day.removeAll { $0.start >= cutFrom && $0.start < cutTo }
+        let night = try XCTUnwrap(SleepAnalyzer.analyze(day))
+        XCTAssertLessThan(night.asleepMinutes / 60, 5)
+    }
+}

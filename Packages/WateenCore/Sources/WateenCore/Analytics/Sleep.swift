@@ -45,17 +45,19 @@ public struct SleepNight: Sendable, Equatable, Codable {
     public let skinTemp: Double?
     /// nil for nights Wateen measured, "whoop" for nights from a Whoop export.
     public var source: String?
+    /// Measured from live heart rate only (no motion), so less certain.
+    public var liveOnly: Bool?
 
     public var fellAsleep: Date { inBed.addingTimeInterval(latencyMinutes * 60) }
     public var isImported: Bool { source != nil }
 
     public init(inBed: Date, outOfBed: Date, stages: [SleepStage], asleepMinutes: Double, efficiency: Double,
                 latencyMinutes: Double, wakeups: Int, minutes: [SleepStage: Double], rmssd: Double?,
-                restingHR: Double?, skinTemp: Double?, source: String? = nil) {
+                restingHR: Double?, skinTemp: Double?, source: String? = nil, liveOnly: Bool? = nil) {
         self.inBed = inBed; self.outOfBed = outOfBed; self.stages = stages; self.asleepMinutes = asleepMinutes
         self.efficiency = efficiency; self.latencyMinutes = latencyMinutes; self.wakeups = wakeups
         self.minutes = minutes; self.rmssd = rmssd; self.restingHR = restingHR; self.skinTemp = skinTemp
-        self.source = source
+        self.source = source; self.liveOnly = liveOnly
     }
 }
 
@@ -74,11 +76,22 @@ public enum SleepAnalyzer {
             if let mv = x.movement { return mv < movementThreshold }
             return x.steps == 0
         }
-        func sleepy(_ x: Epoch) -> Bool { still(x) && (x.bpm ?? medianHR) <= medianHR + 2 }
+        // Live-only data (locked firmware, standard heart-rate stream): no
+        // motion at all, so sleep is found from heart rate alone, with a
+        // stricter threshold.
+        let liveOnly = !e.contains { $0.motion != nil || $0.movement != nil }
+        let threshold = liveOnly ? (Stats.percentile(hrs, 60) ?? medianHR) : medianHR + 2
+        func sleepy(_ x: Epoch) -> Bool { still(x) && (x.bpm ?? medianHR) <= threshold }
 
         // Longest run of sleepy epochs, bridging gaps up to 20 min (40 epochs).
         var best: Range<Int>?, runStart: Int?, gap = 0, lastSleepy = -1
         for i in e.indices {
+            // More than 20 minutes without data (band off, or out of range) ends a run.
+            if i > 0, e[i].start.timeIntervalSince(e[i - 1].start) > 20 * 60, let s = runStart, lastSleepy >= s {
+                let r = s..<(lastSleepy + 1)
+                if best == nil || r.count > best!.count { best = r }
+                runStart = nil; gap = 0
+            }
             if sleepy(e[i]) {
                 if runStart == nil { runStart = i }
                 gap = 0; lastSleepy = i
@@ -153,6 +166,6 @@ public enum SleepAnalyzer {
                           stages: stages, asleepMinutes: Double(asleep) / epochsPerMinute,
                           efficiency: Double(asleep) / Double(stages.count),
                           latencyMinutes: Double(onset) / epochsPerMinute, wakeups: wakeups, minutes: mins,
-                          rmssd: HRV.rmssd(sleepRR), restingHR: lowest, skinTemp: Stats.mean(temps))
+                          rmssd: HRV.rmssd(sleepRR), restingHR: lowest, skinTemp: Stats.mean(temps), liveOnly: liveOnly ? true : nil)
     }
 }
