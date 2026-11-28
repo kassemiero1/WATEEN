@@ -101,3 +101,27 @@ public enum SleepNeed {
         return (need * 4).rounded() / 4
     }
 }
+
+/// Recovery for each night against the nights before it (needs 3 earlier nights).
+public enum RecoveryHistory {
+    public static func scores(nights: [SleepNight], sleepNeedHours: Double) -> [(night: SleepNight, score: RecoveryScore)] {
+        let sorted = nights.sorted { $0.outOfBed < $1.outOfBed }
+        var out: [(SleepNight, RecoveryScore)] = []
+        for i in sorted.indices {
+            let base = Baseline(history: Array(sorted[..<i]))
+            if let s = RecoveryScore(night: sorted[i], baseline: base, sleepNeedHours: sleepNeedHours) { out.append((sorted[i], s)) }
+        }
+        return out.map { (night: $0.0, score: $0.1) }
+    }
+}
+
+/// One day's summary, kept for 7-day charts.
+public struct DaySummary: Codable, Hashable, Sendable {
+    public var day: Date
+    public var strain: Double?
+    public var recovery: Int?
+    public var source: String?
+    public init(day: Date, strain: Double?, recovery: Int?, source: String? = nil) {
+        self.day = day; self.strain = strain; self.recovery = recovery; self.source = source
+    }
+}

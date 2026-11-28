@@ -4,7 +4,50 @@ import WateenCore
 /// Builds the facts Coach is allowed to talk about: profile, goals and the
 /// last 7 days of logs, computed on the phone. Sent as the system prompt.
 enum CoachContext {
-    static func systemPrompt(entries: [IntakeEntry], now: Date = .now) -> String {
+    /// Band facts from the latest analysis (all estimates from open methods).
+    @MainActor static func bandLines() -> [String] {
+        let i = BandInsights.shared
+        let band = BandHub.ble
+        var out: [String] = []
+        if !band.isPaired && i.monthNights.isEmpty {
+            return ["Band: the Whoop 5.0 is not paired yet, so there is NO heart rate, HRV, sleep, recovery or strain data."]
+        }
+        out.append("Band: Whoop 5.0 \(band.isPaired ? "paired" : "not paired")\(band.firmware.map { ", firmware \($0)" } ?? ""). Sleep stages, recovery and strain are Wateen's estimates from open methods (estimate).")
+        if let n = i.night {
+            var line = "Last night\(n.isImported ? " (imported from Whoop)" : ""): asleep \((n.asleepMinutes / 60).hoursMinutes), in bed \(n.inBed.formatted(date: .omitted, time: .shortened))-\(n.outOfBed.formatted(date: .omitted, time: .shortened)), efficiency \(Int(n.efficiency * 100))%"
+            let stages = [SleepStage.deep, .rem, .light, .awake].compactMap { s in n.minutes[s].map { "\(s.title.lowercased()) \(Int($0)) min" } }
+            if !stages.isEmpty { line += ", " + stages.joined(separator: ", ") }
+            if let h = n.rmssd { line += ", HRV \(Int(h)) ms" }
+            if let r = n.restingHR { line += ", lowest HR \(Int(r)) bpm" }
+            out.append(line + ".")
+        } else {
+            out.append("No night recorded yet.")
+        }
+        if let b = i.baseline.lnRMSSD, let r = i.baseline.restingHR {
+            out.append("Baseline from \(i.baseline.nights) nights: usual HRV \(Int(exp(b.mean - b.sd)))-\(Int(exp(b.mean + b.sd))) ms, usual resting HR \(Int(r.mean - r.sd))-\(Int(r.mean + r.sd)) bpm.")
+        } else {
+            out.append("Baseline: still learning (\(i.calibrationNightsLeft) more nights needed), so there is no recovery score yet.")
+        }
+        if let rec = i.recovery {
+            out.append("Recovery today: \(rec.score)% (estimate; HRV z \(String(format: "%.1f", rec.hrvZ)), resting HR z \(String(format: "%.1f", rec.rhrZ))).")
+        }
+        if let s = i.strain {
+            out.append("Strain today so far: \(String(format: "%.1f", s.strain)) of 21 (estimate), zone minutes \(s.zoneMinutes.map { String(Int($0)) }.joined(separator: "/")).")
+        }
+        if let need = i.sleepNeedHours { out.append("Tonight's sleep need: \(need.hoursMinutes) (estimate).") }
+        let week = i.week.filter { $0.strain != nil || $0.recovery != nil }
+        if !week.isEmpty {
+            out.append("Last 7 days: " + week.map { d in
+                "\(d.day.formatted(.dateTime.weekday(.abbreviated))) strain \(d.strain.map { String(format: "%.1f", $0) } ?? "-") recovery \(d.recovery.map { "\($0)%" } ?? "-")\(d.source == nil ? "" : " (Whoop)")"
+            }.joined(separator: "; ") + ".")
+        }
+        if band.isPaired, case .locked = band.lock {
+            out.append("The band's firmware is holding back history, so only live heart rate is recorded right now.")
+        }
+        return out
+    }
+
+    @MainActor static func systemPrompt(entries: [IntakeEntry], now: Date = .now) -> String {
         let d = UserDefaults.standard
         let cal = Calendar.current
         let sex = Sex(rawValue: d.string(forKey: SettingsKey.sex) ?? "") ?? .unset
@@ -53,7 +96,7 @@ enum CoachContext {
             let f = RamadanSchedule.day(now: now)
             lines.append("Ramadan: fasting from \(f.fastStart.formatted(date: .omitted, time: .shortened)) to iftar at \(f.iftar.formatted(date: .omitted, time: .shortened)); currently \(f.state == .fasting ? "fasting" : "in the eating window").")
         }
-        lines.append("Band: the Whoop 5.0 is not paired yet, so there is NO heart rate, HRV, sleep, recovery or strain data.")
+        lines += bandLines()
 
         return """
         You are Coach inside Wateen, a personal health app. You explain the person's own data like a calm, smart friend who knows sports science and nutrition.

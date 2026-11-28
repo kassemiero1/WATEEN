@@ -414,7 +414,23 @@ struct StrainView: View {
             Card { PendingNote(text: "Workouts are detected from heart rate and movement. You'll be able to add or name them.") }
 
             SectionHeader("Strain and recovery, 7 days")
-            Card { PendingNote(text: "Daily strain bars with your recovery line, after a few days with the band.") }
+            Card {
+                if insights.week.contains(where: { $0.strain != nil || $0.recovery != nil }) {
+                    VStack(alignment: .leading, spacing: Spacing.xs) {
+                        WeekStrainChart(week: insights.week).frame(height: 150)
+                        HStack(spacing: Spacing.m) {
+                            Label("Strain", systemImage: "square.fill").foregroundStyle(Palette.activity)
+                            Label("Recovery", systemImage: "circle.fill").foregroundStyle(Palette.recovery)
+                            if insights.week.contains(where: { $0.source != nil }) {
+                                Text("Faded bars are from Whoop").foregroundStyle(.wText3)
+                            }
+                        }
+                        .font(.caption2)
+                    }
+                } else {
+                    PendingNote(text: "Daily strain bars with your recovery line, after a few days with the band.")
+                }
+            }
         }
         .onAppear { insights.refresh() }
     }

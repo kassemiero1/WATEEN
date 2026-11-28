@@ -49,6 +49,7 @@ private struct TodayContent: View {
     @State private var showCaffeine = false
     @State private var logged = 0
     @ObservedObject private var insights = BandInsights.shared
+    @ObservedObject private var band = BandHub.ble
 
     private var recoveryHeadline: String {
         if let r = insights.recovery {
@@ -170,10 +171,14 @@ private struct TodayContent: View {
             SectionHeader("Body")
             HStack(alignment: .top, spacing: Spacing.s) {
                 NavigationLink(value: HealthRoute.sleep) {
-                    bodyCard(title: "Sleep", symbol: "moon.fill", color: Palette.sleep, unit: nil, note: "No night yet")
+                    bodyCard(title: "Sleep", symbol: "moon.fill", color: Palette.sleep,
+                             value: insights.night.map { ($0.asleepMinutes / 60).hoursMinutes }, unit: nil,
+                             note: insights.night.map { "\(Int(($0.efficiency * 100).rounded()))% efficiency" } ?? "No night yet")
                 }
                 NavigationLink(value: HealthRoute.strain) {
-                    bodyCard(title: "Activity", symbol: "bolt.fill", color: Palette.activity, unit: "strain", note: "No band data")
+                    bodyCard(title: "Activity", symbol: "bolt.fill", color: Palette.activity,
+                             value: insights.strain.map { String(format: "%.1f", $0.strain) }, unit: "strain",
+                             note: insights.steps.map { "\($0.formatted()) steps" } ?? (insights.strain == nil ? "No band data" : "Day strain, estimate"))
                 }
             }
             .buttonStyle(.plain)
@@ -181,16 +186,21 @@ private struct TodayContent: View {
                 VStack(alignment: .leading, spacing: Spacing.xs) {
                     HStack(alignment: .top) {
                         VStack(alignment: .leading, spacing: 4) {
-                            CardTitle(title: "Heart rate", symbol: "heart.fill", color: Palette.heartRate)
-                            valueLine(nil, unit: "bpm")
+                            CardTitle(title: band.liveBPM == nil ? "Resting HR" : "Heart rate", symbol: "heart.fill", color: Palette.heartRate)
+                            valueLine(band.liveBPM.map(String.init) ?? insights.night?.restingHR.map { "\(Int($0.rounded()))" }, unit: "bpm")
                         }
                         Spacer()
                         VStack(alignment: .trailing, spacing: 4) {
                             CardTitle(title: "HRV", symbol: "waveform.path.ecg", color: Palette.hrv)
-                            valueLine(nil, unit: "ms")
+                            valueLine(insights.night?.rmssd.map { "\(Int($0.rounded()))" }, unit: "ms")
                         }
                     }
-                    PendingNote(text: "Live heart rate and your usual range appear once the band is paired.")
+                    if let b = insights.baseline.lnRMSSD, let r = insights.baseline.restingHR {
+                        Text("Your usual: HRV \(Int(exp(b.mean - b.sd)))–\(Int(exp(b.mean + b.sd))) ms, resting HR \(Int(r.mean - r.sd))–\(Int(r.mean + r.sd)) bpm.")
+                            .font(.caption).foregroundStyle(.wText2)
+                    } else {
+                        PendingNote(text: band.isPaired ? "Your usual range appears after 3 nights with the band." : "Live heart rate and your usual range appear once the band is paired.")
+                    }
                 }
             }
 
@@ -281,10 +291,10 @@ private struct TodayContent: View {
         }
     }
 
-    private func bodyCard(title: String, symbol: String, color: Color, unit: String?, note: String) -> some View {
+    private func bodyCard(title: String, symbol: String, color: Color, value: String?, unit: String?, note: String) -> some View {
         VStack(alignment: .leading, spacing: 4) {
             CardTitle(title: title, symbol: symbol, color: color)
-            valueLine(nil, unit: unit)
+            valueLine(value, unit: unit)
             Text(note).font(.caption).foregroundStyle(.wText2)
         }
         .padding(Spacing.m)

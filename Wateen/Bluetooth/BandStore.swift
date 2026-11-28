@@ -98,6 +98,22 @@ final class BandStore: @unchecked Sendable {
         if let d = try? JSONEncoder().encode(Array(all.suffix(120))) { try? d.write(to: nightsURL, options: .atomic) }
     }
 
+    // MARK: Days (strain and recovery per day)
+
+    private var daysURL: URL { folder.appendingPathComponent("days.json") }
+
+    func days() -> [DaySummary] {
+        guard let d = try? Data(contentsOf: daysURL) else { return [] }
+        return (try? JSONDecoder().decode([DaySummary].self, from: d)) ?? []
+    }
+
+    func upsert(day: DaySummary) {
+        var all = days().filter { !Calendar.current.isDate($0.day, inSameDayAs: day.day) }
+        all.append(day)
+        all.sort { $0.day < $1.day }
+        if let d = try? JSONEncoder().encode(Array(all.suffix(400))) { try? d.write(to: daysURL, options: .atomic) }
+    }
+
     // MARK: Whoop import
 
     private var importURL: URL { folder.appendingPathComponent("whoop-import.json") }

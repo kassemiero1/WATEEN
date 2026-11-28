@@ -12,6 +12,8 @@ struct LabView: View {
     @State private var segment = Segment.trends
     @Query(sort: \IntakeEntry.date) private var entries: [IntakeEntry]
     @AppStorage(SettingsKey.caffeineHalfLife) private var halfLife = 5.0
+    @ObservedObject private var insights = BandInsights.shared
+    @ObservedObject private var band = BandHub.ble
 
     var body: some View {
         Screen(title: "Lab") {
@@ -30,6 +32,7 @@ struct LabView: View {
             case .data: data
             }
         }
+        .onAppear { insights.refresh() }
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
                 ShareLink(item: CSVExport(entries: entries), preview: SharePreview("Wateen log.csv")) {
@@ -43,30 +46,50 @@ struct LabView: View {
     // MARK: Trends
 
     @ViewBuilder private var trends: some View {
+        let nights = insights.monthNights
+        let hrvs = nights.compactMap(\.rmssd)
+        let rhrs = nights.compactMap(\.restingHR)
+        let recs = insights.recoveryHistory.map(\.score)
         Card {
             VStack(alignment: .leading, spacing: Spacing.xs) {
                 CardTitle(title: "HRV, 30 days", symbol: "waveform.path.ecg", color: Palette.hrv)
                 HStack(alignment: .lastTextBaseline, spacing: 4) {
-                    Text("—").metric(MetricSize.card).foregroundStyle(.wText3)
+                    Text(hrvs.last.map { "\(Int($0.rounded()))" } ?? "—").metric(MetricSize.card)
+                        .foregroundStyle(hrvs.isEmpty ? Palette.textTertiary : Palette.textPrimary)
                     Text("ms").font(.caption).foregroundStyle(.wText2)
+                    if let b = insights.baseline.lnRMSSD {
+                        Text("usual \(Int(exp(b.mean - b.sd)))–\(Int(exp(b.mean + b.sd)))").font(.caption).foregroundStyle(.wText2)
+                    }
                 }
-                PendingNote(text: "Your HRV line, baseline and normal range appear after the first nights with the band.")
+                if hrvs.count >= 2 {
+                    HRVMonthChart(nights: nights, baseline: insights.baseline).frame(height: 140)
+                    if nights.contains(where: \.isImported) {
+                        Text("Grey dots are nights imported from Whoop.").font(.caption2).foregroundStyle(.wText3)
+                    }
+                } else {
+                    PendingNote(text: "Your HRV line, baseline and normal range appear after the first nights with the band.")
+                }
             }
         }
         HStack(spacing: Spacing.s) {
             Card {
                 VStack(alignment: .leading, spacing: 4) {
                     CardTitle(title: "Resting HR", symbol: "heart.fill", color: Palette.heartRate)
-                    Text("—").metric(MetricSize.card).foregroundStyle(.wText3)
-                    Text("bpm").font(.caption).foregroundStyle(.wText2)
+                    Text(rhrs.last.map { "\(Int($0.rounded()))" } ?? "—").metric(MetricSize.card)
+                        .foregroundStyle(rhrs.isEmpty ? Palette.textTertiary : Palette.textPrimary)
+                    Text(rhrs.count >= 2 ? "bpm · 30-day avg \(Int((rhrs.reduce(0, +) / Double(rhrs.count)).rounded()))" : "bpm")
+                        .font(.caption).foregroundStyle(.wText2)
                 }
+                .frame(maxWidth: .infinity, alignment: .leading)
             }
             Card {
                 VStack(alignment: .leading, spacing: 4) {
                     CardTitle(title: "Recovery", symbol: "circle.dashed", color: Palette.recovery)
-                    Text("—").metric(MetricSize.card).foregroundStyle(.wText3)
-                    Text("30-day average").font(.caption).foregroundStyle(.wText2)
+                    Text(recs.isEmpty ? "—" : "\(recs.reduce(0, +) / recs.count)%").metric(MetricSize.card)
+                        .foregroundStyle(recs.isEmpty ? Palette.textTertiary : Palette.textPrimary)
+                    Text(recs.isEmpty ? "30-day average" : "30-day average, \(recs.count) days").font(.caption).foregroundStyle(.wText2)
                 }
+                .frame(maxWidth: .infinity, alignment: .leading)
             }
         }
     }
@@ -102,15 +125,28 @@ struct LabView: View {
                 dataRow("Export as CSV", "\(entries.count) entries", symbol: "doc.text")
             }
             Divider().overlay(.wSeparator)
-            dataRow("Raw band data", "None yet", symbol: nil)
+            NavigationLink { BandView() } label: {
+                dataRow("Raw band data", rawSize, symbol: "chevron.right")
+            }
+            .buttonStyle(.plain)
             Divider().overlay(.wSeparator)
-            dataRow("Algorithms", "Caffeine model v1 · \(String(format: "%.1f", halfLife)) h half-life", symbol: nil)
+            dataRow("Algorithms", "Caffeine model v1 · \(String(format: "%.1f", halfLife)) h half-life\nSleep, recovery and strain v1 (open methods, estimates)", symbol: nil)
             Divider().overlay(.wSeparator)
-            dataRow("Band", "Whoop 5.0, not paired", symbol: nil)
+            dataRow("Band", bandText, symbol: nil)
         }
         .padding(.horizontal, Spacing.m)
         .background(.wSurface, in: RoundedRectangle(cornerRadius: Radius.card, style: .continuous))
         Text("Everything stays on this iPhone unless you export it.").font(.caption).foregroundStyle(.wText3)
+    }
+
+    private var rawSize: String {
+        let bytes = BandStore.shared.totalBytes
+        return bytes == 0 ? "None yet" : ByteCountFormatter.string(fromByteCount: Int64(bytes), countStyle: .file)
+    }
+
+    private var bandText: String {
+        guard band.isPaired else { return "Whoop 5.0, not paired" }
+        return "Whoop 5.0" + (band.firmware.map { ", firmware \($0)" } ?? "") + (band.phase == .connected ? ", connected" : "")
     }
 
     private func dataRow(_ title: String, _ value: String, symbol: String?) -> some View {

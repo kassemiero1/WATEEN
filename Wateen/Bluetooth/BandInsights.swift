@@ -16,6 +16,12 @@ final class BandInsights: ObservableObject {
     @Published private(set) var steps: Int?
     @Published private(set) var sleepNeedHours: Double?
     @Published private(set) var updated: Date?
+    /// Last 30 nights (measured and imported), oldest first.
+    @Published private(set) var monthNights: [SleepNight] = []
+    /// Recovery per night where a baseline existed, oldest first.
+    @Published private(set) var recoveryHistory: [(day: Date, score: Int)] = []
+    /// Last 7 days of strain and recovery (Whoop's numbers for imported days).
+    @Published private(set) var week: [DaySummary] = []
 
     /// Nights still needed before recovery has a baseline.
     var calibrationNightsLeft: Int { max(0, 3 - baseline.nights) }
@@ -44,6 +50,9 @@ final class BandInsights: ObservableObject {
                 self.steps = result.steps
                 self.sleepNeedHours = result.need
                 self.updated = now
+                self.monthNights = result.month
+                self.recoveryHistory = result.recoveries
+                self.week = result.week
                 self.running = false
             }
         }
@@ -57,6 +66,9 @@ final class BandInsights: ObservableObject {
         var nights: [SleepNight]
         var steps: Int?
         var need: Double?
+        var month: [SleepNight]
+        var recoveries: [(day: Date, score: Int)]
+        var week: [DaySummary]
     }
 
     nonisolated private static func compute(now: Date, age: Int, female: Bool, baseNeed: Double) -> Result {
@@ -90,8 +102,31 @@ final class BandInsights: ObservableObject {
         let stepCount = epochs.filter { $0.start >= dayStart }.reduce(0) { $0 + $1.steps }
         let need = history.isEmpty ? nil : SleepNeed.hours(base: baseNeed, strain: strain?.strain, recentNights: history)
 
+        if strain != nil || recovery != nil {
+            store.upsert(day: DaySummary(day: dayStart, strain: strain?.strain, recovery: recovery?.score))
+        }
+        let month = history.filter { $0.outOfBed > now.addingTimeInterval(-30 * 86400) }
+        let recoveries = RecoveryHistory.scores(nights: history, sleepNeedHours: baseNeed)
+            .filter { $0.night.outOfBed > now.addingTimeInterval(-30 * 86400) }
+            .map { (day: cal.startOfDay(for: $0.night.outOfBed), score: $0.score.score) }
+
+        // Week: measured days first, then Whoop's numbers for imported days.
+        var byDay: [Date: DaySummary] = [:]
+        if let imported = store.savedImport() {
+            for d in imported.days {
+                let day = cal.startOfDay(for: d.wakeOnset ?? d.cycleStart.addingTimeInterval(86400))
+                byDay[day] = DaySummary(day: day, strain: d.strain, recovery: d.recovery.map { Int($0.rounded()) }, source: "whoop")
+            }
+        }
+        for d in store.days() { byDay[cal.startOfDay(for: d.day)] = d }
+        let week: [DaySummary] = (0..<7).reversed().map { i in
+            let day = cal.date(byAdding: .day, value: -i, to: dayStart)!
+            return byDay[day] ?? DaySummary(day: day, strain: nil, recovery: nil)
+        }
+
         return Result(night: night, recovery: recovery, strain: strain, baseline: baseline,
-                      nights: Array(history.suffix(7)), steps: records.contains { $0.steps != nil } ? stepCount : nil, need: need)
+                      nights: Array(history.suffix(7)), steps: records.contains { $0.steps != nil } ? stepCount : nil, need: need,
+                      month: month, recoveries: recoveries, week: week)
     }
 }
 
