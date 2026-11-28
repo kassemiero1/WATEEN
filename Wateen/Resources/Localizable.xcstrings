@@ -8842,6 +8842,36 @@
           }
         }
       }
+    },
+    "Demo data is showing: these numbers are made up so you can see the app before the band arrives.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "هذي بيانات تجريبية: أرقام مو حقيقية عشان تشوف التطبيق قبل يوصل السوار."
+          }
+        }
+      }
+    },
+    "Turn off demo data": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "طفّ البيانات التجريبية"
+          }
+        }
+      }
+    },
+    "Demo data is showing": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "البيانات التجريبية ظاهرة"
+          }
+        }
+      }
     }
   }
 }

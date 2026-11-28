@@ -114,15 +114,10 @@ private struct TodayContent: View {
         Screen(title: greeting, glow: .today) {
             // Header: Gregorian and Hijri dates.
             VStack(alignment: .leading, spacing: 2) {
-                // In Arabic the Hijri date reads once, in Arabic, beside the Gregorian one.
+                // The Hijri date reads once, in the app's language, beside the Gregorian one.
                 Text(showHijri ? "\(now.formatted(.dateTime.weekday(.wide).day().month(.wide))) · \(AppLanguage.isArabic ? hijri.arabicText : hijri.englishText)"
                                : now.formatted(.dateTime.weekday(.wide).day().month(.wide)))
                     .font(.footnote.weight(.semibold)).foregroundStyle(.wText2)
-                if showHijri && !AppLanguage.isArabic {
-                    Text(hijri.arabicText)
-                        .font(.footnote).foregroundStyle(.wText3)
-                        .environment(\.layoutDirection, .rightToLeft)
-                }
             }
             .padding(.top, -Spacing.xxs)
             .accessibilityElement(children: .combine)

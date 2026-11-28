@@ -65,11 +65,15 @@ struct DemoBadge: View {
     @AppStorage(DemoMode.key) private var on = false
     var body: some View {
         if on {
-            Label("Demo data", systemImage: "sparkles")
-                .font(.caption.weight(.semibold))
-                .padding(.horizontal, 10).padding(.vertical, 5)
-                .background(.thinMaterial, in: Capsule())
-                .accessibilityLabel("Demo data is showing. Turn it off in Settings.")
+            // In the toolbar iOS shows only the icon, so tapping explains it and offers the way out.
+            Menu {
+                Text("Demo data is showing: these numbers are made up so you can see the app before the band arrives.")
+                Button("Turn off demo data", systemImage: "xmark.circle", role: .destructive) { DemoMode.turnOff() }
+            } label: {
+                Label("Demo data", systemImage: "sparkles")
+                    .font(.caption.weight(.semibold))
+            }
+            .accessibilityLabel("Demo data is showing")
         }
     }
 }
