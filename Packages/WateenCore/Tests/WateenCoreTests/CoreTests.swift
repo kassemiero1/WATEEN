@@ -210,12 +210,29 @@ final class NutritionTests: XCTestCase {
         XCTAssertEqual(WeightGoal(rawValue: "gain"), .gain)   // saved "Gain" carries over as Bulk
     }
 
+    func testFoodLibrary() {
+        let all = FoodLibrary.all
+        XCTAssertGreaterThan(all.count, 350)                      // every table row parsed
+        XCTAssertEqual(Set(all.map(\.id)).count, all.count)      // no duplicate name + serving
+        XCTAssertTrue(all.allSatisfy { $0.arabicName != nil && $0.arabicServing != nil && $0.category != nil })
+        XCTAssertTrue(all.allSatisfy { $0.kcal >= 0 && $0.protein >= 0 && $0.carbs >= 0 && $0.fat >= 0 })
+        // Energy roughly matches the macros (4/4/9), so no typo'd row slips in.
+        for f in all where f.kcal >= 60 {   // fibre-rich veg run high by 4/4/9
+            let est = f.protein * 4 + f.carbs * 4 + f.fat * 9
+            XCTAssertEqual(est / f.kcal, 1, accuracy: 0.3, "\(f.name) \(f.serving)")
+        }
+        XCTAssertEqual(all.first { $0.name == "Red Bull" }?.caffeine, 80)
+        XCTAssertNil(all.first { $0.name == "Apple" }?.caffeine)
+        XCTAssertEqual(FoodLibrary.search("بيض").first?.arabicName?.hasPrefix("بيض"), true)
+        XCTAssertFalse(FoodLibrary.search("pizza").isEmpty)
+    }
+
     func testArabicSearch() {
-        let kabsa = FoodLibrary.saudi.first { $0.name == "Chicken kabsa" }!
+        let kabsa = FoodLibrary.all.first { $0.name == "Chicken kabsa" }!
         XCTAssertTrue(kabsa.matches("كبسة"))
         XCTAssertTrue(kabsa.matches("كبسه"))   // ta marbuta typed as ha
         XCTAssertTrue(kabsa.matches("KABSA"))
-        XCTAssertTrue(FoodLibrary.saudi.first { $0.name == "Lamb mandi" }!.matches("مندي"))
+        XCTAssertTrue(FoodLibrary.all.first { $0.name == "Lamb mandi" }!.matches("مندي"))
         XCTAssertFalse(kabsa.matches("shawarma"))
     }
 

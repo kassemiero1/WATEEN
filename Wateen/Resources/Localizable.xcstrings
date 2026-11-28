@@ -10316,6 +10316,166 @@
           }
         }
       }
+    },
+    "Breakfast and eggs": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "فطور وبيض"
+          }
+        }
+      }
+    },
+    "Bread, rice and pasta": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "خبز ورز ومعكرونة"
+          }
+        }
+      }
+    },
+    "Meat, chicken and fish": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لحوم ودجاج وسمك"
+          }
+        }
+      }
+    },
+    "Dairy and cheese": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ألبان وأجبان"
+          }
+        }
+      }
+    },
+    "Fruit": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "فواكه"
+          }
+        }
+      }
+    },
+    "Vegetables and salads": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "خضار وسلطات"
+          }
+        }
+      }
+    },
+    "Fast food": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "وجبات سريعة"
+          }
+        }
+      }
+    },
+    "Snacks and sweets": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "سناكات وحلويات"
+          }
+        }
+      }
+    },
+    "Nuts and seeds": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مكسرات وبذور"
+          }
+        }
+      }
+    },
+    "Protein and supplements": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "بروتين ومكملات"
+          }
+        }
+      }
+    },
+    "Coffee and tea": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "قهوة وشاي"
+          }
+        }
+      }
+    },
+    "Drinks": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مشروبات"
+          }
+        }
+      }
+    },
+    "Sauces and extras": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "صوصات وإضافات"
+          }
+        }
+      }
+    },
+    "Foods and drinks": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أكلات ومشروبات"
+          }
+        }
+      }
+    },
+    "Typical portions. Recipes and brands vary, so treat these as estimates.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "حصص معتادة. الوصفات والماركات تختلف، فاعتبرها تقديرية."
+          }
+        }
+      }
+    },
+    "Search foods and drinks, e.g. eggs or بيض": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "دوّر على أكل أو مشروب، مثلاً بيض أو eggs"
+          }
+        }
+      }
     }
   }
 }
