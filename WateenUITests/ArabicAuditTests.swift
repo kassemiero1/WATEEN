@@ -57,7 +57,7 @@ final class ArabicAuditTests: XCTestCase {
     static let allowed: Set<String> = [
         "Whoop", "WHOOP", "HRV", "REM", "NOOP", "OpenStrap", "Claude", "ChatGPT", "OpenAI", "Gemini",
         "OpenRouter", "Anthropic", "Google", "Apple", "Watch", "API", "CSV", "JSON", "URL", "Bluetooth",
-        "iPhone", "iOS", "Siri", "Open", "Food", "Facts", "Strap", "Mac", "AI", "GPT", "Opus", "Sonnet",
+        "iPhone", "iOS", "Siri", "Health", "Open", "Food", "Facts", "Strap", "Mac", "AI", "GPT", "Opus", "Sonnet",
         "Haiku", "Fable", "Llama", "Mistral", "DeepSeek", "Qwen", "Grok", "SpO", "VO", "max", "mini", "pro",
         "Pro", "Max", "English", "Mini", "Flash", "Lite", "Turbo", "o", "x", "ms",
     ]
