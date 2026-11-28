@@ -31,6 +31,9 @@ jobs:
 
   arabic-audit:
     name: Arabic audit (every screen, rendered)
+    # Heavy (about 15 Mac minutes, billed 10x on a private repo): only when
+    # started by hand from the Actions tab.
+    if: github.event_name == 'workflow_dispatch'
     runs-on: macos-latest
     timeout-minutes: 60
     steps:

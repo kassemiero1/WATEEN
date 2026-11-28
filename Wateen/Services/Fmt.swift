@@ -53,7 +53,21 @@ enum Fmt {
     /// Spoken form for VoiceOver: "7 hours 13 minutes" / "7 ساعات و13 دقيقة".
     static func spokenDuration(minutes: Double) -> String {
         let total = max(0, Int(minutes.rounded()))
-        return tr("%lld h %lld min", total / 60, total % 60)
+        let h = total / 60, m = total % 60
+        guard arabic else { return tr("%lld h %lld min", h, m) }
+        // Arabic counts: 1 ساعة، ساعتين، 3-10 ساعات، 11+ ساعة.
+        func count(_ n: Int, _ one: String, _ two: String, _ few: String) -> String {
+            switch n {
+            case 1: one
+            case 2: two
+            case 3...10: "\(n) \(few)"
+            default: "\(n) \(one)"
+            }
+        }
+        let hs = count(h, "ساعة", "ساعتين", "ساعات"), ms = count(m, "دقيقة", "دقيقتين", "دقائق")
+        if h == 0 { return ms }
+        if m == 0 { return hs }
+        return hs + " و" + ms
     }
 
     /// Minutes alone: "12 min" / "12 دقيقة".

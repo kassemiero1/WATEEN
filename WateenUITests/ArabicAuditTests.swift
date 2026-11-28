@@ -92,7 +92,7 @@ final class ArabicAuditTests: XCTestCase {
                     let tree = app.debugDescription
                     if !dark { labels.formUnion(Self.texts(in: tree)) }
                     shot(app, "\(name)-\(dark ? "dark" : "light")-\(page)")
-                    if tree == lastTree { break }
+                    if dark || tree == lastTree { break }   // dark: first page only, to save CI time
                     lastTree = tree
                     app.swipeUp(velocity: .fast)
                     usleep(600_000)
