@@ -68,6 +68,23 @@ struct BandView: View {
         }
 
         Card {
+            VStack(alignment: .leading, spacing: Spacing.s) {
+                Toggle(isOn: $band.benchmark) {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("Benchmark mode").font(.subheadline.weight(.semibold)).foregroundStyle(.wText)
+                        Text("For the Whoop membership month").font(.caption).foregroundStyle(.wText2)
+                    }
+                }
+                .tint(Palette.brand)
+                Text(band.benchmark
+                     ? "Wateen only listens: it records live heart rate next to the Whoop app and sends nothing to the band. It never downloads or clears history, so Whoop scores every night and you can compare. Turn on \"Broadcast Heart Rate\" in the Whoop app so the live stream is available."
+                     : "Wateen talks to the band itself and downloads history, which removes it from the band. Don't use this while the Whoop app is scoring your nights.")
+                    .font(.caption).foregroundStyle(.wText2)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+
+        Card {
             HStack(spacing: Spacing.m) {
                 Image(systemName: "heart.fill").font(.title2).foregroundStyle(Palette.heartRate)
                     .symbolEffect(.pulse, options: .repeating, isActive: band.liveBPM != nil)
@@ -91,7 +108,7 @@ struct BandView: View {
                 row("Nights recorded", "\(insights.baseline.nights + (insights.night == nil ? 0 : 1))")
                 Button("Sync now") { band.syncNow() }
                     .buttonStyle(.wSecondary)
-                    .disabled(band.phase != .connected)
+                    .disabled(band.phase != .connected || band.benchmark)
             }
         }
 

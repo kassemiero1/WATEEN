@@ -198,6 +198,7 @@ enum BandAlarmSync {
         case .rejected(let detail): "The band refused it (code \(detail))."
         case .invalidCommand: "That pattern isn't valid for the band."
         case .timeout: "The band didn't answer in time."
+        case .listenOnly: "Benchmark mode is on, so Wateen sends nothing to the band. Use the Whoop app's alarm this month."
         case nil: "Couldn't reach the band."
         }
     }

@@ -66,6 +66,23 @@ final class WhoopBLETransport: NSObject, ObservableObject, BandTransport, @unche
 
     var isPaired: Bool { savedID != nil }
 
+    /// Benchmark mode (the Whoop membership month): Wateen only listens. It
+    /// writes nothing to the band (no hello, no history request, no ack, no
+    /// alarms), so the Whoop app keeps every night to score. Live heart rate
+    /// comes from the standard 0x2A37 stream next to the Whoop app.
+    @Published var benchmark: Bool = WhoopBLETransport.benchmarkDefault {
+        didSet {
+            UserDefaults.standard.set(benchmark, forKey: Keys.benchmark)
+            if !benchmark && phase == .connected { sendHelloIfReady() }
+        }
+    }
+
+    private static var benchmarkDefault: Bool {
+        if let v = UserDefaults.standard.object(forKey: "band.benchmark") as? Bool { return v }
+        // On by default once Whoop data has been imported (a Whoop user).
+        return FileManager.default.fileExists(atPath: BandStore.shared.folder.appendingPathComponent("whoop-import.json").path)
+    }
+
     // BandTransport streams.
     let states: AsyncStream<BandConnectionState>
     let samples: AsyncStream<BandSample>
@@ -76,6 +93,7 @@ final class WhoopBLETransport: NSObject, ObservableObject, BandTransport, @unche
         static let peripheral = "band.peripheralID"
         static let lastSync = "band.lastSync"
         static let restore = "com.wateen.band.central"
+        static let benchmark = "band.benchmark"
     }
 
     private var central: CBCentralManager?
@@ -195,7 +213,7 @@ final class WhoopBLETransport: NSObject, ObservableObject, BandTransport, @unche
 
     func syncNow() {
         DispatchQueue.main.async { [self] in
-            guard phase == .connected, helloSent else { return }
+            guard !benchmark, phase == .connected, helloSent else { return }
             offload = HistoryOffload()
             detector.historyRequested(at: .now)
             sync = .syncing(records: 0)
@@ -206,6 +224,7 @@ final class WhoopBLETransport: NSObject, ObservableObject, BandTransport, @unche
     func send(_ command: BandCommand) async throws {
         try await withCheckedThrowingContinuation { (c: CheckedContinuation<Void, Error>) in
             DispatchQueue.main.async { [self] in
+                if benchmark { c.resume(throwing: BandError.listenOnly); return }
                 guard let p = peripheral, p.state == .connected, let ch = chars[WhoopUUID.command], helloSent else {
                     c.resume(throwing: BandError.notConnected); return
                 }
@@ -229,7 +248,7 @@ final class WhoopBLETransport: NSObject, ObservableObject, BandTransport, @unche
 
     /// Writes a command without waiting for its reply.
     private func fire(_ command: BandCommand, sequence fixed: UInt8? = nil) {
-        guard let p = peripheral, let ch = chars[WhoopUUID.command] else { return }
+        guard !benchmark, let p = peripheral, let ch = chars[WhoopUUID.command] else { return }
         let seq = fixed ?? nextSequence()
         p.writeValue(Data(command.frame(sequence: seq)), for: ch, type: .withResponse)
     }
@@ -305,7 +324,7 @@ final class WhoopBLETransport: NSObject, ObservableObject, BandTransport, @unche
     /// The hello goes out once per connection, after the firmware is known
     /// (or after 2 s if Device Information doesn't answer).
     private func sendHelloIfReady() {
-        guard !helloSent, chars[WhoopUUID.command] != nil,
+        guard !benchmark, !helloSent, chars[WhoopUUID.command] != nil,
               chars[WhoopUUID.data]?.isNotifying ?? false else { return }
         helloSent = true
         helloFallback?.cancel()
@@ -365,6 +384,9 @@ final class WhoopBLETransport: NSObject, ObservableObject, BandTransport, @unche
         if p.kind != .history, HistoryMeta(p) != nil, let event = offload.handle(p) {
             switch event {
             case .persist(let chunk):
+                // Benchmark: these are the Whoop app's history frames. Keep a
+                // copy, never ack (the Whoop app does that itself).
+                if benchmark { BandStore.shared.save(chunk.records); BandStore.shared.flushRaw(); onNewData?(); return }
                 // Save first; the ack lets the band delete these records.
                 guard BandStore.shared.save(chunk.records) else {
                     sync = .failed("Couldn't save to the iPhone. The band keeps the data until next time.")

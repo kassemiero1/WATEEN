@@ -74,6 +74,8 @@ struct WhoopImportPanel: View {
                     await MainActor.run {
                         result = data
                         working = false
+                        // A Whoop user: listen-only by default during the membership.
+                        if UserDefaults.standard.object(forKey: "band.benchmark") == nil { BandHub.ble.benchmark = true }
                         BandInsights.shared.refresh()
                     }
                 } catch {

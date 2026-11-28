@@ -60,6 +60,8 @@ public enum BandError: Error, Hashable, Sendable {
     case rejected(detail: UInt8)
     case invalidCommand
     case timeout
+    /// Benchmark mode: Wateen only listens and sends nothing to the band.
+    case listenOnly
 }
 
 /// Synthetic heart-rate stream for building UI without the band.
