@@ -46,6 +46,7 @@ extension SettingsKey {
     static let phoneAlarmOn = "alarm.phoneOn"
     static let breathCheck = "alarm.breathCheck"
     static let pendingBreathCheck = "alarm.pendingBreathCheck"
+    static let healthSync = "health.sync"
 }
 
 enum RamadanMode: String, CaseIterable, Identifiable {

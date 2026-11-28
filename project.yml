@@ -36,6 +36,8 @@ targets:
       path: Wateen/Wateen.entitlements
       properties:
         com.apple.security.application-groups: [group.com.wateen.app]
+        com.apple.developer.healthkit: true
+        com.apple.developer.healthkit.access: []
     info:
       path: Wateen/Info.plist
       properties:
@@ -49,6 +51,9 @@ targets:
         UISupportedInterfaceOrientations:
           - UIInterfaceOrientationPortrait
         ITSAppUsesNonExemptEncryption: false
+        WateenHealthKit: true
+        NSHealthShareUsageDescription: Wateen reads your weight and height from Apple Health to work out your calorie target.
+        NSHealthUpdateUsageDescription: Wateen saves the water, caffeine and meals you log to Apple Health.
         NSAlarmKitUsageDescription: Wateen sets your wake-up alarm so it rings even in Silent mode.
         NSSupportsLiveActivities: true
         NSCameraUsageDescription: Wateen uses the camera to scan food barcodes and take photos of meals for your AI to estimate.

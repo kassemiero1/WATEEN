@@ -106,7 +106,7 @@ private struct NutritionContent: View {
                 }
                 .contextMenu {
                     if let last = today.last(where: { $0.kind == .water }) {
-                        Button("Undo last \(Int(last.amount)) ml", role: .destructive) { context.delete(last) }
+                        Button("Undo last \(Int(last.amount)) ml", role: .destructive) { logger.delete(last) }
                     }
                 }
             }
@@ -120,7 +120,7 @@ private struct NutritionContent: View {
                     ForEach(log) { entry in
                         MealRow(entry: entry)
                             .contextMenu {
-                                Button("Delete", systemImage: "trash", role: .destructive) { context.delete(entry) }
+                                Button("Delete", systemImage: "trash", role: .destructive) { logger.delete(entry) }
                             }
                         if entry.id != log.last?.id { Divider().overlay(.wSeparator) }
                     }

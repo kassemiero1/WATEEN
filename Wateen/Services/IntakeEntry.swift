@@ -16,6 +16,8 @@ final class IntakeEntry {
     var protein: Double?
     var carbs: Double?
     var fat: Double?
+    /// Links the entry to its Apple Health samples (sync identifier).
+    var syncID: String?
 
     var kind: Kind { Kind(rawValue: kindRaw) ?? .water }
 
@@ -28,6 +30,7 @@ final class IntakeEntry {
         self.protein = protein
         self.carbs = carbs
         self.fat = fat
+        self.syncID = UUID().uuidString
     }
 }
 

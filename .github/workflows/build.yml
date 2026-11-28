@@ -77,20 +77,38 @@ jobs:
           ldid -SWateen/Wateen.entitlements "$APP/Wateen"
           ldid -e "$APP/Wateen"
 
-      - name: Package IPA
+      - name: Package IPAs
         run: |
-          VERSION=$(/usr/libexec/PlistBuddy -c "Print CFBundleShortVersionString" build/Build/Products/Release-iphoneos/Wateen.app/Info.plist)
-          NAME="Wateen-${VERSION}-${GITHUB_RUN_NUMBER}-unsigned.ipa"
+          APP=build/Build/Products/Release-iphoneos/Wateen.app
+          VERSION=$(/usr/libexec/PlistBuddy -c "Print CFBundleShortVersionString" $APP/Info.plist)
+          BASE="Wateen-${VERSION}-${GITHUB_RUN_NUMBER}-unsigned"
           mkdir -p Payload
-          cp -R build/Build/Products/Release-iphoneos/Wateen.app Payload/
-          zip -qry "$NAME" Payload
-          echo "IPA_NAME=$NAME" >> "$GITHUB_ENV"
-          # Fallback without the widget, in case a sideloading tool can't sign extensions.
-          LITE="Wateen-${VERSION}-${GITHUB_RUN_NUMBER}-unsigned-nowidget.ipa"
+          cp -R $APP Payload/
+
+          # 1. Full: widget + Apple Health.
+          zip -qry "$BASE.ipa" Payload
+
+          # 2. No Apple Health: same app without the HealthKit entitlement, in
+          #    case a free Apple ID can't sign it.
+          /usr/libexec/PlistBuddy -c "Set :WateenHealthKit false" Payload/Wateen.app/Info.plist
+          cat > nohealth.entitlements <<'PLIST'
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0"><dict>
+            <key>com.apple.security.application-groups</key><array><string>group.com.wateen.app</string></array>
+          </dict></plist>
+          PLIST
+          ldid -Snohealth.entitlements Payload/Wateen.app/Wateen
+          zip -qry "$BASE-nohealth.ipa" Payload
+
+          # 3. Minimal: no Apple Health and no widget.
           rm -rf Payload/Wateen.app/PlugIns
-          zip -qry "$LITE" Payload
-          echo "LITE_NAME=$LITE" >> "$GITHUB_ENV"
-          ls -lh "$NAME" "$LITE"
+          zip -qry "$BASE-nohealth-nowidget.ipa" Payload
+
+          echo "IPA_NAME=$BASE.ipa" >> "$GITHUB_ENV"
+          echo "NOHEALTH_NAME=$BASE-nohealth.ipa" >> "$GITHUB_ENV"
+          echo "LITE_NAME=$BASE-nohealth-nowidget.ipa" >> "$GITHUB_ENV"
+          ls -lh *.ipa
 
       - name: Upload IPA artifact
         uses: actions/upload-artifact@v5
@@ -98,6 +116,7 @@ jobs:
           name: Wateen-unsigned-ipa
           path: |
             ${{ env.IPA_NAME }}
+            ${{ env.NOHEALTH_NAME }}
             ${{ env.LITE_NAME }}
           retention-days: 30
 
@@ -116,8 +135,8 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release delete latest --yes --cleanup-tag || true
-          gh release create latest "$IPA_NAME" "$LITE_NAME" \
+          gh release create latest "$IPA_NAME" "$NOHEALTH_NAME" "$LITE_NAME" \
             --prerelease \
             --target "$GITHUB_SHA" \
             --title "Latest build (#${GITHUB_RUN_NUMBER})" \
-            --notes "Unsigned IPA built from ${GITHUB_SHA::7}. Install with iLoader → Import IPA. Free Apple ID installs expire after 7 days; re-import to renew. If the main IPA will not install, use the nowidget one."
+            --notes "Unsigned IPA built from ${GITHUB_SHA::7}. Install with iLoader → Import IPA. Free Apple ID installs expire after 7 days; re-import to renew. If the main IPA will not install, try -nohealth, then -nohealth-nowidget."

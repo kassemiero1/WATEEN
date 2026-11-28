@@ -9,12 +9,16 @@ struct IntakeLogger {
     let context: ModelContext
 
     func logCaffeine(_ mg: Double, label: String, at date: Date = .now) {
-        context.insert(IntakeEntry(kind: .caffeine, amount: mg, date: date, label: label))
+        let entry = IntakeEntry(kind: .caffeine, amount: mg, date: date, label: label)
+        context.insert(entry)
+        HealthSync.save(entry)
         syncWidget()
     }
 
     func logWater(_ ml: Double, at date: Date = .now) {
-        context.insert(IntakeEntry(kind: .water, amount: ml, date: date, label: "Water"))
+        let entry = IntakeEntry(kind: .water, amount: ml, date: date, label: "Water")
+        context.insert(entry)
+        HealthSync.save(entry)
         syncWidget()
     }
 
@@ -88,7 +92,15 @@ struct IntakeSummary: View {
 
 extension IntakeLogger {
     func logMeal(_ name: String, kcal: Double, protein: Double?, carbs: Double?, fat: Double?, at date: Date = .now) {
-        context.insert(IntakeEntry(kind: .meal, amount: kcal, date: date, label: name, protein: protein, carbs: carbs, fat: fat))
+        let entry = IntakeEntry(kind: .meal, amount: kcal, date: date, label: name, protein: protein, carbs: carbs, fat: fat)
+        context.insert(entry)
+        HealthSync.save(entry)
+        syncWidget()
+    }
+
+    func delete(_ entry: IntakeEntry) {
+        HealthSync.delete(entry)
+        context.delete(entry)
         syncWidget()
     }
 }

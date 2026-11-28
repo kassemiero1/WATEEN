@@ -31,6 +31,8 @@ struct SettingsView: View {
     @AppStorage(SettingsKey.ramadanMode) private var ramadanMode: RamadanMode = .automatic
     @AppStorage(SettingsKey.suhoorEnd) private var suhoorEnd = -1
     @AppStorage(SettingsKey.iftarTime) private var iftarTime = -1
+    @AppStorage(SettingsKey.healthSync) private var healthSync = false
+    @State private var healthNote: String?
 
     private var target: EnergyTarget {
         EnergyTarget(sex: sex == .woman ? .female : .male, age: SettingsKey.age, heightCm: heightCm,
@@ -59,6 +61,32 @@ struct SettingsView: View {
                 }
             } footer: {
                 Text("Connect your own Claude, ChatGPT or Gemini to switch on Coach and AI meal logging.")
+            }
+
+            Section {
+                Toggle("Save logs to Apple Health", isOn: $healthSync)
+                    .disabled(!HealthSync.isAvailable)
+                    .onChange(of: healthSync) {
+                        guard healthSync else { return }
+                        Task { if !(await HealthSync.requestAccess()) { healthSync = false; healthNote = "Apple Health didn't allow access." } }
+                    }
+                Button("Use weight and height from Apple Health") {
+                    Task {
+                        _ = await HealthSync.requestAccess()
+                        let body = await HealthSync.latestBody()
+                        if let w = body.weightKg { weightKg = w.rounded() }
+                        if let h = body.heightCm { heightCm = h.rounded() }
+                        healthNote = body.weightKg == nil && body.heightCm == nil ? "No weight or height found in Apple Health."
+                            : "Updated from Apple Health."
+                    }
+                }
+                .disabled(!HealthSync.isAvailable)
+            } header: {
+                Text("Apple Health")
+            } footer: {
+                Text(healthNote ?? (HealthSync.isAvailable
+                     ? "Water, caffeine and meal calories and macros go to Health as you log them. Deleting an entry here removes it there."
+                     : "This install has no Apple Health access. Use the main IPA to turn it on."))
             }
 
             Section("Appearance") {

@@ -1,0 +1,95 @@
+import Foundation
+import HealthKit
+
+// MARK: - Apple Health
+//
+// Optional. Writes what you log (water, caffeine, meal calories and macros) to
+// Apple Health, and reads your weight and height for calorie targets. Each
+// sample carries the entry's sync identifier so deleting in Wateen deletes it
+// in Health too. If the build has no HealthKit entitlement (the fallback IPA),
+// isAvailable is false and everything here quietly does nothing.
+
+enum HealthSync {
+    static let store = HKHealthStore()
+
+    static var isAvailable: Bool {
+        guard HKHealthStore.isHealthDataAvailable() else { return false }
+        // The fallback IPA is built without the entitlement; asking then would fail.
+        return Bundle.main.object(forInfoDictionaryKey: "WateenHealthKit") as? Bool ?? true
+    }
+
+    static var enabled: Bool { isAvailable && UserDefaults.standard.bool(forKey: SettingsKey.healthSync) }
+
+    private static let writeTypes: Set<HKSampleType> = [
+        HKQuantityType(.dietaryWater), HKQuantityType(.dietaryCaffeine), HKQuantityType(.dietaryEnergyConsumed),
+        HKQuantityType(.dietaryProtein), HKQuantityType(.dietaryCarbohydrates), HKQuantityType(.dietaryFatTotal),
+    ]
+    private static let readTypes: Set<HKObjectType> = [HKQuantityType(.bodyMass), HKQuantityType(.height)]
+
+    /// Asks for permission. Returns false when Health isn't usable in this build.
+    static func requestAccess() async -> Bool {
+        guard isAvailable else { return false }
+        do {
+            try await store.requestAuthorization(toShare: writeTypes, read: readTypes)
+            return true
+        } catch {
+            return false
+        }
+    }
+
+    static func save(_ entry: IntakeEntry) {
+        guard enabled, entry.syncID != nil else { return }
+        var samples: [HKQuantitySample] = []
+        func add(_ id: HKQuantityTypeIdentifier, _ unit: HKUnit, _ value: Double?) {
+            guard let value, value > 0 else { return }
+            samples.append(HKQuantitySample(type: HKQuantityType(id), quantity: HKQuantity(unit: unit, doubleValue: value),
+                                            start: entry.date, end: entry.date,
+                                            metadata: [HKMetadataKeySyncIdentifier: "\(id.rawValue).\(entryID(entry))",
+                                                       HKMetadataKeySyncVersion: 1,
+                                                       HKMetadataKeyFoodType: entry.label]))
+        }
+        switch entry.kind {
+        case .water: add(.dietaryWater, .literUnit(with: .milli), entry.amount)
+        case .caffeine: add(.dietaryCaffeine, .gramUnit(with: .milli), entry.amount)
+        case .meal:
+            add(.dietaryEnergyConsumed, .kilocalorie(), entry.amount)
+            add(.dietaryProtein, .gram(), entry.protein)
+            add(.dietaryCarbohydrates, .gram(), entry.carbs)
+            add(.dietaryFatTotal, .gram(), entry.fat)
+        }
+        guard !samples.isEmpty else { return }
+        store.save(samples) { _, _ in }
+    }
+
+    static func delete(_ entry: IntakeEntry) {
+        guard enabled, entry.syncID != nil else { return }
+        let ids: [HKQuantityTypeIdentifier] = entry.kind == .water ? [.dietaryWater]
+            : entry.kind == .caffeine ? [.dietaryCaffeine]
+            : [.dietaryEnergyConsumed, .dietaryProtein, .dietaryCarbohydrates, .dietaryFatTotal]
+        for id in ids {
+            let predicate = HKQuery.predicateForObjects(withMetadataKey: HKMetadataKeySyncIdentifier,
+                                                        allowedValues: ["\(id.rawValue).\(entryID(entry))"])
+            store.deleteObjects(of: HKQuantityType(id), predicate: predicate) { _, _, _ in }
+        }
+    }
+
+    private static func entryID(_ entry: IntakeEntry) -> String { entry.syncID ?? "" }
+
+    /// Latest weight (kg) and height (cm) from Health, if any.
+    static func latestBody() async -> (weightKg: Double?, heightCm: Double?) {
+        guard isAvailable else { return (nil, nil) }
+        async let w = latest(.bodyMass, unit: .gramUnit(with: .kilo))
+        async let h = latest(.height, unit: .meterUnit(with: .centi))
+        return await (w, h)
+    }
+
+    private static func latest(_ id: HKQuantityTypeIdentifier, unit: HKUnit) async -> Double? {
+        await withCheckedContinuation { cont in
+            let sort = NSSortDescriptor(key: HKSampleSortIdentifierEndDate, ascending: false)
+            let q = HKSampleQuery(sampleType: HKQuantityType(id), predicate: nil, limit: 1, sortDescriptors: [sort]) { _, results, _ in
+                cont.resume(returning: (results?.first as? HKQuantitySample)?.quantity.doubleValue(for: unit))
+            }
+            store.execute(q)
+        }
+    }
+}
