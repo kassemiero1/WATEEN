@@ -37,7 +37,7 @@ struct AlarmView: View {
         Screen(title: "Alarm", glow: .sleep) {
             Text("A silent alarm on your wrist. Only you feel it.")
                 .font(.footnote.weight(.semibold)).foregroundStyle(.wText2)
-                .padding(.top, -Spacing.m)
+                .padding(.top, -Spacing.xxs)
 
             Card {
                 VStack(alignment: .leading, spacing: Spacing.s) {

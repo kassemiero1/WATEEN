@@ -40,7 +40,7 @@ private struct NutritionContent: View {
         Screen(title: "Nutrition", glow: .nutrition) {
             Text(now, format: .dateTime.weekday(.wide).day().month(.wide))
                 .font(.footnote.weight(.semibold)).foregroundStyle(.wText2)
-                .padding(.top, -Spacing.m)
+                .padding(.top, -Spacing.xxs)
 
             RingSummary(progress: kcal / max(kcalGoal, 1), stops: CategoryGradient.nutrition,
                         headline: "\(kcal.formatted(.number.precision(.fractionLength(0)))) of \(kcalGoal.formatted(.number.precision(.fractionLength(0)))) kcal",

@@ -17,7 +17,7 @@ struct LabView: View {
         Screen(title: "Lab") {
             Text("Your raw data, trends and patterns")
                 .font(.footnote.weight(.semibold)).foregroundStyle(.wText2)
-                .padding(.top, -Spacing.m)
+                .padding(.top, -Spacing.xxs)
 
             Picker("Section", selection: $segment) {
                 ForEach(Segment.allCases) { Text($0.rawValue).tag($0) }

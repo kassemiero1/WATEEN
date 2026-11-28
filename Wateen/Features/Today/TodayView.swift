@@ -101,7 +101,7 @@ private struct TodayContent: View {
                         .environment(\.layoutDirection, .rightToLeft)
                 }
             }
-            .padding(.top, -Spacing.m)
+            .padding(.top, -Spacing.xxs)
             .accessibilityElement(children: .combine)
 
             if RamadanSchedule.isActive(now: now) {
