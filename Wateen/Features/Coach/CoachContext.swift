@@ -84,7 +84,7 @@ enum CoachContext {
             lines.append(line)
         }
 
-        let recent = entries.filter { $0.date > now.addingTimeInterval(-36 * 3600) }
+        let recent = entries.filter { $0.date > now.addingTimeInterval(-CaffeineModel(halfLifeHours: halfLife).lookback) }
         let active = CaffeineModel(halfLifeHours: halfLife).amount(at: now, doses: recent.caffeineDoses)
         lines.append("Estimated caffeine active now: \(Int(active)) mg (half-life \(halfLife) h, a model estimate).")
 

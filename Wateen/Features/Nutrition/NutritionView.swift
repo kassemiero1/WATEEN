@@ -6,14 +6,16 @@ import WateenCore
 /// Nutrition tab: calories ring and macros, quick actions, caffeine, water and the day's log.
 struct NutritionView: View {
     var body: some View {
-        TimelineView(.periodic(from: .now, by: 60)) { context in
-            NutritionContent(now: context.date)
+        TimelineView(.everyMinute) { context in
+            NutritionContent(clock: context.date)
         }
     }
 }
 
 private struct NutritionContent: View {
-    let now: Date
+    let clock: Date
+    /// The timeline ticks once a minute; a drink logged since must still count.
+    var now: Date { max(clock, Date.now) }
     @Environment(\.modelContext) private var context
     @Query(sort: \IntakeEntry.date) private var entries: [IntakeEntry]
     @AppStorage(SettingsKey.kcalGoal) private var kcalGoal = 2300.0
@@ -84,7 +86,7 @@ private struct NutritionContent: View {
 
             if caffeineOn {
                 SectionHeader("Caffeine")
-                CaffeineCard(now: now, entries: entries)
+                CaffeineCard(clock: now, entries: entries)
             }
 
             SectionHeader("Water")
@@ -151,7 +153,8 @@ private struct NutritionContent: View {
 // MARK: - Caffeine card
 
 private struct CaffeineCard: View {
-    let now: Date
+    let clock: Date
+    var now: Date { max(clock, Date.now) }
     let entries: [IntakeEntry]
     @AppStorage(SettingsKey.caffeineHalfLife) private var halfLife = 5.0
     @AppStorage(SettingsKey.caffeineSleepThreshold) private var threshold = 50.0
@@ -164,7 +167,7 @@ private struct CaffeineCard: View {
         // sleep-safe time are both on screen, even late in the evening.
         let start = now.addingTimeInterval(-6 * 3600)
         let end = now.addingTimeInterval(18 * 3600)
-        let doses = entries.filter { $0.kind == .caffeine && $0.date > now.addingTimeInterval(-36 * 3600) && $0.date <= now }.caffeineDoses
+        let doses = entries.filter { $0.kind == .caffeine && $0.date > now.addingTimeInterval(-model.lookback) && $0.date <= now }.caffeineDoses
         let loggedToday = doses.filter { cal.isDate($0.time, inSameDayAs: now) }.reduce(0) { $0 + $1.milligrams }
         let level = model.amount(at: now, doses: doses)
         let curve = model.curve(from: start, to: end, step: 600, doses: doses)
@@ -240,21 +243,21 @@ private struct CaffeineCard: View {
                 .frame(height: 120)
                 .accessibilityElement()
                 .accessibilityLabel(tr("Caffeine in your body"))
-                .accessibilityValue(summary(level: level, clearBy: clearBy))
+                .accessibilityValue(summary(level: level, clearBy: clearBy, hasDoses: !doses.isEmpty))
 
-                Text(summary(level: level, clearBy: clearBy))
+                Text(summary(level: level, clearBy: clearBy, hasDoses: !doses.isEmpty))
                     .font(.footnote).foregroundStyle(.wText2)
                     .fixedSize(horizontal: false, vertical: true)
             }
         }
     }
 
-    private func summary(level: Double, clearBy: Date?) -> String {
+    private func summary(level: Double, clearBy: Date?, hasDoses: Bool) -> String {
         let t = Int(threshold)
-        if level < 1 { return tr("No caffeine logged in the last day. The dashed line is the %lld mg sleep-safe level.", t) }
+        if !hasDoses { return tr("No caffeine logged in the last day. The dashed line is the %lld mg sleep-safe level.", t) }
         if clearBy == now { return tr("Below %lld mg, the dashed line. You're clear for sleep.", t) }
-        guard let clearBy else { return tr("Stays above %lld mg for more than a day.", t) }
-        if Fmt.calendar.isDate(clearBy, inSameDayAs: now) {
+        guard let clearBy, clearBy.daysAfter(now) < 2 else { return tr("Stays above %lld mg for more than a day.", t) }
+        if clearBy.daysAfter(now) == 0 {
             return tr("Halves about every %@. Drops below %lld mg, okay for sleep, around %@.", Fmt.duration(hours: halfLife), t, clearBy.wTime)
         }
         return tr("Halves about every %@. Drops below %lld mg, okay for sleep, around %@ tomorrow.", Fmt.duration(hours: halfLife), t, clearBy.wTime)
@@ -328,10 +331,14 @@ struct MealSheet: View {
                     TextField("What did you eat?", text: $name)
                     numberField("Calories", value: $kcal, unit: "kcal")
                 }
-                Section("Macros (optional)") {
+                Section {
                     numberField("Protein", value: $protein, unit: "g")
                     numberField("Carbs", value: $carbs, unit: "g")
                     numberField("Fat", value: $fat, unit: "g")
+                } header: {
+                    Text("Macros (optional)")
+                } footer: {
+                    if let k = kcal, !MealValues.valid(kcal: k, protein, carbs, fat) { Text(MealValues.hint) }
                 }
                 DatePicker("Time", selection: $date, in: ...Date.now.addingTimeInterval(60), displayedComponents: [.date, .hourAndMinute])
             }
@@ -345,7 +352,7 @@ struct MealSheet: View {
                         dismiss()
                     }
                     .bold()
-                    .disabled(kcal == nil)
+                    .disabled((kcal ?? 0) <= 0 || !MealValues.valid(kcal: kcal ?? 0, protein, carbs, fat))
                 }
             }
         }
@@ -355,7 +362,7 @@ struct MealSheet: View {
         HStack {
             Text(tr(title))
             Spacer()
-            TextField("0", value: value, format: .number)
+            TextField("0", value: value, format: MealValues.format)
                 .keyboardType(.decimalPad)
                 .multilineTextAlignment(.trailing)
                 .frame(maxWidth: 100)

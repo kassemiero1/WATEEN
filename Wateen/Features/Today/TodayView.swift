@@ -10,8 +10,8 @@ struct TodayView: View {
     @State private var showSettings = false
 
     var body: some View {
-        TimelineView(.periodic(from: .now, by: 60)) { context in
-            TodayContent(now: context.date, hijri: HijriDate(context.date, adjustmentDays: hijriAdjustment))
+        TimelineView(.everyMinute) { context in
+            TodayContent(clock: context.date, hijri: HijriDate(context.date, adjustmentDays: hijriAdjustment))
         }
         .navigationDestination(for: HealthRoute.self) { route in
             switch route {
@@ -35,7 +35,9 @@ struct TodayView: View {
 }
 
 private struct TodayContent: View {
-    let now: Date
+    let clock: Date
+    /// The timeline ticks once a minute; a drink logged since must still count.
+    var now: Date { max(clock, Date.now) }
     let hijri: HijriDate
     @Environment(\.modelContext) private var context
     @Query(sort: \IntakeEntry.date) private var entries: [IntakeEntry]
@@ -105,8 +107,8 @@ private struct TodayContent: View {
         let kcal = meals.reduce(0) { $0 + $1.amount }
         let protein = meals.reduce(0) { $0 + ($1.protein ?? 0) }
         let water = today.filter { $0.kind == .water }.reduce(0) { $0 + $1.amount }
-        let doses = entries.filter { $0.kind == .caffeine && $0.date > now.addingTimeInterval(-36 * 3600) }.caffeineDoses
         let model = CaffeineModel(halfLifeHours: halfLife)
+        let doses = entries.filter { $0.kind == .caffeine && $0.date > now.addingTimeInterval(-model.lookback) }.caffeineDoses
         let caffeine = model.amount(at: now, doses: doses)
         let clearBy = model.timeBelow(threshold, after: now, doses: doses)
         let logger = IntakeLogger(context: context)
@@ -153,7 +155,9 @@ private struct TodayContent: View {
                     }
                     if showCaffeine_ && caffeine >= 1 {
                         evidence(.estimate, tr("About %lld mg of caffeine is still active.", Int(caffeine.rounded())),
-                                 note: clearBy.map { $0 == now ? tr("Already below the %lld mg sleep-safe level.", Int(threshold)) : tr(Fmt.calendar.isDate($0, inSameDayAs: now) ? "Below %lld mg from about %@." : "Below %lld mg from about %@ tomorrow.", Int(threshold), $0.wTime) })
+                                 note: clearBy.map { $0 <= now ? tr("Already below the %lld mg sleep-safe level.", Int(threshold))
+                                       : $0.daysAfter(now) >= 2 ? tr("Stays above %lld mg for more than a day.", Int(threshold))
+                                       : tr($0.daysAfter(now) == 0 ? "Below %lld mg from about %@." : "Below %lld mg from about %@ tomorrow.", Int(threshold), $0.wTime) })
                     }
                     if water > 0 || kcal > 0 {
                         evidence(.measured, tr("Logged so far: %@ of water, %lld kcal.", Fmt.water(water), Int(kcal)), note: nil)

@@ -152,6 +152,10 @@ extension Date {
     var wLongDate: String { Fmt.longDate(self) }
     func wFormatted(_ style: Date.FormatStyle) -> String { Fmt.format(self, style) }
     var wRelative: String { Fmt.relative(self) }
+    /// Calendar days from `other` to this date: 0 same day, 1 tomorrow.
+    func daysAfter(_ other: Date, calendar: Calendar = .current) -> Int {
+        calendar.dateComponents([.day], from: calendar.startOfDay(for: other), to: calendar.startOfDay(for: self)).day ?? 0
+    }
 }
 
 extension Fmt {

@@ -23,6 +23,9 @@ public struct CaffeineModel: Sendable {
 
     var eliminationRate: Double { log(2) / halfLifeHours }
 
+    /// How far back drinks still matter: 7 half-lives (under 1% left), at least 36 h.
+    public var lookback: TimeInterval { max(36, halfLifeHours * 7) * 3600 }
+
     /// Milligrams of caffeine in the body at `date` from all doses taken at or before it.
     /// Drinks logged for a later time don't count yet.
     public func amount(at date: Date, doses: [CaffeineDose]) -> Double {
