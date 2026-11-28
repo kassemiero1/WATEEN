@@ -29,7 +29,7 @@ public struct TodaySnapshot: Codable, Sendable, Equatable {
         self.suhoorEndMinutes = suhoorEndMinutes; self.iftarMinutes = iftarMinutes
     }
 
-    public static let appGroup = "group.com.wateen.app"
+    public static var appGroup: String { AppGroup.identifier }
     public static let key = "today.snapshot"
 
     public static func load() -> TodaySnapshot? {

@@ -305,3 +305,20 @@ final class WhoopImportTests: XCTestCase {
         XCTAssertThrowsError(try WhoopExport.parse(files: ["notes.txt": Data("hi".utf8)]))
     }
 }
+
+final class AppGroupTests: XCTestCase {
+    func testReadsRenamedGroupFromProfile() {
+        let plist = """
+        <?xml version="1.0" encoding="UTF-8"?>
+        <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+        <plist version="1.0"><dict><key>Entitlements</key><dict>
+        <key>com.apple.security.application-groups</key><array><string>group.com.wateen.app.AB12CD34EF</string></array>
+        </dict></dict></plist>
+        """
+        let data = Data([0x30, 0x82, 0x01]) + Data(plist.utf8) + Data([0x00, 0xA0])
+        XCTAssertEqual(AppGroup.groups(fromProvision: data), ["group.com.wateen.app.AB12CD34EF"])
+        XCTAssertEqual(AppGroup.pick(from: AppGroup.groups(fromProvision: data)), "group.com.wateen.app.AB12CD34EF")
+        XCTAssertEqual(AppGroup.pick(from: ["group.com.wateen.app"]), "group.com.wateen.app")
+        XCTAssertNil(AppGroup.pick(from: []))
+    }
+}
