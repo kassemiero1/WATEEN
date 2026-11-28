@@ -26,6 +26,7 @@ struct WateenApp: App {
                 .environment(\.locale, AppLanguage.formattingLocale(raw: languageRaw))
                 .environment(\.layoutDirection, AppLanguage.resolved(raw: languageRaw) == .arabic ? .rightToLeft : .leftToRight)
                 .id(languageRaw)
+                .onAppear { KeyboardDismissTap.shared.install() }
         }
         .modelContainer(for: [IntakeEntry.self, SavedFood.self])
     }
