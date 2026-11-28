@@ -1,0 +1,152 @@
+import XCTest
+
+/// Renders every screen in Arabic with demo data and fails on English left in
+/// the UI (Latin letters that aren't a brand or an allowed unit) and on
+/// Arabic-Indic digits (Wateen uses Western digits everywhere).
+/// Screenshots (light and dark) and a findings report are written to
+/// $SIMULATOR_HOST_HOME/wateen-ui-audit for CI to publish.
+final class ArabicAuditTests: XCTestCase {
+
+    /// name, extra launch arguments
+    static let screens: [(String, [String])] = [
+        ("onboarding-0", ["-wateen.ui.screen", "onboarding", "-wateen.ui.step", "0"]),
+        ("onboarding-1", ["-wateen.ui.screen", "onboarding", "-wateen.ui.step", "1"]),
+        ("onboarding-2", ["-wateen.ui.screen", "onboarding", "-wateen.ui.step", "2", "-profile.sex", "woman"]),
+        ("onboarding-3", ["-wateen.ui.screen", "onboarding", "-wateen.ui.step", "3"]),
+        ("onboarding-4", ["-wateen.ui.screen", "onboarding", "-wateen.ui.step", "4"]),
+        ("onboarding-5", ["-wateen.ui.screen", "onboarding", "-wateen.ui.step", "5"]),
+        ("onboarding-6", ["-wateen.ui.screen", "onboarding", "-wateen.ui.step", "6"]),
+        ("onboarding-8", ["-wateen.ui.screen", "onboarding", "-wateen.ui.step", "8"]),
+        ("onboarding-9", ["-wateen.ui.screen", "onboarding", "-wateen.ui.step", "9"]),
+        ("pairing-0", ["-wateen.ui.screen", "pairing", "-wateen.ui.page", "0"]),
+        ("pairing-1", ["-wateen.ui.screen", "pairing", "-wateen.ui.page", "1"]),
+        ("pairing-2", ["-wateen.ui.screen", "pairing", "-wateen.ui.page", "2"]),
+        ("pairing-3", ["-wateen.ui.screen", "pairing", "-wateen.ui.page", "3"]),
+        ("pairing-4", ["-wateen.ui.screen", "pairing", "-wateen.ui.page", "4"]),
+        ("today", ["-wateen.ui.screen", "today"]),
+        ("today-ramadan-woman", ["-wateen.ui.screen", "today", "-ramadan.mode", "on", "-profile.sex", "woman", "-feature.cycle", "YES"]),
+        ("sleep", ["-wateen.ui.screen", "sleep"]),
+        ("strain", ["-wateen.ui.screen", "strain"]),
+        ("nutrition", ["-wateen.ui.screen", "nutrition"]),
+        ("addFood", ["-wateen.ui.screen", "addFood"]),
+        ("meal", ["-wateen.ui.screen", "meal"]),
+        ("caffeine", ["-wateen.ui.screen", "caffeine"]),
+        ("health", ["-wateen.ui.screen", "health"]),
+        ("band", ["-wateen.ui.screen", "band"]),
+        ("alarm", ["-wateen.ui.screen", "alarm"]),
+        ("activity", ["-wateen.ui.screen", "activity"]),
+        ("cycleLog", ["-wateen.ui.screen", "cycleLog"]),
+        ("breathing", ["-wateen.ui.screen", "breathing"]),
+        ("replay", ["-wateen.ui.screen", "replay"]),
+        ("lab-trends", ["-wateen.ui.screen", "lab", "-wateen.ui.segment", "Trends"]),
+        ("lab-patterns", ["-wateen.ui.screen", "lab", "-wateen.ui.segment", "Patterns"]),
+        ("lab-scores", ["-wateen.ui.screen", "lab", "-wateen.ui.segment", "Scores"]),
+        ("lab-data", ["-wateen.ui.screen", "lab", "-wateen.ui.segment", "Data"]),
+        ("experiment", ["-wateen.ui.screen", "experiment"]),
+        ("comparison", ["-wateen.ui.screen", "comparison"]),
+        ("screenshotImport", ["-wateen.ui.screen", "screenshotImport"]),
+        ("coach", ["-wateen.ui.screen", "coach"]),
+        ("settings", ["-wateen.ui.screen", "settings"]),
+        ("ai", ["-wateen.ui.screen", "ai"]),
+        ("whoopImport", ["-wateen.ui.screen", "whoopImport"]),
+        ("healthImport", ["-wateen.ui.screen", "healthImport"]),
+        ("tabs", ["-wateen.ui.screen", "tabs"]),
+    ]
+
+    /// Latin words that may stay in Arabic UI: brands, product names, codes.
+    static let allowed: Set<String> = [
+        "Whoop", "WHOOP", "HRV", "REM", "NOOP", "OpenStrap", "Claude", "ChatGPT", "OpenAI", "Gemini",
+        "OpenRouter", "Anthropic", "Google", "Apple", "Watch", "API", "CSV", "JSON", "URL", "Bluetooth",
+        "iPhone", "iOS", "Siri", "Open", "Food", "Facts", "Strap", "Mac", "AI", "GPT", "Opus", "Sonnet",
+        "Haiku", "Fable", "Llama", "Mistral", "DeepSeek", "Qwen", "Grok", "SpO", "VO", "max", "mini", "pro",
+        "Pro", "Max", "Mini", "Flash", "Lite", "Turbo", "o", "x", "ms",
+    ]
+
+    var outDir: URL {
+        let home = ProcessInfo.processInfo.environment["SIMULATOR_HOST_HOME"] ?? NSTemporaryDirectory()
+        return URL(fileURLWithPath: home).appendingPathComponent("wateen-ui-audit")
+    }
+
+    func testEveryScreenIsArabic() throws {
+        try? FileManager.default.createDirectory(at: outDir.appendingPathComponent("shots"), withIntermediateDirectories: true)
+        var report: [String] = []
+        var total = 0
+        let only = ProcessInfo.processInfo.environment["WATEEN_AUDIT_ONLY"].map { Set($0.split(separator: ",").map(String.init)) }
+
+        for (name, args) in Self.screens where only?.contains(name) ?? true {
+            for dark in [false, true] {
+                let app = XCUIApplication()
+                app.launchArguments = ["-AppleLanguages", "(ar)", "-AppleLocale", "ar_SA",
+                                       "-app.language", "arabic", "-onboarding.done", "YES",
+                                       "-wateen.ui.demo", "1", "-profile.name", "سارة",
+                                       "-ui.appearance", dark ? "dark" : "light"] + args
+                app.launch()
+                // Wait for demo data (spinner gone), then let animations settle.
+                let deadline = Date().addingTimeInterval(40)
+                while app.activityIndicators.count > 0 && Date() < deadline { usleep(300_000) }
+                sleep(2)
+
+                var labels = Set<String>()
+                var lastTree = ""
+                for page in 0..<6 {
+                    let tree = app.debugDescription
+                    if !dark { labels.formUnion(Self.texts(in: tree)) }
+                    shot(app, "\(name)-\(dark ? "dark" : "light")-\(page)")
+                    if tree == lastTree { break }
+                    lastTree = tree
+                    app.swipeUp(velocity: .fast)
+                    usleep(600_000)
+                    if app.debugDescription == tree { break }
+                }
+                app.terminate()
+
+                if dark { continue }
+                let bad = labels.compactMap { l -> String? in
+                    let problems = Self.problems(in: l)
+                    return problems.isEmpty ? nil : "  - «\(l)»  [\(problems.joined(separator: ", "))]"
+                }.sorted()
+                total += bad.count
+                report.append("## \(name) (\(bad.count))")
+                report.append(contentsOf: bad)
+            }
+        }
+        let text = "# Arabic audit: \(total) findings\n\n" + report.joined(separator: "\n") + "\n"
+        try? text.write(to: outDir.appendingPathComponent("report.md"), atomically: true, encoding: .utf8)
+        let attachment = XCTAttachment(string: text)
+        attachment.lifetime = .keepAlways
+        add(attachment)
+        print(text)
+        XCTAssertEqual(total, 0, "English or Arabic-Indic digits left in Arabic UI. See report.md.\n" + text)
+    }
+
+    func shot(_ app: XCUIApplication, _ name: String) {
+        let data = app.screenshot().pngRepresentation
+        try? data.write(to: outDir.appendingPathComponent("shots/\(name).png"))
+    }
+
+    /// Labels, values and placeholders from the accessibility tree dump.
+    static func texts(in tree: String) -> [String] {
+        var out: [String] = []
+        for key in ["label", "value", "placeholderValue", "title"] {
+            let pattern = key + #": '((?:[^'\\]|\\.)*)'"#
+            let regex = try! NSRegularExpression(pattern: pattern)
+            let ns = tree as NSString
+            for m in regex.matches(in: tree, range: NSRange(location: 0, length: ns.length)) {
+                let s = ns.substring(with: m.range(at: 1)).trimmingCharacters(in: .whitespaces)
+                if !s.isEmpty { out.append(s) }
+            }
+        }
+        return out
+    }
+
+    static func problems(in text: String) -> [String] {
+        var p: [String] = []
+        if text.unicodeScalars.contains(where: { (0x0660...0x0669).contains($0.value) || (0x06F0...0x06F9).contains($0.value) }) {
+            p.append("Arabic-Indic digits")
+        }
+        let words = text.split(whereSeparator: { !($0.isASCII && $0.isLetter) }).map(String.init)
+        let english = words.filter { !allowed.contains($0) }
+        if !english.isEmpty { p.append("Latin: " + english.joined(separator: " ")) }
+        return p
+    }
+}

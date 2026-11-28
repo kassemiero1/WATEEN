@@ -9,7 +9,12 @@ struct LabView: View {
         var id: Self { self }
     }
 
-    @State private var segment = Segment.trends
+    @State private var segment: Segment = {
+        #if DEBUG
+        if let s = UITestHook.arg("segment").flatMap(Segment.init(rawValue:)) { return s }
+        #endif
+        return .trends
+    }()
     @Query(sort: \IntakeEntry.date) private var entries: [IntakeEntry]
     @AppStorage(SettingsKey.caffeineHalfLife) private var halfLife = 5.0
     @ObservedObject private var insights = BandInsights.shared

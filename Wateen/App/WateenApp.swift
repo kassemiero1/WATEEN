@@ -14,7 +14,13 @@ struct WateenApp: App {
 
     var body: some Scene {
         WindowGroup {
-            RootView()
+            Group {
+                #if DEBUG
+                if let screen = UITestHook.screen { UITestScreen(name: screen) } else { RootView() }
+                #else
+                RootView()
+                #endif
+            }
                 .tint(.wBrand)
                 // Live switch: SwiftUI text, layout direction and formats follow the
                 // in-app choice right away; iOS-level strings follow on next launch.

@@ -12,7 +12,12 @@ struct PairingFlow: View {
     var onFinish: () -> Void
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @State private var page = 0
+    @State private var page: Int = {
+        #if DEBUG
+        if let p = UITestHook.arg("page").flatMap(Int.init) { return p }
+        #endif
+        return 0
+    }()
     @State private var forward = true
     @State private var fill: CGFloat = 0
     @State private var ready = false

@@ -32,7 +32,12 @@ struct OnboardingView: View {
     @State private var healthNote: String?
     @State private var healthBusy = false
 
-    @State private var step = Step.welcome
+    @State private var step: Step = {
+        #if DEBUG
+        if let s = UITestHook.arg("step").flatMap(Int.init).flatMap(Step.init(rawValue:)) { return s }
+        #endif
+        return .welcome
+    }()
     @State private var forward = true
 
     var body: some View {

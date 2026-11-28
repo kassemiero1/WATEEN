@@ -29,6 +29,52 @@ jobs:
       - name: Test WateenCore
         run: swift test --package-path Packages/WateenCore
 
+  arabic-audit:
+    name: Arabic audit (every screen, rendered)
+    runs-on: macos-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v5
+      - name: Generate Xcode project
+        run: |
+          brew install xcodegen
+          xcodegen generate
+      - name: Render every screen in Arabic
+        run: |
+          SIM=$(xcrun simctl list devices available | grep -Eo "iPhone [0-9]+ Pro \(" | head -1 | sed 's/ ($//')
+          [ -z "$SIM" ] && SIM=$(xcrun simctl list devices available | grep -Eo "iPhone [^(]+\(" | head -1 | sed 's/ ($//')
+          echo "Simulator: $SIM"
+          set -o pipefail
+          xcodebuild test \
+            -project Wateen.xcodeproj -scheme Wateen \
+            -destination "platform=iOS Simulator,name=$SIM" \
+            -derivedDataPath build \
+            -skipPackagePluginValidation \
+            CODE_SIGN_IDENTITY=- CODE_SIGN_STYLE=Manual DEVELOPMENT_TEAM= \
+            2>&1 | tee test.log | grep -E "error:|Test Case|findings|^  - |^## " || true
+          grep -q "Test Suite 'All tests' passed\|\*\* TEST SUCCEEDED \*\*" test.log
+      - name: Publish screenshots and report to the ui-audit branch
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          OUT="$HOME/wateen-ui-audit"
+          [ -d "$OUT" ] || { echo "no audit output"; grep -E "error:" test.log | sort -u | head -40; tail -40 test.log; exit 0; }
+          cp test.log "$OUT/" || true
+          cd "$OUT"
+          git init -q -b ui-audit
+          git config user.name "wateen-ci"; git config user.email "ci@users.noreply.github.com"
+          echo "Built from ${GITHUB_SHA::7} (${GITHUB_REF_NAME})" > README.md
+          git add -A && git commit -qm "Arabic audit ${GITHUB_SHA::7}"
+          git push -qf "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" ui-audit
+      - name: Upload audit
+        if: always()
+        uses: actions/upload-artifact@v5
+        with:
+          name: arabic-audit
+          path: ~/wateen-ui-audit
+          retention-days: 7
+
   ipa:
     name: Build unsigned IPA
     runs-on: macos-latest
