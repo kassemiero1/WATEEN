@@ -1,0 +1,103 @@
+import Foundation
+import SwiftUI
+import WateenCore
+
+/// Settings > Demo mode: three weeks of made-up band data so every screen can
+/// be reviewed before the band arrives. It lives in its own folder and its own
+/// scoreboard picks; the real store, meals and logs are never touched, and
+/// turning it off deletes it.
+enum DemoMode {
+    static let key = "demo.on"
+    static var isOn: Bool { UserDefaults.standard.bool(forKey: key) }
+
+    @MainActor
+    static func turnOn() async {
+        let age = SettingsKey.age
+        let female = (UserDefaults.standard.string(forKey: SettingsKey.sex) ?? "") == Sex.woman.rawValue
+        let need = UserDefaults.standard.object(forKey: SettingsKey.sleepNeed) as? Double ?? 8
+        UserDefaults.standard.set(true, forKey: key)
+        await Task.detached(priority: .userInitiated) {
+            let store = BandStore.shared
+            store.eraseDemo()
+            let set = DemoData.make(end: .now, age: age, female: female)
+            store.saveDemo(set.records)
+            store.saveImport(set.whoop)
+            for s in set.screenshots { BakeoffStore.save(s) }
+            seedHistory(records: set.records, age: age, female: female, need: need)
+            _ = BakeoffStore.run()
+        }.value
+        BandInsights.shared.refresh()
+    }
+
+    @MainActor
+    static func turnOff() {
+        UserDefaults.standard.set(false, forKey: key)
+        BandStore.shared.eraseDemo()
+        for k in UserDefaults.standard.dictionaryRepresentation().keys where k.hasPrefix("demo.bakeoff.") {
+            UserDefaults.standard.removeObject(forKey: k)
+        }
+        BandInsights.shared.refresh()
+    }
+
+    /// Nights and day summaries for the past days, as if the band had been worn.
+    nonisolated private static func seedHistory(records: [BandRecord], age: Int, female: Bool, need: Double) {
+        let store = BandStore.shared
+        let cal = Calendar.current
+        let today = cal.startOfDay(for: .now)
+        let byTime = records.sorted { $0.time < $1.time }
+        var nights: [SleepNight] = []
+        for i in (1...21).reversed() {
+            guard let day = cal.date(byAdding: .day, value: -i, to: today) else { continue }
+            let from = day.addingTimeInterval(-6 * 3600), to = day.addingTimeInterval(14 * 3600)
+            let window = byTime.filter { $0.time >= from && $0.time < to }
+            guard let n = SleepAnalyzer.analyze(Epoch.build(from: window)) else { continue }
+            store.upsert(n); nights.append(n)
+            let dayRecs = byTime.filter { $0.time >= n.outOfBed && $0.time < day.addingTimeInterval(86400) }
+            let s = StrainScore(epochs: Epoch.build(from: dayRecs), restingHR: n.restingHR ?? 60, age: age, female: female)
+            let rec = RecoveryHistory.scores(nights: nights, sleepNeedHours: need).last { cal.isDate($0.night.outOfBed, inSameDayAs: day) }
+            store.upsert(day: DaySummary(day: day, strain: s.strain, recovery: rec?.score.score))
+        }
+    }
+}
+
+/// A small tag shown on Today while demo mode is on.
+struct DemoBadge: View {
+    @AppStorage(DemoMode.key) private var on = false
+    var body: some View {
+        if on {
+            Label("Demo data", systemImage: "sparkles")
+                .font(.caption.weight(.semibold))
+                .padding(.horizontal, 10).padding(.vertical, 5)
+                .background(.thinMaterial, in: Capsule())
+                .accessibilityLabel("Demo data is showing. Turn it off in Settings.")
+        }
+    }
+}
+
+/// Settings section.
+struct DemoSection: View {
+    @AppStorage(DemoMode.key) private var on = false
+    @State private var busy = false
+
+    var body: some View {
+        Section {
+            Toggle(isOn: Binding(get: { on }, set: { v in
+                busy = true
+                Task {
+                    if v { await DemoMode.turnOn() } else { DemoMode.turnOff() }
+                    busy = false
+                }
+            })) {
+                HStack {
+                    Text("Demo mode")
+                    if busy { Spacer(); ProgressView() }
+                }
+            }
+            .disabled(busy)
+        } header: {
+            Text("Preview")
+        } footer: {
+            Text("Fills Sleep, Recovery, Strain, Lab and the Scoreboard with three weeks of made-up band data, so you can look around before the band arrives. Your real data, meals and logs are kept apart and never changed. Turning it off deletes the demo data.")
+        }
+    }
+}

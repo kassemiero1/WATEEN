@@ -12,16 +12,23 @@ final class BandStore: @unchecked Sendable {
 
     enum Channel: UInt8 { case responses = 3, events = 4, data = 5, diagnostics = 7, standardHR = 0x37 }
 
-    let folder: URL
+    /// Where the band writes. Always the real store, demo mode or not.
+    let realFolder: URL
+    /// Sample data for demo mode (Settings > Demo mode), kept apart.
+    let demoFolder: URL
+    /// What the app reads and shows.
+    var folder: URL { DemoMode.isOn ? demoFolder : realFolder }
     private var rawBuffer = Data()
     private let lock = NSLock()
 
     private init() {
         let base = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
-        folder = base.appendingPathComponent("band", isDirectory: true)
-        try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        realFolder = base.appendingPathComponent("band", isDirectory: true)
+        demoFolder = base.appendingPathComponent("band-demo", isDirectory: true)
+        try? FileManager.default.createDirectory(at: realFolder, withIntermediateDirectories: true)
+        try? FileManager.default.createDirectory(at: demoFolder, withIntermediateDirectories: true)
         var values = URLResourceValues(); values.isExcludedFromBackup = false
-        var f = folder; try? f.setResourceValues(values)
+        var f = realFolder; try? f.setResourceValues(values)
     }
 
     private static let dayFormat: DateFormatter = {
@@ -31,8 +38,8 @@ final class BandStore: @unchecked Sendable {
         return f
     }()
 
-    private func url(_ prefix: String, _ day: Date) -> URL {
-        folder.appendingPathComponent("\(prefix)-\(Self.dayFormat.string(from: day)).bin")
+    private func url(_ prefix: String, _ day: Date, in dir: URL? = nil) -> URL {
+        (dir ?? folder).appendingPathComponent("\(prefix)-\(Self.dayFormat.string(from: day)).bin")
     }
 
     // MARK: Records
@@ -45,7 +52,7 @@ final class BandStore: @unchecked Sendable {
         lock.lock(); defer { lock.unlock() }
         let byDay = Dictionary(grouping: records) { Calendar.current.startOfDay(for: $0.time) }
         for (day, recs) in byDay {
-            guard append(RecordCodec.encode(recs), to: url("records", day)) else { return false }
+            guard append(RecordCodec.encode(recs), to: url("records", day, in: realFolder)) else { return false }
         }
         return true
     }
@@ -78,7 +85,19 @@ final class BandStore: @unchecked Sendable {
     func flushRaw() {
         lock.lock(); defer { lock.unlock() }
         guard !rawBuffer.isEmpty else { return }
-        if append(rawBuffer, to: url("raw", .now)) { rawBuffer.removeAll() }
+        if append(rawBuffer, to: url("raw", .now, in: realFolder)) { rawBuffer.removeAll() }
+    }
+
+    /// Writes demo records straight into the demo folder.
+    func saveDemo(_ records: [BandRecord]) {
+        let byDay = Dictionary(grouping: records) { Calendar.current.startOfDay(for: $0.time) }
+        for (day, recs) in byDay { try? RecordCodec.encode(recs).write(to: url("records", day, in: demoFolder), options: .atomic) }
+    }
+
+    func eraseDemo() {
+        for u in (try? FileManager.default.contentsOfDirectory(at: demoFolder, includingPropertiesForKeys: nil)) ?? [] {
+            try? FileManager.default.removeItem(at: u)
+        }
     }
 
     // MARK: Nights
@@ -174,7 +193,7 @@ final class BandStore: @unchecked Sendable {
 
     var files: [URL] {
         flushRaw()
-        let urls = (try? FileManager.default.contentsOfDirectory(at: folder, includingPropertiesForKeys: [.fileSizeKey])) ?? []
+        let urls = (try? FileManager.default.contentsOfDirectory(at: realFolder, includingPropertiesForKeys: [.fileSizeKey])) ?? []
         return urls.sorted { $0.lastPathComponent < $1.lastPathComponent }
     }
 
@@ -185,7 +204,7 @@ final class BandStore: @unchecked Sendable {
     func eraseAll() {
         lock.lock(); defer { lock.unlock() }
         rawBuffer.removeAll()
-        for u in (try? FileManager.default.contentsOfDirectory(at: folder, includingPropertiesForKeys: nil)) ?? [] {
+        for u in (try? FileManager.default.contentsOfDirectory(at: realFolder, includingPropertiesForKeys: nil)) ?? [] {
             try? FileManager.default.removeItem(at: u)
         }
     }

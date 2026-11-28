@@ -141,6 +141,7 @@ struct SettingsView: View {
             }
 
             BackupSection()
+            DemoSection()
 
             Section("Appearance") {
                 Picker("Theme", selection: $appearance) {

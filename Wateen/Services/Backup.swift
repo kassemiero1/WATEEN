@@ -100,7 +100,7 @@ enum Backup {
         if !bandFiles.isEmpty {
             BandStore.shared.eraseAll()
             for (name, data) in bandFiles {
-                let dest = BandStore.shared.folder.appendingPathComponent(String(name.dropFirst(5)))
+                let dest = BandStore.shared.realFolder.appendingPathComponent(String(name.dropFirst(5)))
                 try data.write(to: dest, options: .atomic)
             }
         }

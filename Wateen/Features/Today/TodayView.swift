@@ -22,6 +22,7 @@ struct TodayView: View {
             }
         }
         .toolbar {
+            ToolbarItem(placement: .topBarLeading) { DemoBadge() }
             ToolbarItem(placement: .topBarTrailing) {
                 Button { showSettings = true } label: { Image(systemName: "gearshape") }
                     .accessibilityLabel("Settings")

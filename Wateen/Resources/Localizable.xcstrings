@@ -7081,6 +7081,56 @@
           }
         }
       }
+    },
+    "Demo data": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "بيانات تجريبية"
+          }
+        }
+      }
+    },
+    "Demo mode": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الوضع التجريبي"
+          }
+        }
+      }
+    },
+    "Preview": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "معاينة"
+          }
+        }
+      }
+    },
+    "Demo data is showing. Turn it off in Settings.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تُعرض بيانات تجريبية. أوقفها من الإعدادات."
+          }
+        }
+      }
+    },
+    "Fills Sleep, Recovery, Strain, Lab and the Scoreboard with three weeks of made-up band data, so you can look around before the band arrives. Your real data, meals and logs are kept apart and never changed. Turning it off deletes the demo data.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يملأ النوم والتعافي والإجهاد والمختبر ولوحة النتائج ببيانات سوار مصطنعة لثلاثة أسابيع، لتتصفح التطبيق قبل وصول السوار. بياناتك الحقيقية ووجباتك وسجلاتك تبقى منفصلة ولا تتغير. إيقافه يحذف البيانات التجريبية."
+          }
+        }
+      }
     }
   }
 }

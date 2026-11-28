@@ -25,6 +25,8 @@ enum MorningSummary {
     }
 
     static func update(night: SleepNight?, recovery: RecoveryScore?, strain: StrainScore?) {
+        // Demo numbers never reach Siri, widgets or notifications.
+        guard !DemoMode.isOn else { return }
         let r = Record(date: .now, recovery: recovery?.score, level: recovery?.level.rawValue,
                        asleepMinutes: night?.asleepMinutes, hrv: night?.rmssd, restingHR: night?.restingHR,
                        strain: strain?.strain, notScored: night?.lowQuality ?? false)

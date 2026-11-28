@@ -6,23 +6,25 @@ import WateenCore
 enum BakeoffStore {
     private static let d = UserDefaults.standard
     private static var folder: URL { BandStore.shared.folder }
+    /// Demo mode keeps its own picks, so it never changes the real ones.
+    private static var prefix: String { DemoMode.isOn ? "demo.bakeoff." : "bakeoff." }
     private static var screenshotsURL: URL { folder.appendingPathComponent("reference-stages.json") }
 
     // MARK: Versions in use
 
     /// Manual picks per metric; "auto" or missing means the scoreboard decides.
     static func manual(_ m: BakeoffMetric) -> String? {
-        let v = d.string(forKey: "bakeoff.manual." + m.rawValue)
+        let v = d.string(forKey: prefix + "manual." + m.rawValue)
         return v == "auto" ? nil : v
     }
     static func setManual(_ id: String?, for m: BakeoffMetric) {
-        d.set(id ?? "auto", forKey: "bakeoff.manual." + m.rawValue)
+        d.set(id ?? "auto", forKey: prefix + "manual." + m.rawValue)
     }
 
     /// What the live analytics use. Written after each scoreboard run.
     static var choice: BakeoffChoice {
-        get { d.data(forKey: "bakeoff.choice").flatMap { try? JSONDecoder().decode(BakeoffChoice.self, from: $0) } ?? BakeoffChoice() }
-        set { d.set(try? JSONEncoder().encode(newValue), forKey: "bakeoff.choice") }
+        get { d.data(forKey: prefix + "choice").flatMap { try? JSONDecoder().decode(BakeoffChoice.self, from: $0) } ?? BakeoffChoice() }
+        set { d.set(try? JSONEncoder().encode(newValue), forKey: prefix + "choice") }
     }
 
     // MARK: Screenshot stages
