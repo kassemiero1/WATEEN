@@ -107,6 +107,11 @@ struct LabView: View {
             }
             .buttonStyle(.plain)
             Divider().overlay(.wSeparator)
+            NavigationLink { ComparisonView() } label: {
+                dataRow("Wateen vs Whoop", BandStore.shared.savedImport() == nil ? "Needs a Whoop export" : "Compare", symbol: "chevron.right")
+            }
+            .buttonStyle(.plain)
+            Divider().overlay(.wSeparator)
             dataRow("Algorithms", "Caffeine model v1 · \(String(format: "%.1f", halfLife)) h half-life\nSleep, recovery and strain v1 (open methods, estimates)", symbol: nil)
             Divider().overlay(.wSeparator)
             dataRow("Band", bandText, symbol: nil)

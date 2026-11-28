@@ -542,3 +542,29 @@ final class ReplayTests: XCTestCase {
         XCTAssertEqual(r.unknownLayouts[24], 1)
     }
 }
+
+final class ComparisonTests: XCTestCase {
+    func testRowsMatchByWakeDayAndAgreementIsComputed() {
+        let cal = Calendar(identifier: .gregorian)
+        let base = Date(timeIntervalSince1970: 1_800_000_000)
+        var whoop: [WhoopDay] = []
+        var recs: [(day: Date, score: Int)] = []
+        for i in 0..<6 {
+            let wake: Date = base.addingTimeInterval(Double(i) * 86400)
+            var w = WhoopDay(cycleStart: wake.addingTimeInterval(-86400))
+            w.wakeOnset = wake
+            w.recovery = Double(50 + i * 5)
+            w.hrv = Double(60 + i)
+            whoop.append(w)
+            recs.append((day: wake, score: 52 + i * 5))
+        }
+        let rows = WhoopComparison.rows(whoop: whoop, nights: [], recoveries: recs, days: [], calendar: cal)
+        XCTAssertEqual(rows.count, 6)
+        let agree = WhoopComparison.agreement(rows)
+        XCTAssertEqual(agree.count, 1)
+        let rec: MetricAgreement = agree[0]
+        XCTAssertEqual(rec.metric, "Recovery")
+        XCTAssertEqual(rec.meanDiff, 2, accuracy: 0.001)
+        XCTAssertEqual(rec.correlation ?? 0, 1, accuracy: 0.001)
+    }
+}
