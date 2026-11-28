@@ -133,6 +133,7 @@ struct BandView: View {
         Card {
             HStack(spacing: Spacing.m) {
                 Image(systemName: "heart.fill").font(.title2).foregroundStyle(Palette.heartRate)
+                    .accessibilityHidden(true)
                     .symbolEffect(.pulse, options: .repeating, isActive: band.liveBPM != nil)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(band.liveBPM.map { "\($0) bpm" } ?? "—")
@@ -144,6 +145,9 @@ struct BandView: View {
                 ClaimChip(kind: .measured)
             }
             .animation(.snappy, value: band.liveBPM)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel("Live heart rate")
+            .accessibilityValue(band.liveBPM.map { "\($0) bpm" } ?? String(localized: "No data yet"))
         }
 
         Card {

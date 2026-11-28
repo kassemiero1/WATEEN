@@ -322,6 +322,14 @@ struct Hypnogram: View {
             }
         }
         .accessibilityLabel("Hypnogram of last night")
+        .accessibilityValue(summary)
+    }
+
+    private var summary: String {
+        SleepStage.allCases.map { s in
+            let m = stages.filter { $0 == s }.count / 2
+            return "\(String(localized: String.LocalizationValue(s.title))) \(m / 60) h \(m % 60) min"
+        }.joined(separator: ", ")
     }
 }
 
@@ -360,6 +368,8 @@ struct NightBars: View {
 // MARK: - Strain
 
 struct StrainView: View {
+    @ScaledMetric(relativeTo: .footnote) private var zoneLabelWidth: CGFloat = 62
+    @ScaledMetric(relativeTo: .footnote) private var zoneValueWidth: CGFloat = 52
     @ObservedObject private var insights = BandInsights.shared
     private let zones: [(name: String, range: String, color: Color)] = [
         ("Zone 1", "50–60%", Color(hex: 0xFFE2A3)), ("Zone 2", "60–70%", Color(hex: 0xFFD27A)),
@@ -399,7 +409,7 @@ struct StrainView: View {
                                 Text(zone.name).font(.footnote).foregroundStyle(.wText)
                                 Text(zone.range).font(.caption2).foregroundStyle(.wText2)
                             }
-                            .frame(width: 62, alignment: .leading)
+                            .frame(width: zoneLabelWidth, alignment: .leading)
                             GeometryReader { g in
                                 Capsule().fill(.wTrack)
                                     .overlay(alignment: .leading) {
@@ -408,8 +418,11 @@ struct StrainView: View {
                             }
                             .frame(height: 8)
                             Text(minutes.map { "\(Int($0.rounded())) min" } ?? "—").font(.footnote.weight(.semibold)).monospacedDigit()
-                                .foregroundStyle(minutes == nil ? Palette.textTertiary : Palette.textPrimary).frame(width: 52, alignment: .trailing)
+                                .foregroundStyle(minutes == nil ? Palette.textTertiary : Palette.textPrimary).frame(width: zoneValueWidth, alignment: .trailing)
                         }
+                        .accessibilityElement(children: .ignore)
+                        .accessibilityLabel("\(zone.name), \(zone.range)")
+                        .accessibilityValue(minutes.map { "\(Int($0.rounded())) min" } ?? "—")
                     }
                     if strain == nil { PendingNote(text: "Minutes in each zone, from your max heart rate.") }
                 }

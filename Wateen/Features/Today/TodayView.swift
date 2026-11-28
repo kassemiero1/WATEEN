@@ -351,6 +351,7 @@ private struct TodayContent: View {
 
 /// The day as a list of what happened, with a "Now" marker.
 private struct Timeline: View {
+    @ScaledMetric(relativeTo: .caption) private var timeWidth: CGFloat = 62
     let entries: [IntakeEntry]
     let now: Date
     var responses: [TimeInterval: InstantResponse] = [:]
@@ -399,7 +400,7 @@ private struct Timeline: View {
         HStack(alignment: .top, spacing: Spacing.s) {
             Text(item.date.formatted(date: .omitted, time: .shortened))
                 .font(.caption).monospacedDigit().foregroundStyle(.wText2)
-                .frame(width: 62, alignment: .leading)
+                .frame(width: timeWidth, alignment: .leading)
             Circle()
                 .fill(dotColor(item))
                 .frame(width: 10, height: 10)
