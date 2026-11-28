@@ -296,11 +296,20 @@ struct OnboardingView: View {
                         .tint(Palette.textPrimary)
                     }
                     .padding(.vertical, 4)
-                    Picker("Goal", selection: $weightGoal) {
-                        ForEach(WeightGoal.allCases) { Text(LocalizedStringKey($0.title)).tag($0) }
+                    Divider().overlay(.wSeparator)
+                    HStack {
+                        Text("Goal").font(.subheadline).foregroundStyle(.wText)
+                        Spacer()
+                        Picker("Goal", selection: $weightGoal) {
+                            ForEach(WeightGoal.allCases) { Text(LocalizedStringKey($0.title)).tag($0) }
+                        }
+                        .tint(Palette.textPrimary)
                     }
-                    .pickerStyle(.segmented)
-                    .padding(.vertical, 8)
+                    .padding(.vertical, 4)
+                    Text(LocalizedStringKey(weightGoal.detail))
+                        .font(.footnote).foregroundStyle(.secondary)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .padding(.bottom, 8)
                 }
                 .padding(.horizontal, Spacing.m)
                 .background(.wSurface, in: RoundedRectangle(cornerRadius: Radius.card, style: .continuous))
