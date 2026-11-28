@@ -143,7 +143,43 @@ enum AppLanguage: String, CaseIterable, Identifiable {
 func tr(_ key: String, _ args: CVarArg...) -> String {
     let format = L10n.bundle.localizedString(forKey: key, value: key, table: nil)
     // POSIX keeps numbers Western (15.2, not ١٥٫٢) whatever the language.
-    return (args.isEmpty ? format : String(format: format, locale: Locale(identifier: "en_US_POSIX"), arguments: args)).latinDigits
+    let text = (args.isEmpty ? format : String(format: format, locale: Locale(identifier: "en_US_POSIX"), arguments: args)).latinDigits
+    return AppLanguage.isArabic && !args.isEmpty ? ArabicCount.fix(text) : text
+}
+
+/// Arabic counted nouns: 1 يوم, يومين, 3–10 أيام, 11+ يوم. The catalog has one
+/// form per key (tr() can't do Arabic plural rules), so fix them after formatting.
+enum ArabicCount {
+    /// singular, dual, plural (3–10)
+    static let nouns: [(String, String, String)] = [
+        ("يوم", "يومين", "أيام"), ("ليلة", "ليلتين", "ليالي"), ("ساعة", "ساعتين", "ساعات"),
+        ("دقيقة", "دقيقتين", "دقائق"), ("أسبوع", "أسبوعين", "أسابيع"), ("شهر", "شهرين", "أشهر"),
+        ("تمرين", "تمرينين", "تمارين"), ("مرة", "مرتين", "مرات"),
+    ]
+
+    static func fix(_ text: String) -> String {
+        var out = text
+        for (one, two, few) in nouns {
+            let pattern = "(?<![0-9.,])([0-9]+) (\(one)|\(few))(?![\\p{L}])"
+            guard let regex = try? NSRegularExpression(pattern: pattern) else { continue }
+            let ns = out as NSString
+            var result = ""
+            var last = 0
+            for m in regex.matches(in: out, range: NSRange(location: 0, length: ns.length)) {
+                result += ns.substring(with: NSRange(location: last, length: m.range.location - last))
+                let n = Int(ns.substring(with: m.range(at: 1))) ?? 0
+                switch n {
+                case 2: result += two
+                case 3...10: result += "\(n) \(few)"
+                default: result += "\(n) \(one)"
+                }
+                last = m.range.location + m.range.length
+            }
+            result += ns.substring(from: last)
+            out = result
+        }
+        return out
+    }
 }
 
 enum L10n {
