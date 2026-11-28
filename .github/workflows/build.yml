@@ -14,6 +14,10 @@ on:
         description: "Arabic audit: only these screens (comma-separated names, empty = all)"
         required: false
         default: ""
+      jobs:
+        description: "Which checks: audit, crawl (tap every control, en+ar), or audit,crawl"
+        required: false
+        default: "audit"
 
 concurrency:
   group: build-${{ github.ref }}
@@ -38,7 +42,7 @@ jobs:
     name: Arabic audit (every screen, rendered)
     # Heavy (about 15 Mac minutes, billed 10x on a private repo): only when
     # started by hand from the Actions tab.
-    if: github.event_name == 'workflow_dispatch'
+    if: github.event_name == 'workflow_dispatch' && contains(github.event.inputs.jobs, 'audit')
     runs-on: macos-latest
     timeout-minutes: 60
     steps:
@@ -60,6 +64,7 @@ jobs:
             -destination "platform=iOS Simulator,name=$SIM" \
             -derivedDataPath build \
             -skipPackagePluginValidation \
+            -only-testing:WateenUITests/ArabicAuditTests \
             CODE_SIGN_IDENTITY=- CODE_SIGN_STYLE=Manual DEVELOPMENT_TEAM= \
             2>&1 | tee test.log | grep -E "error:|Test Case|findings|^  - |^## " || true
           grep -q "Test Suite 'All tests' passed\|\*\* TEST SUCCEEDED \*\*" test.log
@@ -84,6 +89,58 @@ jobs:
           name: arabic-audit
           path: ~/wateen-ui-audit
           retention-days: 7
+
+  crawl:
+    name: Tap every control (${{ matrix.lang }} ${{ matrix.shard }})
+    if: github.event_name == 'workflow_dispatch' && contains(github.event.inputs.jobs, 'crawl')
+    runs-on: macos-latest
+    timeout-minutes: 150
+    strategy:
+      fail-fast: false
+      matrix:
+        lang: [en, ar]
+        shard: [0, 1, 2]
+    steps:
+      - uses: actions/checkout@v5
+      - name: Generate Xcode project
+        run: |
+          brew install xcodegen
+          xcodegen generate
+      - name: Tap through every screen
+        env:
+          TEST_RUNNER_WATEEN_AUDIT_ONLY: ${{ github.event.inputs.audit_only }}
+          TEST_RUNNER_WATEEN_CRAWL_LANG: ${{ matrix.lang }}
+          TEST_RUNNER_WATEEN_CRAWL_SHARD: ${{ matrix.shard }}
+          TEST_RUNNER_WATEEN_CRAWL_SHARDS: 3
+        run: |
+          SIM=$(xcrun simctl list devices available | grep -Eo "iPhone [0-9]+ Pro \(" | head -1 | sed 's/ ($//')
+          [ -z "$SIM" ] && SIM=$(xcrun simctl list devices available | grep -Eo "iPhone [^(]+\(" | head -1 | sed 's/ ($//')
+          set -o pipefail
+          xcodebuild test \
+            -project Wateen.xcodeproj -scheme Wateen \
+            -destination "platform=iOS Simulator,name=$SIM" \
+            -derivedDataPath build \
+            -skipPackagePluginValidation \
+            -only-testing:WateenUITests/ButtonCrawlTests \
+            CODE_SIGN_IDENTITY=- CODE_SIGN_STYLE=Manual DEVELOPMENT_TEAM= \
+            2>&1 | tee test.log | grep -E "error:|Test Case|serious" || true
+          grep -q "\*\* TEST SUCCEEDED \*\*" test.log
+      - name: Publish results to a ui-crawl branch
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          OUT="$HOME/wateen-ui-crawl"
+          mkdir -p "$OUT"
+          grep -E "error:|Fatal|crash" test.log | sort -u | head -60 > "$OUT/errors.txt" || true
+          tail -60 test.log > "$OUT/tail.txt" || true
+          cd "$OUT"
+          BR="ui-crawl-${{ matrix.lang }}-${{ matrix.shard }}"
+          git init -q -b "$BR"
+          git config user.name "wateen-ci"; git config user.email "ci@users.noreply.github.com"
+          echo "Built from ${GITHUB_SHA::7} (${GITHUB_REF_NAME})" > README.md
+          git add -A && git commit -qm "Crawl ${GITHUB_SHA::7}"
+          git push -qf "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" "$BR"
 
   ipa:
     name: Build unsigned IPA
