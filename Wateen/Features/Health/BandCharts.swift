@@ -25,8 +25,7 @@ struct WeekStrainChart: View {
         .chartYScale(domain: 0...21)
         .chartXAxis { AxisMarks(values: .stride(by: .day)) { _ in AxisValueLabel(format: .dateTime.weekday(.narrow)) } }
         .chartYAxis { AxisMarks(position: .leading, values: [0, 7, 14, 21]) }
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(tr("Strain and recovery for the last 7 days"))
+        .accessibilityRepresentation { Text(tr("Strain and recovery for the last 7 days")) }
     }
 }
 
@@ -53,8 +52,8 @@ struct HRVMonthChart: View {
             }
         }
         .chartXAxis { AxisMarks(values: .stride(by: .day, count: 7)) { _ in AxisValueLabel(format: .dateTime.day().month(.abbreviated)) } }
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(tr("HRV for the last 30 nights"))
-        .accessibilityValue(points.last.map { tr("Last night %@", Fmt.ms($0.ms)) } ?? "")
+        .accessibilityRepresentation {
+            Text(tr("HRV for the last 30 nights") + (points.last.map { "، " + tr("Last night %@", Fmt.ms($0.ms)) } ?? ""))
+        }
     }
 }

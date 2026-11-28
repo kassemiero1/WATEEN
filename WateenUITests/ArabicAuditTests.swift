@@ -61,6 +61,7 @@ final class ArabicAuditTests: XCTestCase {
         "Haiku", "Fable", "Llama", "Mistral", "DeepSeek", "Qwen", "Grok", "SpO", "VO", "max", "mini", "pro",
         "Pro", "Max", "English", "Mini", "Flash", "Lite", "Turbo", "o", "x", "ms",
         "Banister", "TRIMP", "ZIP", "export", "xml", "zip", "r", "sk", "ant", "IPA", "iLoader", "iloader", "health", "Mifflin", "St", "Jeor",
+        "sparkle", "waveform",   // bare SF Symbol names VoiceOver reads for unlabeled icons
     ]
 
     var outDir: URL {
