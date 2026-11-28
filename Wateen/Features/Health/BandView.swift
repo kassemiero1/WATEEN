@@ -9,6 +9,7 @@ struct BandView: View {
     @State private var confirmForget = false
     @State private var confirmErase = false
     @State private var storage = ""
+    @AppStorage("band.membershipAsked") private var membershipAsked = false
 
     var body: some View {
         Screen(title: "Band", glow: .strain) {
@@ -63,6 +64,22 @@ struct BandView: View {
                 if band.firmware.flatMap(FirmwareVersion.init)?.mayNeedToken == true {
                     Text("Firmware 50.43 and later may hold back history until the official app has set the band up. Wateen never forges or copies that token. Live heart rate keeps working either way.")
                         .font(.caption).foregroundStyle(.wText3)
+                }
+            }
+        }
+
+        if !membershipAsked {
+            AICard(title: "Whoop membership") {
+                VStack(alignment: .leading, spacing: Spacing.s) {
+                    Text("Did you activate the Whoop membership?").font(.subheadline.weight(.semibold))
+                    Text("While it's active, Wateen should only listen, so the Whoop app scores every night.")
+                        .font(.footnote).foregroundStyle(.wText2)
+                    HStack {
+                        Button("Yes, keep listening") { band.benchmark = true; membershipAsked = true }
+                            .buttonStyle(.wPrimary)
+                        Button("No Whoop app") { band.benchmark = false; membershipAsked = true }
+                            .buttonStyle(.wSecondary)
+                    }
                 }
             }
         }

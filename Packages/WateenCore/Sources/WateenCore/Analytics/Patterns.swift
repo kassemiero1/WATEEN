@@ -32,8 +32,11 @@ public struct PatternResult: Sendable, Equatable, Identifiable {
     public var delta: Double { meanExposed - meanControl }
     public var exposedCount: Int { points.filter(\.exposed).count }
     public var controlCount: Int { points.filter { !$0.exposed }.count }
-    /// 0-3 dots: p < 0.05, < 0.10, < 0.20.
-    public var strength: Int { pValue < 0.05 ? 3 : pValue < 0.10 ? 2 : pValue < 0.20 ? 1 : 0 }
+    /// 0-5 dots: p < 0.01, 0.05, 0.10, 0.20, 0.35.
+    public var strength: Int {
+        let cuts: [Double] = [0.01, 0.05, 0.10, 0.20, 0.35]
+        return 5 - (cuts.firstIndex { pValue < $0 } ?? 5)
+    }
 }
 
 public enum PatternEngine {

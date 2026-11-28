@@ -28,7 +28,7 @@ struct LabView: View {
 
             switch segment {
             case .trends: trends
-            case .patterns: patterns
+            case .patterns: PatternsSection(entries: entries)
             case .data: data
             }
         }
@@ -90,29 +90,6 @@ struct LabView: View {
                     Text(recs.isEmpty ? "30-day average" : "30-day average, \(recs.count) days").font(.caption).foregroundStyle(.wText2)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
-            }
-        }
-    }
-
-    // MARK: Patterns
-
-    @ViewBuilder private var patterns: some View {
-        AICard(title: "How patterns work") {
-            VStack(alignment: .leading, spacing: Spacing.xs) {
-                Text("Wateen compares nights and days with and without something you did, like a late meal or afternoon coffee.")
-                HStack(alignment: .firstTextBaseline, spacing: Spacing.xs) {
-                    ClaimChip(kind: .pattern)
-                    Text("Each pattern shows the actual days as dots, how often it held, its strength, and \"not proven\".")
-                }
-            }
-        }
-        Card {
-            VStack(alignment: .leading, spacing: Spacing.xs) {
-                Text("No patterns yet").font(.subheadline.weight(.semibold)).foregroundStyle(.wText)
-                HStack(spacing: Spacing.xs) {
-                    StrengthDots(value: 0)
-                    Text("Needs about two weeks of band data plus your logs.").font(.caption).foregroundStyle(.wText2)
-                }
             }
         }
     }

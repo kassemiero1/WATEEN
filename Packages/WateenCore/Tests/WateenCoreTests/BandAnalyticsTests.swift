@@ -380,7 +380,7 @@ final class PatternTests: XCTestCase {
         let results = PatternEngine.run(nights: nights, events: events, days: [], calendar: cal)
         let r = results.first { $0.id == "late-meal-deep" }
         XCTAssertNotNil(r)
-        XCTAssertEqual(r?.strength, 3)
+        XCTAssertGreaterThanOrEqual(r?.strength ?? 0, 4)
         XCTAssertEqual(r?.hitRate ?? 0, 1, accuracy: 0.001)
     }
 

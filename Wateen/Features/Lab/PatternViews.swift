@@ -1,0 +1,245 @@
+import SwiftData
+import SwiftUI
+import WateenCore
+
+/// Lab > Patterns: built-in comparisons and your own 2-week experiments.
+struct PatternsSection: View {
+    let entries: [IntakeEntry]
+    @ObservedObject private var insights = BandInsights.shared
+    @AppStorage("lab.experiments") private var experimentsJSON = "[]"
+    @State private var results: [PatternResult] = []
+    @State private var nights: [SleepNight] = []
+    @State private var showNew = false
+
+    private var experiments: [Experiment] {
+        (try? JSONDecoder().decode([Experiment].self, from: Data(experimentsJSON.utf8))) ?? []
+    }
+
+    var body: some View {
+        AICard(title: "How patterns work") {
+            VStack(alignment: .leading, spacing: Spacing.xs) {
+                Text("Wateen compares nights and days with and without something you did, like a late meal or afternoon coffee.")
+                HStack(alignment: .firstTextBaseline, spacing: Spacing.xs) {
+                    ClaimChip(kind: .pattern)
+                    Text("Each pattern shows the actual days as dots, how often it held, its strength, and \"not proven\".")
+                }
+            }
+        }
+
+        if results.isEmpty {
+            Card {
+                VStack(alignment: .leading, spacing: Spacing.xs) {
+                    Text("No patterns yet").font(.subheadline.weight(.semibold)).foregroundStyle(.wText)
+                    HStack(spacing: Spacing.xs) {
+                        StrengthDots(value: 0)
+                        Text("Needs at least 4 nights with and 4 without each habit, from band data plus your logs.")
+                            .font(.caption).foregroundStyle(.wText2)
+                    }
+                }
+            }
+        } else {
+            ForEach(results) { PatternCard(result: $0) }
+        }
+
+        SectionHeader(title: "Experiments") {
+            Button("Start") { showNew = true }.font(.subheadline.weight(.semibold))
+        }
+        if experiments.isEmpty {
+            Card {
+                Text("Try one change for two weeks, like no caffeine after 2 PM, and Wateen compares those nights with the two weeks before.")
+                    .font(.footnote).foregroundStyle(.wText2)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+        ForEach(experiments) { e in
+            ExperimentCard(experiment: e, nights: nights) {
+                experimentsJSON = encode(experiments.filter { $0.id != e.id })
+            }
+        }
+        EmptyView()
+            .task(id: insights.updated) { await compute() }
+            .sheet(isPresented: $showNew) {
+                NewExperimentSheet { e in experimentsJSON = encode(experiments + [e]) }
+                    .presentationDetents([.medium, .large])
+            }
+    }
+
+    private func encode(_ list: [Experiment]) -> String {
+        (try? String(decoding: JSONEncoder().encode(list), as: UTF8.self)) ?? "[]"
+    }
+
+    private func compute() async {
+        let events = entries.compactMap { e -> PatternEngine.Event? in
+            switch e.kind {
+            case .meal: PatternEngine.Event(kind: .meal, time: e.date)
+            case .caffeine: PatternEngine.Event(kind: .caffeine, time: e.date)
+            case .water: nil
+            }
+        }
+        let (r, n) = await Task.detached(priority: .utility) { () -> ([PatternResult], [SleepNight]) in
+            let store = BandStore.shared
+            let nights = store.nights()
+            var days = store.days()
+            if let imp = store.savedImport() {
+                days += imp.days.map { DaySummary(day: Calendar.current.startOfDay(for: $0.cycleStart), strain: $0.strain, recovery: nil, source: "whoop") }
+            }
+            return (PatternEngine.run(nights: nights, events: events, days: days), nights)
+        }.value
+        results = r
+        nights = n
+    }
+}
+
+struct PatternCard: View {
+    let result: PatternResult
+
+    private var effect: String {
+        let d = abs(result.delta)
+        let better = result.higherIsBetter ? result.delta > 0 : result.delta < 0
+        return "\(Int(d.rounded())) \(result.unit) \(result.delta > 0 ? "more" : "less") \(result.outcome) (\(better ? "better" : "worse"))"
+    }
+
+    var body: some View {
+        Card {
+            VStack(alignment: .leading, spacing: Spacing.s) {
+                HStack(alignment: .firstTextBaseline) {
+                    Text("\(result.title) → \(result.outcome)").font(.subheadline.weight(.semibold)).foregroundStyle(.wText)
+                    Spacer()
+                    ClaimChip(kind: .pattern)
+                }
+                Text("On those nights: \(effect), on average.")
+                    .font(.footnote).foregroundStyle(.wText)
+                DotStrip(points: result.points).frame(height: 54)
+                HStack(spacing: Spacing.s) {
+                    StrengthDots(value: result.strength)
+                    Text("Held on \(Int((result.hitRate * 100).rounded()))% of \(result.exposedCount) nights · \(result.controlCount) without")
+                        .font(.caption).foregroundStyle(.wText2)
+                }
+                Text("Likely related, not proven. Other things you did may explain it.")
+                    .font(.caption).foregroundStyle(.wText3)
+            }
+        }
+        .accessibilityElement(children: .combine)
+    }
+}
+
+/// Each night as a dot: exposed nights filled, others hollow, on one value axis.
+struct DotStrip: View {
+    let points: [PatternPoint]
+
+    var body: some View {
+        GeometryReader { geo in
+            let values = points.map(\.value)
+            let lo = values.min() ?? 0, hi = max((values.max() ?? 1), lo + 1)
+            ZStack(alignment: .leading) {
+                Capsule().fill(.wTrack).frame(height: 2).frame(maxHeight: .infinity)
+                ForEach(points.indices, id: \.self) { i in
+                    let p = points[i]
+                    let x = CGFloat((p.value - lo) / (hi - lo)) * (geo.size.width - 10)
+                    Group {
+                        if p.exposed { Circle().fill(Palette.ai) } else { Circle().strokeBorder(Palette.textTertiary, lineWidth: 1.5) }
+                    }
+                    .frame(width: 10, height: 10)
+                    .offset(x: x, y: p.exposed ? -10 : 10)
+                }
+            }
+        }
+        .overlay(alignment: .bottomTrailing) {
+            HStack(spacing: 8) {
+                Label("with", systemImage: "circle.fill").foregroundStyle(Palette.ai)
+                Label("without", systemImage: "circle").foregroundStyle(.wText3)
+            }
+            .font(.caption2)
+            .offset(y: 14)
+        }
+        .padding(.bottom, 10)
+        .accessibilityHidden(true)
+    }
+}
+
+struct ExperimentCard: View {
+    let experiment: Experiment
+    let nights: [SleepNight]
+    var onDelete: () -> Void
+    @State private var confirm = false
+
+    var body: some View {
+        let day = min(experiment.days, max(0, Calendar.current.dateComponents([.day], from: experiment.start, to: .now).day ?? 0))
+        let result = experiment.result(nights: nights)
+        Card {
+            VStack(alignment: .leading, spacing: Spacing.s) {
+                HStack {
+                    Text(experiment.name).font(.subheadline.weight(.semibold)).foregroundStyle(.wText)
+                    Spacer()
+                    Text(day >= experiment.days ? "Finished" : "Day \(day + 1) of \(experiment.days)")
+                        .font(.caption.weight(.semibold)).foregroundStyle(.wText2)
+                }
+                Meter(value: Double(day) / Double(experiment.days), stops: CategoryGradient.ai)
+                if let r = result {
+                    let better = r.higherIsBetter ? r.delta > 0 : r.delta < 0
+                    HStack(alignment: .firstTextBaseline, spacing: Spacing.xs) {
+                        ClaimChip(kind: .pattern)
+                        Text("\(experiment.metric.title): \(Int(r.meanControl.rounded())) → \(Int(r.meanExposed.rounded())) \(r.unit) (\(better ? "better" : "worse")).")
+                            .font(.footnote).foregroundStyle(.wText)
+                    }
+                    HStack(spacing: Spacing.s) {
+                        StrengthDots(value: r.strength)
+                        Text("\(r.exposedCount) nights during vs \(r.controlCount) before. Not proven.").font(.caption).foregroundStyle(.wText2)
+                    }
+                } else {
+                    Text("Compares \(experiment.metric.title.lowercased()) during the experiment with the \(experiment.days) days before. Needs 4+ nights on each side.")
+                        .font(.caption).foregroundStyle(.wText2)
+                }
+                Button("Remove", role: .destructive) { confirm = true }.font(.caption.weight(.semibold))
+            }
+        }
+        .confirmationDialog("Remove this experiment?", isPresented: $confirm) {
+            Button("Remove", role: .destructive, action: onDelete)
+        }
+    }
+}
+
+struct NewExperimentSheet: View {
+    var onStart: (Experiment) -> Void
+    @Environment(\.dismiss) private var dismiss
+    @State private var name = "No caffeine after 2 PM"
+    @State private var metric = Experiment.Metric.hrv
+
+    private let presets: [(String, Experiment.Metric)] = [
+        ("No caffeine after 2 PM", .hrv), ("Dinner 3 hours before bed", .deep),
+        ("In bed by 11 PM", .sleep), ("No screens in bed", .sleep), ("Evening walk", .restingHR),
+    ]
+
+    var body: some View {
+        NavigationStack {
+            Form {
+                Section("Change") {
+                    TextField("What you'll do", text: $name)
+                    ForEach(presets, id: \.0) { p in
+                        Button(p.0) { name = p.0; metric = p.1 }
+                    }
+                }
+                Section {
+                    Picker("Watch", selection: $metric) {
+                        ForEach(Experiment.Metric.allCases, id: \.self) { Text($0.title).tag($0) }
+                    }
+                } footer: {
+                    Text("Starts today and runs 14 days. Keep everything else as usual so the comparison is fair.")
+                }
+            }
+            .navigationTitle("New experiment")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Start") {
+                        onStart(Experiment(name: name.trimmingCharacters(in: .whitespaces), metric: metric,
+                                           start: Calendar.current.startOfDay(for: .now)))
+                        dismiss()
+                    }
+                    .disabled(name.trimmingCharacters(in: .whitespaces).isEmpty)
+                }
+            }
+        }
+    }
+}

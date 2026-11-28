@@ -77,10 +77,16 @@ final class WhoopBLETransport: NSObject, ObservableObject, BandTransport, @unche
         }
     }
 
+    /// When unsure, Wateen never acks: on unless the person turned it off.
     private static var benchmarkDefault: Bool {
-        if let v = UserDefaults.standard.object(forKey: "band.benchmark") as? Bool { return v }
-        // On by default once Whoop data has been imported (a Whoop user).
-        return FileManager.default.fileExists(atPath: BandStore.shared.folder.appendingPathComponent("whoop-import.json").path)
+        (UserDefaults.standard.object(forKey: "band.benchmark") as? Bool) ?? true
+    }
+
+    /// Signs that the Whoop membership just started: switch to listening.
+    private func protectWhoopHistory(_ why: String) {
+        guard !benchmark else { return }
+        benchmark = true
+        sync = .failed("Switched to benchmark mode: \(why). Wateen won't touch history so the Whoop app keeps every night.")
     }
 
     // BandTransport streams.
@@ -305,7 +311,10 @@ final class WhoopBLETransport: NSObject, ObservableObject, BandTransport, @unche
         let now = Date()
         let fw = firmware.flatMap(FirmwareVersion.init)
         let state = detector.evaluate(now: now, firmware: fw)
-        if state != lock { lock = state }
+        if state != lock {
+            lock = state
+            if case .locked = state { UserDefaults.standard.set(true, forKey: "band.wasLocked") }
+        }
         if case .locked = state, case .syncing = sync {
             sync = .failed("The band didn't send history. Live heart rate still works.")
         }
@@ -370,6 +379,12 @@ final class WhoopBLETransport: NSObject, ObservableObject, BandTransport, @unche
         case .realtimeHR:
             if let beat = HeartRateDecoder.realtime(p) { lastType40 = .now; live(beat) }
         case .history:
+            // History arriving after the band was locked means a WHOOP token
+            // was written (membership activated): stop before any ack.
+            if UserDefaults.standard.bool(forKey: "band.wasLocked") {
+                UserDefaults.standard.set(false, forKey: "band.wasLocked")
+                protectWhoopHistory("the band unlocked after being locked")
+            }
             detector.sawHistoryData()
             lock = .unlocked
             _ = offload.handle(p)
@@ -528,6 +543,11 @@ extension WhoopBLETransport: CBPeripheralDelegate {
         switch ch.uuid {
         case WhoopUUID.firmware:
             firmware = Self.string(ch)
+            if let fw = firmware {
+                let last = UserDefaults.standard.string(forKey: "band.lastFirmware")
+                if let last, last != fw { protectWhoopHistory("the band's firmware changed (\(last) to \(fw))") }
+                UserDefaults.standard.set(fw, forKey: "band.lastFirmware")
+            }
             sendHelloIfReady()
         case WhoopUUID.model:
             model = Self.string(ch)
