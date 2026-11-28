@@ -3008,7 +3008,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "ما فيه بيانات للحين"
+            "value": "لا توجد بيانات بعد"
           }
         }
       }
@@ -3128,7 +3128,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "ولا شي"
+            "value": "لا يوجد"
           }
         }
       }
@@ -3208,7 +3208,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "مو محدد"
+            "value": "غير محدد"
           }
         }
       }
@@ -3218,7 +3218,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "ما تزامن للحين"
+            "value": "لم تتم المزامنة بعد"
           }
         }
       }
@@ -3338,7 +3338,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "افتح تطبيق الصحة (Apple Health)، اضغط على صورتك، وبعدين «تصدير كل البيانات الصحية»."
+            "value": "افتح Apple Health، اضغط على صورتك، وبعدين «تصدير كل البيانات الصحية»."
           }
         }
       }
@@ -4848,7 +4848,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "هالنسخة ما فيها وصول لـ Apple Health. استخدم ملف IPA الأساسي عشان تشغّله."
+            "value": "هالنسخة ما فيها وصول لـ Apple Health. ثبّت النسخة الأساسية عشان تشغّله."
           }
         }
       }
