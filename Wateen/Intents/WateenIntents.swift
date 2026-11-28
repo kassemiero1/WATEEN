@@ -24,7 +24,7 @@ struct LogWaterIntent: AppIntent {
     func perform() async throws -> some IntentResult & ProvidesDialog {
         guard let logger = IntentStore.logger else { throw IntentError.storeUnavailable }
         logger.logWater(Double(millilitres))
-        return .result(dialog: IntentDialog(stringLiteral: tr("Logged %@ of water.", Fmt.ml(Double(millilitres))))))
+        return .result(dialog: IntentDialog(stringLiteral: tr("Logged %@ of water.", Fmt.ml(Double(millilitres)))))
     }
 }
 
@@ -42,7 +42,7 @@ struct LogCaffeineIntent: AppIntent {
     func perform() async throws -> some IntentResult & ProvidesDialog {
         guard let logger = IntentStore.logger else { throw IntentError.storeUnavailable }
         logger.logCaffeine(Double(milligrams), label: drink)
-        return .result(dialog: IntentDialog(stringLiteral: tr("Logged %@, %@ of caffeine.", tr(drink), Fmt.mg(Double(milligrams))))))
+        return .result(dialog: IntentDialog(stringLiteral: tr("Logged %@, %@ of caffeine.", tr(drink), Fmt.mg(Double(milligrams)))))
     }
 }
 
@@ -63,7 +63,7 @@ struct LogMealIntent: AppIntent {
     func perform() async throws -> some IntentResult & ProvidesDialog {
         guard let logger = IntentStore.logger else { throw IntentError.storeUnavailable }
         logger.logMeal(name, kcal: Double(kcal), protein: protein.map(Double.init), carbs: nil, fat: nil)
-        return .result(dialog: IntentDialog(stringLiteral: tr("Logged %@, %@.", name, Fmt.kcal(Double(kcal))))))
+        return .result(dialog: IntentDialog(stringLiteral: tr("Logged %@, %@.", name, Fmt.kcal(Double(kcal)))))
     }
 }
 
