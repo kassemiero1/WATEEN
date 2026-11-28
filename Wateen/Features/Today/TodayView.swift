@@ -50,6 +50,7 @@ private struct TodayContent: View {
     @State private var logged = 0
     @ObservedObject private var insights = BandInsights.shared
     @ObservedObject private var band = BandHub.ble
+    @ObservedObject private var responses = ResponseCenter.shared
 
     private var recoveryHeadline: String {
         if let r = insights.recovery {
@@ -147,6 +148,27 @@ private struct TodayContent: View {
                 }
             }
 
+            // Instant responses to today's caffeine and meals.
+            let reacted = today.filter { $0.kind != .water }.compactMap { e in responses.response(for: e.date).map { (e, $0) } }
+            if !reacted.isEmpty {
+                Card {
+                    VStack(alignment: .leading, spacing: Spacing.s) {
+                        CardTitle(title: "How your body responded", symbol: "waveform.path.ecg", color: Palette.heartRate)
+                        ForEach(reacted.indices, id: \.self) { i in
+                            let pair = reacted[i]
+                            HStack(alignment: .firstTextBaseline, spacing: Spacing.xs) {
+                                ClaimChip(kind: .measured)
+                                Text(ResponseCenter.sentence(pair.1, label: pair.0.label))
+                                    .font(.subheadline).foregroundStyle(.wText)
+                                    .fixedSize(horizontal: false, vertical: true)
+                            }
+                        }
+                        Text("One event is a measurement, not a pattern. Lab looks for patterns over weeks.")
+                            .font(.caption).foregroundStyle(.wText3)
+                    }
+                }
+            }
+
             // Quick log.
             HStack(spacing: Spacing.xs) {
                 quickButton("Meal", symbol: "plus", color: Palette.nutrition) { showMeal = true }
@@ -234,9 +256,11 @@ private struct TodayContent: View {
 
             // Timeline.
             SectionHeader("Today")
-            Timeline(entries: today, now: now)
+            Timeline(entries: today, now: now, responses: responses.responses)
         }
         .sensoryFeedback(.success, trigger: logged)
+        .onAppear { responses.evaluate(entries.filter { $0.kind != .water && $0.date > now.addingTimeInterval(-86400) }.map(\.date)) }
+        .onChange(of: now) { responses.evaluate(entries.filter { $0.kind != .water && $0.date > now.addingTimeInterval(-86400) }.map(\.date)) }
         .sheet(isPresented: $showMeal) {
             AddFoodSheet { name, kcal, p, c, f, date in
                 logger.logMeal(name, kcal: kcal, protein: p, carbs: c, fat: f, at: date); logged += 1
@@ -310,6 +334,7 @@ private struct TodayContent: View {
 private struct Timeline: View {
     let entries: [IntakeEntry]
     let now: Date
+    var responses: [TimeInterval: InstantResponse] = [:]
 
     private enum Item: Identifiable {
         case entry(IntakeEntry)
@@ -357,6 +382,13 @@ private struct Timeline: View {
                 case .entry(let e):
                     Text(e.label).font(.subheadline.weight(.semibold)).foregroundStyle(.wText)
                     Text(detail(e)).font(.caption).foregroundStyle(.wText2)
+                    if let r = responses[e.date.timeIntervalSince1970], r.isNotable {
+                        HStack(spacing: 4) {
+                            ClaimChip(kind: .measured)
+                            Text("HR \(r.deltaBPM > 0 ? "+" : "−")\(Int(abs(r.deltaBPM).rounded())) bpm after")
+                                .font(.caption.weight(.semibold)).foregroundStyle(Palette.heartRate)
+                        }
+                    }
                 }
             }
             Spacer()

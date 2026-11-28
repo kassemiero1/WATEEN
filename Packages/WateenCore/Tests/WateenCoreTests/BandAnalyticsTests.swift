@@ -337,3 +337,18 @@ final class RecoveryHistoryTests: XCTestCase {
         XCTAssertEqual(RecoveryHistory.scores(nights: nights, sleepNeedHours: 8).count, 3)
     }
 }
+
+final class InstantResponseTests: XCTestCase {
+    func testDetectsRiseAfterEvent() throws {
+        let t = Date(timeIntervalSince1970: 1_800_000_000)
+        var recs: [BandRecord] = []
+        for s in stride(from: -3600, through: 5400, by: 1) {
+            let bpm: Int = s > 1200 ? 72 : 62
+            recs.append(BandRecord(time: t.addingTimeInterval(TimeInterval(s)), bpm: bpm, motion: .still))
+        }
+        let r = try XCTUnwrap(InstantResponse.evaluate(at: t, records: recs))
+        XCTAssertEqual(r.deltaBPM, 10, accuracy: 0.5)
+        XCTAssertTrue(r.isNotable)
+        XCTAssertNil(InstantResponse.evaluate(at: t, records: Array(recs.prefix(500))))
+    }
+}
