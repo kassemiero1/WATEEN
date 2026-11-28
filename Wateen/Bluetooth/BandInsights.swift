@@ -1,0 +1,104 @@
+import Foundation
+import SwiftUI
+import WateenCore
+
+/// Turns stored band records into last night's sleep, recovery and today's
+/// strain. All of it is an estimate from open methods (see WateenCore/Analytics).
+@MainActor
+final class BandInsights: ObservableObject {
+    static let shared = BandInsights()
+
+    @Published private(set) var night: SleepNight?
+    @Published private(set) var recovery: RecoveryScore?
+    @Published private(set) var strain: StrainScore?
+    @Published private(set) var baseline = Baseline(history: [])
+    @Published private(set) var recentNights: [SleepNight] = []
+    @Published private(set) var steps: Int?
+    @Published private(set) var sleepNeedHours: Double?
+    @Published private(set) var updated: Date?
+
+    /// Nights still needed before recovery has a baseline.
+    var calibrationNightsLeft: Int { max(0, 3 - baseline.nights) }
+    var hasData: Bool { night != nil || strain != nil }
+
+    private var running = false
+
+    private init() {
+        BandHub.ble.onNewData = { [weak self] in Task { @MainActor in self?.refresh() } }
+    }
+
+    func refresh(now: Date = .now) {
+        guard !running else { return }
+        running = true
+        let age = SettingsKey.age
+        let female = (UserDefaults.standard.string(forKey: SettingsKey.sex) ?? "") == Sex.woman.rawValue
+        let baseNeed = UserDefaults.standard.object(forKey: SettingsKey.sleepNeed) as? Double ?? 8
+        Task.detached(priority: .utility) {
+            let result = Self.compute(now: now, age: age, female: female, baseNeed: baseNeed)
+            await MainActor.run {
+                self.night = result.night
+                self.recovery = result.recovery
+                self.strain = result.strain
+                self.baseline = result.baseline
+                self.recentNights = result.nights
+                self.steps = result.steps
+                self.sleepNeedHours = result.need
+                self.updated = now
+                self.running = false
+            }
+        }
+    }
+
+    private struct Result: Sendable {
+        var night: SleepNight?
+        var recovery: RecoveryScore?
+        var strain: StrainScore?
+        var baseline: Baseline
+        var nights: [SleepNight]
+        var steps: Int?
+        var need: Double?
+    }
+
+    nonisolated private static func compute(now: Date, age: Int, female: Bool, baseNeed: Double) -> Result {
+        let store = BandStore.shared
+        let cal = Calendar.current
+        let dayStart = cal.startOfDay(for: now)
+        // Last night: from 18:00 yesterday until now.
+        let windowStart = dayStart.addingTimeInterval(-6 * 3600)
+        let records = store.records(from: windowStart, to: now)
+        let epochs = Epoch.build(from: records)
+
+        var history = store.nights()
+        var night: SleepNight?
+        if let n = SleepAnalyzer.analyze(epochs), n.outOfBed > dayStart.addingTimeInterval(-3 * 3600) {
+            night = n
+            store.upsert(n)
+            history = store.nights()
+        } else {
+            night = history.last.flatMap { cal.isDate($0.outOfBed, inSameDayAs: now) ? $0 : nil }
+        }
+        let past = history.filter { n in night.map { !cal.isDate(n.outOfBed, inSameDayAs: $0.outOfBed) } ?? true }
+        let baseline = Baseline(history: past)
+        let recovery = night.flatMap { RecoveryScore(night: $0, baseline: baseline, sleepNeedHours: baseNeed) }
+
+        // Strain counts from waking (or midnight) to now.
+        let from = max(dayStart, night?.outOfBed ?? dayStart)
+        let dayEpochs = epochs.filter { $0.start >= from }
+        let resting = night?.restingHR ?? baseline.restingHR?.mean ?? 60
+        let strain: StrainScore? = dayEpochs.compactMap(\.bpm).count >= 20
+            ? StrainScore(epochs: dayEpochs, restingHR: resting, age: age, female: female) : nil
+        let stepCount = epochs.filter { $0.start >= dayStart }.reduce(0) { $0 + $1.steps }
+        let need = history.isEmpty ? nil : SleepNeed.hours(base: baseNeed, strain: strain?.strain, recentNights: history)
+
+        return Result(night: night, recovery: recovery, strain: strain, baseline: baseline,
+                      nights: Array(history.suffix(7)), steps: records.contains { $0.steps != nil } ? stepCount : nil, need: need)
+    }
+}
+
+extension Double {
+    /// 7h 12m
+    var hoursMinutes: String {
+        let m = Int((self * 60).rounded())
+        return "\(m / 60)h \(String(format: "%02d", m % 60))m"
+    }
+}

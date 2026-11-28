@@ -17,6 +17,8 @@ struct PairingFlow: View {
     @State private var fill: CGFloat = 0
     @State private var ready = false
     @State private var help: Help?
+    @State private var chosen: UUID?
+    @ObservedObject private var band = BandHub.ble
 
     struct Page {
         let title: String
@@ -95,6 +97,9 @@ struct PairingFlow: View {
         .background(Color(hex: 0x13171A).ignoresSafeArea())
         .environment(\.colorScheme, .dark)
         .task(id: page) { await runRing() }
+        .onChange(of: page) {
+            if page == Self.pages.count - 1 { band.startScanning() } else if band.phase == .scanning { band.stopScanning() }
+        }
         .sheet(item: $help) { HelpSheet(kind: $0) }
     }
 
@@ -150,23 +155,54 @@ struct PairingFlow: View {
             removal: .opacity))
     }
 
-    private var foundRow: some View {
+    @ViewBuilder private var foundRow: some View {
+        if band.found.isEmpty {
+            bandRow(title: "Looking for your band…",
+                    detail: bluetoothNote ?? "Keep it close, with the blue light blinking", trailing: nil, selected: false)
+        } else {
+            VStack(spacing: 8) {
+                ForEach(band.found.prefix(3)) { f in
+                    Button { chosen = f.id } label: {
+                        bandRow(title: f.name, detail: band.found.count > 1 ? "Tap to choose this band" : "Ready to pair",
+                                trailing: "Found", selected: (chosen ?? band.found.first?.id) == f.id)
+                    }
+                    .buttonStyle(.plain)
+                }
+            }
+        }
+    }
+
+    private var bluetoothNote: String? {
+        if case .unavailable(let why) = band.phase { return why }
+        return nil
+    }
+
+    private func bandRow(title: String, detail: String, trailing: String?, selected: Bool) -> some View {
         HStack(spacing: 12) {
             RoundedRectangle(cornerRadius: 11, style: .continuous)
                 .fill(Color(red: 74 / 255, green: 168 / 255, blue: 1).opacity(0.14))
                 .frame(width: 40, height: 40)
                 .overlay { Image(systemName: "dot.radiowaves.right").font(.system(size: 17, weight: .semibold)).foregroundStyle(Color(hex: 0x4AA8FF)) }
             VStack(alignment: .leading, spacing: 2) {
-                Text("Whoop 5.0").font(.system(size: 15, weight: .semibold)).foregroundStyle(.wText)
-                Text("Bluetooth pairing arrives in the next update").font(.system(size: 13)).foregroundStyle(.wText2)
+                Text(title).font(.system(size: 15, weight: .semibold)).foregroundStyle(.wText)
+                Text(detail).font(.system(size: 13)).foregroundStyle(.wText2)
             }
             Spacer(minLength: 0)
-            ProgressView().tint(.wText2)
+            if let trailing {
+                Text(trailing).font(.system(size: 13, weight: .semibold)).foregroundStyle(Color(hex: 0x6FB4FF))
+            } else {
+                ProgressView().tint(.wText2)
+            }
         }
         .padding(.vertical, 12)
         .padding(.horizontal, 14)
         .modifier(GlassCard())
+        .overlay {
+            RoundedRectangle(cornerRadius: 18, style: .continuous)
+                .strokeBorder(Color(hex: 0x4AA8FF).opacity(selected && band.found.count > 1 ? 0.8 : 0), lineWidth: 1.5)
+        }
         .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(selected ? .isSelected : [])
     }
 
     // MARK: Top and bottom rows
@@ -183,7 +219,7 @@ struct PairingFlow: View {
             .buttonStyle(.plain)
             .accessibilityLabel("Back")
             Spacer()
-            Button("Pair later") { onSkip() }
+            Button("Pair later") { band.stopScanning(); onSkip() }
                 .font(.system(size: 15, weight: .semibold))
                 .foregroundStyle(.wText2)
                 .frame(minHeight: 44)
@@ -233,7 +269,10 @@ struct PairingFlow: View {
 
     private func next() {
         guard ready else { return }
-        if page == Self.pages.count - 1 { onFinish(); return }
+        if page == Self.pages.count - 1 {
+            if let id = chosen ?? band.found.first?.id { band.connect(id: id) } else { band.stopScanning() }
+            onFinish(); return
+        }
         forward = true
         withAnimation(.easeInOut(duration: 0.55)) { page += 1 }
     }

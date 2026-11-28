@@ -215,3 +215,24 @@ final class AnalyticsTests: XCTestCase {
         XCTAssertGreaterThan(SleepNeed.hours(base: 8, strain: 18, recentNights: []), 8)
     }
 }
+
+final class RecordCodecTests: XCTestCase {
+    func testRoundTripAndMerge() {
+        let t = Date(timeIntervalSince1970: 1_800_000_000)
+        let a = BandRecord(time: t, bpm: 55, rr: [1090, 1102], steps: 12, activity: 0, skinTemp: 33.42, motion: .sleep, accel: 0.004)
+        let b = BandRecord(time: t.addingTimeInterval(1), bpm: nil)
+        let back = RecordCodec.decode(RecordCodec.encode([a, b]))
+        XCTAssertEqual(back.count, 2)
+        XCTAssertEqual(back[0].bpm, 55)
+        XCTAssertEqual(back[0].rr, [1090, 1102])
+        XCTAssertEqual(back[0].steps, 12)
+        XCTAssertEqual(back[0].motion, .sleep)
+        XCTAssertEqual(back[0].skinTemp ?? 0, 33.42, accuracy: 0.001)
+        XCTAssertEqual(back[0].accel ?? 0, 0.004, accuracy: 0.0001)
+        XCTAssertNil(back[1].bpm)
+        XCTAssertNil(back[1].steps)
+        XCTAssertNil(back[1].motion)
+        let live = BandRecord(time: t, bpm: 57)
+        XCTAssertEqual(RecordCodec.merge([a, live]).first?.bpm, 55)
+    }
+}

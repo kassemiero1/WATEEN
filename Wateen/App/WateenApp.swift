@@ -48,7 +48,13 @@ struct RootView: View {
                 .tag(Tab.coach)
         }
         .preferredColorScheme(appearance.colorScheme)
+        .task {
+            // Reconnect to a paired band and work out the latest scores.
+            BandHub.ble.resume()
+            BandInsights.shared.refresh()
+        }
         .onChange(of: scenePhase) {
+            if scenePhase == .active { BandInsights.shared.refresh() }
             // Deletes and goal changes reach the widget when you leave the app.
             if scenePhase != .active { WidgetSync.update(modelContext) }
         }

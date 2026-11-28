@@ -1,50 +1,547 @@
+import CoreBluetooth
 import Foundation
 import WateenCore
 
-/// Placeholder for the real Whoop 5.0 Bluetooth transport.
-///
-/// Not implemented yet, on purpose. The protocol (service UUIDs, packet framing,
-/// commands, history download) is being researched separately and must be
-/// verified against the actual band, which arrives on 6 December. When it is
-/// written it will:
-///   1. scan with CoreBluetooth for the strap's advertised service,
-///   2. connect and subscribe to the data characteristics,
-///   3. decode frames into `BandSample` values,
-///   4. request offline history with `requestHistory(since:)`,
-///   5. log raw frames to a file so algorithms can be replayed and tested offline.
-///
-/// Until then the app uses no Bluetooth at all, and `MockBand` (in WateenCore)
-/// is available for building screens.
-final class WhoopBLETransport: BandTransport, @unchecked Sendable {
+// MARK: - Whoop 5.0 over CoreBluetooth
+//
+// Follows research/whoop5-ble-protocol.md (sections 2-11):
+//   scan for service fd4b0001, connect, read Device Information first (it
+//   tells the firmware), subscribe to 0003/0004/0005/0007 and the standard
+//   Heart Rate Measurement 0x2A37, write CLIENT_HELLO once per connection,
+//   ask for battery and history. History chunks are written to disk and only
+//   then acknowledged. Every received frame goes to the raw log (minus hello
+//   replies and console text, which carry the serial and the session token).
+// Wateen never forges, replays or extracts the WHOOP token. On firmware that
+// withholds data it falls back to the standard live heart rate.
+// Everything runs on the main queue.
+
+enum WhoopUUID {
+    static func whoop(_ n: Int) -> CBUUID { CBUUID(string: String(format: "FD4B%04X-CCE1-4033-93CE-002D5875F58A", n)) }
+    static let service = whoop(1)
+    static let command = whoop(2), responses = whoop(3), events = whoop(4), data = whoop(5), diagnostics = whoop(7)
+    static let deviceInfo = CBUUID(string: "180A")
+    static let heartRate = CBUUID(string: "180D"), hrMeasurement = CBUUID(string: "2A37")
+    static let battery = CBUUID(string: "180F"), batteryLevel = CBUUID(string: "2A19")
+    static let model = CBUUID(string: "2A24"), serial = CBUUID(string: "2A25")
+    static let firmware = CBUUID(string: "2A26"), hardware = CBUUID(string: "2A27")
+}
+
+final class WhoopBLETransport: NSObject, ObservableObject, BandTransport, @unchecked Sendable {
+    enum Phase: Equatable {
+        case unavailable(String)
+        case idle
+        case scanning
+        case connecting
+        case connected
+    }
+
+    enum SyncStatus: Equatable {
+        case idle
+        case syncing(records: Int)
+        case done(records: Int, at: Date)
+        case failed(String)
+    }
+
+    struct Found: Identifiable, Equatable {
+        let id: UUID
+        let name: String
+        let rssi: Int
+    }
+
+    // Published state for the UI.
+    @Published private(set) var phase: Phase = .idle
+    @Published private(set) var found: [Found] = []
+    @Published private(set) var firmware: String?
+    @Published private(set) var model: String?
+    @Published private(set) var serialSuffix: String?
+    @Published private(set) var battery: Double?
+    @Published private(set) var charging = false
+    @Published private(set) var liveBPM: Int?
+    @Published private(set) var liveAt: Date?
+    @Published private(set) var lock: LockDetector.State = .unknown
+    @Published private(set) var sync: SyncStatus = .idle
+    @Published private(set) var problem: String?
+    @Published private(set) var lastSync: Date? = UserDefaults.standard.object(forKey: Keys.lastSync) as? Date
+    @Published private(set) var savedID: UUID? = UserDefaults.standard.string(forKey: Keys.peripheral).flatMap(UUID.init)
+
+    var isPaired: Bool { savedID != nil }
+
+    // BandTransport streams.
     let states: AsyncStream<BandConnectionState>
     let samples: AsyncStream<BandSample>
-    private let stateContinuation: AsyncStream<BandConnectionState>.Continuation
+    private let stateOut: AsyncStream<BandConnectionState>.Continuation
+    private let sampleOut: AsyncStream<BandSample>.Continuation
 
-    init() {
-        let s = AsyncStream<BandConnectionState>.makeStream()
-        states = s.stream
-        stateContinuation = s.continuation
-        samples = AsyncStream { $0.finish() }
-        stateContinuation.yield(.unpaired)
+    private enum Keys {
+        static let peripheral = "band.peripheralID"
+        static let lastSync = "band.lastSync"
+        static let restore = "com.wateen.band.central"
     }
+
+    private var central: CBCentralManager?
+    private var peripheral: CBPeripheral?
+    private var discovered: [UUID: CBPeripheral] = [:]
+    private var chars: [CBUUID: CBCharacteristic] = [:]
+    private var assemblers: [CBUUID: FrameAssembler] = [:]
+    private var wantScan = false
+    private var userDisconnected = false
+    private var helloSent = false
+    private var sequence: UInt8 = 1
+    private var offload = HistoryOffload()
+    private var detector = LockDetector()
+    private var lastType40: Date?
+    private var liveBuffer: [BandRecord] = []
+    private var timer: Timer?
+    private var helloFallback: DispatchWorkItem?
+
+    private struct PendingKey: Hashable { let command: UInt8; let sequence: UInt8 }
+    private var pending: [PendingKey: CheckedContinuation<Void, Error>] = [:]
+
+    /// Called with the new records after each saved chunk and when a sync ends.
+    var onNewData: (() -> Void)?
+
+    override init() {
+        let s = AsyncStream<BandConnectionState>.makeStream()
+        states = s.stream; stateOut = s.continuation
+        let m = AsyncStream<BandSample>.makeStream()
+        samples = m.stream; sampleOut = m.continuation
+        super.init()
+        stateOut.yield(savedID == nil ? .unpaired : .disconnected(reason: nil))
+    }
+
+    /// Creating the central asks for Bluetooth permission, so it waits until
+    /// the person pairs, or the app starts with a band already paired.
+    private func ensureCentral() {
+        guard central == nil else { return }
+        central = CBCentralManager(delegate: self, queue: .main, options: [
+            CBCentralManagerOptionRestoreIdentifierKey: Keys.restore,
+            CBCentralManagerOptionShowPowerAlertKey: true,
+        ])
+    }
+
+    /// App launch: reconnect to the saved band, if any.
+    func resume() {
+        guard isPaired else { return }
+        userDisconnected = false
+        ensureCentral()
+        if central?.state == .poweredOn { reconnectSaved() }
+    }
+
+    // MARK: BandTransport
 
     func startScanning() {
-        stateContinuation.yield(.disconnected(reason: "Bluetooth layer not implemented yet"))
+        DispatchQueue.main.async { [self] in
+            wantScan = true
+            found = []
+            ensureCentral()
+            if central?.state == .poweredOn { beginScan() }
+        }
     }
-    func connect() {}
-    func disconnect() {}
-    func requestHistory(since: Date) {}
 
-    /// Alarm and haptic commands. The frames are already built and unit-tested
-    /// (`command.frame(sequence:)`); once the connection exists this writes
-    /// them to the command characteristic fd4b0002 with response and waits for
-    /// the type-36 reply (detail 5 = haptics ran, detail 1 = alarm accepted).
+    func stopScanning() {
+        DispatchQueue.main.async { [self] in
+            wantScan = false
+            central?.stopScan()
+            if phase == .scanning { phase = .idle }
+        }
+    }
+
+    /// Connects to the strongest band found, or the saved one.
+    func connect() {
+        DispatchQueue.main.async { [self] in
+            if let best = found.max(by: { $0.rssi < $1.rssi }) { connect(id: best.id) } else { reconnectSaved() }
+        }
+    }
+
+    func connect(id: UUID) {
+        DispatchQueue.main.async { [self] in
+            guard let central, let p = discovered[id] ?? central.retrievePeripherals(withIdentifiers: [id]).first else { return }
+            wantScan = false
+            central.stopScan()
+            userDisconnected = false
+            savedID = id
+            UserDefaults.standard.set(id.uuidString, forKey: Keys.peripheral)
+            peripheral = p
+            p.delegate = self
+            phase = .connecting
+            stateOut.yield(.connecting)
+            central.connect(p, options: nil)
+        }
+    }
+
+    func disconnect() {
+        DispatchQueue.main.async { [self] in
+            userDisconnected = true
+            if let p = peripheral { central?.cancelPeripheralConnection(p) }
+        }
+    }
+
+    /// Disconnects and forgets the band (data on the iPhone is kept).
+    func forget() {
+        DispatchQueue.main.async { [self] in
+            userDisconnected = true
+            if let p = peripheral { central?.cancelPeripheralConnection(p) }
+            peripheral = nil
+            savedID = nil
+            UserDefaults.standard.removeObject(forKey: Keys.peripheral)
+            firmware = nil; model = nil; serialSuffix = nil; battery = nil; liveBPM = nil
+            lock = .unknown; problem = nil
+            phase = .idle
+            stateOut.yield(.unpaired)
+        }
+    }
+
+    func requestHistory(since: Date) { syncNow() }
+
+    func syncNow() {
+        DispatchQueue.main.async { [self] in
+            guard phase == .connected, helloSent else { return }
+            offload = HistoryOffload()
+            detector.historyRequested(at: .now)
+            sync = .syncing(records: 0)
+            fire(.startHistory)
+        }
+    }
+
     func send(_ command: BandCommand) async throws {
-        throw BandError.notConnected
+        try await withCheckedThrowingContinuation { (c: CheckedContinuation<Void, Error>) in
+            DispatchQueue.main.async { [self] in
+                guard let p = peripheral, p.state == .connected, let ch = chars[WhoopUUID.command], helloSent else {
+                    c.resume(throwing: BandError.notConnected); return
+                }
+                let seq = nextSequence()
+                let key = PendingKey(command: command.number, sequence: seq)
+                pending[key] = c
+                p.writeValue(Data(command.frame(sequence: seq)), for: ch, type: .withResponse)
+                DispatchQueue.main.asyncAfter(deadline: .now() + 8) { [self] in
+                    pending.removeValue(forKey: key)?.resume(throwing: BandError.timeout)
+                }
+            }
+        }
+    }
+
+    // MARK: Internals
+
+    private func nextSequence() -> UInt8 {
+        sequence = sequence == 255 ? 2 : sequence + 1
+        return sequence
+    }
+
+    /// Writes a command without waiting for its reply.
+    private func fire(_ command: BandCommand, sequence fixed: UInt8? = nil) {
+        guard let p = peripheral, let ch = chars[WhoopUUID.command] else { return }
+        let seq = fixed ?? nextSequence()
+        p.writeValue(Data(command.frame(sequence: seq)), for: ch, type: .withResponse)
+    }
+
+    private func beginScan() {
+        guard let central else { return }
+        phase = .scanning
+        stateOut.yield(.scanning)
+        // Bands already connected to iOS don't advertise; list those too.
+        for p in central.retrieveConnectedPeripherals(withServices: [WhoopUUID.service]) {
+            discovered[p.identifier] = p
+            if !found.contains(where: { $0.id == p.identifier }) {
+                found.append(Found(id: p.identifier, name: p.name ?? "Whoop 5.0", rssi: -40))
+            }
+        }
+        central.scanForPeripherals(withServices: [WhoopUUID.service], options: [CBCentralManagerScanOptionAllowDuplicatesKey: false])
+    }
+
+    private func reconnectSaved() {
+        guard let central, let id = savedID, !userDisconnected else { return }
+        let p = peripheral ?? central.retrievePeripherals(withIdentifiers: [id]).first
+        guard let p else { return }
+        peripheral = p
+        p.delegate = self
+        if p.state == .connected {
+            didConnect(p)
+        } else if p.state != .connecting {
+            phase = .connecting
+            // A pending connect has no timeout; iOS completes it when the band is in range.
+            central.connect(p, options: nil)
+        }
+    }
+
+    private func didConnect(_ p: CBPeripheral) {
+        phase = .connected
+        problem = nil
+        chars = [:]
+        assemblers = [:]
+        helloSent = false
+        sequence = 1
+        detector = LockDetector()
+        lock = .unknown
+        stateOut.yield(.connected(BandInfo(name: p.name ?? "Whoop 5.0", firmware: firmware, batteryPercent: battery.map { Int($0) })))
+        p.discoverServices([WhoopUUID.service, WhoopUUID.deviceInfo, WhoopUUID.heartRate, WhoopUUID.battery])
+        startTimer()
+    }
+
+    private func startTimer() {
+        timer?.invalidate()
+        timer = Timer.scheduledTimer(withTimeInterval: 5, repeats: true) { [weak self] _ in self?.tick() }
+    }
+
+    private func tick() {
+        let now = Date()
+        let fw = firmware.flatMap(FirmwareVersion.init)
+        let state = detector.evaluate(now: now, firmware: fw)
+        if state != lock { lock = state }
+        if case .locked = state, case .syncing = sync {
+            sync = .failed("The band didn't send history. Live heart rate still works.")
+        }
+        if case .syncing(let n) = sync, offload.isIdle(now: now) {
+            finishSync(records: n)
+        }
+        flushLive()
+    }
+
+    private func flushLive() {
+        guard !liveBuffer.isEmpty else { return }
+        if BandStore.shared.save(liveBuffer) { liveBuffer.removeAll() }
+        BandStore.shared.flushRaw()
+    }
+
+    /// The hello goes out once per connection, after the firmware is known
+    /// (or after 2 s if Device Information doesn't answer).
+    private func sendHelloIfReady() {
+        guard !helloSent, chars[WhoopUUID.command] != nil,
+              chars[WhoopUUID.data]?.isNotifying ?? false else { return }
+        helloSent = true
+        helloFallback?.cancel()
+        fire(.hello, sequence: 1)
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1) { [self] in
+            fire(.battery)
+            DispatchQueue.main.asyncAfter(deadline: .now() + 1) { [self] in syncNow() }
+        }
+    }
+
+    private func finishSync(records: Int) {
+        BandStore.shared.flushRaw()
+        lastSync = .now
+        UserDefaults.standard.set(lastSync, forKey: Keys.lastSync)
+        sync = .done(records: records, at: .now)
+        onNewData?()
+    }
+
+    // MARK: Incoming frames
+
+    private func handle(_ p: WhoopPacket, channel: BandStore.Channel) {
+        let isHello = p.kind == .commandResponse && p.byte10 == BandCommand.hello.number
+        if !isHello && p.kind != .console { BandStore.shared.logRaw(p.raw, channel: channel) }
+
+        switch p.kind {
+        case .commandResponse:
+            guard let r = CommandResponse(p) else { return }
+            if isHello, r.result == .success {
+                let info = HelloInfo(body: r.body)
+                if let b = info.batteryPercent, b > 0, b <= 100 { battery = b }
+                if firmware == nil { firmware = info.firmware }
+            }
+            if r.command == BandCommand.battery.number, r.result == .success, r.body.count >= 2 {
+                let tenths = Double(r.body.u16le(at: 0)) / 10
+                if tenths > 0 && tenths <= 100 { battery = tenths }
+            }
+            let key = PendingKey(command: r.command, sequence: r.originSeq)
+            switch r.result {
+            case .pending: break
+            case .success: pending.removeValue(forKey: key)?.resume()
+            default: pending.removeValue(forKey: key)?.resume(throwing: BandError.rejected(detail: r.resultByte))
+            }
+        case .realtimeHR:
+            if let beat = HeartRateDecoder.realtime(p) { lastType40 = .now; live(beat) }
+        case .history:
+            detector.sawHistoryData()
+            lock = .unlocked
+            _ = offload.handle(p)
+        case .event:
+            if let e = BatteryEvent(p) { battery = e.percent; charging = e.charging }
+        case .console:
+            if let text = ConsoleDecoder.text(p) { detector.console(text) }
+        default:
+            break
+        }
+
+        if p.kind != .history, HistoryMeta(p) != nil, let event = offload.handle(p) {
+            switch event {
+            case .persist(let chunk):
+                // Save first; the ack lets the band delete these records.
+                guard BandStore.shared.save(chunk.records) else {
+                    sync = .failed("Couldn't save to the iPhone. The band keeps the data until next time.")
+                    return
+                }
+                BandStore.shared.flushRaw()
+                if let ack = offload.saved(token: chunk.token) { fire(ack) }
+                sync = .syncing(records: offload.totalRecords)
+                onNewData?()
+            case .finished(let total):
+                finishSync(records: total)
+            }
+        }
+    }
+
+    private func live(_ beat: HeartBeat) {
+        liveBPM = beat.bpm
+        liveAt = beat.time
+        sampleOut.yield(.heartRate(bpm: beat.bpm, at: beat.time))
+        if !beat.rr.isEmpty { sampleOut.yield(.rrIntervals(milliseconds: beat.rr, at: beat.time)) }
+        if (25...230).contains(beat.bpm) {
+            liveBuffer.append(BandRecord(time: beat.time, bpm: beat.bpm, rr: beat.rr))
+        }
+    }
+
+    private static func string(_ c: CBCharacteristic) -> String? {
+        c.value.flatMap { String(data: $0, encoding: .utf8) }?.trimmingCharacters(in: .controlCharacters.union(.whitespaces))
+    }
+}
+
+private extension Array where Element == UInt8 {
+    func u16le(at i: Int) -> UInt16 { i + 1 < count ? UInt16(self[i]) | UInt16(self[i + 1]) << 8 : 0 }
+}
+
+// MARK: - CBCentralManagerDelegate
+
+extension WhoopBLETransport: CBCentralManagerDelegate {
+    func centralManagerDidUpdateState(_ c: CBCentralManager) {
+        switch c.state {
+        case .poweredOn:
+            if phase != .connecting && phase != .connected { phase = .idle }
+            if wantScan { beginScan() } else { reconnectSaved() }
+        case .unauthorized:
+            phase = .unavailable("Bluetooth is off for Wateen. Turn it on in Settings > Wateen.")
+        case .poweredOff:
+            phase = .unavailable("Bluetooth is off. Turn it on in Control Center.")
+        case .unsupported:
+            phase = .unavailable("This iPhone doesn't support Bluetooth LE.")
+        default:
+            break
+        }
+    }
+
+    func centralManager(_ c: CBCentralManager, willRestoreState dict: [String: Any]) {
+        if let ps = dict[CBCentralManagerRestoredStatePeripheralsKey] as? [CBPeripheral],
+           let p = ps.first(where: { $0.identifier == savedID }) ?? ps.first {
+            peripheral = p
+            p.delegate = self
+        }
+    }
+
+    func centralManager(_ c: CBCentralManager, didDiscover p: CBPeripheral, advertisementData: [String: Any], rssi: NSNumber) {
+        discovered[p.identifier] = p
+        let name = (advertisementData[CBAdvertisementDataLocalNameKey] as? String) ?? p.name ?? "Whoop 5.0"
+        let item = Found(id: p.identifier, name: name, rssi: rssi.intValue)
+        if let i = found.firstIndex(where: { $0.id == p.identifier }) { found[i] = item } else { found.append(item) }
+    }
+
+    func centralManager(_ c: CBCentralManager, didConnect p: CBPeripheral) {
+        didConnect(p)
+    }
+
+    func centralManager(_ c: CBCentralManager, didFailToConnect p: CBPeripheral, error: Error?) {
+        phase = .idle
+        problem = "Couldn't connect to the band. Keep it close and try again."
+        stateOut.yield(.disconnected(reason: error?.localizedDescription))
+    }
+
+    func centralManager(_ c: CBCentralManager, didDisconnectPeripheral p: CBPeripheral, error: Error?) {
+        timer?.invalidate()
+        flushLive()
+        for (_, cont) in pending { cont.resume(throwing: BandError.notConnected) }
+        pending.removeAll()
+        if case .syncing = sync { sync = .failed("The band disconnected. Sync resumes next time.") }
+        helloSent = false
+        liveBPM = nil
+        phase = .idle
+        stateOut.yield(.disconnected(reason: error?.localizedDescription))
+        // Stay connected: queue a reconnect unless the person disconnected.
+        if !userDisconnected, savedID == p.identifier {
+            phase = .connecting
+            c.connect(p, options: nil)
+        }
+    }
+}
+
+// MARK: - CBPeripheralDelegate
+
+extension WhoopBLETransport: CBPeripheralDelegate {
+    func peripheral(_ p: CBPeripheral, didDiscoverServices error: Error?) {
+        for s in p.services ?? [] { p.discoverCharacteristics(nil, for: s) }
+    }
+
+    func peripheral(_ p: CBPeripheral, didDiscoverCharacteristicsFor s: CBService, error: Error?) {
+        for ch in s.characteristics ?? [] {
+            chars[ch.uuid] = ch
+            switch ch.uuid {
+            case WhoopUUID.model, WhoopUUID.serial, WhoopUUID.firmware, WhoopUUID.hardware:
+                p.readValue(for: ch)
+            case WhoopUUID.responses, WhoopUUID.events, WhoopUUID.data, WhoopUUID.diagnostics, WhoopUUID.hrMeasurement:
+                p.setNotifyValue(true, for: ch)
+            case WhoopUUID.batteryLevel:
+                p.readValue(for: ch)
+                if ch.properties.contains(.notify) { p.setNotifyValue(true, for: ch) }
+            default:
+                break
+            }
+        }
+        if s.uuid == WhoopUUID.service {
+            helloFallback?.cancel()
+            let work = DispatchWorkItem { [weak self] in self?.sendHelloIfReady() }
+            helloFallback = work
+            DispatchQueue.main.asyncAfter(deadline: .now() + 2, execute: work)
+        }
+    }
+
+    func peripheral(_ p: CBPeripheral, didUpdateNotificationStateFor ch: CBCharacteristic, error: Error?) {
+        if let error = error as NSError?, error.domain == CBATTErrorDomain,
+           error.code == CBATTError.Code.insufficientAuthentication.rawValue || error.code == CBATTError.Code.insufficientEncryption.rawValue {
+            problem = "The band and this iPhone are out of step. In Settings > Bluetooth, tap ⓘ next to the band and choose Forget This Device. Make sure no other app is using the band, then pair again here."
+            return
+        }
+        if ch.uuid == WhoopUUID.data && firmware != nil { sendHelloIfReady() }
+    }
+
+    func peripheral(_ p: CBPeripheral, didUpdateValueFor ch: CBCharacteristic, error: Error?) {
+        guard error == nil, let value = ch.value else { return }
+        let bytes = [UInt8](value)
+        switch ch.uuid {
+        case WhoopUUID.firmware:
+            firmware = Self.string(ch)
+            sendHelloIfReady()
+        case WhoopUUID.model:
+            model = Self.string(ch)
+        case WhoopUUID.serial:
+            // Only the last four characters are kept, for matching the sensor.
+            serialSuffix = Self.string(ch).map { String($0.suffix(4)) }
+        case WhoopUUID.hardware:
+            break
+        case WhoopUUID.batteryLevel:
+            if let b = bytes.first, b <= 100 { battery = Double(b) }
+        case WhoopUUID.hrMeasurement:
+            BandStore.shared.logRaw(bytes, channel: .standardHR)
+            // Type 40 is richer; use the standard one when it's absent (locked firmware).
+            if lastType40.map({ Date().timeIntervalSince($0) > 5 }) ?? true,
+               let beat = HeartRateDecoder.standard(bytes, at: .now) { live(beat) }
+        case WhoopUUID.responses, WhoopUUID.events, WhoopUUID.data, WhoopUUID.diagnostics:
+            let channel: BandStore.Channel = ch.uuid == WhoopUUID.responses ? .responses
+                : ch.uuid == WhoopUUID.events ? .events : ch.uuid == WhoopUUID.data ? .data : .diagnostics
+            // Diagnostics (Memfault) can carry identifiers: subscribed, never stored.
+            if channel == .diagnostics { return }
+            var a = assemblers[ch.uuid] ?? FrameAssembler()
+            let packets = a.feed(bytes)
+            assemblers[ch.uuid] = a
+            for packet in packets { handle(packet, channel: channel) }
+        default:
+            break
+        }
+    }
+
+    func peripheral(_ p: CBPeripheral, didWriteValueFor ch: CBCharacteristic, error: Error?) {
+        if let error { problem = "The band refused a command: \(error.localizedDescription)" }
     }
 }
 
 /// The one band connection the app uses.
 enum BandHub {
-    static let shared: BandTransport = WhoopBLETransport()
+    static let ble = WhoopBLETransport()
+    static var shared: BandTransport { ble }
 }

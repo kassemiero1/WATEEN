@@ -1,0 +1,139 @@
+import Foundation
+import WateenCore
+
+/// Files under Application Support/band:
+///   records-YYYYMMDD.bin  decoded per-second records (RecordCodec), append-only
+///   raw-YYYYMMDD.bin      every received frame: u64 ms, u8 channel, u16 length, bytes
+///   nights.json           analysed nights, for baselines
+/// Hello replies and console text are never written raw (they carry the serial
+/// and the session token).
+final class BandStore: @unchecked Sendable {
+    static let shared = BandStore()
+
+    enum Channel: UInt8 { case responses = 3, events = 4, data = 5, diagnostics = 7, standardHR = 0x37 }
+
+    let folder: URL
+    private var rawBuffer = Data()
+    private let lock = NSLock()
+
+    private init() {
+        let base = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
+        folder = base.appendingPathComponent("band", isDirectory: true)
+        try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        var values = URLResourceValues(); values.isExcludedFromBackup = false
+        var f = folder; try? f.setResourceValues(values)
+    }
+
+    private static let dayFormat: DateFormatter = {
+        let f = DateFormatter()
+        f.locale = Locale(identifier: "en_US_POSIX")
+        f.dateFormat = "yyyyMMdd"
+        return f
+    }()
+
+    private func url(_ prefix: String, _ day: Date) -> URL {
+        folder.appendingPathComponent("\(prefix)-\(Self.dayFormat.string(from: day)).bin")
+    }
+
+    // MARK: Records
+
+    /// Appends and flushes to disk. Returns true only once the bytes are synced,
+    /// which is the condition for acknowledging history to the band.
+    @discardableResult
+    func save(_ records: [BandRecord]) -> Bool {
+        guard !records.isEmpty else { return true }
+        lock.lock(); defer { lock.unlock() }
+        let byDay = Dictionary(grouping: records) { Calendar.current.startOfDay(for: $0.time) }
+        for (day, recs) in byDay {
+            guard append(RecordCodec.encode(recs), to: url("records", day)) else { return false }
+        }
+        return true
+    }
+
+    func records(from start: Date, to end: Date) -> [BandRecord] {
+        lock.lock(); defer { lock.unlock() }
+        var out: [BandRecord] = []
+        var day = Calendar.current.startOfDay(for: start)
+        while day <= end {
+            if let d = try? Data(contentsOf: url("records", day)) {
+                out += RecordCodec.decode(d).filter { $0.time >= start && $0.time <= end }
+            }
+            day = Calendar.current.date(byAdding: .day, value: 1, to: day)!
+        }
+        return RecordCodec.merge(out)
+    }
+
+    // MARK: Raw log
+
+    func logRaw(_ bytes: [UInt8], channel: Channel, at time: Date = .now) {
+        var b = Data()
+        b.append(contentsOf: UInt64(time.timeIntervalSince1970 * 1000).littleEndianArray)
+        b.append(channel.rawValue)
+        b.append(contentsOf: UInt16(clamping: bytes.count).littleEndianArray)
+        b.append(contentsOf: bytes)
+        lock.lock(); rawBuffer.append(b); let big = rawBuffer.count > 64_000; lock.unlock()
+        if big { flushRaw() }
+    }
+
+    func flushRaw() {
+        lock.lock(); defer { lock.unlock() }
+        guard !rawBuffer.isEmpty else { return }
+        if append(rawBuffer, to: url("raw", .now)) { rawBuffer.removeAll() }
+    }
+
+    // MARK: Nights
+
+    private var nightsURL: URL { folder.appendingPathComponent("nights.json") }
+
+    func nights() -> [SleepNight] {
+        guard let d = try? Data(contentsOf: nightsURL) else { return [] }
+        return (try? JSONDecoder().decode([SleepNight].self, from: d)) ?? []
+    }
+
+    /// Adds or replaces the night that ends on the same day.
+    func upsert(_ night: SleepNight) {
+        var all = nights().filter { !Calendar.current.isDate($0.outOfBed, inSameDayAs: night.outOfBed) }
+        all.append(night)
+        all.sort { $0.outOfBed < $1.outOfBed }
+        if let d = try? JSONEncoder().encode(Array(all.suffix(120))) { try? d.write(to: nightsURL, options: .atomic) }
+    }
+
+    // MARK: Files
+
+    var files: [URL] {
+        flushRaw()
+        let urls = (try? FileManager.default.contentsOfDirectory(at: folder, includingPropertiesForKeys: [.fileSizeKey])) ?? []
+        return urls.sorted { $0.lastPathComponent < $1.lastPathComponent }
+    }
+
+    var totalBytes: Int {
+        files.reduce(0) { $0 + ((try? $1.resourceValues(forKeys: [.fileSizeKey]).fileSize) ?? 0) }
+    }
+
+    func eraseAll() {
+        lock.lock(); defer { lock.unlock() }
+        rawBuffer.removeAll()
+        for u in (try? FileManager.default.contentsOfDirectory(at: folder, includingPropertiesForKeys: nil)) ?? [] {
+            try? FileManager.default.removeItem(at: u)
+        }
+    }
+
+    private func append(_ data: Data, to url: URL) -> Bool {
+        if !FileManager.default.fileExists(atPath: url.path) {
+            guard FileManager.default.createFile(atPath: url.path, contents: nil,
+                                                 attributes: [.protectionKey: FileProtectionType.completeUntilFirstUserAuthentication]) else { return false }
+        }
+        do {
+            let h = try FileHandle(forWritingTo: url)
+            defer { try? h.close() }
+            try h.seekToEnd()
+            try h.write(contentsOf: data)
+            try h.synchronize()
+            return true
+        } catch { return false }
+    }
+}
+
+extension FixedWidthInteger {
+    var littleEndianArray: [UInt8] { withUnsafeBytes(of: littleEndian) { Array($0) } }
+}

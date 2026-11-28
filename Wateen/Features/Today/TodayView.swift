@@ -18,6 +18,7 @@ struct TodayView: View {
             case .sleep: SleepView()
             case .strain: StrainView()
             case .alarm: AlarmView()
+            case .band: BandView()
             }
         }
         .toolbar {
@@ -47,6 +48,33 @@ private struct TodayContent: View {
     @State private var showMeal = false
     @State private var showCaffeine = false
     @State private var logged = 0
+    @ObservedObject private var insights = BandInsights.shared
+
+    private var recoveryHeadline: String {
+        if let r = insights.recovery {
+            switch r.level {
+            case .high: return "Recovered, ready to push"
+            case .medium: return "Steady, train with care"
+            case .low: return "Low, take it easy"
+            }
+        }
+        if insights.night != nil {
+            let left = insights.calibrationNightsLeft
+            return "Learning you: \(left) more night\(left == 1 ? "" : "s")"
+        }
+        return BandHub.ble.isPaired ? "Wear the band tonight" : "Waiting for your band"
+    }
+
+    private func tempNote(_ r: RecoveryScore) -> String? {
+        guard let d = r.tempDelta, abs(d) >= 0.5 else { return nil }
+        return String(format: "Skin temperature is %+.1f° from your normal.", d)
+    }
+
+    private var briefingLine: String {
+        if insights.recovery != nil { return "Here's how your body is doing today." }
+        if insights.night != nil { return "Sleep is recorded. Recovery starts once Wateen knows your baseline." }
+        return "Your recovery, sleep and strain start after your first night with the band."
+    }
 
     var body: some View {
         let dayStart = Calendar.current.startOfDay(for: now)
@@ -81,16 +109,26 @@ private struct TodayContent: View {
             }
 
             // Recovery hero.
-            RingSummary(progress: nil, stops: CategoryGradient.recovery, headline: "Waiting for your band",
-                        rows: [("HRV", "—"), ("Resting HR", "—"), ("Sleep", "—")]) {
-                RingCenter(value: nil, label: "Recovery")
+            NavigationLink(value: HealthRoute.sleep) {
+                RingSummary(progress: insights.recovery.map { Double($0.score) / 100 }, stops: CategoryGradient.recovery,
+                            headline: recoveryHeadline,
+                            rows: [("HRV", insights.night?.rmssd.map { "\(Int($0.rounded())) ms" } ?? "—"),
+                                   ("Resting HR", insights.night?.restingHR.map { "\(Int($0.rounded())) bpm" } ?? "—"),
+                                   ("Sleep", insights.night.map { ($0.asleepMinutes / 60).hoursMinutes } ?? "—")]) {
+                    RingCenter(value: insights.recovery.map { "\($0.score)%" }, label: "Recovery")
+                }
             }
+            .buttonStyle(.plain)
 
             // Briefing: only things Wateen actually knows today.
             AICard(title: "Today's briefing") {
                 VStack(alignment: .leading, spacing: Spacing.s) {
-                    Text("Your recovery, sleep and strain start after your first night with the band.")
+                    Text(briefingLine)
                         .font(.subheadline.weight(.semibold))
+                    if let r = insights.recovery {
+                        evidence(.estimate, "Recovery \(r.score)%: HRV is \(r.hrvZ >= 0 ? "above" : "below") your baseline and resting heart rate is \(r.rhrZ <= 0 ? "at or below" : "above") it.",
+                                 note: tempNote(r))
+                    }
                     if showCaffeine_ && caffeine >= 1 {
                         evidence(.estimate, "About \(Int(caffeine.rounded())) mg of caffeine is still active.",
                                  note: clearBy.map { $0 == now ? "Already below the \(Int(threshold)) mg sleep-safe level." : "Below \(Int(threshold)) mg from about \($0.formatted(date: .omitted, time: .shortened))." })

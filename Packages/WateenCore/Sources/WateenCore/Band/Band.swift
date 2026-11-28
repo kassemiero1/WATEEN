@@ -59,6 +59,7 @@ public enum BandError: Error, Hashable, Sendable {
     case notImplemented
     case rejected(detail: UInt8)
     case invalidCommand
+    case timeout
 }
 
 /// Synthetic heart-rate stream for building UI without the band.
