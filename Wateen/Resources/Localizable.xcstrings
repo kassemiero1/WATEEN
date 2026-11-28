@@ -6461,6 +6461,316 @@
           }
         }
       }
+    },
+    "Undo last %lld ml": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تراجع عن آخر %lld مل"
+          }
+        }
+      }
+    },
+    "Use %lld kcal · %lld g protein": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "استخدم %lld سعرة · %lld غ بروتين"
+          }
+        }
+      }
+    },
+    "Day %lld": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اليوم %lld"
+          }
+        }
+      }
+    },
+    "For %@ h of sleep before %@.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لنوم %@ ساعات قبل %@."
+          }
+        }
+      }
+    },
+    "Iftar at %@.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الإفطار الساعة %@."
+          }
+        }
+      }
+    },
+    "Tonight, aim to be in bed by %@.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الليلة، حاول أن تكون في السرير قبل %@."
+          }
+        }
+      }
+    },
+    "Your last caffeine yesterday was at %@.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "آخر كافيين أمس كان الساعة %@."
+          }
+        }
+      }
+    },
+    "Your usual: HRV %lld–%lld ms, resting HR %lld–%lld bpm.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "معدلك المعتاد: تقلّب النبض %lld–%lld ملّي ث، النبض أثناء الراحة %lld–%lld نبضة/د."
+          }
+        }
+      }
+    },
+    "%@ of %@": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ من %@"
+          }
+        }
+      }
+    },
+    "%lld of %lld g protein": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld من %lld غ بروتين"
+          }
+        }
+      }
+    },
+    "%lld with Whoop": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld مع Whoop"
+          }
+        }
+      }
+    },
+    "%lld h %lld min": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld س %lld د"
+          }
+        }
+      }
+    },
+    "of %lld kcal": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "من %lld سعرة"
+          }
+        }
+      }
+    },
+    "usual %lld–%lld": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "المعتاد %lld–%lld"
+          }
+        }
+      }
+    },
+    "On those nights: %@, on average.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "في تلك الليالي: %@، في المتوسط."
+          }
+        }
+      }
+    },
+    "%lld nights during vs %lld before. Not proven.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld ليالٍ خلالها مقابل %lld قبلها. غير مثبت."
+          }
+        }
+      }
+    },
+    "%@ to %@": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ إلى %@"
+          }
+        }
+      }
+    },
+    "Step %lld of %lld": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الخطوة %lld من %lld"
+          }
+        }
+      }
+    },
+    "Page %lld of %lld": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الصفحة %lld من %lld"
+          }
+        }
+      }
+    },
+    "Strength %lld of 5": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "القوة %lld من 5"
+          }
+        }
+      }
+    },
+    "Resting energy %lld kcal (Mifflin-St Jeor), maintenance %lld kcal.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "طاقة الراحة %lld سعرة (ميفلين-سانت جيور)، والثبات %lld سعرة."
+          }
+        }
+      }
+    },
+    "Scored %@. Whoop's numbers come from its data export, Apple Health and your screenshots.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "قُيّم الساعة %@. أرقام Whoop من ملف تصديره وتطبيق الصحة ولقطات شاشتك."
+          }
+        }
+      }
+    },
+    "Held on %lld%% of %lld nights · %lld without": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تحقق في %lld%% من %lld ليالٍ · %lld بدونه"
+          }
+        }
+      }
+    },
+    "Each metric is worked out several ways (Wateen's own, NOOP's, OpenStrap's and published methods) on the same recorded nights, then checked against Whoop's numbers from your exports. After %lld nights with both, the closest one is used.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "كل مقياس يُحسب بعدة طرق (طريقة وتين وNOOP وOpenStrap وطرق منشورة) على نفس الليالي المسجلة، ثم يُقارن بأرقام Whoop من ملفات التصدير. بعد %lld ليالٍ فيها الاثنان، تُستخدم الطريقة الأقرب."
+          }
+        }
+      }
+    },
+    "%lld days from %@ to %@, %lld nights and %lld workouts.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld يومًا من %@ إلى %@، و%lld ليلة و%lld تمرينًا."
+          }
+        }
+      }
+    },
+    "%lld days from %@ to %@, %lld nights of sleep.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld يومًا من %@ إلى %@، و%lld ليلة نوم."
+          }
+        }
+      }
+    },
+    "%lld of %lld models. Free models have daily limits.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld من %lld نموذجًا. النماذج المجانية لها حدود يومية."
+          }
+        }
+      }
+    },
+    "Connected to %@. Coach and AI meal logging are on.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مرتبط بـ %@. المدرّب وتسجيل الوجبات بالذكاء الاصطناعي مفعّلان."
+          }
+        }
+      }
+    },
+    "Get a %@ key": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "احصل على مفتاح %@"
+          }
+        }
+      }
+    },
+    "Every frame from the band is kept on this iPhone so the algorithms can be checked and improved. Hello replies and console text are never saved, because they hold the serial and session token. %@": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "كل إطار من السوار يُحفظ على هذا iPhone لفحص الخوارزميات وتحسينها. ردود التعريف ونصوص وحدة التحكم لا تُحفظ أبدًا لأنها تحمل الرقم التسلسلي ورمز الجلسة. %@"
+          }
+        }
+      }
+    },
+    "Next period around %@, in %lld day%@": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الدورة القادمة نحو %@، بعد %lld يوم%@"
+          }
+        }
+      }
     }
   }
 }
