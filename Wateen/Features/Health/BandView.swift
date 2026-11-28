@@ -167,6 +167,10 @@ struct BandView: View {
                     Label("Export files", systemImage: "square.and.arrow.up").frame(maxWidth: .infinity)
                 }
                 .buttonStyle(.wSecondary)
+                NavigationLink { ReplayView() } label: {
+                    Label("Replay a log", systemImage: "play.rectangle").frame(maxWidth: .infinity)
+                }
+                .buttonStyle(.wSecondary)
                 Button("Erase band data", role: .destructive) { confirmErase = true }
                     .font(.footnote.weight(.semibold))
             }

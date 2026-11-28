@@ -504,3 +504,41 @@ final class WearTests: XCTestCase {
         XCTAssertNil(RecoveryScore(night: night, baseline: base, sleepNeedHours: 8))
     }
 }
+
+final class ReplayTests: XCTestCase {
+    func testBinaryLogRoundTripsAndDecodes() {
+        let t0: UInt32 = 1_800_000_000
+        var entries: [RawLogEntry] = []
+        for i in 0..<30 {
+            let frame: [UInt8] = r18(unix: t0 + UInt32(i), hr: 55, rr: [1100, 1110])
+            // Split each frame in two chunks, like BLE notifications.
+            let cut = 50
+            let when = Date(timeIntervalSince1970: Double(t0) + Double(i))
+            entries.append(RawLogEntry(time: when, channel: 5, bytes: Array(frame[0..<cut])))
+            entries.append(RawLogEntry(time: when, channel: 5, bytes: Array(frame[cut...])))
+        }
+        entries.append(RawLogEntry(time: Date(timeIntervalSince1970: Double(t0) + 40), channel: RawLog.standardHR, bytes: [0x00, 60]))
+        let data = RawLog.encode(entries)
+        let back = RawLog.decode(data)
+        XCTAssertEqual(back, entries)
+
+        let r = Replay.run(data)
+        XCTAssertEqual(r.frames, 30)
+        XCTAssertEqual(r.framesByType[47], 30)
+        XCTAssertEqual(r.records.count, 30)
+        XCTAssertEqual(r.beats, 1)
+        XCTAssertEqual(r.badFrames, 0)
+        XCTAssertFalse(r.summary.isEmpty)
+    }
+
+    func testHexCaptureAndUnknownLayout() {
+        let known: [UInt8] = r18(unix: 1_800_000_000, hr: 60)
+        let other: [UInt8] = testFrame(type: 47, seq: 24, payload: [UInt8](repeating: 0, count: 120))
+        func hex(_ b: [UInt8]) -> String { b.map { String(format: "%02x", $0) }.joined() }
+        let text = "12:00:01 notify: \(hex(known))\n12:00:02 notify: \(hex(other))\n"
+        let r = Replay.run(Data(text.utf8))
+        XCTAssertEqual(r.frames, 2)
+        XCTAssertEqual(r.records.count, 1)
+        XCTAssertEqual(r.unknownLayouts[24], 1)
+    }
+}
