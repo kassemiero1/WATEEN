@@ -236,3 +236,22 @@ final class RecordCodecTests: XCTestCase {
         XCTAssertEqual(RecordCodec.merge([a, live]).first?.bpm, 55)
     }
 }
+
+final class AIModelListTests: XCTestCase {
+    func testParseOpenRouterList() {
+        let json = """
+        {"data":[
+          {"id":"google/gemma-4-31b-it:free","name":"Gemma 4 31B (free)","pricing":{"prompt":"0","completion":"0"},
+           "architecture":{"input_modalities":["text","image"],"output_modalities":["text"]}},
+          {"id":"openai/gpt-4o-mini","name":"GPT-4o mini","pricing":{"prompt":"0.00000015","completion":"0.0000006"},
+           "architecture":{"input_modalities":["text","image"],"output_modalities":["text"]}},
+          {"id":"x/voice","name":"Voice","architecture":{"output_modalities":["audio"]}}
+        ]}
+        """
+        let list = AIModelInfo.parseList(Data(json.utf8))
+        XCTAssertEqual(list.map(\.id), ["google/gemma-4-31b-it:free", "openai/gpt-4o-mini"])
+        XCTAssertTrue(list[0].free)
+        XCTAssertFalse(list[1].free)
+        XCTAssertTrue(list[1].images)
+    }
+}

@@ -18,6 +18,7 @@ struct AIConnectPanel: View {
     @State private var testing = false
     @State private var status: Status?
     @State private var reveal = false
+    @State private var showModels = false
 
     enum Status: Equatable { case ok, failed(String) }
 
@@ -75,6 +76,22 @@ struct AIConnectPanel: View {
                             .foregroundStyle(.wText2)
                             .accessibilityLabel("Choose a model")
                         }
+                    }
+                }
+            }
+
+            if provider == .compatible {
+                Button { showModels = true } label: {
+                    Label("Browse models", systemImage: "list.bullet.rectangle")
+                        .font(.footnote.weight(.semibold))
+                }
+                .buttonStyle(.plain)
+                .foregroundStyle(.wBrand)
+                .sheet(isPresented: $showModels) {
+                    ModelBrowser(baseURL: baseURL.isEmpty ? "https://openrouter.ai/api/v1" : baseURL, apiKey: key) { picked in
+                        model = picked
+                        if baseURL.isEmpty { baseURL = "https://openrouter.ai/api/v1" }
+                        status = nil
                     }
                 }
             }
@@ -188,6 +205,73 @@ struct AIConnectPanel: View {
             status = .ok
         } catch {
             status = .failed((error as? LocalizedError)?.errorDescription ?? error.localizedDescription)
+        }
+    }
+}
+
+/// Searchable list of the models at an OpenAI-compatible address.
+struct ModelBrowser: View {
+    let baseURL: String
+    let apiKey: String
+    let onPick: (String) -> Void
+    @Environment(\.dismiss) private var dismiss
+    @State private var models: [AIModelInfo] = []
+    @State private var loading = true
+    @State private var error: String?
+    @State private var search = ""
+    @State private var freeOnly = true
+    @State private var imagesOnly = true
+
+    private var shown: [AIModelInfo] {
+        models.filter { m in
+            (!freeOnly || m.free) && (!imagesOnly || m.images)
+                && (search.isEmpty || m.name.localizedCaseInsensitiveContains(search) || m.id.localizedCaseInsensitiveContains(search))
+        }
+    }
+
+    var body: some View {
+        NavigationStack {
+            List {
+                Section {
+                    Toggle("Free only", isOn: $freeOnly)
+                    Toggle("Reads photos (for meal logging)", isOn: $imagesOnly)
+                }
+                Section {
+                    if loading {
+                        HStack { ProgressView(); Text("Loading models…").foregroundStyle(.wText2) }
+                    } else if let error {
+                        Text(error).foregroundStyle(Palette.alert)
+                    } else if shown.isEmpty {
+                        Text("No models match.").foregroundStyle(.wText2)
+                    }
+                    ForEach(shown) { m in
+                        Button {
+                            onPick(m.id)
+                            dismiss()
+                        } label: {
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(m.name).font(.subheadline.weight(.semibold)).foregroundStyle(.wText)
+                                Text(m.id).font(.caption.monospaced()).foregroundStyle(.wText2)
+                            }
+                        }
+                    }
+                } footer: {
+                    if !loading && error == nil { Text("\(shown.count) of \(models.count) models. Free models have daily limits.") }
+                }
+            }
+            .searchable(text: $search, prompt: "Search models")
+            .navigationTitle("Models")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Close") { dismiss() } } }
+            .task {
+                do {
+                    models = try await AIClient.listModels(baseURL: baseURL, apiKey: apiKey.trimmingCharacters(in: .whitespacesAndNewlines))
+                    if models.isEmpty { error = "That address didn't return a model list." }
+                } catch {
+                    self.error = (error as? LocalizedError)?.errorDescription ?? error.localizedDescription
+                }
+                loading = false
+            }
         }
     }
 }
