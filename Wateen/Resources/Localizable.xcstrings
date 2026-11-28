@@ -10486,6 +10486,36 @@
           }
         }
       }
+    },
+    "Enter it by hand": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أدخله يدوي"
+          }
+        }
+      }
+    },
+    "Calories go up to 20,000 and each macro up to 2,000 g, with no negatives.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "السعرات لين 20,000 وكل عنصر غذائي لين 2,000 غ، وبدون أرقام بالسالب."
+          }
+        }
+      }
+    },
+    "Not in Open Food Facts yet. Enter it by hand and save it to My foods so the next scan finds it.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مو موجود في Open Food Facts للحين. أدخله يدوي واحفظه في أكلاتي عشان يلقاه المسح الجاي."
+          }
+        }
+      }
     }
   }
 }
