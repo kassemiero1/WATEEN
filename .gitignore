@@ -13,5 +13,3 @@ xcodebuild.log
 .DS_Store
 xcuserdata/
 
-# Pairing clips are Whoop renders: never commit them to this public repo.
-Wateen/Resources/Pairing/
