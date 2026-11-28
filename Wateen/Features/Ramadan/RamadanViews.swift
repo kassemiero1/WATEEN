@@ -18,7 +18,10 @@ enum RamadanSchedule {
         case .off: return false
         case .automatic:
             let adj = d.integer(forKey: SettingsKey.hijriAdjustment)
-            return HijriDate(now, adjustmentDays: adj).isRamadan
+            guard HijriDate(now, adjustmentDays: adj).isRamadan else { return false }
+            // After iftar on the last day the next morning is Eid: no suhoor countdown.
+            let day = FastingDay(now: now, suhoorEndMinutes: suhoorEnd, iftarMinutes: iftar(on: now), calendar: Fmt.calendar)
+            return day.state == .fasting || HijriDate(day.fastStart, adjustmentDays: adj).isRamadan
         }
     }
 
@@ -40,7 +43,7 @@ enum RamadanSchedule {
     }
 
     static func day(now: Date = .now) -> FastingDay {
-        FastingDay(now: now, suhoorEndMinutes: suhoorEnd, iftarMinutes: iftar(on: now))
+        FastingDay(now: now, suhoorEndMinutes: suhoorEnd, iftarMinutes: iftar(on: now), calendar: Fmt.calendar)
     }
 }
 
@@ -86,7 +89,15 @@ struct RamadanCard: View {
                         .frame(maxWidth: .infinity)
                 }
                 .buttonStyle(.wSecondary)
+                .disabled(!onLockScreen && !LiveActivities.enabled)
+                if !LiveActivities.enabled {
+                    Text("Turn on Live Activities for Wateen in the iPhone's Settings to show this on the Lock Screen.")
+                        .font(.caption).foregroundStyle(.wText3)
+                }
             }
         }
+        // The activity can end on its own (iftar, or swiped away): keep the button honest.
+        .onAppear { onLockScreen = LiveActivities.isRunning(.fasting) }
+        .onChange(of: now) { onLockScreen = LiveActivities.isRunning(.fasting) }
     }
 }

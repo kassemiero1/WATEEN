@@ -29,10 +29,12 @@ enum HealthSync {
     /// Asks for permission. Returns false when Health isn't usable in this build.
     /// Set when iOS says this install has no HealthKit entitlement (the
     /// sideloading tool's signing dropped it). Health is then hidden.
+    /// Tied to this build: installing a build signed with Health clears it.
     static var signingBlocked: Bool {
-        get { UserDefaults.standard.bool(forKey: "health.signingBlocked") }
-        set { UserDefaults.standard.set(newValue, forKey: "health.signingBlocked") }
+        get { UserDefaults.standard.string(forKey: "health.signingBlockedBuild") == build }
+        set { UserDefaults.standard.set(newValue ? build : nil, forKey: "health.signingBlockedBuild") }
     }
+    private static var build: String { Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? "?" }
 
     /// iOS only reveals write permission. True when any type Wateen saves is allowed.
     static var writeAuthorized: Bool {
@@ -49,14 +51,16 @@ enum HealthSync {
         guard isAvailable else { return false }
         do {
             // On an install signed without the Health permission iOS may never
-            // answer, so give up after 10 seconds instead of hanging.
+            // answer, so give up eventually. The call only returns once the
+            // person closes the permission sheet, so allow plenty of time, and
+            // don't treat a slow answer as a signing problem.
             let answered = try await withThrowingTaskGroup(of: Bool.self) { group in
                 group.addTask {
                     try await store.requestAuthorization(toShare: writeTypes, read: readTypes)
                     return true
                 }
                 group.addTask {
-                    try await Task.sleep(nanoseconds: 10_000_000_000)
+                    try await Task.sleep(nanoseconds: 120_000_000_000)
                     return false
                 }
                 let first = try await group.next() ?? false
@@ -64,7 +68,6 @@ enum HealthSync {
                 return first
             }
             guard answered else {
-                signingBlocked = true
                 lastProblem = tr("Apple Health didn't answer.") + " " + signingMessage
                 return false
             }

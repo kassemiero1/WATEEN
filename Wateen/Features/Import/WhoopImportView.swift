@@ -52,7 +52,11 @@ struct WhoopImportPanel: View {
                 .frame(maxWidth: .infinity)
             }
             .buttonStyle(.wSecondary)
-            .disabled(working)
+            // An import made in demo mode would land in the demo store and be deleted with it.
+            .disabled(working || DemoMode.isOn)
+            if DemoMode.isOn {
+                Text("Turn off Demo mode in Settings to import your own.").font(.footnote).foregroundStyle(.wText2)
+            }
 
             if let error {
                 Label(tr(error), systemImage: "exclamationmark.triangle.fill")

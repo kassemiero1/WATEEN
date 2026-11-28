@@ -105,7 +105,9 @@ enum Fmt {
 
     /// Signed difference with a real minus sign: "+0.3", "−0.2".
     static func signed(_ value: Double, _ digits: Int = 1) -> String {
-        (value >= 0 ? "+" : "−") + decimal(abs(value), digits)
+        // Round first, so -0.03 shows "0.0", not "−0.0".
+        let p = pow(10, Double(digits)), r = (value * p).rounded() / p
+        return (r > 0 ? "+" : r < 0 ? "−" : "") + decimal(abs(r), digits)
     }
 
     // MARK: Times and dates
@@ -169,10 +171,14 @@ extension Fmt {
     /// Water: "250 ml" / "250 مل", "1.25 L" / "1.25 لتر".
     static func water(_ ml: Double) -> String {
         guard ml >= 1000 else { return Self.ml(ml) }
+        return tr("%@ L", litres(ml))
+    }
+    /// Litres as a bare number, up to 2 decimals: 2.45, 2.5, 0.25.
+    static func litres(_ ml: Double) -> String {
         var s = decimal(ml / 1000, 2)
         while s.hasSuffix("0") { s.removeLast() }
         if s.hasSuffix(".") { s.removeLast() }
-        return tr("%@ L", s)
+        return s
     }
 }
 
@@ -212,12 +218,10 @@ extension Fmt {
 extension Fmt {
     /// File sizes: "12.4 MB" / "12.4 ميجابايت".
     static func bytes(_ count: Int64) -> String {
-        let f = ByteCountFormatter()
-        f.countStyle = .file
-        let s = f.string(fromByteCount: count)   // English, POSIX digits
-        guard arabic else { return s }
-        return s.replacingOccurrences(of: "bytes", with: "بايت").replacingOccurrences(of: "KB", with: "كيلوبايت")
-            .replacingOccurrences(of: "MB", with: "ميجابايت").replacingOccurrences(of: "GB", with: "جيجابايت")
-            .replacingOccurrences(of: "Zero", with: "0").latinDigits
+        // Built by hand: ByteCountFormatter follows the iPhone's locale (Arabic-Indic digits).
+        let units = arabic ? ["بايت", "كيلوبايت", "ميجابايت", "جيجابايت"] : ["bytes", "KB", "MB", "GB"]
+        var v = Double(count), i = 0
+        while v >= 1000 && i < units.count - 1 { v /= 1000; i += 1 }
+        return (i == 0 ? String(Int(v)) : decimal(v, v < 10 ? 1 : 0)) + " " + units[i]
     }
 }

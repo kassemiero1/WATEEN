@@ -44,14 +44,14 @@ private struct NutritionContent: View {
                 .font(.footnote.weight(.semibold)).foregroundStyle(.wText2)
                 .padding(.top, -Spacing.xxs)
 
-            let over = kcal > kcalGoal
+            let over = kcal.rounded() > kcalGoal.rounded()   // no red "+0" at 2,300.4 of 2,300
             RingSummary(progress: kcal / max(kcalGoal, 1), stops: over ? CategoryGradient.heartRate : CategoryGradient.nutrition,
                         headline: tr("%@ of %@ kcal", Fmt.number(kcal), Fmt.number(kcalGoal)),
-                        rows: [("Protein", tr("%lld / %lld g", Int(protein), Int(proteinGoal))),
-                               ("Carbs", tr("%lld / %lld g", Int(carbs), Int(carbsGoal))),
-                               ("Fat", tr("%lld / %lld g", Int(fat), Int(fatGoal)))]) {
+                        rows: [("Protein", tr("%lld / %lld g", Int(protein.rounded()), Int(proteinGoal.rounded()))),
+                               ("Carbs", tr("%lld / %lld g", Int(carbs.rounded()), Int(carbsGoal.rounded()))),
+                               ("Fat", tr("%lld / %lld g", Int(fat.rounded()), Int(fatGoal.rounded())))]) {
                 // Over the goal shows the real overage ("+15 سعرة زيادة"), never 0.
-                RingCenter(value: (over ? "+" : "") + Fmt.number(abs(kcalGoal - kcal)),
+                RingCenter(value: (over ? "+" : "") + Fmt.number(abs(kcalGoal - kcal).rounded()),
                            label: over ? "kcal over" : "kcal left")
             }
 

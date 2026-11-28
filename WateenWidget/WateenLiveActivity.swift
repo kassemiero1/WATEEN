@@ -7,7 +7,7 @@ import WidgetKit
 struct WateenLiveActivity: Widget {
     var body: some WidgetConfiguration {
         ActivityConfiguration(for: WateenActivityAttributes.self) { context in
-            LockScreenActivity(kind: context.attributes.kind, state: context.state)
+            LockScreenActivity(kind: context.attributes.kind, state: context.state, stale: context.isStale)
                 .padding(16)
                 .environment(\.locale, WL.locale)
                 .environment(\.layoutDirection, WL.arabic ? .rightToLeft : .leftToRight)
@@ -25,6 +25,7 @@ struct WateenLiveActivity: Widget {
                         .font(.title3.weight(.semibold)).monospacedDigit()
                         .multilineTextAlignment(.trailing)
                         .frame(maxWidth: 90)
+                        .wLocale()
                 }
                 DynamicIslandExpandedRegion(.bottom) {
                     VStack(alignment: .leading, spacing: 6) {
@@ -35,6 +36,7 @@ struct WateenLiveActivity: Widget {
                         } currentValueLabel: { EmptyView() }
                         .tint(colors(context.attributes.kind)[1])
                     }
+                    .wLocale()
                 }
             } compactLeading: {
                 Image(systemName: symbol(context.attributes.kind)).foregroundStyle(gradient(context.attributes.kind))
@@ -42,10 +44,19 @@ struct WateenLiveActivity: Widget {
                 Text(timerInterval: context.state.start...max(context.state.start, context.state.end), countsDown: true)
                     .monospacedDigit()
                     .frame(maxWidth: 56)
+                    .wLocale()
             } minimal: {
                 Image(systemName: symbol(context.attributes.kind)).foregroundStyle(gradient(context.attributes.kind))
             }
         }
+    }
+}
+
+extension View {
+    /// The app's language and digits in every Dynamic Island region.
+    func wLocale() -> some View {
+        environment(\.locale, WL.locale)
+            .environment(\.layoutDirection, WL.arabic ? .rightToLeft : .leftToRight)
     }
 }
 
@@ -66,6 +77,7 @@ private func gradient(_ kind: WateenActivityAttributes.Kind) -> LinearGradient {
 private struct LockScreenActivity: View {
     let kind: WateenActivityAttributes.Kind
     let state: WateenActivityAttributes.ContentState
+    var stale = false
 
     var body: some View {
         let range = state.start...max(state.start, state.end)
@@ -75,7 +87,14 @@ private struct LockScreenActivity: View {
                     .font(.headline)
                     .foregroundStyle(.white)
                 Spacer()
-                Text(timerInterval: range, countsDown: true)
+                Group {
+                    // After the end, say so instead of sitting at 0:00.
+                    if stale || state.end <= .now {
+                        Text(verbatim: WL.t(kind == .fasting ? "Iftar time" : "Done"))
+                    } else {
+                        Text(timerInterval: range, countsDown: true)
+                    }
+                }
                     .font(.title2.weight(.bold)).monospacedDigit()
                     .foregroundStyle(gradient(kind))
                     .multilineTextAlignment(.trailing)

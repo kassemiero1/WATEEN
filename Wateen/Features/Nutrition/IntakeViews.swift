@@ -71,7 +71,7 @@ struct IntakeSummary: View {
                     VStack(alignment: .leading, spacing: Spacing.xs) {
                         Text("Water").capsLabel()
                         HStack(alignment: .lastTextBaseline, spacing: 4) {
-                            Text(String(format: "%.1f", water / 1000)).metric(MetricSize.card).foregroundStyle(.wText)
+                            Text(Fmt.litres(water)).metric(MetricSize.card).foregroundStyle(.wText)
                             Text("/ " + Fmt.water(waterGoal)).capsLabel()
                         }
                         Meter(value: water / max(waterGoal, 1), stops: CategoryGradient.water, height: 6)

@@ -37,6 +37,7 @@ struct SettingsView: View {
     @AppStorage(SettingsKey.suhoorEnd) private var suhoorEnd = -1
     @AppStorage(SettingsKey.iftarTime) private var iftarTime = -1
     @AppStorage(SettingsKey.healthSync) private var healthSync = false
+    @AppStorage(BandStore.importStampKey) private var whoopStamp = 0.0
     @State private var healthNote: String?
 
     private var target: EnergyTarget {
@@ -73,7 +74,7 @@ struct SettingsView: View {
                     HStack {
                         Label("Import from Whoop", systemImage: "square.and.arrow.down")
                         Spacer()
-                        Text(BandStore.shared.savedImport() == nil ? "" : tr("Imported")).foregroundStyle(.secondary)
+                        Text(whoopStamp >= 0 && BandStore.shared.savedImport() == nil ? "" : tr("Imported")).foregroundStyle(.secondary)
                     }
                 }
                 NavigationLink { AppleHealthImportView() } label: {
@@ -129,8 +130,13 @@ struct SettingsView: View {
                 HStack(spacing: Spacing.m) {
                     ForEach(AppIconChoice.allCases) { choice in
                         Button {
+                            let previous = appIcon
                             appIcon = choice
-                            Task { iconError = !(await AppIconChoice.apply(choice)) }
+                            Task {
+                                let ok = await AppIconChoice.apply(choice)
+                                iconError = !ok
+                                if !ok { appIcon = previous }   // don't keep a choice iOS refused
+                            }
                         } label: {
                             VStack(spacing: 6) {
                                 Image(decorative: choice.preview)
@@ -182,8 +188,13 @@ struct SettingsView: View {
                     ForEach(WeightGoal.allCases) { Text(tr($0.title)).tag($0) }
                 }
                 Button(tr("Use %lld kcal · %lld g protein", Int(target.kcal), Int(target.proteinG))) {
-                    kcalGoal = target.kcal; proteinGoal = target.proteinG
-                    carbsGoal = target.carbsG; fatGoal = target.fatG
+                    // Keep within the steppers' ranges so the first tap doesn't jump.
+                    kcalGoal = min(max(target.kcal, 1200), 4500); proteinGoal = min(max(target.proteinG, 40), 300)
+                    carbsGoal = min(max(target.carbsG, 50), 500); fatGoal = min(max(target.fatG, 20), 200)
+                }
+                .disabled(sex == .unset)
+                if sex == .unset {
+                    Text("Set Sex above for an accurate target.").font(.caption).foregroundStyle(.wText2)
                 }
             } header: {
                 Text("Body and calories")

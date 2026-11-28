@@ -7,7 +7,8 @@ import WateenCore
 /// Band metrics show honest empty states until the band is paired.
 struct TodayView: View {
     @AppStorage(SettingsKey.hijriAdjustment) private var hijriAdjustment = 0
-    @State private var showSettings = false
+    // Scene storage: switching the language rebuilds the views, and Settings must stay open.
+    @SceneStorage("today.showSettings") private var showSettings = false
 
     var body: some View {
         TimelineView(.everyMinute) { context in
@@ -126,7 +127,10 @@ private struct TodayContent: View {
             .accessibilityElement(children: .combine)
 
             if RamadanSchedule.isActive(now: now) {
-                RamadanCard(now: now, waterToday: water)
+                // Water since the last iftar: the eating window runs past midnight.
+                let rDay = RamadanSchedule.day(now: now)
+                let windowStart = rDay.state == .eating ? rDay.iftar.addingTimeInterval(-86_400) : dayStart
+                RamadanCard(now: now, waterToday: entries.filter { $0.kind == .water && $0.date >= windowStart && $0.date <= now }.reduce(0) { $0 + $1.amount })
             }
 
             if MembershipCard.isVisible(now: now) {
@@ -263,7 +267,7 @@ private struct TodayContent: View {
                         Text(tr("of %lld kcal", Int(kcalGoal))).font(.caption).foregroundStyle(.wText2)
                     }
                     Meter(value: kcal / max(kcalGoal, 1), stops: CategoryGradient.nutrition)
-                    Text(tr("%lld of %lld g protein", Int(protein), Int(proteinGoal))).font(.caption).foregroundStyle(.wText2)
+                    Text(tr("%lld of %lld g protein", Int(protein.rounded()), Int(proteinGoal.rounded()))).font(.caption).foregroundStyle(.wText2)
                     Divider().overlay(.wSeparator)
                     HStack {
                         VStack(alignment: .leading, spacing: 4) {

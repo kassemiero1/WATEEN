@@ -6,7 +6,7 @@ import Compression
 /// Minimal ZIP reader for the Whoop data export: reads the central directory
 /// and returns stored or deflated files. No encryption, no ZIP64.
 public enum ZipReader {
-    public enum ZipError: Error, Equatable { case notZip, unsupported, corrupt }
+    public enum ZipError: Error, Equatable { case notZip, unsupported, corrupt, tooLarge }
 
     public static func files(in data: Data, maxFileSize: Int = 200_000_000,
                              only: ((String) -> Bool)? = nil) throws -> [String: Data] {
@@ -33,8 +33,13 @@ public enum ZipReader {
             guard p + 46 + nameLen <= b.count else { throw ZipError.corrupt }
             let name = String(decoding: b[(p + 46)..<(p + 46 + nameLen)], as: UTF8.self)
             p += 46 + nameLen + extraLen + commentLen
-            if name.hasSuffix("/") || size > maxFileSize { continue }
+            if name.hasSuffix("/") { continue }
             if let only, !only(name) { continue }
+            if size > maxFileSize {
+                // Say so when the file asked for is too big, instead of "not an export".
+                if only != nil { throw ZipError.tooLarge }
+                continue
+            }
             guard local + 30 <= b.count, b.u32(at: local) == 0x0403_4B50 else { throw ZipError.corrupt }
             let start = local + 30 + Int(b.u16(at: local + 26)) + Int(b.u16(at: local + 28))
             guard start + compressed <= b.count else { throw ZipError.corrupt }
@@ -51,12 +56,18 @@ public enum ZipReader {
     static func inflate(_ data: Data, size: Int) throws -> Data {
         #if canImport(Compression)
         if size == 0 { return Data() }
-        var dst = [UInt8](repeating: 0, count: size)
-        let n = data.withUnsafeBytes { src -> Int in
-            compression_decode_buffer(&dst, size, src.bindMemory(to: UInt8.self).baseAddress!, data.count, nil, COMPRESSION_ZLIB)
+        guard !data.isEmpty else { throw ZipError.corrupt }
+        // Decode straight into the result: one copy of the file, not two.
+        var out = Data(count: size)
+        let n = out.withUnsafeMutableBytes { dst -> Int in
+            data.withUnsafeBytes { src -> Int in
+                guard let d = dst.bindMemory(to: UInt8.self).baseAddress,
+                      let s = src.bindMemory(to: UInt8.self).baseAddress else { return 0 }
+                return compression_decode_buffer(d, size, s, data.count, nil, COMPRESSION_ZLIB)
+            }
         }
         guard n == size else { throw ZipError.corrupt }
-        return Data(dst)
+        return out
         #else
         throw ZipError.unsupported
         #endif

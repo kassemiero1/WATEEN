@@ -73,7 +73,8 @@ struct TodayRecoveryIntent: AppIntent {
 
     @MainActor
     func perform() async throws -> some IntentResult & ProvidesDialog & ReturnsValue<Int> {
-        guard let r = MorningSummary.latest, Fmt.calendar.isDateInToday(r.date) || r.recovery != nil else {
+        // Only this morning's record: an old score must not be read out as today's.
+        guard let r = MorningSummary.latest, Fmt.calendar.isDateInToday(r.date) else {
             return .result(value: 0, dialog: IntentDialog(stringLiteral: tr("No recovery yet. Wear the band tonight.")))
         }
         if r.notScored { return .result(value: 0, dialog: IntentDialog(stringLiteral: tr("Last night wasn't scored: the band had too little data."))) }

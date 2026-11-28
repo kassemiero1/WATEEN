@@ -10626,6 +10626,86 @@
           }
         }
       }
+    },
+    "Turn on Live Activities for Wateen in the iPhone's Settings to show this on the Lock Screen.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "فعّل الأنشطة المباشرة لوتين من إعدادات الآيفون عشان يطلع هذا على شاشة القفل."
+          }
+        }
+      }
+    },
+    "Set Sex above for an accurate target.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "حدد الجنس فوق عشان يكون الهدف دقيق."
+          }
+        }
+      }
+    },
+    "This export is too big to open inside the zip. Unzip it in Files, then choose export.xml.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الملف كبير مرة وما يفتح وهو مضغوط. فك ضغطه في تطبيق الملفات، وبعدين اختر export.xml."
+          }
+        }
+      }
+    },
+    "This backup is from a newer Wateen. Install the latest build first.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "هذي النسخة الاحتياطية من إصدار أحدث من وتين. ثبّت آخر إصدار أول."
+          }
+        }
+      }
+    },
+    "Turn off Demo mode in Settings to import your own.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أوقف الوضع التجريبي من الإعدادات عشان تستورد بياناتك."
+          }
+        }
+      }
+    },
+    "Already paired": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مقترن"
+          }
+        }
+      }
+    },
+    "Your band is set up. Tap the arrow to continue.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "سوارك جاهز. اضغط السهم عشان تكمل."
+          }
+        }
+      }
+    },
+    "Paired": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مقترن"
+          }
+        }
+      }
     }
   }
 }

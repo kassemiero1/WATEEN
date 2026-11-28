@@ -27,6 +27,8 @@ struct OnboardingView: View {
     @AppStorage(SettingsKey.activity) private var activity: ActivityLevel = .moderate
     @AppStorage(SettingsKey.weightGoal) private var weightGoal: WeightGoal = .maintain
     @AppStorage(SettingsKey.ramadanMode) private var ramadanMode: RamadanMode = .automatic
+    @AppStorage(BandStore.importStampKey) private var whoopStamp = 0.0
+    @State private var targetApplied = false
     @AppStorage(SettingsKey.aiConnected) private var aiConnected = false
     @AppStorage(SettingsKey.healthSync) private var healthSync = false
     @State private var healthNote: String?
@@ -124,7 +126,7 @@ struct OnboardingView: View {
         switch step {
         case .welcome: "Get started"
         case .band: "Pair later"
-        case .whoop: BandStore.shared.savedImport() == nil ? "Skip" : "Continue"
+        case .whoop: whoopStamp >= 0 && BandStore.shared.savedImport() == nil ? "Skip" : "Continue"
         case .ai: aiConnected ? "Continue" : "Skip for now"
         case .health: healthSync ? "Continue" : "Skip for now"
         case .done: "Open Wateen"
@@ -333,7 +335,8 @@ struct OnboardingView: View {
             }
         }
         .onAppear {
-            applyTarget()
+            // Once: coming Back to this step must not wipe the person's edits.
+            if !targetApplied { applyTarget(); targetApplied = true }
             if waterGoal == 2500 { waterGoal = (weightKg * 35 / 250).rounded() * 250 }
         }
         .onChange(of: activity) { applyTarget() }
@@ -355,7 +358,7 @@ struct OnboardingView: View {
                     healthBusy = true
                     Task {
                         defer { healthBusy = false }
-                        if await HealthSync.requestAccess() {
+                        if await HealthSync.requestAccess(), HealthSync.writeAuthorized {
                             healthSync = true
                             let body = await HealthSync.latestBody()
                             if let w = body.weightKg { weightKg = w.rounded() }
@@ -364,6 +367,7 @@ struct OnboardingView: View {
                                 ? "Connected. No weight or height in Health yet, so you'll enter them next."
                                 : "Connected. Weight and height filled in from Health."
                         } else {
+                            healthSync = false
                             healthNote = HealthSync.lastProblem ?? "Apple Health didn't allow access. You can try again later in Settings."
                         }
                     }

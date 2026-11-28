@@ -43,7 +43,10 @@ struct AppleHealthImportView: View {
                         Text(tr(working ? "Reading your export… this can take a minute" : result == nil ? "Choose the Health export" : "Import a newer export"))
                     }
                 }
-                .disabled(working)
+                .disabled(working || DemoMode.isOn)
+                if DemoMode.isOn {
+                    Text("Turn off Demo mode in Settings to import your own.").font(.footnote).foregroundStyle(.wText2)
+                }
                 if let error {
                     Label(tr(error), systemImage: "exclamationmark.triangle.fill")
                         .font(.footnote.weight(.semibold)).foregroundStyle(Palette.alert)
@@ -74,7 +77,9 @@ struct AppleHealthImportView: View {
                 } catch {
                     await MainActor.run {
                         working = false
-                        self.error = (error as? AppleHealthExport.ImportError) != nil || (error as? ZipReader.ZipError) != nil
+                        self.error = (error as? ZipReader.ZipError) == .tooLarge
+                            ? tr("This export is too big to open inside the zip. Unzip it in Files, then choose export.xml.")
+                            : (error as? AppleHealthExport.ImportError) != nil || (error as? ZipReader.ZipError) != nil
                             ? "That doesn't look like an Apple Health export. Choose export.zip, or export.xml inside it."
                             : tr("Couldn't read it: %@", error.localizedDescription)
                     }

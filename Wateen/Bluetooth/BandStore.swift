@@ -139,8 +139,12 @@ final class BandStore: @unchecked Sendable {
 
     /// Keeps the whole import, and adds its nights for baselines without
     /// replacing any night the band measured.
+    /// Bumped on every import change, so views showing "Imported" / "Skip" redraw.
+    static let importStampKey = "import.whoop.stamp"
+
     func saveImport(_ data: WhoopImport) {
         if let d = try? JSONEncoder().encode(data) { try? d.write(to: importURL, options: .atomic) }
+        UserDefaults.standard.set(Date.now.timeIntervalSince1970, forKey: Self.importStampKey)
         // Band nights win over Whoop's, Whoop's over Apple Health's.
         let cal = Fmt.calendar
         let current = nights().filter { $0.source != "whoop" }
@@ -163,8 +167,11 @@ final class BandStore: @unchecked Sendable {
 
     func removeImport() {
         try? FileManager.default.removeItem(at: importURL)
+        UserDefaults.standard.set(Date.now.timeIntervalSince1970, forKey: Self.importStampKey)
         let kept = nights().filter { $0.source != "whoop" }
         if let d = try? JSONEncoder().encode(kept) { try? d.write(to: nightsURL, options: .atomic) }
+        // Apple Health nights hidden behind Whoop's come back.
+        if let apple = savedAppleImport() { saveAppleImport(apple) }
     }
 
     // MARK: Apple Health import

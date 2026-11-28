@@ -45,11 +45,23 @@ enum WL {
     static var arabic: Bool { UserDefaults(suiteName: TodaySnapshot.appGroup)?.bool(forKey: "widget.arabic") ?? false }
     static var locale: Locale { Locale(identifier: arabic ? "ar_SA@calendar=gregorian;numbers=latn" : "en_SA") }
     static let ar: [String: String] = [
-        "kcal left": "سعرة باقية", "Iftar": "الإفطار", "Suhoor ends": "ينتهي السحور",
+        "kcal left": "سعرة باقية", "kcal over": "سعرة زيادة", "Iftar time": "وقت الإفطار", "Done": "انتهى", "Iftar": "الإفطار", "Suhoor ends": "ينتهي السحور",
         "Water": "الموية", "Protein": "البروتين", "L": "لتر", "g": "غ",
     ]
     static func t(_ s: String) -> String { arabic ? (ar[s] ?? s) : s }
-    static func d(_ v: Double) -> String { String(format: "%.1f", locale: Locale(identifier: "en_US_POSIX"), v) }
+    /// Litres like the app: 1.25, 2.5, 0.25 (no half-even rounding to 1.2).
+    static func litres(_ ml: Double) -> String {
+        var s = String(format: "%.2f", locale: Locale(identifier: "en_US_POSIX"), ml / 1000)
+        while s.hasSuffix("0") { s.removeLast() }
+        if s.hasSuffix(".") { s.removeLast() }
+        return s
+    }
+    static func whole(_ v: Double) -> Int { Int(v.rounded()) }
+    /// Readable text colours in both modes (the bright gradient stops are for fills only).
+    static let waterText = Color(uiColor: UIColor { $0.userInterfaceStyle == .dark
+        ? UIColor(red: 0.50, green: 0.83, blue: 0.96, alpha: 1) : UIColor(red: 0.04, green: 0.48, blue: 0.69, alpha: 1) })
+    static let caffeineText = Color(uiColor: UIColor { $0.userInterfaceStyle == .dark
+        ? UIColor(red: 1, green: 0.80, blue: 0.34, alpha: 1) : UIColor(red: 0.62, green: 0.40, blue: 0.05, alpha: 1) })
 }
 
 struct WateenWidgetView: View {
@@ -73,9 +85,11 @@ struct WateenWidgetView: View {
                     .stroke(AngularGradient(colors: W.nutrition, center: .center), style: StrokeStyle(lineWidth: 9, lineCap: .round))
                     .rotationEffect(.degrees(-90))
                 VStack(spacing: 0) {
-                    Text(verbatim: "\(Int(max(0, goal - kcal)))").font(.system(.title3, design: .rounded).weight(.bold)).monospacedDigit()
+                    // Over the goal shows the overage (+15), like the app, not 0.
+                    let over = kcal.rounded() > goal.rounded()
+                    Text(verbatim: (over ? "+" : "") + "\(WL.whole(abs(goal - kcal)))").font(.system(.title3, design: .rounded).weight(.bold)).monospacedDigit()
                         .minimumScaleFactor(0.6)
-                    Text(verbatim: WL.t("kcal left")).font(.caption2).foregroundStyle(.secondary)
+                    Text(verbatim: WL.t(over ? "kcal over" : "kcal left")).font(.caption2).foregroundStyle(.secondary)
                 }
             }
             .frame(width: family == .systemSmall ? 84 : 96, height: family == .systemSmall ? 84 : 96)
@@ -91,12 +105,12 @@ struct WateenWidgetView: View {
                         } icon: { Image(systemName: "moon.stars.fill").foregroundStyle(LinearGradient(colors: W.ai, startPoint: .leading, endPoint: .trailing)) }
                         .font(.caption.weight(.semibold))
                     }
-                    row(WL.t("Water"), "\(WL.d(water / 1000)) / \(WL.d(waterGoal / 1000)) \(WL.t("L"))", value: water / waterGoal, colors: W.water)
-                    row(WL.t("Protein"), "\(Int(today ? (s?.protein ?? 0) : 0)) / \(Int(s?.proteinGoal ?? 140)) \(WL.t("g"))",
+                    row(WL.t("Water"), "\(WL.litres(water)) / \(WL.litres(waterGoal)) \(WL.t("L"))", value: water / waterGoal, colors: W.water)
+                    row(WL.t("Protein"), "\(WL.whole(today ? (s?.protein ?? 0) : 0)) / \(WL.whole(s?.proteinGoal ?? 140)) \(WL.t("g"))",
                         value: (today ? (s?.protein ?? 0) : 0) / max(s?.proteinGoal ?? 140, 1), colors: W.nutrition)
                     HStack(spacing: 4) {
-                        Image(systemName: "cup.and.saucer.fill").foregroundStyle(W.nutrition[2])
-                        Text(verbatim: WL.arabic ? "\(Int(caffeine)) ملغ كافيين نشط" : "\(Int(caffeine)) mg caffeine active").foregroundStyle(.secondary)
+                        Image(systemName: "cup.and.saucer.fill").foregroundStyle(WL.caffeineText)
+                        Text(verbatim: WL.arabic ? "\(WL.whole(caffeine)) ملغ كافيين نشط" : "\(WL.whole(caffeine)) mg caffeine active").foregroundStyle(.secondary)
                     }
                     .font(.caption2)
                 }
@@ -105,8 +119,8 @@ struct WateenWidgetView: View {
         .overlay(alignment: .bottom) {
             if family == .systemSmall {
                 HStack(spacing: 8) {
-                    Label { Text(verbatim: "\(WL.d(water / 1000)) \(WL.t("L"))") } icon: { Image(systemName: "drop.fill") }.foregroundStyle(W.water[1])
-                    Label { Text(verbatim: "\(Int(caffeine))") } icon: { Image(systemName: "cup.and.saucer.fill") }.foregroundStyle(W.nutrition[2])
+                    Label { Text(verbatim: "\(WL.litres(water)) \(WL.t("L"))") } icon: { Image(systemName: "drop.fill") }.foregroundStyle(WL.waterText)
+                    Label { Text(verbatim: "\(WL.whole(caffeine))") } icon: { Image(systemName: "cup.and.saucer.fill") }.foregroundStyle(WL.caffeineText)
                 }
                 .font(.caption2.weight(.semibold))
                 .labelStyle(.titleAndIcon)

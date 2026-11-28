@@ -161,7 +161,10 @@ struct PairingFlow: View {
     }
 
     @ViewBuilder private var foundRow: some View {
-        if band.found.isEmpty {
+        if band.found.isEmpty && band.isPaired {
+            // A connected band doesn't advertise, so it would never be "found" again.
+            bandRow(title: "Already paired", detail: "Your band is set up. Tap the arrow to continue.", trailing: "Paired", selected: true)
+        } else if band.found.isEmpty {
             bandRow(title: "Looking for your band…",
                     detail: bluetoothNote ?? "Keep it close, with the blue light blinking", trailing: nil, selected: false)
         } else {
@@ -253,7 +256,7 @@ struct PairingFlow: View {
                 .opacity(ready ? 1 : 0.45)
                 .contentTransition(.opacity)
                 .accessibilityHidden(true)
-            NextRing(fill: fill, ready: ready) { next() }
+            NextRing(fill: fill, ready: ready && (page < Self.pages.count - 1 || !band.found.isEmpty || band.isPaired)) { next() }
                 .accessibilityLabel(tr(current.button))
         }
     }
@@ -274,6 +277,8 @@ struct PairingFlow: View {
 
     private func next() {
         guard ready else { return }
+        // Pairing with nothing found would finish as if it worked; "Pair later" is for skipping.
+        if page == Self.pages.count - 1 && band.found.isEmpty && !band.isPaired { return }
         if page == Self.pages.count - 1 {
             if let id = chosen ?? band.found.first?.id { band.connect(id: id) } else { band.stopScanning() }
             onFinish(); return
