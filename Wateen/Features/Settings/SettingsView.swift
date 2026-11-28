@@ -64,6 +64,18 @@ struct SettingsView: View {
             }
 
             Section {
+                NavigationLink { WhoopImportView() } label: {
+                    HStack {
+                        Label("Import from Whoop", systemImage: "square.and.arrow.down")
+                        Spacer()
+                        Text(BandStore.shared.savedImport() == nil ? "" : "Imported").foregroundStyle(.secondary)
+                    }
+                }
+            } footer: {
+                Text("Moving from the Whoop app? Bring your history over from its data export.")
+            }
+
+            Section {
                 Toggle("Save logs to Apple Health", isOn: $healthSync)
                     .disabled(!HealthSync.isAvailable)
                     .onChange(of: healthSync) {

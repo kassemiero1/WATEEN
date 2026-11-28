@@ -183,7 +183,7 @@ enum CSV {
         f.locale = Locale(identifier: "en_US_POSIX")
         f.dateFormat = $0
         return f
-    }()
+    }
 
     /// Export times are local wall-clock times; they're read in this iPhone's time zone.
     static func date(_ s: String) -> Date? {

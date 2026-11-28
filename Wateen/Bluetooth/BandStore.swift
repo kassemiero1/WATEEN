@@ -98,6 +98,32 @@ final class BandStore: @unchecked Sendable {
         if let d = try? JSONEncoder().encode(Array(all.suffix(120))) { try? d.write(to: nightsURL, options: .atomic) }
     }
 
+    // MARK: Whoop import
+
+    private var importURL: URL { folder.appendingPathComponent("whoop-import.json") }
+
+    /// Keeps the whole import, and adds its nights for baselines without
+    /// replacing any night the band measured.
+    func saveImport(_ data: WhoopImport) {
+        if let d = try? JSONEncoder().encode(data) { try? d.write(to: importURL, options: .atomic) }
+        let measured = nights().filter { !$0.isImported }
+        let cal = Calendar.current
+        let imported = data.nights.filter { n in !measured.contains { cal.isDate($0.outOfBed, inSameDayAs: n.outOfBed) } }
+        let all = (measured + imported).sorted { $0.outOfBed < $1.outOfBed }
+        if let d = try? JSONEncoder().encode(Array(all.suffix(120))) { try? d.write(to: nightsURL, options: .atomic) }
+    }
+
+    func savedImport() -> WhoopImport? {
+        guard let d = try? Data(contentsOf: importURL) else { return nil }
+        return try? JSONDecoder().decode(WhoopImport.self, from: d)
+    }
+
+    func removeImport() {
+        try? FileManager.default.removeItem(at: importURL)
+        let kept = nights().filter { !$0.isImported }
+        if let d = try? JSONEncoder().encode(kept) { try? d.write(to: nightsURL, options: .atomic) }
+    }
+
     // MARK: Files
 
     var files: [URL] {

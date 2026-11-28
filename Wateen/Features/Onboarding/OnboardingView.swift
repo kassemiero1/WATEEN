@@ -5,7 +5,7 @@ import WateenCore
 /// body basics, goals, pair the band. Everything is stored on the iPhone and can
 /// be changed later in Settings, where setup can also be run again.
 struct OnboardingView: View {
-    enum Step: Int, CaseIterable { case welcome, sex, features, health, body, goals, ai, band, done }
+    enum Step: Int, CaseIterable { case welcome, sex, features, health, body, goals, ai, band, whoop, done }
 
     @Environment(\.dismiss) private var dismiss
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -77,6 +77,7 @@ struct OnboardingView: View {
         case .ai: .coach
         case .health: .sleep
         case .band: .strain
+        case .whoop: .sleep
         }
     }
 
@@ -109,7 +110,6 @@ struct OnboardingView: View {
             }
             .buttonStyle(.wPrimary)
             .disabled(step == .sex && sex == .unset)
-            .opacity(step == .sex && sex == .unset ? 0.4 : 1)
         }
         .sensoryFeedback(.selection, trigger: step)
     }
@@ -118,6 +118,7 @@ struct OnboardingView: View {
         switch step {
         case .welcome: "Get started"
         case .band: "Pair later"
+        case .whoop: BandStore.shared.savedImport() == nil ? "Skip" : "Continue"
         case .ai: aiConnected ? "Continue" : "Skip for now"
         case .health: healthSync ? "Continue" : "Skip for now"
         case .done: "Open Wateen"
@@ -156,6 +157,7 @@ struct OnboardingView: View {
         case .health: healthStep
         case .ai: aiStep
         case .band: EmptyView()
+        case .whoop: whoopStep
         case .done: doneStep
         }
     }
@@ -382,6 +384,17 @@ struct OnboardingView: View {
             stepper()
         }
         .padding(.vertical, 10)
+    }
+
+    private var whoopStep: some View {
+        ScrollView {
+            stepLayout(title: "Coming from Whoop?", subtitle: "Optional. Import your Whoop history so recovery has a baseline from day one. You can do this later in Settings.") {
+                WhoopImportPanel()
+                    .padding(Spacing.m)
+                    .background(.wSurface, in: RoundedRectangle(cornerRadius: Radius.card, style: .continuous))
+            }
+        }
+        .scrollIndicators(.hidden)
     }
 
     private var doneStep: some View {
