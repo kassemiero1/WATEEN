@@ -93,7 +93,8 @@ final class BandInsights: ObservableObject {
 
         var history = store.nights()
         var night: SleepNight?
-        if let n = SleepAnalyzer.analyze(epochs), n.outOfBed > dayStart.addingTimeInterval(-3 * 3600) {
+        let choice = BakeoffStore.choice
+        if let n = choice.night(from: epochs), n.outOfBed > dayStart.addingTimeInterval(-3 * 3600) {
             night = n
             store.upsert(n)
             history = store.nights()
@@ -107,14 +108,18 @@ final class BandInsights: ObservableObject {
             let aware = Baseline.cycleAware(history: past, cycle: cycle, tonight: n.inBed)
             baseline = aware.baseline; cycleMatched = aware.matched
         }
-        let recovery = night.flatMap { RecoveryScore(night: $0, baseline: baseline, sleepNeedHours: baseNeed) }
+        let recovery = night.flatMap { n in
+            choice.recovery(base: RecoveryScore(night: n, baseline: baseline, sleepNeedHours: baseNeed),
+                            night: n, history: past, needHours: baseNeed)
+        }
 
         // Strain counts from waking (or midnight) to now.
         let from = max(dayStart, night?.outOfBed ?? dayStart)
         let dayEpochs = epochs.filter { $0.start >= from }
         let resting = night?.restingHR ?? baseline.restingHR?.mean ?? 60
         let strain: StrainScore? = dayEpochs.compactMap(\.bpm).count >= 20
-            ? StrainScore(epochs: dayEpochs, restingHR: resting, age: age, female: female) : nil
+            ? choice.strain(base: StrainScore(epochs: dayEpochs, restingHR: resting, age: age, female: female),
+                            epochs: dayEpochs, restingHR: resting, age: age, female: female) : nil
         let stepCount = epochs.filter { $0.start >= dayStart }.reduce(0) { $0 + $1.steps }
         let need = history.isEmpty ? nil : SleepNeed.hours(base: baseNeed, strain: strain?.strain, recentNights: history)
 

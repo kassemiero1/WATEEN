@@ -62,3 +62,12 @@ extension SleepNight {
         return nil
     }
 }
+
+extension SleepNight {
+    /// A copy with other HRV and resting HR values (bake-off methods).
+    public func with(rmssd newRMSSD: Double?, restingHR newRHR: Double?) -> SleepNight {
+        SleepNight(inBed: inBed, outOfBed: outOfBed, stages: stages, asleepMinutes: asleepMinutes, efficiency: efficiency,
+                   latencyMinutes: latencyMinutes, wakeups: wakeups, minutes: minutes, rmssd: newRMSSD, restingHR: newRHR,
+                   skinTemp: skinTemp, source: source, liveOnly: liveOnly, coverage: coverage, hrvCoverage: hrvCoverage)
+    }
+}

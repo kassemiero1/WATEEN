@@ -42,7 +42,7 @@ public struct Baseline: Sendable, Equatable {
 }
 
 public struct RecoveryScore: Sendable, Equatable {
-    public let score: Int
+    public private(set) var score: Int
     public let hrvZ: Double
     public let rhrZ: Double
     public let sleepScore: Double
@@ -60,12 +60,17 @@ public struct RecoveryScore: Sendable, Equatable {
         tempDelta = night.skinTemp.flatMap { t in baseline.skinTemp.map { t - $0 } }
     }
 
+    /// The same drivers with another method's score (bake-off).
+    public func overriding(score s: Int) -> RecoveryScore {
+        var c = self; c.score = min(99, max(1, s)); return c
+    }
+
     public enum Level: String, Sendable { case low, medium, high }
     public var level: Level { score >= 67 ? .high : score >= 34 ? .medium : .low }
 }
 
 public struct StrainScore: Sendable, Equatable {
-    public let strain: Double
+    public private(set) var strain: Double
     public let trimp: Double
     /// Minutes in zones 1-5 (50-60 ... 90-100 % of HR max).
     public let zoneMinutes: [Double]
@@ -88,6 +93,11 @@ public struct StrainScore: Sendable, Equatable {
         trimp = t
         strain = (21 * (1 - exp(-t / 250)) * 10).rounded() / 10
         zoneMinutes = zones
+    }
+
+    /// The same zones with another method's strain (bake-off).
+    public func overriding(strain s: Double) -> StrainScore {
+        var c = self; c.strain = (min(21, max(0, s)) * 10).rounded() / 10; return c
     }
 }
 

@@ -30,6 +30,8 @@ public struct AppleHealthImport: Codable, Sendable {
     public var nights: [SleepNight]
     public var days: [AppleHealthDay]
     public var recordsRead: Int
+    /// Whoop's own numbers and stage timelines, when Whoop writes to Apple Health.
+    public var whoopReference: [ReferenceDay]?
 
     public var first: Date? { days.map(\.day).min() }
     public var last: Date? { days.map(\.day).max() }
@@ -69,6 +71,9 @@ public enum AppleHealthExport {
         var resting: [Date: [Double]] = [:]
         var sdnn: [Date: [Double]] = [:]
         var weight: [Date: Double] = [:]
+        var whoopSleep: [SleepSample] = []
+        var whoopRHR: [Date: Double] = [:]
+        var whoopHRV: [Date: Double] = [:]
         let fmt: DateFormatter
 
         init(calendar: Calendar) {
@@ -91,6 +96,16 @@ public enum AppleHealthExport {
             let source = a["sourceName"] ?? "?"
             let value = a["value"] ?? ""
             let day = cal.startOfDay(for: s)
+            if source.lowercased().contains("whoop") {
+                switch type {
+                case "HKCategoryTypeIdentifierSleepAnalysis":
+                    whoopSleep.append(SleepSample(start: s, end: e, value: value, source: source))
+                case "HKQuantityTypeIdentifierRestingHeartRate": whoopRHR[day] = Double(value)
+                // Whoop's HRV (RMSSD) is filed under Health's SDNN type.
+                case "HKQuantityTypeIdentifierHeartRateVariabilitySDNN": whoopHRV[day] = Double(value)
+                default: break
+                }
+            }
             switch type {
             case "HKCategoryTypeIdentifierSleepAnalysis":
                 sleep.append(SleepSample(start: s, end: e, value: value, source: source))
@@ -120,7 +135,16 @@ public enum AppleHealthExport {
                 AppleHealthDay(day: d, steps: steps[d]?.values.max(), activeKcal: kcal[d]?.values.max(),
                                restingHR: resting[d].flatMap(Stats.mean), sdnn: sdnn[d].flatMap(Stats.mean), weightKg: weight[d])
             }
-            return AppleHealthImport(nights: AppleHealthExport.nights(from: sleep), days: days, recordsRead: count)
+            var refs: [Date: ReferenceDay] = [:]
+            for n in AppleHealthExport.nights(from: whoopSleep, minAsleep: 60) {
+                let d = cal.startOfDay(for: n.outOfBed)
+                refs[d] = ReferenceDay(wakeDay: d, asleepMinutes: n.asleepMinutes,
+                                       stages: ReferenceStages.from(night: n, calendar: cal), sources: ["apple-health"])
+            }
+            for (d, v) in whoopRHR { refs[d, default: ReferenceDay(wakeDay: d, sources: ["apple-health"])].restingHR = v }
+            for (d, v) in whoopHRV { refs[d, default: ReferenceDay(wakeDay: d, sources: ["apple-health"])].hrv = v }
+            return AppleHealthImport(nights: AppleHealthExport.nights(from: sleep), days: days, recordsRead: count,
+                                     whoopReference: refs.isEmpty ? nil : refs.values.sorted { $0.wakeDay < $1.wakeDay })
         }
     }
 
@@ -136,7 +160,7 @@ public enum AppleHealthExport {
     }
 
     /// Groups samples into nights (gaps over 3 h split them), one source per night.
-    static func nights(from samples: [SleepSample]) -> [SleepNight] {
+    static func nights(from samples: [SleepSample], minAsleep: Double = 180) -> [SleepNight] {
         let sorted = samples.sorted { $0.start < $1.start }
         var groups: [[SleepSample]] = []
         var end = Date.distantPast
@@ -152,7 +176,7 @@ public enum AppleHealthExport {
             }
             guard let best = bySource.values.max(by: { asleep($0) < asleep($1) }) else { return nil }
             let asleepMin = asleep(best) / 60
-            guard asleepMin >= 180 else { return nil }
+            guard asleepMin >= minAsleep else { return nil }
             let inBed = best.map(\.start).min()!, out = best.map(\.end).max()!
             // One stage per 30 s epoch; the most specific sample wins (stages over "in bed").
             let n = Int(out.timeIntervalSince(inBed) / 30)

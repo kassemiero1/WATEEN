@@ -604,3 +604,66 @@ final class AppleHealthImportTests: XCTestCase {
         XCTAssertThrowsError(try AppleHealthExport.parse(Data("<foo/>".utf8)))
     }
 }
+
+final class BakeoffTests: XCTestCase {
+    let start = Date(timeIntervalSince1970: 1_800_000_000)
+
+    func testScreenshotReplyParsesAndScores() {
+        var cal = Calendar(identifier: .gregorian)
+        cal.timeZone = TimeZone(identifier: "Asia/Riyadh")!
+        let wake: Date = cal.date(from: DateComponents(year: 2026, month: 12, day: 8, hour: 7))!
+        let reply = """
+        Here you go: {"segments":[{"stage":"awake","start":"23:10","end":"23:30"},{"stage":"light","start":"23:30","end":"01:00"},
+        {"stage":"SWS","start":"01:00","end":"02:00"},{"stage":"rem","start":"02:00","end":"06:40"}]}
+        """
+        guard let ref = ReferenceStages.parse(reply, wakeDay: wake, calendar: cal) else { return XCTFail("no parse") }
+        XCTAssertEqual(ref.segments.count, 4)
+        XCTAssertEqual(ref.asleepMinutes, 430, accuracy: 0.1)
+        XCTAssertEqual(ref.minutes(.deep), 60, accuracy: 0.1)
+        XCTAssertTrue(ref.start! < cal.startOfDay(for: wake))
+    }
+
+    func testKappaIsOneForIdenticalAndLowForShuffled() {
+        let a: [SleepStage] = (0..<200).map { i in SleepStage.allCases[(i / 10) % 4] }
+        let same = StageAgreement.score(a.map { ($0, $0) })
+        XCTAssertEqual(same?.agreement ?? 0, 1, accuracy: 0.001)
+        XCTAssertEqual(same?.kappa ?? 0, 1, accuracy: 0.001)
+        let shifted = StageAgreement.score(zip(a, a.dropFirst(20) + a.prefix(20)).map { ($0, $1) })
+        XCTAssertLessThan(shifted?.kappa ?? 1, 0.2)
+    }
+
+    func testEveryMetricGetsABoardAndWateenScores() {
+        var nights: [BakeoffNight] = []
+        var refs: [Date: ReferenceDay] = [:]
+        let cal = Calendar(identifier: .gregorian)
+        for d in 0..<5 {
+            let s: Date = start.addingTimeInterval(Double(d) * 86400)
+            let epochs = syntheticDay(start: s)
+            guard let n = SleepAnalyzer.analyze(epochs) else { return XCTFail("no night") }
+            let day = cal.startOfDay(for: n.outOfBed)
+            nights.append(BakeoffNight(wakeDay: day, sleepWindow: epochs, dayEpochs: Array(epochs.suffix(120))))
+            refs[day] = ReferenceDay(wakeDay: day, hrv: 50, restingHR: 52, asleepMinutes: 420, strain: 5)
+        }
+        let boards = Bakeoff.run(nights: nights, references: refs, age: 30, female: false, needHours: 8, calendar: cal)
+        XCTAssertEqual(boards.count, BakeoffMetric.allCases.count)
+        let sleep = boards.first { $0.metric == .sleepTime }!
+        XCTAssertEqual(sleep.versions.first?.pairs, 5)
+        let hrv = boards.first { $0.metric == .hrv }!
+        XCTAssertGreaterThan(hrv.versions.first?.pairs ?? 0, 0)
+        XCTAssertNil(hrv.winner)
+        XCTAssertEqual(hrv.inUse(manual: nil).id, "hrv.wateen.1")
+        XCTAssertEqual(hrv.inUse(manual: "hrv.noop.1").id, "hrv.noop.1")
+    }
+
+    func testStrainMethodsRankHardDayAboveEasyDay() {
+        func day(_ hr: Double) -> [Epoch] {
+            (0..<240).map { Epoch(start: start.addingTimeInterval(Double($0) * 30), bpm: hr, rr: [], movement: 0.3,
+                                  steps: 2, skinTemp: nil, motion: .wake) }
+        }
+        for (info, fn) in StrainMethods.all {
+            let easy = fn(day(70), 55, 30, false) ?? 0
+            let hard = fn(day(165), 55, 30, false) ?? 0
+            XCTAssertGreaterThan(hard, easy, info.id)
+        }
+    }
+}
