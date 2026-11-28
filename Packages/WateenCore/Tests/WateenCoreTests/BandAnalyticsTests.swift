@@ -326,10 +326,13 @@ final class AppGroupTests: XCTestCase {
 final class RecoveryHistoryTests: XCTestCase {
     func testScoresNeedThreeEarlierNights() {
         let t0 = Date(timeIntervalSince1970: 1_800_000_000)
-        let nights = (0..<6).map { i in
-            SleepNight(inBed: t0.addingTimeInterval(Double(i) * 86400), outOfBed: t0.addingTimeInterval(Double(i) * 86400 + 28000),
-                       stages: [], asleepMinutes: 450, efficiency: 0.9, latencyMinutes: 0, wakeups: 0, minutes: [:],
-                       rmssd: 60 + Double(i % 3) * 4, restingHR: 52 + Double(i % 2), skinTemp: nil)
+        var nights: [SleepNight] = []
+        for i in 0..<6 {
+            let start: Date = t0.addingTimeInterval(Double(i) * 86400)
+            let hrv: Double = 60 + Double(i % 3) * 4
+            let rhr: Double = 52 + Double(i % 2)
+            nights.append(SleepNight(inBed: start, outOfBed: start.addingTimeInterval(28000), stages: [], asleepMinutes: 450,
+                                     efficiency: 0.9, latencyMinutes: 0, wakeups: 0, minutes: [:], rmssd: hrv, restingHR: rhr, skinTemp: nil))
         }
         XCTAssertEqual(RecoveryHistory.scores(nights: nights, sleepNeedHours: 8).count, 3)
     }
