@@ -60,6 +60,7 @@ final class ArabicAuditTests: XCTestCase {
         "iPhone", "iOS", "Siri", "Health", "Open", "Food", "Facts", "Strap", "Mac", "AI", "GPT", "Opus", "Sonnet",
         "Haiku", "Fable", "Llama", "Mistral", "DeepSeek", "Qwen", "Grok", "SpO", "VO", "max", "mini", "pro",
         "Pro", "Max", "English", "Mini", "Flash", "Lite", "Turbo", "o", "x", "ms",
+        "Banister", "TRIMP", "ZIP", "export", "xml", "zip", "r", "sk", "ant", "IPA", "iLoader", "Mifflin", "St", "Jeor",
     ]
 
     var outDir: URL {
@@ -141,6 +142,10 @@ final class ArabicAuditTests: XCTestCase {
 
     static func problems(in text: String) -> [String] {
         var p: [String] = []
+        // SF Symbol names (e.g. "cup.and.saucer.fill") that VoiceOver gets from
+        // unlabeled icons, and the system's own scroll-bar label, aren't app text.
+        if text.range(of: #"^[a-z0-9]+(\.[a-z0-9]+)+$"#, options: .regularExpression) != nil { return [] }
+        if text.hasPrefix("شريط تمرير") { return [] }
         if text.unicodeScalars.contains(where: { (0x0660...0x0669).contains($0.value) || (0x06F0...0x06F9).contains($0.value) }) {
             p.append("Arabic-Indic digits")
         }

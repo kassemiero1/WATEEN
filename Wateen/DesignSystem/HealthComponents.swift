@@ -184,7 +184,7 @@ struct ClaimChip: View {
                 case .pattern: RoundedRectangle(cornerRadius: 6).fill(CategoryGradient.ai[1].opacity(0.16))
                 }
             }
-            .accessibilityLabel(kind.rawValue)
+            .accessibilityLabel(tr(kind.rawValue))
     }
 }
 

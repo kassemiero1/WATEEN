@@ -38,7 +38,7 @@ struct AIConnectPanel: View {
                                     in: RoundedRectangle(cornerRadius: 14, style: .continuous))
                     }
                     .buttonStyle(.plain)
-                    .accessibilityLabel("\(tr(p.title)), \(p.company)")
+                    .accessibilityLabel("\(tr(p.title)), \(tr(p.company))")
                     .accessibilityAddTraits(provider == p ? .isSelected : [])
                 }
             }

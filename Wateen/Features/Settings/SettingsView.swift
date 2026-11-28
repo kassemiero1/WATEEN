@@ -133,7 +133,7 @@ struct SettingsView: View {
                             Task { iconError = !(await AppIconChoice.apply(choice)) }
                         } label: {
                             VStack(spacing: 6) {
-                                Image(choice.preview)
+                                Image(decorative: choice.preview)
                                     .resizable()
                                     .frame(width: 60, height: 60)
                                     .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))

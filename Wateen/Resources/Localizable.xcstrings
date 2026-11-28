@@ -1877,7 +1877,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "تقلّب النبض لآخر 30 ليلة"
+            "value": "تقلّب النبض آخر 30 ليلة"
           }
         }
       }
@@ -4498,7 +4498,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "الإجهاد والتعافي لآخر 7 أيام"
+            "value": "الإجهاد والتعافي آخر 7 أيام"
           }
         }
       }
@@ -10047,6 +10047,36 @@
           "stringUnit": {
             "state": "translated",
             "value": "غير متاح"
+          }
+        }
+      }
+    },
+    "OpenAI-compatible API": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "خدمة متوافقة مع OpenAI"
+          }
+        }
+      }
+    },
+    "r = %@": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "معامل الارتباط %@"
+          }
+        }
+      }
+    },
+    "Last night %@": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "البارحة %@"
           }
         }
       }

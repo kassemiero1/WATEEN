@@ -75,8 +75,16 @@ struct ComparisonView: View {
 
     private func detail(_ a: MetricAgreement) -> String {
         let unit = a.unit.isEmpty ? "" : " " + tr(a.unit)
-        var s = tr("Wateen reads %@ on average, typically %@ apart", Fmt.signed(a.meanDiff) + unit, Fmt.decimal(a.meanAbsDiff) + unit)
-        if let r = a.correlation { s += String(format: " · r = %.2f", r) }
+        let mean: String, spread: String
+        if a.unit == "h" {
+            mean = (a.meanDiff >= 0 ? "+" : "−") + Fmt.duration(hours: abs(a.meanDiff))
+            spread = Fmt.duration(hours: a.meanAbsDiff)
+        } else {
+            mean = Fmt.signed(a.meanDiff) + unit
+            spread = Fmt.decimal(a.meanAbsDiff) + unit
+        }
+        var s = tr("Wateen reads %@ on average, typically %@ apart", mean, spread)
+        if let r = a.correlation { s += " · " + tr("r = %@", Fmt.decimal(r, 2)) }
         return s
     }
 
