@@ -245,7 +245,10 @@ final class AIModelListTests: XCTestCase {
            "architecture":{"input_modalities":["text","image"],"output_modalities":["text"]}},
           {"id":"openai/gpt-4o-mini","name":"GPT-4o mini","pricing":{"prompt":"0.00000015","completion":"0.0000006"},
            "architecture":{"input_modalities":["text","image"],"output_modalities":["text"]}},
-          {"id":"x/voice","name":"Voice","architecture":{"output_modalities":["audio"]}}
+          {"id":"x/voice","name":"Voice","architecture":{"output_modalities":["audio"]}},
+          {"id":"antdigital/lingdt-decision-fast-1.0:free","name":"LingDT Decision Fast 1.0 (free)","pricing":{"prompt":"0","completion":"0"},
+           "architecture":{"input_modalities":["text"],"output_modalities":["text"]}},
+          {"id":"nvidia/nemotron-3.5-embed-8b:free","name":"Nemotron 3.5 Embed 8B (free)","architecture":{"output_modalities":["text"]}}
         ]}
         """
         let list = AIModelInfo.parseList(Data(json.utf8))

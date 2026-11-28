@@ -97,6 +97,8 @@ public enum AIError: LocalizedError, Equatable {
         case .badURL: "That address doesn't look right."
         case .http(401, _), .http(403, _): "The key was rejected. Check it and try again."
         case .http(429, _): "The provider says you've hit a limit or are out of credit."
+        case .http(let code, let message) where message.contains("chat/completions"):
+            "That model can't chat (\(code)). Pick a chat model instead, for example with Browse models."
         case .http(let code, let message): "The provider returned an error (\(code)). \(message)"
         case .refused: "The model declined to answer that."
         case .emptyReply: "The provider sent back an empty answer."
