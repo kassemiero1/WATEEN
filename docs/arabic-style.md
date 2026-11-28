@@ -43,7 +43,8 @@ local to be understood across Saudi Arabia.
 - REM = نوم الأحلام (never «أحلام» alone), Deep = عميق, Light = خفيف, Awake = صاحي.
 - Band = السوار, Sensor = الحساس, Strap = السير, Pair = اقرن, Sync = زامن.
 - Claim tags: Measured = مقاس, Estimate = تقدير, Pattern = نمط; "Likely related, not proven" = غالباً له علاقة، بس مو مثبت.
-- Brand and tech names stay in Latin script: Whoop, Apple Health stays تطبيق الصحة, iPhone in prose = الآيفون.
+- Brand and product names stay as they are, in Latin script: Whoop, Apple Health (never «تطبيق الصحة»), Siri. iPhone in prose = الآيفون.
+- Short UI labels and statuses use standard forms, not dialect: متصل / غير متصل / غير متاح / غير مقترن / تشغيل / إيقاف (not مربوط / مو مربوط / مو متاح / مطفي / شغّال). Dialect belongs in conversational text: greetings, Coach, tips, explanations (Mazen, 2026-11-28).
 - The person is addressed in the masculine by default; cycle-tracking text addresses women (سجّلي، تلبسين).
 
 ## Numbers, dates and units
