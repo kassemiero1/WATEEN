@@ -352,3 +352,51 @@ final class InstantResponseTests: XCTestCase {
         XCTAssertNil(InstantResponse.evaluate(at: t, records: Array(recs.prefix(500))))
     }
 }
+
+final class PatternTests: XCTestCase {
+    func testPermutationSeparatesRealEffect() {
+        let a: [Double] = [40, 42, 38, 41, 39, 43]
+        let b: [Double] = [60, 62, 58, 61, 59, 63]
+        XCTAssertLessThan(PatternEngine.permutationP(a, b), 0.01)
+        let c: [Double] = [50, 52, 48, 51, 49, 53]
+        let d: [Double] = [51, 49, 52, 50, 48, 53]
+        XCTAssertGreaterThan(PatternEngine.permutationP(c, d), 0.3)
+    }
+
+    func testLateMealPattern() {
+        let cal = Calendar(identifier: .gregorian)
+        let t0 = Date(timeIntervalSince1970: 1_800_000_000)
+        var nights: [SleepNight] = []
+        var events: [PatternEngine.Event] = []
+        for i in 0..<12 {
+            let bed: Date = t0.addingTimeInterval(Double(i) * 86400)
+            let late = i % 2 == 0
+            let deep: Double = late ? 60 + Double(i % 3) : 95 + Double(i % 3)
+            nights.append(SleepNight(inBed: bed, outOfBed: bed.addingTimeInterval(27000), stages: [], asleepMinutes: 420, efficiency: 0.9,
+                                     latencyMinutes: 10, wakeups: 0, minutes: [.deep: deep], rmssd: 60, restingHR: 52, skinTemp: nil))
+            let meal: Date = late ? bed.addingTimeInterval(-3600) : bed.addingTimeInterval(-5 * 3600)
+            events.append(PatternEngine.Event(kind: .meal, time: meal))
+        }
+        let results = PatternEngine.run(nights: nights, events: events, days: [], calendar: cal)
+        let r = results.first { $0.id == "late-meal-deep" }
+        XCTAssertNotNil(r)
+        XCTAssertEqual(r?.strength, 3)
+        XCTAssertEqual(r?.hitRate ?? 0, 1, accuracy: 0.001)
+    }
+
+    func testExperimentBeforeAndDuring() {
+        let t0 = Date(timeIntervalSince1970: 1_800_000_000)
+        let start = t0.addingTimeInterval(14 * 86400)
+        var nights: [SleepNight] = []
+        for i in 0..<28 {
+            let bed: Date = t0.addingTimeInterval(Double(i) * 86400)
+            let hrv: Double = i >= 14 ? 70 + Double(i % 3) : 55 + Double(i % 3)
+            nights.append(SleepNight(inBed: bed, outOfBed: bed.addingTimeInterval(27000), stages: [], asleepMinutes: 420, efficiency: 0.9,
+                                     latencyMinutes: 10, wakeups: 0, minutes: [:], rmssd: hrv, restingHR: 52, skinTemp: nil))
+        }
+        let e = Experiment(name: "No caffeine after 2 PM", metric: .hrv, start: start)
+        let r = e.result(nights: nights)
+        XCTAssertNotNil(r)
+        XCTAssertGreaterThan(r?.delta ?? 0, 10)
+    }
+}
