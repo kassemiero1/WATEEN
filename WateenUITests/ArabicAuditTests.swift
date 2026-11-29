@@ -50,6 +50,7 @@ final class ArabicAuditTests: XCTestCase {
         ("comparison", ["-wateen.ui.screen", "comparison"]),
         ("screenshotImport", ["-wateen.ui.screen", "screenshotImport"]),
         ("coach", ["-wateen.ui.screen", "coach"]),
+        ("coach-week", ["-wateen.ui.screen", "coach", "-wateen.ui.intake", "1", "-ai.connected", "YES"]),
         ("settings", ["-wateen.ui.screen", "settings"]),
         ("ai", ["-wateen.ui.screen", "ai"]),
         ("whoopImport", ["-wateen.ui.screen", "whoopImport"]),

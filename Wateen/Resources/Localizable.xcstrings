@@ -10740,6 +10740,17 @@
           }
         }
       }
+    },
+    "Writing your report…": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "جاري كتابة تقريرك…"
+          }
+        }
+      }
     }
   }
 }
