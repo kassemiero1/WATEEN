@@ -4,7 +4,20 @@ plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
     id("org.jetbrains.kotlin.plugin.compose")
+    id("com.google.devtools.ksp")
 }
+
+// The iPhone app's string catalog and food library go into the APK as they
+// are, so both apps show the same text and foods.
+val sharedAssets = layout.buildDirectory.dir("generated/wateen-assets")
+val copySharedAssets = tasks.register<Copy>("copySharedAssets") {
+    from(rootProject.file("../Wateen/Resources/Localizable.xcstrings"))
+    from(rootProject.file("../Packages/WateenCore/Sources/WateenCore/Nutrition/FoodLibraryData.swift")) {
+        rename { "FoodLibraryData.txt" }
+    }
+    into(sharedAssets)
+}
+tasks.named("preBuild") { dependsOn(copySharedAssets) }
 
 // CI passes the run number so every build installs over the last one.
 val buildNumber = (System.getenv("GITHUB_RUN_NUMBER") ?: "1").toInt()
@@ -42,6 +55,8 @@ android {
         }
     }
 
+    sourceSets["main"].assets.srcDir(sharedAssets)
+
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
@@ -74,6 +89,10 @@ dependencies {
     implementation("androidx.activity:activity-compose:1.10.1")
     implementation("androidx.core:core-ktx:1.15.0")
     implementation("androidx.lifecycle:lifecycle-runtime-compose:2.8.7")
+    implementation("androidx.compose.material:material-icons-extended")
+    implementation("androidx.room:room-runtime:2.7.1")
+    implementation("androidx.room:room-ktx:2.7.1")
+    ksp("androidx.room:room-compiler:2.7.1")
 
     testImplementation("junit:junit:4.13.2")
     testImplementation("androidx.test:core:1.6.1")

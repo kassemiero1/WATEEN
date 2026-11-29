@@ -50,16 +50,73 @@ object WhoopFrame {
     }
 }
 
-/** The commands the band test uses. Command numbers from BandAlarm.swift. */
+/** Vibration shape (BandAlarm.swift). [47, 152] is the observed single buzz. */
+data class HapticPattern(val effects: List<Int>, val loopControl: Int = 0, val repeats: Int) {
+    val isValid: Boolean get() = effects.size <= 8 && effects.all { it in 0..251 } && repeats in 0..7
+    internal val effectBytes: ByteArray get() = ByteArray(8) { (effects.getOrNull(it) ?: 0).toByte() }
+
+    companion object {
+        val notification = HapticPattern(listOf(47, 152), repeats = 0)
+        val gentle = HapticPattern(listOf(47, 152), repeats = 3)
+        val strong = HapticPattern(listOf(47, 152), repeats = 7)
+    }
+}
+
+/** One alarm slot on the band. */
+data class BandAlarmRecord(
+    val id: Int = 1,
+    val fireAt: com.wateen.core.time.Date,
+    val pattern: HapticPattern = HapticPattern.strong,
+    val duration: Int = 60,
+    val crescendo: Boolean = false,
+) {
+    val isValid: Boolean get() = id in 1..6 && pattern.isValid && (pattern.repeats != 7 || duration in 30..120)
+}
+
+/** Safe commands only: nothing that can wipe, reboot or load firmware. */
 sealed class BandCommand(val number: Int) {
     abstract val body: ByteArray
 
+    class SetAlarm(val alarm: BandAlarmRecord) : BandCommand(66) {
+        override val body: ByteArray get() {
+            val seconds = maxOf(0.0, kotlin.math.floor(alarm.fireAt.t)).toLong()
+            return bytesOf(4, alarm.id) + seconds.le32() + 0.le16() + alarm.pattern.effectBytes +
+                alarm.pattern.loopControl.le16() + bytesOf(alarm.pattern.repeats, alarm.duration, if (alarm.crescendo) 1 else 0)
+        }
+    }
+    class ReadAlarm(val id: Int) : BandCommand(67) { override val body get() = bytesOf(4, id) }
+    class DisableAlarm(val id: Int) : BandCommand(69) { override val body get() = bytesOf(2, id) }
+    object DisableAllAlarms : BandCommand(69) { override val body get() = bytesOf(2, 255) }
+    class RunHaptics(val pattern: HapticPattern) : BandCommand(19) {
+        override val body get() = bytesOf(1) + pattern.effectBytes + pattern.loopControl.le16() + bytesOf(pattern.repeats)
+    }
+    object StopHaptics : BandCommand(122) { override val body get() = bytesOf(1) }
     /** Revision 1 gives the known 16-byte CLIENT_HELLO. */
-    object Hello : BandCommand(145) { override val body = bytesOf(1) }
-    object Battery : BandCommand(26) { override val body = bytesOf(0) }
-    object StartHistory : BandCommand(22) { override val body = bytesOf(0) }
+    object Hello : BandCommand(145) { override val body get() = bytesOf(1) }
+    object Battery : BandCommand(26) { override val body get() = bytesOf(0) }
+    object DataRange : BandCommand(34) { override val body get() = bytesOf(0) }
+    object StartHistory : BandCommand(22) { override val body get() = bytesOf(0) }
     /** Lets the band delete a history chunk. Guest mode never sends it. */
-    class HistoryAck(val token: ByteArray) : BandCommand(23) { override val body = bytesOf(1) + token }
+    class HistoryAck(val token: ByteArray) : BandCommand(23) { override val body get() = bytesOf(1) + token }
+    class RealtimeHR(val on: Boolean) : BandCommand(3) { override val body get() = bytesOf(if (on) 1 else 0) }
+
+    /** Commands that change the band (never sent in guest or listen-only mode). */
+    val writes: Boolean get() = this is SetAlarm || this is DisableAlarm || this is DisableAllAlarms ||
+        this is RunHaptics || this is StopHaptics || this is HistoryAck
 
     fun frame(sequence: Int): ByteArray = WhoopFrame.command(number, sequence, body)
+}
+
+/** What the person sets in the app. The band only holds the next occurrence. */
+data class WakeAlarm(val hour: Int, val minute: Int, val weekdays: Set<Int> = emptySet()) {
+    fun nextOccurrence(after: com.wateen.core.time.Date, calendar: com.wateen.core.time.WCalendar = com.wateen.core.time.WCalendar.current): com.wateen.core.time.Date? {
+        val start = calendar.startOfDay(after)
+        for (offset in 0..7) {
+            val day = calendar.addingDays(offset, start)
+            val candidate = calendar.bySetting(hour, minute, 0, day)
+            if (candidate <= after.addingTimeInterval(1.0)) continue
+            if (weekdays.isEmpty() || calendar.weekday(candidate) in weekdays) return candidate
+        }
+        return null
+    }
 }

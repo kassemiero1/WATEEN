@@ -102,6 +102,49 @@ object HeartRateDecoder {
     }
 }
 
+enum class MotionState(val raw: Int) {
+    WAKE(0), STILL(1), SLEEP(2), UP(3);
+    companion object { fun of(raw: Int) = entries.firstOrNull { it.raw == raw } }
+}
+
+/** One second of band data (R18 layout on 5.0). */
+data class BandRecord(
+    val time: com.wateen.core.time.Date,
+    val bpm: Int?,
+    val rr: List<Double> = emptyList(),
+    val steps: Int? = null,
+    /** 0 still, 1 walk, 2 run. */
+    val activity: Int? = null,
+    val skinTemp: Double? = null,
+    val motion: MotionState? = null,
+    /** Gravity-removed acceleration (g), a movement proxy. */
+    val accel: Double? = null,
+)
+
+object HistoryDecoder {
+    val known = setOf(18)
+
+    fun record(p: WhoopPacket): BandRecord? {
+        if (p.kind != WhoopPacket.Kind.HISTORY || p.seq != 18 || p.raw.size < 124) return null
+        val r = p.raw
+        val unix = r.u32(15)
+        if (unix <= 1_500_000_000L) return null
+        val n = minOf(r.u8(23), 4)
+        val rr = (0 until n).mapNotNull { i -> r.u16(24 + 2 * i).takeIf { it != 0 }?.let(HeartRateDecoder::rrMs) }
+        val hr = r.u8(22)
+        val temp = r.u16(73) / 100.0
+        val accel = java.lang.Float.intBitsToFloat(r.u32(41).toInt()).toDouble()
+        return BandRecord(
+            time = com.wateen.core.time.Date(unix.toDouble()),
+            bpm = if (hr in 25..230) hr else null, rr = rr,
+            steps = r.u16(57), activity = r.u8(63),
+            skinTemp = if (temp in 5.0..45.0) temp else null,
+            motion = MotionState.of((r.u8(81) shr 4) and 0x03),
+            accel = if (accel.isFinite() && kotlin.math.abs(accel) < 16) kotlin.math.abs(accel) else null,
+        )
+    }
+}
+
 /** History metadata (type 49): START, END with the 8-byte ack token, COMPLETE. verify. */
 sealed class HistoryMeta {
     object Start : HistoryMeta()
@@ -165,5 +208,35 @@ class FirmwareVersion private constructor(val parts: List<Int>) : Comparable<Fir
             val p = s?.split(Regex("[^0-9]+"))?.filter { it.isNotEmpty() }?.mapNotNull { it.toIntOrNull() } ?: return null
             return if (p.size >= 2) FirmwareVersion(p) else null
         }
+    }
+}
+
+/** Decides whether the band is withholding data. Wateen never forges or replays the token. */
+class LockDetector {
+    sealed class State { object Unknown : State(); object Unlocked : State(); data class Locked(val reason: String) : State() }
+    var state: State = State.Unknown; private set
+    private var historyRequestedAt: com.wateen.core.time.Date? = null
+    private var gotHistory = false
+    private var consoleSaysLocked = false
+
+    fun historyRequested(at: com.wateen.core.time.Date) { historyRequestedAt = at; gotHistory = false }
+    fun sawHistoryData() { gotHistory = true; state = State.Unlocked }
+
+    fun console(text: String) {
+        val t = text.lowercase()
+        if ("unlocked" in t) consoleSaysLocked = false
+        else if ("lock" in t && ("locked" in t || "status" in t)) consoleSaysLocked = true
+    }
+
+    fun evaluate(now: com.wateen.core.time.Date, firmware: FirmwareVersion?, timeout: Double = 45.0): State {
+        if (gotHistory) { state = State.Unlocked; return state }
+        val asked = historyRequestedAt ?: return state
+        if (now.timeIntervalSince(asked) < timeout) return state
+        state = when {
+            consoleSaysLocked -> State.Locked("The band reports it is locked.")
+            firmware?.mayNeedToken == true -> State.Locked("Firmware $firmware holds back history without the official app's token.")
+            else -> State.Locked("The band answered but sent no history.")
+        }
+        return state
     }
 }

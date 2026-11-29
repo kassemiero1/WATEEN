@@ -15,34 +15,31 @@ import androidx.activity.enableEdgeToEdge
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.core.content.ContextCompat
 import com.wateen.android.ble.BandTester
+import com.wateen.android.data.S
 import com.wateen.android.ui.BandTestScreen
 import com.wateen.android.ui.WateenTheme
 
 class MainActivity : ComponentActivity() {
-    private lateinit var prefs: AppPrefs
     private lateinit var tester: BandTester
     /** Bumped on every resume so the screen re-reads permissions and battery settings. */
     private val resumeTick = mutableIntStateOf(0)
 
     override fun attachBaseContext(newBase: Context) {
-        super.attachBaseContext(AppPrefs.localized(newBase))
+        super.attachBaseContext(WateenApp.localized(newBase))
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
-        prefs = AppPrefs(this)
         tester = BandTester(this)
         setContent {
-            WateenTheme(appearance = prefs.appearance, arabicDigits = prefs.language == "ar" && prefs.arabicDigits) {
+            WateenTheme(appearance = S.appearanceRaw, arabicDigits = com.wateen.android.l10n.L10n.arabicDigits) {
                 BandTestScreen(
                     tester = tester,
-                    prefs = prefs,
                     resumeTick = resumeTick.intValue,
                     hasPermission = ::hasBluetoothPermission,
                     batteryUnrestricted = ::batteryUnrestricted,
                     openBatterySettings = ::openBatterySettings,
-                    restart = { recreate() },
                 )
             }
         }

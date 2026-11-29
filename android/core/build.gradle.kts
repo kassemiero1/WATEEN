@@ -14,6 +14,9 @@ java {
 kotlin { compilerOptions { jvmTarget.set(JvmTarget.JVM_17) } }
 
 dependencies {
+    // org.json is part of Android; the JVM tests need their own copy.
+    compileOnly("org.json:json:20240303")
+    testImplementation("org.json:json:20240303")
     testImplementation(kotlin("test"))
     testImplementation("junit:junit:4.13.2")
 }

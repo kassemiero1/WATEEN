@@ -56,7 +56,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.wateen.android.AppPrefs
+import com.wateen.android.data.S
 import com.wateen.android.BuildConfig
 import com.wateen.android.R
 import com.wateen.android.ble.BandTestState
@@ -73,18 +73,16 @@ private data class Step(val label: String, val detail: String?, val status: Step
 @Composable
 fun BandTestScreen(
     tester: BandTester,
-    prefs: AppPrefs,
     resumeTick: Int,
     hasPermission: () -> Boolean,
     batteryUnrestricted: () -> Boolean,
     openBatterySettings: () -> Unit,
-    restart: () -> Unit,
+    onBack: (() -> Unit)? = null,
 ) {
     val c = W.colors
     val context = LocalContext.current
     val state by tester.state.collectAsState()
-    var mode by remember { mutableIntStateOf(prefs.testMode) }
-    var showSettings by remember { mutableStateOf(false) }
+    var mode by remember { mutableIntStateOf(S.bandTestMode.coerceIn(0, 2)) }
     // Re-read on resume (after the permission or battery screens).
     val permission = remember(resumeTick, state.running) { hasPermission() }
     val unrestricted = remember(resumeTick) { batteryUnrestricted() }
@@ -113,7 +111,7 @@ fun BandTestScreen(
     BandTestContent(
         state = state,
         mode = mode,
-        onMode = { mode = it; prefs.testMode = it },
+        onMode = { mode = it; S.bandTestMode = it },
         permission = permission,
         bluetoothOn = bluetoothOn,
         unrestricted = unrestricted,
@@ -121,9 +119,7 @@ fun BandTestScreen(
         onStartStop = startOrStop,
         onAllowBackground = openBatterySettings,
         onSendReport = { TestReport.share(context, TestReport.build(context, tester, state, unrestricted), title) },
-        settingsOpen = showSettings,
-        onToggleSettings = { showSettings = !showSettings },
-        settings = { SettingsCard(prefs, restart = restart, onDone = { showSettings = false }) },
+        onBack = onBack,
     )
 }
 
@@ -140,9 +136,7 @@ fun BandTestContent(
     onStartStop: () -> Unit,
     onAllowBackground: () -> Unit,
     onSendReport: () -> Unit,
-    settingsOpen: Boolean,
-    onToggleSettings: () -> Unit,
-    settings: @Composable () -> Unit,
+    onBack: (() -> Unit)? = null,
 ) {
     val c = W.colors
     val steps = buildSteps(state, permission, bluetoothOn, unrestricted)
@@ -160,12 +154,8 @@ fun BandTestContent(
                 WText(stringResource(R.string.app_name), size = 24.sp, weight = FontWeight.Bold,
                     style = androidx.compose.ui.text.TextStyle(fontFamily = ElMessiri))
                 Spacer(Modifier.weight(1f))
-                IconButton(onClick = onToggleSettings) {
-                    Icon(Icons.Filled.Settings, contentDescription = stringResource(R.string.settings), tint = c.textSecondary)
-                }
+                if (onBack != null) LinkButton(com.wateen.android.l10n.tr("Done"), onClick = onBack)
             }
-
-            AnimatedVisibility(settingsOpen) { settings() }
 
             Spacer(Modifier.height(20.dp))
             WText(stringResource(R.string.band_test_title), size = 34.sp, weight = FontWeight.Bold)
@@ -189,7 +179,7 @@ fun BandTestContent(
             ModePicker(mode, enabled = !state.running, onSelect = onMode)
 
             Spacer(Modifier.height(16.dp))
-            PrimaryButton(stringResource(if (state.running) R.string.stop else R.string.start), onClick = onStartStop)
+            PrimaryButton(stringResource(if (state.running) R.string.stop else R.string.start), Modifier.fillMaxWidth(), onClick = onStartStop)
 
             if (!permission && !state.running) {
                 Spacer(Modifier.height(8.dp))
@@ -217,11 +207,11 @@ fun BandTestContent(
 
             if (!unrestricted) {
                 Spacer(Modifier.height(12.dp))
-                SecondaryButton(stringResource(R.string.allow_background), onClick = onAllowBackground)
+                SecondaryButton(stringResource(R.string.allow_background), Modifier.fillMaxWidth(), onClick = onAllowBackground)
             }
 
             Spacer(Modifier.height(24.dp))
-            SecondaryButton(stringResource(R.string.send_report), onClick = onSendReport)
+            SecondaryButton(stringResource(R.string.send_report), Modifier.fillMaxWidth(), onClick = onSendReport)
             Spacer(Modifier.height(8.dp))
             WText(stringResource(R.string.report_note), color = c.textTertiary, size = 13.sp, lineHeight = 18.sp)
 
@@ -411,74 +401,5 @@ private fun ModePicker(selected: Int, enabled: Boolean, onSelect: (Int) -> Unit)
 private fun Notice(text: String, tint: Color) {
     Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(tint.copy(alpha = 0.12f)).padding(14.dp)) {
         WText(text, color = tint, size = 15.sp, lineHeight = 20.sp)
-    }
-}
-
-@Composable
-fun PrimaryButton(label: String, onClick: () -> Unit) {
-    val c = W.colors
-    Box(
-        Modifier.fillMaxWidth().height(54.dp).clip(RoundedCornerShape(16.dp)).background(c.ink)
-            .clickable(role = Role.Button, onClick = onClick).semantics { contentDescription = label },
-        contentAlignment = Alignment.Center,
-    ) { WText(label, color = c.onInk, size = 17.sp, weight = FontWeight.SemiBold) }
-}
-
-@Composable
-fun SecondaryButton(label: String, onClick: () -> Unit) {
-    val c = W.colors
-    Box(
-        Modifier.fillMaxWidth().height(50.dp).clip(RoundedCornerShape(16.dp)).background(c.surface)
-            .border(1.dp, c.separator, RoundedCornerShape(16.dp))
-            .clickable(role = Role.Button, onClick = onClick),
-        contentAlignment = Alignment.Center,
-    ) { WText(label, color = c.textPrimary, size = 16.sp, weight = FontWeight.Medium) }
-}
-
-@Composable
-fun SettingsCard(prefs: AppPrefs, restart: () -> Unit, onDone: () -> Unit) {
-    val c = W.colors
-    Column(Modifier.padding(top = 12.dp)) {
-        Card {
-            Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
-                WText(stringResource(R.string.settings), size = 18.sp, weight = FontWeight.Bold)
-                Segmented(stringResource(R.string.language), listOf("English", "العربية"),
-                    if (prefs.language == "ar") 1 else 0) { prefs.language = if (it == 1) "ar" else "en"; restart() }
-                if (prefs.language == "ar") {
-                    Segmented(stringResource(R.string.digits), listOf("123", "١٢٣"), if (prefs.arabicDigits) 1 else 0) {
-                        prefs.arabicDigits = it == 1; restart()
-                    }
-                }
-                val looks = listOf("auto", "light", "dark")
-                Segmented(stringResource(R.string.appearance),
-                    listOf(stringResource(R.string.automatic), stringResource(R.string.light), stringResource(R.string.dark)),
-                    looks.indexOf(prefs.appearance).coerceAtLeast(0)) { prefs.appearance = looks[it]; restart() }
-                WText(stringResource(R.string.done), color = c.brand, weight = FontWeight.SemiBold,
-                    modifier = Modifier.clickable(role = Role.Button, onClick = onDone).padding(vertical = 4.dp))
-            }
-        }
-    }
-}
-
-/** Segmented control. Option labels are shown exactly (no digit conversion), so "123" stays a sample. */
-@Composable
-private fun Segmented(title: String, options: List<String>, selected: Int, onSelect: (Int) -> Unit) {
-    val c = W.colors
-    Column {
-        WText(title, size = 13.sp, weight = FontWeight.SemiBold, color = c.textSecondary, modifier = Modifier.padding(bottom = 6.dp))
-        Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(c.raised).padding(3.dp)) {
-            options.forEachIndexed { i, label ->
-                val on = i == selected
-                Box(
-                    Modifier.weight(1f).height(36.dp).clip(RoundedCornerShape(10.dp))
-                        .background(if (on) c.surface else Color.Transparent)
-                        .clickable(role = Role.Tab) { if (!on) onSelect(i) },
-                    contentAlignment = Alignment.Center,
-                ) {
-                    androidx.compose.material3.Text(label, color = if (on) c.textPrimary else c.textSecondary, fontSize = 14.sp,
-                        fontWeight = if (on) FontWeight.SemiBold else FontWeight.Normal)
-                }
-            }
-        }
     }
 }

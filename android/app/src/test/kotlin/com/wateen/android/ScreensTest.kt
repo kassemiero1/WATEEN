@@ -1,11 +1,12 @@
 package com.wateen.android
 
 import androidx.test.core.app.ApplicationProvider
+import com.wateen.android.data.Prefs
+import com.wateen.android.l10n.L10n
 import com.github.takahirom.roborazzi.captureRoboImage
 import com.wateen.android.ble.BandTestState
 import com.wateen.android.ble.Phase
 import com.wateen.android.ui.BandTestContent
-import com.wateen.android.ui.SettingsCard
 import com.wateen.android.ui.WateenTheme
 import com.wateen.core.band.BandVariant
 import org.junit.Test
@@ -30,16 +31,15 @@ class ScreensTest {
 
     private fun shot(name: String, state: BandTestState, appearance: String, arabicDigits: Boolean = false,
                      permission: Boolean = true, unrestricted: Boolean = false, settings: Boolean = false) {
-        val prefs = AppPrefs(ApplicationProvider.getApplicationContext())
-        if (settings) prefs.language = "ar"
+        val ctx = ApplicationProvider.getApplicationContext<android.content.Context>()
+        Prefs.init(ctx); L10n.init(ctx)
+        L10n.set(arabic = name.contains("arabic"), arabicDigits = arabicDigits)
         captureRoboImage("build/screens/$name.png") {
             WateenTheme(appearance = appearance, arabicDigits = arabicDigits) {
                 BandTestContent(
                     state = state, mode = state.mode, onMode = {}, permission = permission, bluetoothOn = true,
                     unrestricted = unrestricted, liveFresh = state.liveBpm != null,
                     onStartStop = {}, onAllowBackground = {}, onSendReport = {},
-                    settingsOpen = settings, onToggleSettings = {},
-                    settings = { SettingsCard(prefs, restart = {}, onDone = {}) },
                 )
             }
         }

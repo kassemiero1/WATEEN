@@ -37,10 +37,14 @@ data class WateenColors(
     val activity: Color,
     val nutrition: Color,
     val ai: Color,
+    val water: Color,
     val caution: Color,
     val alert: Color,
     val dark: Boolean,
-)
+) {
+    val strain: Color get() = activity
+    val caffeine: Color get() = nutrition
+}
 
 private fun c(hex: Long, alpha: Float = 1f) = Color(0xFF000000 or hex).copy(alpha = alpha)
 
@@ -50,7 +54,7 @@ val LightColors = WateenColors(
     textPrimary = c(0x17171A), textSecondary = c(0x5F5E66), textTertiary = c(0x8C8A93),
     ink = c(0x17171A), onInk = c(0xFFFFFF), brand = c(0x5A45D6),
     recovery = c(0x0B7F86), sleep = c(0xC2414F), hrv = c(0x5A45D6), heartRate = c(0xB9531A),
-    activity = c(0x1F62D6), nutrition = c(0x8C6400), ai = c(0x5A45D6),
+    activity = c(0x1F62D6), nutrition = c(0x8C6400), ai = c(0x5A45D6), water = c(0x0A7AAF),
     caution = c(0xA86F00), alert = c(0xC8373D), dark = false,
 )
 
@@ -60,20 +64,45 @@ val DarkColors = WateenColors(
     textPrimary = c(0xF4F1EC), textSecondary = c(0xA9A7AE), textTertiary = c(0x85838B),
     ink = c(0xF4F1EC), onInk = c(0x0F1012), brand = c(0xB4A2FF),
     recovery = c(0x5FE0CF), sleep = c(0xFF9C8A), hrv = c(0xB4A2FF), heartRate = c(0xFFB066),
-    activity = c(0x7DBBFF), nutrition = c(0xFFD36B), ai = c(0xB4A2FF),
+    activity = c(0x7DBBFF), nutrition = c(0xFFD36B), ai = c(0xB4A2FF), water = c(0x7FD4F5),
     caution = c(0xE8B04A), alert = c(0xFF6B6E), dark = true,
 )
 
 /** Three-stop category gradients, soft to deep. Same in light and dark. */
 object CategoryGradient {
     val recovery = listOf(c(0x9BF0D4), c(0x3CCFC4), c(0x1F9AAE))
+    val sleep = listOf(c(0xFFC59E), c(0xFF8C7A), c(0xF06292))
+    val hrv = listOf(c(0xC9B8FF), c(0x9278FF), c(0x5B4BDB))
     val heartRate = listOf(c(0xFFD27A), c(0xFF9A4D), c(0xFF6A5C))
-    val ai = listOf(c(0xA98BFF), c(0x7C7CFF), c(0x4A9BFF))
     val activity = listOf(c(0x9EDCFF), c(0x4AA8FF), c(0x2F6BFF))
+    val nutrition = listOf(c(0xFFE9A0), c(0xFFCB57), c(0xE9A23B))
+    val ai = listOf(c(0xA98BFF), c(0x7C7CFF), c(0x4A9BFF))
+    val water = listOf(c(0xB5ECFF), c(0x4FC3F7))
+    val strain get() = activity
+    val caffeine get() = nutrition
+}
+
+/** Sleep stages, from the sleep gradient. */
+object StageColor {
+    val deep get() = CategoryGradient.sleep[2]
+    val rem get() = CategoryGradient.sleep[1]
+    val light get() = CategoryGradient.sleep[0]
+}
+
+/** Heart-rate zones 1-5, light gold to red. */
+val ZoneColors = listOf(c(0xFFE2A3), c(0xFFD27A), c(0xFF9A4D), c(0xFF7A55), c(0xFF5A5A))
+
+/** Each screen's single glow, at the top. Lab has none. */
+enum class GlowStyle(val colors: List<Color>, val strength: Float = 1f) {
+    TODAY(listOf(c(0x3CCFC4), c(0x9278FF), c(0xFF8C7A))),
+    SLEEP(listOf(c(0xFF8C7A), c(0x9278FF), c(0xF06292))),
+    STRAIN(listOf(c(0x4AA8FF), c(0x3CCFC4))),
+    NUTRITION(listOf(c(0xFFCB57), c(0xFF9A4D))),
+    COACH(listOf(c(0xA98BFF), c(0x4A9BFF)), 0.7f),
 }
 
 /** The Today glow: recovery, AI violet, sleep coral. */
-val TodayGlow = listOf(c(0x3CCFC4), c(0x9278FF), c(0xFF8C7A))
+val TodayGlow = GlowStyle.TODAY.colors
 
 val LocalWateen = staticCompositionLocalOf { LightColors }
 /** True when numbers should show as ١٢٣. */
