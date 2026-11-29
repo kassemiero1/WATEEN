@@ -252,6 +252,8 @@ private fun PairedCards(band: WhoopBle) {
         }
     }
 
+    if (band.variant.hasECG) ECGCard { nav.push("ecg") { ECGScreen() } }
+
     Card {
         Column(verticalArrangement = Arrangement.spacedBy(Spacing.s)) {
             CardTitle("Sync", Sym("arrow.triangle.2.circlepath"), c.recovery)

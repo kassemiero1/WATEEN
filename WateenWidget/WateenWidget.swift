@@ -179,6 +179,7 @@ struct WateenTodayWidget: Widget {
 struct WateenWidgets: WidgetBundle {
     var body: some Widget {
         WateenTodayWidget()
+        WateenBodyWidget()
         WateenLiveActivity()
     }
 }

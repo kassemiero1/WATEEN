@@ -67,4 +67,6 @@
     <string name="live_label">مباشر</string>
     <string name="widget_name">أكلك وموية اليوم</string>
     <string name="widget_description">السعرات الباقية والموية والكافيين اللي باقي مفعوله.</string>
+    <string name="widget_body_name">التعافي والنوم</string>
+    <string name="widget_body_description">تعافيك ونومك البارحة وإجهادك اليوم.</string>
 </resources>

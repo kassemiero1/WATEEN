@@ -63,5 +63,6 @@ object WidgetSync {
         val m = AppWidgetManager.getInstance(ctx)
         val ids = m.getAppWidgetIds(ComponentName(ctx, TodayWidget::class.java))
         for (id in ids) TodayWidget.draw(ctx, m, id)
+        runCatching { com.wateen.android.widget.BodyWidget.redraw() }
     }
 }

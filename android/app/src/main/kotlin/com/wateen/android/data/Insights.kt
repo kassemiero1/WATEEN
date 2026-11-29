@@ -173,6 +173,7 @@ object MorningSummary {
         night?.let { o.put("asleepMinutes", it.asleepMinutes).put("notScored", it.lowQuality); it.rmssd?.let { v -> o.put("hrv", v) }; it.restingHR?.let { v -> o.put("restingHR", v) } }
         strain?.let { o.put("strain", it.strain) }
         Prefs.sp.edit().putString("insights.summary", o.toString()).apply()
+        runCatching { com.wateen.android.widget.BodyWidget.redraw() }
         if (night != null && recovery != null) Notifications.recoveryReady(night, recovery)
     }
 }

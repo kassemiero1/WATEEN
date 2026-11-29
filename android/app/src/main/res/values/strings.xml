@@ -67,4 +67,6 @@
     <string name="live_label">Live</string>
     <string name="widget_name">Today\'s fuel</string>
     <string name="widget_description">Calories left, water and caffeine still active.</string>
+    <string name="widget_body_name">Recovery &amp; sleep</string>
+    <string name="widget_body_description">Your recovery, last night\'s sleep and today\'s strain.</string>
 </resources>

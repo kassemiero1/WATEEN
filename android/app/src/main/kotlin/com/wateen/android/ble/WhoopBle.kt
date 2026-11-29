@@ -114,6 +114,22 @@ class WhoopBle {
 
     val isPaired: Boolean get() = savedID != null
 
+    /** Whoop 5.0 or MG. Remembered, so it shows before Device Information answers. */
+    var variant by mutableStateOf(Prefs.sp.getString("band.variant", null)?.let { v -> com.wateen.core.band.BandVariant.entries.firstOrNull { it.name == v } } ?: com.wateen.core.band.BandVariant.UNKNOWN); private set
+    private var variantDetector = com.wateen.core.band.BandVariantDetector()
+
+    /** MG ECG: what the current or last reading did, and its filtered trace (raw amplitude, newest last). */
+    var ecgOutcome by mutableStateOf<com.wateen.core.band.ECGOutcome?>(null); private set
+    var ecgWave by mutableStateOf<List<Int>>(emptyList()); private set
+    var ecgFinger by mutableStateOf(false); private set
+    var ecgProgress by mutableStateOf<Int?>(null); private set
+    private val ecgOpenState = mutableStateOf(Prefs.sp.getBoolean("band.ecgOpen", false))
+    private var ecgOpen: Boolean
+        get() = ecgOpenState.value
+        set(v) { ecgOpenState.value = v; Prefs.sp.edit().putBoolean("band.ecgOpen", v).apply() }
+    val ecgRunning: Boolean get() = ecgOpen
+    private var ecgRecords = 0
+
     private var benchmarkStored by BoolPref("band.benchmark", true)
 
     /**
@@ -248,6 +264,8 @@ class WhoopBle {
             Prefs.sp.edit().remove(KEY_PERIPHERAL).apply()
             firmware = null; model = null; serialSuffix = null; battery = null; liveBPM = null
             lock = LockDetector.State.Unknown; problem = null
+            variant = com.wateen.core.band.BandVariant.UNKNOWN; Prefs.sp.edit().remove("band.variant").apply()
+            ecgOpen = false; ecgOutcome = null; ecgWave = emptyList()
             phase = Phase.Idle
             BandService.stop(ctx)
         }
@@ -353,6 +371,7 @@ class WhoopBle {
         helloSent = false
         sequence = 1
         detector = LockDetector()
+        variantDetector = com.wateen.core.band.BandVariantDetector()
         lock = LockDetector.State.Unknown
         g.requestMtu(247)
         main.removeCallbacks(tick)
@@ -410,6 +429,73 @@ class WhoopBle {
         sync = SyncStatus.Failed(tr("Switched to benchmark mode: %@. Wateen won't touch history so the Whoop app keeps every night.", why))
     }
 
+    // MARK: Whoop MG
+
+    /** Takes what the signals agree on. An unclear answer keeps the last one. */
+    private fun updateVariant() {
+        if (isFake) return
+        val v = variantDetector.variant
+        if (v == com.wateen.core.band.BandVariant.UNKNOWN || v == variant) return
+        variant = v
+        Prefs.sp.edit().putString("band.variant", v.name).apply()
+    }
+
+    private fun liveECG(e: com.wateen.core.band.ECGRecord) {
+        if (!ecgOpen) return
+        ecgRecords += 1
+        ecgOutcome = com.wateen.core.band.ECGOutcome.Receiving(ecgRecords)
+        ecgFinger = e.status.present
+        ecgProgress = e.status.progress.takeIf { it in 0..100 }
+        if (e.filtered) ecgWave = (ecgWave + e.samples.toList()).takeLast(2_000)
+    }
+
+    /**
+     * Sends one ECG command. Allowed in listening mode too: the ECG commands
+     * never ask for, ack or write history, so the Whoop app's data is untouched.
+     * The hello (band info only) goes out first if it hasn't yet.
+     */
+    private suspend fun sendECG(command: BandCommand): Unit = suspendCancellableCoroutine { cont ->
+        main.post {
+            val ch = chars[WhoopUuid.command]
+            if (gatt == null || phase != Phase.Connected || ch == null) { cont.resumeWithException(BandError.NotConnected); return@post }
+            if (!helloSent) { helloSent = true; enqueue(Op.Write(ch, BandCommand.Hello.frame(1))) }
+            val seq = nextSequence()
+            val key = PendingKey(command.number, seq)
+            pending[key] = cont
+            enqueue(Op.Write(ch, command.frame(seq)))
+            main.postDelayed({ pending.remove(key)?.resumeWithException(BandError.Timeout) }, 8_000)
+        }
+    }
+
+    /** One MG ECG reading: wrist, live filtered output, then start. Call [stopECG] to end. */
+    suspend fun startECG(wrist: com.wateen.core.band.ECGWrist): com.wateen.core.band.ECGOutcome {
+        if (!variant.hasECG) return com.wateen.core.band.ECGOutcome.NotMG.also { ecgOutcome = it }
+        if (ecgOpen) return ecgOutcome ?: com.wateen.core.band.ECGOutcome.AcknowledgedNoData
+        ecgOpen = true; ecgRecords = 0; ecgWave = emptyList(); ecgOutcome = null; ecgFinger = false; ecgProgress = null
+        com.wateen.core.band.ECGSessionPlan.start(wrist).forEachIndexed { i, command ->
+            try { sendECG(command) } catch (e: Throwable) {
+                val refused = e is BandError.Rejected
+                val outcome = if (!refused) com.wateen.core.band.ECGOutcome.NotReady
+                    else if (i == 0) com.wateen.core.band.ECGOutcome.WristRefused else com.wateen.core.band.ECGOutcome.StartRefused
+                if (i > 0) stopECG() else ecgOpen = false
+                ecgOutcome = outcome
+                return outcome
+            }
+        }
+        if (ecgOutcome == null) ecgOutcome = com.wateen.core.band.ECGOutcome.AcknowledgedNoData
+        return ecgOutcome!!
+    }
+
+    /** Stops generation and turns the output off. Safe to call twice. */
+    suspend fun stopECG() {
+        var unheard = false
+        for (c in com.wateen.core.band.ECGSessionPlan.stop()) {
+            try { sendECG(c) } catch (e: Throwable) { if (e !is BandError.Rejected) unheard = true }
+        }
+        ecgOpen = unheard
+        ecgOutcome = com.wateen.core.band.ECGOutcome.Stopped(ecgRecords)
+    }
+
     // MARK: Incoming frames
 
     private fun handle(p: WhoopPacket, channel: BandStore.Channel) {
@@ -422,11 +508,15 @@ class WhoopBle {
         }
         if (!isHello && p.kind != WhoopPacket.Kind.CONSOLE) BandStore.logRaw(p.raw, channel)
 
+        // MG ECG records (type 43 live / 47 history, layout 16 or 17) are shown, never treated as sleep history.
+        if (ecgOpen || p.type == 43) com.wateen.core.band.ECGRecord.from(p)?.let { liveECG(it); return }
+
         when (p.kind) {
             WhoopPacket.Kind.COMMAND_RESPONSE -> {
                 val r = CommandResponse.from(p) ?: return
                 if (isHello && r.result == RESULT_SUCCESS) {
                     val info = HelloInfo(r.body)
+                    variantDetector.helloInfo(info); updateVariant()
                     info.batteryPercent?.let { if (it > 0 && it <= 100) battery = it }
                     if (firmware == null) firmware = info.firmware
                 }
@@ -547,9 +637,10 @@ class WhoopBle {
                 }
                 sendHelloIfReady()
             }
-            WhoopUuid.model -> model = text()
-            // Only the last four characters are kept, for matching the sensor.
-            WhoopUuid.serial -> serialSuffix = text().takeLast(4)
+            WhoopUuid.model -> { model = text(); variantDetector.modelNumber(model); updateVariant() }
+            // Only the last four characters are kept, for matching the sensor; the prefix only votes MG or 5.0.
+            WhoopUuid.serial -> { val t = text(); variantDetector.serialNumber(t); updateVariant(); serialSuffix = t.takeLast(4) }
+            WhoopUuid.hardware -> { variantDetector.hardwareRevision(text()); updateVariant() }
             WhoopUuid.batteryLevel -> value.firstOrNull()?.toInt()?.and(0xFF)?.let { if (it <= 100) battery = it.toDouble() }
         }
     }

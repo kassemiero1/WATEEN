@@ -35,5 +35,32 @@ object AndroidStrings {
         "Allow Sleep and Resting heart rate for Wateen in Health Connect to import." to "اسمح لوتين بـ«النوم» و«نبض القلب وقت الراحة» في Health Connect عشان تستورد.",
         "Health Connect isn't on this phone. Install it from Google Play." to "Health Connect مو موجود على هالجوال. نزّله من Google Play.",
         "Sleep nights fill your history where the band and Whoop have none, and don't set your recovery baseline." to "ليالي النوم تكمّل سجلك في الأيام اللي ما فيها بيانات من السوار أو Whoop، وما تحدد خط الأساس للتعافي.",
+        // ECG (Whoop MG)
+        "ECG" to "تخطيط القلب",
+        "Take a 30-second ECG with your Whoop MG." to "سوّ تخطيط قلب لمدة 30 ثانية بسوار Whoop MG.",
+        "Take an ECG" to "سوّ تخطيط قلب",
+        "ECG needs a Whoop MG. This band is a Whoop 5.0, or Wateen hasn't recognised it yet." to "تخطيط القلب يحتاج Whoop MG. هذا السوار Whoop 5.0، أو وتين ما تعرّف عليه للحين.",
+        "How to take it" to "طريقة القياس",
+        "Sit still and rest your arm on a table. Touch the band's clasp with a finger of your other hand and hold it there for 30 seconds." to
+            "اجلس بهدوء وحط يدك على طاولة. المس قفل السوار بإصبع من يدك الثانية وخله عليه 30 ثانية.",
+        "Which wrist is the band on?" to "السوار على أي يد؟",
+        "Left" to "اليسار",
+        "Right" to "اليمين",
+        "%lld s" to "%lld ث",
+        "Start ECG" to "ابدأ التخطيط",
+        "Connect the band first: open Wateen near it and wait for Connected." to "وصّل السوار أول: افتح وتين قريب منه وانتظر لين يطلع «متصل».",
+        "Wateen is not a medical device. It shows the raw trace from the band and can't tell you whether your rhythm is normal. If you have chest pain, fainting or a racing heartbeat, see a doctor or call 997." to
+            "وتين مو جهاز طبي. يعرض إشارة السوار الخام وما يقدر يحدد إذا نظم قلبك طبيعي. إذا عندك ألم في الصدر أو إغماء أو خفقان سريع، راجع الطبيب أو اتصل على 997.",
+        "Starting…" to "جاري البدء…",
+        "Ready" to "جاهز",
+        "ECG needs a Whoop MG." to "تخطيط القلب يحتاج Whoop MG.",
+        "The band didn't answer. Keep it close and try again." to "السوار ما رد. قرّبه وجرّب مرة ثانية.",
+        "The band said no. Close the Whoop app and try again." to "السوار رفض. سكّر تطبيق Whoop وجرّب مرة ثانية.",
+        "Waiting for the trace. Keep your finger on the clasp." to "ننتظر الإشارة. خل إصبعك على القفل.",
+        "Recording. Hold still." to "جاري التسجيل. لا تتحرك.",
+        "Touch the clasp with your finger." to "المس القفل بإصبعك.",
+        "Done. Your trace is above." to "خلصنا. الإشارة فوق.",
+        "No trace came from the band." to "ما وصلت أي إشارة من السوار.",
+        "ECG trace" to "إشارة تخطيط القلب",
     )
 }
