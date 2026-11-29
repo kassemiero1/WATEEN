@@ -85,5 +85,8 @@ object AndroidStrings {
         "Set up the Telegram bot first." to "جهّز بوت Telegram أول.",
         "Turn off demo mode first. Demo numbers are never sent." to "طفّ وضع التجربة أول. أرقام التجربة ما تنرسل أبد.",
         "No internet connection. Wateen tries again in an hour." to "ما فيه اتصال بالإنترنت. وتين بيحاول مرة ثانية بعد ساعة.",
+        "Share a daily report?" to "تشارك تقرير يومي؟",
+        "Optional. If a friend is helping test Wateen, paste the Telegram bot token they sent you. Each day Wateen sends them your scores and the band's data, so you don't have to send screenshots. You can turn it off any time in Settings." to
+            "اختياري. إذا فيه صديق يساعد في تجربة وتين، الصق رمز بوت Telegram اللي أرسله لك. كل يوم وتين يرسل له نتائجك وبيانات السوار، عشان ما تحتاج ترسل صور شاشة. تقدر توقفه أي وقت من الإعدادات.",
     )
 }

@@ -136,7 +136,7 @@ import kotlin.math.roundToInt
 // pair the band. Everything is stored on the phone and can be changed later in
 // Settings, where setup can also be run again.
 
-enum class Step { WELCOME, SEX, FEATURES, HEALTH, BODY, GOALS, AI, BAND, WHOOP, DONE }
+enum class Step { WELCOME, SEX, FEATURES, HEALTH, BODY, GOALS, AI, BAND, WHOOP, REPORT, DONE }
 
 @Composable
 fun OnboardingScreen(initial: Step = Step.WELCOME, motion: Boolean = true, onDone: () -> Unit = { S.onboarded = true }) {
@@ -162,6 +162,7 @@ fun OnboardingScreen(initial: Step = Step.WELCOME, motion: Boolean = true, onDon
         Step.SEX, Step.FEATURES, Step.AI -> GlowStyle.COACH
         Step.BODY, Step.GOALS -> GlowStyle.NUTRITION
         Step.HEALTH, Step.WHOOP -> GlowStyle.SLEEP
+        Step.REPORT -> GlowStyle.COACH
         Step.BAND -> GlowStyle.STRAIN
     }
 
@@ -192,6 +193,9 @@ fun OnboardingScreen(initial: Step = Step.WELCOME, motion: Boolean = true, onDon
                         Step.BAND -> Box(Modifier.fillMaxSize())
                         Step.WHOOP -> Scrolling { StepLayout("Coming from Whoop?", "Optional. Import your Whoop history so recovery has a baseline from day one. You can do this later in Settings.") {
                             Surface { WhoopImportPanel() }
+                        } }
+                        Step.REPORT -> Scrolling { StepLayout("Share a daily report?", "Optional. If a friend is helping test Wateen, paste the Telegram bot token they sent you. Each day Wateen sends them your scores and the band's data, so you don't have to send screenshots. You can turn it off any time in Settings.") {
+                            com.wateen.android.ui.settings.DailyReportSection()
                         } }
                         Step.DONE -> DoneStep(motion)
                     }
@@ -230,6 +234,7 @@ private fun Controls(step: Step, onBack: () -> Unit, onPrimary: () -> Unit) {
         Step.WELCOME -> "Get started"
         Step.BAND -> "Pair later"
         Step.WHOOP -> if (imported) "Continue" else "Skip"
+        Step.REPORT -> if (com.wateen.android.data.DailyReport.connected) "Continue" else "Skip"
         Step.AI -> if (S.aiConnected) "Continue" else "Skip for now"
         Step.HEALTH -> if (S.healthSync) "Continue" else "Skip for now"
         Step.DONE -> "Open Wateen"
