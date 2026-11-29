@@ -114,6 +114,7 @@ object Sym {
         "cup.and.saucer" to Icons.Outlined.Coffee,
         "mug.fill" to Icons.Filled.Coffee,
         "waveform.path.ecg" to Icons.Filled.MonitorHeart,
+        "doc.on.clipboard" to Icons.Filled.ContentPaste,
         "waveform" to Icons.Filled.Vibration,
         "sparkles" to Icons.Filled.AutoAwesome,
         "drop.fill" to Icons.Filled.WaterDrop,

@@ -86,7 +86,11 @@ object AndroidStrings {
         "Turn off demo mode first. Demo numbers are never sent." to "طفّ وضع التجربة أول. أرقام التجربة ما تنرسل أبد.",
         "No internet connection. Wateen tries again in an hour." to "ما فيه اتصال بالإنترنت. وتين بيحاول مرة ثانية بعد ساعة.",
         "Share a daily report?" to "تشارك تقرير يومي؟",
-        "Optional. If a friend is helping test Wateen, paste the Telegram bot token they sent you. Each day Wateen sends them your scores and the band's data, so you don't have to send screenshots. You can turn it off any time in Settings." to
-            "اختياري. إذا فيه صديق يساعد في تجربة وتين، الصق رمز بوت Telegram اللي أرسله لك. كل يوم وتين يرسل له نتائجك وبيانات السوار، عشان ما تحتاج ترسل صور شاشة. تقدر توقفه أي وقت من الإعدادات.",
+        "Optional. If a friend is helping test Wateen, copy the setup message they sent you and tap Paste. Each day Wateen sends them your scores and the band's data, so you don't have to send screenshots. You can turn it off any time in Settings." to
+            "اختياري. إذا فيه صديق يساعد في تجربة وتين، انسخ رسالة الإعداد اللي أرسلها لك واضغط «الصق». كل يوم وتين يرسل له نتائجك وبيانات السوار، عشان ما تحتاج ترسل صور شاشة. تقدر توقفه أي وقت من الإعدادات.",
+        "Paste setup message" to "الصق رسالة الإعداد",
+        "Copy the setup message you were sent first, then tap Paste." to "انسخ رسالة الإعداد اللي وصلتك أول، وبعدين اضغط «الصق».",
+        "AI connected: OpenRouter · %@" to "الذكاء الاصطناعي متصل: OpenRouter · %@",
+        "The OpenRouter key didn't work: %@" to "مفتاح OpenRouter ما اشتغل: %@",
     )
 }

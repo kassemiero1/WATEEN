@@ -319,6 +319,22 @@ fun DailyReportSection() {
 
     FormSection("Daily report", footer = "Once a day, Wateen sends one Telegram message with last night's sleep, recovery, HRV, resting heart rate and strain, plus a file with the band's data from the last 36 hours and any Whoop export you imported. It goes straight from this phone to Telegram. Nothing else is sent: no food logs, no location, no AI chats.") {
         if (!connected) {
+            val clipboard = androidx.compose.ui.platform.LocalClipboardManager.current
+            ButtonRow(tr("Paste setup message"), enabled = !working, icon = Sym("doc.on.clipboard")) {
+                val parsed = com.wateen.android.data.SetupMessage.parse(clipboard.getText()?.text ?: "")
+                if (parsed.isEmpty) message = tr("Copy the setup message you were sent first, then tap Paste.")
+                else {
+                    working = true; message = null
+                    scope.launch {
+                        val lines = com.wateen.android.data.SetupMessage.apply(parsed)
+                        connected = DailyReport.connected
+                        if (connected) { on = true; DailyReport.on = true; DailyReport.schedule() }
+                        message = lines.joinToString("\n")
+                        working = false
+                    }
+                }
+            }
+            RowDivider()
             FormRow {
                 com.wateen.android.ui.WTextField(token, { token = it }, "Paste the bot token", Modifier.weight(1f))
             }

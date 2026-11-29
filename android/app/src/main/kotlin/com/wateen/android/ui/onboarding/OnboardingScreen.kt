@@ -136,7 +136,7 @@ import kotlin.math.roundToInt
 // pair the band. Everything is stored on the phone and can be changed later in
 // Settings, where setup can also be run again.
 
-enum class Step { WELCOME, SEX, FEATURES, HEALTH, BODY, GOALS, AI, BAND, WHOOP, REPORT, DONE }
+enum class Step { WELCOME, SEX, FEATURES, HEALTH, BODY, GOALS, REPORT, AI, BAND, WHOOP, DONE }
 
 @Composable
 fun OnboardingScreen(initial: Step = Step.WELCOME, motion: Boolean = true, onDone: () -> Unit = { S.onboarded = true }) {
@@ -194,7 +194,7 @@ fun OnboardingScreen(initial: Step = Step.WELCOME, motion: Boolean = true, onDon
                         Step.WHOOP -> Scrolling { StepLayout("Coming from Whoop?", "Optional. Import your Whoop history so recovery has a baseline from day one. You can do this later in Settings.") {
                             Surface { WhoopImportPanel() }
                         } }
-                        Step.REPORT -> Scrolling { StepLayout("Share a daily report?", "Optional. If a friend is helping test Wateen, paste the Telegram bot token they sent you. Each day Wateen sends them your scores and the band's data, so you don't have to send screenshots. You can turn it off any time in Settings.") {
+                        Step.REPORT -> Scrolling { StepLayout("Share a daily report?", "Optional. If a friend is helping test Wateen, copy the setup message they sent you and tap Paste. Each day Wateen sends them your scores and the band's data, so you don't have to send screenshots. You can turn it off any time in Settings.") {
                             com.wateen.android.ui.settings.DailyReportSection()
                         } }
                         Step.DONE -> DoneStep(motion)

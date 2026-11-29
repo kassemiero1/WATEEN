@@ -289,3 +289,44 @@ object DailyReport {
     fun summaryForSettings(): String? = lastResult.takeIf { it.isNotBlank() }
 }
 
+
+/**
+ * One WhatsApp message that sets up a tester's phone: the Telegram bot token
+ * and, optionally, an OpenRouter key and model. Nothing is built into the
+ * app (the APK is public); the person pastes the message they were sent.
+ *
+ *   bot: 123456789:AA…
+ *   openrouter: sk-or-v1-…
+ *   model: openrouter/auto
+ */
+object SetupMessage {
+    data class Parsed(val botToken: String?, val openRouterKey: String?, val model: String?) {
+        val isEmpty get() = botToken == null && openRouterKey == null
+    }
+
+    private val bot = Regex("""\b\d{6,12}:[A-Za-z0-9_-]{30,}\b""")
+    private val openRouter = Regex("""sk-or-[A-Za-z0-9_-]{20,}""")
+    private val model = Regex("""(?im)^\s*model\s*[:=]\s*(\S+)""")
+
+    fun parse(text: String) = Parsed(bot.find(text)?.value, openRouter.find(text)?.value, model.find(text)?.groupValues?.get(1))
+
+    /** Applies what the message holds and says what got set up, or why not. */
+    suspend fun apply(p: Parsed): List<String> {
+        val done = mutableListOf<String>()
+        p.openRouterKey?.let { key ->
+            val m = p.model ?: "openrouter/auto"
+            val provider = com.wateen.core.ai.AIProvider.COMPATIBLE
+            AIStore.provider = provider
+            AIStore.baseURL = "https://openrouter.ai/api/v1"
+            AIStore.setKey(key, provider)
+            AIStore.setModel(m, provider)
+            done += runCatching { AIStore.test(AIStore.config(provider)); S.aiConnected = true; com.wateen.android.l10n.tr("AI connected: OpenRouter · %@", m) }
+                .getOrElse { com.wateen.android.l10n.tr("The OpenRouter key didn't work: %@", aiErrorText(it)) }
+        }
+        p.botToken?.let { t ->
+            done += runCatching { com.wateen.android.l10n.tr("Reports go to %@ on Telegram.", DailyReport.connect(t)) }
+                .getOrElse { it.message ?: "Couldn't connect the bot." }
+        }
+        return done
+    }
+}
