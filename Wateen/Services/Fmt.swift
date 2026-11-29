@@ -31,13 +31,32 @@ extension String {
 
     /// Western digits turned into Arabic-Indic: 0-9 → ٠-٩, and a point or
     /// comma between digits, or a percent sign after one, into ٫ ٬ ٪.
+    /// Digits that belong to Latin names stay as they are: gpt-4o, SpO2, v1,
+    /// and product names like "Whoop 5.0".
     var arabicIndicDigits: String {
         let chars = Array(self)
         var out = ""
         out.reserveCapacity(chars.count)
         func isDigit(_ i: Int) -> Bool { i >= 0 && i < chars.count && chars[i].isASCII && chars[i].isNumber }
+        func isLatin(_ i: Int) -> Bool { i >= 0 && i < chars.count && chars[i].isASCII && chars[i].isLetter }
+        // Mark each run of digits (with . or , inside) that touches a Latin
+        // letter or follows a product name, so it is left alone.
+        var keep = [Bool](repeating: false, count: chars.count)
+        var i = 0
+        while i < chars.count {
+            guard isDigit(i) else { i += 1; continue }
+            var j = i
+            while j < chars.count && (isDigit(j) || ((chars[j] == "." || chars[j] == ",") && isDigit(j + 1))) { j += 1 }
+            let before = String(chars[max(0, i - 6)..<i])
+            if isLatin(i - 1) || isLatin(j) || (i >= 1 && chars[i - 1] == "-" && isLatin(i - 2)) || before.hasSuffix("Whoop ") {
+                for k in i..<j { keep[k] = true }
+            }
+            i = j
+        }
         for (i, c) in chars.enumerated() {
-            if let v = c.asciiValue, (48...57).contains(v) {
+            if keep[i] {
+                out.append(c)
+            } else if let v = c.asciiValue, (48...57).contains(v) {
                 out.unicodeScalars.append(Unicode.Scalar(0x0660 + UInt32(v - 48))!)
             } else if c == "." && isDigit(i - 1) && isDigit(i + 1) {
                 out.append("٫")
@@ -221,12 +240,13 @@ extension Fmt {
     /// unknown ones get their units swapped.
     static func serving(_ s: String) -> String {
         let t = tr(s)
-        guard arabic, t == s else { return t }
+        // tr() may have changed the digits only, so compare in Western digits.
+        guard arabic, t.latinDigits == s.latinDigits else { return t }
         var out = s
         for (en, ar) in [("serving", "حصة"), ("ml", "مل"), ("kcal", "سعرة"), ("g", "غ"), ("oz", "أونصة")] {
             out = out.replacingOccurrences(of: "\\b\(en)\\b", with: ar, options: .regularExpression)
         }
-        return out
+        return out.displayDigits
     }
 }
 

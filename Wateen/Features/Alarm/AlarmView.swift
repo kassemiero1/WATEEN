@@ -101,7 +101,7 @@ struct AlarmView: View {
                     Toggle(isOn: $breathCheck) {
                         VStack(alignment: .leading, spacing: 2) {
                             Text("Breathing check to stop").font(.subheadline.weight(.semibold))
-                            Text("Three slow breaths in Wateen. Until then it rings again every 3 minutes.")
+                            Text(tr("Three slow breaths in Wateen. Until then it rings again every 3 minutes."))
                                 .font(.caption).foregroundStyle(.wText2)
                         }
                     }

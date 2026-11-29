@@ -61,7 +61,7 @@ private struct NutritionContent: View {
                 }
                 .buttonStyle(.wPrimary)
                 Button { logger.logWater(250); logged += 1 } label: {
-                    Label("250 ml", systemImage: "drop.fill")
+                    Label(tr("250 ml"), systemImage: "drop.fill")
                 }
                 .buttonStyle(.wSecondary)
                 .accessibilityLabel(tr("Log 250 millilitres of water"))
@@ -365,7 +365,7 @@ struct MealSheet: View {
         HStack {
             Text(tr(title))
             Spacer()
-            TextField("0", value: value, format: MealValues.format)
+            TextField("0".displayDigits, value: value, format: MealValues.format)
                 .keyboardType(.decimalPad)
                 .multilineTextAlignment(.trailing)
                 .frame(maxWidth: 100)

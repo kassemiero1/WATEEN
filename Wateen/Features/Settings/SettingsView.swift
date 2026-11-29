@@ -260,16 +260,16 @@ struct SettingsView: View {
             } header: {
                 Text("Nutrition")
             } footer: {
-                Text("Most adults clear half their caffeine in about 5 hours, but it ranges from 3 to 7. Once the band is paired, Wateen can learn yours from sleep data.")
+                Text(tr("Most adults clear half their caffeine in about 5 hours, but it ranges from 3 to 7. Once the band is paired, Wateen can learn yours from sleep data."))
             }
 
             Section("About") {
-                LabeledContent("Version", value: Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "—")
+                LabeledContent("Version", value: (Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "—").displayDigits)
                 if let expiry = SigningExpiry.expiry {
                     VStack(alignment: .leading, spacing: 2) {
                         Text(tr("Reinstall with iloader-health by %@", expiry.wFormatted(.dateTime.weekday(.wide).day().month(.abbreviated).hour().minute())))
                             .foregroundStyle(expiry.timeIntervalSinceNow < 86_400 ? Palette.caution : Palette.textPrimary)
-                        Text("Free Apple ID installs stop opening after 7 days. You'll get a reminder a day before.")
+                        Text(tr("Free Apple ID installs stop opening after 7 days. You'll get a reminder a day before."))
                             .font(.footnote).foregroundStyle(.secondary)
                     }
                 }

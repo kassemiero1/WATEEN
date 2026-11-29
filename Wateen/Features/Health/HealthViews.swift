@@ -430,7 +430,7 @@ struct StrainView: View {
                         HStack(spacing: Spacing.s) {
                             VStack(alignment: .leading, spacing: 0) {
                                 Text(tr(zone.name)).font(.footnote).foregroundStyle(.wText)
-                                Text(zone.range).font(.caption2).foregroundStyle(.wText2)
+                                Text(zone.range.displayDigits).font(.caption2).foregroundStyle(.wText2)
                             }
                             .frame(width: zoneLabelWidth, alignment: .leading)
                             GeometryReader { g in
@@ -444,7 +444,7 @@ struct StrainView: View {
                                 .foregroundStyle(minutes == nil ? Palette.textTertiary : Palette.textPrimary).frame(width: zoneValueWidth, alignment: .trailing)
                         }
                         .accessibilityElement(children: .ignore)
-                        .accessibilityLabel(tr(zone.name) + "، " + zone.range)
+                        .accessibilityLabel(tr(zone.name) + "، " + zone.range.displayDigits)
                         .accessibilityValue(minutes.map { Fmt.minutes($0) } ?? "—")
                     }
                     if strain == nil { PendingNote(text: "Minutes in each zone, from your max heart rate.") }

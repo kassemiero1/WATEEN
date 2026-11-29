@@ -63,7 +63,7 @@ struct BandView: View {
                 row("Serial", band.serialSuffix.map { tr("ending %@", $0) })
                 row("Data", lockText)
                 if band.firmware.flatMap(FirmwareVersion.init)?.mayNeedToken == true {
-                    Text("Firmware 50.43 and later may hold back history until the official app has set the band up. Wateen never forges or copies that token. Live heart rate keeps working either way.")
+                    Text(tr("Firmware 50.43 and later may hold back history until the official app has set the band up. Wateen never forges or copies that token. Live heart rate keeps working either way."))
                         .font(.caption).foregroundStyle(.wText3)
                 }
             }
@@ -123,7 +123,7 @@ struct BandView: View {
                         row("Unlock window", tr(left == 1 ? "about %lld day left" : "about %lld days left", left))
                         row("Last seen unlocked", UnlockWindow.lastUnlocked?.wDateTime)
                     }
-                    Text("You'll get a reminder the day before and on the last day to sync the Whoop app and export your data. The unlock window is an estimate (about 45 days from when the band first unlocked).")
+                    Text(tr("You'll get a reminder the day before and on the last day to sync the Whoop app and export your data. The unlock window is an estimate (about 45 days from when the band first unlocked)."))
                         .font(.caption).foregroundStyle(.wText3)
                         .fixedSize(horizontal: false, vertical: true)
                 }

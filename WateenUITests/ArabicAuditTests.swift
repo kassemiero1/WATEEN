@@ -159,7 +159,7 @@ final class ArabicAuditTests: XCTestCase {
         if arabicDigits {
             // Western digits left over, ignoring ones inside Latin words
             // (model names like gpt-4o, SpO2, URLs), which aren't numbers.
-            let stripped = text.replacingOccurrences(of: #"[A-Za-z][A-Za-z0-9._/:-]*"#, with: "", options: .regularExpression)
+            let stripped = text.replacingOccurrences(of: #"Whoop [0-9.]+|[A-Za-z][A-Za-z0-9._/:-]*"#, with: "", options: .regularExpression)
             if stripped.unicodeScalars.contains(where: { (48...57).contains($0.value) }) { p.append("Western digits") }
         } else if text.unicodeScalars.contains(where: { (0x0660...0x0669).contains($0.value) || (0x06F0...0x06F9).contains($0.value) }) {
             p.append("Arabic-Indic digits")

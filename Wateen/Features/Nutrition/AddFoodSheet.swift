@@ -217,8 +217,8 @@ extension FoodItem {
     var shownServing: String { Self.shownServing(serving, arabic: arabicServing) }
 
     static func shownServing(_ serving: String, arabic: String?) -> String {
-        if AppLanguage.isArabic, let arabic { return arabic }
-        return Fmt.serving(serving)
+        if AppLanguage.isArabic, let arabic { return arabic.displayDigits }
+        return Fmt.serving(serving).displayDigits
     }
 }
 
@@ -323,7 +323,7 @@ struct FoodReviewForm: View {
         HStack {
             Text(tr(title))
             Spacer()
-            TextField("0", value: value, format: MealValues.format).keyboardType(.decimalPad)
+            TextField("0".displayDigits, value: value, format: MealValues.format).keyboardType(.decimalPad)
                 .multilineTextAlignment(.trailing).frame(maxWidth: 100)
             Text(tr(unit)).foregroundStyle(.secondary)
         }
@@ -333,7 +333,7 @@ struct FoodReviewForm: View {
         HStack {
             Text(tr(title))
             Spacer()
-            TextField("0", value: value, format: MealValues.format).keyboardType(.decimalPad)
+            TextField("0".displayDigits, value: value, format: MealValues.format).keyboardType(.decimalPad)
                 .multilineTextAlignment(.trailing).frame(maxWidth: 100)
             Text(tr("g")).foregroundStyle(.secondary)
         }

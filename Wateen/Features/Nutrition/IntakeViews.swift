@@ -80,7 +80,7 @@ struct IntakeSummary: View {
                             IntakeLogger(context: context).logWater(250)
                             logged += 1
                         } label: {
-                            Label("250 ml", systemImage: "plus").frame(maxWidth: .infinity)
+                            Label(tr("250 ml"), systemImage: "plus").frame(maxWidth: .infinity)
                         }
                         .buttonStyle(.wSecondary)
                         .accessibilityLabel(tr("Log 250 millilitres of water"))
