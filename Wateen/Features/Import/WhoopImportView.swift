@@ -111,7 +111,7 @@ struct WhoopImportPanel: View {
 
     private func step(_ n: Int, _ text: String) -> some View {
         HStack(alignment: .firstTextBaseline, spacing: Spacing.s) {
-            Text(verbatim: String(n)).font(.footnote.bold()).foregroundStyle(Palette.onInk)
+            Text(verbatim: String(n).displayDigits).font(.footnote.bold()).foregroundStyle(Palette.onInk)
                 .frame(width: 22, height: 22).background(Palette.ink, in: Circle())
             Text(tr(text)).font(.subheadline).foregroundStyle(.wText).fixedSize(horizontal: false, vertical: true)
         }
@@ -141,7 +141,7 @@ struct WhoopImportView: View {
         Screen(title: "Import from Whoop", glow: .sleep) {
             Text("Bring your history from the Whoop app: recovery, sleep, HRV, resting heart rate, strain and workouts. Imported data is marked as Whoop's, and Wateen uses it as your starting baseline.")
                 .font(.footnote.weight(.semibold)).foregroundStyle(.wText2)
-                .padding(.top, -Spacing.m)
+                .padding(.top, -Spacing.xs)
             Card { WhoopImportPanel() }
         }
         .navigationBarTitleDisplayMode(.inline)

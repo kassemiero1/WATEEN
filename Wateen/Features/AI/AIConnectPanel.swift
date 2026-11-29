@@ -303,7 +303,7 @@ struct AISettingsView: View {
         Screen(title: "AI", glow: .coach) {
             Text("Bring your own AI. Wateen works with Claude, ChatGPT, Gemini, or any OpenAI-compatible service.")
                 .font(.footnote.weight(.semibold)).foregroundStyle(.wText2)
-                .padding(.top, -Spacing.m)
+                .padding(.top, -Spacing.xs)
             Card { AIConnectPanel() }
         }
         .navigationBarTitleDisplayMode(.inline)

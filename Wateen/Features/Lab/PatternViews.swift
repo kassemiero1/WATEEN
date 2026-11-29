@@ -33,7 +33,7 @@ struct PatternsSection: View {
                     Text("No patterns yet").font(.subheadline.weight(.semibold)).foregroundStyle(.wText)
                     HStack(spacing: Spacing.xs) {
                         StrengthDots(value: 0)
-                        Text("Needs at least 4 nights with and 4 without each habit, from band data plus your logs.")
+                        Text(tr("Needs at least 4 nights with and 4 without each habit, from band data plus your logs."))
                             .font(.caption).foregroundStyle(.wText2)
                     }
                 }
@@ -47,7 +47,7 @@ struct PatternsSection: View {
         }
         if experiments.isEmpty {
             Card {
-                Text("Try one change for two weeks, like no caffeine after 2 PM, and Wateen compares those nights with the two weeks before.")
+                Text(tr("Try one change for two weeks, like no caffeine after 2 PM, and Wateen compares those nights with the two weeks before."))
                     .font(.footnote).foregroundStyle(.wText2)
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -236,7 +236,7 @@ struct NewExperimentSheet: View {
                         ForEach(Experiment.Metric.allCases, id: \.self) { Text(tr($0.title)).tag($0) }
                     }
                 } footer: {
-                    Text("Starts today and runs 14 days. Keep everything else as usual so the comparison is fair.")
+                    Text(tr("Starts today and runs 14 days. Keep everything else as usual so the comparison is fair."))
                 }
             }
             .navigationTitle("New experiment")

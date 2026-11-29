@@ -1,8 +1,11 @@
 import XCTest
 
 /// Renders every screen in Arabic with demo data and fails on English left in
-/// the UI (Latin letters that aren't a brand or an allowed unit) and on
-/// Arabic-Indic digits (Wateen uses Western digits everywhere).
+/// the UI (Latin letters that aren't a brand or an allowed unit) and on digits
+/// in the wrong form: Arabic-Indic with the default Western digits, Western
+/// with Arabic digits chosen. WATEEN_AUDIT_VARIANT picks the run:
+/// "arabic-western" (default, the gate), "arabic-arabic", or
+/// "english-western" (screenshots only, no checks).
 /// Screenshots (light and dark) and a findings report are written to
 /// $SIMULATOR_HOST_HOME/wateen-ui-audit for CI to publish.
 final class ArabicAuditTests: XCTestCase {
@@ -28,6 +31,7 @@ final class ArabicAuditTests: XCTestCase {
         ("sleep", ["-wateen.ui.screen", "sleep"]),
         ("strain", ["-wateen.ui.screen", "strain"]),
         ("nutrition", ["-wateen.ui.screen", "nutrition"]),
+        ("nutrition-logged", ["-wateen.ui.screen", "nutrition", "-wateen.ui.intake", "1"]),
         ("addFood", ["-wateen.ui.screen", "addFood"]),
         ("meal", ["-wateen.ui.screen", "meal"]),
         ("caffeine", ["-wateen.ui.screen", "caffeine"]),
@@ -46,6 +50,7 @@ final class ArabicAuditTests: XCTestCase {
         ("comparison", ["-wateen.ui.screen", "comparison"]),
         ("screenshotImport", ["-wateen.ui.screen", "screenshotImport"]),
         ("coach", ["-wateen.ui.screen", "coach"]),
+        ("coach-week", ["-wateen.ui.screen", "coach", "-wateen.ui.intake", "1", "-ai.connected", "YES"]),
         ("settings", ["-wateen.ui.screen", "settings"]),
         ("ai", ["-wateen.ui.screen", "ai"]),
         ("whoopImport", ["-wateen.ui.screen", "whoopImport"]),
@@ -73,14 +78,20 @@ final class ArabicAuditTests: XCTestCase {
         try? FileManager.default.createDirectory(at: outDir.appendingPathComponent("shots"), withIntermediateDirectories: true)
         var report: [String] = []
         var total = 0
+        let variant = ProcessInfo.processInfo.environment["WATEEN_AUDIT_VARIANT"].flatMap { $0.isEmpty ? nil : $0 } ?? "arabic-western"
+        let english = variant.hasPrefix("english")
+        let arabicDigits = variant.hasSuffix("-arabic")
+        let langArgs = english
+            ? ["-AppleLanguages", "(en)", "-AppleLocale", "en_SA", "-app.language", "english"]
+            : ["-AppleLanguages", "(ar)", "-AppleLocale", "ar_SA", "-app.language", "arabic"]
         let only = ProcessInfo.processInfo.environment["WATEEN_AUDIT_ONLY"].flatMap { $0.isEmpty ? nil : $0 }.map { Set($0.split(separator: ",").map(String.init)) }
 
         for (name, args) in Self.screens where only?.contains(name) ?? true {
             for dark in [false, true] {
                 let app = XCUIApplication()
-                app.launchArguments = ["-AppleLanguages", "(ar)", "-AppleLocale", "ar_SA",
-                                       "-app.language", "arabic", "-onboarding.done", "YES",
-                                       "-wateen.ui.demo", "1", "-profile.name", "سارة",
+                app.launchArguments = langArgs + ["-app.digits", arabicDigits ? "arabic" : "western",
+                                       "-onboarding.done", "YES",
+                                       "-wateen.ui.demo", "1", "-profile.name", english ? "Sara" : "سارة",
                                        "-ui.appearance", dark ? "dark" : "light"] + args
                 app.launch()
                 // Wait for demo data (spinner gone), then let animations settle.
@@ -102,9 +113,9 @@ final class ArabicAuditTests: XCTestCase {
                 }
                 app.terminate()
 
-                if dark { continue }
+                if dark || english { continue }
                 let bad = labels.compactMap { l -> String? in
-                    let problems = Self.problems(in: l)
+                    let problems = Self.problems(in: l, arabicDigits: arabicDigits)
                     return problems.isEmpty ? nil : "  - «\(l)»  [\(problems.joined(separator: ", "))]"
                 }.sorted()
                 total += bad.count
@@ -112,13 +123,13 @@ final class ArabicAuditTests: XCTestCase {
                 report.append(contentsOf: bad)
             }
         }
-        let text = "# Arabic audit: \(total) findings\n\n" + report.joined(separator: "\n") + "\n"
+        let text = "# Audit \(variant): \(total) findings\n\n" + report.joined(separator: "\n") + "\n"
         try? text.write(to: outDir.appendingPathComponent("report.md"), atomically: true, encoding: .utf8)
         let attachment = XCTAttachment(string: text)
         attachment.lifetime = .keepAlways
         add(attachment)
         print(text)
-        XCTAssertEqual(total, 0, "English or Arabic-Indic digits left in Arabic UI. See report.md.\n" + text)
+        XCTAssertEqual(total, 0, "English or wrong-form digits left in Arabic UI. See report.md.\n" + text)
     }
 
     func shot(_ app: XCUIApplication, _ name: String) {
@@ -141,13 +152,18 @@ final class ArabicAuditTests: XCTestCase {
         return out
     }
 
-    static func problems(in text: String) -> [String] {
+    static func problems(in text: String, arabicDigits: Bool = false) -> [String] {
         var p: [String] = []
         // SF Symbol names (e.g. "cup.and.saucer.fill") that VoiceOver gets from
         // unlabeled icons, and the system's own scroll-bar label, aren't app text.
         if text.range(of: #"^[a-z0-9]+(\.[a-z0-9]+)+$"#, options: .regularExpression) != nil { return [] }
         if text.hasPrefix("شريط تمرير") { return [] }
-        if text.unicodeScalars.contains(where: { (0x0660...0x0669).contains($0.value) || (0x06F0...0x06F9).contains($0.value) }) {
+        if arabicDigits {
+            // Western digits left over, ignoring ones inside Latin words
+            // (model names like gpt-4o, SpO2, URLs), which aren't numbers.
+            let stripped = text.replacingOccurrences(of: #"Whoop [0-9.]+|[A-Za-z][A-Za-z0-9._/:-]*"#, with: "", options: .regularExpression)
+            if stripped.unicodeScalars.contains(where: { (48...57).contains($0.value) }) { p.append("Western digits") }
+        } else if text.unicodeScalars.contains(where: { (0x0660...0x0669).contains($0.value) || (0x06F0...0x06F9).contains($0.value) }) {
             p.append("Arabic-Indic digits")
         }
         let words = text.split(whereSeparator: { !($0.isASCII && $0.isLetter) }).map(String.init)

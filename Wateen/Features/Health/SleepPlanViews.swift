@@ -121,7 +121,7 @@ struct SleepPlanCard: View {
         HStack {
             Label(tr(title), systemImage: symbol).font(.subheadline).foregroundStyle(.wText)
             Spacer()
-            Text(value).font(.subheadline.weight(.semibold)).monospacedDigit().foregroundStyle(.wText)
+            Text(value.displayDigits).font(.subheadline.weight(.semibold)).monospacedDigit().foregroundStyle(.wText)
         }
     }
 }

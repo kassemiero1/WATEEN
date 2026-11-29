@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// A time-of-day control that looks like the compact DatePicker but always
-/// shows Western digits and the app's own language (iOS's picker can fall
+/// shows the chosen digits and the app's own language (iOS's picker can fall
 /// back to Arabic-Indic digits). Tapping opens hour, minute and AM/PM wheels.
 struct TimeField: View {
     let title: LocalizedStringKey
@@ -31,7 +31,7 @@ struct TimeField: View {
     }
 }
 
-/// Hour (1-12), minute and AM/PM (ص / م) wheels with Western digits.
+/// Hour (1-12), minute and AM/PM (ص / م) wheels in the chosen digits.
 struct TimeWheelPicker: View {
     @Binding var minutes: Int
 
@@ -52,10 +52,10 @@ struct TimeWheelPicker: View {
     var body: some View {
             HStack(spacing: 0) {
                 Picker("", selection: hour12) {
-                    ForEach(1...12, id: \.self) { Text(verbatim: "\($0)").tag($0) }
+                    ForEach(1...12, id: \.self) { Text(verbatim: "\($0)".displayDigits).tag($0) }
                 }
                 Picker("", selection: minute) {
-                    ForEach(0..<60, id: \.self) { Text(verbatim: String(format: "%02d", $0)).tag($0) }
+                    ForEach(0..<60, id: \.self) { Text(verbatim: String(format: "%02d", $0).displayDigits).tag($0) }
                 }
                 Picker("", selection: pm) {
                     Text(tr("AM")).tag(false)

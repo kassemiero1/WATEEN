@@ -1,8 +1,8 @@
 import SwiftUI
 import UIKit
 
-/// A compact date picker that always shows the Gregorian calendar with Western
-/// digits. SwiftUI's DatePicker passes the app locale to its label but its
+/// A compact date picker that always shows the Gregorian calendar, in the
+/// digits chosen in Settings. SwiftUI's DatePicker passes the app locale to its label but its
 /// calendar popover falls back to the device calendar, which is Hijri on many
 /// Saudi phones set to Arabic.
 struct WDatePicker: View {

@@ -49,7 +49,7 @@ extension IntakeEntry {
     /// The entry's name in the app's language. Entries keep the name they were
     /// logged with, so a built-in food logged in English shows its Arabic name
     /// in Arabic (and the other way round), and presets go through the catalog.
-    var displayName: String { FoodNames.display(label) }
+    var displayName: String { FoodNames.display(label).displayDigits }
 }
 
 enum FoodNames {
@@ -63,6 +63,6 @@ enum FoodNames {
         if AppLanguage.isArabic, let ar = toArabic[label] { return ar }
         if !AppLanguage.isArabic, let en = toEnglish[label] { return en }
         // Catalog lookup without formatting, so a "%" in a typed name is safe.
-        return L10n.bundle.localizedString(forKey: label, value: label, table: nil).latinDigits
+        return L10n.bundle.localizedString(forKey: label, value: label, table: nil).displayDigits
     }
 }

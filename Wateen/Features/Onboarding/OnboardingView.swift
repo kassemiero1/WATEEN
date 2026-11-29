@@ -176,10 +176,13 @@ struct OnboardingView: View {
             WelcomeLockup()
             Spacer()
             LanguageChoice()
+            DigitChoice()
             Text("Everything Wateen measures and works out stays on this iPhone.")
                 .font(.footnote).foregroundStyle(.wText3)
                 .multilineTextAlignment(.center)
         }
+        // Room between the privacy line and the Get started button.
+        .padding(.bottom, Spacing.l)
     }
 
     private var sexStep: some View {
@@ -406,7 +409,7 @@ struct OnboardingView: View {
         HStack {
             Text(tr(title)).font(.subheadline).foregroundStyle(.wText)
             Spacer()
-            Text(value).font(.subheadline.weight(.semibold)).monospacedDigit().foregroundStyle(.wText)
+            Text(value.displayDigits).font(.subheadline.weight(.semibold)).monospacedDigit().foregroundStyle(.wText)
                 .contentTransition(.numericText())
             stepper()
         }
@@ -591,6 +594,43 @@ struct PairingPulse: View {
         .frame(maxWidth: .infinity)
         .accessibilityLabel("Looking for your band")
         .onAppear { animate = true }
+    }
+}
+
+/// Under the language in setup, in Arabic only: Western (123) or Arabic (١٢٣)
+/// digits. Western is the default. Also in Settings > Language.
+struct DigitChoice: View {
+    @AppStorage(AppLanguage.key) private var languageRaw = ""
+    @AppStorage(AppDigits.key) private var raw = AppDigits.western.rawValue
+
+    var body: some View {
+        if AppLanguage.resolved(raw: languageRaw) == .arabic {
+            let current = AppDigits(rawValue: raw) ?? .western
+            VStack(spacing: Spacing.xs) {
+                Text(tr("Numbers")).font(.footnote.weight(.semibold)).foregroundStyle(.wText2)
+                HStack(spacing: 4) {
+                    ForEach(AppDigits.allCases) { d in
+                        Button {
+                            withAnimation(.spring(response: 0.35, dampingFraction: 0.8)) { raw = d.rawValue }
+                        } label: {
+                            // Verbatim: the sample shows its own digits whatever is chosen.
+                            Text(verbatim: d.sample)
+                                .font(.subheadline.weight(.semibold)).monospacedDigit()
+                                .foregroundStyle(current == d ? Palette.onInk : Palette.textSecondary)
+                                .frame(minWidth: 72, minHeight: 36)
+                                .background(current == d ? Palette.ink : .clear, in: Capsule())
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityLabel(tr(d == .arabic ? "Arabic digits" : "Western digits"))
+                        .accessibilityAddTraits(current == d ? .isSelected : [])
+                    }
+                }
+                .padding(4)
+                .background(Palette.track, in: Capsule())
+            }
+            .accessibilityElement(children: .contain)
+            .transition(.opacity.combined(with: .move(edge: .top)))
+        }
     }
 }
 

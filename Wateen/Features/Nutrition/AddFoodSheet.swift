@@ -217,8 +217,8 @@ extension FoodItem {
     var shownServing: String { Self.shownServing(serving, arabic: arabicServing) }
 
     static func shownServing(_ serving: String, arabic: String?) -> String {
-        if AppLanguage.isArabic, let arabic { return arabic }
-        return Fmt.serving(serving)
+        if AppLanguage.isArabic, let arabic { return arabic.displayDigits }
+        return Fmt.serving(serving).displayDigits
     }
 }
 
@@ -231,10 +231,10 @@ struct FoodRow: View {
                 VStack(alignment: .leading, spacing: 2) {
                     HStack(spacing: 6) {
                         if AppLanguage.isArabic, let ar = item.arabicName {
-                            Text(ar).font(.subheadline.weight(.semibold)).foregroundStyle(.wText)
+                            Text(ar.displayDigits).font(.subheadline.weight(.semibold)).foregroundStyle(.wText)
                         } else {
                             Text(item.name).font(.subheadline.weight(.semibold)).foregroundStyle(.wText)
-                            if let ar = item.arabicName { Text(ar).font(.subheadline).foregroundStyle(.wText2) }
+                            if let ar = item.arabicName { Text(ar.displayDigits).font(.subheadline).foregroundStyle(.wText2) }
                         }
                     }
                     Text([item.brand, item.shownServing].compactMap { $0 }.joined(separator: " · "))
@@ -323,7 +323,7 @@ struct FoodReviewForm: View {
         HStack {
             Text(tr(title))
             Spacer()
-            TextField("0", value: value, format: MealValues.format).keyboardType(.decimalPad)
+            TextField("0".displayDigits, value: value, format: MealValues.format).keyboardType(.decimalPad)
                 .multilineTextAlignment(.trailing).frame(maxWidth: 100)
             Text(tr(unit)).foregroundStyle(.secondary)
         }
@@ -333,7 +333,7 @@ struct FoodReviewForm: View {
         HStack {
             Text(tr(title))
             Spacer()
-            TextField("0", value: value, format: MealValues.format).keyboardType(.decimalPad)
+            TextField("0".displayDigits, value: value, format: MealValues.format).keyboardType(.decimalPad)
                 .multilineTextAlignment(.trailing).frame(maxWidth: 100)
             Text(tr("g")).foregroundStyle(.secondary)
         }

@@ -27,9 +27,9 @@ struct CoachView: View {
                     Text(connected ? tr("Talking to %@ about your own data", assistantName) : tr("Explains your own data, with evidence"))
                         .font(.footnote.weight(.semibold)).foregroundStyle(.wText2)
                 }
-                .padding(.top, -Spacing.m)
+                .padding(.top, -Spacing.xs)
 
-                WeeklySummaryCard(entries: entries) {
+                WeeklySummaryCard(entries: entries, busy: thinking) {
                     send(tr(CoachContext.weeklyReportPrompt))
                 }
 
@@ -83,11 +83,15 @@ struct CoachView: View {
                 }
             }
             .scrollDismissesKeyboard(.interactively)
-            .simultaneousGesture(TapGesture().onEnded { focused = false })
+            // No tap gesture on the whole page: it competed with the buttons
+            // inside (the weekly report button could miss taps). The app-wide
+            // KeyboardDismissTap already closes the keyboard on a tap outside.
             .safeAreaInset(edge: .bottom) {
                 if connected { inputBar.padding(.horizontal, Spacing.gutter).padding(.bottom, Spacing.xs) }
             }
             .onChange(of: messages.count) { withAnimation { proxy.scrollTo("bottom") } }
+            // Show the "Thinking…" line as soon as a question is sent.
+            .onChange(of: thinking) { if thinking { withAnimation { proxy.scrollTo("thinking", anchor: .bottom) } } }
             .toolbar {
                 if connected && !messages.isEmpty {
                     ToolbarItem(placement: .topBarTrailing) {
@@ -203,7 +207,7 @@ private struct Bubble: View {
         HStack {
             if mine { Spacer(minLength: 48) }
             VStack(alignment: .leading, spacing: 4) {
-            Text(verbatim: message.text.latinDigits)
+            Text(verbatim: message.text.displayDigits)
                 .font(.subheadline)
                 .foregroundStyle(mine ? Palette.onInk : Palette.textPrimary)
                 .textSelection(.enabled)
@@ -224,6 +228,8 @@ private struct Bubble: View {
 /// Seven-day numbers, computed locally. Works without any AI.
 struct WeeklySummaryCard: View {
     let entries: [IntakeEntry]
+    /// True while Coach is answering: the button shows that it's working.
+    var busy = false
     let onAskCoach: () -> Void
     @AppStorage(SettingsKey.aiConnected) private var connected = false
     @AppStorage(SettingsKey.kcalGoal) private var kcalGoal = 2300.0
@@ -262,9 +268,16 @@ struct WeeklySummaryCard: View {
                 }
                 if connected && !week.isEmpty {
                     Button(action: onAskCoach) {
-                        Label("Write my weekly report", systemImage: "sparkles").frame(maxWidth: .infinity)
+                        HStack(spacing: Spacing.xs) {
+                            if busy { WateenSpinner(size: 18) } else { Image(systemName: "sparkles") }
+                            Text(tr(busy ? "Writing your report…" : "Write my weekly report"))
+                        }
+                        .frame(maxWidth: .infinity)
+                        .contentShape(Rectangle())
                     }
                     .buttonStyle(.wSecondary)
+                    .disabled(busy)
+                    .padding(.top, Spacing.xxs)
                 }
             }
         }

@@ -114,8 +114,8 @@ extension BakeoffMetric {
 enum BoardFormat {
     static func value(_ v: Double, _ m: BakeoffMetric) -> String {
         switch m {
-        case .skinTemp, .respiratoryRate, .strain, .workoutStrain: String(format: "%.1f", v)
-        default: String(format: "%.0f", v)
+        case .skinTemp, .respiratoryRate, .strain, .workoutStrain: Fmt.decimal(v, 1)
+        default: Fmt.decimal(v, 0)
         }
     }
 
@@ -123,7 +123,7 @@ enum BoardFormat {
         guard let miss = s.miss else { return tr("no pairs yet") }
         if m == .stages {
             var t = tr("%@%% agree", String(format: "%.0f", 100 - miss))
-            if let k = s.kappa { t += String(format: " · κ %.2f", k) }
+            if let k = s.kappa { t += " · κ " + Fmt.decimal(k, 2) }
             return t
         }
         if m == .workoutZones { return tr("%@ min apart", String(format: "%.0f", miss)) }

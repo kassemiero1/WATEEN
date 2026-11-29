@@ -30,14 +30,14 @@ struct HealthView: View {
         Screen(title: "Health") {
             Text("Recovery, sleep and strain from your band.")
                 .font(.footnote.weight(.semibold)).foregroundStyle(.wText2)
-                .padding(.top, -Spacing.m)
+                .padding(.top, -Spacing.xs)
 
             Card {
                 VStack(alignment: .leading, spacing: Spacing.s) {
                     CardTitle(title: "Recovery", symbol: "heart.fill", color: Palette.recovery)
                     HStack(spacing: Spacing.m) {
                         GradientRing(progress: insights.recovery.map { Double($0.score) / 100 }, stops: CategoryGradient.recovery, size: 72, lineWidth: 8) {
-                            Text(insights.recovery.map { "\($0.score)" } ?? "—").font(.title2.bold())
+                            Text(insights.recovery.map { "\($0.score)".displayDigits } ?? "—").font(.title2.bold())
                                 .foregroundStyle(insights.recovery == nil ? Palette.textTertiary : Palette.textPrimary)
                         }
                         VStack(alignment: .leading, spacing: 4) {
@@ -105,7 +105,7 @@ struct HealthLinkRow: View {
                 Text(tr(detail)).font(.caption).foregroundStyle(.wText2)
             }
             Spacer()
-            Text(value ?? tr("No data yet")).font(value == nil ? .caption : .subheadline.weight(.semibold)).monospacedDigit()
+            Text(value?.displayDigits ?? tr("No data yet")).font(value == nil ? .caption : .subheadline.weight(.semibold)).monospacedDigit()
                 .foregroundStyle(value == nil ? Palette.textTertiary : Palette.textPrimary)
             Image(systemName: "chevron.forward").font(.footnote.weight(.semibold)).foregroundStyle(.wText3)
         }
@@ -209,7 +209,7 @@ struct SleepView: View {
     var body: some View {
         let night = insights.night
         Screen(title: "Sleep", glow: .sleep) {
-            Text("Last night").font(.footnote.weight(.semibold)).foregroundStyle(.wText2).padding(.top, -Spacing.m)
+            Text("Last night").font(.footnote.weight(.semibold)).foregroundStyle(.wText2).padding(.top, -Spacing.xs)
 
             RingSummary(progress: night.map { min(1, $0.asleepMinutes / 60 / (insights.sleepNeedHours ?? baseNeed)) },
                         stops: CategoryGradient.sleep,
@@ -307,14 +307,14 @@ struct SleepView: View {
 
     private func clock(_ minutes: Double) -> String {
         let m = Int(minutes.rounded())
-        return "\(m / 60):\(String(format: "%02d", m % 60))"
+        return "\(m / 60):\(String(format: "%02d", m % 60))".displayDigits
     }
 
     private func needRow(_ label: String, _ value: String?, bold: Bool = false) -> some View {
         HStack {
             Text(tr(label)).font(bold ? .subheadline.bold() : .subheadline).foregroundStyle(.wText)
             Spacer()
-            Text(value ?? "—").font(.subheadline.weight(bold ? .bold : .regular)).monospacedDigit()
+            Text(value?.displayDigits ?? "—").font(.subheadline.weight(bold ? .bold : .regular)).monospacedDigit()
                 .foregroundStyle(value == nil ? Palette.textTertiary : Palette.textPrimary)
         }
     }
@@ -404,7 +404,7 @@ struct StrainView: View {
         let strain = insights.strain
         let maxZone = max(1, strain?.zoneMinutes.max() ?? 1)
         Screen(title: "Strain", glow: .strain) {
-            Text("Today").font(.footnote.weight(.semibold)).foregroundStyle(.wText2).padding(.top, -Spacing.m)
+            Text("Today").font(.footnote.weight(.semibold)).foregroundStyle(.wText2).padding(.top, -Spacing.xs)
 
             RingSummary(progress: strain.map { $0.strain / 21 }, stops: CategoryGradient.activity,
                         headline: strain.map { strainWord($0.strain) } ?? "No band data yet",
@@ -430,7 +430,7 @@ struct StrainView: View {
                         HStack(spacing: Spacing.s) {
                             VStack(alignment: .leading, spacing: 0) {
                                 Text(tr(zone.name)).font(.footnote).foregroundStyle(.wText)
-                                Text(zone.range).font(.caption2).foregroundStyle(.wText2)
+                                Text(zone.range.displayDigits).font(.caption2).foregroundStyle(.wText2)
                             }
                             .frame(width: zoneLabelWidth, alignment: .leading)
                             GeometryReader { g in
@@ -444,7 +444,7 @@ struct StrainView: View {
                                 .foregroundStyle(minutes == nil ? Palette.textTertiary : Palette.textPrimary).frame(width: zoneValueWidth, alignment: .trailing)
                         }
                         .accessibilityElement(children: .ignore)
-                        .accessibilityLabel(tr(zone.name) + "، " + zone.range)
+                        .accessibilityLabel(tr(zone.name) + "، " + zone.range.displayDigits)
                         .accessibilityValue(minutes.map { Fmt.minutes($0) } ?? "—")
                     }
                     if strain == nil { PendingNote(text: "Minutes in each zone, from your max heart rate.") }
