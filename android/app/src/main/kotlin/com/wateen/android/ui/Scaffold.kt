@@ -152,19 +152,24 @@ fun Screen(
             }
         }
         // Toolbar: back (or the screen's leading item), the inline title, trailing items.
-        Box(Modifier.fillMaxWidth().height(top + 56.dp)) {
-            Box(Modifier.matchParentSize().alpha(barAlpha).background(Brush.verticalGradient(listOf(c.background, c.background.copy(alpha = 0.92f), c.background.copy(alpha = 0f)))))
-            Row(Modifier.fillMaxWidth().padding(top = top).height(56.dp).padding(horizontal = Spacing.gutter),
-                verticalAlignment = Alignment.CenterVertically) {
-                Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) {
+        Box(Modifier.fillMaxWidth().height(top + 56.dp + 14.dp)) {
+            // Solid behind the bar (like the iPhone's bar material), then a short fade so text never shows through the title.
+            Column(Modifier.matchParentSize().alpha(barAlpha)) {
+                Box(Modifier.fillMaxWidth().height(top + 56.dp).background(c.background))
+                Box(Modifier.fillMaxWidth().height(14.dp).background(Brush.verticalGradient(listOf(c.background, c.background.copy(alpha = 0f)))))
+            }
+            Box(Modifier.fillMaxWidth().padding(top = top).height(56.dp).padding(horizontal = Spacing.gutter)) {
+                Row(Modifier.align(Alignment.CenterStart), verticalAlignment = Alignment.CenterVertically) {
                     when {
                         leading != null -> leading()
                         nav.canPop -> GlassIcon(Icons.AutoMirrored.Filled.ArrowBackIos, tr("Back")) { nav.pop() }
                         dismiss != null -> {}
                     }
                 }
-                WText(tr(title), style = Type.headline, maxLines = 1, modifier = Modifier.alpha(barAlpha).widthIn(max = 220.dp))
-                Row(Modifier.weight(1f), horizontalArrangement = Arrangement.End, verticalAlignment = Alignment.CenterVertically) { trailing() }
+                // The inline title only appears once the large title has scrolled away, so it never crowds the buttons.
+                if (barAlpha > 0f) WText(tr(title), style = Type.headline, maxLines = 1,
+                    modifier = Modifier.align(Alignment.Center).alpha(barAlpha).widthIn(max = 200.dp))
+                Row(Modifier.align(Alignment.CenterEnd), horizontalArrangement = Arrangement.End, verticalAlignment = Alignment.CenterVertically) { trailing() }
             }
         }
     }
@@ -372,17 +377,17 @@ fun StepperRow(title: String, value: String, minusEnabled: Boolean = true, plusE
 
 /** A menu picker row: title and the chosen option, tap for the list. */
 @Composable
-fun <T> PickerRow(title: String, options: List<T>, selected: T, label: (T) -> String, subtitle: String? = null, onSelect: (T) -> Unit) {
+fun <T> PickerRow(title: String, options: List<T>, selected: T, label: (T) -> String, subtitle: String? = null, verbatim: Boolean = false, onSelect: (T) -> Unit) {
     var open by remember { mutableStateOf(false) }
     FormRow(onClick = { open = true }) {
         RowTitle(title, subtitle)
         Box {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                WText(label(selected), style = Type.body, color = W.colors.textSecondary, maxLines = 1)
+                WText(label(selected), style = Type.body, color = W.colors.textSecondary, maxLines = 1, convertDigits = !verbatim)
                 Icon(Icons.Filled.UnfoldMore, null, tint = W.colors.textTertiary, modifier = Modifier.size(16.dp))
             }
             DropdownMenu(open, onDismissRequest = { open = false }, containerColor = W.colors.raised) {
-                for (o in options) DropdownMenuItem(text = { WText(label(o), style = Type.body) }, onClick = { open = false; onSelect(o) })
+                for (o in options) DropdownMenuItem(text = { WText(label(o), style = Type.body, convertDigits = !verbatim) }, onClick = { open = false; onSelect(o) })
             }
         }
     }

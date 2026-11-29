@@ -118,8 +118,11 @@ object Type {
     val caption2Bold = TextStyle(fontSize = 11.sp, fontWeight = FontWeight.Bold, lineHeight = 13.sp)
 
     /** Big numbers: bold, tight tracking, tabular digits. */
+    // No negative tracking with Arabic-Indic digits: Android measures the run with it but draws
+    // Arabic script without it, so the last digit wrapped onto a new line.
     fun metric(size: TextUnit) = TextStyle(
-        fontSize = size, fontWeight = FontWeight.Bold, letterSpacing = (-0.03f * size.value).sp,
+        fontSize = size, fontWeight = FontWeight.Bold,
+        letterSpacing = if (com.wateen.android.l10n.L10n.arabicDigits) 0.sp else (-0.03f * size.value).sp,
         fontFeatureSettings = "tnum",
     )
 }
@@ -139,10 +142,14 @@ fun WText(
     align: TextAlign? = null,
     maxLines: Int = Int.MAX_VALUE,
 ) {
+    val shown = if (convertDigits) text.displayDigits() else text
+    // A single word (a number like ٢٬٠٨٠) never breaks across lines.
+    val oneWord = shown.none { it.isWhitespace() } && shown.any { it.isDigit() }
     Text(
-        if (convertDigits) text.displayDigits() else text,
+        shown,
         modifier = modifier, color = color, fontSize = size, fontWeight = weight, style = style,
-        lineHeight = lineHeight, textAlign = align, maxLines = maxLines, overflow = TextOverflow.Ellipsis,
+        lineHeight = lineHeight, textAlign = align, maxLines = maxLines, softWrap = !oneWord,
+        overflow = if (oneWord) TextOverflow.Visible else TextOverflow.Ellipsis,
     )
 }
 
@@ -404,7 +411,7 @@ fun RingCenter(value: String?, label: String) {
     val c = W.colors
     val n = value?.length ?: 1
     Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.padding(horizontal = 16.dp)) {
-        WText(value ?: "—", style = Type.metric(if (n > 5) 25.sp else if (n > 3) 36.sp else 46.sp).copy(letterSpacing = (-1).sp),
+        WText(value ?: "—", style = Type.metric(if (n > 5) 25.sp else if (n > 3) 36.sp else 46.sp).copy(letterSpacing = if (com.wateen.android.l10n.L10n.arabicDigits) 0.sp else (-1).sp),
             color = if (value == null) c.textTertiary else c.textPrimary, maxLines = 1)
         WText(tr(label), style = Type.captionSemibold, color = c.textSecondary)
     }

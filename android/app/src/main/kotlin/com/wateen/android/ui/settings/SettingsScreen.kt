@@ -118,8 +118,6 @@ fun SettingsScreen() {
     val activity = ctx as? Activity
     var healthNote by remember { mutableStateOf<String?>(null) }
     var languageChanged by remember { mutableStateOf(false) }
-    var iconError by remember { mutableStateOf(false) }
-    var appIcon by remember { mutableStateOf(AppIconChoice.current) }
     val askNotify = rememberNotificationAsk { ok -> if (!ok) S.recoveryReady = false }
     val sex = S.sex
     val goal = WeightGoal.of(S.weightGoalRaw)
@@ -165,7 +163,7 @@ fun SettingsScreen() {
             // Arabic-Indic digits only make sense in Arabic; English always uses 123.
             if (lang == AppLanguage.ARABIC) {
                 RowDivider()
-                PickerRow(tr("Digits"), AppDigits.entries, AppDigits.of(S.digits), { it.sample }) { d ->
+                PickerRow(tr("Digits"), AppDigits.entries, AppDigits.of(S.digits), { it.sample }, verbatim = true) { d ->
                     S.digits = d.raw
                     activity?.let { L10n.refresh(it); it.recreate() }
                 }
@@ -178,26 +176,6 @@ fun SettingsScreen() {
         FormSection("Appearance") {
             ContentRow {
                 Segmented(Appearance.entries.map { tr(it.title) }, Appearance.entries.indexOf(S.appearance), Modifier.fillMaxWidth()) { S.appearance = Appearance.entries[it] }
-            }
-        }
-
-        FormSection("App icon", footer = if (iconError) "iOS didn't allow the icon change. Try again." else "Automatic follows your iPhone's light or dark icon style.") {
-            Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp), horizontalArrangement = Arrangement.spacedBy(Spacing.m)) {
-                for (choice in AppIconChoice.entries) {
-                    val on = appIcon == choice
-                    Column(Modifier.weight(1f).clip(RoundedCornerShape(12.dp)).semantics { selected = on }
-                        .clickable(role = Role.Button) {
-                            val previous = appIcon
-                            appIcon = choice
-                            val ok = AppIconChoice.apply(ctx, choice)
-                            iconError = !ok
-                            if (ok) AppIconChoice.storedRaw = choice.raw else appIcon = previous   // don't keep a choice Android refused
-                        }.padding(vertical = 4.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                        Image(painterResource(choice.preview), null, Modifier.size(60.dp).clip(RoundedCornerShape(14.dp))
-                            .border(BorderStroke(if (on) 2.5.dp else 1.dp, if (on) c.brand else c.separator), RoundedCornerShape(14.dp)))
-                        WText(tr(choice.title), style = Type.captionSemibold, color = if (on) c.brand else c.textSecondary)
-                    }
-                }
             }
         }
 

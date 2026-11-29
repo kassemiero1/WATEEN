@@ -22,6 +22,7 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -286,7 +287,7 @@ fun DemoBadge() {
             .semantics { contentDescription = tr("Demo data is showing") }.padding(horizontal = 12.dp, vertical = 8.dp),
             verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
             Icon(Sym("sparkles"), null, tint = c.brand, modifier = Modifier.size(14.dp))
-            WText(tr("Demo data"), style = Type.captionSemibold, color = c.brand)
+            Text(tr("Demo data"), style = Type.captionSemibold, color = c.brand, maxLines = 1, softWrap = false)
         }
         DropdownMenu(open, onDismissRequest = { open = false }, containerColor = c.raised) {
             WText(tr("Demo data is showing: these numbers are made up so you can see the app before the band arrives."), style = Type.footnote,

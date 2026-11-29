@@ -59,6 +59,10 @@ object L10n {
                         val ar = strings.optJSONObject(key)?.optJSONObject("localizations")?.optJSONObject("ar")
                             ?.optJSONObject("stringUnit")?.optString("value")
                         if (!ar.isNullOrEmpty()) put(key, ar)
+                        // English values that differ from their key ("Light (appearance)" -> "Light").
+                        val en = strings.optJSONObject(key)?.optJSONObject("localizations")?.optJSONObject("en")
+                            ?.optJSONObject("stringUnit")?.optString("value")
+                        if (!en.isNullOrEmpty() && en != key) english[key] = en
                     }
                 }
             }.getOrDefault(emptyMap())
@@ -75,12 +79,14 @@ object L10n {
     /** For tests and previews. */
     fun set(arabic: Boolean, arabicDigits: Boolean) { isArabic = arabic; this.arabicDigits = arabic && arabicDigits }
 
-    fun lookup(key: String): String = if (isArabic) table[key] ?: AndroidStrings.arabic[key] ?: key else key
+    private val english = HashMap<String, String>()
+
+    fun lookup(key: String): String = if (isArabic) table[key] ?: AndroidStrings.arabic[key] ?: key else english[key] ?: key
 
     fun platform(s: String): String {
         if (isArabic) {
             return s.replace("هالآيفون", "هالجوال").replace("الآيفون", "الجوال").replace("آيفون", "جوال")
-                .replace("Apple Health", "Health Connect").replace("iPhone", "الجوال")
+                .replace("Apple Health", "Health Connect").replace("iPhone", "الجوال").replace("iOS", "أندرويد")
         }
         return s.replace("this iPhone", "this phone").replace("the iPhone", "the phone").replace("iPhone's", "phone's")
             .replace("iPhone", "phone").replace("Apple Health", "Health Connect").replace("iOS", "Android")
