@@ -68,7 +68,7 @@ import kotlinx.coroutines.delay
 
 private enum class StepStatus { OK, WARN, FAIL, RUNNING, WAIT, SKIP }
 
-private data class Step(val label: String, val detail: String?, val status: StepStatus)
+private data class Step(val label: String, val detail: String?, val status: StepStatus, val isId: Boolean = false)
 
 @Composable
 fun BandTestScreen(
@@ -181,7 +181,7 @@ fun BandTestContent(
                         WText(stringResource(R.string.bpm, "").trim(), color = c.textSecondary, size = 18.sp,
                             modifier = Modifier.padding(bottom = 12.dp))
                     }
-                    WText(stringResource(R.string.live_label) + " · " + (state.liveSource ?: ""), color = c.textTertiary, size = 13.sp)
+                    WText(stringResource(R.string.live_label), color = c.textTertiary, size = 13.sp)
                 }
             }
 
@@ -243,7 +243,7 @@ private fun buildSteps(s: BandTestState, permission: Boolean, bluetoothOn: Boole
     list += Step(stringResource(R.string.step_bluetooth),
         stringResource(if (bluetoothOn) R.string.on else R.string.off), if (bluetoothOn) ok else StepStatus.FAIL)
     list += when {
-        s.bandName != null -> Step(stringResource(R.string.step_found), s.bandName, ok)
+        s.bandName != null -> Step(stringResource(R.string.step_found), s.bandName, ok, isId = true)
         s.running && s.phase == Phase.SCANNING -> Step(stringResource(R.string.step_found), stringResource(R.string.searching), StepStatus.RUNNING)
         s.scanTimedOut -> Step(stringResource(R.string.step_found), stringResource(R.string.not_found), StepStatus.FAIL)
         else -> Step(stringResource(R.string.step_found), null, StepStatus.WAIT)
@@ -310,7 +310,7 @@ private fun StepRow(step: Step) {
             WText(step.label, size = 16.sp, weight = FontWeight.Medium,
                 color = if (step.status == StepStatus.SKIP) c.textTertiary else c.textPrimary)
             step.detail?.let {
-                WText(it, size = 14.sp, lineHeight = 19.sp, color = when (step.status) {
+                WText(it, size = 14.sp, lineHeight = 19.sp, convertDigits = !step.isId, color = when (step.status) {
                     StepStatus.FAIL -> c.alert
                     StepStatus.WARN -> c.caution
                     else -> c.textSecondary

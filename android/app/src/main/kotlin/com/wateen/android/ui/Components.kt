@@ -44,9 +44,11 @@ fun WText(
     weight: FontWeight = FontWeight.Normal,
     style: TextStyle = TextStyle.Default,
     lineHeight: TextUnit = TextUnit.Unspecified,
+    /** False for identifiers (band name, serial), which keep the digits they have. */
+    convertDigits: Boolean = true,
 ) {
     Text(
-        Digits.display(text, LocalArabicDigits.current),
+        if (convertDigits) Digits.display(text, LocalArabicDigits.current) else text,
         modifier = modifier, color = color, fontSize = size, fontWeight = weight, style = style, lineHeight = lineHeight,
     )
 }
