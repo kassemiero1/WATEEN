@@ -548,7 +548,7 @@ fun PhotoMealSheet(onDismiss: () -> Unit, onEstimate: (Draft) -> Unit) = WSheet(
     var extra by remember { mutableStateOf("") }
     var working by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
-    fun load(uri: Uri) { image = runCatching { decode(ctx, uri) }.getOrNull() }
+    fun load(uri: Uri) { image = runCatching { decodePhoto(ctx, uri) }.getOrNull() }
     val pick = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri -> uri?.let(::load) }
     val shot = remember {
         File(ctx.cacheDir, "photos").apply { mkdirs() }.let { File(it, "meal.jpg") }
@@ -588,7 +588,7 @@ fun PhotoMealSheet(onDismiss: () -> Unit, onEstimate: (Draft) -> Unit) = WSheet(
 }
 
 /** Decodes a picked photo at most 2048 px on the long side (memory), upright. */
-private fun decode(ctx: android.content.Context, uri: Uri): Bitmap =
+fun decodePhoto(ctx: android.content.Context, uri: Uri): Bitmap =
     ImageDecoder.decodeBitmap(ImageDecoder.createSource(ctx.contentResolver, uri)) { decoder, info, _ ->
         val s = max(info.size.width, info.size.height)
         if (s > 2048) decoder.setTargetSampleSize(s / 2048)
