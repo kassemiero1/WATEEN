@@ -26,5 +26,14 @@ object AndroidStrings {
         "Allow alarms for Wateen" to "اسمح بالمنبهات لوتين",
         "Allow \"Alarms & reminders\" for Wateen in Settings to use the phone alarm." to "اسمح بـ«المنبهات والتذكيرات» لوتين من الإعدادات عشان تستخدم منبه الجوال.",
         "Phone alarm set. It rings even in Silent mode." to "تم ضبط منبه الجوال. يرن حتى لو الجوال على الصامت.",
+        "Make sure Samsung Health, Whoop or your other apps share sleep with Health Connect." to "تأكد إن Samsung Health أو Whoop أو تطبيقاتك الثانية تشارك النوم مع Health Connect.",
+        "Tap below and allow Sleep and Resting heart rate." to "اضغط تحت واسمح بـ«النوم» و«نبض القلب وقت الراحة».",
+        "Wateen reads them on this iPhone; nothing is sent anywhere." to "وتين يقراها على هالجوال، وما ينرسل شي لأي مكان.",
+        "Reading Health Connect…" to "جاري القراءة من Health Connect…",
+        "Import again" to "استيراد مرة ثانية",
+        "Health Connect has no sleep yet. Apps like Samsung Health or Whoop write it there." to "ما فيه نوم في Health Connect للحين. تطبيقات مثل Samsung Health وWhoop تحفظه فيه.",
+        "Allow Sleep and Resting heart rate for Wateen in Health Connect to import." to "اسمح لوتين بـ«النوم» و«نبض القلب وقت الراحة» في Health Connect عشان تستورد.",
+        "Health Connect isn't on this phone. Install it from Google Play." to "Health Connect مو موجود على هالجوال. نزّله من Google Play.",
+        "Sleep nights fill your history where the band and Whoop have none, and don't set your recovery baseline." to "ليالي النوم تكمّل سجلك في الأيام اللي ما فيها بيانات من السوار أو Whoop، وما تحدد خط الأساس للتعافي.",
     )
 }

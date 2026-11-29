@@ -7,6 +7,8 @@ import androidx.health.connect.client.records.HeightRecord
 import androidx.health.connect.client.records.HydrationRecord
 import androidx.health.connect.client.records.NutritionRecord
 import androidx.health.connect.client.records.Record
+import androidx.health.connect.client.records.RestingHeartRateRecord
+import androidx.health.connect.client.records.SleepSessionRecord
 import androidx.health.connect.client.records.WeightRecord
 import androidx.health.connect.client.records.metadata.Metadata
 import androidx.health.connect.client.request.ReadRecordsRequest
@@ -23,6 +25,10 @@ import kotlinx.coroutines.launch
 import java.time.Instant
 import java.time.ZoneId
 import kotlin.reflect.KClass
+import com.wateen.core.analytics.SleepNight
+import com.wateen.core.analytics.SleepStage
+import com.wateen.core.time.Date
+import kotlinx.serialization.Serializable
 
 // MARK: - Health Connect (HealthSync.swift)
 //
@@ -45,6 +51,60 @@ object HealthConnectSync {
         HealthPermission.getReadPermission(HeightRecord::class),
     )
     val permissions = writePermissions + readPermissions
+
+    /** For Settings > Import from Health Connect: sleep (Samsung Health, Whoop and others write it) and resting heart rate. */
+    val importPermissions = setOf(
+        HealthPermission.getReadPermission(SleepSessionRecord::class),
+        HealthPermission.getReadPermission(RestingHeartRateRecord::class),
+    )
+
+    /** What the import asks for: the two above plus history older than 30 days, when the phone supports it. */
+    val importRequest: Set<String> get() = importPermissions + "android.permission.health.READ_HEALTH_DATA_HISTORY"
+
+    suspend fun grantedPermissions(): Set<String> = client.permissionController.getGrantedPermissions()
+
+    /** Reads the last two years of sleep sessions into nights, like the iPhone reads the Health export. */
+    suspend fun readHistory(): HealthImport {
+        val now = Instant.now()
+        val from = now.minusSeconds(730L * 86400)
+        val sessions = mutableListOf<SleepSessionRecord>()
+        var token: String? = null
+        do {
+            val page = client.readRecords(ReadRecordsRequest(SleepSessionRecord::class, TimeRangeFilter.between(from, now), pageSize = 1000, pageToken = token))
+            sessions += page.records
+            token = page.pageToken
+        } while (token != null)
+        val resting = runCatching {
+            client.readRecords(ReadRecordsRequest(RestingHeartRateRecord::class, TimeRangeFilter.between(from, now), pageSize = 5000)).records
+        }.getOrDefault(emptyList())
+        val zone = ZoneId.systemDefault()
+        // One night per wake day: the longest session ending that day.
+        val byDay = sessions.groupBy { it.endTime.atZone(zone).toLocalDate() }.mapValues { (_, list) -> list.maxBy { it.endTime.epochSecond - it.startTime.epochSecond } }
+        val nights = byDay.values.mapNotNull { s ->
+            val inBedMin = (s.endTime.epochSecond - s.startTime.epochSecond) / 60.0
+            if (inBedMin < 60) return@mapNotNull null
+            val minutes = mutableMapOf<SleepStage, Double>()
+            for (st in s.stages) {
+                val m = (st.endTime.epochSecond - st.startTime.epochSecond) / 60.0
+                val stage = when (st.stage) {
+                    SleepSessionRecord.STAGE_TYPE_LIGHT, SleepSessionRecord.STAGE_TYPE_SLEEPING -> SleepStage.LIGHT
+                    SleepSessionRecord.STAGE_TYPE_DEEP -> SleepStage.DEEP
+                    SleepSessionRecord.STAGE_TYPE_REM -> SleepStage.REM
+                    SleepSessionRecord.STAGE_TYPE_AWAKE, SleepSessionRecord.STAGE_TYPE_AWAKE_IN_BED, SleepSessionRecord.STAGE_TYPE_OUT_OF_BED -> SleepStage.AWAKE
+                    else -> null
+                } ?: continue
+                minutes[stage] = (minutes[stage] ?: 0.0) + m
+            }
+            val asleep = if (minutes.isEmpty()) inBedMin else (minutes[SleepStage.LIGHT] ?: 0.0) + (minutes[SleepStage.DEEP] ?: 0.0) + (minutes[SleepStage.REM] ?: 0.0)
+            val day = s.endTime.atZone(zone).toLocalDate()
+            val rhr = resting.filter { it.time.atZone(zone).toLocalDate() == day }.minOfOrNull { it.beatsPerMinute.toDouble() }
+            SleepNight(Date(s.startTime.epochSecond.toDouble()), Date(s.endTime.epochSecond.toDouble()), emptyList(), asleep,
+                if (inBedMin > 0) asleep / inBedMin else 0.0, 0.0, 0, minutes, null, rhr, null, source = "apple")
+        }.sortedBy { it.outOfBed.t }
+        val days = (sessions.map { it.endTime.atZone(zone).toLocalDate() } + resting.map { it.time.atZone(zone).toLocalDate() })
+            .distinct().sorted().map { Date(it.atStartOfDay(zone).toEpochSecond().toDouble()) }
+        return HealthImport(nights, days, sessions.size + resting.size)
+    }
 
     val isAvailable: Boolean get() = HealthConnectClient.getSdkStatus(ctx) == HealthConnectClient.SDK_AVAILABLE
 
@@ -116,4 +176,11 @@ object HealthConnectSync {
         }.getOrNull()
         return w to h
     }
+}
+
+/** What came from Health Connect (the iPhone's AppleHealthImport). */
+@Serializable
+data class HealthImport(val nights: List<SleepNight>, val days: List<Date>, val recordsRead: Int) {
+    val first: Date? get() = days.minByOrNull { it.t }
+    val last: Date? get() = days.maxByOrNull { it.t }
 }

@@ -57,7 +57,10 @@ fun RootView(initial: Tab = Tab.TODAY, tabRoots: Map<Tab, @Composable () -> Unit
     Box(Modifier.fillMaxSize().background(W.colors.background)) {
         // Each tab keeps its own stack, like a NavigationStack per tab.
         NavHost(navs.getValue(tab)) { tabRoots.getValue(tab)() }
-        TabBar(tab, Modifier.align(Alignment.BottomCenter)) { t ->
+        // The keyboard covers the tab bar, as on the iPhone.
+        @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+        val typing = androidx.compose.foundation.layout.WindowInsets.isImeVisible
+        if (!typing) TabBar(tab, Modifier.align(Alignment.BottomCenter)) { t ->
             if (t == tab) navs.getValue(t).popToRoot() else tab = t
         }
     }

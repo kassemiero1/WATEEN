@@ -161,7 +161,7 @@ private fun Step(n: Int, text: String) {
     val c = W.colors
     Row(horizontalArrangement = Arrangement.spacedBy(Spacing.s), verticalAlignment = Alignment.Top) {
         Box(Modifier.size(22.dp).clip(CircleShape).background(c.ink), contentAlignment = Alignment.Center) {
-            WText(n.toString().displayDigits, style = Type.footnoteSemibold.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.Bold), color = c.onInk)
+            WText(n.toString().displayDigits(), style = Type.footnoteSemibold.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.Bold), color = c.onInk)
         }
         WText(tr(text), style = Type.subheadline)
     }

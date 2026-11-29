@@ -371,7 +371,7 @@ private fun FeatureRow(title: String, detail: String, symbol: String, color: Col
 private fun StepperLine(title: String, value: String, minus: Boolean, plus: Boolean, onMinus: () -> Unit, onPlus: () -> Unit) {
     Row(Modifier.fillMaxWidth().padding(vertical = 10.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.s)) {
         WText(tr(title), style = Type.subheadline, modifier = Modifier.weight(1f))
-        WText(value.displayDigits, style = Type.subheadlineSemibold.copy(fontFeatureSettings = "tnum"))
+        WText(value.displayDigits(), style = Type.subheadlineSemibold.copy(fontFeatureSettings = "tnum"))
         Stepper(onMinus, onPlus, minus, plus)
     }
 }

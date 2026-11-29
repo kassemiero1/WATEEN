@@ -123,7 +123,7 @@ private fun Trends() {
         Column(verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
             CardTitle("HRV, 30 days", Sym("waveform.path.ecg"), c.hrv)
             Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                WText(hrvs.lastOrNull()?.roundToInt()?.toString()?.displayDigits ?: "—", style = Type.metric(MetricSize.card),
+                WText(hrvs.lastOrNull()?.roundToInt()?.toString()?.displayDigits() ?: "—", style = Type.metric(MetricSize.card),
                     color = if (hrvs.isEmpty()) c.textTertiary else c.textPrimary)
                 WText(tr("ms"), style = Type.caption, color = c.textSecondary, modifier = Modifier.padding(bottom = 4.dp))
                 Insights.baseline.lnRMSSD?.let { b ->
@@ -141,7 +141,7 @@ private fun Trends() {
         Card(Modifier.weight(1f)) {
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 CardTitle("Resting HR", Sym("heart.fill"), c.heartRate)
-                WText(rhrs.lastOrNull()?.roundToInt()?.toString()?.displayDigits ?: "—", style = Type.metric(MetricSize.card),
+                WText(rhrs.lastOrNull()?.roundToInt()?.toString()?.displayDigits() ?: "—", style = Type.metric(MetricSize.card),
                     color = if (rhrs.isEmpty()) c.textTertiary else c.textPrimary)
                 WText(if (rhrs.size >= 2) tr("bpm · 30-day avg %lld", (rhrs.sum() / rhrs.size).roundToInt()) else tr("bpm"),
                     style = Type.caption, color = c.textSecondary)

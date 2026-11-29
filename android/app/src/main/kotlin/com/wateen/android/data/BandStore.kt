@@ -158,6 +158,32 @@ object BandStore {
         File(folder, "whoop-import.json").delete()
         importStamp = Date.now().t
         saveNights(nights().filter { it.source != "whoop" })
+        // Health Connect nights hidden behind Whoop's come back.
+        savedHealthImport()?.let { saveHealthImport(it) }
+    }
+
+    // MARK: Health Connect import (the iPhone's Apple Health import)
+
+    private val healthFile get() = File(folder, "apple-health-import.json")
+
+    /** Keeps the import, and fills nights only where neither the band nor Whoop has one. */
+    fun saveHealthImport(data: HealthImport) {
+        write("apple-health-import.json", HealthImport.serializer(), data)
+        importStamp = Date.now().t
+        val cal = calendar
+        val current = nights().filter { it.source != "apple" }
+        val added = data.nights.filter { n -> current.none { cal.isSameDay(it.outOfBed, n.outOfBed) } }
+        saveNights(current + added)
+    }
+
+    val hasHealthImport: Boolean get() = healthFile.exists()
+
+    fun savedHealthImport(): HealthImport? = read("apple-health-import.json", HealthImport.serializer())
+
+    fun removeHealthImport() {
+        healthFile.delete()
+        importStamp = Date.now().t
+        saveNights(nights().filter { it.source != "apple" })
     }
 
     // MARK: Files
