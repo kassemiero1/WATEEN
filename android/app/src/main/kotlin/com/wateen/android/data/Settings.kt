@@ -80,7 +80,8 @@ enum class RamadanMode(val raw: String, val title: String) {
 
 enum class AlarmStrength(val raw: String, val title: String) {
     GENTLE("gentle", "Gentle"), STRONG("strong", "Strong");
-    companion object { fun of(raw: String) = entries.firstOrNull { it.raw == raw } ?: GENTLE }
+    companion object { fun of(raw: String) = entries.firstOrNull { it.raw == raw } ?: STRONG }
+    val pattern get() = if (this == GENTLE) com.wateen.core.band.HapticPattern.gentle else com.wateen.core.band.HapticPattern.strong
 }
 
 /** Every setting, by the iPhone app's SettingsKey names. */
@@ -110,9 +111,9 @@ object S {
     var alarmOn by BoolPref("alarm.on", false)
     var alarmMinutes by IntPref("alarm.minutesOfDay", 7 * 60)
     var alarmDays by IntPref("alarm.weekdayMask", 0)
-    var alarmStrengthRaw by StringPref("alarm.strength", "gentle")
+    var alarmStrengthRaw by StringPref("alarm.strength", "strong")
     var phoneAlarmOn by BoolPref("alarm.phoneOn", false)
-    var breathCheck by BoolPref("alarm.breathCheck", false)
+    var breathCheck by BoolPref("alarm.breathCheck", true)
     var pendingBreathCheck by BoolPref("alarm.pendingBreathCheck", false)
     var aiProvider by StringPref("ai.provider", "anthropic")
     var aiModel by StringPref("ai.model", "")

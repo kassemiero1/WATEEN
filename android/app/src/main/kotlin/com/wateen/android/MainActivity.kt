@@ -1,29 +1,35 @@
 package com.wateen.android
 
-import android.Manifest
-import android.annotation.SuppressLint
 import android.content.Context
-import android.content.Intent
-import android.content.pm.PackageManager
-import android.net.Uri
 import android.os.Bundle
-import android.os.PowerManager
-import android.provider.Settings
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.compose.runtime.mutableIntStateOf
-import androidx.core.content.ContextCompat
-import com.wateen.android.ble.BandTester
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.ui.Modifier
+import com.wateen.android.ble.BandHub
+import com.wateen.android.ble.BandService
+import com.wateen.android.data.Insights
+import com.wateen.android.data.Reminders
 import com.wateen.android.data.S
-import com.wateen.android.ui.BandTestScreen
+import com.wateen.android.l10n.L10n
+import com.wateen.android.ui.RootView
 import com.wateen.android.ui.WateenTheme
+import com.wateen.android.ui.health.BreathingCheckScreen
+import com.wateen.android.ui.onboarding.OnboardingScreen
 
+/**
+ * The app (RootView in WateenApp.swift): five tabs, the first-run setup as a
+ * full-screen cover, and the breathing check over everything when the alarm
+ * asks for it.
+ */
 class MainActivity : ComponentActivity() {
-    private lateinit var tester: BandTester
-    /** Bumped on every resume so the screen re-reads permissions and battery settings. */
-    private val resumeTick = mutableIntStateOf(0)
-
     override fun attachBaseContext(newBase: Context) {
         super.attachBaseContext(WateenApp.localized(newBase))
     }
@@ -31,38 +37,25 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
-        tester = BandTester(this)
         setContent {
-            WateenTheme(appearance = S.appearanceRaw, arabicDigits = com.wateen.android.l10n.L10n.arabicDigits) {
-                if (S.onboarded) com.wateen.android.ui.RootView()
-                else com.wateen.android.ui.onboarding.OnboardingScreen()
+            WateenTheme(appearance = S.appearanceRaw, arabicDigits = L10n.arabicDigits) {
+                Box(Modifier.fillMaxSize()) {
+                    if (S.onboarded) RootView() else OnboardingScreen()
+                    AnimatedVisibility(S.pendingBreathCheck, enter = slideInVertically { it } + fadeIn(), exit = slideOutVertically { it } + fadeOut()) {
+                        BreathingCheckScreen { S.pendingBreathCheck = false }
+                    }
+                }
             }
         }
-        com.wateen.android.data.Insights.refresh()
+        // Reconnect to a paired band and work out the latest scores.
+        BandHub.ble.onNewData = { Insights.refresh() }
+        if (BandHub.ble.isPaired) { BandHub.ble.resume(); BandService.start(this) }
+        Insights.refresh()
+        Reminders.syncAll()
     }
 
     override fun onResume() {
         super.onResume()
-        resumeTick.intValue++
-    }
-
-    override fun onDestroy() {
-        if (isFinishing) tester.stop()
-        super.onDestroy()
-    }
-
-    private fun hasBluetoothPermission(): Boolean = listOf(Manifest.permission.BLUETOOTH_SCAN, Manifest.permission.BLUETOOTH_CONNECT)
-        .all { ContextCompat.checkSelfPermission(this, it) == PackageManager.PERMISSION_GRANTED }
-
-    private fun batteryUnrestricted(): Boolean =
-        getSystemService(PowerManager::class.java)?.isIgnoringBatteryOptimizations(packageName) == true
-
-    /** Samsung stops background apps; "Unrestricted" keeps the band connection alive. */
-    @SuppressLint("BatteryLife")
-    private fun openBatterySettings() {
-        val ask = Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, Uri.parse("package:$packageName"))
-        runCatching { startActivity(ask) }.onFailure {
-            runCatching { startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:$packageName"))) }
-        }
+        Insights.refresh()
     }
 }

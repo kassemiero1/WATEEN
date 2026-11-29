@@ -29,6 +29,11 @@ class ParityTest {
     private val screens: List<Pair<String, @Composable () -> Unit>> = listOf(
         "today" to { NavHost { TodayScreen() } },
         "nutrition" to { NavHost { com.wateen.android.ui.nutrition.NutritionScreen() } },
+        "health" to { NavHost { com.wateen.android.ui.health.HealthScreen() } },
+        "sleep" to { NavHost { com.wateen.android.ui.health.SleepScreen() } },
+        "strain" to { NavHost { com.wateen.android.ui.health.StrainScreen() } },
+        "alarm" to { NavHost { com.wateen.android.ui.health.AlarmScreen() } },
+        "band" to { NavHost { com.wateen.android.ui.health.BandScreen() } },
         "tabs" to { RootView() },
     )
 

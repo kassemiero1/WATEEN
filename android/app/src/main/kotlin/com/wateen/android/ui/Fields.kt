@@ -132,10 +132,13 @@ fun PickerCapsule(text: String, onClick: () -> Unit) {
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun DateTimeRow(title: String, millis: Long, onChange: (Long) -> Unit, max: Long? = null, withTime: Boolean = true, withDate: Boolean = true) {
+fun DateTimeRow(title: String, millis: Long, onChange: (Long) -> Unit, max: Long? = null, withTime: Boolean = true, withDate: Boolean = true, inCard: Boolean = false) {
     var pickDate by remember { mutableStateOf(false) }
     var pickTime by remember { mutableStateOf(false) }
-    FormRow {
+    if (inCard) Labeled(title) {
+        if (withDate) PickerCapsule(Fmt.date(millis)) { pickDate = true }
+        if (withTime) PickerCapsule(Fmt.time(millis)) { pickTime = true }
+    } else FormRow {
         WText(tr(title), style = Type.body, modifier = Modifier.weight(1f))
         if (withDate) PickerCapsule(Fmt.date(millis)) { pickDate = true }
         if (withTime) PickerCapsule(Fmt.time(millis)) { pickTime = true }
@@ -174,23 +177,14 @@ fun DateTimeRow(title: String, millis: Long, onChange: (Long) -> Unit, max: Long
     }
 }
 
-/** Hour, minute and AM/PM, read left to right in both languages like a clock (TimeWheelPicker). */
-@OptIn(ExperimentalMaterial3Api::class)
+/** The time wheels in a short sheet with the title and Done (TimeWheels). */
 @Composable
-fun TimeDialog(title: String, minutes: Int, onDismiss: () -> Unit, onSet: (Int) -> Unit) {
-    val state = rememberTimePickerState(minutes / 60, minutes % 60, is24Hour = false)
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        containerColor = W.colors.surface,
-        title = { WText(tr(title), style = Type.headline) },
-        text = {
-            CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
-                TimePicker(state, colors = TimePickerDefaults.colors(selectorColor = W.colors.brand))
-            }
-        },
-        confirmButton = { TextButton(onClick = { onSet(state.hour * 60 + state.minute); onDismiss() }) { WText(tr("Done"), color = W.colors.brand, style = Type.headline) } },
-        dismissButton = { TextButton(onClick = onDismiss) { WText(tr("Cancel"), color = W.colors.brand) } },
-    )
+fun TimeDialog(title: String, minutes: Int, onDismiss: () -> Unit, onSet: (Int) -> Unit) = WSheet(onDismiss) {
+    var m by remember { mutableStateOf(minutes) }
+    Column(Modifier.fillMaxWidth().padding(bottom = 24.dp)) {
+        InlineBar(title, trailing = { GlassText(tr("Done")) { onSet(m); onDismiss() } })
+        TimeWheelPicker(m, { m = it }, Modifier.fillMaxWidth().padding(horizontal = Spacing.gutter))
+    }
 }
 
 /** Time-of-day row (TimeField.swift): title and a capsule with the time. */
@@ -236,5 +230,73 @@ fun SearchField(value: String, onChange: (String) -> Unit, placeholder: String, 
         WTextField(value, onChange, placeholder, Modifier.weight(1f))
         if (value.isNotEmpty()) androidx.compose.material3.Icon(Sym("xmark.circle.fill"), tr("Clear"), tint = c.textTertiary,
             modifier = Modifier.size(18.dp).clip(CircleShape).clickable { onChange("") })
+    }
+}
+
+// MARK: Wheels (UIPickerView style)
+
+/**
+ * One iOS-style wheel: rows scroll and snap, the middle row is the value,
+ * rows fade toward the edges, and the middle sits on a rounded band.
+ */
+@OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
+@Composable
+fun <T> Wheel(items: List<T>, selected: T, label: (T) -> String, modifier: Modifier = Modifier, cyclic: Boolean = false, onSelect: (T) -> Unit) {
+    val rowH = 34.dp
+    val visible = 5
+    val repeats = if (cyclic) 200 else 1
+    val count = items.size * repeats
+    val base = if (cyclic) items.size * (repeats / 2) else 0
+    val start = base + items.indexOf(selected).coerceAtLeast(0)
+    val state = androidx.compose.foundation.lazy.rememberLazyListState(start)
+    val fling = androidx.compose.foundation.gestures.snapping.rememberSnapFlingBehavior(state)
+    val haptic = androidx.compose.ui.platform.LocalHapticFeedback.current
+    // The row nearest the middle is the value.
+    val centre by androidx.compose.runtime.remember { androidx.compose.runtime.derivedStateOf { state.firstVisibleItemIndex + if (state.firstVisibleItemScrollOffset > 0) 1 else 0 } }
+    androidx.compose.runtime.LaunchedEffect(centre) {
+        val v = items[Math.floorMod(centre, items.size)]
+        if (v != selected) { onSelect(v); haptic.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.TextHandleMove) }
+    }
+    androidx.compose.runtime.LaunchedEffect(selected) {
+        val want = items.indexOf(selected)
+        if (want >= 0 && Math.floorMod(centre, items.size) != want && !state.isScrollInProgress) {
+            val target = if (cyclic) centre - Math.floorMod(centre, items.size) + want else want
+            state.scrollToItem(target)
+        }
+    }
+    Box(modifier.height(rowH * visible), contentAlignment = Alignment.Center) {
+        Box(Modifier.fillMaxWidth().height(rowH).clip(RoundedCornerShape(8.dp)).background(W.colors.raised))
+        androidx.compose.foundation.lazy.LazyColumn(
+            state = state, flingBehavior = fling, modifier = Modifier.fillMaxWidth().height(rowH * visible),
+            contentPadding = androidx.compose.foundation.layout.PaddingValues(vertical = rowH * (visible / 2)),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            items(count) { i ->
+                val dist = kotlin.math.abs(i - centre)
+                WText(label(items[Math.floorMod(i, items.size)]), Modifier.height(rowH).padding(top = 5.dp),
+                    style = Type.title3.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.Normal, fontFeatureSettings = "tnum"),
+                    color = if (dist == 0) W.colors.textPrimary else W.colors.textTertiary.copy(alpha = if (dist == 1) 0.9f else 0.45f), maxLines = 1)
+            }
+        }
+    }
+}
+
+/** Hour (1-12), minute and AM/PM wheels in the chosen digits, left to right in both languages like a clock. */
+@Composable
+fun TimeWheelPicker(minutes: Int, onChange: (Int) -> Unit, modifier: Modifier = Modifier) {
+    val h12 = ((minutes / 60) % 12).let { if (it == 0) 12 else it }
+    val pm = minutes >= 12 * 60
+    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+        Row(modifier, horizontalArrangement = Arrangement.Center) {
+            Wheel((1..12).toList(), h12, { it.toString().displayDigits() }, Modifier.widthIn(max = 90.dp).weight(1f), cyclic = true) { h ->
+                onChange(((h % 12) + (if (pm) 12 else 0)) * 60 + minutes % 60)
+            }
+            Wheel((0..59).toList(), minutes % 60, { "%02d".format(it).displayDigits() }, Modifier.widthIn(max = 90.dp).weight(1f), cyclic = true) { m ->
+                onChange((minutes / 60) * 60 + m)
+            }
+            Wheel(listOf(false, true), pm, { tr(if (it) "PM" else "AM") }, Modifier.widthIn(max = 90.dp).weight(1f)) { p ->
+                onChange(((minutes / 60) % 12 + (if (p) 12 else 0)) * 60 + minutes % 60)
+            }
+        }
     }
 }

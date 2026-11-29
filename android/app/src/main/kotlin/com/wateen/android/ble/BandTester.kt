@@ -60,6 +60,7 @@ object WhoopUuid {
     val responses: UUID = whoop(3)
     val events: UUID = whoop(4)
     val data: UUID = whoop(5)
+    val diagnostics: UUID = whoop(7)
     private fun sig(n: Int) = UUID.fromString("0000%04x-0000-1000-8000-00805f9b34fb".format(n))
     val deviceInfo = sig(0x180A)
     val model = sig(0x2A24)

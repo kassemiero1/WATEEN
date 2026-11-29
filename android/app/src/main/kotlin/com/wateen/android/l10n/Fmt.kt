@@ -20,7 +20,7 @@ import kotlin.math.roundToLong
 object Fmt {
     val arabic: Boolean get() = L10n.isArabic
     val zone: ZoneId get() = ZoneId.systemDefault()
-    private val locale: Locale get() = if (arabic) Locale.forLanguageTag("ar") else Locale.US
+    val locale: Locale get() = if (arabic) Locale.forLanguageTag("ar") else Locale.US
 
     private fun r(v: Double): Long = v.roundToLong()
 

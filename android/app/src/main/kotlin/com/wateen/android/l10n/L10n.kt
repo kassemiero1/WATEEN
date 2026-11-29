@@ -75,7 +75,7 @@ object L10n {
     /** For tests and previews. */
     fun set(arabic: Boolean, arabicDigits: Boolean) { isArabic = arabic; this.arabicDigits = arabic && arabicDigits }
 
-    fun lookup(key: String): String = if (isArabic) table[key] ?: key else key
+    fun lookup(key: String): String = if (isArabic) table[key] ?: AndroidStrings.arabic[key] ?: key else key
 
     fun platform(s: String): String {
         if (isArabic) {

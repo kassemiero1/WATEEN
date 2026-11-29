@@ -181,6 +181,7 @@ object Sym {
         "magnifyingglass" to Icons.Filled.Search,
         "xmark.circle.fill" to Icons.Filled.Cancel,
         "barcode" to Icons.Filled.QrCode,
+        "wind" to Icons.Filled.Air,
     )
 
     operator fun invoke(name: String): ImageVector = map[name] ?: Icons.Filled.Circle
