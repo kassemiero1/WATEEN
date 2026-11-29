@@ -587,19 +587,18 @@ fun Stepper(onMinus: () -> Unit, onPlus: () -> Unit, minusEnabled: Boolean = tru
     }
 }
 
-/** Ten drops showing water progress. */
+/** Ten capsules showing water progress (NutritionView.swift Drops). */
 @Composable
 fun Drops(filled: Int) {
     val c = W.colors
-    Row(horizontalArrangement = Arrangement.spacedBy(3.dp)) {
+    Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
         for (i in 0 until 10) {
-            Icon(androidx.compose.material.icons.Icons.Filled.WaterDrop, null, Modifier.size(11.dp),
-                tint = if (i < filled) c.water else c.track)
+            Box(Modifier.size(14.dp, 6.dp).clip(CircleShape).then(
+                if (i < filled) Modifier.background(Brush.horizontalGradient(CategoryGradient.water)) else Modifier.background(c.track)))
         }
     }
 }
 
-/** Large title + subtitle at the top of a screen. */
 @Composable
 fun ScreenHeader(title: String, subtitle: String? = null, trailing: @Composable RowScope.() -> Unit = {}) {
     val c = W.colors

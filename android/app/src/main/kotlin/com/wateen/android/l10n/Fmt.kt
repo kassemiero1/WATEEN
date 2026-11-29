@@ -41,6 +41,55 @@ object Fmt {
     }
 
     fun durationHours(hours: Double) = duration(hours * 60)
+    fun duration(d: com.wateen.core.time.Date, from: com.wateen.core.time.Date) = duration(d.timeIntervalSince(from) / 60)
+
+    /** Spoken form for TalkBack: "7 h 13 min" / "7 ساعات و13 دقيقة". */
+    fun spokenDuration(minutes: Double): String {
+        val total = maxOf(0L, r(minutes)).toInt()
+        val h = total / 60; val m = total % 60
+        if (!arabic) return tr("%lld h %lld min", h, m)
+        fun count(n: Int, one: String, two: String, few: String) = when (n) {
+            1 -> one
+            2 -> two
+            in 3..10 -> "$n $few".displayDigits()
+            else -> "$n $one".displayDigits()
+        }
+        val hs = count(h, "ساعة", "ساعتين", "ساعات"); val ms = count(m, "دقيقة", "دقيقتين", "دقائق")
+        if (h == 0) return ms
+        if (m == 0) return hs
+        return "$hs و$ms"
+    }
+
+    fun litres(v: Double) = tr("%@ L", rawDecimal(v, 1))
+
+    /** Serving sizes: "1 plate (400 g)" -> "صحن (400 غ)". Known ones from the catalog, others get their units swapped. */
+    fun serving(s: String): String {
+        val t = tr(s)
+        if (!arabic || t.latinDigits() != s.latinDigits()) return t
+        var out = s
+        for ((en, ar) in listOf("serving" to "حصة", "ml" to "مل", "kcal" to "سعرة", "g" to "غ", "oz" to "أونصة"))
+            out = out.replace(Regex("\\b$en\\b"), ar)
+        return out.displayDigits()
+    }
+
+    /** A value with a unit name from the core ("min", "ms", "bpm", "h", "%"). */
+    fun amount(v: Double, unit: String): String = when (unit) {
+        "min" -> minutes(v)
+        "ms" -> ms(v)
+        "bpm" -> bpm(v)
+        "h" -> durationHours(v)
+        "%" -> percent(v)
+        "" -> number(v)
+        else -> number(v) + " " + tr(unit)
+    }
+
+    /** File sizes: "12.4 MB" / "12.4 ميجابايت". */
+    fun bytes(count: Long): String {
+        val units = if (arabic) listOf("بايت", "كيلوبايت", "ميجابايت", "جيجابايت") else listOf("bytes", "KB", "MB", "GB")
+        var v = count.toDouble(); var i = 0
+        while (v >= 1000 && i < units.size - 1) { v /= 1000; i++ }
+        return ((if (i == 0) v.toLong().toString() else rawDecimal(v, if (v < 10) 1 else 0)) + " " + units[i]).displayDigits()
+    }
 
     fun minutes(v: Double) = tr("%lld min", r(v))
     fun bpm(v: Double) = tr("%lld bpm", r(v))
@@ -87,7 +136,7 @@ object Fmt {
 
     /** "Nov 29, 2026" / "29 نوفمبر 2026". */
     fun date(ms: Long): String =
-        DateTimeFormatter.ofPattern(if (arabic) "d MMMM y" else "MMM d, y", locale).format(z(ms)).displayDigits()
+        DateTimeFormatter.ofPattern(if (arabic) "d MMMM y" else "d MMM y", locale).format(z(ms)).displayDigits()
 
     /** "Sunday, November 29" / "الأحد، 29 نوفمبر". */
     fun weekdayDayMonth(ms: Long): String =
@@ -99,7 +148,38 @@ object Fmt {
 
     fun weekdayShort(ms: Long): String = z(ms).dayOfWeek.getDisplayName(TextStyle.SHORT, locale)
 
-    fun dateTime(ms: Long) = date(ms) + (if (arabic) "، " else " at ") + time(ms)
+    fun dateTime(ms: Long) = date(ms) + (if (arabic) "، " else ", ") + time(ms)
+
+    /** "November 28, 2026" / "28 نوفمبر 2026". */
+    fun longDate(ms: Long): String =
+        DateTimeFormatter.ofPattern(if (arabic) "d MMMM y" else "d MMMM y", locale).format(z(ms)).displayDigits()
+
+    /** Any java.time pattern in the app's language. */
+    fun pattern(ms: Long, en: String, ar: String = en): String =
+        DateTimeFormatter.ofPattern(if (arabic) ar else en, locale).format(z(ms)).displayDigits()
+
+    /** "5 minutes ago" / "قبل 5 دقائق". */
+    fun relative(ms: Long, now: Long = System.currentTimeMillis()): String {
+        val f = android.icu.text.RelativeDateTimeFormatter.getInstance(ULocale.forLocale(locale))
+        val s = (now - ms) / 1000.0
+        val a = abs(s)
+        val dir = if (s >= 0) android.icu.text.RelativeDateTimeFormatter.Direction.LAST else android.icu.text.RelativeDateTimeFormatter.Direction.NEXT
+        val text = when {
+            a < 60 -> f.format(android.icu.text.RelativeDateTimeFormatter.Direction.PLAIN, android.icu.text.RelativeDateTimeFormatter.AbsoluteUnit.NOW)
+            a < 3600 -> f.format(Math.floor(a / 60), dir, android.icu.text.RelativeDateTimeFormatter.RelativeUnit.MINUTES)
+            a < 86400 -> f.format(Math.floor(a / 3600), dir, android.icu.text.RelativeDateTimeFormatter.RelativeUnit.HOURS)
+            else -> f.format(Math.floor(a / 86400), dir, android.icu.text.RelativeDateTimeFormatter.RelativeUnit.DAYS)
+        }
+        return text.latinDigits().displayDigits()
+    }
+
+    // Overloads for the core's Date (seconds).
+    fun time(d: com.wateen.core.time.Date) = time(d.millis)
+    fun date(d: com.wateen.core.time.Date) = date(d.millis)
+    fun longDate(d: com.wateen.core.time.Date) = longDate(d.millis)
+    fun dateTime(d: com.wateen.core.time.Date) = dateTime(d.millis)
+    fun weekdayShort(d: com.wateen.core.time.Date) = weekdayShort(d.millis)
+    fun pattern(d: com.wateen.core.time.Date, en: String, ar: String = en) = pattern(d.millis, en, ar)
 
     fun startOfDay(ms: Long): Long = z(ms).toLocalDate().atStartOfDay(zone).toInstant().toEpochMilli()
 

@@ -11,11 +11,16 @@ import java.util.Locale
 class WateenApp : Application() {
     override fun onCreate() {
         super.onCreate()
+        ctx = this
         Prefs.init(this)
         L10n.init(this)
     }
 
     companion object {
+        /** The application, for files and the database. */
+        lateinit var ctx: Application
+            private set
+
         /** The activity's context in the chosen language (and direction). */
         fun localized(base: Context): Context {
             val raw = base.getSharedPreferences("wateen", Context.MODE_PRIVATE).getString(AppLanguage.KEY, null)
