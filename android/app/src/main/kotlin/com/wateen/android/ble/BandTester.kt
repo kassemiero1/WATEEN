@@ -181,14 +181,14 @@ class BandTester(context: Context) {
         _state.update { it.copy(finished = true) }
     }
 
-    private val scanTimeout = Runnable {
+    private val scanTimeout: Runnable = Runnable {
         runCatching { manager?.adapter?.bluetoothLeScanner?.stopScan(scanCallback) }
         note("No band found in 25 s")
         _state.update { it.copy(scanTimedOut = true) }
         finish()
     }
 
-    private val pickBest = Runnable {
+    private val pickBest: Runnable = Runnable {
         runCatching { manager?.adapter?.bluetoothLeScanner?.stopScan(scanCallback) }
         main.removeCallbacks(scanTimeout)
         val best = found.values.maxByOrNull { it.second } ?: return@Runnable
@@ -196,7 +196,7 @@ class BandTester(context: Context) {
         connect(best.first)
     }
 
-    private val scanCallback = object : ScanCallback() {
+    private val scanCallback: ScanCallback = object : ScanCallback() {
         override fun onScanResult(callbackType: Int, result: ScanResult) {
             main.post {
                 if (_state.value.phase != Phase.SCANNING) return@post
@@ -228,13 +228,13 @@ class BandTester(context: Context) {
 
     private val queue = ArrayDeque<Op>()
     private var busy = false
-    private val opTimeout = Runnable { busy = false; next() }
+    private val opTimeout: Runnable = Runnable { busy = false; next() }
 
-    private fun enqueue(op: Op) { queue.addLast(op); if (!busy) next() }
+    private fun enqueue(op: Op): Unit { queue.addLast(op); if (!busy) next() }
 
-    private fun done() { main.removeCallbacks(opTimeout); busy = false; next() }
+    private fun done(): Unit { main.removeCallbacks(opTimeout); busy = false; next() }
 
-    private fun next() {
+    private fun next(): Unit {
         val g = gatt ?: return
         val op = queue.removeFirstOrNull() ?: return
         busy = true
@@ -271,7 +271,7 @@ class BandTester(context: Context) {
 
     // MARK: Callbacks
 
-    private val callback = object : BluetoothGattCallback() {
+    private val callback: BluetoothGattCallback = object : BluetoothGattCallback() {
         override fun onConnectionStateChange(g: BluetoothGatt, status: Int, newState: Int) {
             main.post {
                 if (newState == BluetoothProfile.STATE_CONNECTED) {
