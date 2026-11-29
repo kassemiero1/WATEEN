@@ -1,5 +1,7 @@
 package com.wateen.core.analytics
 
+import kotlinx.serialization.Serializable
+
 import com.wateen.core.band.BandRecord
 import com.wateen.core.band.MotionState
 import com.wateen.core.cycle.CycleModel
@@ -141,6 +143,7 @@ enum class SleepStage(val raw: Int, val title: String) {
     companion object { fun of(raw: Int) = entries.firstOrNull { it.raw == raw } }
 }
 
+@Serializable
 data class SleepNight(
     val inBed: Date,
     val outOfBed: Date,
@@ -412,6 +415,7 @@ object RecoveryHistory {
 }
 
 /** One day's summary, kept for 7-day charts. */
+@Serializable
 data class DaySummary(val day: Date, val strain: Double?, val recovery: Int?, val source: String? = null)
 
 // MARK: Workouts

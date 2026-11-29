@@ -125,3 +125,20 @@ class CoreParityTest {
         assertTrue(abs(n.efficiency) <= 1)
     }
 }
+
+class StoreCodingTest {
+    @org.junit.Test fun nightsAndImportsRoundTrip() {
+        val cal = com.wateen.core.time.WCalendar(java.time.ZoneId.of("Asia/Riyadh"))
+        val set = com.wateen.core.demo.DemoData.make(end = com.wateen.core.time.Date(1795975200.0), days = 3, calendar = cal)
+        val s = com.wateen.core.store.WJson.encodeToString(com.wateen.core.importer.WhoopImport.serializer(), set.whoop)
+        val back = com.wateen.core.store.WJson.decodeFromString(com.wateen.core.importer.WhoopImport.serializer(), s)
+        kotlin.test.assertEquals(set.whoop, back)
+        val n = set.whoop.nights
+        val ns = com.wateen.core.store.WJson.encodeToString(kotlinx.serialization.builtins.ListSerializer(com.wateen.core.analytics.SleepNight.serializer()), n)
+        kotlin.test.assertEquals(n, com.wateen.core.store.WJson.decodeFromString(kotlinx.serialization.builtins.ListSerializer(com.wateen.core.analytics.SleepNight.serializer()), ns))
+        val shots = set.screenshots
+        val ss = com.wateen.core.store.WJson.encodeToString(kotlinx.serialization.builtins.ListSerializer(com.wateen.core.bakeoff.ReferenceStages.serializer()), shots)
+        val sb = com.wateen.core.store.WJson.decodeFromString(kotlinx.serialization.builtins.ListSerializer(com.wateen.core.bakeoff.ReferenceStages.serializer()), ss)
+        kotlin.test.assertEquals(shots.map { it.segments }, sb.map { it.segments })
+    }
+}

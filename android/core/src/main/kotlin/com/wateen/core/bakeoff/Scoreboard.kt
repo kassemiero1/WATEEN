@@ -1,5 +1,7 @@
 package com.wateen.core.bakeoff
 
+import kotlinx.serialization.Serializable
+
 import com.wateen.core.analytics.Epoch
 import com.wateen.core.analytics.RecoveryScore
 import com.wateen.core.analytics.SleepNeed
@@ -19,9 +21,12 @@ import kotlin.math.sqrt
 
 // Bakeoff/Scoreboard.swift, ReferenceStages.swift and ScoresExport.swift.
 
+@Serializable
 data class StageSegment(val stage: SleepStage, val start: Date, var end: Date)
 
+@Serializable
 data class ReferenceStages(val wakeDay: Date, private val segs: List<StageSegment>, val source: String, val checked: Boolean = false) {
+    @kotlinx.serialization.Transient
     val segments: List<StageSegment> = segs.sortedBy { it.start.t }
     val start: Date? get() = segments.minOfOrNull { it.start.t }?.let(::Date)
     val end: Date? get() = segments.maxOfOrNull { it.end.t }?.let(::Date)

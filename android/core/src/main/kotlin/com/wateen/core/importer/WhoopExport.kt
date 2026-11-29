@@ -1,5 +1,7 @@
 package com.wateen.core.importer
 
+import kotlinx.serialization.Serializable
+
 import com.wateen.core.analytics.SleepNight
 import com.wateen.core.analytics.SleepStage
 import com.wateen.core.time.Date
@@ -12,6 +14,7 @@ import java.time.format.DateTimeFormatter
 // Whoop data export (WhoopExport.swift): a ZIP of CSV files. Columns are
 // matched by name, loosely. Nothing here logs in to Whoop.
 
+@Serializable
 data class WhoopDay(
     val cycleStart: Date,
     var recovery: Double? = null,
@@ -39,11 +42,13 @@ data class WhoopDay(
     var sleepConsistency: Double? = null,
 )
 
+@Serializable
 data class WhoopNap(
     val onset: Date, val wake: Date?, val asleepMin: Double?, val inBedMin: Double?,
     val lightMin: Double?, val deepMin: Double?, val remMin: Double?, val awakeMin: Double?,
 )
 
+@Serializable
 data class WhoopWorkout(
     val start: Date,
     val end: Date?,
@@ -56,6 +61,7 @@ data class WhoopWorkout(
     val zoneMinutes: List<Double>?,
 )
 
+@Serializable
 data class WhoopImport(val days: List<WhoopDay>, val workouts: List<WhoopWorkout>, val journalRows: Int, val naps: List<WhoopNap>?) {
     val first: Date? get() = days.minOfOrNull { it.cycleStart.t }?.let(::Date)
     val last: Date? get() = days.maxOfOrNull { it.cycleStart.t }?.let(::Date)

@@ -1,5 +1,11 @@
 package com.wateen.core.time
 
+import kotlinx.serialization.KSerializer
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.descriptors.PrimitiveKind
+import kotlinx.serialization.descriptors.PrimitiveSerialDescriptor
+import kotlinx.serialization.encoding.Decoder
+import kotlinx.serialization.encoding.Encoder
 import java.time.Instant
 import java.time.ZoneId
 import java.time.ZonedDateTime
@@ -10,6 +16,7 @@ import kotlin.math.floor
  * Seconds since 1970, a Double like Swift's Date, so the ported algorithms
  * do the same arithmetic as the iPhone app and give the same numbers.
  */
+@Serializable(with = DateSerializer::class)
 @JvmInline
 value class Date(val t: Double) : Comparable<Date> {
     fun timeIntervalSince(o: Date): Double = t - o.t
@@ -57,4 +64,11 @@ class WCalendar(val zone: ZoneId = ZoneId.systemDefault()) {
         val current: WCalendar get() = WCalendar()
         val gregorianUTC = WCalendar(ZoneId.of("UTC"))
     }
+}
+
+/** Stored as seconds since 1970, like the iPhone's JSON. */
+object DateSerializer : KSerializer<Date> {
+    override val descriptor = PrimitiveSerialDescriptor("WDate", PrimitiveKind.DOUBLE)
+    override fun serialize(encoder: Encoder, value: Date) = encoder.encodeDouble(value.t)
+    override fun deserialize(decoder: Decoder) = Date(decoder.decodeDouble())
 }
