@@ -77,6 +77,8 @@ android {
 // Screenshots go to app/build/screens (see ScreensTest).
 tasks.withType<Test>().configureEach {
     systemProperty("roborazzi.test.record", "true")
+    maxHeapSize = "4g"
+    forkEvery = 1
     testLogging {
         events("failed")
         exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL
