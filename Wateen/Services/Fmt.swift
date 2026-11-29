@@ -4,7 +4,9 @@ import Foundation
 //
 // Every number the app shows goes through here, so English and Arabic follow
 // the same rules:
-// - Western digits (0-9) in both languages, never Arabic-Indic.
+// - Western digits (0-9) by default; Arabic-Indic (٠-٩) when chosen in
+//   Settings and the app is in Arabic (AppDigits). Everything is built with
+//   Western digits first and converted at the end by displayDigits.
 // - Gregorian calendar (ar_SA alone would switch dates to Hijri).
 // - Units in the chosen language: 7h 13m / 7 س 13 د, 55 bpm / 55 نبضة/د.
 // Times and dates use the in-app language, not the iPhone's.
@@ -26,6 +28,33 @@ extension String {
         }
         return out
     }
+
+    /// Western digits turned into Arabic-Indic: 0-9 → ٠-٩, and a point or
+    /// comma between digits, or a percent sign after one, into ٫ ٬ ٪.
+    var arabicIndicDigits: String {
+        let chars = Array(self)
+        var out = ""
+        out.reserveCapacity(chars.count)
+        func isDigit(_ i: Int) -> Bool { i >= 0 && i < chars.count && chars[i].isASCII && chars[i].isNumber }
+        for (i, c) in chars.enumerated() {
+            if let v = c.asciiValue, (48...57).contains(v) {
+                out.unicodeScalars.append(Unicode.Scalar(0x0660 + UInt32(v - 48))!)
+            } else if c == "." && isDigit(i - 1) && isDigit(i + 1) {
+                out.append("٫")
+            } else if c == "," && isDigit(i - 1) && isDigit(i + 1) {
+                out.append("٬")
+            } else if c == "%" && isDigit(i - 1) {
+                out.append("٪")
+            } else {
+                out.append(c)
+            }
+        }
+        return out
+    }
+
+    /// The digits the user chose: Western by default, Arabic-Indic when picked
+    /// (and the app is in Arabic). Use on every number shown on screen.
+    var displayDigits: String { AppDigits.useArabic ? latinDigits.arabicIndicDigits : latinDigits }
 }
 
 enum Fmt {
@@ -39,9 +68,9 @@ enum Fmt {
         let total = max(0, Int(minutes.rounded()))
         let h = total / 60, m = total % 60
         if arabic {
-            if h == 0 { return "\(m) د" }
-            if m == 0 { return "\(h) س" }
-            return "\(h) س \(m) د"
+            if h == 0 { return "\(m) د".displayDigits }
+            if m == 0 { return "\(h) س".displayDigits }
+            return "\(h) س \(m) د".displayDigits
         }
         if h == 0 { return "\(m)m" }
         if m == 0 { return "\(h)h" }
@@ -61,8 +90,8 @@ enum Fmt {
             switch n {
             case 1: one
             case 2: two
-            case 3...10: "\(n) \(few)"
-            default: "\(n) \(one)"
+            case 3...10: "\(n) \(few)".displayDigits
+            default: "\(n) \(one)".displayDigits
             }
         }
         let hs = count(h, "ساعة", "ساعتين", "ساعات"), ms = count(m, "دقيقة", "دقيقتين", "دقائق")
@@ -83,8 +112,8 @@ enum Fmt {
     static func grams(_ value: Double) -> String { tr("%lld g", Int(value.rounded())) }
     static func mg(_ value: Double) -> String { tr("%lld mg", Int(value.rounded())) }
     static func ml(_ value: Double) -> String { tr("%lld ml", Int(value.rounded())) }
-    static func litres(_ value: Double) -> String { tr("%@ L", decimal(value, 1)) }
-    static func percent(_ value: Double) -> String { "\(Int(value.rounded()))%" }
+    static func litres(_ value: Double) -> String { tr("%@ L", rawDecimal(value, 1)) }
+    static func percent(_ value: Double) -> String { "\(Int(value.rounded()))%".displayDigits }
 
     /// A plain number with grouping: "12,480".
     static func number(_ value: Double) -> String {
@@ -94,12 +123,16 @@ enum Fmt {
         f.usesGroupingSeparator = true
         f.groupingSeparator = ","
         f.maximumFractionDigits = 0
-        return f.string(from: NSNumber(value: value.rounded())) ?? "\(Int(value))"
+        return (f.string(from: NSNumber(value: value.rounded())) ?? "\(Int(value))").displayDigits
     }
     static func number(_ value: Int) -> String { number(Double(value)) }
 
-    /// Fixed decimals with a Western point: "15.2".
+    /// Fixed decimals: "15.2" (or "١٥٫٢" with Arabic digits).
     static func decimal(_ value: Double, _ digits: Int = 1) -> String {
+        rawDecimal(value, digits).displayDigits
+    }
+    /// Always Western, for building strings that are converted later (tr args).
+    static func rawDecimal(_ value: Double, _ digits: Int = 1) -> String {
         String(format: "%.\(digits)f", locale: Locale(identifier: "en_US_POSIX"), value)
     }
 
@@ -115,26 +148,26 @@ enum Fmt {
     static var locale: Locale { L10n.locale }
 
     static func time(_ date: Date) -> String {
-        date.formatted(Date.FormatStyle(date: .omitted, time: .shortened, locale: locale, calendar: calendar)).latinDigits
+        date.formatted(Date.FormatStyle(date: .omitted, time: .shortened, locale: locale, calendar: calendar)).displayDigits
     }
     static func date(_ date: Date) -> String {
-        date.formatted(Date.FormatStyle(date: .abbreviated, time: .omitted, locale: locale, calendar: calendar)).latinDigits
+        date.formatted(Date.FormatStyle(date: .abbreviated, time: .omitted, locale: locale, calendar: calendar)).displayDigits
     }
     static func longDate(_ date: Date) -> String {
-        date.formatted(Date.FormatStyle(date: .long, time: .omitted, locale: locale, calendar: calendar)).latinDigits
+        date.formatted(Date.FormatStyle(date: .long, time: .omitted, locale: locale, calendar: calendar)).displayDigits
     }
     static func dateTime(_ date: Date) -> String {
-        date.formatted(Date.FormatStyle(date: .abbreviated, time: .shortened, locale: locale, calendar: calendar)).latinDigits
+        date.formatted(Date.FormatStyle(date: .abbreviated, time: .shortened, locale: locale, calendar: calendar)).displayDigits
     }
     /// Any Date.FormatStyle, in the app's language with Western digits.
     static func format(_ date: Date, _ style: Date.FormatStyle) -> String {
         var s = style.locale(locale)
         s.calendar = calendar
-        return date.formatted(s).latinDigits
+        return date.formatted(s).displayDigits
     }
     /// "5 minutes ago" / "قبل 5 دقائق".
     static func relative(_ date: Date, to now: Date = .now) -> String {
-        date.formatted(Date.RelativeFormatStyle(presentation: .named, locale: locale, calendar: calendar)).latinDigits
+        date.formatted(Date.RelativeFormatStyle(presentation: .named, locale: locale, calendar: calendar)).displayDigits
     }
 
     static var calendar: Calendar {
@@ -175,10 +208,10 @@ extension Fmt {
     }
     /// Litres as a bare number, up to 2 decimals: 2.45, 2.5, 0.25.
     static func litresNumber(_ ml: Double) -> String {
-        var s = decimal(ml / 1000, 2)
+        var s = rawDecimal(ml / 1000, 2)
         while s.hasSuffix("0") { s.removeLast() }
         if s.hasSuffix(".") { s.removeLast() }
-        return s
+        return s.displayDigits
     }
 }
 
@@ -222,6 +255,6 @@ extension Fmt {
         let units = arabic ? ["بايت", "كيلوبايت", "ميجابايت", "جيجابايت"] : ["bytes", "KB", "MB", "GB"]
         var v = Double(count), i = 0
         while v >= 1000 && i < units.count - 1 { v /= 1000; i += 1 }
-        return (i == 0 ? String(Int(v)) : decimal(v, v < 10 ? 1 : 0)) + " " + units[i]
+        return ((i == 0 ? String(Int(v)) : rawDecimal(v, v < 10 ? 1 : 0)) + " " + units[i]).displayDigits
     }
 }

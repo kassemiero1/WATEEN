@@ -13,6 +13,7 @@ struct SettingsView: View {
     @AppStorage(MorningSummary.notifyKey) private var recoveryReady = false
     @State private var language = AppLanguage.current
     @State private var languageChanged = false
+    @AppStorage(AppDigits.key) private var digitsRaw = AppDigits.western.rawValue
     @AppStorage(SettingsKey.appIcon) private var appIcon: AppIconChoice = .automatic
     @AppStorage(SettingsKey.onboarded) private var onboarded = false
     @AppStorage(SettingsKey.sex) private var sex: Sex = .unset
@@ -108,10 +109,17 @@ struct SettingsView: View {
                                                       set: { language = $0; AppLanguage.current = $0; languageChanged = true })) {
                     ForEach(AppLanguage.choices) { Text(verbatim: $0.nativeName).tag($0) }
                 }
+                // Arabic-Indic digits only make sense in Arabic; English always uses 123.
+                if AppLanguage.resolved(raw: language.rawValue) == .arabic {
+                    Picker("Digits", selection: Binding(get: { AppDigits(rawValue: digitsRaw) ?? .western }, set: { digitsRaw = $0.rawValue })) {
+                        // The samples are verbatim so they never get converted.
+                        ForEach(AppDigits.allCases) { Text(verbatim: $0.sample).accessibilityLabel(tr($0 == .arabic ? "Arabic digits" : "Western digits")).tag($0) }
+                    }
+                }
             } header: {
                 Text("Language")
             } footer: {
-                Text(tr(languageChanged ? "Done. A few system texts, like Siri and notifications, switch the next time you open Wateen." : "Arabic switches the whole app to right-to-left. Numbers stay in Western digits (123)."))
+                Text(tr(languageChanged ? "Done. A few system texts, like Siri and notifications, switch the next time you open Wateen." : "Arabic switches the whole app to right-to-left, and lets you pick how numbers look."))
             }
 
             BackupSection()
@@ -178,7 +186,7 @@ struct SettingsView: View {
             }
 
             Section {
-                Stepper(value: $birthYear, in: 1930...2015) { LabeledContent("Born in", value: String(birthYear)) }
+                Stepper(value: $birthYear, in: 1930...2015) { LabeledContent("Born in", value: String(birthYear).displayDigits) }
                 Stepper(value: $heightCm, in: 120...230) { LabeledContent("Height", value: tr("%lld cm", Int(heightCm))) }
                 Stepper(value: $weightKg, in: 35...220) { LabeledContent("Weight", value: tr("%lld kg", Int(weightKg))) }
                 Picker("Activity", selection: $activity) {

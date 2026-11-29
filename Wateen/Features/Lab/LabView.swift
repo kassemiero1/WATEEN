@@ -60,7 +60,7 @@ struct LabView: View {
             VStack(alignment: .leading, spacing: Spacing.xs) {
                 CardTitle(title: "HRV, 30 days", symbol: "waveform.path.ecg", color: Palette.hrv)
                 HStack(alignment: .lastTextBaseline, spacing: 4) {
-                    Text(hrvs.last.map { "\(Int($0.rounded()))" } ?? "—").metric(MetricSize.card)
+                    Text(hrvs.last.map { "\(Int($0.rounded()))".displayDigits } ?? "—").metric(MetricSize.card)
                         .foregroundStyle(hrvs.isEmpty ? Palette.textTertiary : Palette.textPrimary)
                     Text(tr("ms")).font(.caption).foregroundStyle(.wText2)
                     if let b = insights.baseline.lnRMSSD {
@@ -81,7 +81,7 @@ struct LabView: View {
             Card {
                 VStack(alignment: .leading, spacing: 4) {
                     CardTitle(title: "Resting HR", symbol: "heart.fill", color: Palette.heartRate)
-                    Text(rhrs.last.map { "\(Int($0.rounded()))" } ?? "—").metric(MetricSize.card)
+                    Text(rhrs.last.map { "\(Int($0.rounded()))".displayDigits } ?? "—").metric(MetricSize.card)
                         .foregroundStyle(rhrs.isEmpty ? Palette.textTertiary : Palette.textPrimary)
                     Text(rhrs.count >= 2 ? tr("bpm · 30-day avg %lld", Int((rhrs.reduce(0, +) / Double(rhrs.count)).rounded())) : tr("bpm"))
                         .font(.caption).foregroundStyle(.wText2)

@@ -203,7 +203,7 @@ private struct Bubble: View {
         HStack {
             if mine { Spacer(minLength: 48) }
             VStack(alignment: .leading, spacing: 4) {
-            Text(verbatim: message.text.latinDigits)
+            Text(verbatim: message.text.displayDigits)
                 .font(.subheadline)
                 .foregroundStyle(mine ? Palette.onInk : Palette.textPrimary)
                 .textSelection(.enabled)

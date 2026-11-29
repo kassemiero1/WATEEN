@@ -63,6 +63,6 @@ enum FoodNames {
         if AppLanguage.isArabic, let ar = toArabic[label] { return ar }
         if !AppLanguage.isArabic, let en = toEnglish[label] { return en }
         // Catalog lookup without formatting, so a "%" in a typed name is safe.
-        return L10n.bundle.localizedString(forKey: label, value: label, table: nil).latinDigits
+        return L10n.bundle.localizedString(forKey: label, value: label, table: nil).displayDigits
     }
 }

@@ -9251,16 +9251,6 @@
         }
       }
     },
-    "Arabic switches the whole app to right-to-left. Numbers stay in Western digits (123).": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "العربي يقلب التطبيق كله من اليمين لليسار. والأرقام تبقى بالشكل الإنجليزي (123)."
-          }
-        }
-      }
-    },
     "1 bowl (150 g)": {
       "localizations": {
         "ar": {
@@ -10703,6 +10693,50 @@
           "stringUnit": {
             "state": "translated",
             "value": "مقترن"
+          }
+        }
+      }
+    },
+    "Arabic switches the whole app to right-to-left, and lets you pick how numbers look.": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "العربي يقلب التطبيق كله من اليمين لليسار، وتقدر تختار شكل الأرقام."
+          }
+        }
+      }
+    },
+    "Numbers": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الأرقام"
+          }
+        }
+      }
+    },
+    "Arabic digits": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أرقام عربية"
+          }
+        }
+      }
+    },
+    "Western digits": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أرقام إنجليزية"
           }
         }
       }

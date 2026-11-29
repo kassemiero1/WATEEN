@@ -179,10 +179,10 @@ private struct CaffeineCard: View {
         Card {
             VStack(alignment: .leading, spacing: Spacing.s) {
                 HStack(alignment: .top) {
-                    VStack(alignment: .leading, spacing: 2) {
+                    VStack(alignment: .leading, spacing: 4) {
                         CardTitle(title: "Caffeine in your body", symbol: "cup.and.saucer.fill", color: Palette.nutrition)
                         HStack(alignment: .lastTextBaseline, spacing: 4) {
-                            Text(verbatim: String(Int(level.rounded()))).metric(MetricSize.card).foregroundStyle(.wText)
+                            Text(verbatim: String(Int(level.rounded())).displayDigits).metric(MetricSize.card).foregroundStyle(.wText)
                             Text(tr("mg now")).font(.caption).foregroundStyle(.wText2)
                         }
                         if loggedToday > 0 {
@@ -241,6 +241,9 @@ private struct CaffeineCard: View {
                     }
                 }
                 .frame(height: 120)
+                // The "Now" label sits above the plot, outside the chart's frame;
+                // this keeps it clear of the "logged today" line above.
+                .padding(.top, Spacing.m)
                 .accessibilityElement()
                 .accessibilityLabel(tr("Caffeine in your body"))
                 .accessibilityValue(summary(level: level, clearBy: clearBy, hasDoses: !doses.isEmpty))

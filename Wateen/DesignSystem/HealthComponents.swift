@@ -136,7 +136,7 @@ struct RingSummary<Center: View>: View {
                         HStack(alignment: .firstTextBaseline) {
                             Text(tr(rows[i].label)).font(.footnote).foregroundStyle(.wText2)
                             Spacer()
-                            Text(rows[i].value).font(.subheadline.weight(.semibold)).monospacedDigit().foregroundStyle(.wText)
+                            Text(rows[i].value.displayDigits).font(.subheadline.weight(.semibold)).monospacedDigit().foregroundStyle(.wText)
                         }
                     }
                 }
@@ -153,7 +153,7 @@ struct RingCenter: View {
     let label: String
     var body: some View {
         VStack(spacing: 3) {
-            Text(value ?? "—")
+            Text(value?.displayDigits ?? "—")
                 .font(.system(size: (value?.count ?? 1) > 5 ? 25 : (value?.count ?? 1) > 3 ? 36 : 46, weight: .bold))
                 .tracking(-1)
                 .monospacedDigit()
@@ -262,7 +262,7 @@ struct StatTile: View {
     let label: String
     var body: some View {
         VStack(alignment: .leading, spacing: 2) {
-            Text(value ?? "—").font(.system(size: 19, weight: .bold)).monospacedDigit()
+            Text(value?.displayDigits ?? "—").font(.system(size: 19, weight: .bold)).monospacedDigit()
                 .foregroundStyle(value == nil ? Palette.textTertiary : Palette.textPrimary)
             Text(tr(label)).font(.caption).foregroundStyle(.wText2)
         }

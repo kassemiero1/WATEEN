@@ -18,6 +18,10 @@ on:
         description: "Which checks: audit, crawl (tap every control, en+ar), or audit,crawl"
         required: false
         default: "audit"
+      audit_variants:
+        description: "Audit runs, language-digits, comma-separated: arabic-western, arabic-arabic, english-western"
+        required: false
+        default: "arabic-western"
 
 concurrency:
   group: build-${{ github.ref }}
@@ -38,11 +42,31 @@ jobs:
       - name: Test WateenCore
         run: swift test --package-path Packages/WateenCore
 
-  arabic-audit:
-    name: Arabic audit (every screen, rendered)
-    # Heavy (about 15 Mac minutes, billed 10x on a private repo): only when
-    # started by hand from the Actions tab.
+  audit-plan:
+    name: Plan audit runs
     if: github.event_name == 'workflow_dispatch' && contains(github.event.inputs.jobs, 'audit')
+    runs-on: ubuntu-latest
+    outputs:
+      variants: ${{ steps.plan.outputs.variants }}
+    steps:
+      - id: plan
+        env:
+          VARIANTS: ${{ github.event.inputs.audit_variants }}
+        run: |
+          V=$(printf '%s' "${VARIANTS:-arabic-western}" | jq -Rc 'split(",") | map(gsub("\\s"; "")) | map(select(test("^(arabic|english)-(western|arabic)$")))')
+          [ "$V" = "[]" ] && V='["arabic-western"]'
+          echo "variants=$V" >> "$GITHUB_OUTPUT"
+
+  arabic-audit:
+    name: Audit (${{ matrix.variant }}, every screen, rendered)
+    # Heavy (about 15 Mac minutes each): only when started by hand from the
+    # Actions tab. arabic-western is the gate; the other variants are for
+    # screenshots (English) or check the opposite digits (arabic-arabic).
+    needs: audit-plan
+    strategy:
+      fail-fast: false
+      matrix:
+        variant: ${{ fromJSON(needs.audit-plan.outputs.variants) }}
     runs-on: macos-latest
     timeout-minutes: 60
     steps:
@@ -54,6 +78,7 @@ jobs:
       - name: Render every screen in Arabic
         env:
           TEST_RUNNER_WATEEN_AUDIT_ONLY: ${{ github.event.inputs.audit_only }}
+          TEST_RUNNER_WATEEN_AUDIT_VARIANT: ${{ matrix.variant }}
         run: |
           SIM=$(xcrun simctl list devices available | grep -Eo "iPhone [0-9]+ Pro \(" | head -1 | sed 's/ ($//')
           [ -z "$SIM" ] && SIM=$(xcrun simctl list devices available | grep -Eo "iPhone [^(]+\(" | head -1 | sed 's/ ($//')
@@ -72,21 +97,24 @@ jobs:
         if: always()
         env:
           GH_TOKEN: ${{ github.token }}
+          VARIANT: ${{ matrix.variant }}
         run: |
+          # arabic-western keeps the old branch name; others get their own.
+          BRANCH=ui-audit; [ "$VARIANT" != "arabic-western" ] && BRANCH="ui-audit-$VARIANT"
           OUT="$HOME/wateen-ui-audit"
           [ -d "$OUT" ] || { echo "no audit output"; grep -E "error:" test.log | sort -u | head -40; tail -40 test.log; exit 0; }
           cp test.log "$OUT/" || true
           cd "$OUT"
-          git init -q -b ui-audit
+          git init -q -b "$BRANCH"
           git config user.name "wateen-ci"; git config user.email "ci@users.noreply.github.com"
-          echo "Built from ${GITHUB_SHA::7} (${GITHUB_REF_NAME})" > README.md
-          git add -A && git commit -qm "Arabic audit ${GITHUB_SHA::7}"
-          git push -qf "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" ui-audit
+          echo "Built from ${GITHUB_SHA::7} (${GITHUB_REF_NAME}), variant $VARIANT" > README.md
+          git add -A && git commit -qm "Audit $VARIANT ${GITHUB_SHA::7}"
+          git push -qf "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" "$BRANCH"
       - name: Upload audit
         if: always()
         uses: actions/upload-artifact@v5
         with:
-          name: arabic-audit
+          name: audit-${{ matrix.variant }}
           path: ~/wateen-ui-audit
           retention-days: 7
 

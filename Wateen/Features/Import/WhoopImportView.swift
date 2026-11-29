@@ -111,7 +111,7 @@ struct WhoopImportPanel: View {
 
     private func step(_ n: Int, _ text: String) -> some View {
         HStack(alignment: .firstTextBaseline, spacing: Spacing.s) {
-            Text(verbatim: String(n)).font(.footnote.bold()).foregroundStyle(Palette.onInk)
+            Text(verbatim: String(n).displayDigits).font(.footnote.bold()).foregroundStyle(Palette.onInk)
                 .frame(width: 22, height: 22).background(Palette.ink, in: Circle())
             Text(tr(text)).font(.subheadline).foregroundStyle(.wText).fixedSize(horizontal: false, vertical: true)
         }

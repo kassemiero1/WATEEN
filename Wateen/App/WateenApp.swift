@@ -6,6 +6,7 @@ import UserNotifications
 struct WateenApp: App {
     /// Read so a change in setup or Settings re-renders the whole app at once.
     @AppStorage(AppLanguage.key) private var languageRaw = ""
+    @AppStorage(AppDigits.key) private var digitsRaw = ""
 
     init() {
         UNUserNotificationCenter.current().delegate = NotificationRouter.shared
@@ -23,12 +24,12 @@ struct WateenApp: App {
                 .tint(.wBrand)
                 // Live switch: SwiftUI text, layout direction and formats follow the
                 // in-app choice right away; iOS-level strings follow on next launch.
-                .environment(\.locale, AppLanguage.formattingLocale(raw: languageRaw))
+                .environment(\.locale, AppLanguage.formattingLocale(raw: languageRaw, digits: digitsRaw))
                 // Date pickers follow the environment calendar, not the locale's:
                 // on a Saudi-region iPhone that is Hijri, so pin Gregorian.
-                .environment(\.calendar, AppLanguage.formattingCalendar(raw: languageRaw))
+                .environment(\.calendar, AppLanguage.formattingCalendar(raw: languageRaw, digits: digitsRaw))
                 .environment(\.layoutDirection, AppLanguage.resolved(raw: languageRaw) == .arabic ? .rightToLeft : .leftToRight)
-                .id(languageRaw)
+                .id(languageRaw + digitsRaw)
                 .onAppear { KeyboardDismissTap.shared.install() }
         }
         .modelContainer(for: [IntakeEntry.self, SavedFood.self])
@@ -89,8 +90,8 @@ struct RootView: View {
 }
 
 /// In-app language. The language is applied by iOS at the next launch
-/// (AppleLanguages), which also turns on right-to-left layout. Digits are
-/// always Western (0-9), in both languages, as most Saudi apps do.
+/// (AppleLanguages), which also turns on right-to-left layout. Digits follow
+/// AppDigits: Western (0-9) by default, Arabic-Indic (٠-٩) by choice in Arabic.
 enum AppLanguage: String, CaseIterable, Identifiable {
     case system, english, arabic
     var id: Self { self }
@@ -131,22 +132,44 @@ enum AppLanguage: String, CaseIterable, Identifiable {
 
     static var isArabic: Bool { resolved(raw: UserDefaults.standard.string(forKey: key) ?? "") == .arabic }
 
-    /// Text, number and date formatting: Saudi Arabic with Western digits and
+    /// Text, number and date formatting: Saudi Arabic with the chosen digits and
     /// the Gregorian calendar (ar_SA defaults to Hijri and Arabic-Indic digits);
     /// English with Saudi region (metric).
-    static func formattingLocale(raw: String) -> Locale {
+    static func formattingLocale(raw: String, digits: String = UserDefaults.standard.string(forKey: AppDigits.key) ?? "") -> Locale {
         guard resolved(raw: raw) == .arabic else { return Locale(identifier: "en_SA") }
-        return Locale(identifier: "ar_SA@calendar=gregorian;numbers=latn")
+        let numbers = AppDigits(rawValue: digits) == .arabic ? "arab" : "latn"
+        return Locale(identifier: "ar_SA@calendar=gregorian;numbers=\(numbers)")
     }
 
     /// Gregorian, in the app language, first day Sunday (Saudi week).
-    static func formattingCalendar(raw: String) -> Calendar {
+    static func formattingCalendar(raw: String, digits: String = UserDefaults.standard.string(forKey: AppDigits.key) ?? "") -> Calendar {
         var c = Calendar(identifier: .gregorian)
-        c.locale = formattingLocale(raw: raw)
+        c.locale = formattingLocale(raw: raw, digits: digits)
         c.timeZone = .current
         c.firstWeekday = 1
         return c
     }
+}
+
+/// Which digits numbers use: Western (123, the default) or Arabic-Indic (١٢٣).
+/// Arabic-Indic only applies while the app is in Arabic; English always uses
+/// Western digits. Chosen in setup and Settings.
+enum AppDigits: String, CaseIterable, Identifiable {
+    case western, arabic
+    var id: Self { self }
+    static let key = "app.digits"
+
+    static var current: AppDigits {
+        get { AppDigits(rawValue: UserDefaults.standard.string(forKey: key) ?? "") ?? .western }
+        set { UserDefaults.standard.set(newValue.rawValue, forKey: key) }
+    }
+
+    /// True when numbers should show as ١٢٣.
+    static var useArabic: Bool { AppLanguage.isArabic && current == .arabic }
+
+    /// The choice shown in its own digits, so it's clear at a glance.
+    var sample: String { self == .arabic ? "١٢٣" : "123" }
+    var title: String { self == .arabic ? "Arabic" : "Western" }
 }
 
 /// Looks up text in the language chosen in Wateen (not the iPhone's), for
@@ -154,9 +177,10 @@ enum AppLanguage: String, CaseIterable, Identifiable {
 /// Localizable.xcstrings; %@ for text, %lld for whole numbers.
 func tr(_ key: String, _ args: CVarArg...) -> String {
     let format = L10n.bundle.localizedString(forKey: key, value: key, table: nil)
-    // POSIX keeps numbers Western (15.2, not ١٥٫٢) whatever the language.
+    // POSIX formats numbers Western (15.2) first; ArabicCount works on those,
+    // then displayDigits turns them into ١٥٫٢ if Arabic digits are chosen.
     let text = (args.isEmpty ? format : String(format: format, locale: Locale(identifier: "en_US_POSIX"), arguments: args)).latinDigits
-    return AppLanguage.isArabic && !args.isEmpty ? ArabicCount.fix(text) : text
+    return (AppLanguage.isArabic && !args.isEmpty ? ArabicCount.fix(text) : text).displayDigits
 }
 
 /// Arabic counted nouns: 1 يوم, يومين, 3–10 أيام, 11+ يوم. The catalog has one

@@ -53,7 +53,7 @@ struct IntakeSummary: View {
                     VStack(alignment: .leading, spacing: Spacing.xs) {
                         Text("Caffeine").capsLabel()
                         HStack(alignment: .lastTextBaseline, spacing: 4) {
-                            Text(verbatim: String(Int(caffeineNow.rounded()))).metric(MetricSize.card).foregroundStyle(.wText)
+                            Text(verbatim: String(Int(caffeineNow.rounded())).displayDigits).metric(MetricSize.card).foregroundStyle(.wText)
                             Text(tr("mg")).capsLabel()
                         }
                         Text("in body now").font(.footnote).foregroundStyle(.wText2)

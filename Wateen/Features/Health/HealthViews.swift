@@ -37,7 +37,7 @@ struct HealthView: View {
                     CardTitle(title: "Recovery", symbol: "heart.fill", color: Palette.recovery)
                     HStack(spacing: Spacing.m) {
                         GradientRing(progress: insights.recovery.map { Double($0.score) / 100 }, stops: CategoryGradient.recovery, size: 72, lineWidth: 8) {
-                            Text(insights.recovery.map { "\($0.score)" } ?? "—").font(.title2.bold())
+                            Text(insights.recovery.map { "\($0.score)".displayDigits } ?? "—").font(.title2.bold())
                                 .foregroundStyle(insights.recovery == nil ? Palette.textTertiary : Palette.textPrimary)
                         }
                         VStack(alignment: .leading, spacing: 4) {
@@ -105,7 +105,7 @@ struct HealthLinkRow: View {
                 Text(tr(detail)).font(.caption).foregroundStyle(.wText2)
             }
             Spacer()
-            Text(value ?? tr("No data yet")).font(value == nil ? .caption : .subheadline.weight(.semibold)).monospacedDigit()
+            Text(value?.displayDigits ?? tr("No data yet")).font(value == nil ? .caption : .subheadline.weight(.semibold)).monospacedDigit()
                 .foregroundStyle(value == nil ? Palette.textTertiary : Palette.textPrimary)
             Image(systemName: "chevron.forward").font(.footnote.weight(.semibold)).foregroundStyle(.wText3)
         }
@@ -307,14 +307,14 @@ struct SleepView: View {
 
     private func clock(_ minutes: Double) -> String {
         let m = Int(minutes.rounded())
-        return "\(m / 60):\(String(format: "%02d", m % 60))"
+        return "\(m / 60):\(String(format: "%02d", m % 60))".displayDigits
     }
 
     private func needRow(_ label: String, _ value: String?, bold: Bool = false) -> some View {
         HStack {
             Text(tr(label)).font(bold ? .subheadline.bold() : .subheadline).foregroundStyle(.wText)
             Spacer()
-            Text(value ?? "—").font(.subheadline.weight(bold ? .bold : .regular)).monospacedDigit()
+            Text(value?.displayDigits ?? "—").font(.subheadline.weight(bold ? .bold : .regular)).monospacedDigit()
                 .foregroundStyle(value == nil ? Palette.textTertiary : Palette.textPrimary)
         }
     }

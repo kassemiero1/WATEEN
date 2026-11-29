@@ -39,11 +39,25 @@ private enum W {
     static let ai = [Color(red: 0.66, green: 0.55, blue: 1), Color(red: 0.49, green: 0.49, blue: 1), Color(red: 0.29, green: 0.61, blue: 1)]
 }
 
-/// The widget follows the app's language (written by the app to the App
-/// Group), with Western digits like the app.
+/// The widget follows the app's language and digit choice (written by the
+/// app to the App Group): Western digits unless Arabic digits are picked.
 enum WL {
     static var arabic: Bool { UserDefaults(suiteName: TodaySnapshot.appGroup)?.bool(forKey: "widget.arabic") ?? false }
-    static var locale: Locale { Locale(identifier: arabic ? "ar_SA@calendar=gregorian;numbers=latn" : "en_SA") }
+    static var arabicDigits: Bool { arabic && (UserDefaults(suiteName: TodaySnapshot.appGroup)?.bool(forKey: "widget.arabicDigits") ?? false) }
+    static var locale: Locale { Locale(identifier: arabic ? "ar_SA@calendar=gregorian;numbers=\(arabicDigits ? "arab" : "latn")" : "en_SA") }
+    /// Digits as chosen in the app: 1.25 → ١٫٢٥ with Arabic digits.
+    static func d(_ s: String) -> String {
+        guard arabicDigits else { return s }
+        let chars = Array(s)
+        func digit(_ i: Int) -> Bool { i >= 0 && i < chars.count && chars[i].isASCII && chars[i].isNumber }
+        var out = ""
+        for (i, c) in chars.enumerated() {
+            if let v = c.asciiValue, (48...57).contains(v) { out.unicodeScalars.append(Unicode.Scalar(0x0660 + UInt32(v - 48))!) }
+            else if c == "." && digit(i - 1) && digit(i + 1) { out.append("٫") }
+            else { out.append(c) }
+        }
+        return out
+    }
     static let ar: [String: String] = [
         "kcal left": "سعرة باقية", "kcal over": "سعرة زيادة", "Iftar time": "وقت الإفطار", "Done": "انتهى", "Iftar": "الإفطار", "Suhoor ends": "ينتهي السحور",
         "Water": "الموية", "Protein": "البروتين", "L": "لتر", "g": "غ",
@@ -87,7 +101,7 @@ struct WateenWidgetView: View {
                 VStack(spacing: 0) {
                     // Over the goal shows the overage (+15), like the app, not 0.
                     let over = kcal.rounded() > goal.rounded()
-                    Text(verbatim: (over ? "+" : "") + "\(WL.whole(abs(goal - kcal)))").font(.system(.title3, design: .rounded).weight(.bold)).monospacedDigit()
+                    Text(verbatim: WL.d((over ? "+" : "") + "\(WL.whole(abs(goal - kcal)))")).font(.system(.title3, design: .rounded).weight(.bold)).monospacedDigit()
                         .minimumScaleFactor(0.6)
                     Text(verbatim: WL.t(over ? "kcal over" : "kcal left")).font(.caption2).foregroundStyle(.secondary)
                 }
@@ -110,7 +124,7 @@ struct WateenWidgetView: View {
                         value: (today ? (s?.protein ?? 0) : 0) / max(s?.proteinGoal ?? 140, 1), colors: W.nutrition)
                     HStack(spacing: 4) {
                         Image(systemName: "cup.and.saucer.fill").foregroundStyle(WL.caffeineText)
-                        Text(verbatim: WL.arabic ? "\(WL.whole(caffeine)) ملغ كافيين نشط" : "\(WL.whole(caffeine)) mg caffeine active").foregroundStyle(.secondary)
+                        Text(verbatim: WL.d(WL.arabic ? "\(WL.whole(caffeine)) ملغ كافيين نشط" : "\(WL.whole(caffeine)) mg caffeine active")).foregroundStyle(.secondary)
                     }
                     .font(.caption2)
                 }
@@ -119,8 +133,8 @@ struct WateenWidgetView: View {
         .overlay(alignment: .bottom) {
             if family == .systemSmall {
                 HStack(spacing: 8) {
-                    Label { Text(verbatim: "\(WL.litres(water)) \(WL.t("L"))") } icon: { Image(systemName: "drop.fill") }.foregroundStyle(WL.waterText)
-                    Label { Text(verbatim: "\(WL.whole(caffeine))") } icon: { Image(systemName: "cup.and.saucer.fill") }.foregroundStyle(WL.caffeineText)
+                    Label { Text(verbatim: WL.d("\(WL.litres(water)) \(WL.t("L"))")) } icon: { Image(systemName: "drop.fill") }.foregroundStyle(WL.waterText)
+                    Label { Text(verbatim: WL.d("\(WL.whole(caffeine))")) } icon: { Image(systemName: "cup.and.saucer.fill") }.foregroundStyle(WL.caffeineText)
                 }
                 .font(.caption2.weight(.semibold))
                 .labelStyle(.titleAndIcon)
@@ -136,7 +150,7 @@ struct WateenWidgetView: View {
             HStack {
                 Text(verbatim: title).font(.caption2.weight(.semibold)).foregroundStyle(.secondary)
                 Spacer()
-                Text(verbatim: value).font(.caption2.weight(.semibold)).monospacedDigit()
+                Text(verbatim: WL.d(value)).font(.caption2.weight(.semibold)).monospacedDigit()
             }
             GeometryReader { geo in
                 ZStack(alignment: .leading) {

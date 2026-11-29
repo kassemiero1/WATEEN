@@ -48,8 +48,11 @@ local to be understood across Saudi Arabia.
 - The person is addressed in the masculine by default; cycle-tracking text addresses women (سجّلي، تلبسين).
 
 ## Numbers, dates and units
-Western digits (0-9) everywhere, in both languages; there is no Arabic-Indic
-option. Times are 12-hour with ص/م (7:13 ص). Durations: «7 س 13 د», «45 د»,
+Western digits (0-9) by default, in both languages. In Arabic the user can
+pick Arabic-Indic digits (٠-٩) in setup and Settings (`AppDigits`, key
+`app.digits`); English always uses Western digits. Text is built with Western
+digits and converted at the end by `String.displayDigits` (tr() and Fmt do
+this), so show numbers only through those. Times are 12-hour with ص/م (7:13 ص). Durations: «7 س 13 د», «45 د»,
 «8 س» (a zero part is dropped). Units: ملغ، مل، لتر، غ، سعرة، نبضة/د، ملي ثانية،
 دقيقة. Gregorian calendar for dates; the Hijri date (Umm al-Qura) is shown beside
 it. Every number goes through `Fmt` (Wateen/Services/Fmt.swift); never call
@@ -60,6 +63,6 @@ it. Every number goes through `Fmt` (Wateen/Services/Fmt.swift); never call
 - The language is chosen in setup (first screen) and in Settings, independent of the iPhone language, and saved. Switching is live for the UI; Siri and notification texts follow on the next launch.
 - Arabic turns on right-to-left layout. The hypnogram and night bars run right to left (bedtime on the right). Value scales (dot strips) stay left to right.
 - Time-of-day pickers use `TimeField`/`TimeWheelPicker` (the system wheel shows Arabic-Indic digits).
-- The widget reads the language from the App Group (`widget.arabic`) and has its own small string table.
-- `WateenUITests/ArabicAuditTests` renders every screen in Arabic and fails on Latin words outside the brand/unit allowlist or on Arabic-Indic digits. CI publishes the report and screenshots to the `ui-audit` branch.
+- The widget reads the language and digits from the App Group (`widget.arabic`, `widget.arabicDigits`) and has its own small string table.
+- `WateenUITests/ArabicAuditTests` renders every screen in Arabic and fails on Latin words outside the brand/unit allowlist or on digits in the wrong form. CI publishes the report and screenshots to the `ui-audit` branch. The `audit_variants` input adds `arabic-arabic` (checks for leftover Western digits, branch `ui-audit-arabic-arabic`) and `english-western` (screenshots only).
 - Coach and the meal estimator are told to reply in Saudi dialect when the app is in Arabic (`CoachContext.languageRules`).

@@ -119,7 +119,7 @@ private struct TodayContent: View {
             // Header: Gregorian and Hijri dates.
             VStack(alignment: .leading, spacing: 2) {
                 // The Hijri date reads once, in the app's language, beside the Gregorian one.
-                Text(showHijri ? now.wFormatted(.dateTime.weekday(.wide).day().month(.wide)) + " · " + (AppLanguage.isArabic ? hijri.arabicText : hijri.englishText).latinDigits
+                Text(showHijri ? now.wFormatted(.dateTime.weekday(.wide).day().month(.wide)) + " · " + (AppLanguage.isArabic ? hijri.arabicText : hijri.englishText).displayDigits
                                : now.wFormatted(.dateTime.weekday(.wide).day().month(.wide)))
                     .font(.footnote.weight(.semibold)).foregroundStyle(.wText2)
             }
@@ -339,7 +339,7 @@ private struct TodayContent: View {
 
     private func valueLine(_ value: String?, unit: String?) -> some View {
         HStack(alignment: .lastTextBaseline, spacing: 4) {
-            Text(value ?? "—").metric(MetricSize.card)
+            Text(value?.displayDigits ?? "—").metric(MetricSize.card)
                 .foregroundStyle(value == nil ? Palette.textTertiary : Palette.textPrimary)
             if let unit { Text(tr(unit)).font(.caption).foregroundStyle(.wText2) }
         }
