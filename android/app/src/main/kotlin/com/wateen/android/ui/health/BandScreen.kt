@@ -239,7 +239,7 @@ private fun PairedCards(band: WhoopBle) {
     Card {
         Row(Modifier.semantics(mergeDescendants = true) { contentDescription = tr("Live heart rate") + ", " + (band.liveBPM?.let { Fmt.bpm(it) } ?: tr("No data yet")) },
             horizontalArrangement = Arrangement.spacedBy(Spacing.m), verticalAlignment = Alignment.CenterVertically) {
-            val pulse = if (band.liveBPM != null) {
+            val pulse = if (band.liveBPM != null && com.wateen.android.ui.Motion.enabled) {
                 val t = rememberInfiniteTransition(label = "pulse")
                 t.animateFloat(1f, 0.35f, infiniteRepeatable(tween(700), RepeatMode.Reverse), label = "a").value
             } else 1f

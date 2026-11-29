@@ -106,7 +106,7 @@ fun HealthConnectImportScreen() {
                     if (have.containsAll(HealthConnectSync.importPermissions)) read() else ask.launch(HealthConnectSync.importRequest)
                 }
             })) {
-                if (working) CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp, color = c.textSecondary)
+                if (working) com.wateen.android.ui.SmallSpinner(c.textSecondary)
                 val enabled = !working && !DemoMode.isOn && HealthConnectSync.isAvailable
                 WText(tr(if (working) "Reading Health Connect…" else if (result == null) "Import from Apple Health" else "Import again"),
                     style = Type.body, color = if (enabled) c.brand else c.textTertiary, modifier = Modifier.weight(1f))

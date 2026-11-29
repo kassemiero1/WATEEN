@@ -223,7 +223,7 @@ fun BackupSection() {
                 working = false
             }
         })) {
-            if (working) CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp, color = c.textSecondary)
+            if (working) com.wateen.android.ui.SmallSpinner(c.textSecondary)
             WText(tr("Make a backup"), style = Type.body, color = if (working) c.textTertiary else c.brand, modifier = Modifier.weight(1f))
         }
         file?.let { f ->
@@ -261,7 +261,7 @@ fun DemoSection() {
     FormSection("Preview", footer = "Fills Sleep, Recovery, Strain, Lab and the Scoreboard with three weeks of made-up band data, so you can look around before the band arrives. Your real data, meals and logs are kept apart and never changed. Turning it off deletes the demo data.") {
         FormRow(onClick = if (busy) null else ({ flip(!DemoMode.isOn, scope, { busy = it }) })) {
             WText(tr("Demo mode"), style = Type.body, modifier = Modifier.weight(1f), color = if (busy) W.colors.textTertiary else W.colors.textPrimary)
-            if (busy) CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp, color = W.colors.textSecondary)
+            if (busy) com.wateen.android.ui.SmallSpinner(W.colors.textSecondary)
             WSwitch(DemoMode.isOn, enabled = !busy) { flip(it, scope, { b -> busy = b }) }
         }
     }

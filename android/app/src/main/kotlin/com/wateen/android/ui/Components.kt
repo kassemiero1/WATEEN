@@ -175,9 +175,12 @@ private fun markPath(s: Float, ox: Float = 0f, oy: Float = 0f): Path = Path().ap
  * The approved Waw mark in the AI gradient. Drawn in absolute coordinates, so it
  * never mirrors in Arabic. [spin] makes it the AI loading spinner.
  */
+/** Endless animations (spinners, breathing, pulses). Screen renders turn it off so a frame can settle. */
+object Motion { @Volatile var enabled = true }
+
 @Composable
 fun WateenMark(size: Dp, modifier: Modifier = Modifier, spin: Boolean = false, tint: Color? = null) {
-    if (spin) {
+    if (spin && Motion.enabled) {
         val turn by rememberInfiniteTransition(label = "waw").animateFloat(
             0f, 360f, infiniteRepeatable(tween(1100, easing = LinearEasing), RepeatMode.Restart), label = "spin",
         )
@@ -211,6 +214,7 @@ private fun MarkCanvas(size: Dp, modifier: Modifier, angle: Float, trim: Float, 
 /** The waw drawing itself, then breathing softly (welcome screen). */
 @Composable
 fun DrawnMark(size: Dp, animate: Boolean = true, modifier: Modifier = Modifier) {
+    val animate = animate && Motion.enabled
     val drawn = remember { Animatable(if (animate) 0f else 1f) }
     val breathe = remember { Animatable(0.92f) }
     LaunchedEffect(Unit) {
@@ -624,3 +628,10 @@ fun Centered(content: @Composable () -> Unit) = Box(Modifier.fillMaxWidth(), con
 @Composable
 fun TextCenter(text: String, style: TextStyle, color: Color = W.colors.textPrimary, modifier: Modifier = Modifier) =
     WText(text, modifier.fillMaxWidth(), color = color, style = style, align = TextAlign.Center)
+
+/** The small system spinner; a still ring in screen renders (Motion off). */
+@Composable
+fun SmallSpinner(color: Color, size: Dp = 18.dp) {
+    if (Motion.enabled) androidx.compose.material3.CircularProgressIndicator(Modifier.size(size), color = color, strokeWidth = 2.dp)
+    else androidx.compose.material3.CircularProgressIndicator(progress = { 0.7f }, modifier = Modifier.size(size), color = color, strokeWidth = 2.dp, trackColor = Color.Transparent)
+}

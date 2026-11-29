@@ -321,7 +321,7 @@ private fun BandRow(title: String, detail: String, trailing: String?, selected: 
             WText(tr(detail), style = TextStyle(fontSize = 13.sp), color = c.textSecondary)
         }
         if (trailing != null) WText(tr(trailing), style = TextStyle(fontSize = 13.sp, fontWeight = FontWeight.SemiBold), color = Link)
-        else CircularProgressIndicator(Modifier.size(18.dp), color = c.textSecondary, strokeWidth = 2.dp)
+        else com.wateen.android.ui.SmallSpinner(c.textSecondary)
     }
 }
 
@@ -394,8 +394,10 @@ private fun crop(v: TextureView, vw: Int, vh: Int) {
 @Composable
 fun PairingPulse(modifier: Modifier = Modifier) {
     val c = W.colors
-    val t = androidx.compose.animation.core.rememberInfiniteTransition(label = "pulse")
-    val phase by t.animateFloat(0f, 1f, androidx.compose.animation.core.infiniteRepeatable(tween(2400, easing = EaseOut)), label = "p")
+    val phase = if (!com.wateen.android.ui.Motion.enabled) 0.45f else {
+        val t = androidx.compose.animation.core.rememberInfiniteTransition(label = "pulse")
+        t.animateFloat(0f, 1f, androidx.compose.animation.core.infiniteRepeatable(tween(2400, easing = EaseOut)), label = "p").value
+    }
     Box(modifier.fillMaxWidth().semantics { contentDescription = tr("Looking for your band") }, contentAlignment = Alignment.Center) {
         androidx.compose.foundation.Canvas(Modifier.size(120.dp)) {
             for (i in 0 until 3) {

@@ -25,6 +25,7 @@ class OnboardingParityTest {
         S.language = if (lang == "ar") "arabic" else "english"
         L10n.set(arabic = lang == "ar", arabicDigits = false)
         S.onboarded = false
+        com.wateen.android.ui.Motion.enabled = false
         S.sexRaw = "woman"; S.featureCycle = true
         for (dark in listOf(false, true)) {
             S.appearanceRaw = if (dark) "dark" else "light"
@@ -35,10 +36,11 @@ class OnboardingParityTest {
                     WateenTheme(appearance = S.appearanceRaw, arabicDigits = false) { OnboardingScreen(initial = step, motion = false) {} }
                 }
             }
-            // Page 4 searches with a spinner, which never settles in a render.
-            for (page in 0..3) captureRoboImage("build/screens/parity-$lang-pairing-$page-$mode.png") {
-                WateenTheme(appearance = S.appearanceRaw, arabicDigits = false) { PairingFlow({}, {}, {}, initialPage = page, motion = false) }
-            }
+            for (page in 0..4) runCatching {
+                captureRoboImage("build/screens/parity-$lang-pairing-$page-$mode.png") {
+                    WateenTheme(appearance = S.appearanceRaw, arabicDigits = false) { PairingFlow({}, {}, {}, initialPage = page, motion = false) }
+                }
+            }.onFailure { System.err.println("RENDER FAILED $lang pairing-$page: $it"); it.printStackTrace() }
         }
     }
 

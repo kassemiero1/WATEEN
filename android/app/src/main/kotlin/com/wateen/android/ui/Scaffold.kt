@@ -52,6 +52,7 @@ import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.compositionLocalOf
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
@@ -93,6 +94,8 @@ class Navigator(val stack: SnapshotStateList<Page> = mutableStateListOf()) {
 }
 
 val LocalNav = compositionLocalOf { Navigator() }
+/** True in screen renders: sheets draw inline instead of in a dialog window. */
+val LocalInlineSheets = staticCompositionLocalOf { false }
 /** Pops the sheet a screen is shown in (dismiss). Null outside a sheet. */
 val LocalDismiss = compositionLocalOf<(() -> Unit)?> { null }
 
@@ -199,6 +202,13 @@ fun WSheet(
     container: Color? = null,
     content: @Composable () -> Unit,
 ) {
+    if (LocalInlineSheets.current) {
+        // Screen renders: the sheet's page drawn in place (a dialog window can't be captured).
+        Box(Modifier.fillMaxSize().background(container ?: W.colors.background)) {
+            CompositionLocalProvider(LocalDismiss provides onDismiss) { NavHost { content() } }
+        }
+        return
+    }
     val state = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     ModalBottomSheet(
         onDismissRequest = onDismiss,
