@@ -194,8 +194,6 @@ fun TodayScreen() {
             RamadanCard(now, entries.filter { it.kind == IntakeKind.WATER && it.date >= windowStart && it.date <= now }.sumOf { it.amount })
         }
 
-        if (MembershipCard.isVisible(now)) MembershipCard(now)
-
         // Recovery hero.
         Box(Modifier.clickable(role = Role.Button) { open(HealthRoute.SLEEP) }) {
             val n = insights.night
@@ -570,44 +568,3 @@ fun RamadanCard(now: Long, waterToday: Double) {
     }
 }
 
-/** The one Whoop month, counted down, with the weekly to-do (MembershipCard.swift). */
-object MembershipCard {
-    fun isVisible(nowMs: Long): Boolean {
-        val end = UnlockWindow.membershipEnd ?: return false
-        val now = Date(nowMs / 1000.0)
-        if (BakeoffStore.lockedOn != null && now >= end) return false
-        return now < end + 4 * 86_400.0
-    }
-
-    @Composable
-    operator fun invoke(nowMs: Long) {
-        val c = W.colors
-        val nav = LocalNav.current
-        val now = Date(nowMs / 1000.0)
-        val start = UnlockWindow.membershipStart ?: now
-        val end = UnlockWindow.membershipEnd ?: now
-        val left = UnlockWindow.daysLeft(end, now) ?: 0
-        val progress = (now.timeIntervalSince(start) / (UnlockWindow.membershipDays * 86_400.0)).coerceIn(0.0, 1.0)
-        val lastImport = BandStore.importDate
-        val ended = now >= end
-        Card {
-            Column(verticalArrangement = Arrangement.spacedBy(Spacing.s)) {
-                CardTitle("Whoop month", Sym("calendar"), c.ai)
-                Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    WText(if (ended) tr("Ended") else "$left", style = Type.metric(MetricSize.card))
-                    if (!ended) WText(tr(if (left == 1) "day left" else "days left"), style = Type.subheadline, color = c.textSecondary, modifier = Modifier.padding(bottom = 4.dp))
-                }
-                Meter(progress, CategoryGradient.ai, height = 8.dp)
-                WText(when {
-                    ended -> tr("Import your final Whoop export now. The picks lock in 3 days after the end.")
-                    left <= 2 -> tr("Last chance: export your Whoop data, import it here and share results from Lab > Scores.")
-                    else -> tr("Once a week: export your Whoop data, import it here, then share results from Lab > Scores.")
-                }, style = Type.footnote, color = c.textSecondary)
-                WText(lastImport?.let { tr("Last Whoop import: %@.", Fmt.relative(it.millis)) } ?: tr("No Whoop import yet."), style = Type.caption, color = c.textTertiary)
-                SecondaryButton(tr("Import from Whoop"), Modifier.fillMaxWidth(), leading = Sym("square.and.arrow.down")) {
-                    nav.push("whoopImport") { WhoopImportScreen() }
-                }
-            }
-        }
-    }
-}

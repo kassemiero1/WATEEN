@@ -133,10 +133,6 @@ private struct TodayContent: View {
                 RamadanCard(now: now, waterToday: entries.filter { $0.kind == .water && $0.date >= windowStart && $0.date <= now }.reduce(0) { $0 + $1.amount })
             }
 
-            if MembershipCard.isVisible(now: now) {
-                MembershipCard(now: now)
-            }
-
             // Recovery hero.
             NavigationLink(value: HealthRoute.sleep) {
                 RingSummary(progress: insights.recovery.map { Double($0.score) / 100 }, stops: CategoryGradient.recovery,
