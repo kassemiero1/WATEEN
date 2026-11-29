@@ -65,4 +65,6 @@
     <string name="auth_problem">السوار طلب الاقتران. وافق على طلب الاقتران، أو سكّر تطبيق Whoop وجرّب مرة ثانية.</string>
     <string name="version">الإصدار %1$s</string>
     <string name="live_label">مباشر</string>
+    <string name="widget_name">أكلك وموية اليوم</string>
+    <string name="widget_description">السعرات الباقية والموية والكافيين اللي باقي مفعوله.</string>
 </resources>

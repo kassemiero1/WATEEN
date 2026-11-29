@@ -57,5 +57,6 @@ class MainActivity : ComponentActivity() {
     override fun onResume() {
         super.onResume()
         Insights.refresh()
+        com.wateen.android.data.WidgetSync.update()
     }
 }

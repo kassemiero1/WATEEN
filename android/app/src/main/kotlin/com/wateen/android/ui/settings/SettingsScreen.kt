@@ -126,6 +126,9 @@ fun SettingsScreen() {
     val activityLevel = ActivityLevel.of(S.activityRaw)
     val target = EnergyTarget(if (sex == Sex.WOMAN) BiologicalSex.FEMALE else BiologicalSex.MALE, S.age, S.heightCm, S.weightKg, activityLevel, goal)
 
+    // Goals and Ramadan times show on the home-screen widget.
+    androidx.compose.runtime.DisposableEffect(Unit) { onDispose { com.wateen.android.data.WidgetSync.update() } }
+
     FormScreen("Settings", trailing = { GlassText(tr("Done")) { dismiss?.invoke() } }) {
         FormSection(footer = "Connect your own Claude, ChatGPT or Gemini to switch on Coach and AI meal logging.") {
             NavRow(tr("AI"), value = tr(if (S.aiConnected) AIStore.provider.title else "Not connected"), icon = Sym("sparkles")) {
