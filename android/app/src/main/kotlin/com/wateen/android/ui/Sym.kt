@@ -9,6 +9,9 @@ import androidx.compose.material.icons.automirrored.filled.ListAlt
 import androidx.compose.material.icons.automirrored.filled.OpenInNew
 import androidx.compose.material.icons.automirrored.filled.Chat
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.Cancel
+import androidx.compose.material.icons.filled.QrCode
 import androidx.compose.material.icons.filled.AddCircleOutline
 import androidx.compose.material.icons.filled.AddPhotoAlternate
 import androidx.compose.material.icons.filled.Alarm
@@ -175,6 +178,9 @@ object Sym {
         "unarchive" to Icons.Filled.Unarchive,
         "heartbroken" to Icons.Filled.HeartBroken,
         "settings" to Icons.Filled.Settings,
+        "magnifyingglass" to Icons.Filled.Search,
+        "xmark.circle.fill" to Icons.Filled.Cancel,
+        "barcode" to Icons.Filled.QrCode,
     )
 
     operator fun invoke(name: String): ImageVector = map[name] ?: Icons.Filled.Circle

@@ -73,7 +73,7 @@ fun defaultTabs(): Map<Tab, @Composable () -> Unit> = mapOf(
 
 /** The floating glass tab bar (iOS 26). */
 @Composable
-fun TabBar(selected: Tab, modifier: Modifier = Modifier, onSelect: (Tab) -> Unit) {
+fun TabBar(current: Tab, modifier: Modifier = Modifier, onSelect: (Tab) -> Unit) {
     val c = W.colors
     val bottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
     Row(
@@ -86,7 +86,7 @@ fun TabBar(selected: Tab, modifier: Modifier = Modifier, onSelect: (Tab) -> Unit
         verticalAlignment = Alignment.CenterVertically,
     ) {
         for (t in Tab.entries) {
-            val on = t == selected
+            val on = t == current
             Column(
                 Modifier.weight(1f).fillMaxSize().clip(CircleShape)
                     .background(if (on) (if (c.dark) Color.White.copy(alpha = 0.10f) else Color.Black.copy(alpha = 0.06f)) else Color.Transparent)

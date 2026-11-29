@@ -28,6 +28,7 @@ import org.robolectric.annotation.GraphicsMode
 class ParityTest {
     private val screens: List<Pair<String, @Composable () -> Unit>> = listOf(
         "today" to { NavHost { TodayScreen() } },
+        "nutrition" to { NavHost { com.wateen.android.ui.nutrition.NutritionScreen() } },
         "tabs" to { RootView() },
     )
 
