@@ -36,6 +36,7 @@ jobs:
       - name: Core tests (band protocol)
         run: ./gradlew :core:test --no-daemon
       - name: Screenshots (Band test, light/dark, English/Arabic)
+        timeout-minutes: 15
         run: ./gradlew :app:testDebugUnitTest --no-daemon
       - name: Build APK
         run: ./gradlew :app:assembleRelease --no-daemon

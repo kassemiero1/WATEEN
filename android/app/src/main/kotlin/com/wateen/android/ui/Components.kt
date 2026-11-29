@@ -58,10 +58,20 @@ fun WText(
  */
 @Composable
 fun WateenMark(size: Dp, modifier: Modifier = Modifier, spin: Boolean = false) {
-    val turn by rememberInfiniteTransition(label = "waw").animateFloat(
-        0f, 360f, infiniteRepeatable(tween(1400, easing = LinearEasing), RepeatMode.Restart), label = "spin",
-    )
-    val angle = if (spin) turn else 0f
+    // The spinner's endless animation only exists while it spins, so a still
+    // mark never keeps the UI busy.
+    if (spin) {
+        val turn by rememberInfiniteTransition(label = "waw").animateFloat(
+            0f, 360f, infiniteRepeatable(tween(1400, easing = LinearEasing), RepeatMode.Restart), label = "spin",
+        )
+        MarkCanvas(size, modifier, turn)
+    } else {
+        MarkCanvas(size, modifier, 0f)
+    }
+}
+
+@Composable
+private fun MarkCanvas(size: Dp, modifier: Modifier, angle: Float) {
     Canvas(modifier.size(size)) {
         val s = this.size.width / 100f
         val brush = Brush.linearGradient(CategoryGradient.ai, start = Offset.Zero, end = Offset(this.size.width, this.size.height))
