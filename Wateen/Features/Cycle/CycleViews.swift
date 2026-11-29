@@ -33,14 +33,21 @@ struct CycleCard: View {
                 }
                 if let day = model.day(on: now), let phase = model.phase(on: now) {
                     HStack(alignment: .lastTextBaseline, spacing: 6) {
-                        Text("Day \(day)").metric(MetricSize.card).foregroundStyle(.wText)
-                        Text(LocalizedStringKey(phase.title)).font(.subheadline.weight(.semibold)).foregroundStyle(Palette.sleep)
+                        Text(tr("Day %lld", day)).metric(MetricSize.card).foregroundStyle(.wText)
+                        Text(tr(phase.title)).font(.subheadline.weight(.semibold)).foregroundStyle(Palette.sleep)
                     }
-                    CycleBar(day: day, length: model.averageLength, periodLength: periodLength)
+                    CycleBar(day: min(day, model.averageLength), length: model.averageLength, periodLength: periodLength)
                     if let next = model.nextPeriod(after: now) {
-                        let days = Calendar.current.dateComponents([.day], from: Calendar.current.startOfDay(for: now), to: next).day ?? 0
-                        Text(tr("Next period around %@, in %lld days. Average cycle %lld days.", next.formatted(.dateTime.weekday(.abbreviated).day().month()), days, model.averageLength))
-                            .font(.footnote).foregroundStyle(.wText2)
+                        let days = Fmt.calendar.dateComponents([.day], from: Fmt.calendar.startOfDay(for: now), to: next).day ?? 0
+                        Group {
+                            if days < 0 {
+                                Text(-days == 1 ? tr("Period expected 1 day ago. Log the start when it comes.")
+                                                : tr("Period expected %lld days ago. Log the start when it comes.", -days))
+                            } else {
+                                Text(tr("Next period around %@, in %lld days. Average cycle %lld days.", next.wFormatted(.dateTime.weekday(.abbreviated).day().month()), days, model.averageLength))
+                            }
+                        }
+                        .font(.footnote).foregroundStyle(.wText2)
                     }
                 } else {
                     Text("—").metric(MetricSize.card).foregroundStyle(.wText3)
@@ -77,6 +84,8 @@ struct CycleBar: View {
                 Circle().fill(.wText).frame(width: 12, height: 12)
                     .offset(x: min(w - 12, unit * CGFloat((day - 1) % max(length, 1))))
             }
+            // offset(x:) doesn't mirror; flip the whole track so it runs right to left in Arabic.
+            .flipsForRightToLeftLayoutDirection(true)
         }
         .frame(height: 12)
         .accessibilityHidden(true)
@@ -94,10 +103,10 @@ struct CycleLogSheet: View {
         NavigationStack {
             Form {
                 Section {
-                    DatePicker("First day", selection: $date, in: ...Date.now, displayedComponents: .date)
+                    WDatePicker("First day", selection: $date, maximum: Date.now)
                     Button("Add") {
                         var all = CycleStore.decode(raw)
-                        all.append(Calendar.current.startOfDay(for: date))
+                        all.append(Fmt.calendar.startOfDay(for: date))
                         raw = CycleStore.encode(Array(Set(all)).sorted())
                     }
                 } footer: {
@@ -105,13 +114,13 @@ struct CycleLogSheet: View {
                 }
                 Section {
                     Stepper(value: $periodLength, in: 2...10) {
-                        LabeledContent("Period length", value: "\(periodLength) days")
+                        LabeledContent("Period length", value: tr(periodLength == 1 ? "%lld day" : "%lld days", periodLength))
                     }
                 }
                 if !dates.isEmpty {
                     Section("Logged") {
                         ForEach(dates, id: \.self) { d in
-                            Text(d.formatted(date: .long, time: .omitted))
+                            Text(d.wLongDate)
                         }
                         .onDelete { idx in
                             let remove = Set(idx.map { dates[$0] })

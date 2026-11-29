@@ -96,6 +96,7 @@ public enum PatternEngine {
     /// All built-in comparisons that have enough data.
     public static func run(nights: [SleepNight], events: [Event], days: [DaySummary], calendar: Calendar = .current) -> [PatternResult] {
         var out: [PatternResult] = []
+        let nights = nights.filter { !$0.lowQuality }   // the app doesn't score these nights either
         let measured = nights.filter { !$0.isImported }
 
         // Late meal (within 3 h of bed) -> deep sleep minutes.
@@ -166,11 +167,16 @@ public struct Experiment: Codable, Hashable, Sendable, Identifiable {
 
     /// Before = the same number of days before the start; during = since the start.
     public func result(nights: [SleepNight]) -> PatternResult? {
-        let points: [PatternPoint] = nights.compactMap { n in
+        let cal = Calendar(identifier: .gregorian)
+        let start = cal.startOfDay(for: start)
+        let end = start.addingTimeInterval(Double(days) * 86400)
+        let points: [PatternPoint] = nights.filter { !$0.lowQuality }.compactMap { n in
             guard let v = metric.value(n) else { return nil }
-            let t = n.outOfBed
-            if t >= start && t < end { return PatternPoint(day: t, value: v, exposed: true) }
-            if t < start && t >= start.addingTimeInterval(-Double(days) * 86400) { return PatternPoint(day: t, value: v, exposed: false) }
+            // Bucket by the evening the night began, so the night before the
+            // start day counts as "before", not "during".
+            let t = cal.startOfDay(for: n.inBed.addingTimeInterval(-6 * 3600))
+            if t >= start && t < end { return PatternPoint(day: n.outOfBed, value: v, exposed: true) }
+            if t < start && t >= start.addingTimeInterval(-Double(days) * 86400) { return PatternPoint(day: n.outOfBed, value: v, exposed: false) }
             return nil
         }
         return PatternEngine.evaluate(id: id.uuidString, title: name, outcome: metric.title.lowercased(), unit: metric.unit,

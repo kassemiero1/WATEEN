@@ -32,7 +32,7 @@ struct ReplayView: View {
                 Section(name) {
                     ForEach(r.summary, id: \.self) { Text($0).font(.footnote).monospacedDigit() }
                     if let f = r.first, let l = r.last {
-                        Text("\(f.formatted(date: .abbreviated, time: .shortened)) to \(l.formatted(date: .omitted, time: .shortened))")
+                        Text(tr("%@ to %@", f.wDateTime, l.wTime))
                             .font(.footnote).foregroundStyle(.wText2)
                     }
                 }

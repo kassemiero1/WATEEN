@@ -12,7 +12,12 @@ struct PairingFlow: View {
     var onFinish: () -> Void
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @State private var page = 0
+    @State private var page: Int = {
+        #if DEBUG
+        if let p = UITestHook.arg("page").flatMap(Int.init) { return p }
+        #endif
+        return 0
+    }()
     @State private var forward = true
     @State private var fill: CGFloat = 0
     @State private var ready = false
@@ -129,7 +134,7 @@ struct PairingFlow: View {
 
     private func copy(k: CGFloat) -> some View {
         VStack(alignment: .leading, spacing: 10) {
-            Text(LocalizedStringKey(current.title))
+            Text(tr(current.title))
                 .font(.system(size: 28, weight: .bold))
                 .tracking(-0.56)
                 .foregroundStyle(.wText)
@@ -140,7 +145,7 @@ struct PairingFlow: View {
                 .foregroundStyle(.wText2)
                 .fixedSize(horizontal: false, vertical: true)
             if let link = current.link {
-                Button(link) { help = page == 1 ? .fit : .light }
+                Button(tr(link)) { help = page == 1 ? .fit : .light }
                     .font(.system(size: 14, weight: .semibold))
                     .foregroundStyle(Color(hex: 0x6FB4FF))
                     .frame(minHeight: 44)
@@ -156,7 +161,10 @@ struct PairingFlow: View {
     }
 
     @ViewBuilder private var foundRow: some View {
-        if band.found.isEmpty {
+        if band.found.isEmpty && band.isPaired {
+            // A connected band doesn't advertise, so it would never be "found" again.
+            bandRow(title: "Already paired", detail: "Your band is set up. Tap the arrow to continue.", trailing: "Paired", selected: true)
+        } else if band.found.isEmpty {
             bandRow(title: "Looking for your band…",
                     detail: bluetoothNote ?? "Keep it close, with the blue light blinking", trailing: nil, selected: false)
         } else {
@@ -184,7 +192,7 @@ struct PairingFlow: View {
                 .frame(width: 40, height: 40)
                 .overlay { Image(systemName: "dot.radiowaves.right").font(.system(size: 17, weight: .semibold)).foregroundStyle(Color(hex: 0x4AA8FF)) }
             VStack(alignment: .leading, spacing: 2) {
-                Text(LocalizedStringKey(title)).font(.system(size: 15, weight: .semibold)).foregroundStyle(.wText)
+                Text(tr(title)).font(.system(size: 15, weight: .semibold)).foregroundStyle(.wText)
                 Text(tr(detail)).font(.system(size: 13)).foregroundStyle(.wText2)
             }
             Spacer(minLength: 0)
@@ -210,7 +218,7 @@ struct PairingFlow: View {
     private var topRow: some View {
         HStack {
             Button { back() } label: {
-                Image(systemName: "chevron.left")
+                Image(systemName: "chevron.backward")
                     .font(.system(size: 17, weight: .semibold))
                     .foregroundStyle(.wText)
                     .frame(width: 44, height: 44)
@@ -241,15 +249,15 @@ struct PairingFlow: View {
             .accessibilityElement()
             .accessibilityLabel("Page \(page + 1) of \(Self.pages.count)")
             Spacer()
-            Text(current.button.uppercased())
+            Text(tr(current.button).uppercased())
                 .font(.system(size: 13, weight: .bold))
                 .tracking(1.04)
                 .foregroundStyle(.wText)
                 .opacity(ready ? 1 : 0.45)
                 .contentTransition(.opacity)
                 .accessibilityHidden(true)
-            NextRing(fill: fill, ready: ready) { next() }
-                .accessibilityLabel(current.button)
+            NextRing(fill: fill, ready: ready && (page < Self.pages.count - 1 || !band.found.isEmpty || band.isPaired)) { next() }
+                .accessibilityLabel(tr(current.button))
         }
     }
 
@@ -269,6 +277,8 @@ struct PairingFlow: View {
 
     private func next() {
         guard ready else { return }
+        // Pairing with nothing found would finish as if it worked; "Pair later" is for skipping.
+        if page == Self.pages.count - 1 && band.found.isEmpty && !band.isPaired { return }
         if page == Self.pages.count - 1 {
             if let id = chosen ?? band.found.first?.id { band.connect(id: id) } else { band.stopScanning() }
             onFinish(); return
@@ -321,7 +331,7 @@ private struct NextRing: View {
                     .frame(width: 52, height: 52)
                     .shadow(color: Color(red: 47 / 255, green: 107 / 255, blue: 239 / 255).opacity(ready ? 0.35 : 0), radius: 10, y: 8)
                 Circle().strokeBorder(Color.white.opacity(ready ? 0 : 0.28), lineWidth: 1.5).frame(width: 52, height: 52)
-                Image(systemName: "arrow.right")
+                Image(systemName: "arrow.forward")
                     .font(.system(size: 18, weight: .semibold))
                     .foregroundStyle(ready ? Color.white : Color.wText.opacity(0.6))
             }
@@ -439,11 +449,11 @@ private struct HelpSheet: View {
     let kind: PairingFlow.Help
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text(kind == .fit ? "Getting the fit right" : "No blue light?")
+            Text(tr(kind == .fit ? "Getting the fit right" : "No blue light?"))
                 .font(.title3.bold()).foregroundStyle(.wText)
-            Text(kind == .fit
+            Text(tr(kind == .fit
                  ? "Wear the sensor on top of your wrist, about a finger's width above the wrist bone. It should not slide around when you move your arm, and you should still be able to fit a finger under the strap."
-                 : "Charge the sensor for at least 10 minutes, then slide the charger on again. If the band was paired with another phone, remove it from that phone's Bluetooth settings first, and keep it close to this iPhone.")
+                 : "Charge the sensor for at least 10 minutes, then slide the charger on again. If the band was paired with another phone, remove it from that phone's Bluetooth settings first, and keep it close to this iPhone."))
                 .font(.body).foregroundStyle(.wText2)
                 .fixedSize(horizontal: false, vertical: true)
             Spacer(minLength: 0)

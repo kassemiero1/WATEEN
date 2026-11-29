@@ -27,12 +27,19 @@ struct OnboardingView: View {
     @AppStorage(SettingsKey.activity) private var activity: ActivityLevel = .moderate
     @AppStorage(SettingsKey.weightGoal) private var weightGoal: WeightGoal = .maintain
     @AppStorage(SettingsKey.ramadanMode) private var ramadanMode: RamadanMode = .automatic
+    @AppStorage(BandStore.importStampKey) private var whoopStamp = 0.0
+    @State private var targetApplied = false
     @AppStorage(SettingsKey.aiConnected) private var aiConnected = false
     @AppStorage(SettingsKey.healthSync) private var healthSync = false
     @State private var healthNote: String?
     @State private var healthBusy = false
 
-    @State private var step = Step.welcome
+    @State private var step: Step = {
+        #if DEBUG
+        if let s = UITestHook.arg("step").flatMap(Int.init).flatMap(Step.init(rawValue:)) { return s }
+        #endif
+        return .welcome
+    }()
     @State private var forward = true
 
     var body: some View {
@@ -101,7 +108,7 @@ struct OnboardingView: View {
         HStack(spacing: Spacing.s) {
             if step != .welcome && step != .done {
                 Button { go(-1) } label: {
-                    Image(systemName: "chevron.left").frame(width: 20)
+                    Image(systemName: "chevron.backward").frame(width: 20)
                 }
                 .buttonStyle(.wSecondary)
                 .accessibilityLabel("Back")
@@ -119,7 +126,7 @@ struct OnboardingView: View {
         switch step {
         case .welcome: "Get started"
         case .band: "Pair later"
-        case .whoop: BandStore.shared.savedImport() == nil ? "Skip" : "Continue"
+        case .whoop: whoopStamp >= 0 && BandStore.shared.savedImport() == nil ? "Skip" : "Continue"
         case .ai: aiConnected ? "Continue" : "Skip for now"
         case .health: healthSync ? "Continue" : "Skip for now"
         case .done: "Open Wateen"
@@ -204,7 +211,7 @@ struct OnboardingView: View {
                     .font(.system(size: 44, weight: .semibold))
                     .foregroundStyle(selected ? AnyShapeStyle(CategoryGradient.diagonal(CategoryGradient.ai)) : AnyShapeStyle(Palette.textSecondary))
                     .symbolEffect(.bounce, value: selected)
-                Text(LocalizedStringKey(title)).font(.headline).foregroundStyle(.wText)
+                Text(tr(title)).font(.headline).foregroundStyle(.wText)
             }
             .frame(maxWidth: .infinity)
             .padding(.vertical, Spacing.xl)
@@ -247,7 +254,7 @@ struct OnboardingView: View {
             HStack(spacing: Spacing.s) {
                 Image(systemName: symbol).foregroundStyle(color).frame(width: 28).accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(LocalizedStringKey(title)).font(.subheadline.weight(.semibold)).foregroundStyle(.wText)
+                    Text(tr(title)).font(.subheadline.weight(.semibold)).foregroundStyle(.wText)
                     Text(tr(detail)).font(.caption).foregroundStyle(.wText2)
                 }
             }
@@ -262,9 +269,9 @@ struct OnboardingView: View {
             VStack(spacing: 0) {
                 stepperRow("Born in", "\(birthYear)") { Stepper("", value: $birthYear, in: 1930...2015).labelsHidden() }
                 Divider().overlay(.wSeparator)
-                stepperRow("Height", "\(Int(heightCm)) cm") { Stepper("", value: $heightCm, in: 120...230, step: 1).labelsHidden() }
+                stepperRow("Height", tr("%lld cm", Int(heightCm))) { Stepper("", value: $heightCm, in: 120...230, step: 1).labelsHidden() }
                 Divider().overlay(.wSeparator)
-                stepperRow("Weight", "\(Int(weightKg)) kg") { Stepper("", value: $weightKg, in: 35...220, step: 1).labelsHidden() }
+                stepperRow("Weight", tr("%lld kg", Int(weightKg))) { Stepper("", value: $weightKg, in: 35...220, step: 1).labelsHidden() }
             }
             .padding(.horizontal, Spacing.m)
             .background(.wSurface, in: RoundedRectangle(cornerRadius: Radius.card, style: .continuous))
@@ -272,7 +279,7 @@ struct OnboardingView: View {
     }
 
     private var target: EnergyTarget {
-        EnergyTarget(sex: sex == .woman ? .female : .male, age: max(14, Calendar.current.component(.year, from: .now) - birthYear),
+        EnergyTarget(sex: sex == .woman ? .female : .male, age: max(14, Fmt.calendar.component(.year, from: .now) - birthYear),
                      heightCm: heightCm, weightKg: weightKg, activity: activity, goal: weightGoal)
     }
 
@@ -291,26 +298,35 @@ struct OnboardingView: View {
                         Text("Activity").font(.subheadline).foregroundStyle(.wText)
                         Spacer()
                         Picker("Activity", selection: $activity) {
-                            ForEach(ActivityLevel.allCases) { Text(LocalizedStringKey($0.title)).tag($0) }
+                            ForEach(ActivityLevel.allCases) { Text(tr($0.title)).tag($0) }
                         }
                         .tint(Palette.textPrimary)
                     }
                     .padding(.vertical, 4)
-                    Picker("Goal", selection: $weightGoal) {
-                        ForEach(WeightGoal.allCases) { Text(LocalizedStringKey($0.title)).tag($0) }
+                    Divider().overlay(.wSeparator)
+                    HStack {
+                        Text("Goal").font(.subheadline).foregroundStyle(.wText)
+                        Spacer()
+                        Picker("Goal", selection: $weightGoal) {
+                            ForEach(WeightGoal.allCases) { Text(tr($0.title)).tag($0) }
+                        }
+                        .tint(Palette.textPrimary)
                     }
-                    .pickerStyle(.segmented)
-                    .padding(.vertical, 8)
+                    .padding(.vertical, 4)
+                    Text(tr(weightGoal.detail))
+                        .font(.footnote).foregroundStyle(.secondary)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .padding(.bottom, 8)
                 }
                 .padding(.horizontal, Spacing.m)
                 .background(.wSurface, in: RoundedRectangle(cornerRadius: Radius.card, style: .continuous))
 
                 VStack(spacing: 0) {
-                    stepperRow("Calories", "\(Int(kcalGoal)) kcal") { Stepper("", value: $kcalGoal, in: 1200...4500, step: 50).labelsHidden() }
+                    stepperRow("Calories", Fmt.kcal(kcalGoal)) { Stepper("", value: $kcalGoal, in: 1200...4500, step: 50).labelsHidden() }
                     Divider().overlay(.wSeparator)
-                    stepperRow("Protein", "\(Int(proteinGoal)) g") { Stepper("", value: $proteinGoal, in: 40...300, step: 5).labelsHidden() }
+                    stepperRow("Protein", Fmt.grams(proteinGoal)) { Stepper("", value: $proteinGoal, in: 40...300, step: 5).labelsHidden() }
                     Divider().overlay(.wSeparator)
-                    stepperRow("Water", Hydration.format(waterGoal)) { Stepper("", value: $waterGoal, in: 1000...5000, step: 250).labelsHidden() }
+                    stepperRow("Water", Fmt.water(waterGoal)) { Stepper("", value: $waterGoal, in: 1000...5000, step: 250).labelsHidden() }
                 }
                 .padding(.horizontal, Spacing.m)
                 .background(.wSurface, in: RoundedRectangle(cornerRadius: Radius.card, style: .continuous))
@@ -319,7 +335,8 @@ struct OnboardingView: View {
             }
         }
         .onAppear {
-            applyTarget()
+            // Once: coming Back to this step must not wipe the person's edits.
+            if !targetApplied { applyTarget(); targetApplied = true }
             if waterGoal == 2500 { waterGoal = (weightKg * 35 / 250).rounded() * 250 }
         }
         .onChange(of: activity) { applyTarget() }
@@ -341,7 +358,7 @@ struct OnboardingView: View {
                     healthBusy = true
                     Task {
                         defer { healthBusy = false }
-                        if await HealthSync.requestAccess() {
+                        if await HealthSync.requestAccess(), HealthSync.writeAuthorized {
                             healthSync = true
                             let body = await HealthSync.latestBody()
                             if let w = body.weightKg { weightKg = w.rounded() }
@@ -350,13 +367,14 @@ struct OnboardingView: View {
                                 ? "Connected. No weight or height in Health yet, so you'll enter them next."
                                 : "Connected. Weight and height filled in from Health."
                         } else {
+                            healthSync = false
                             healthNote = HealthSync.lastProblem ?? "Apple Health didn't allow access. You can try again later in Settings."
                         }
                     }
                 } label: {
                     HStack(spacing: Spacing.xs) {
                         if healthBusy { ProgressView() }
-                        Label(healthBusy ? "Asking Apple Health…" : healthSync ? "Connected to Apple Health" : "Connect Apple Health",
+                        Label(tr(healthBusy ? "Asking Apple Health…" : healthSync ? "Connected to Apple Health" : "Connect Apple Health"),
                               systemImage: healthSync ? "checkmark" : "heart.text.square")
                     }
                     .frame(maxWidth: .infinity)
@@ -386,7 +404,7 @@ struct OnboardingView: View {
 
     private func stepperRow<S: View>(_ title: String, _ value: String, @ViewBuilder stepper: () -> S) -> some View {
         HStack {
-            Text(LocalizedStringKey(title)).font(.subheadline).foregroundStyle(.wText)
+            Text(tr(title)).font(.subheadline).foregroundStyle(.wText)
             Spacer()
             Text(value).font(.subheadline.weight(.semibold)).monospacedDigit().foregroundStyle(.wText)
                 .contentTransition(.numericText())
@@ -427,8 +445,8 @@ struct OnboardingView: View {
     private func stepLayout<C: View>(title: String, subtitle: String, @ViewBuilder content: () -> C) -> some View {
         VStack(alignment: .leading, spacing: Spacing.l) {
             VStack(alignment: .leading, spacing: Spacing.xs) {
-                Text(LocalizedStringKey(title)).font(.largeTitle.bold()).foregroundStyle(.wText).accessibilityAddTraits(.isHeader)
-                Text(LocalizedStringKey(subtitle)).font(.subheadline).foregroundStyle(.wText2).fixedSize(horizontal: false, vertical: true)
+                Text(tr(title)).font(.largeTitle.bold()).foregroundStyle(.wText).accessibilityAddTraits(.isHeader)
+                Text(tr(subtitle)).font(.subheadline).foregroundStyle(.wText2).fixedSize(horizontal: false, vertical: true)
             }
             .padding(.top, Spacing.xl)
             content()
@@ -465,7 +483,7 @@ struct WelcomeLockup: View {
                     .foregroundStyle(gradient)
                     .environment(\.layoutDirection, .rightToLeft)
                     .mask { InkWipe(progress: ink) }
-                    .accessibilityLabel("Wateen")
+                    .accessibilityLabel(tr("Wateen"))
                 Text("WATEEN")
                     .font(.system(size: 13, weight: .semibold))
                     .tracking(13 * 0.32)

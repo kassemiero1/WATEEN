@@ -24,7 +24,7 @@ struct LogWaterIntent: AppIntent {
     func perform() async throws -> some IntentResult & ProvidesDialog {
         guard let logger = IntentStore.logger else { throw IntentError.storeUnavailable }
         logger.logWater(Double(millilitres))
-        return .result(dialog: "Logged \(millilitres) ml of water.")
+        return .result(dialog: IntentDialog(stringLiteral: tr("Logged %@ of water.", Fmt.ml(Double(millilitres)))))
     }
 }
 
@@ -42,7 +42,7 @@ struct LogCaffeineIntent: AppIntent {
     func perform() async throws -> some IntentResult & ProvidesDialog {
         guard let logger = IntentStore.logger else { throw IntentError.storeUnavailable }
         logger.logCaffeine(Double(milligrams), label: drink)
-        return .result(dialog: "Logged \(drink), \(milligrams) mg of caffeine.")
+        return .result(dialog: IntentDialog(stringLiteral: tr("Logged %@, %@ of caffeine.", tr(drink), Fmt.mg(Double(milligrams)))))
     }
 }
 
@@ -63,7 +63,7 @@ struct LogMealIntent: AppIntent {
     func perform() async throws -> some IntentResult & ProvidesDialog {
         guard let logger = IntentStore.logger else { throw IntentError.storeUnavailable }
         logger.logMeal(name, kcal: Double(kcal), protein: protein.map(Double.init), carbs: nil, fat: nil)
-        return .result(dialog: "Logged \(name), \(kcal) kcal.")
+        return .result(dialog: IntentDialog(stringLiteral: tr("Logged %@, %@.", name, Fmt.kcal(Double(kcal)))))
     }
 }
 
@@ -73,12 +73,13 @@ struct TodayRecoveryIntent: AppIntent {
 
     @MainActor
     func perform() async throws -> some IntentResult & ProvidesDialog & ReturnsValue<Int> {
-        guard let r = MorningSummary.latest, Calendar.current.isDateInToday(r.date) || r.recovery != nil else {
-            return .result(value: 0, dialog: "No recovery yet. Wear the band tonight.")
+        // Only this morning's record: an old score must not be read out as today's.
+        guard let r = MorningSummary.latest, Fmt.calendar.isDateInToday(r.date) else {
+            return .result(value: 0, dialog: IntentDialog(stringLiteral: tr("No recovery yet. Wear the band tonight.")))
         }
-        if r.notScored { return .result(value: 0, dialog: "Last night wasn't scored: the band had too little data.") }
+        if r.notScored { return .result(value: 0, dialog: IntentDialog(stringLiteral: tr("Last night wasn't scored: the band had too little data."))) }
         guard let score = r.recovery, let level = r.level.flatMap(RecoveryScore.Level.init(rawValue:)) else {
-            return .result(value: 0, dialog: "No recovery yet. Wateen needs a few nights to learn your baseline.")
+            return .result(value: 0, dialog: IntentDialog(stringLiteral: tr("No recovery yet. Wateen needs a few nights to learn your baseline.")))
         }
         let text = MorningSummary.sentence(score: score, level: level, asleep: r.asleepMinutes ?? 0)
         return .result(value: score, dialog: IntentDialog(stringLiteral: text))
@@ -87,7 +88,7 @@ struct TodayRecoveryIntent: AppIntent {
 
 enum IntentError: Error, CustomLocalizedStringResourceConvertible {
     case storeUnavailable
-    var localizedStringResource: LocalizedStringResource { "Wateen couldn't open its log. Open the app once and try again." }
+    var localizedStringResource: LocalizedStringResource { LocalizedStringResource(String.LocalizationValue(tr("Wateen couldn't open its log. Open the app once and try again."))) }
 }
 
 struct WateenShortcuts: AppShortcutsProvider {

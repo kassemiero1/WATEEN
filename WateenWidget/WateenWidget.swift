@@ -39,6 +39,31 @@ private enum W {
     static let ai = [Color(red: 0.66, green: 0.55, blue: 1), Color(red: 0.49, green: 0.49, blue: 1), Color(red: 0.29, green: 0.61, blue: 1)]
 }
 
+/// The widget follows the app's language (written by the app to the App
+/// Group), with Western digits like the app.
+enum WL {
+    static var arabic: Bool { UserDefaults(suiteName: TodaySnapshot.appGroup)?.bool(forKey: "widget.arabic") ?? false }
+    static var locale: Locale { Locale(identifier: arabic ? "ar_SA@calendar=gregorian;numbers=latn" : "en_SA") }
+    static let ar: [String: String] = [
+        "kcal left": "سعرة باقية", "kcal over": "سعرة زيادة", "Iftar time": "وقت الإفطار", "Done": "انتهى", "Iftar": "الإفطار", "Suhoor ends": "ينتهي السحور",
+        "Water": "الموية", "Protein": "البروتين", "L": "لتر", "g": "غ",
+    ]
+    static func t(_ s: String) -> String { arabic ? (ar[s] ?? s) : s }
+    /// Litres like the app: 1.25, 2.5, 0.25 (no half-even rounding to 1.2).
+    static func litres(_ ml: Double) -> String {
+        var s = String(format: "%.2f", locale: Locale(identifier: "en_US_POSIX"), ml / 1000)
+        while s.hasSuffix("0") { s.removeLast() }
+        if s.hasSuffix(".") { s.removeLast() }
+        return s
+    }
+    static func whole(_ v: Double) -> Int { Int(v.rounded()) }
+    /// Readable text colours in both modes (the bright gradient stops are for fills only).
+    static let waterText = Color(uiColor: UIColor { $0.userInterfaceStyle == .dark
+        ? UIColor(red: 0.50, green: 0.83, blue: 0.96, alpha: 1) : UIColor(red: 0.04, green: 0.48, blue: 0.69, alpha: 1) })
+    static let caffeineText = Color(uiColor: UIColor { $0.userInterfaceStyle == .dark
+        ? UIColor(red: 1, green: 0.80, blue: 0.34, alpha: 1) : UIColor(red: 0.62, green: 0.40, blue: 0.05, alpha: 1) })
+}
+
 struct WateenWidgetView: View {
     let entry: Entry
     @Environment(\.widgetFamily) private var family
@@ -60,9 +85,11 @@ struct WateenWidgetView: View {
                     .stroke(AngularGradient(colors: W.nutrition, center: .center), style: StrokeStyle(lineWidth: 9, lineCap: .round))
                     .rotationEffect(.degrees(-90))
                 VStack(spacing: 0) {
-                    Text("\(Int(max(0, goal - kcal)))").font(.system(.title3, design: .rounded).weight(.bold)).monospacedDigit()
+                    // Over the goal shows the overage (+15), like the app, not 0.
+                    let over = kcal.rounded() > goal.rounded()
+                    Text(verbatim: (over ? "+" : "") + "\(WL.whole(abs(goal - kcal)))").font(.system(.title3, design: .rounded).weight(.bold)).monospacedDigit()
                         .minimumScaleFactor(0.6)
-                    Text("kcal left").font(.caption2).foregroundStyle(.secondary)
+                    Text(verbatim: WL.t(over ? "kcal over" : "kcal left")).font(.caption2).foregroundStyle(.secondary)
                 }
             }
             .frame(width: family == .systemSmall ? 84 : 96, height: family == .systemSmall ? 84 : 96)
@@ -74,16 +101,16 @@ struct WateenWidgetView: View {
                     if let s, s.ramadan {
                         let f = FastingDay(now: entry.date, suhoorEndMinutes: s.suhoorEndMinutes, iftarMinutes: s.iftarMinutes)
                         Label {
-                            Text(f.state == .fasting ? "Iftar " : "Suhoor ends ") + Text(f.nextChange, style: .relative)
+                            Text(verbatim: WL.t(f.state == .fasting ? "Iftar" : "Suhoor ends") + " ") + Text(f.nextChange, style: .relative)
                         } icon: { Image(systemName: "moon.stars.fill").foregroundStyle(LinearGradient(colors: W.ai, startPoint: .leading, endPoint: .trailing)) }
                         .font(.caption.weight(.semibold))
                     }
-                    row("Water", "\(String(format: "%.1f", water / 1000)) / \(String(format: "%.1f", waterGoal / 1000)) L", value: water / waterGoal, colors: W.water)
-                    row("Protein", "\(Int(today ? (s?.protein ?? 0) : 0)) / \(Int(s?.proteinGoal ?? 140)) g",
+                    row(WL.t("Water"), "\(WL.litres(water)) / \(WL.litres(waterGoal)) \(WL.t("L"))", value: water / waterGoal, colors: W.water)
+                    row(WL.t("Protein"), "\(WL.whole(today ? (s?.protein ?? 0) : 0)) / \(WL.whole(s?.proteinGoal ?? 140)) \(WL.t("g"))",
                         value: (today ? (s?.protein ?? 0) : 0) / max(s?.proteinGoal ?? 140, 1), colors: W.nutrition)
                     HStack(spacing: 4) {
-                        Image(systemName: "cup.and.saucer.fill").foregroundStyle(W.nutrition[2])
-                        Text("\(Int(caffeine)) mg caffeine active").foregroundStyle(.secondary)
+                        Image(systemName: "cup.and.saucer.fill").foregroundStyle(WL.caffeineText)
+                        Text(verbatim: WL.arabic ? "\(WL.whole(caffeine)) ملغ كافيين نشط" : "\(WL.whole(caffeine)) mg caffeine active").foregroundStyle(.secondary)
                     }
                     .font(.caption2)
                 }
@@ -92,22 +119,24 @@ struct WateenWidgetView: View {
         .overlay(alignment: .bottom) {
             if family == .systemSmall {
                 HStack(spacing: 8) {
-                    Label("\(String(format: "%.1f", water / 1000)) L", systemImage: "drop.fill").foregroundStyle(W.water[1])
-                    Label("\(Int(caffeine))", systemImage: "cup.and.saucer.fill").foregroundStyle(W.nutrition[2])
+                    Label { Text(verbatim: "\(WL.litres(water)) \(WL.t("L"))") } icon: { Image(systemName: "drop.fill") }.foregroundStyle(WL.waterText)
+                    Label { Text(verbatim: "\(WL.whole(caffeine))") } icon: { Image(systemName: "cup.and.saucer.fill") }.foregroundStyle(WL.caffeineText)
                 }
                 .font(.caption2.weight(.semibold))
                 .labelStyle(.titleAndIcon)
             }
         }
+        .environment(\.layoutDirection, WL.arabic ? .rightToLeft : .leftToRight)
+        .environment(\.locale, WL.locale)
         .containerBackground(for: .widget) { Color(uiColor: .systemBackground) }
     }
 
     private func row(_ title: String, _ value: String, value v: Double, colors: [Color]) -> some View {
         VStack(alignment: .leading, spacing: 3) {
             HStack {
-                Text(title).font(.caption2.weight(.semibold)).foregroundStyle(.secondary)
+                Text(verbatim: title).font(.caption2.weight(.semibold)).foregroundStyle(.secondary)
                 Spacer()
-                Text(value).font(.caption2.weight(.semibold)).monospacedDigit()
+                Text(verbatim: value).font(.caption2.weight(.semibold)).monospacedDigit()
             }
             GeometryReader { geo in
                 ZStack(alignment: .leading) {
@@ -126,8 +155,8 @@ struct WateenTodayWidget: Widget {
         StaticConfiguration(kind: "WateenToday", provider: Provider()) { entry in
             WateenWidgetView(entry: entry)
         }
-        .configurationDisplayName("Today's fuel")
-        .description("Calories left, water and caffeine still active.")
+        .configurationDisplayName(WL.arabic ? "أكلك وموية اليوم" : "Today's fuel")
+        .description(WL.arabic ? "السعرات الباقية والموية والكافيين اللي باقي مفعوله." : "Calories left, water and caffeine still active.")
         .supportedFamilies([.systemSmall, .systemMedium])
     }
 }

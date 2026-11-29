@@ -89,14 +89,10 @@ struct CoachView: View {
             }
             .onChange(of: messages.count) { withAnimation { proxy.scrollTo("bottom") } }
             .toolbar {
-                ToolbarItemGroup(placement: .keyboard) {
-                    Spacer()
-                    Button("Done") { focused = false }
-                }
                 if connected && !messages.isEmpty {
                     ToolbarItem(placement: .topBarTrailing) {
-                        Button { request?.cancel(); messages = []; error = nil } label: { Image(systemName: "square.and.pencil") }
-                            .accessibilityLabel("New conversation")
+                        Button { request?.cancel(); request = nil; messages = []; error = nil } label: { Image(systemName: "square.and.pencil") }
+                            .accessibilityLabel(tr("New conversation"))
                     }
                 }
             }
@@ -120,7 +116,7 @@ struct CoachView: View {
                         .frame(width: 44, height: 44)
                         .background(Palette.ink, in: Circle())
                 }
-                .accessibilityLabel("Stop")
+                .accessibilityLabel(tr("Stop"))
             } else {
                 Button { send(draft) } label: {
                     Image(systemName: "arrow.up")
@@ -130,7 +126,7 @@ struct CoachView: View {
                         .background(canSend ? Palette.ink : Palette.raised, in: Circle())
                 }
                 .disabled(!canSend)
-                .accessibilityLabel("Send")
+                .accessibilityLabel(tr("Send"))
             }
         }
     }
@@ -182,9 +178,9 @@ struct CoachView: View {
                     guard let first = try await group.next() else { throw CancellationError() }
                     return first
                 }
-                messages.append(AIMessage(role: .assistant, text: reply))
+                messages.append(AIMessage(role: .assistant, text: reply.latinDigits))
             } catch {
-                if Task.isCancelled { self.error = tr("Stopped.") }
+                if Task.isCancelled { if !messages.isEmpty { self.error = tr("Stopped.") } }
                 else if error is CancellationError || (error as? URLError)?.code == .timedOut {
                     self.error = tr("No answer after %lld seconds. The model may be busy or slow; try again, or pick another model in Settings > AI.", Int(Self.timeout))
                 } else { self.error = aiErrorText(error) }
@@ -195,7 +191,7 @@ struct CoachView: View {
     private func claim(_ kind: ClaimChip.Kind, _ text: String) -> some View {
         HStack(alignment: .firstTextBaseline, spacing: Spacing.xs) {
             ClaimChip(kind: kind)
-            Text(text)
+            Text(tr(text))
         }
     }
 }
@@ -207,7 +203,7 @@ private struct Bubble: View {
         HStack {
             if mine { Spacer(minLength: 48) }
             VStack(alignment: .leading, spacing: 4) {
-            Text(LocalizedStringKey(message.text))
+            Text(verbatim: message.text.latinDigits)
                 .font(.subheadline)
                 .foregroundStyle(mine ? Palette.onInk : Palette.textPrimary)
                 .textSelection(.enabled)
@@ -235,7 +231,7 @@ struct WeeklySummaryCard: View {
     @AppStorage(SettingsKey.waterGoal) private var waterGoal = 2500.0
 
     var body: some View {
-        let cal = Calendar.current
+        let cal = Fmt.calendar
         let start = cal.date(byAdding: .day, value: -6, to: cal.startOfDay(for: .now))!
         let week = entries.filter { $0.date >= start }
         let loggedDays = Set(week.filter { $0.kind == .meal }.map { cal.startOfDay(for: $0.date) }).count
@@ -256,9 +252,9 @@ struct WeeklySummaryCard: View {
                     PendingNote(text: "Log meals, water and caffeine and your weekly averages show up here.")
                 } else {
                     HStack(spacing: Spacing.xs) {
-                        StatTile(value: loggedDays > 0 ? "\(Int(kcal))" : nil, label: "kcal / day")
-                        StatTile(value: loggedDays > 0 ? "\(Int(protein)) g" : nil, label: "protein / day")
-                        StatTile(value: Hydration.format(water), label: "water / day")
+                        StatTile(value: loggedDays > 0 ? Fmt.number(kcal) : nil, label: "kcal / day")
+                        StatTile(value: loggedDays > 0 ? Fmt.grams(protein) : nil, label: "protein / day")
+                        StatTile(value: Fmt.water(water), label: "water / day")
                     }
                     Text(summary(kcal: kcal, protein: protein, water: water, caffeine: caffeine, days: loggedDays))
                         .font(.footnote).foregroundStyle(.wText2)

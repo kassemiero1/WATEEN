@@ -22,12 +22,12 @@ enum SigningExpiry {
     static func reschedule() {
         let center = UNUserNotificationCenter.current()
         center.removePendingNotificationRequests(withIdentifiers: [notificationID])
-        guard let expiry, let fire = Calendar.current.date(byAdding: .hour, value: -24, to: expiry), fire > .now else { return }
+        guard let expiry, let fire = Fmt.calendar.date(byAdding: .hour, value: -24, to: expiry), fire > .now else { return }
         center.requestAuthorization(options: [.alert, .sound]) { ok, _ in
             guard ok else { return }
             let content = UNMutableNotificationContent()
             content.title = tr("Wateen stops opening tomorrow")
-            content.body = tr("Reinstall it with iloader-health on your Mac before %@. Your data stays.", expiry.formatted(date: .abbreviated, time: .shortened))
+            content.body = tr("Reinstall it with iloader-health on your Mac before %@. Your data stays.", expiry.wDateTime)
             content.sound = .default
             let trigger = UNTimeIntervalNotificationTrigger(timeInterval: fire.timeIntervalSinceNow, repeats: false)
             center.add(UNNotificationRequest(identifier: notificationID, content: content, trigger: trigger))

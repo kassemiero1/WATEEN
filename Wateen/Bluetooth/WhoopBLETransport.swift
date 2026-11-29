@@ -360,6 +360,11 @@ final class WhoopBLETransport: NSObject, ObservableObject, BandTransport, @unche
         UserDefaults.standard.set(lastSync, forKey: Keys.lastSync)
         sync = .done(records: records, at: .now)
         onNewData?()
+        // The band clears an alarm once it fires, and alarms set before pairing
+        // never reached it: re-arm after every sync.
+        if UserDefaults.standard.bool(forKey: SettingsKey.alarmOn) {
+            Task { @MainActor in _ = await BandAlarmSync.apply() }
+        }
     }
 
     // MARK: Incoming frames

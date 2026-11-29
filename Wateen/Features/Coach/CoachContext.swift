@@ -14,7 +14,7 @@ enum CoachContext {
         }
         out.append("Band: Whoop 5.0 \(band.isPaired ? "paired" : "not paired")\(band.firmware.map { ", firmware \($0)" } ?? ""). Sleep stages, recovery and strain are Wateen's estimates from open methods (estimate).")
         if let n = i.night {
-            var line = "Last night\(n.isImported ? " (imported from Whoop)" : ""): asleep \((n.asleepMinutes / 60).hoursMinutes), in bed \(n.inBed.formatted(date: .omitted, time: .shortened))-\(n.outOfBed.formatted(date: .omitted, time: .shortened)), efficiency \(Int(n.efficiency * 100))%"
+            var line = "Last night\(n.isImported ? " (imported from Whoop)" : ""): asleep \((n.asleepMinutes / 60).hoursMinutes), in bed \(n.inBed.wTime)-\(n.outOfBed.wTime), efficiency \(Int(n.efficiency * 100))%"
             let stages = [SleepStage.deep, .rem, .light, .awake].compactMap { s in n.minutes[s].map { "\(s.title.lowercased()) \(Int($0)) min" } }
             if !stages.isEmpty { line += ", " + stages.joined(separator: ", ") }
             if let h = n.rmssd { line += ", HRV \(Int(h)) ms" }
@@ -38,7 +38,7 @@ enum CoachContext {
         let week = i.week.filter { $0.strain != nil || $0.recovery != nil }
         if !week.isEmpty {
             out.append("Last 7 days: " + week.map { d in
-                "\(d.day.formatted(.dateTime.weekday(.abbreviated))) strain \(d.strain.map { String(format: "%.1f", $0) } ?? "-") recovery \(d.recovery.map { "\($0)%" } ?? "-")\(d.source == nil ? "" : " (Whoop)")"
+                "\(d.day.wFormatted(.dateTime.weekday(.abbreviated))) strain \(d.strain.map { String(format: "%.1f", $0) } ?? "-") recovery \(d.recovery.map { "\($0)%" } ?? "-")\(d.source == nil ? "" : " (Whoop)")"
             }.joined(separator: "; ") + ".")
         }
         if band.isPaired, case .locked = band.lock {
@@ -49,7 +49,7 @@ enum CoachContext {
 
     @MainActor static func systemPrompt(entries: [IntakeEntry], now: Date = .now) -> String {
         let d = UserDefaults.standard
-        let cal = Calendar.current
+        let cal = Fmt.calendar
         let sex = Sex(rawValue: d.string(forKey: SettingsKey.sex) ?? "") ?? .unset
         let height = d.object(forKey: SettingsKey.heightCm) as? Double ?? 175
         let weight = d.object(forKey: SettingsKey.weightKg) as? Double ?? 75
@@ -62,8 +62,8 @@ enum CoachContext {
         let name = (UserDefaults.standard.string(forKey: SettingsKey.name) ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
         if !name.isEmpty { lines.append("Name: \(name). Address them by first name now and then, not in every reply.") }
         lines.append("Profile: \(sex == .unset ? "sex not set" : sex.rawValue), age \(SettingsKey.age), \(Int(height)) cm, \(Int(weight)) kg. Lives in Saudi Arabia. Time zone \(TimeZone.current.identifier).")
-        lines.append("Daily goals: \(Int(kcalGoal)) kcal, \(Int(proteinGoal)) g protein, \(Hydration.format(waterGoal)) water.")
-        lines.append("Now: \(now.formatted(.dateTime.weekday(.wide).day().month(.wide).hour().minute())).")
+        lines.append("Daily goals: \(Int(kcalGoal)) kcal, \(Int(proteinGoal)) g protein, \(Fmt.water(waterGoal)) water.")
+        lines.append("Now: \(now.wFormatted(.dateTime.weekday(.wide).day().month(.wide).hour().minute())).")
 
         for offset in (0..<7).reversed() {
             guard let day = cal.date(byAdding: .day, value: -offset, to: cal.startOfDay(for: now)),
@@ -75,16 +75,16 @@ enum CoachContext {
             let water = list.filter { $0.kind == .water }.reduce(0) { $0 + $1.amount }
             let caffeine = list.filter { $0.kind == .caffeine }
             let caffeineMG = caffeine.reduce(0) { $0 + $1.amount }
-            let lastCaffeine = caffeine.map(\.date).max().map { " (last at \($0.formatted(date: .omitted, time: .shortened)))" } ?? ""
-            var line = "\(day.formatted(.dateTime.weekday(.abbreviated).day().month())): "
+            let lastCaffeine = caffeine.map(\.date).max().map { " (last at \($0.wTime))" } ?? ""
+            var line = "\(day.wFormatted(.dateTime.weekday(.abbreviated).day().month())): "
             line += list.isEmpty ? "nothing logged" : "\(Int(kcal)) kcal, \(Int(protein)) g protein, \(Int(water)) ml water, \(Int(caffeineMG)) mg caffeine\(lastCaffeine)"
             if offset == 0 && !meals.isEmpty {
-                line += ". Meals today: " + meals.map { "\($0.label) \(Int($0.amount)) kcal at \($0.date.formatted(date: .omitted, time: .shortened))" }.joined(separator: "; ")
+                line += ". Meals today: " + meals.map { "\($0.label) \(Int($0.amount)) kcal at \($0.date.wTime)" }.joined(separator: "; ")
             }
             lines.append(line)
         }
 
-        let recent = entries.filter { $0.date > now.addingTimeInterval(-36 * 3600) }
+        let recent = entries.filter { $0.date > now.addingTimeInterval(-CaffeineModel(halfLifeHours: halfLife).lookback) }
         let active = CaffeineModel(halfLifeHours: halfLife).amount(at: now, doses: recent.caffeineDoses)
         lines.append("Estimated caffeine active now: \(Int(active)) mg (half-life \(halfLife) h, a model estimate).")
 
@@ -96,7 +96,7 @@ enum CoachContext {
         }
         if RamadanSchedule.isActive(now: now) {
             let f = RamadanSchedule.day(now: now)
-            lines.append("Ramadan: fasting from \(f.fastStart.formatted(date: .omitted, time: .shortened)) to iftar at \(f.iftar.formatted(date: .omitted, time: .shortened)); currently \(f.state == .fasting ? "fasting" : "in the eating window").")
+            lines.append("Ramadan: fasting from \(f.fastStart.wTime) to iftar at \(f.iftar.wTime); currently \(f.state == .fasting ? "fasting" : "in the eating window").")
         }
         lines += bandLines()
 
@@ -126,7 +126,7 @@ enum CoachContext {
         return understand + """
 
         - Reply in natural, modern Saudi Arabic (اللهجة السعودية): a neutral Saudi base with a light Najdi/Riyadh feel. Warm, clear, confident and respectful, like a knowledgeable Saudi friend. Not formal Arabic (فصحى), not a literal translation, no heavy slang, no forced jokes. Examples of the tone: "تعافيك اليوم ممتاز", "جسمك يحتاج نوم أكثر", "نبضك أعلى من المعتاد", "لا تنسى تشرب موية".
-        - Use Saudi everyday words: الحين، وش، زين، شوي، موية، البارحة، بكرة. Keep numbers in Western digits and metric units. Keep English terms people use as-is where natural (HRV, REM, Whoop).
+        - Use Saudi everyday words: الحين، وش، زين، شوي، موية، البارحة، بكرة. Always write numbers with Western digits 0-9, never Arabic-Indic digits (٠١٢٣٤٥٦٧٨٩) or ٪: write "6 ساعات و42 دقيقة", "11:32 م", "93%". Use metric units. Keep English terms people use as-is where natural (HRV, REM, Whoop).
         - Tag claims in Arabic: (مقاس) for logged numbers, (تقدير) for model guesses, (نمط) for patterns, which are likely related but not proven ("غالباً له علاقة، بس مو مثبت").
         - For medical or safety matters (chest pain, fainting, very high or low heart rate, symptoms), drop the casual tone: be precise, serious and unambiguous, and tell them to see a doctor or call 997 in an emergency.
         - If the person writes in English, reply in English.

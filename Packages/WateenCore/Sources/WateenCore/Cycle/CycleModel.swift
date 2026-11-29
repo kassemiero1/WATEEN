@@ -48,16 +48,16 @@ public struct CycleModel: Sendable {
 
     public func nextPeriod(after date: Date) -> Date? {
         guard let last = starts.last(where: { $0 <= calendar.startOfDay(for: date) }) else { return nil }
-        var next = calendar.date(byAdding: .day, value: averageLength, to: last)!
-        while next < calendar.startOfDay(for: date) {
-            next = calendar.date(byAdding: .day, value: averageLength, to: next)!
-        }
-        return next
+        // No rolling forward: a late period stays expected on its date (in the past)
+        // until a new start is logged.
+        return calendar.date(byAdding: .day, value: averageLength, to: last)
     }
 
     public func phase(on date: Date) -> Phase? {
         guard let day = day(on: date) else { return nil }
-        let cycleDay = (day - 1) % averageLength + 1
+        // Past the usual length with no new start logged: still luteal, not "Period".
+        if day > averageLength { return .luteal }
+        let cycleDay = day
         let ovulation = averageLength - 14
         if cycleDay <= periodLength { return .menstrual }
         if (ovulation - 2)...(ovulation + 1) ~= cycleDay { return .ovulation }

@@ -13,7 +13,7 @@ struct ScoreboardSection: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: Spacing.m) {
-            Text("Each metric is worked out many ways (Wateen's own, NOOP's, OpenStrap's, published methods and their variations) on the same recorded nights, then checked against Whoop's numbers from your exports. After \(MetricBoard.autoPickNights) nights with both, the closest one is used.")
+            Text(tr("Each metric is worked out many ways (Wateen's own, NOOP's, OpenStrap's, published methods and their variations) on the same recorded nights, then checked against Whoop's numbers from your exports. After %lld nights with both, the closest one is used.", MetricBoard.autoPickNights))
                 .font(.footnote).foregroundStyle(.wText2)
                 .fixedSize(horizontal: false, vertical: true)
 
@@ -25,7 +25,7 @@ struct ScoreboardSection: View {
                 Button { run() } label: {
                     HStack(spacing: 6) {
                         if running { ProgressView() }
-                        Text(running ? "Scoring…" : "Score again")
+                        Text(tr(running ? "Scoring…" : "Score again"))
                     }
                     .frame(maxWidth: .infinity)
                 }
@@ -44,19 +44,19 @@ struct ScoreboardSection: View {
             if !boards.isEmpty { LockRow(onChange: run) }
 
             Picker("Group", selection: $group) {
-                ForEach(BakeoffMetric.Group.allCases, id: \.self) { Text(LocalizedStringKey($0.rawValue)).tag($0) }
+                ForEach(BakeoffMetric.Group.allCases, id: \.self) { Text(tr($0.rawValue)).tag($0) }
             }
             .pickerStyle(.segmented)
 
             ForEach(boards.filter { $0.metric.group == group }) { b in
-                NavigationLink { MetricBoardView(board: b) } label: { BoardCard(board: b) }
+                NavigationLink { MetricBoardView(board: b, onChange: run) } label: { BoardCard(board: b) }
                     .buttonStyle(.plain)
             }
             if boards.isEmpty && !running {
                 PendingNote(text: "Nothing to score yet. It fills in once the band has recorded nights and you've imported a Whoop export (Settings > Import from Whoop).")
             }
             if let lastRun {
-                Text("Scored \(lastRun.formatted(date: .omitted, time: .shortened)). Whoop's numbers come from its data export, Apple Health and your screenshots.")
+                Text(tr("Scored %@. Whoop's numbers come from its data export, Apple Health and your screenshots.", lastRun.wTime))
                     .font(.caption).foregroundStyle(.wText3)
             }
         }
@@ -159,8 +159,8 @@ struct BoardCard: View {
                 HStack {
                     CardTitle(title: board.metric.title, symbol: board.metric.symbol, color: board.metric.tint)
                     Spacer()
-                    Text("\(board.whoopNights) with Whoop").font(.caption).foregroundStyle(.wText2)
-                    Image(systemName: "chevron.right").font(.caption).foregroundStyle(.wText3)
+                    Text(tr("%lld with Whoop", board.whoopNights)).font(.caption).foregroundStyle(.wText2)
+                    Image(systemName: "chevron.forward").font(.caption).foregroundStyle(.wText3)
                 }
                 if board.versions.isEmpty {
                     Text("Wateen doesn't measure this yet; Whoop's numbers are kept for later.")
@@ -171,12 +171,12 @@ struct BoardCard: View {
                         Image(systemName: v.info.id == inUse?.id ? "checkmark.circle.fill" : "circle")
                             .foregroundStyle(v.info.id == inUse?.id ? board.metric.tint : Palette.textTertiary)
                             .font(.caption)
-                        Text(v.info.name).font(.caption.weight(.semibold)).foregroundStyle(.wText)
+                        Text(MethodNames.display(v.info.name)).font(.caption.weight(.semibold)).foregroundStyle(.wText)
                         Spacer()
                         Text(BoardFormat.miss(v, board.metric)).font(.caption).monospacedDigit().foregroundStyle(.wText2)
                     }
                     .accessibilityElement(children: .combine)
-                    .accessibilityLabel("\(v.info.name)\(v.info.id == inUse?.id ? ", in use" : ""), \(BoardFormat.miss(v, board.metric)), \(v.pairs) nights")
+                    .accessibilityLabel(versionA11y(v.info.name, inUse: v.info.id == inUse?.id, miss: BoardFormat.miss(v, board.metric), pairs: v.pairs))
                 }
                 if let v = board.versions.first(where: { $0.info.id == inUse?.id }), let t = BoardFormat.test(v, board.metric) {
                     Text(t).font(.caption2).foregroundStyle(.wText2)
@@ -191,10 +191,13 @@ struct BoardCard: View {
 
 struct MetricBoardView: View {
     let board: MetricBoard
+    /// Re-runs the scoreboard so live analytics switch to the new pick at once.
+    var onChange: () -> Void = {}
     @State private var manual: String?
 
-    init(board: MetricBoard) {
+    init(board: MetricBoard, onChange: @escaping () -> Void = {}) {
         self.board = board
+        self.onChange = onChange
         _manual = State(initialValue: BakeoffStore.manual(board.metric))
     }
 
@@ -205,12 +208,13 @@ struct MetricBoardView: View {
                     Picker("Use", selection: Binding(get: { manual ?? "auto" }, set: { v in
                         manual = v == "auto" ? nil : v
                         BakeoffStore.setManual(manual, for: board.metric)
+                        onChange()
                     })) {
                         Text("Automatic (closest to Whoop)").tag("auto")
-                        ForEach(board.ranked) { Text("\($0.info.name) v\($0.info.version)").tag($0.info.id) }
+                        ForEach(board.ranked) { Text(MethodNames.versioned($0.info.name, $0.info.version)).tag($0.info.id) }
                     }
                 } footer: {
-                    Text((board.winner.map { tr("Closest after %lld nights: %@.", $0.allPairs, $0.info.name) }
+                    Text((board.winner.map { tr("Closest after %lld nights: %@.", $0.allPairs, MethodNames.display($0.info.name)) }
                          ?? tr("Automatic keeps Wateen's own until one version has %lld nights to compare.", MetricBoard.autoPickNights))
                          + " " + tr("Every 4th night is held out to check the pick, and when versions are within noise the simplest one wins."))
                 }
@@ -219,7 +223,7 @@ struct MetricBoardView: View {
                 ForEach(board.ranked) { v in
                     VStack(alignment: .leading, spacing: 2) {
                         HStack {
-                            Text("\(v.info.name) v\(v.info.version)").font(.subheadline.weight(.semibold))
+                            Text(MethodNames.versioned(v.info.name, v.info.version)).font(.subheadline.weight(.semibold))
                             Spacer()
                             Text(BoardFormat.miss(v, board.metric)).font(.caption).monospacedDigit()
                         }
@@ -236,12 +240,12 @@ struct MetricBoardView: View {
                     chart.frame(height: 200)
                 }
             }
-            Section(board.metric.group == .workouts ? "Workout by workout" : "Night by night") {
+            Section(tr(board.metric.group == .workouts ? "Workout by workout" : "Night by night")) {
                 ForEach(board.nights) { n in
                     VStack(alignment: .leading, spacing: 2) {
                         HStack {
                             Text(n.label.map { "\($0), " } ?? "")
-                                + Text(n.day.formatted(.dateTime.weekday(.abbreviated).day().month(.abbreviated)))
+                                + Text(n.day.wFormatted(.dateTime.weekday(.abbreviated).day().month(.abbreviated)))
                             Spacer()
                             if board.metric != .workoutZones && board.metric != .workoutFound && board.metric != .stages {
                                 Text("Whoop " + (n.reference.map { BoardFormat.value($0, board.metric) } ?? "—"))
@@ -252,7 +256,7 @@ struct MetricBoardView: View {
                         ForEach(shown) { v in
                             if let x = n.values[v.info.id] {
                                 HStack {
-                                    Text(v.info.name).foregroundStyle(.wText2)
+                                    Text(MethodNames.display(v.info.name)).foregroundStyle(.wText2)
                                     Spacer()
                                     Text(BoardFormat.value(x, board.metric)).monospacedDigit()
                                 }
@@ -263,7 +267,7 @@ struct MetricBoardView: View {
                 }
             }
         }
-        .navigationTitle(LocalizedStringKey(board.metric.title))
+        .navigationTitle(tr(board.metric.title))
         .navigationBarTitleDisplayMode(.inline)
     }
 
@@ -280,12 +284,12 @@ struct MetricBoardView: View {
             }
             ForEach(shown) { v in
                 ForEach(rows.filter { $0.values[v.info.id] != nil }) { n in
-                    LineMark(x: .value("Day", n.day), y: .value("Value", n.values[v.info.id]!), series: .value("Who", v.info.name))
-                        .foregroundStyle(by: .value("Who", v.info.name))
+                    LineMark(x: .value("Day", n.day), y: .value("Value", n.values[v.info.id]!), series: .value("Who", MethodNames.display(v.info.name)))
+                        .foregroundStyle(by: .value("Who", MethodNames.display(v.info.name)))
                 }
             }
         }
-        .chartForegroundStyleScale(domain: ["Whoop"] + shown.map { $0.info.name },
+        .chartForegroundStyleScale(domain: ["Whoop"] + shown.map { MethodNames.display($0.info.name) },
                                    range: [Palette.textPrimary] + shown.indices.map { i in
                                        [board.metric.tint, Palette.ai, Palette.caution, Palette.textTertiary][i % 4]
                                    })
@@ -299,7 +303,7 @@ struct ScreenshotImportView: View {
     @Environment(\.dismiss) private var dismiss
     @State private var pick: PhotosPickerItem?
     @State private var image: UIImage?
-    @State private var wakeDay = Calendar.current.startOfDay(for: .now)
+    @State private var wakeDay = Fmt.calendar.startOfDay(for: .now)
     @State private var segments: [StageSegment] = []
     @State private var working = false
     @State private var error: String?
@@ -308,9 +312,21 @@ struct ScreenshotImportView: View {
         NavigationStack {
             Form {
                 Section {
-                    DatePicker("Night ending", selection: $wakeDay, in: ...Date.now, displayedComponents: .date)
+                    WDatePicker("Night ending", selection: $wakeDay, maximum: Date.now)
+                        .onChange(of: wakeDay) { old, new in
+                            // Keep already-read segments on the night now chosen.
+                            let cal = Fmt.calendar
+                            let d = cal.dateComponents([.day], from: cal.startOfDay(for: old), to: cal.startOfDay(for: new)).day ?? 0
+                            guard d != 0 else { return }
+                            segments = segments.map { seg in
+                                var s = seg
+                                s.start = cal.date(byAdding: .day, value: d, to: s.start) ?? s.start
+                                s.end = cal.date(byAdding: .day, value: d, to: s.end) ?? s.end
+                                return s
+                            }
+                        }
                     PhotosPicker(selection: $pick, matching: .images) {
-                        Label(image == nil ? "Choose the screenshot" : "Choose another", systemImage: "photo")
+                        Label(tr(image == nil ? "Choose the screenshot" : "Choose another"), systemImage: "photo")
                     }
                     if let image {
                         Image(uiImage: image).resizable().scaledToFit().frame(maxHeight: 220)
@@ -319,7 +335,7 @@ struct ScreenshotImportView: View {
                     Button {
                         Task { await read() }
                     } label: {
-                        HStack { if working { ProgressView() }; Text(working ? "Reading the chart…" : "Read the stages with AI") }
+                        HStack { if working { ProgressView() }; Text(tr(working ? "Reading the chart…" : "Read the stages with AI")) }
                     }
                     .disabled(image == nil || working || AIStore.client == nil)
                 } footer: {
@@ -335,7 +351,7 @@ struct ScreenshotImportView: View {
                         ForEach($segments) { $s in
                             VStack(alignment: .leading) {
                                 Picker("Stage", selection: $s.stage) {
-                                    ForEach(SleepStage.allCases, id: \.self) { Text(LocalizedStringKey($0.title)).tag($0) }
+                                    ForEach(SleepStage.allCases, id: \.self) { Text(tr($0.title)).tag($0) }
                                 }
                                 HStack {
                                     DatePicker("From", selection: $s.start, displayedComponents: .hourAndMinute).labelsHidden()
@@ -374,8 +390,9 @@ struct ScreenshotImportView: View {
 
     private var summary: String {
         let r = ReferenceStages(wakeDay: wakeDay, segments: fixed(), source: "screenshot")
-        return String(format: "Asleep %.0f min: light %.0f, deep %.0f, REM %.0f. Awake %.0f.",
-                      r.asleepMinutes, r.minutes(.light), r.minutes(.deep), r.minutes(.rem), r.minutes(.awake))
+        return tr("Asleep %@: light %@, deep %@, REM %@. Awake %@.",
+                  Fmt.duration(minutes: r.asleepMinutes), Fmt.duration(minutes: r.minutes(.light)),
+                  Fmt.duration(minutes: r.minutes(.deep)), Fmt.duration(minutes: r.minutes(.rem)), Fmt.duration(minutes: r.minutes(.awake)))
     }
 
     /// Time pickers edit only the clock time: keep each end after its start.
@@ -396,8 +413,8 @@ struct ScreenshotImportView: View {
             let reply = try await client.complete(system: ReferenceStages.instructions,
                                                   messages: [AIMessage(role: .user, text: "Read the sleep stages from this chart.", image: jpeg)],
                                                   maxTokens: 4000, effort: "medium")
-            guard let r = ReferenceStages.parse(reply, wakeDay: wakeDay) else {
-                error = "The AI couldn't read a stage chart from that image. Try a clearer screenshot with the time axis."
+            guard let r = ReferenceStages.parse(reply.latinDigits, wakeDay: wakeDay) else {
+                error = tr("The AI couldn't read a stage chart from that image. Try a clearer screenshot with the time axis.")
                 return
             }
             segments = r.segments
@@ -427,11 +444,11 @@ struct LockRow: View {
             VStack(alignment: .leading, spacing: Spacing.s) {
                 CardTitle(title: lockedOn == nil ? "Picks update automatically" : "Picks locked in",
                           symbol: lockedOn == nil ? "lock.open" : "lock.fill", color: Palette.ai)
-                Text(lockedOn.map { tr("Locked on %@. With no new Whoop numbers to check against, the versions in use stay as they were. Your own picks still apply.", $0.formatted(date: .abbreviated, time: .omitted)) }
+                Text(lockedOn.map { tr("Locked on %@. With no new Whoop numbers to check against, the versions in use stay as they were. Your own picks still apply.", $0.wDate) }
                      ?? tr("They lock in by themselves 3 days after your Whoop membership ends, so they don't drift once there's nothing to check against."))
                     .font(.caption).foregroundStyle(.wText2)
                     .fixedSize(horizontal: false, vertical: true)
-                Button(lockedOn == nil ? "Lock in now" : "Unlock") {
+                Button(tr(lockedOn == nil ? "Lock in now" : "Unlock")) {
                     if lockedOn == nil { BakeoffStore.lock(BakeoffStore.choice) } else { BakeoffStore.unlock() }
                     lockedOn = BakeoffStore.lockedOn
                     onChange()
@@ -440,4 +457,13 @@ struct LockRow: View {
             }
         }
     }
+}
+
+/// VoiceOver label for one version row (split out to keep type-checking fast).
+private func versionA11y(_ name: String, inUse: Bool, miss: String, pairs: Int) -> String {
+    var parts = [MethodNames.display(name)]
+    if inUse { parts.append(tr("in use")) }
+    parts.append(miss)
+    parts.append(tr("%lld nights", pairs))
+    return parts.joined(separator: "، ")
 }

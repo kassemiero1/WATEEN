@@ -7,7 +7,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "حصة واحدة"
+            "value": "حصة"
           }
         }
       }
@@ -97,7 +97,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "حول"
+            "value": "عن وتين"
           }
         }
       }
@@ -177,7 +177,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "إضافة طعام"
+            "value": "أضف أكل"
           }
         }
       }
@@ -277,7 +277,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "عشان تستخدم منبّه الآيفون، اسمح لوتين بالمنبّهات من الإعدادات."
+            "value": "فعّل المنبهات لوتين من الإعدادات عشان يشتغل منبه الآيفون."
           }
         }
       }
@@ -287,7 +287,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "عشان تستخدم منبّه الآيفون، اسمح لوتين بالإشعارات."
+            "value": "فعّل الإشعارات لوتين عشان يشتغل منبه الآيفون."
           }
         }
       }
@@ -347,7 +347,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "تطبيق الصحة"
+            "value": "Apple Health"
           }
         }
       }
@@ -357,7 +357,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "تطبيق الصحة ما سمح بالوصول."
+            "value": "Apple Health ما سمح بالوصول."
           }
         }
       }
@@ -367,7 +367,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "تطبيق الصحة ما سمح بالوصول. تقدر تجرب بعدين من الإعدادات."
+            "value": "Apple Health ما سمح بالوصول. تقدر تجرب بعدين من الإعدادات."
           }
         }
       }
@@ -377,7 +377,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "تطبيق الصحة ما رد. "
+            "value": "Apple Health ما رد. "
           }
         }
       }
@@ -397,7 +397,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "هندية (١٢٣)"
+            "value": "هندية (123)"
           }
         }
       }
@@ -417,7 +417,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "نسأل تطبيق الصحة…"
+            "value": "نسأل Apple Health…"
           }
         }
       }
@@ -567,7 +567,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "البلوتوث طافي. شغّله من مركز التحكم."
+            "value": "البلوتوث مطفأ. شغّله من مركز التحكم."
           }
         }
       }
@@ -577,7 +577,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "البلوتوث مو متاح"
+            "value": "البلوتوث غير متاح"
           }
         }
       }
@@ -797,7 +797,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "اشحن الحساس 10 دقايق على الأقل، وبعدين ركّب الشاحن مرة ثانية. إذا كان السوار مربوط بجوال ثاني، احذفه من بلوتوث ذاك الجوال أول، وخلّه قريب من هالآيفون."
+            "value": "اشحن الحساس 10 دقايق على الأقل، وبعدين ركّب الشاحن مرة ثانية. إذا كان السوار مقترن بجوال ثاني، احذفه من بلوتوث ذاك الجوال أول، وخلّه قريب من هالآيفون."
           }
         }
       }
@@ -1007,7 +1007,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "الربط بتطبيق الصحة"
+            "value": "الربط مع Apple Health"
           }
         }
       }
@@ -1057,7 +1057,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "مرتبط بتطبيق الصحة"
+            "value": "متصل بـ Apple Health"
           }
         }
       }
@@ -1067,7 +1067,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "تم الربط. ما فيه وزن ولا طول في تطبيق الصحة، فبتدخلهم الخطوة الجاية."
+            "value": "تم الربط. ما فيه وزن ولا طول في Apple Health، فبتدخلهم الخطوة الجاية."
           }
         }
       }
@@ -1077,7 +1077,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "تم الربط. أخذنا وزنك وطولك من تطبيق الصحة."
+            "value": "تم الربط. أخذنا وزنك وطولك من Apple Health."
           }
         }
       }
@@ -1087,7 +1087,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "يتصل…"
+            "value": "نتصل…"
           }
         }
       }
@@ -1107,7 +1107,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "متابعة"
+            "value": "كمّل"
           }
         }
       }
@@ -1287,7 +1287,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "عميق"
+            "value": "نوم عميق"
           }
         }
       }
@@ -1637,7 +1637,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "نمت خلال"
+            "value": "غفيت بعد"
           }
         }
       }
@@ -1667,7 +1667,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "البرنامج الثابت"
+            "value": "نظام السوار"
           }
         }
       }
@@ -1707,7 +1707,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "شيله"
+            "value": "احذف"
           }
         }
       }
@@ -1717,7 +1717,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "شيل السوار"
+            "value": "احذف السوار"
           }
         }
       }
@@ -1727,7 +1727,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "تبي تشيل هالسوار؟"
+            "value": "تبي تحذف هالسوار؟"
           }
         }
       }
@@ -1737,7 +1737,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "موجود"
+            "value": "لقيناه"
           }
         }
       }
@@ -1777,7 +1777,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "الوقود"
+            "value": "الأكل والموية"
           }
         }
       }
@@ -1877,7 +1877,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "تقلّب النبض لآخر 30 ليلة"
+            "value": "تقلّب النبض آخر 30 ليلة"
           }
         }
       }
@@ -1887,7 +1887,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "تقلّب النبض، 30 يومًا"
+            "value": "تقلّب النبض، 30 يوم"
           }
         }
       }
@@ -2037,7 +2037,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "قد إيش قريب"
+            "value": "كم قريب"
           }
         }
       }
@@ -2117,7 +2117,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "الفطور"
+            "value": "الإفطار"
           }
         }
       }
@@ -2137,7 +2137,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "الاستيراد من تطبيق الصحة"
+            "value": "الاستيراد من Apple Health"
           }
         }
       }
@@ -2167,7 +2167,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "جاي من تطبيق الصحة: هذي مراحل النوم اللي فيه."
+            "value": "جاي من Apple Health: هذي مراحل النوم اللي فيه."
           }
         }
       }
@@ -2388,7 +2388,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "خفيف"
+            "value": "نوم خفيف"
           }
         }
       }
@@ -2458,7 +2458,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "تسجيل"
+            "value": "سجّل"
           }
         }
       }
@@ -2668,7 +2668,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "أقصى نبض مستخدم"
+            "value": "أعلى نبض محسوب"
           }
         }
       }
@@ -2708,7 +2708,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "مقاس من النبض المباشر بس (سجل السوار مو متاح)، فأوقات النوم والمراحل أقل دقة من العادة."
+            "value": "مقاس من النبض المباشر بس (سجل السوار غير متاح)، فأوقات النوم والمراحل أقل دقة من العادة."
           }
         }
       }
@@ -2788,7 +2788,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "جاي من تطبيق Whoop، أو عندك سنين نوم في تطبيق الصحة؟ جيب سجلك من ملفات التصدير حقتهم."
+            "value": "جاي من تطبيق Whoop، أو عندك سنين نوم في Apple Health؟ جيب سجلك من ملفات التصدير حقتهم."
           }
         }
       }
@@ -2898,7 +2898,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "الليلة المنتهية في"
+            "value": "صباح يوم"
           }
         }
       }
@@ -2998,7 +2998,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "لا كافيين بعد 2 الظهر"
+            "value": "بدون كافيين بعد 2 الظهر"
           }
         }
       }
@@ -3008,7 +3008,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "ما فيه بيانات للحين"
+            "value": "لا توجد بيانات بعد"
           }
         }
       }
@@ -3098,7 +3098,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "لا جوال في السرير"
+            "value": "بدون جوال في السرير"
           }
         }
       }
@@ -3128,7 +3128,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "ولا شي"
+            "value": "لا يوجد"
           }
         }
       }
@@ -3208,7 +3208,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "مو محدد"
+            "value": "غير محدد"
           }
         }
       }
@@ -3218,7 +3218,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "ما تزامن للحين"
+            "value": "لم تتم المزامنة بعد"
           }
         }
       }
@@ -3258,7 +3258,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "الحين بالكثير"
+            "value": "الحين آخر وقت"
           }
         }
       }
@@ -3338,7 +3338,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "افتح تطبيق الصحة، اضغط على صورتك، وبعدين تصدير كل البيانات الصحية."
+            "value": "افتح Apple Health، اضغط على صورتك، وبعدين «تصدير كل البيانات الصحية»."
           }
         }
       }
@@ -3388,7 +3388,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "اختياري. احفظ اللي تسجله في تطبيق الصحة، وخذ وزنك وطولك منه."
+            "value": "اختياري. احفظ اللي تسجله في Apple Health، وخذ وزنك وطولك منه."
           }
         }
       }
@@ -3398,7 +3398,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "اقتران"
+            "value": "اقرن"
           }
         }
       }
@@ -3408,7 +3408,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "أقرنه بعدين"
+            "value": "اقرنه بعدين"
           }
         }
       }
@@ -3618,7 +3618,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "أحلام"
+            "value": "نوم الأحلام"
           }
         }
       }
@@ -3928,7 +3928,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "احفظ السجلات في تطبيق الصحة"
+            "value": "احفظ السجلات في Apple Health"
           }
         }
       }
@@ -3978,7 +3978,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "مسح"
+            "value": "امسح"
           }
         }
       }
@@ -3998,7 +3998,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "قيّم مرة ثانية"
+            "value": "احسب من جديد"
           }
         }
       }
@@ -4028,7 +4028,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "دوّر على أكل، مثلاً كبسة أو kabsa"
+            "value": "دوّر على أكل، مثلاً كبسة أو مندي"
           }
         }
       }
@@ -4208,7 +4208,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "تخطّ"
+            "value": "تخطّي"
           }
         }
       }
@@ -4218,7 +4218,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "تخطّ الحين"
+            "value": "مو الحين"
           }
         }
       }
@@ -4468,7 +4468,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "إيقاف"
+            "value": "وقّف"
           }
         }
       }
@@ -4498,7 +4498,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "الإجهاد والتعافي لآخر 7 أيام"
+            "value": "الإجهاد والتعافي آخر 7 أيام"
           }
         }
       }
@@ -4678,7 +4678,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "هذا ما يشبه ملف تصدير تطبيق الصحة. اختر export.zip، أو export.xml اللي داخله."
+            "value": "هذا ما يشبه ملف تصدير Apple Health. اختر export.zip، أو export.xml اللي داخله."
           }
         }
       }
@@ -4758,7 +4758,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "نظام السوار حاجب السجل، فالحين ننسجل النبض المباشر بس."
+            "value": "نظام السوار حاجب السجل، فالحين نسجّل النبض المباشر بس."
           }
         }
       }
@@ -4768,7 +4768,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "ماسح الكاميرا مو متاح هنا. اكتب الرقم اللي تحت الباركود."
+            "value": "ماسح الكاميرا غير متاح هنا. اكتب الرقم اللي تحت الباركود."
           }
         }
       }
@@ -4798,7 +4798,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "السمة"
+            "value": "الوضع"
           }
         }
       }
@@ -4818,7 +4818,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "هالنسخة من وتين انوقّعت بدون صلاحية تطبيق الصحة، فـ iOS ما يخليها تطلب. السبب التوقيع بحساب Apple المجاني في iLoader، مو إعداداتك. كل شي ثاني شغّال، بس مزامنة الصحة طافية."
+            "value": "هالنسخة من وتين انوقّعت بدون صلاحية Apple Health، فـ iOS ما يخليها تطلب. السبب التوقيع بحساب Apple المجاني في iLoader، مو إعداداتك. كل شي ثاني شغّال، بس مزامنة Apple Health متوقفة."
           }
         }
       }
@@ -4848,7 +4848,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "هالنسخة ما فيها وصول لتطبيق الصحة. استخدم ملف IPA الأساسي عشان تشغّله."
+            "value": "هالنسخة ما فيها وصول لـ Apple Health. ثبّت النسخة الأساسية عشان تشغّله."
           }
         }
       }
@@ -4918,7 +4918,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "وقت تهدّي"
+            "value": "يلا هدّي، قرّب وقت نومك"
           }
         }
       }
@@ -5028,7 +5028,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "جرّب تغيير واحد لمدة أسبوعين، مثلاً لا كافيين بعد 2 الظهر، ووتين يقارن هذيك الليالي بالأسبوعين اللي قبلها."
+            "value": "جرّب تغيير واحد لمدة أسبوعين، مثلاً بدون كافيين بعد 2 الظهر، ووتين يقارن هذيك الليالي بالأسبوعين اللي قبلها."
           }
         }
       }
@@ -5138,7 +5138,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "خذ الوزن والطول من Apple Health"
+            "value": "استخدم الوزن والطول من Apple Health"
           }
         }
       }
@@ -5388,7 +5388,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "الموية والكافيين وسعرات الوجبات وعناصرها تروح لتطبيق الصحة أول ما تسجلها."
+            "value": "الموية والكافيين وسعرات الوجبات وعناصرها تروح لـ Apple Health أول ما تسجلها."
           }
         }
       }
@@ -5398,7 +5398,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "الموية والكافيين وسعرات الوجبات وعناصرها تروح لتطبيق الصحة أول ما تسجلها. وإذا حذفت سجل هنا ينحذف هناك."
+            "value": "الموية والكافيين وسعرات الوجبات وعناصرها تروح لـ Apple Health أول ما تسجلها. وإذا حذفت سجل هنا ينحذف هناك."
           }
         }
       }
@@ -5578,7 +5578,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "Whoop 5.0 · بانتظار السوار"
+            "value": "Whoop 5.0 · ننتظر السوار"
           }
         }
       }
@@ -6008,7 +6008,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "منبّه الآيفون طافي."
+            "value": "منبّه الآيفون متوقف."
           }
         }
       }
@@ -6018,7 +6018,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "منبّه الآيفون انضبط كتنبيه. نسخ iOS القديمة ما ترن في الصامت."
+            "value": "انضبط منبه الآيفون كإشعار. نسخ iOS القديمة ما ترن والجوال صامت."
           }
         }
       }
@@ -6028,7 +6028,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "انضبط منبّه الآيفون. يرن حتى لو الجوال صامت."
+            "value": "انضبط منبه الآيفون. يرن حتى لو الجوال صامت."
           }
         }
       }
@@ -6158,7 +6158,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "حتى الإفطار"
+            "value": "على الإفطار"
           }
         }
       }
@@ -6168,7 +6168,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "لين ينتهي السحور"
+            "value": "على نهاية السحور"
           }
         }
       }
@@ -6538,7 +6538,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "معدلك: تقلّب النبض %lld–%lld ms، ونبض الراحة %lld–%lld نبضة/د."
+            "value": "معدلك: تقلّب النبض %lld–%lld ملي ثانية، ونبض الراحة %lld–%lld نبضة/د."
           }
         }
       }
@@ -6578,7 +6578,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "%lld س %lld د"
+            "value": "%lld ساعة و%lld دقيقة"
           }
         }
       }
@@ -6679,7 +6679,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "قيّمنا الساعة %@. أرقام Whoop جاية من ملف تصديره وتطبيق الصحة وصورك."
+            "value": "قيّمنا الساعة %@. أرقام Whoop جاية من ملف تصديره وApple Health وصورك."
           }
         }
       }
@@ -6729,7 +6729,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "مربوط بـ %@. المدرّب وتسجيل الوجبات بالذكاء الاصطناعي شغّالين."
+            "value": "متصل بـ %@. المدرّب وتسجيل الوجبات بالذكاء الاصطناعي يشتغلون الحين."
           }
         }
       }
@@ -6809,7 +6809,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "التعافي %lld%%، %@. نمت %lld س %lld د."
+            "value": "تعافيك %lld%%، %@. نمت %lld س و%lld د."
           }
         }
       }
@@ -6859,7 +6859,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "ملليلتر"
+            "value": "مل"
           }
         }
       }
@@ -6869,7 +6869,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "ملليغرام"
+            "value": "ملغ"
           }
         }
       }
@@ -7109,7 +7109,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "تُعرض بيانات تجريبية. أوقفها من الإعدادات."
+            "value": "هذي بيانات تجريبية. تقدر تطفيها من الإعدادات."
           }
         }
       }
@@ -7150,7 +7150,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ نوم"
+            "value": "نمت %@"
           }
         }
       }
@@ -7392,7 +7392,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "نموذج الكافيين v1 · عمر النصف %@ ساعة"
+            "value": "نموذج الكافيين (الإصدار 1) · عمر النصف %@ ساعة"
           }
         }
       }
@@ -7469,7 +7469,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "النبض %@%lld بعدها"
+            "value": "النبض %@%lld نبضة/د بعدها"
           }
         }
       }
@@ -7689,7 +7689,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "يرن %@، بعد %lld س %lld د"
+            "value": "يرن %@، بعد %lld س و%lld د"
           }
         }
       }
@@ -7700,7 +7700,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "النوم والتعافي والإجهاد v1 (طرق مفتوحة، تقديرية)"
+            "value": "النوم والتعافي والإجهاد (الإصدار 1، طرق مفتوحة وتقديرية)"
           }
         }
       }
@@ -7777,7 +7777,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "المستخدم %@."
+            "value": "نستخدم %@."
           }
         }
       }
@@ -8018,7 +8018,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "تتثبّت لحالها بعد ٣ أيام من نهاية اشتراك Whoop، عشان ما تتغيّر وما فيه شي نقارن فيه."
+            "value": "تتثبّت لحالها بعد 3 أيام من نهاية اشتراك Whoop، عشان ما تتغيّر وما فيه شي نقارن فيه."
           }
         }
       }
@@ -8078,7 +8078,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "استورد آخر ملف من Whoop الحين. الاختيارات تتثبّت بعد ٣ أيام من النهاية."
+            "value": "استورد آخر ملف من Whoop الحين. الاختيارات تتثبّت بعد 3 أيام من النهاية."
           }
         }
       }
@@ -8168,7 +8168,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "مربوط بـ %@ · %@"
+            "value": "متصل بـ %@ · %@"
           }
         }
       }
@@ -8248,7 +8248,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "ms"
+            "value": "ملي ثانية"
           }
         }
       }
@@ -8298,7 +8298,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "كافيين بعد ٢ الظهر"
+            "value": "كافيين بعد 2 الظهر"
           }
         }
       }
@@ -8348,7 +8348,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "يقارن %@ وقت التجربة مع %lld أيام قبلها. يحتاج ٤ ليالي أو أكثر في كل جهة."
+            "value": "يقارن %@ وقت التجربة مع %lld أيام قبلها. يحتاج 4 ليالي أو أكثر في كل جهة."
           }
         }
       }
@@ -8418,7 +8418,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "نبضة/د · معدل ٣٠ يوم %lld"
+            "value": "نبضة/د · معدل 30 يوم %lld"
           }
         }
       }
@@ -8428,7 +8428,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "معدل ٣٠ يوم، %lld أيام"
+            "value": "معدل 30 يوم، %lld أيام"
           }
         }
       }
@@ -8528,7 +8528,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "خفّف الإضاءة وبعّد الشاشات. نام بعد ٣٠ دقيقة عشان تاخذ %@ ساعات قبل ما تصحى."
+            "value": "خفّف الإضاءة وبعّد الشاشات. نام بعد 30 دقيقة عشان تاخذ %@ ساعات قبل ما تصحى."
           }
         }
       }
@@ -8588,7 +8588,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "ما فيه ذكاء اصطناعي مربوط. ضيفه من الإعدادات."
+            "value": "ما فيه ذكاء اصطناعي متصل. أضفه من الإعدادات."
           }
         }
       }
@@ -8688,7 +8688,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "تطبيق الصحة ما سمح بالوصول (%@)."
+            "value": "Apple Health ما سمح بالوصول (%@)."
           }
         }
       }
@@ -8728,7 +8728,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "تقلّب النبض تغيّر من %lld إلى %lld ms."
+            "value": "تقلّب النبض تغيّر من %lld إلى %lld ملي ثانية."
           }
         }
       }
@@ -8798,7 +8798,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ %lld س %lld د"
+            "value": "%@ %lld ساعة و%lld دقيقة"
           }
         }
       }
@@ -8914,7 +8914,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "شغّال"
+            "value": "تشغيل"
           }
         }
       }
@@ -8954,7 +8954,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "أثبّت وزني"
+            "value": "ثبات الوزن"
           }
         }
       }
@@ -8984,7 +8984,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "خفيف (١-٣ تمارين بالأسبوع)"
+            "value": "خفيف (1-3 تمارين بالأسبوع)"
           }
         }
       }
@@ -8994,7 +8994,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "متوسط (٣-٥ بالأسبوع)"
+            "value": "متوسط (3-5 بالأسبوع)"
           }
         }
       }
@@ -9004,7 +9004,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "نشيط (٦-٧ بالأسبوع)"
+            "value": "نشيط (6-7 بالأسبوع)"
           }
         }
       }
@@ -9085,6 +9085,848 @@
           "stringUnit": {
             "state": "translated",
             "value": "اسمك الأول"
+          }
+        }
+      }
+    },
+    "asleep": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "نوم"
+          }
+        }
+      }
+    },
+    "Rings %@, in %@": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يرن %@، بعد %@"
+          }
+        }
+      }
+    },
+    "For %@ of sleep before %@.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "عشان تنام %@ قبل %@."
+          }
+        }
+      }
+    },
+    "Lights low, screens away. Bed in 30 minutes for %@ of sleep before you wake.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "خفّف الإضاءة وبعّد الجوال. نام بعد 30 دقيقة عشان تاخذ %@ نوم قبل ما تصحى."
+          }
+        }
+      }
+    },
+    "AM": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ص"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AM"
+          }
+        }
+      }
+    },
+    "PM": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "م"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "PM"
+          }
+        }
+      }
+    },
+    "Opens %@": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يفتح %@"
+          }
+        }
+      }
+    },
+    "%lld min": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld دقيقة"
+          }
+        }
+      }
+    },
+    "%lld bpm": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld نبضة/د"
+          }
+        }
+      }
+    },
+    "%lld ms": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld ملي ثانية"
+          }
+        }
+      }
+    },
+    "%lld kcal": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld سعرة"
+          }
+        }
+      }
+    },
+    "%lld g": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld غ"
+          }
+        }
+      }
+    },
+    "%lld mg": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld ملغ"
+          }
+        }
+      }
+    },
+    "%lld ml": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld مل"
+          }
+        }
+      }
+    },
+    "%@ L": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ لتر"
+          }
+        }
+      }
+    },
+    "Arabic switches the whole app to right-to-left. Numbers stay in Western digits (123).": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "العربي يقلب التطبيق كله من اليمين لليسار. والأرقام تبقى بالشكل الإنجليزي (123)."
+          }
+        }
+      }
+    },
+    "1 bowl (150 g)": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "صحن (150 غ)"
+          }
+        }
+      }
+    },
+    "1 bowl (200 g)": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "صحن (200 غ)"
+          }
+        }
+      }
+    },
+    "1 bowl (250 g)": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "صحن (250 غ)"
+          }
+        }
+      }
+    },
+    "1 bowl (300 g)": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "صحن (300 غ)"
+          }
+        }
+      }
+    },
+    "1 bowl (300 ml)": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "صحن (300 مل)"
+          }
+        }
+      }
+    },
+    "1 bowl (350 g)": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "صحن (350 غ)"
+          }
+        }
+      }
+    },
+    "1 bowl": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "صحن"
+          }
+        }
+      }
+    },
+    "1 cup (240 ml)": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "كوب (240 مل)"
+          }
+        }
+      }
+    },
+    "1 cup": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "كوب"
+          }
+        }
+      }
+    },
+    "1 finjan": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "فنجال"
+          }
+        }
+      }
+    },
+    "1 glass (250 ml)": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "كاسة (250 مل)"
+          }
+        }
+      }
+    },
+    "1 loaf": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "رغيف"
+          }
+        }
+      }
+    },
+    "1 pan (2 eggs)": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مقلاة (بيضتين)"
+          }
+        }
+      }
+    },
+    "1 piece (100 g)": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "حبة (100 غ)"
+          }
+        }
+      }
+    },
+    "1 piece (80 g)": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "حبة (80 غ)"
+          }
+        }
+      }
+    },
+    "1 piece": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "حبة"
+          }
+        }
+      }
+    },
+    "1 plate (350 g)": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "صحن (350 غ)"
+          }
+        }
+      }
+    },
+    "1 plate (400 g)": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "صحن (400 غ)"
+          }
+        }
+      }
+    },
+    "1 plate": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "صحن"
+          }
+        }
+      }
+    },
+    "1 sandwich": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ساندويتش"
+          }
+        }
+      }
+    },
+    "1 wrap": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لفة"
+          }
+        }
+      }
+    },
+    "100 g": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "100 غ"
+          }
+        }
+      }
+    },
+    "2 pieces": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "حبتين"
+          }
+        }
+      }
+    },
+    "2 skewers": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "سيخين"
+          }
+        }
+      }
+    },
+    "2 tbsp (40 g)": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ملعقتين كبار (40 غ)"
+          }
+        }
+      }
+    },
+    "3 dates (30 g)": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "3 تمرات (30 غ)"
+          }
+        }
+      }
+    },
+    "5 pieces": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "5 حبات"
+          }
+        }
+      }
+    },
+    "half chicken": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "نص دجاجة"
+          }
+        }
+      }
+    },
+    "%@ of %@ kcal": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ من %@ سعرة"
+          }
+        }
+      }
+    },
+    "%lld / %lld g": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld / %lld غ"
+          }
+        }
+      }
+    },
+    "%lld mg caffeine": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld ملغ كافيين"
+          }
+        }
+      }
+    },
+    "%lld ml water": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld مل موية"
+          }
+        }
+      }
+    },
+    "%lld g protein": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld غ بروتين"
+          }
+        }
+      }
+    },
+    "%lld g carbs": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld غ كربوهيدرات"
+          }
+        }
+      }
+    },
+    "%lld g fat": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld غ دهون"
+          }
+        }
+      }
+    },
+    "g": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "غ"
+          }
+        }
+      }
+    },
+    "ml": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مل"
+          }
+        }
+      }
+    },
+    "%@ efficiency": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "كفاءة %@"
+          }
+        }
+      }
+    },
+    "%@ steps": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ خطوة"
+          }
+        }
+      }
+    },
+    "%@ · strain %@": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ · إجهاد %@"
+          }
+        }
+      }
+    },
+    "Skin temperature is %@° from your normal.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "حرارة جلدك %@° عن معدلك."
+          }
+        }
+      }
+    },
+    "%@, %@": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@، %@"
+          }
+        }
+      }
+    },
+    "%@ · %@ · avg %@": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ · %@ · متوسط %@"
+          }
+        }
+      }
+    },
+    "%@ · %@ · added by you": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ · %@ · أضفته أنت"
+          }
+        }
+      }
+    },
+    "ending %@": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ينتهي بـ %@"
+          }
+        }
+      }
+    },
+    "%lld entries": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld إدخال"
+          }
+        }
+      }
+    },
+    "%@ more %@ (better)": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "زيادة %@ في %@ (أحسن)"
+          }
+        }
+      }
+    },
+    "%@ more %@ (worse)": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "زيادة %@ في %@ (أسوأ)"
+          }
+        }
+      }
+    },
+    "%@ less %@ (better)": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "نقص %@ في %@ (أحسن)"
+          }
+        }
+      }
+    },
+    "%@ less %@ (worse)": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "نقص %@ في %@ (أسوأ)"
+          }
+        }
+      }
+    },
+    "(better)": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "(أحسن)"
+          }
+        }
+      }
+    },
+    "(worse)": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "(أسوأ)"
+          }
+        }
+      }
+    },
+    "in use": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "المستخدمة الحين"
+          }
+        }
+      }
+    },
+    "%lld nights": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld ليلة"
+          }
+        }
+      }
+    },
+    "v%@": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "نسخة %@"
+          }
+        }
+      }
+    },
+    "charging": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يشحن"
+          }
+        }
+      }
+    },
+    "%lld cm": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld سم"
+          }
+        }
+      }
+    },
+    "%lld kg": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld كجم"
+          }
+        }
+      }
+    },
+    "Logged %@ of water.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "سجّلت %@ موية."
+          }
+        }
+      }
+    },
+    "Logged %@, %@ of caffeine.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "سجّلت %@، %@ كافيين."
+          }
+        }
+      }
+    },
+    "Logged %@, %@.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "سجّلت %@، %@."
+          }
+        }
+      }
+    },
+    "Apple Health didn't answer.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apple Health ما رد."
+          }
+        }
+      }
+    },
+    "Recovery %lld%%, %@. You slept %@.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "التعافي %lld%%، %@. نمت %@."
+          }
+        }
+      }
+    },
+    "Adds water to today's log in Wateen.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يضيف موية لسجل اليوم في وتين."
+          }
+        }
+      }
+    },
+    "Adds a caffeinated drink to today's log in Wateen.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يضيف مشروب فيه كافيين لسجل اليوم في وتين."
+          }
+        }
+      }
+    },
+    "Adds a meal with its calories (and protein, if you know it) to Wateen.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يضيف وجبة بسعراتها (والبروتين لو تعرفه) في وتين."
+          }
+        }
+      }
+    },
+    "Tells you this morning's recovery, sleep and strain from Wateen.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يعطيك تعافي الصباح ونومك ومجهودك من وتين."
           }
         }
       }
@@ -9209,6 +10051,36 @@
         }
       }
     },
+    "OpenAI-compatible API": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "خدمة متوافقة مع OpenAI"
+          }
+        }
+      }
+    },
+    "r = %@": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "معامل الارتباط %@"
+          }
+        }
+      }
+    },
+    "Last night %@": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "البارحة %@"
+          }
+        }
+      }
+    },
     "Wateen stops opening tomorrow": {
       "localizations": {
         "ar": {
@@ -9245,6 +10117,592 @@
           "stringUnit": {
             "state": "translated",
             "value": "النسخ المثبّتة بحساب Apple مجاني توقف تفتح بعد 7 أيام. بيوصلك تذكير قبلها بيوم."
+          }
+        }
+      }
+    },
+    "Lose weight": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "نزول الوزن"
+          }
+        }
+      }
+    },
+    "Cut": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تنشيف"
+          }
+        }
+      }
+    },
+    "Recomp": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "نزول دهون وبناء عضل"
+          }
+        }
+      }
+    },
+    "Gain muscle": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "بناء عضل"
+          }
+        }
+      }
+    },
+    "Bulk": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تضخيم"
+          }
+        }
+      }
+    },
+    "About 20% under maintenance.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أقل من احتياجك بحوالي 20%."
+          }
+        }
+      }
+    },
+    "About 20% under maintenance, high protein to keep muscle.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أقل من احتياجك بحوالي 20%، مع بروتين عالي عشان تحافظ على العضل."
+          }
+        }
+      }
+    },
+    "Slightly under maintenance, high protein. Lose fat and build muscle slowly.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أقل من احتياجك بشوي، مع بروتين عالي. تنزل دهون وتبني عضل بهدوء."
+          }
+        }
+      }
+    },
+    "Eat what you burn.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تاكل قد ما تحرق."
+          }
+        }
+      }
+    },
+    "A small surplus (lean bulk) for muscle with little fat.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "زيادة بسيطة فوق احتياجك عشان تبني عضل بأقل دهون."
+          }
+        }
+      }
+    },
+    "A bigger surplus to gain size and strength faster.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "زيادة أكبر فوق احتياجك عشان تكبر وتقوى أسرع."
+          }
+        }
+      }
+    },
+    "Asleep %@: light %@, deep %@, REM %@. Awake %@.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "نوم %@: خفيف %@، عميق %@، نوم الأحلام %@. صحيان %@."
+          }
+        }
+      }
+    },
+    "Caffeine (logged)": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "كافيين"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Caffeine"
+          }
+        }
+      }
+    },
+    "Caffeine in your body": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الكافيين في جسمك"
+          }
+        }
+      }
+    },
+    "mg now": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ملغ الحين"
+          }
+        }
+      }
+    },
+    "%lld mg logged today": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "سجّلت %lld ملغ اليوم"
+          }
+        }
+      }
+    },
+    "Sleep-safe %lld mg": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "حد النوم %lld ملغ"
+          }
+        }
+      }
+    },
+    "Halves about every %@. Drops below %lld mg, okay for sleep, around %@.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ينقص للنص كل %@ تقريباً. ينزل تحت %lld ملغ، وما يأثر على نومك، تقريباً الساعة %@."
+          }
+        }
+      }
+    },
+    "Halves about every %@. Drops below %lld mg, okay for sleep, around %@ tomorrow.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ينقص للنص كل %@ تقريباً. ينزل تحت %lld ملغ، وما يأثر على نومك، تقريباً الساعة %@ بكرة."
+          }
+        }
+      }
+    },
+    "Below %lld mg from about %@ tomorrow.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ينزل تحت %lld ملغ تقريباً الساعة %@ بكرة."
+          }
+        }
+      }
+    },
+    "Breakfast and eggs": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "فطور وبيض"
+          }
+        }
+      }
+    },
+    "Bread, rice and pasta": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "خبز ورز ومعكرونة"
+          }
+        }
+      }
+    },
+    "Meat, chicken and fish": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لحوم ودجاج وسمك"
+          }
+        }
+      }
+    },
+    "Dairy and cheese": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ألبان وأجبان"
+          }
+        }
+      }
+    },
+    "Fruit": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "فواكه"
+          }
+        }
+      }
+    },
+    "Vegetables and salads": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "خضار وسلطات"
+          }
+        }
+      }
+    },
+    "Fast food": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "وجبات سريعة"
+          }
+        }
+      }
+    },
+    "Snacks and sweets": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "سناكات وحلويات"
+          }
+        }
+      }
+    },
+    "Nuts and seeds": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مكسرات وبذور"
+          }
+        }
+      }
+    },
+    "Protein and supplements": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "بروتين ومكملات"
+          }
+        }
+      }
+    },
+    "Coffee and tea": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "قهوة وشاي"
+          }
+        }
+      }
+    },
+    "Drinks": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مشروبات"
+          }
+        }
+      }
+    },
+    "Sauces and extras": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "صوصات وإضافات"
+          }
+        }
+      }
+    },
+    "Foods and drinks": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أكلات ومشروبات"
+          }
+        }
+      }
+    },
+    "Typical portions. Recipes and brands vary, so treat these as estimates.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "حصص معتادة. الوصفات والماركات تختلف، فاعتبرها تقديرية."
+          }
+        }
+      }
+    },
+    "Search foods and drinks, e.g. eggs or بيض": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "دوّر على أكل أو مشروب، مثلاً بيض أو قهوة"
+          }
+        }
+      }
+    },
+    "Enter it by hand": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أدخله يدوي"
+          }
+        }
+      }
+    },
+    "Calories go up to 20,000 and each macro up to 2,000 g, with no negatives.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "السعرات لين 20,000 وكل عنصر غذائي لين 2,000 غ، وبدون أرقام بالسالب."
+          }
+        }
+      }
+    },
+    "Not in Open Food Facts yet. Enter it by hand and save it to My foods so the next scan finds it.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مو موجود في Open Food Facts للحين. أدخله يدوي واحفظه في أكلاتي عشان يلقاه المسح الجاي."
+          }
+        }
+      }
+    },
+    "Get an API key from %@": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "احصل على مفتاح API من %@"
+          }
+        }
+      }
+    },
+    "No internet connection. Connect to Wi-Fi and try again.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ما فيه اتصال بالإنترنت. اتصل بالواي فاي وجرّب مرة ثانية."
+          }
+        }
+      }
+    },
+    "Couldn't reach the AI provider. Check the address and your connection.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ما قدرنا نوصل لمزوّد الذكاء الاصطناعي. تأكد من العنوان والاتصال."
+          }
+        }
+      }
+    },
+    "Run": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "جري"
+          }
+        }
+      }
+    },
+    "Walk": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مشي"
+          }
+        }
+      }
+    },
+    "Workout": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تمرين"
+          }
+        }
+      }
+    },
+    "Not scored: no HRV or resting heart rate last night": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "بدون تقييم: ما فيه HRV أو نبض راحة البارحة"
+          }
+        }
+      }
+    },
+    "Last night didn't have enough heart-rate data for a score.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "بيانات النبض البارحة ما كانت كافية عشان نطلع تقييم."
+          }
+        }
+      }
+    },
+    "Period expected 1 day ago. Log the start when it comes.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "كان متوقع تبدأ الدورة قبل يوم. سجّلي البداية إذا جت."
+          }
+        }
+      }
+    },
+    "Period expected %lld days ago. Log the start when it comes.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "كان متوقع تبدأ الدورة قبل %lld أيام. سجّلي البداية إذا جت."
+          }
+        }
+      }
+    },
+    "Pair the band to feel a test buzz.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اقرن السوار عشان تحس باهتزاز تجريبي."
+          }
+        }
+      }
+    },
+    "Turn on Live Activities for Wateen in the iPhone's Settings to show this on the Lock Screen.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "فعّل الأنشطة المباشرة لوتين من إعدادات الآيفون عشان يطلع هذا على شاشة القفل."
+          }
+        }
+      }
+    },
+    "Set Sex above for an accurate target.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "حدد الجنس فوق عشان يكون الهدف دقيق."
+          }
+        }
+      }
+    },
+    "This export is too big to open inside the zip. Unzip it in Files, then choose export.xml.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الملف كبير مرة وما يفتح وهو مضغوط. فك ضغطه في Files، وبعدين اختر export.xml."
+          }
+        }
+      }
+    },
+    "This backup is from a newer Wateen. Install the latest build first.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "هذي النسخة الاحتياطية من إصدار أحدث من وتين. ثبّت آخر إصدار أول."
+          }
+        }
+      }
+    },
+    "Turn off Demo mode in Settings to import your own.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أوقف الوضع التجريبي من الإعدادات عشان تستورد بياناتك."
+          }
+        }
+      }
+    },
+    "Already paired": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مقترن"
+          }
+        }
+      }
+    },
+    "Your band is set up. Tap the arrow to continue.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "سوارك جاهز. اضغط السهم عشان تكمل."
+          }
+        }
+      }
+    },
+    "Paired": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مقترن"
           }
         }
       }

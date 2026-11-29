@@ -105,6 +105,8 @@ public enum AppleHealthExport {
                 case "HKQuantityTypeIdentifierHeartRateVariabilitySDNN": whoopHRV[day] = Double(value)
                 default: break
                 }
+                // Whoop's RMSSD must not be averaged into Apple's SDNN.
+                if type == "HKQuantityTypeIdentifierHeartRateVariabilitySDNN" { return }
             }
             switch type {
             case "HKCategoryTypeIdentifierSleepAnalysis":

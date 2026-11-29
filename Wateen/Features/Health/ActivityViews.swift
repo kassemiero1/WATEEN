@@ -41,7 +41,7 @@ struct ActivitiesCard: View {
 
     var body: some View {
         let _ = refresh
-        let today = manual.filter { Calendar.current.isDateInToday($0.start) }
+        let today = manual.filter { Fmt.calendar.isDateInToday($0.start) }
         Card {
             VStack(alignment: .leading, spacing: Spacing.s) {
                 if workouts.isEmpty && today.isEmpty {
@@ -49,17 +49,17 @@ struct ActivitiesCard: View {
                 }
                 ForEach(workouts) { w in
                     Button {
-                        draftName = ActivityStore.name(for: w) ?? w.guess
+                        draftName = ActivityStore.name(for: w) ?? tr(w.guess)
                         naming = w
                     } label: {
                         row(title: ActivityStore.name(for: w) ?? w.guess,
-                            detail: tr("%@ · %lld min · avg %lld bpm", w.start.formatted(date: .omitted, time: .shortened), Int(w.minutes.rounded()), Int(w.avgHR)),
-                            trailing: String(format: "%.1f", w.strain), symbol: "figure.run")
+                            detail: tr("%@ · %@ · avg %@", w.start.wTime, Fmt.duration(minutes: w.minutes), Fmt.bpm(w.avgHR)),
+                            trailing: Fmt.decimal(w.strain), symbol: "figure.run")
                     }
                     .buttonStyle(.plain)
                 }
                 ForEach(today) { m in
-                    row(title: m.name, detail: tr("%@ · %lld min · added by you", m.start.formatted(date: .omitted, time: .shortened), Int(m.minutes)),
+                    row(title: m.name, detail: tr("%@ · %@ · added by you", m.start.wTime, Fmt.duration(minutes: m.minutes)),
                         trailing: nil, symbol: "plus.circle")
                         .contextMenu {
                             Button("Delete", role: .destructive) {
@@ -98,14 +98,14 @@ struct ActivitiesCard: View {
                 .background(Palette.raised, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 2) {
-                Text(LocalizedStringKey(title)).font(.subheadline.weight(.semibold)).foregroundStyle(.wText)
+                Text(tr(title)).font(.subheadline.weight(.semibold)).foregroundStyle(.wText)
                 Text(detail).font(.caption).foregroundStyle(.wText2)
             }
             Spacer()
             if let trailing {
                 VStack(alignment: .trailing, spacing: 0) {
                     Text(trailing).font(.system(.title3, design: .rounded).weight(.bold)).monospacedDigit().foregroundStyle(.wText)
-                    Text("strain").font(.caption2).foregroundStyle(.wText2)
+                    Text(tr("strain")).font(.caption2).foregroundStyle(.wText2)
                 }
             }
         }
@@ -126,8 +126,8 @@ struct AddActivitySheet: View {
         NavigationStack {
             Form {
                 TextField("Activity, e.g. Padel", text: $name)
-                DatePicker("Started", selection: $start, in: ...Date.now)
-                Stepper("\(Int(minutes)) min", value: $minutes, in: 5...300, step: 5)
+                WDatePicker("Started", selection: $start, maximum: Date.now, mode: .dateAndTime)
+                Stepper(Fmt.duration(minutes: minutes), value: $minutes, in: 5...300, step: 5)
             }
             .navigationTitle("Add activity")
             .navigationBarTitleDisplayMode(.inline)

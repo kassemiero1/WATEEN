@@ -40,19 +40,22 @@ struct AppleHealthImportView: View {
                 } label: {
                     HStack(spacing: Spacing.xs) {
                         if working { ProgressView() }
-                        Text(working ? "Reading your export… this can take a minute" : result == nil ? "Choose the Health export" : "Import a newer export")
+                        Text(tr(working ? "Reading your export… this can take a minute" : result == nil ? "Choose the Health export" : "Import a newer export"))
                     }
                 }
-                .disabled(working)
+                .disabled(working || DemoMode.isOn)
+                if DemoMode.isOn {
+                    Text("Turn off Demo mode in Settings to import your own.").font(.footnote).foregroundStyle(.wText2)
+                }
                 if let error {
-                    Label(error, systemImage: "exclamationmark.triangle.fill")
+                    Label(tr(error), systemImage: "exclamationmark.triangle.fill")
                         .font(.footnote.weight(.semibold)).foregroundStyle(Palette.alert)
                 }
             }
             if let r = result {
                 Section("Imported") {
                     if let a = r.first, let b = r.last {
-                        Text("\(r.days.count) days from \(a.formatted(date: .abbreviated, time: .omitted)) to \(b.formatted(date: .abbreviated, time: .omitted)), \(r.nights.count) nights of sleep.")
+                        Text(tr("%lld days from %@ to %@, %lld nights of sleep.", r.days.count, a.wDate, b.wDate, r.nights.count))
                             .font(.footnote)
                     }
                     Text("Sleep nights fill your history where the band and Whoop have none. Apple's HRV is a different measure (SDNN), so it's kept apart and doesn't set your recovery baseline.")
@@ -74,7 +77,9 @@ struct AppleHealthImportView: View {
                 } catch {
                     await MainActor.run {
                         working = false
-                        self.error = (error as? AppleHealthExport.ImportError) != nil || (error as? ZipReader.ZipError) != nil
+                        self.error = (error as? ZipReader.ZipError) == .tooLarge
+                            ? tr("This export is too big to open inside the zip. Unzip it in Files, then choose export.xml.")
+                            : (error as? AppleHealthExport.ImportError) != nil || (error as? ZipReader.ZipError) != nil
                             ? "That doesn't look like an Apple Health export. Choose export.zip, or export.xml inside it."
                             : tr("Couldn't read it: %@", error.localizedDescription)
                     }
@@ -90,9 +95,9 @@ struct AppleHealthImportView: View {
 
     private func step(_ n: Int, _ text: String) -> some View {
         HStack(alignment: .firstTextBaseline, spacing: Spacing.s) {
-            Text("\(n)").font(.footnote.bold()).foregroundStyle(Palette.onInk)
+            Text(verbatim: String(n)).font(.footnote.bold()).foregroundStyle(Palette.onInk)
                 .frame(width: 22, height: 22).background(Palette.ink, in: Circle())
-            Text(LocalizedStringKey(text)).font(.subheadline).fixedSize(horizontal: false, vertical: true)
+            Text(tr(text)).font(.subheadline).fixedSize(horizontal: false, vertical: true)
         }
     }
 }

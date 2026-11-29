@@ -64,12 +64,12 @@ struct ScreenHeader<Trailing: View>: View {
     var body: some View {
         HStack(alignment: .top) {
             VStack(alignment: .leading, spacing: 2) {
-                Text(LocalizedStringKey(title))
+                Text(tr(title))
                     .font(.largeTitle.bold())
                     .foregroundStyle(.wText)
                     .accessibilityAddTraits(.isHeader)
                 if let subtitle {
-                    Text(LocalizedStringKey(subtitle)).font(.footnote.weight(.semibold)).foregroundStyle(.wText2)
+                    Text(tr(subtitle)).font(.footnote.weight(.semibold)).foregroundStyle(.wText2)
                 }
             }
             Spacer()
@@ -160,7 +160,7 @@ struct RingCenter: View {
                 .foregroundStyle(value == nil ? Palette.textTertiary : Palette.textPrimary)
                 .lineLimit(1)
                 .minimumScaleFactor(0.6)
-            Text(LocalizedStringKey(label)).font(.caption.weight(.semibold)).foregroundStyle(.wText2)
+            Text(tr(label)).font(.caption.weight(.semibold)).foregroundStyle(.wText2)
         }
         .padding(.horizontal, 16)
     }
@@ -172,7 +172,7 @@ struct ClaimChip: View {
     let kind: Kind
 
     var body: some View {
-        Text(LocalizedStringKey(kind.rawValue))
+        Text(tr(kind.rawValue))
             .font(.caption2.weight(.bold))
             .foregroundStyle(kind == .pattern ? Palette.ai : kind == .estimate ? Palette.textSecondary : Palette.textPrimary)
             .padding(.horizontal, 6)
@@ -184,7 +184,7 @@ struct ClaimChip: View {
                 case .pattern: RoundedRectangle(cornerRadius: 6).fill(CategoryGradient.ai[1].opacity(0.16))
                 }
             }
-            .accessibilityLabel(kind.rawValue)
+            .accessibilityLabel(tr(kind.rawValue))
     }
 }
 
@@ -197,7 +197,7 @@ struct AICard<Content: View>: View {
         VStack(alignment: .leading, spacing: Spacing.xs) {
             HStack(spacing: Spacing.xs) {
                 WateenMarkView(size: 18)
-                Text(LocalizedStringKey(title)).font(.footnote.weight(.semibold)).foregroundStyle(Palette.ai)
+                Text(tr(title)).font(.footnote.weight(.semibold)).foregroundStyle(Palette.ai)
             }
             content
                 .font(.subheadline)
@@ -232,7 +232,7 @@ struct SectionHeader<Trailing: View>: View {
     @ViewBuilder var trailing: Trailing
     var body: some View {
         HStack(alignment: .firstTextBaseline) {
-            Text(LocalizedStringKey(title)).sectionTitle()
+            Text(tr(title)).sectionTitle()
             Spacer()
             trailing
         }
@@ -250,7 +250,7 @@ struct PendingNote: View {
     var body: some View {
         HStack(alignment: .top, spacing: Spacing.xs) {
             Image(systemName: "dot.radiowaves.left.and.right").foregroundStyle(.wText3).accessibilityHidden(true)
-            Text(LocalizedStringKey(text)).font(.footnote).foregroundStyle(.wText2).fixedSize(horizontal: false, vertical: true)
+            Text(tr(text)).font(.footnote).foregroundStyle(.wText2).fixedSize(horizontal: false, vertical: true)
         }
         .padding(.top, Spacing.xs)
     }
@@ -264,7 +264,7 @@ struct StatTile: View {
         VStack(alignment: .leading, spacing: 2) {
             Text(value ?? "—").font(.system(size: 19, weight: .bold)).monospacedDigit()
                 .foregroundStyle(value == nil ? Palette.textTertiary : Palette.textPrimary)
-            Text(LocalizedStringKey(label)).font(.caption).foregroundStyle(.wText2)
+            Text(tr(label)).font(.caption).foregroundStyle(.wText2)
         }
         .padding(.horizontal, 12)
         .padding(.vertical, 10)

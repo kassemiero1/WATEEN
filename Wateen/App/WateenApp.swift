@@ -4,7 +4,6 @@ import UserNotifications
 
 @main
 struct WateenApp: App {
-    @AppStorage(AppLanguage.digitsKey) private var arabicIndic = false
     /// Read so a change in setup or Settings re-renders the whole app at once.
     @AppStorage(AppLanguage.key) private var languageRaw = ""
 
@@ -14,13 +13,23 @@ struct WateenApp: App {
 
     var body: some Scene {
         WindowGroup {
-            RootView()
+            Group {
+                #if DEBUG
+                if let screen = UITestHook.screen { UITestScreen(name: screen) } else { RootView() }
+                #else
+                RootView()
+                #endif
+            }
                 .tint(.wBrand)
                 // Live switch: SwiftUI text, layout direction and formats follow the
                 // in-app choice right away; iOS-level strings follow on next launch.
-                .environment(\.locale, AppLanguage.formattingLocale(arabicIndic: arabicIndic, raw: languageRaw))
+                .environment(\.locale, AppLanguage.formattingLocale(raw: languageRaw))
+                // Date pickers follow the environment calendar, not the locale's:
+                // on a Saudi-region iPhone that is Hijri, so pin Gregorian.
+                .environment(\.calendar, AppLanguage.formattingCalendar(raw: languageRaw))
                 .environment(\.layoutDirection, AppLanguage.resolved(raw: languageRaw) == .arabic ? .rightToLeft : .leftToRight)
                 .id(languageRaw)
+                .onAppear { KeyboardDismissTap.shared.install() }
         }
         .modelContainer(for: [IntakeEntry.self, SavedFood.self])
     }
@@ -79,9 +88,9 @@ struct RootView: View {
     }
 }
 
-/// In-app language and digit choice. The language is applied by iOS at the
-/// next launch (AppleLanguages), which also turns on right-to-left layout.
-/// Digits: Western by default, Arabic-Indic as an option.
+/// In-app language. The language is applied by iOS at the next launch
+/// (AppleLanguages), which also turns on right-to-left layout. Digits are
+/// always Western (0-9), in both languages, as most Saudi apps do.
 enum AppLanguage: String, CaseIterable, Identifiable {
     case system, english, arabic
     var id: Self { self }
@@ -94,7 +103,6 @@ enum AppLanguage: String, CaseIterable, Identifiable {
     }
 
     static let key = "app.language"
-    static let digitsKey = "app.digits.arabicIndic"
 
     static var current: AppLanguage {
         get { AppLanguage(rawValue: UserDefaults.standard.string(forKey: key) ?? "") ?? .system }
@@ -123,11 +131,21 @@ enum AppLanguage: String, CaseIterable, Identifiable {
 
     static var isArabic: Bool { resolved(raw: UserDefaults.standard.string(forKey: key) ?? "") == .arabic }
 
-    /// Text, number and date formatting: Saudi Arabic with Western digits
-    /// unless asked; English with Saudi region (24-hour time, metric).
-    static func formattingLocale(arabicIndic: Bool, raw: String) -> Locale {
+    /// Text, number and date formatting: Saudi Arabic with Western digits and
+    /// the Gregorian calendar (ar_SA defaults to Hijri and Arabic-Indic digits);
+    /// English with Saudi region (metric).
+    static func formattingLocale(raw: String) -> Locale {
         guard resolved(raw: raw) == .arabic else { return Locale(identifier: "en_SA") }
-        return Locale(identifier: arabicIndic ? "ar_SA" : "ar_SA@numbers=latn")
+        return Locale(identifier: "ar_SA@calendar=gregorian;numbers=latn")
+    }
+
+    /// Gregorian, in the app language, first day Sunday (Saudi week).
+    static func formattingCalendar(raw: String) -> Calendar {
+        var c = Calendar(identifier: .gregorian)
+        c.locale = formattingLocale(raw: raw)
+        c.timeZone = .current
+        c.firstWeekday = 1
+        return c
     }
 }
 
@@ -136,7 +154,44 @@ enum AppLanguage: String, CaseIterable, Identifiable {
 /// Localizable.xcstrings; %@ for text, %lld for whole numbers.
 func tr(_ key: String, _ args: CVarArg...) -> String {
     let format = L10n.bundle.localizedString(forKey: key, value: key, table: nil)
-    return args.isEmpty ? format : String(format: format, locale: L10n.locale, arguments: args)
+    // POSIX keeps numbers Western (15.2, not ١٥٫٢) whatever the language.
+    let text = (args.isEmpty ? format : String(format: format, locale: Locale(identifier: "en_US_POSIX"), arguments: args)).latinDigits
+    return AppLanguage.isArabic && !args.isEmpty ? ArabicCount.fix(text) : text
+}
+
+/// Arabic counted nouns: 1 يوم, يومين, 3–10 أيام, 11+ يوم. The catalog has one
+/// form per key (tr() can't do Arabic plural rules), so fix them after formatting.
+enum ArabicCount {
+    /// singular, dual, plural (3–10)
+    static let nouns: [(String, String, String)] = [
+        ("يوم", "يومين", "أيام"), ("ليلة", "ليلتين", "ليالي"), ("ساعة", "ساعتين", "ساعات"),
+        ("دقيقة", "دقيقتين", "دقائق"), ("أسبوع", "أسبوعين", "أسابيع"), ("شهر", "شهرين", "أشهر"),
+        ("تمرين", "تمرينين", "تمارين"), ("مرة", "مرتين", "مرات"),
+    ]
+
+    static func fix(_ text: String) -> String {
+        var out = text
+        for (one, two, few) in nouns {
+            let pattern = "(?<![0-9.,])([0-9]+) (\(one)|\(few))(?![\\p{L}])"
+            guard let regex = try? NSRegularExpression(pattern: pattern) else { continue }
+            let ns = out as NSString
+            var result = ""
+            var last = 0
+            for m in regex.matches(in: out, range: NSRange(location: 0, length: ns.length)) {
+                result += ns.substring(with: NSRange(location: last, length: m.range.location - last))
+                let n = Int(ns.substring(with: m.range(at: 1))) ?? 0
+                switch n {
+                case 2: result += two
+                case 3...10: result += "\(n) \(few)"
+                default: result += "\(n) \(one)"
+                }
+                last = m.range.location + m.range.length
+            }
+            result += ns.substring(from: last)
+            out = result
+        }
+        return out
+    }
 }
 
 enum L10n {
@@ -145,7 +200,6 @@ enum L10n {
         return Bundle.main.path(forResource: code, ofType: "lproj").flatMap(Bundle.init(path:)) ?? .main
     }
     static var locale: Locale {
-        AppLanguage.formattingLocale(arabicIndic: UserDefaults.standard.bool(forKey: AppLanguage.digitsKey),
-                                     raw: UserDefaults.standard.string(forKey: AppLanguage.key) ?? "")
+        AppLanguage.formattingLocale(raw: UserDefaults.standard.string(forKey: AppLanguage.key) ?? "")
     }
 }

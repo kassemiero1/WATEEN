@@ -243,7 +243,8 @@ public struct MealEstimate: Sendable, Equatable, Codable {
         func num(_ k: String) -> Double {
             if let d = obj[k] as? Double { return d }
             if let i = obj[k] as? Int { return Double(i) }
-            if let s = obj[k] as? String { return Double(s.filter { $0.isNumber || $0 == "." }) ?? 0 }
+            // First number only: "450-600" is 450, not 450600.
+            if let s = obj[k] as? String, let r = s.range(of: #"[0-9]+(\.[0-9]+)?"#, options: .regularExpression) { return Double(s[r]) ?? 0 }
             return 0
         }
         return MealEstimate(name: (obj["name"] as? String) ?? "Meal", kcal: num("kcal").rounded(),

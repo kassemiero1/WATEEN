@@ -60,14 +60,14 @@ enum BakeoffStore {
     }
 
     static func save(_ r: ReferenceStages) {
-        var all = screenshots().filter { !Calendar.current.isDate($0.wakeDay, inSameDayAs: r.wakeDay) }
+        var all = screenshots().filter { !Fmt.calendar.isDate($0.wakeDay, inSameDayAs: r.wakeDay) }
         all.append(r)
         all.sort { $0.wakeDay < $1.wakeDay }
         if let data = try? JSONEncoder().encode(all) { try? data.write(to: screenshotsURL, options: .atomic) }
     }
 
     static func remove(_ day: Date) {
-        let all = screenshots().filter { !Calendar.current.isDate($0.wakeDay, inSameDayAs: day) }
+        let all = screenshots().filter { !Fmt.calendar.isDate($0.wakeDay, inSameDayAs: day) }
         if let data = try? JSONEncoder().encode(all) { try? data.write(to: screenshotsURL, options: .atomic) }
     }
 
@@ -87,7 +87,7 @@ enum BakeoffStore {
     /// Recorded nights in the store, from the earliest record to today.
     static func recordedNights(days: Int = 60) -> [BakeoffNight] {
         let store = BandStore.shared
-        let cal = Calendar.current
+        let cal = Fmt.calendar
         let today = cal.startOfDay(for: .now)
         var out: [BakeoffNight] = []
         for i in (0..<days).reversed() {

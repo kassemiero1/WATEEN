@@ -50,7 +50,7 @@ final class BandStore: @unchecked Sendable {
     func save(_ records: [BandRecord]) -> Bool {
         guard !records.isEmpty else { return true }
         lock.lock(); defer { lock.unlock() }
-        let byDay = Dictionary(grouping: records) { Calendar.current.startOfDay(for: $0.time) }
+        let byDay = Dictionary(grouping: records) { Fmt.calendar.startOfDay(for: $0.time) }
         for (day, recs) in byDay {
             guard append(RecordCodec.encode(recs), to: url("records", day, in: realFolder)) else { return false }
         }
@@ -60,12 +60,12 @@ final class BandStore: @unchecked Sendable {
     func records(from start: Date, to end: Date) -> [BandRecord] {
         lock.lock(); defer { lock.unlock() }
         var out: [BandRecord] = []
-        var day = Calendar.current.startOfDay(for: start)
+        var day = Fmt.calendar.startOfDay(for: start)
         while day <= end {
             if let d = try? Data(contentsOf: url("records", day)) {
                 out += RecordCodec.decode(d).filter { $0.time >= start && $0.time <= end }
             }
-            day = Calendar.current.date(byAdding: .day, value: 1, to: day)!
+            day = Fmt.calendar.date(byAdding: .day, value: 1, to: day)!
         }
         return RecordCodec.merge(out)
     }
@@ -90,7 +90,7 @@ final class BandStore: @unchecked Sendable {
 
     /// Writes demo records straight into the demo folder.
     func saveDemo(_ records: [BandRecord]) {
-        let byDay = Dictionary(grouping: records) { Calendar.current.startOfDay(for: $0.time) }
+        let byDay = Dictionary(grouping: records) { Fmt.calendar.startOfDay(for: $0.time) }
         for (day, recs) in byDay { try? RecordCodec.encode(recs).write(to: url("records", day, in: demoFolder), options: .atomic) }
     }
 
@@ -111,7 +111,7 @@ final class BandStore: @unchecked Sendable {
 
     /// Adds or replaces the night that ends on the same day.
     func upsert(_ night: SleepNight) {
-        var all = nights().filter { !Calendar.current.isDate($0.outOfBed, inSameDayAs: night.outOfBed) }
+        var all = nights().filter { !Fmt.calendar.isDate($0.outOfBed, inSameDayAs: night.outOfBed) }
         all.append(night)
         all.sort { $0.outOfBed < $1.outOfBed }
         if let d = try? JSONEncoder().encode(Array(all.suffix(120))) { try? d.write(to: nightsURL, options: .atomic) }
@@ -127,7 +127,7 @@ final class BandStore: @unchecked Sendable {
     }
 
     func upsert(day: DaySummary) {
-        var all = days().filter { !Calendar.current.isDate($0.day, inSameDayAs: day.day) }
+        var all = days().filter { !Fmt.calendar.isDate($0.day, inSameDayAs: day.day) }
         all.append(day)
         all.sort { $0.day < $1.day }
         if let d = try? JSONEncoder().encode(Array(all.suffix(400))) { try? d.write(to: daysURL, options: .atomic) }
@@ -139,10 +139,14 @@ final class BandStore: @unchecked Sendable {
 
     /// Keeps the whole import, and adds its nights for baselines without
     /// replacing any night the band measured.
+    /// Bumped on every import change, so views showing "Imported" / "Skip" redraw.
+    static let importStampKey = "import.whoop.stamp"
+
     func saveImport(_ data: WhoopImport) {
         if let d = try? JSONEncoder().encode(data) { try? d.write(to: importURL, options: .atomic) }
+        UserDefaults.standard.set(Date.now.timeIntervalSince1970, forKey: Self.importStampKey)
         // Band nights win over Whoop's, Whoop's over Apple Health's.
-        let cal = Calendar.current
+        let cal = Fmt.calendar
         let current = nights().filter { $0.source != "whoop" }
         let measured = current.filter { !$0.isImported }
         let imported = data.nights.filter { n in !measured.contains { cal.isDate($0.outOfBed, inSameDayAs: n.outOfBed) } }
@@ -163,8 +167,11 @@ final class BandStore: @unchecked Sendable {
 
     func removeImport() {
         try? FileManager.default.removeItem(at: importURL)
+        UserDefaults.standard.set(Date.now.timeIntervalSince1970, forKey: Self.importStampKey)
         let kept = nights().filter { $0.source != "whoop" }
         if let d = try? JSONEncoder().encode(kept) { try? d.write(to: nightsURL, options: .atomic) }
+        // Apple Health nights hidden behind Whoop's come back.
+        if let apple = savedAppleImport() { saveAppleImport(apple) }
     }
 
     // MARK: Apple Health import
@@ -174,7 +181,7 @@ final class BandStore: @unchecked Sendable {
     /// Keeps the import, and fills nights only where neither the band nor Whoop has one.
     func saveAppleImport(_ data: AppleHealthImport) {
         if let d = try? JSONEncoder().encode(data) { try? d.write(to: appleURL, options: .atomic) }
-        let cal = Calendar.current
+        let cal = Fmt.calendar
         let current = nights().filter { $0.source != "apple" }
         let added = data.nights.filter { n in !current.contains { cal.isDate($0.outOfBed, inSameDayAs: n.outOfBed) } }
         let all = (current + added).sorted { $0.outOfBed < $1.outOfBed }

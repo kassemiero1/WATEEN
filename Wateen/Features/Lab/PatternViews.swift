@@ -16,6 +16,7 @@ struct PatternsSection: View {
     }
 
     var body: some View {
+        VStack(alignment: .leading, spacing: Spacing.l) {
         AICard(title: "How patterns work") {
             VStack(alignment: .leading, spacing: Spacing.xs) {
                 Text("Wateen compares nights and days with and without something you did, like a late meal or afternoon coffee.")
@@ -56,12 +57,14 @@ struct PatternsSection: View {
                 experimentsJSON = encode(experiments.filter { $0.id != e.id })
             }
         }
-        EmptyView()
-            .task(id: insights.updated) { await compute() }
-            .sheet(isPresented: $showNew) {
-                NewExperimentSheet { e in experimentsJSON = encode(experiments + [e]) }
-                    .presentationDetents([.medium, .large])
-            }
+        }
+        // On the container: modifiers on an EmptyView never run, which left
+        // patterns uncomputed and the Start button dead.
+        .task(id: insights.updated) { await compute() }
+        .sheet(isPresented: $showNew) {
+            NewExperimentSheet { e in experimentsJSON = encode(experiments + [e]) }
+                .presentationDetents([.medium, .large])
+        }
     }
 
     private func encode(_ list: [Experiment]) -> String {
@@ -81,7 +84,7 @@ struct PatternsSection: View {
             let nights = store.nights()
             var days = store.days()
             if let imp = store.savedImport() {
-                days += imp.days.map { DaySummary(day: Calendar.current.startOfDay(for: $0.cycleStart), strain: $0.strain, recovery: nil, source: "whoop") }
+                days += imp.days.map { DaySummary(day: Fmt.calendar.startOfDay(for: $0.cycleStart), strain: $0.strain, recovery: nil, source: "whoop") }
             }
             return (PatternEngine.run(nights: nights, events: events, days: days), nights)
         }.value
@@ -96,18 +99,19 @@ struct PatternCard: View {
     private var effect: String {
         let d = abs(result.delta)
         let better = result.higherIsBetter ? result.delta > 0 : result.delta < 0
-        return "\(Int(d.rounded())) \(result.unit) \(result.delta > 0 ? "more" : "less") \(result.outcome) (\(better ? "better" : "worse"))"
+        let key = (result.delta > 0 ? "%@ more %@" : "%@ less %@") + (better ? " (better)" : " (worse)")
+        return tr(key, Fmt.amount(d, unit: result.unit), tr(result.outcome))
     }
 
     var body: some View {
         Card {
             VStack(alignment: .leading, spacing: Spacing.s) {
                 HStack(alignment: .firstTextBaseline) {
-                    Text("\(tr(result.title)) → \(tr(result.outcome))").font(.subheadline.weight(.semibold)).foregroundStyle(.wText)
+                    Text(tr(result.title) + " " + Fmt.arrow + " " + tr(result.outcome)).font(.subheadline.weight(.semibold)).foregroundStyle(.wText)
                     Spacer()
                     ClaimChip(kind: .pattern)
                 }
-                Text("On those nights: \(effect), on average.")
+                Text(tr("On those nights: %@, on average.", effect))
                     .font(.footnote).foregroundStyle(.wText)
                 DotStrip(points: result.points).frame(height: 54).environment(\.layoutDirection, .leftToRight)
                 HStack(spacing: Spacing.s) {
@@ -146,8 +150,8 @@ struct DotStrip: View {
         }
         .overlay(alignment: .bottomTrailing) {
             HStack(spacing: 8) {
-                Label("with", systemImage: "circle.fill").foregroundStyle(Palette.ai)
-                Label("without", systemImage: "circle").foregroundStyle(.wText3)
+                Label(tr("with"), systemImage: "circle.fill").foregroundStyle(Palette.ai)
+                Label(tr("without"), systemImage: "circle").foregroundStyle(.wText3)
             }
             .font(.caption2)
             .offset(y: 14)
@@ -164,7 +168,7 @@ struct ExperimentCard: View {
     @State private var confirm = false
 
     var body: some View {
-        let day = min(experiment.days, max(0, Calendar.current.dateComponents([.day], from: experiment.start, to: .now).day ?? 0))
+        let day = min(experiment.days, max(0, Fmt.calendar.dateComponents([.day], from: experiment.start, to: .now).day ?? 0))
         let result = experiment.result(nights: nights)
         Card {
             VStack(alignment: .leading, spacing: Spacing.s) {
@@ -179,15 +183,15 @@ struct ExperimentCard: View {
                     let better = r.higherIsBetter ? r.delta > 0 : r.delta < 0
                     HStack(alignment: .firstTextBaseline, spacing: Spacing.xs) {
                         ClaimChip(kind: .pattern)
-                        Text("\(experiment.metric.title): \(Int(r.meanControl.rounded())) → \(Int(r.meanExposed.rounded())) \(r.unit) (\(better ? "better" : "worse")).")
+                        Text([tr(experiment.metric.title) + ":", Fmt.amount(r.meanControl, unit: r.unit), Fmt.arrow, Fmt.amount(r.meanExposed, unit: r.unit), tr(better ? "(better)" : "(worse)")].joined(separator: " "))
                             .font(.footnote).foregroundStyle(.wText)
                     }
                     HStack(spacing: Spacing.s) {
                         StrengthDots(value: r.strength)
-                        Text("\(r.exposedCount) nights during vs \(r.controlCount) before. Not proven.").font(.caption).foregroundStyle(.wText2)
+                        Text(tr("%lld nights during vs %lld before. Not proven.", r.exposedCount, r.controlCount)).font(.caption).foregroundStyle(.wText2)
                     }
                 } else {
-                    Text(tr("Compares %@ during the experiment with the %lld days before. Needs 4+ nights on each side.", AppLanguage.isArabic ? tr(experiment.metric.title) : experiment.metric.title.lowercased(), experiment.days))
+                    Text(tr("Compares %@ during the experiment with the %lld days before. Needs 4+ nights on each side.", AppLanguage.isArabic ? tr(experiment.metric.title) : (experiment.metric == .hrv ? "HRV" : experiment.metric.title.lowercased()), experiment.days))
                         .font(.caption).foregroundStyle(.wText2)
                 }
                 Button("Remove", role: .destructive) { confirm = true }.font(.caption.weight(.semibold))
@@ -202,7 +206,7 @@ struct ExperimentCard: View {
 struct NewExperimentSheet: View {
     var onStart: (Experiment) -> Void
     @Environment(\.dismiss) private var dismiss
-    @State private var name = "No caffeine after 2 PM"
+    @State private var name = tr("No caffeine after 2 PM")
     @State private var metric = Experiment.Metric.hrv
 
     private let presets: [(String, Experiment.Metric)] = [
@@ -216,12 +220,20 @@ struct NewExperimentSheet: View {
                 Section("Change") {
                     TextField("What you'll do", text: $name)
                     ForEach(presets, id: \.0) { p in
-                        Button(p.0) { name = p.0; metric = p.1 }
+                        Button { name = tr(p.0); metric = p.1 } label: {
+                            HStack {
+                                Text(tr(p.0)).foregroundStyle(.wText)
+                                Spacer()
+                                if name == tr(p.0) && metric == p.1 {
+                                    Image(systemName: "checkmark").foregroundStyle(.wBrand)
+                                }
+                            }
+                        }
                     }
                 }
                 Section {
                     Picker("Watch", selection: $metric) {
-                        ForEach(Experiment.Metric.allCases, id: \.self) { Text(LocalizedStringKey($0.title)).tag($0) }
+                        ForEach(Experiment.Metric.allCases, id: \.self) { Text(tr($0.title)).tag($0) }
                     }
                 } footer: {
                     Text("Starts today and runs 14 days. Keep everything else as usual so the comparison is fair.")
@@ -234,7 +246,7 @@ struct NewExperimentSheet: View {
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Start") {
                         onStart(Experiment(name: name.trimmingCharacters(in: .whitespaces), metric: metric,
-                                           start: Calendar.current.startOfDay(for: .now)))
+                                           start: Fmt.calendar.startOfDay(for: .now)))
                         dismiss()
                     }
                     .disabled(name.trimmingCharacters(in: .whitespaces).isEmpty)

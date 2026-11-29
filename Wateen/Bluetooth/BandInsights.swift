@@ -30,17 +30,22 @@ final class BandInsights: ObservableObject {
     @Published private(set) var respiratoryRate: Double?
 
     /// Nights still needed before recovery has a baseline.
-    var calibrationNightsLeft: Int { max(0, 3 - baseline.nights) }
+    /// 0 only once the baseline is ready (3 nights with HRV and 3 with resting HR).
+    var calibrationNightsLeft: Int {
+        baseline.isReady ? 0 : max(1, 3 - min(baseline.hrvNights, baseline.rhrNights))
+    }
     var hasData: Bool { night != nil || strain != nil }
 
     private var running = false
+    /// A refresh asked for while one was running (e.g. a sync finishing); run it after.
+    private var again = false
 
     private init() {
         BandHub.ble.onNewData = { [weak self] in Task { @MainActor in self?.refresh() } }
     }
 
     func refresh(now: Date = .now) {
-        guard !running else { return }
+        guard !running else { again = true; return }
         running = true
         let age = SettingsKey.age
         let female = (UserDefaults.standard.string(forKey: SettingsKey.sex) ?? "") == Sex.woman.rawValue
@@ -67,6 +72,7 @@ final class BandInsights: ObservableObject {
                 self.week = result.week
                 self.running = false
                 MorningSummary.update(night: result.night, recovery: result.recovery, strain: result.strain)
+                if self.again { self.again = false; self.refresh() }
             }
         }
     }
@@ -89,7 +95,7 @@ final class BandInsights: ObservableObject {
 
     nonisolated private static func compute(now: Date, age: Int, female: Bool, baseNeed: Double, cycle: CycleModel?) -> Result {
         let store = BandStore.shared
-        let cal = Calendar.current
+        let cal = Fmt.calendar
         let dayStart = cal.startOfDay(for: now)
         // Last night: from 18:00 yesterday until now.
         let windowStart = dayStart.addingTimeInterval(-6 * 3600)
@@ -161,9 +167,6 @@ final class BandInsights: ObservableObject {
 }
 
 extension Double {
-    /// 7h 12m
-    var hoursMinutes: String {
-        let m = Int((self * 60).rounded())
-        return tr("%lldh %@m", m / 60, String(format: "%02d", m % 60))
-    }
+    /// Hours as "7h 12m" / "7 س 12 د".
+    var hoursMinutes: String { Fmt.duration(hours: self) }
 }

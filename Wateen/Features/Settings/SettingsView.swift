@@ -10,7 +10,6 @@ struct SettingsView: View {
     @AppStorage(SettingsKey.hijriAdjustment) private var hijriAdjustment = 0
     @AppStorage(SettingsKey.name) private var name = ""
     @AppStorage(SettingsKey.appearance) private var appearance: Appearance = .automatic
-    @AppStorage(AppLanguage.digitsKey) private var arabicIndic = false
     @AppStorage(MorningSummary.notifyKey) private var recoveryReady = false
     @State private var language = AppLanguage.current
     @State private var languageChanged = false
@@ -38,6 +37,7 @@ struct SettingsView: View {
     @AppStorage(SettingsKey.suhoorEnd) private var suhoorEnd = -1
     @AppStorage(SettingsKey.iftarTime) private var iftarTime = -1
     @AppStorage(SettingsKey.healthSync) private var healthSync = false
+    @AppStorage(BandStore.importStampKey) private var whoopStamp = 0.0
     @State private var healthNote: String?
 
     private var target: EnergyTarget {
@@ -48,9 +48,9 @@ struct SettingsView: View {
     private func timeBinding(_ value: Binding<Int>, fallback: @escaping () -> Int) -> Binding<Date> {
         Binding {
             let m = value.wrappedValue >= 0 ? value.wrappedValue : fallback()
-            return Calendar.current.date(bySettingHour: m / 60, minute: m % 60, second: 0, of: .now) ?? .now
+            return Fmt.calendar.date(bySettingHour: m / 60, minute: m % 60, second: 0, of: .now) ?? .now
         } set: { date in
-            let c = Calendar.current.dateComponents([.hour, .minute], from: date)
+            let c = Fmt.calendar.dateComponents([.hour, .minute], from: date)
             value.wrappedValue = (c.hour ?? 0) * 60 + (c.minute ?? 0)
         }
     }
@@ -62,7 +62,7 @@ struct SettingsView: View {
                     HStack {
                         Label("AI", systemImage: "sparkles")
                         Spacer()
-                        Text(aiConnected ? AIStore.provider.title : "Not connected").foregroundStyle(.secondary)
+                        Text(tr(aiConnected ? AIStore.provider.title : "Not connected")).foregroundStyle(.secondary)
                     }
                 }
             } footer: {
@@ -74,14 +74,14 @@ struct SettingsView: View {
                     HStack {
                         Label("Import from Whoop", systemImage: "square.and.arrow.down")
                         Spacer()
-                        Text(BandStore.shared.savedImport() == nil ? "" : "Imported").foregroundStyle(.secondary)
+                        Text(whoopStamp >= 0 && BandStore.shared.savedImport() == nil ? "" : tr("Imported")).foregroundStyle(.secondary)
                     }
                 }
                 NavigationLink { AppleHealthImportView() } label: {
                     HStack {
                         Label("Import from Apple Health", systemImage: "heart.text.square")
                         Spacer()
-                        Text(!BandStore.shared.hasAppleImport ? "" : "Imported").foregroundStyle(.secondary)
+                        Text(!BandStore.shared.hasAppleImport ? "" : tr("Imported")).foregroundStyle(.secondary)
                     }
                 }
             } footer: {
@@ -108,14 +108,10 @@ struct SettingsView: View {
                                                       set: { language = $0; AppLanguage.current = $0; languageChanged = true })) {
                     ForEach(AppLanguage.choices) { Text(verbatim: $0.nativeName).tag($0) }
                 }
-                Picker("Digits", selection: $arabicIndic) {
-                    Text("Western (123)").tag(false)
-                    Text("Arabic-Indic (١٢٣)").tag(true)
-                }
             } header: {
-                Text("Language and digits")
+                Text("Language")
             } footer: {
-                Text(languageChanged ? "Done. A few system texts, like Siri and notifications, switch the next time you open Wateen." : "Arabic switches the whole app to right-to-left. Digits stay Western unless you pick Arabic-Indic.")
+                Text(tr(languageChanged ? "Done. A few system texts, like Siri and notifications, switch the next time you open Wateen." : "Arabic switches the whole app to right-to-left. Numbers stay in Western digits (123)."))
             }
 
             BackupSection()
@@ -123,7 +119,7 @@ struct SettingsView: View {
 
             Section("Appearance") {
                 Picker("Theme", selection: $appearance) {
-                    ForEach(Appearance.allCases) { Text(LocalizedStringKey($0.title)).tag($0) }
+                    ForEach(Appearance.allCases) { Text(tr($0.title)).tag($0) }
                 }
                 .pickerStyle(.segmented)
                 .listRowBackground(Color.clear)
@@ -134,11 +130,16 @@ struct SettingsView: View {
                 HStack(spacing: Spacing.m) {
                     ForEach(AppIconChoice.allCases) { choice in
                         Button {
+                            let previous = appIcon
                             appIcon = choice
-                            Task { iconError = !(await AppIconChoice.apply(choice)) }
+                            Task {
+                                let ok = await AppIconChoice.apply(choice)
+                                iconError = !ok
+                                if !ok { appIcon = previous }   // don't keep a choice iOS refused
+                            }
                         } label: {
                             VStack(spacing: 6) {
-                                Image(choice.preview)
+                                Image(decorative: choice.preview)
                                     .resizable()
                                     .frame(width: 60, height: 60)
                                     .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
@@ -146,7 +147,7 @@ struct SettingsView: View {
                                         RoundedRectangle(cornerRadius: 14, style: .continuous)
                                             .strokeBorder(appIcon == choice ? Palette.brand : Palette.separator, lineWidth: appIcon == choice ? 2.5 : 1)
                                     }
-                                Text(LocalizedStringKey(choice.title)).font(.caption.weight(.semibold))
+                                Text(tr(choice.title)).font(.caption.weight(.semibold))
                                     .foregroundStyle(appIcon == choice ? Palette.brand : Palette.textSecondary)
                             }
                             .frame(maxWidth: .infinity)
@@ -159,7 +160,7 @@ struct SettingsView: View {
             } header: {
                 Text("App icon")
             } footer: {
-                Text(iconError ? "iOS didn't allow the icon change. Try again." : "Automatic follows your iPhone's light or dark icon style.")
+                Text(tr(iconError ? "iOS didn't allow the icon change. Try again." : "Automatic follows your iPhone's light or dark icon style."))
             }
 
             Section("You") {
@@ -178,30 +179,35 @@ struct SettingsView: View {
 
             Section {
                 Stepper(value: $birthYear, in: 1930...2015) { LabeledContent("Born in", value: String(birthYear)) }
-                Stepper(value: $heightCm, in: 120...230) { LabeledContent("Height", value: "\(Int(heightCm)) cm") }
-                Stepper(value: $weightKg, in: 35...220) { LabeledContent("Weight", value: "\(Int(weightKg)) kg") }
+                Stepper(value: $heightCm, in: 120...230) { LabeledContent("Height", value: tr("%lld cm", Int(heightCm))) }
+                Stepper(value: $weightKg, in: 35...220) { LabeledContent("Weight", value: tr("%lld kg", Int(weightKg))) }
                 Picker("Activity", selection: $activity) {
-                    ForEach(ActivityLevel.allCases) { Text(LocalizedStringKey($0.title)).tag($0) }
+                    ForEach(ActivityLevel.allCases) { Text(tr($0.title)).tag($0) }
                 }
                 Picker("Goal", selection: $goal) {
-                    ForEach(WeightGoal.allCases) { Text(LocalizedStringKey($0.title)).tag($0) }
+                    ForEach(WeightGoal.allCases) { Text(tr($0.title)).tag($0) }
                 }
-                Button("Use \(Int(target.kcal)) kcal · \(Int(target.proteinG)) g protein") {
-                    kcalGoal = target.kcal; proteinGoal = target.proteinG
-                    carbsGoal = target.carbsG; fatGoal = target.fatG
+                Button(tr("Use %lld kcal · %lld g protein", Int(target.kcal), Int(target.proteinG))) {
+                    // Keep within the steppers' ranges so the first tap doesn't jump.
+                    kcalGoal = min(max(target.kcal, 1200), 4500); proteinGoal = min(max(target.proteinG, 40), 300)
+                    carbsGoal = min(max(target.carbsG, 50), 500); fatGoal = min(max(target.fatG, 20), 200)
+                }
+                .disabled(sex == .unset)
+                if sex == .unset {
+                    Text("Set Sex above for an accurate target.").font(.caption).foregroundStyle(.wText2)
                 }
             } header: {
                 Text("Body and calories")
             } footer: {
-                Text(tr("Mifflin-St Jeor resting energy (%lld kcal) times your activity, then adjusted for your goal. Carbs %lld g and fat %lld g fill the rest.", Int(target.restingKcal), Int(target.carbsG), Int(target.fatG)))
+                Text(tr(goal.detail) + " " + tr("Mifflin-St Jeor resting energy (%lld kcal) times your activity, then adjusted for your goal. Carbs %lld g and fat %lld g fill the rest.", Int(target.restingKcal), Int(target.carbsG), Int(target.fatG)))
             }
 
             Section {
                 Picker("Ramadan mode", selection: $ramadanMode) {
-                    ForEach(RamadanMode.allCases) { Text(LocalizedStringKey($0.title)).tag($0) }
+                    ForEach(RamadanMode.allCases) { Text(tr($0.title)).tag($0) }
                 }
-                DatePicker("Suhoor ends", selection: timeBinding($suhoorEnd) { RamadanSchedule.suhoorEnd }, displayedComponents: .hourAndMinute)
-                DatePicker("Iftar", selection: timeBinding($iftarTime) { RamadanSchedule.iftar() }, displayedComponents: .hourAndMinute)
+                TimeField("Suhoor ends", date: timeBinding($suhoorEnd) { RamadanSchedule.suhoorEnd })
+                TimeField("Iftar", date: timeBinding($iftarTime) { RamadanSchedule.iftar() })
                 if iftarTime >= 0 {
                     Button("Use sunset in Riyadh for iftar") { iftarTime = -1 }
                 }
@@ -213,7 +219,7 @@ struct SettingsView: View {
 
             Section {
                 Stepper(value: $hijriAdjustment, in: -2...2) {
-                    LabeledContent("Adjustment", value: hijriAdjustment == 0 ? "None" : String(format: "%+d day%@", hijriAdjustment, abs(hijriAdjustment) == 1 ? "" : "s"))
+                    LabeledContent("Adjustment", value: hijriAdjustment == 0 ? tr("None") : (hijriAdjustment > 0 ? "+" : "−") + tr(abs(hijriAdjustment) == 1 ? "%lld day" : "%lld days", abs(hijriAdjustment)))
                 }
             } header: {
                 Text("Hijri date")
@@ -223,25 +229,25 @@ struct SettingsView: View {
 
             Section {
                 Stepper(value: $waterGoal, in: 1000...5000, step: 250) {
-                    LabeledContent("Daily water goal", value: Hydration.format(waterGoal))
+                    LabeledContent("Daily water goal", value: Fmt.water(waterGoal))
                 }
                 Stepper(value: $halfLife, in: 3...8, step: 0.5) {
-                    LabeledContent("Caffeine half-life", value: String(format: "%.1f h", halfLife))
+                    LabeledContent("Caffeine half-life", value: Fmt.duration(hours: halfLife))
                 }
                 Stepper(value: $threshold, in: 20...150, step: 10) {
-                    LabeledContent("Sleep-friendly level", value: "\(Int(threshold)) mg")
+                    LabeledContent("Sleep-friendly level", value: Fmt.mg(threshold))
                 }
                 Stepper(value: $kcalGoal, in: 1200...4500, step: 50) {
-                    LabeledContent("Daily calories", value: "\(Int(kcalGoal)) kcal")
+                    LabeledContent("Daily calories", value: Fmt.kcal(kcalGoal))
                 }
                 Stepper(value: $proteinGoal, in: 40...300, step: 5) {
-                    LabeledContent("Protein", value: "\(Int(proteinGoal)) g")
+                    LabeledContent("Protein", value: Fmt.grams(proteinGoal))
                 }
                 Stepper(value: $carbsGoal, in: 50...500, step: 10) {
-                    LabeledContent("Carbs", value: "\(Int(carbsGoal)) g")
+                    LabeledContent("Carbs", value: Fmt.grams(carbsGoal))
                 }
                 Stepper(value: $fatGoal, in: 20...200, step: 5) {
-                    LabeledContent("Fat", value: "\(Int(fatGoal)) g")
+                    LabeledContent("Fat", value: Fmt.grams(fatGoal))
                 }
             } header: {
                 Text("Nutrition")
@@ -253,7 +259,7 @@ struct SettingsView: View {
                 LabeledContent("Version", value: Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "—")
                 if let expiry = SigningExpiry.expiry {
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(tr("Reinstall with iloader-health by %@", expiry.formatted(.dateTime.weekday(.wide).day().month(.abbreviated).hour().minute())))
+                        Text(tr("Reinstall with iloader-health by %@", expiry.wFormatted(.dateTime.weekday(.wide).day().month(.abbreviated).hour().minute())))
                             .foregroundStyle(expiry.timeIntervalSinceNow < 86_400 ? Palette.caution : Palette.textPrimary)
                         Text("Free Apple ID installs stop opening after 7 days. You'll get a reminder a day before.")
                             .font(.footnote).foregroundStyle(.secondary)

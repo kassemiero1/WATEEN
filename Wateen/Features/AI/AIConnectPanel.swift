@@ -30,7 +30,7 @@ struct AIConnectPanel: View {
                     Button { select(p) } label: {
                         VStack(spacing: 4) {
                             Image(systemName: icon(p)).font(.title3.weight(.semibold))
-                            Text(LocalizedStringKey(p.title)).font(.caption.weight(.semibold)).lineLimit(1).minimumScaleFactor(0.8)
+                            Text(tr(p.title)).font(.caption.weight(.semibold)).lineLimit(1).minimumScaleFactor(0.8)
                         }
                         .frame(maxWidth: .infinity, minHeight: 64)
                         .foregroundStyle(provider == p ? Palette.onInk : Palette.textPrimary)
@@ -38,7 +38,7 @@ struct AIConnectPanel: View {
                                     in: RoundedRectangle(cornerRadius: 14, style: .continuous))
                     }
                     .buttonStyle(.plain)
-                    .accessibilityLabel("\(tr(p.title)), \(p.company)")
+                    .accessibilityLabel("\(tr(p.title)), \(tr(p.company))")
                     .accessibilityAddTraits(provider == p ? .isSelected : [])
                 }
             }
@@ -61,12 +61,12 @@ struct AIConnectPanel: View {
                         .font(.body.monospaced())
                         Button { reveal.toggle() } label: { Image(systemName: reveal ? "eye.slash" : "eye") }
                             .foregroundStyle(.wText2)
-                            .accessibilityLabel(reveal ? "Hide key" : "Show key")
+                            .accessibilityLabel(tr(reveal ? "Hide key" : "Show key"))
                     }
                 }
                 field("Model") {
                     HStack {
-                        TextField(provider == .compatible ? "e.g. openai/gpt-4o-mini" : "model name", text: $model)
+                        TextField(tr(provider == .compatible ? "e.g. openai/gpt-4o-mini" : "model name"), text: $model)
                             .textInputAutocapitalization(.never).autocorrectionDisabled()
                             .font(.body.monospaced())
                         if !provider.models.isEmpty {
@@ -74,7 +74,7 @@ struct AIConnectPanel: View {
                                 ForEach(provider.models, id: \.self) { m in Button(m) { model = m } }
                             } label: { Image(systemName: "chevron.up.chevron.down") }
                             .foregroundStyle(.wText2)
-                            .accessibilityLabel("Choose a model")
+                            .accessibilityLabel(tr("Choose a model"))
                         }
                     }
                 }
@@ -98,7 +98,7 @@ struct AIConnectPanel: View {
 
             if let url = provider.keyURL {
                 Button { openURL(url) } label: {
-                    Label("Get a \(provider.company) key", systemImage: "arrow.up.right.square")
+                    Label(tr("Get an API key from %@", provider.company), systemImage: "arrow.up.right.square")
                         .font(.footnote.weight(.semibold))
                 }
                 .buttonStyle(.plain)
@@ -108,7 +108,7 @@ struct AIConnectPanel: View {
             Button { Task { await test() } } label: {
                 HStack {
                     if testing { ProgressView().tint(Palette.onInk) }
-                    Text(testing ? "Testing…" : (connected && status == nil ? "Test again" : "Test and connect"))
+                    Text(tr(testing ? "Testing…" : (connected && status == nil ? "Test again" : "Test and connect")))
                 }
                 .frame(maxWidth: .infinity)
             }
@@ -121,7 +121,7 @@ struct AIConnectPanel: View {
                     Label(tr("Connected to %@. Coach and AI meal logging are on.", tr(provider.title)), systemImage: "checkmark.circle.fill")
                         .foregroundStyle(Palette.recovery)
                 case .failed(let message):
-                    Label(message, systemImage: "exclamationmark.triangle.fill").foregroundStyle(Palette.alert)
+                    Label(tr(message), systemImage: "exclamationmark.triangle.fill").foregroundStyle(Palette.alert)
                 case nil:
                     if connected {
                         Label(tr("Connected to %@ · %@", tr(AIStore.provider.title), AIStore.model(for: AIStore.provider)), systemImage: "checkmark.circle.fill")
@@ -134,8 +134,9 @@ struct AIConnectPanel: View {
 
             if connected {
                 Button("Unlink", role: .destructive) {
-                    AIStore.setKey("", for: provider)
-                    key = ""
+                    // Unlink the provider in use, even if another tile is selected.
+                    AIStore.setKey("", for: AIStore.provider)
+                    if provider == AIStore.provider { key = "" }
                     connected = false
                     status = nil
                 }
@@ -152,7 +153,7 @@ struct AIConnectPanel: View {
 
     private func field<C: View>(_ label: String, @ViewBuilder content: () -> C) -> some View {
         VStack(alignment: .leading, spacing: 4) {
-            Text(LocalizedStringKey(label)).capsLabel()
+            Text(tr(label)).capsLabel()
             content()
                 .padding(.horizontal, Spacing.s)
                 .frame(minHeight: 44)
@@ -276,7 +277,7 @@ struct ModelBrowser: View {
                         }
                     }
                 } footer: {
-                    if !loading && error == nil { Text("\(shown.count) of \(models.count) models. Free models have daily limits.") }
+                    if !loading && error == nil { Text(tr("%lld of %lld models. Free models have daily limits.", shown.count, models.count)) }
                 }
             }
             .searchable(text: $search, prompt: "Search models")

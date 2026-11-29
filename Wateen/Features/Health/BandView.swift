@@ -40,7 +40,7 @@ struct BandView: View {
                 Text("Put the band in pairing mode (blinking blue light) and keep it close to this iPhone.")
                     .font(.footnote).foregroundStyle(.wText2)
                 FoundBands(band: band)
-                Button(band.phase == .scanning ? "Searching…" : "Search for bands") { band.startScanning() }
+                Button(tr(band.phase == .scanning ? "Searching…" : "Search for bands")) { band.startScanning() }
                     .buttonStyle(.wSecondary)
                     .disabled(band.phase == .scanning)
             }
@@ -58,9 +58,9 @@ struct BandView: View {
                     StatusDot(phase: band.phase)
                 }
                 row("Connection", connectionText)
-                row("Battery", band.battery.map { "\(Int($0.rounded()))%\(band.charging ? ", charging" : "")" })
+                row("Battery", band.battery.map { Fmt.percent($0) + (band.charging ? "، " + tr("charging") : "") })
                 row("Firmware", band.firmware)
-                row("Serial", band.serialSuffix.map { "ending \($0)" })
+                row("Serial", band.serialSuffix.map { tr("ending %@", $0) })
                 row("Data", lockText)
                 if band.firmware.flatMap(FirmwareVersion.init)?.mayNeedToken == true {
                     Text("Firmware 50.43 and later may hold back history until the official app has set the band up. Wateen never forges or copies that token. Live heart rate keeps working either way.")
@@ -78,7 +78,7 @@ struct BandView: View {
                     HStack {
                         Button("Yes, keep listening") {
                             band.benchmark = true; membershipAsked = true
-                            if UnlockWindow.membershipStart == nil { UnlockWindow.membershipStart = Calendar.current.startOfDay(for: .now) }
+                            if UnlockWindow.membershipStart == nil { UnlockWindow.membershipStart = Fmt.calendar.startOfDay(for: .now) }
                             membershipStart = UnlockWindow.membershipStart ?? .now
                         }
                             .buttonStyle(.wPrimary)
@@ -98,9 +98,9 @@ struct BandView: View {
                     }
                 }
                 .tint(Palette.brand)
-                Text(band.benchmark
+                Text(tr(band.benchmark
                      ? "Wateen only listens: it records live heart rate next to the Whoop app and sends nothing to the band. It never downloads or clears history, so Whoop scores every night and you can compare. Turn on \"Broadcast Heart Rate\" in the Whoop app so the live stream is available."
-                     : "Wateen talks to the band itself and downloads history, which removes it from the band. Don't use this while the Whoop app is scoring your nights.")
+                     : "Wateen talks to the band itself and downloads history, which removes it from the band. Don't use this while the Whoop app is scoring your nights."))
                     .font(.caption).foregroundStyle(.wText2)
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -111,17 +111,17 @@ struct BandView: View {
                 VStack(alignment: .leading, spacing: Spacing.s) {
                     CardTitle(title: "Whoop month", symbol: "calendar", color: Palette.ai)
                     if UnlockWindow.membershipStart != nil {
-                        DatePicker("Membership started", selection: Binding(get: { membershipStart }, set: {
-                            membershipStart = $0; UnlockWindow.membershipStart = Calendar.current.startOfDay(for: $0)
-                        }), displayedComponents: .date)
+                        WDatePicker("Membership started", selection: Binding(get: { membershipStart }, set: {
+                            membershipStart = $0; UnlockWindow.membershipStart = Fmt.calendar.startOfDay(for: $0)
+                        }))
                         .font(.subheadline)
                         if let end = UnlockWindow.membershipEnd, let left = UnlockWindow.daysLeft(until: end) {
-                            row("Membership ends", tr(left == 1 ? "%@ · %lld day left" : "%@ · %lld days left", end.formatted(date: .abbreviated, time: .omitted), left))
+                            row("Membership ends", tr(left == 1 ? "%@ · %lld day left" : "%@ · %lld days left", end.wDate, left))
                         }
                     }
                     if let end = UnlockWindow.windowEnd, let left = UnlockWindow.daysLeft(until: end) {
                         row("Unlock window", tr(left == 1 ? "about %lld day left" : "about %lld days left", left))
-                        row("Last seen unlocked", UnlockWindow.lastUnlocked?.formatted(date: .abbreviated, time: .shortened))
+                        row("Last seen unlocked", UnlockWindow.lastUnlocked?.wDateTime)
                     }
                     Text("You'll get a reminder the day before and on the last day to sync the Whoop app and export your data. The unlock window is an estimate (about 45 days from when the band first unlocked).")
                         .font(.caption).foregroundStyle(.wText3)
@@ -136,7 +136,7 @@ struct BandView: View {
                     .accessibilityHidden(true)
                     .symbolEffect(.pulse, options: .repeating, isActive: band.liveBPM != nil)
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(band.liveBPM.map { "\($0) bpm" } ?? "—")
+                    Text(band.liveBPM.map { Fmt.bpm($0) } ?? "—")
                         .font(.title2.bold()).monospacedDigit().foregroundStyle(.wText)
                         .contentTransition(.numericText())
                     Text("Live heart rate").font(.caption).foregroundStyle(.wText2)
@@ -147,15 +147,15 @@ struct BandView: View {
             .animation(.snappy, value: band.liveBPM)
             .accessibilityElement(children: .ignore)
             .accessibilityLabel("Live heart rate")
-            .accessibilityValue(band.liveBPM.map { "\($0) bpm" } ?? tr("No data yet"))
+            .accessibilityValue(band.liveBPM.map { Fmt.bpm($0) } ?? tr("No data yet"))
         }
 
         Card {
             VStack(alignment: .leading, spacing: Spacing.s) {
                 CardTitle(title: "Sync", symbol: "arrow.triangle.2.circlepath", color: Palette.recovery)
                 row("Status", syncText)
-                row("Last sync", band.lastSync?.formatted(date: .abbreviated, time: .shortened))
-                row("Nights recorded", "\(insights.baseline.nights + (insights.night == nil ? 0 : 1))")
+                row("Last sync", band.lastSync?.wDateTime)
+                row("Nights recorded", String(insights.baseline.nights + (insights.night == nil ? 0 : 1)))
                 Button("Sync now") { band.syncNow() }
                     .buttonStyle(.wSecondary)
                     .disabled(band.phase != .connected || band.benchmark)
@@ -184,7 +184,7 @@ struct BandView: View {
         } message: { Text("Nights, baselines and raw files are deleted. This can't be undone.") }
 
         HStack {
-            Button(band.phase == .connected ? "Disconnect" : "Connect") {
+            Button(tr(band.phase == .connected ? "Disconnect" : "Connect")) {
                 band.phase == .connected ? band.disconnect() : band.resume()
             }
             .buttonStyle(.wSecondary)
@@ -226,14 +226,14 @@ struct BandView: View {
 
     private func refreshStorage() {
         let bytes = BandStore.shared.totalBytes
-        storage = bytes == 0 ? "" : tr("Using %@.", ByteCountFormatter.string(fromByteCount: Int64(bytes), countStyle: .file))
+        storage = bytes == 0 ? "" : tr("Using %@.", Fmt.bytes(Int64(bytes)))
     }
 
     private func row(_ label: String, _ value: String?) -> some View {
         HStack(alignment: .firstTextBaseline) {
-            Text(LocalizedStringKey(label)).font(.subheadline).foregroundStyle(.wText2)
+            Text(tr(label)).font(.subheadline).foregroundStyle(.wText2)
             Spacer()
-            Text(value ?? "—").font(.subheadline.weight(.semibold)).foregroundStyle(value == nil ? Palette.textTertiary : Palette.textPrimary)
+            Text(value.map { tr($0) } ?? "—").font(.subheadline.weight(.semibold)).foregroundStyle(value == nil ? Palette.textTertiary : Palette.textPrimary)
                 .multilineTextAlignment(.trailing)
         }
     }
@@ -254,7 +254,7 @@ struct FoundBands: View {
                     Image(systemName: "dot.radiowaves.right").foregroundStyle(Palette.activity)
                     Text(f.name).font(.subheadline.weight(.semibold)).foregroundStyle(.wText)
                     Spacer()
-                    Text(band.savedID == f.id && band.phase == .connecting ? "Connecting…" : "Pair")
+                    Text(tr(band.savedID == f.id && band.phase == .connecting ? "Connecting…" : "Pair"))
                         .font(.footnote.weight(.semibold)).foregroundStyle(Palette.activity)
                 }
                 .padding(.vertical, 8)

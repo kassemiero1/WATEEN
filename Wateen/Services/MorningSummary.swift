@@ -37,7 +37,7 @@ enum MorningSummary {
     /// One notification per wake-up, only for a night Wateen measured this morning.
     static func notifyIfNew(night: SleepNight, recovery: RecoveryScore) {
         guard UserDefaults.standard.bool(forKey: notifyKey), !night.isImported,
-              Calendar.current.isDateInToday(night.outOfBed), Date.now.timeIntervalSince(night.outOfBed) < 6 * 3600 else { return }
+              Fmt.calendar.isDateInToday(night.outOfBed), Date.now.timeIntervalSince(night.outOfBed) < 6 * 3600 else { return }
         let stamp = night.outOfBed.timeIntervalSince1970
         guard UserDefaults.standard.double(forKey: lastNotifiedKey) != stamp else { return }
         UserDefaults.standard.set(stamp, forKey: lastNotifiedKey)
@@ -49,13 +49,12 @@ enum MorningSummary {
     }
 
     static func sentence(score: Int, level: RecoveryScore.Level, asleep: Double) -> String {
-        let h = Int(asleep) / 60, m = Int(asleep) % 60
         let advice: String
         switch level {
         case .high: advice = tr("ready to push")
         case .medium: advice = tr("train with care")
         case .low: advice = tr("take it easy")
         }
-        return tr("Recovery %lld%%, %@. You slept %lld h %lld min.", score, advice, h, m)
+        return tr("Recovery %lld%%, %@. You slept %@.", score, advice, Fmt.spokenDuration(minutes: asleep))
     }
 }

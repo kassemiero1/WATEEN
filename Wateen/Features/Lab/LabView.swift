@@ -9,7 +9,12 @@ struct LabView: View {
         var id: Self { self }
     }
 
-    @State private var segment = Segment.trends
+    @State private var segment: Segment = {
+        #if DEBUG
+        if let s = UITestHook.arg("segment").flatMap(Segment.init(rawValue:)) { return s }
+        #endif
+        return .trends
+    }()
     @Query(sort: \IntakeEntry.date) private var entries: [IntakeEntry]
     @AppStorage(SettingsKey.caffeineHalfLife) private var halfLife = 5.0
     @ObservedObject private var insights = BandInsights.shared
@@ -22,7 +27,7 @@ struct LabView: View {
                 .padding(.top, -Spacing.xxs)
 
             Picker("Section", selection: $segment) {
-                ForEach(Segment.allCases) { Text(LocalizedStringKey($0.rawValue)).tag($0) }
+                ForEach(Segment.allCases) { Text(tr($0.rawValue)).tag($0) }
             }
             .pickerStyle(.segmented)
 
@@ -39,7 +44,7 @@ struct LabView: View {
                 ShareLink(item: CSVExport(entries: entries), preview: SharePreview("Wateen log.csv")) {
                     Image(systemName: "square.and.arrow.up")
                 }
-                .accessibilityLabel("Export your log as CSV")
+                .accessibilityLabel(tr("Export your log as CSV"))
             }
         }
     }
@@ -57,9 +62,9 @@ struct LabView: View {
                 HStack(alignment: .lastTextBaseline, spacing: 4) {
                     Text(hrvs.last.map { "\(Int($0.rounded()))" } ?? "—").metric(MetricSize.card)
                         .foregroundStyle(hrvs.isEmpty ? Palette.textTertiary : Palette.textPrimary)
-                    Text("ms").font(.caption).foregroundStyle(.wText2)
+                    Text(tr("ms")).font(.caption).foregroundStyle(.wText2)
                     if let b = insights.baseline.lnRMSSD {
-                        Text("usual \(Int(exp(b.mean - b.sd)))–\(Int(exp(b.mean + b.sd)))").font(.caption).foregroundStyle(.wText2)
+                        Text(tr("usual %lld–%lld", Int(exp(b.mean - b.sd)), Int(exp(b.mean + b.sd)))).font(.caption).foregroundStyle(.wText2)
                     }
                 }
                 if hrvs.count >= 2 {
@@ -86,7 +91,7 @@ struct LabView: View {
             Card {
                 VStack(alignment: .leading, spacing: 4) {
                     CardTitle(title: "Recovery", symbol: "circle.dashed", color: Palette.recovery)
-                    Text(recs.isEmpty ? "—" : "\(recs.reduce(0, +) / recs.count)%").metric(MetricSize.card)
+                    Text(recs.isEmpty ? "—" : Fmt.percent(Double(recs.reduce(0, +)) / Double(recs.count))).metric(MetricSize.card)
                         .foregroundStyle(recs.isEmpty ? Palette.textTertiary : Palette.textPrimary)
                     Text(recs.isEmpty ? tr("30-day average") : tr("30-day average, %lld days", recs.count)).font(.caption).foregroundStyle(.wText2)
                 }
@@ -100,20 +105,20 @@ struct LabView: View {
     @ViewBuilder private var data: some View {
         VStack(spacing: 0) {
             ShareLink(item: CSVExport(entries: entries), preview: SharePreview("Wateen log.csv")) {
-                dataRow("Export as CSV", "\(entries.count) entries", symbol: "doc.text")
+                dataRow("Export as CSV", tr("%lld entries", entries.count), symbol: "doc.text")
             }
             Divider().overlay(.wSeparator)
             NavigationLink { BandView() } label: {
-                dataRow("Raw band data", rawSize, symbol: "chevron.right")
+                dataRow("Raw band data", rawSize, symbol: "chevron.forward")
             }
             .buttonStyle(.plain)
             Divider().overlay(.wSeparator)
             NavigationLink { ComparisonView() } label: {
-                dataRow("Wateen vs Whoop", BandStore.shared.savedImport() == nil ? "Needs a Whoop export" : "Compare", symbol: "chevron.right")
+                dataRow("Wateen vs Whoop", BandStore.shared.savedImport() == nil ? "Needs a Whoop export" : "Compare", symbol: "chevron.forward")
             }
             .buttonStyle(.plain)
             Divider().overlay(.wSeparator)
-            dataRow("Algorithms", tr("Caffeine model v1 · %@ h half-life", String(format: "%.1f", halfLife)) + "\n" + tr("Sleep, recovery and strain v1 (open methods, estimates)"), symbol: nil)
+            dataRow("Algorithms", tr("Caffeine model v1 · %@ h half-life", Fmt.decimal(halfLife)) + "\n" + tr("Sleep, recovery and strain v1 (open methods, estimates)"), symbol: nil)
             Divider().overlay(.wSeparator)
             dataRow("Band", bandText, symbol: nil)
         }
@@ -124,7 +129,7 @@ struct LabView: View {
 
     private var rawSize: String {
         let bytes = BandStore.shared.totalBytes
-        return bytes == 0 ? "None yet" : ByteCountFormatter.string(fromByteCount: Int64(bytes), countStyle: .file)
+        return bytes == 0 ? tr("None yet") : Fmt.bytes(Int64(bytes))
     }
 
     private var bandText: String {
@@ -134,7 +139,7 @@ struct LabView: View {
 
     private func dataRow(_ title: String, _ value: String, symbol: String?) -> some View {
         HStack {
-            Text(LocalizedStringKey(title)).font(.subheadline).foregroundStyle(.wText)
+            Text(tr(title)).font(.subheadline).foregroundStyle(.wText)
             Spacer()
             Text(tr(value)).font(.footnote).foregroundStyle(.wText2).multilineTextAlignment(.trailing)
             if let symbol { Image(systemName: symbol).foregroundStyle(.wText2).accessibilityHidden(true) }

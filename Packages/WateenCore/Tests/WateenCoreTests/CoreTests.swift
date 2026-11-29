@@ -84,20 +84,58 @@ final class HijriTests: XCTestCase {
 }
 
 final class IntakeTests: XCTestCase {
-    func testCaffeinePeaksThenHalves() {
+    func testCaffeineCountsInFullThenHalves() {
         let model = CaffeineModel(halfLifeHours: 5)
         let t0 = Date(timeIntervalSinceReferenceDate: 0)
         let doses = [CaffeineDose(milligrams: 100, time: t0)]
-        XCTAssertEqual(model.amount(at: t0, doses: doses), 0)
-        let at45 = model.amount(at: t0.addingTimeInterval(45 * 60), doses: doses)
-        XCTAssertGreaterThan(at45, 85)
+        XCTAssertEqual(model.amount(at: t0, doses: doses), 100, accuracy: 0.01)
+        XCTAssertEqual(model.amount(at: t0.addingTimeInterval(-60), doses: doses), 0)
+        XCTAssertEqual(model.amount(at: t0.addingTimeInterval(5 * 3600), doses: doses), 50, accuracy: 0.01)
         let at6h = model.amount(at: t0.addingTimeInterval(6 * 3600), doses: doses)
         let at11h = model.amount(at: t0.addingTimeInterval(11 * 3600), doses: doses)
         XCTAssertEqual(at11h / at6h, 0.5, accuracy: 0.01)
         let below = model.timeBelow(50, after: t0, doses: doses)!
-        XCTAssertGreaterThan(below, t0.addingTimeInterval(4 * 3600))
-        XCTAssertLessThan(below, t0.addingTimeInterval(6 * 3600))
+        XCTAssertEqual(below.timeIntervalSince(t0) / 3600, 5, accuracy: 0.01)
         XCTAssertEqual(model.timeBelow(50, after: t0, doses: []), t0)
+    }
+
+    /// Mazen's evening: four coffees (380 mg) between 21:00 and 21:15, checked at 21:22.
+    func testEveningCoffeesShowWhatYouDrank() {
+        var cal = Calendar(identifier: .gregorian); cal.timeZone = TimeZone(identifier: "Asia/Riyadh")!
+        let at = { (h: Int, m: Int) in cal.date(from: DateComponents(year: 2026, month: 11, day: 28, hour: h, minute: m))! }
+        let doses = [0, 5, 10, 15].map { CaffeineDose(milligrams: 95, time: at(21, $0)) }
+        let model = CaffeineModel(halfLifeHours: 5)
+        let now = at(21, 22)
+        let level = model.amount(at: now, doses: doses)
+        XCTAssertGreaterThan(level, 360)   // not 19
+        XCTAssertLessThan(level, 380)
+        // A drink logged for later doesn't count yet.
+        XCTAssertEqual(model.amount(at: now, doses: doses + [CaffeineDose(milligrams: 200, time: at(23, 0))]), level, accuracy: 0.001)
+        // log2(~370/50) ≈ 2.9 half-lives ≈ 14.4 h: sleep-safe around 11:50 tomorrow.
+        let clear = model.timeBelow(50, after: now, doses: doses)!
+        let c = cal.dateComponents([.day, .hour], from: clear)
+        XCTAssertEqual(c.day, 29)
+        XCTAssertEqual(c.hour, 11)
+        XCTAssertLessThan(model.amount(at: clear, doses: doses), 50)
+        XCTAssertGreaterThan(model.amount(at: clear.addingTimeInterval(-120), doses: doses), 50)
+    }
+
+    func testLookbackCoversLongHalfLives() {
+        XCTAssertEqual(CaffeineModel(halfLifeHours: 5).lookback, 36 * 3600)
+        let slow = CaffeineModel(halfLifeHours: 8)
+        XCTAssertEqual(slow.lookback, 56 * 3600)
+        // 400 mg is under 1% left by the end of the window.
+        let t0 = Date(timeIntervalSinceReferenceDate: 0)
+        XCTAssertLessThan(slow.amount(at: t0.addingTimeInterval(slow.lookback), doses: [CaffeineDose(milligrams: 400, time: t0)]), 4)
+    }
+
+    /// The exact log from Mazen's screenshot: 430 mg between 21:20 and 21:21 showed 19 mg.
+    func testScreenshotLogReadsAbout430() {
+        var cal = Calendar(identifier: .gregorian); cal.timeZone = TimeZone(identifier: "Asia/Riyadh")!
+        let at = { (h: Int, m: Int) in cal.date(from: DateComponents(year: 2026, month: 11, day: 28, hour: h, minute: m))! }
+        let doses = [(80.0, 20), (80, 20), (30, 20), (135, 21), (105, 21)].map { CaffeineDose(milligrams: $0.0, time: at(21, $0.1)) }
+        let level = CaffeineModel(halfLifeHours: 5).amount(at: at(21, 24), doses: doses)
+        XCTAssertEqual(level, 430, accuracy: 5)
     }
 
     func testWaterTotalsAndFormat() {
@@ -169,12 +207,41 @@ final class NutritionTests: XCTestCase {
         XCTAssertEqual(w.kcal, 1270)
     }
 
+    /// Same man: cut 2210 kcal with 176 g protein, gain muscle 2980, bulk 3170.
+    func testTrainingGoals() {
+        func t(_ g: WeightGoal) -> EnergyTarget {
+            EnergyTarget(sex: .male, age: 30, heightCm: 180, weightKg: 80, activity: .moderate, goal: g)
+        }
+        XCTAssertEqual(t(.cut).kcal, 2210)
+        XCTAssertEqual(t(.cut).proteinG, 176)
+        XCTAssertEqual(t(.muscle).kcal, 2980)
+        XCTAssertEqual(t(.gain).kcal, 3170)
+        XCTAssertEqual(WeightGoal(rawValue: "gain"), .gain)   // saved "Gain" carries over as Bulk
+    }
+
+    func testFoodLibrary() {
+        let all = FoodLibrary.all
+        XCTAssertGreaterThan(all.count, 350)                      // every table row parsed
+        XCTAssertEqual(Set(all.map(\.id)).count, all.count)      // no duplicate name + serving
+        XCTAssertTrue(all.allSatisfy { $0.arabicName != nil && $0.arabicServing != nil && $0.category != nil })
+        XCTAssertTrue(all.allSatisfy { $0.kcal >= 0 && $0.protein >= 0 && $0.carbs >= 0 && $0.fat >= 0 })
+        // Energy roughly matches the macros (4/4/9), so no typo'd row slips in.
+        for f in all where f.kcal >= 60 {   // fibre-rich veg run high by 4/4/9
+            let est = f.protein * 4 + f.carbs * 4 + f.fat * 9
+            XCTAssertEqual(est / f.kcal, 1, accuracy: 0.3, "\(f.name) \(f.serving)")
+        }
+        XCTAssertEqual(all.first { $0.name == "Red Bull" }?.caffeine, 80)
+        XCTAssertNil(all.first { $0.name == "Apple" }?.caffeine)
+        XCTAssertEqual(FoodLibrary.search("بيض").first?.arabicName?.hasPrefix("بيض"), true)
+        XCTAssertFalse(FoodLibrary.search("pizza").isEmpty)
+    }
+
     func testArabicSearch() {
-        let kabsa = FoodLibrary.saudi.first { $0.name == "Chicken kabsa" }!
+        let kabsa = FoodLibrary.all.first { $0.name == "Chicken kabsa" }!
         XCTAssertTrue(kabsa.matches("كبسة"))
         XCTAssertTrue(kabsa.matches("كبسه"))   // ta marbuta typed as ha
         XCTAssertTrue(kabsa.matches("KABSA"))
-        XCTAssertTrue(FoodLibrary.saudi.first { $0.name == "Lamb mandi" }!.matches("مندي"))
+        XCTAssertTrue(FoodLibrary.all.first { $0.name == "Lamb mandi" }!.matches("مندي"))
         XCTAssertFalse(kabsa.matches("shawarma"))
     }
 

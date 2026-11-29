@@ -18,7 +18,10 @@ enum RamadanSchedule {
         case .off: return false
         case .automatic:
             let adj = d.integer(forKey: SettingsKey.hijriAdjustment)
-            return HijriDate(now, adjustmentDays: adj).isRamadan
+            guard HijriDate(now, adjustmentDays: adj).isRamadan else { return false }
+            // After iftar on the last day the next morning is Eid: no suhoor countdown.
+            let day = FastingDay(now: now, suhoorEndMinutes: suhoorEnd, iftarMinutes: iftar(on: now), calendar: Fmt.calendar)
+            return day.state == .fasting || HijriDate(day.fastStart, adjustmentDays: adj).isRamadan
         }
     }
 
@@ -31,16 +34,16 @@ enum RamadanSchedule {
     static func iftar(on date: Date = .now) -> Int {
         let v = UserDefaults.standard.object(forKey: SettingsKey.iftarTime) as? Int ?? -1
         if v >= 0 { return v }
-        let comps = Calendar.current.dateComponents([.year, .month, .day], from: date)
+        let comps = Fmt.calendar.dateComponents([.year, .month, .day], from: date)
         if let sunset = SunTimes(coordinates: riyadh, date: comps).sunset {
-            let c = Calendar.current.dateComponents([.hour, .minute], from: sunset)
+            let c = Fmt.calendar.dateComponents([.hour, .minute], from: sunset)
             return (c.hour ?? 17) * 60 + (c.minute ?? 45)
         }
         return 17 * 60 + 45
     }
 
     static func day(now: Date = .now) -> FastingDay {
-        FastingDay(now: now, suhoorEndMinutes: suhoorEnd, iftarMinutes: iftar(on: now))
+        FastingDay(now: now, suhoorEndMinutes: suhoorEnd, iftarMinutes: iftar(on: now), calendar: Fmt.calendar)
     }
 }
 
@@ -58,20 +61,20 @@ struct RamadanCard: View {
             VStack(alignment: .leading, spacing: Spacing.s) {
                 CardTitle(title: day.state == .fasting ? "Fasting" : "Ramadan · eating window", symbol: "moon.stars.fill", color: Palette.ai)
                 HStack(alignment: .lastTextBaseline, spacing: 6) {
-                    Text("\(h) h \(m) min").metric(MetricSize.card).foregroundStyle(.wText)
+                    Text(Fmt.duration(minutes: Double(h * 60 + m))).metric(MetricSize.card).foregroundStyle(.wText)
                         .contentTransition(.numericText())
-                    Text(day.state == .fasting ? "to iftar" : "until suhoor ends")
+                    Text(tr(day.state == .fasting ? "to iftar" : "until suhoor ends"))
                         .font(.subheadline).foregroundStyle(.wText2)
                 }
                 if let p = day.progress {
                     Meter(value: p, stops: CategoryGradient.ai, height: 8)
-                    Text("Iftar at \(day.iftar.formatted(date: .omitted, time: .shortened)).")
+                    Text(tr("Iftar at %@.", day.iftar.wTime))
                         .font(.footnote).foregroundStyle(.wText2)
                 } else {
                     let need = max(0, waterGoal - waterToday)
                     Text(need > 0
-                         ? tr("Suhoor ends at %@. About %@ of water to go, spread across the evening.", day.fastStart.formatted(date: .omitted, time: .shortened), Hydration.format(need))
-                         : tr("Suhoor ends at %@. Water goal reached.", day.fastStart.formatted(date: .omitted, time: .shortened)))
+                         ? tr("Suhoor ends at %@. About %@ of water to go, spread across the evening.", day.fastStart.wTime, Fmt.water(need))
+                         : tr("Suhoor ends at %@. Water goal reached.", day.fastStart.wTime))
                         .font(.footnote).foregroundStyle(.wText2)
                         .fixedSize(horizontal: false, vertical: true)
                 }
@@ -81,12 +84,20 @@ struct RamadanCard: View {
                         else { onLockScreen = await LiveActivities.startFasting(day) }
                     }
                 } label: {
-                    Label(onLockScreen ? "Remove from Lock Screen" : "Show on Lock Screen",
+                    Label(tr(onLockScreen ? "Remove from Lock Screen" : "Show on Lock Screen"),
                           systemImage: onLockScreen ? "xmark" : "lock.iphone")
                         .frame(maxWidth: .infinity)
                 }
                 .buttonStyle(.wSecondary)
+                .disabled(!onLockScreen && !LiveActivities.enabled)
+                if !LiveActivities.enabled {
+                    Text("Turn on Live Activities for Wateen in the iPhone's Settings to show this on the Lock Screen.")
+                        .font(.caption).foregroundStyle(.wText3)
+                }
             }
         }
+        // The activity can end on its own (iftar, or swiped away): keep the button honest.
+        .onAppear { onLockScreen = LiveActivities.isRunning(.fasting) }
+        .onChange(of: now) { onLockScreen = LiveActivities.isRunning(.fasting) }
     }
 }

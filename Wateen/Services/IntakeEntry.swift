@@ -42,3 +42,27 @@ extension Array where Element == IntakeEntry {
         filter { $0.kind == .water }.map { WaterEntry(milliliters: $0.amount, time: $0.date) }
     }
 }
+
+// MARK: - Names in the app's language
+
+extension IntakeEntry {
+    /// The entry's name in the app's language. Entries keep the name they were
+    /// logged with, so a built-in food logged in English shows its Arabic name
+    /// in Arabic (and the other way round), and presets go through the catalog.
+    var displayName: String { FoodNames.display(label) }
+}
+
+enum FoodNames {
+    private static let pairs: [(en: String, ar: String)] =
+        FoodLibrary.saudi.compactMap { f in f.arabicName.map { (f.name, $0) } }
+    private static let toArabic = Dictionary(pairs.map { ($0.en, $0.ar) }, uniquingKeysWith: { a, _ in a })
+    private static let toEnglish = Dictionary(pairs.map { ($0.ar, $0.en) }, uniquingKeysWith: { a, _ in a })
+
+    static func display(_ label: String) -> String {
+        if label == "Caffeine" { return tr("Caffeine (logged)") }
+        if AppLanguage.isArabic, let ar = toArabic[label] { return ar }
+        if !AppLanguage.isArabic, let en = toEnglish[label] { return en }
+        // Catalog lookup without formatting, so a "%" in a typed name is safe.
+        return L10n.bundle.localizedString(forKey: label, value: label, table: nil).latinDigits
+    }
+}

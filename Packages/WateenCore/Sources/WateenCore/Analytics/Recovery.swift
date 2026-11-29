@@ -18,6 +18,9 @@ import Foundation
 
 public struct Baseline: Sendable, Equatable {
     public let nights: Int
+    /// Good nights with HRV, and with resting heart rate (each needs 3).
+    public let hrvNights: Int
+    public let rhrNights: Int
     public let lnRMSSD: (mean: Double, sd: Double)?
     public let restingHR: (mean: Double, sd: Double)?
     public let skinTemp: Double?
@@ -29,6 +32,8 @@ public struct Baseline: Sendable, Equatable {
         nights = recent.count
         let ln = recent.compactMap(\.rmssd).filter { $0 > 0 }.map { log($0) }
         let rhr = recent.compactMap(\.restingHR)
+        hrvNights = ln.count
+        rhrNights = rhr.count
         func pair(_ x: [Double]) -> (Double, Double)? {
             guard x.count >= 3, let m = Stats.mean(x), let s = Stats.sd(x) else { return nil }
             return (m, max(s, 0.01))
@@ -88,7 +93,7 @@ public struct StrainScore: Sendable, Equatable {
             let hrr = max(0, min(1, (hr - restingHR) / max(1, hrMax - restingHR)))
             t += minutes * hrr * a * exp(b * hrr)
             let pct = hr / hrMax
-            if pct >= 0.5 { zones[min(4, Int((pct - 0.5) / 0.1))] += minutes }
+            if pct >= 0.5 { zones[min(4, Int(((pct - 0.5) / 0.1 + 1e-9).rounded(.down)))] += minutes }
         }
         trimp = t
         strain = (21 * (1 - exp(-t / 250)) * 10).rounded() / 10

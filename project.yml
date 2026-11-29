@@ -103,11 +103,30 @@ targets:
         CODE_SIGN_STYLE: Automatic
         SKIP_INSTALL: YES
 
+  # Arabic audit: renders every screen in Arabic and fails on leftover English.
+  WateenUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources:
+      - path: WateenUITests
+    dependencies:
+      - target: Wateen
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.wateen.uitests
+        GENERATE_INFOPLIST_FILE: YES
+        TARGETED_DEVICE_FAMILY: "1"
+        TEST_TARGET_NAME: Wateen
+
 schemes:
   Wateen:
     build:
       targets:
         Wateen: all
+    test:
+      config: Debug
+      targets:
+        - WateenUITests
     run:
       config: Debug
     archive:

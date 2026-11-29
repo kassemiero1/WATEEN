@@ -8,7 +8,8 @@ import WateenCore
 // MARK: - Add food
 //
 // One sheet for every way of logging a meal: search (your saved foods plus a
-// built-in list of Saudi and Arabic dishes, English or Arabic), scan a barcode
+// built-in library of a few hundred everyday foods and drinks, English or
+// Arabic, browsable by category), scan a barcode
 // (Open Food Facts), describe it in words or snap a photo (your own AI), or
 // type the numbers by hand. Everything lands in the same review form.
 
@@ -53,20 +54,37 @@ struct AddFoodSheet: View {
                         .onDelete { idx in for i in idx { context.delete(mine[i]) } }
                     }
                 }
-                let library = FoodLibrary.saudi.filter { $0.matches(query) }
-                if !library.isEmpty {
-                    Section {
-                        ForEach(library) { item in
-                            FoodRow(item: item) { review = Draft(item: item, estimate: true) }
+                if query.trimmingCharacters(in: .whitespaces).isEmpty {
+                    // Browse: one section per category.
+                    ForEach(FoodLibrary.categories, id: \.self) { category in
+                        Section {
+                            ForEach(FoodLibrary.all.filter { $0.category == category }) { item in
+                                FoodRow(item: item) { review = Draft(item: item, estimate: true) }
+                            }
+                        } header: {
+                            Text(tr(category))
+                        } footer: {
+                            if category == FoodLibrary.categories.last {
+                                Text("Typical portions. Recipes and brands vary, so treat these as estimates.")
+                            }
                         }
-                    } header: {
-                        Text("Saudi and Arabic dishes")
-                    } footer: {
-                        Text("Typical portions. Home cooking varies, so treat these as estimates.")
+                    }
+                } else {
+                    let library = FoodLibrary.search(query)
+                    if !library.isEmpty {
+                        Section {
+                            ForEach(library) { item in
+                                FoodRow(item: item) { review = Draft(item: item, estimate: true) }
+                            }
+                        } header: {
+                            Text("Foods and drinks")
+                        } footer: {
+                            Text("Typical portions. Recipes and brands vary, so treat these as estimates.")
+                        }
                     }
                 }
             }
-            .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .always), prompt: "Search foods, e.g. kabsa or كبسة")
+            .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .always), prompt: "Search foods and drinks, e.g. eggs or بيض")
             .navigationTitle("Add food")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -82,6 +100,10 @@ struct AddFoodSheet: View {
             .navigationDestination(item: $review) { draft in
                 FoodReviewForm(draft: draft) { final, save in
                     onLog(final.name.isEmpty ? "Meal" : final.name, final.kcal, final.protein, final.carbs, final.fat, final.date)
+                    // Coffees, teas, colas and energy drinks count toward caffeine too.
+                    if let mg = final.caffeine, mg > 0 {
+                        IntakeLogger(context: context).logCaffeine(mg, label: final.name, at: final.date)
+                    }
                     if save { remember(final) }
                     if let id = draft.savedID, let food = context.model(for: id) as? SavedFood {
                         food.lastUsed = .now; food.uses += 1
@@ -93,11 +115,18 @@ struct AddFoodSheet: View {
     }
 
     private func remember(_ d: Draft) {
-        let perServing = FoodItem(name: d.name, arabicName: d.arabicName, serving: d.serving,
+        let shown = d.name.trimmingCharacters(in: .whitespaces)
+        guard !shown.isEmpty else { return }
+        // In Arabic the form shows the Arabic name; keep the English one as the
+        // name so English mode and English search still work.
+        let name = (shown == d.arabicName && !d.englishName.isEmpty) ? d.englishName : shown
+        let perServing = FoodItem(name: name, arabicName: d.arabicName, serving: d.serving,
                                   kcal: d.kcal / max(d.servings, 0.25), protein: (d.protein ?? 0) / max(d.servings, 0.25),
                                   carbs: (d.carbs ?? 0) / max(d.servings, 0.25), fat: (d.fat ?? 0) / max(d.servings, 0.25),
                                   barcode: d.barcode, brand: d.brand)
-        if let existing = saved.first(where: { ($0.barcode != nil && $0.barcode == d.barcode) || $0.name == d.name }) {
+        // Same product: same barcode. Without a barcode: same name, also without one
+        // (so two brands' "Fresh Milk" don't replace each other).
+        if let existing = saved.first(where: { d.barcode != nil ? $0.barcode == d.barcode : ($0.barcode == nil && $0.name == name) }) {
             context.delete(existing)
         }
         let food = SavedFood(perServing)
@@ -109,7 +138,7 @@ struct AddFoodSheet: View {
         Button(action: action) {
             VStack(spacing: 6) {
                 Image(systemName: symbol).font(.title3.weight(.semibold)).foregroundStyle(color)
-                Text(LocalizedStringKey(title)).font(.caption.weight(.semibold)).foregroundStyle(.wText)
+                Text(tr(title)).font(.caption.weight(.semibold)).foregroundStyle(.wText)
             }
             .frame(maxWidth: .infinity, minHeight: 72)
             .background(.wSurface, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
@@ -122,6 +151,8 @@ struct AddFoodSheet: View {
 struct Draft: Hashable, Identifiable {
     var id = UUID()
     var name = ""
+    /// The library or saved English name, kept when the form shows Arabic.
+    var englishName = ""
     var arabicName: String?
     var serving = "1 serving"
     var servings = 1.0
@@ -131,6 +162,9 @@ struct Draft: Hashable, Identifiable {
     var fat: Double?
     var barcode: String?
     var brand: String?
+    var arabicServing: String?
+    /// Caffeine in mg for the amount eaten (built-in drinks).
+    var caffeine: Double?
     var note: String?
     var estimate = false
     var date = Date.now
@@ -141,9 +175,11 @@ struct Draft: Hashable, Identifiable {
     init() {}
 
     init(item: FoodItem, estimate: Bool = false, savedID: PersistentIdentifier? = nil) {
-        name = item.name; arabicName = item.arabicName; serving = item.serving
+        name = AppLanguage.isArabic ? (item.arabicName ?? item.name) : item.name; englishName = item.name
+        arabicName = item.arabicName; serving = item.serving
         kcal = item.kcal; protein = item.protein; carbs = item.carbs; fat = item.fat
         barcode = item.barcode; brand = item.brand
+        arabicServing = item.arabicServing; caffeine = item.caffeine
         self.estimate = estimate; self.savedID = savedID; base = item
     }
 
@@ -152,11 +188,37 @@ struct Draft: Hashable, Identifiable {
         note = e.note; estimate = true; serving = "as described"
     }
 
+    /// Scales what's in the form, so numbers the user corrected stay corrected.
     mutating func rescale(to n: Double) {
+        let old = servings
         servings = n
-        guard let b = base else { return }
-        kcal = (b.kcal * n).rounded(); protein = (b.protein * n).rounded()
-        carbs = (b.carbs * n).rounded(); fat = (b.fat * n).rounded()
+        guard let b = base, old > 0 else { return }
+        let f = n / old
+        kcal = (kcal * f).rounded()
+        protein = protein.map { ($0 * f * 10).rounded() / 10 }
+        carbs = carbs.map { ($0 * f * 10).rounded() / 10 }
+        fat = fat.map { ($0 * f * 10).rounded() / 10 }
+        caffeine = b.caffeine.map { ($0 * n).rounded() }
+    }
+
+    /// "100 g" or "100 ml" servings (Open Food Facts): pick the amount in grams or ml.
+    var per100Unit: String? {
+        let m = serving.wholeMatch(of: #/100 ?(g|ml)/#)
+        return m.map { String($0.1) }
+    }
+
+    /// The serving in the app's language.
+    var shownServing: String { FoodItem.shownServing(serving, arabic: arabicServing) }
+}
+
+extension FoodItem {
+    /// The serving in the app's language: the library's own Arabic when there
+    /// is one, otherwise the catalog or a unit swap.
+    var shownServing: String { Self.shownServing(serving, arabic: arabicServing) }
+
+    static func shownServing(_ serving: String, arabic: String?) -> String {
+        if AppLanguage.isArabic, let arabic { return arabic }
+        return Fmt.serving(serving)
     }
 }
 
@@ -168,14 +230,18 @@ struct FoodRow: View {
             HStack(spacing: Spacing.s) {
                 VStack(alignment: .leading, spacing: 2) {
                     HStack(spacing: 6) {
-                        Text(item.name).font(.subheadline.weight(.semibold)).foregroundStyle(.wText)
-                        if let ar = item.arabicName { Text(ar).font(.subheadline).foregroundStyle(.wText2) }
+                        if AppLanguage.isArabic, let ar = item.arabicName {
+                            Text(ar).font(.subheadline.weight(.semibold)).foregroundStyle(.wText)
+                        } else {
+                            Text(item.name).font(.subheadline.weight(.semibold)).foregroundStyle(.wText)
+                            if let ar = item.arabicName { Text(ar).font(.subheadline).foregroundStyle(.wText2) }
+                        }
                     }
-                    Text([item.brand, item.serving].compactMap { $0 }.joined(separator: " · "))
+                    Text([item.brand, item.shownServing].compactMap { $0 }.joined(separator: " · "))
                         .font(.caption).foregroundStyle(.wText2)
                 }
                 Spacer()
-                Text("\(Int(item.kcal))").font(.subheadline.weight(.bold)).monospacedDigit().foregroundStyle(.wText)
+                Text(Fmt.number(item.kcal)).font(.subheadline.weight(.bold)).monospacedDigit().foregroundStyle(.wText)
                 Text("kcal").font(.caption).foregroundStyle(.wText3)
             }
         }
@@ -184,6 +250,23 @@ struct FoodRow: View {
 }
 
 // MARK: - Review form
+
+/// Checks typed meal numbers before they reach the log: no negatives and no
+/// runaway values (a pasted "-500" would subtract from the day; 19 digits
+/// would overflow on display).
+enum MealValues {
+    static let maxKcal = 20_000.0
+    static let maxGrams = 2_000.0
+    /// No grouping, so "1,5" isn't read as 15.
+    static let format = FloatingPointFormatStyle<Double>.number.grouping(.never)
+
+    static func valid(kcal: Double, _ macros: Double?...) -> Bool {
+        guard kcal.isFinite, (0...maxKcal).contains(kcal) else { return false }
+        return macros.allSatisfy { m in m.map { $0.isFinite && (0...maxGrams).contains($0) } ?? true }
+    }
+
+    static var hint: String { tr("Calories go up to 20,000 and each macro up to 2,000 g, with no negatives.") }
+}
 
 struct FoodReviewForm: View {
     @State var draft: Draft
@@ -195,13 +278,25 @@ struct FoodReviewForm: View {
             Section {
                 TextField("What did you eat?", text: $draft.name)
                 if draft.base != nil {
-                    Stepper(value: Binding(get: { draft.servings }, set: { draft.rescale(to: $0) }), in: 0.5...10, step: 0.5) {
-                        LabeledContent("Servings", value: "\(draft.servings.formatted()) × \(draft.serving)")
+                    if let unit = draft.per100Unit {
+                        // Per 100 g/ml: choose the amount, 10 at a time (a 330 ml can works).
+                        Stepper(value: Binding(get: { (draft.servings * 100).rounded() }, set: { draft.rescale(to: $0 / 100) }), in: 10...2000, step: 10) {
+                            LabeledContent(tr("Amount"), value: unit == "ml" ? Fmt.ml(draft.servings * 100) : Fmt.grams(draft.servings * 100))
+                        }
+                    } else {
+                        Stepper(value: Binding(get: { draft.servings }, set: { draft.rescale(to: $0) }), in: 0.5...10, step: 0.5) {
+                            LabeledContent("Servings", value: Fmt.decimal(draft.servings, draft.servings == draft.servings.rounded() ? 0 : 1) + " × " + draft.shownServing)
+                        }
                     }
                 }
                 number("Calories", $draft.kcal, unit: "kcal")
+                if let mg = draft.caffeine, mg > 0 {
+                    LabeledContent(tr("Caffeine"), value: Fmt.mg(mg))
+                }
             } footer: {
-                if let note = draft.note { Text(tr(note)) }
+                if !MealValues.valid(kcal: draft.kcal, draft.protein, draft.carbs, draft.fat) && draft.kcal != 0 {
+                    Text(MealValues.hint)
+                } else if let note = draft.note { Text(tr(note)) }
                 else if draft.estimate { Text("Estimate. Adjust the numbers if you know better.") }
             }
             Section("Macros") {
@@ -210,15 +305,15 @@ struct FoodReviewForm: View {
                 optionalNumber("Fat", $draft.fat)
             }
             Section {
-                DatePicker("Time", selection: $draft.date, in: ...Date.now.addingTimeInterval(60), displayedComponents: [.date, .hourAndMinute])
+                WDatePicker("Time", selection: $draft.date, maximum: Date.now.addingTimeInterval(60), mode: .dateAndTime)
                 if draft.savedID == nil { Toggle("Save to My foods", isOn: $save) }
             }
         }
-        .navigationTitle(draft.estimate ? "Check the estimate" : "Log food")
+        .navigationTitle(tr(draft.estimate ? "Check the estimate" : "Log food"))
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .confirmationAction) {
-                Button("Log") { onLog(draft, save) }.bold().disabled(draft.kcal <= 0 && draft.name.isEmpty)
+                Button("Log") { onLog(draft, save) }.bold().disabled(draft.kcal <= 0 || !MealValues.valid(kcal: draft.kcal, draft.protein, draft.carbs, draft.fat))
             }
         }
         .onAppear { if draft.barcode != nil && draft.savedID == nil { save = true } }
@@ -226,21 +321,21 @@ struct FoodReviewForm: View {
 
     private func number(_ title: String, _ value: Binding<Double>, unit: String) -> some View {
         HStack {
-            Text(LocalizedStringKey(title))
+            Text(tr(title))
             Spacer()
-            TextField("0", value: value, format: .number).keyboardType(.decimalPad)
+            TextField("0", value: value, format: MealValues.format).keyboardType(.decimalPad)
                 .multilineTextAlignment(.trailing).frame(maxWidth: 100)
-            Text(unit).foregroundStyle(.secondary)
+            Text(tr(unit)).foregroundStyle(.secondary)
         }
     }
 
     private func optionalNumber(_ title: String, _ value: Binding<Double?>) -> some View {
         HStack {
-            Text(LocalizedStringKey(title))
+            Text(tr(title))
             Spacer()
-            TextField("0", value: value, format: .number).keyboardType(.decimalPad)
+            TextField("0", value: value, format: MealValues.format).keyboardType(.decimalPad)
                 .multilineTextAlignment(.trailing).frame(maxWidth: 100)
-            Text("g").foregroundStyle(.secondary)
+            Text(tr("g")).foregroundStyle(.secondary)
         }
     }
 }
@@ -253,6 +348,8 @@ struct BarcodeLookupSheet: View {
     @State private var code = ""
     @State private var looking = false
     @State private var message: String?
+    /// Set when the code isn't in Open Food Facts, to offer logging it by hand.
+    @State private var notFound: String?
 
     var body: some View {
         NavigationStack {
@@ -278,6 +375,12 @@ struct BarcodeLookupSheet: View {
                 }
                 if looking { ProgressView(tr("Looking up %@…", code)) }
                 if let message { Text(tr(message)).font(.footnote).foregroundStyle(.wText2).multilineTextAlignment(.center) }
+                if let missing = notFound {
+                    Button("Enter it by hand") {
+                        onFound(FoodItem(name: "", serving: "1 serving", kcal: 0, protein: 0, carbs: 0, fat: 0, barcode: missing))
+                    }
+                    .buttonStyle(.wSecondary)
+                }
                 Spacer()
             }
             .padding(Spacing.gutter)
@@ -290,7 +393,7 @@ struct BarcodeLookupSheet: View {
 
     private func lookup() async {
         guard let url = OpenFoodFacts.productURL(barcode: code) else { message = "That doesn't look like a barcode."; return }
-        looking = true; message = nil
+        looking = true; message = nil; notFound = nil
         defer { looking = false }
         var request = URLRequest(url: url)
         request.setValue("Wateen/0.1 (personal iOS app)", forHTTPHeaderField: "User-Agent")
@@ -298,8 +401,8 @@ struct BarcodeLookupSheet: View {
             let (data, _) = try await URLSession.shared.data(for: request)
             if let item = OpenFoodFacts.parse(data, barcode: code) { onFound(item) }
             else {
-                message = "Not in Open Food Facts yet. Log it with Manual or Photo, and save it to My foods so the next scan finds it."
-                onFound(FoodItem(name: "", serving: "1 serving", kcal: 0, protein: 0, carbs: 0, fat: 0, barcode: code))
+                message = "Not in Open Food Facts yet. Enter it by hand and save it to My foods so the next scan finds it."
+                notFound = code
             }
         } catch {
             message = "Couldn't reach Open Food Facts. Check the Wi-Fi."
@@ -353,7 +456,7 @@ struct DescribeMealSheet: View {
                     TextField("e.g. a plate of chicken kabsa and a laban, or نص دجاج مع رز", text: $text, axis: .vertical)
                         .lineLimit(3...6)
                 } footer: {
-                    Text(error ?? "Your AI estimates calories and macros. English or Arabic both work.")
+                    Text(tr(error ?? "Your AI estimates calories and macros. English or Arabic both work."))
                         .foregroundStyle(error == nil ? Color.secondary : Palette.alert)
                 }
             }
@@ -377,7 +480,7 @@ struct DescribeMealSheet: View {
         do {
             let reply = try await client.complete(system: MealEstimate.instructions + (AppLanguage.isArabic ? "\nWrite \"name\" and \"note\" in natural Saudi Arabic (e.g. \"كبسة دجاج ولبن\", \"افترضت صحن متوسط\"), not formal Arabic." : ""),
                                                   messages: [AIMessage(role: .user, text: text)], maxTokens: 3000, effort: "low")
-            guard let e = MealEstimate.parse(reply) else { error = "The AI's answer wasn't readable. Try again."; return }
+            guard let e = MealEstimate.parse(reply.latinDigits) else { error = "The AI's answer wasn't readable. Try again."; return }
             onEstimate(Draft(estimate: e))
         } catch {
             self.error = aiErrorText(error)
@@ -427,7 +530,7 @@ struct PhotoMealSheet: View {
                     Button { Task { await run() } } label: {
                         HStack {
                             if working { WateenSpinner(size: 18) }
-                            Text(working ? "Estimating…" : "Estimate")
+                            Text(tr(working ? "Estimating…" : "Estimate"))
                         }
                             .frame(maxWidth: .infinity)
                     }
@@ -463,7 +566,7 @@ struct PhotoMealSheet: View {
             let prompt = "Estimate this meal." + (extra.isEmpty ? "" : " Note from me: \(extra)")
             let reply = try await client.complete(system: MealEstimate.instructions + (AppLanguage.isArabic ? "\nWrite \"name\" and \"note\" in natural Saudi Arabic (e.g. \"كبسة دجاج ولبن\", \"افترضت صحن متوسط\"), not formal Arabic." : ""),
                                                   messages: [AIMessage(role: .user, text: prompt, image: jpeg)], maxTokens: 3000, effort: "low")
-            guard let e = MealEstimate.parse(reply) else { error = "The AI's answer wasn't readable. Try again."; return }
+            guard let e = MealEstimate.parse(reply.latinDigits) else { error = "The AI's answer wasn't readable. Try again."; return }
             onEstimate(Draft(estimate: e))
         } catch {
             self.error = aiErrorText(error)

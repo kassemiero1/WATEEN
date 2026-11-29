@@ -60,7 +60,7 @@ extension SettingsKey {
     /// Age from the stored birth year.
     static var age: Int {
         let year = UserDefaults.standard.object(forKey: birthYear) as? Int ?? 1995
-        return max(14, Calendar.current.component(.year, from: .now) - year)
+        return max(14, Fmt.calendar.component(.year, from: .now) - year)
     }
 }
 

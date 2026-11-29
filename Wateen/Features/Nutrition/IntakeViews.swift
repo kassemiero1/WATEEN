@@ -40,8 +40,10 @@ struct IntakeSummary: View {
     @State private var logged = 0
 
     var body: some View {
-        let recent = entries.filter { $0.date > now.addingTimeInterval(-36 * 3600) }
-        let caffeineNow = CaffeineModel(halfLifeHours: halfLife).amount(at: now, doses: recent.caffeineDoses)
+        let now = max(self.now, Date.now)
+        let model = CaffeineModel(halfLifeHours: halfLife)
+        let recent = entries.filter { $0.date > now.addingTimeInterval(-model.lookback) }
+        let caffeineNow = model.amount(at: now, doses: recent.caffeineDoses)
         let water = Hydration.total(recent.waterEntries, on: now)
 
         VStack(alignment: .leading, spacing: Spacing.s) {
@@ -51,8 +53,8 @@ struct IntakeSummary: View {
                     VStack(alignment: .leading, spacing: Spacing.xs) {
                         Text("Caffeine").capsLabel()
                         HStack(alignment: .lastTextBaseline, spacing: 4) {
-                            Text("\(Int(caffeineNow.rounded()))").metric(MetricSize.card).foregroundStyle(.wText)
-                            Text("mg").capsLabel()
+                            Text(verbatim: String(Int(caffeineNow.rounded()))).metric(MetricSize.card).foregroundStyle(.wText)
+                            Text(tr("mg")).capsLabel()
                         }
                         Text("in body now").font(.footnote).foregroundStyle(.wText2)
                         Button {
@@ -62,15 +64,15 @@ struct IntakeSummary: View {
                             Label("Coffee", systemImage: "plus").frame(maxWidth: .infinity)
                         }
                         .buttonStyle(.wSecondary)
-                        .accessibilityLabel("Log a coffee, 95 milligrams")
+                        .accessibilityLabel(tr("Log a coffee, 95 milligrams"))
                     }
                 }
                 Card {
                     VStack(alignment: .leading, spacing: Spacing.xs) {
                         Text("Water").capsLabel()
                         HStack(alignment: .lastTextBaseline, spacing: 4) {
-                            Text(String(format: "%.1f", water / 1000)).metric(MetricSize.card).foregroundStyle(.wText)
-                            Text("/ \(String(format: "%.1f", waterGoal / 1000)) L").capsLabel()
+                            Text(Fmt.litresNumber(water)).metric(MetricSize.card).foregroundStyle(.wText)
+                            Text("/ " + Fmt.water(waterGoal)).capsLabel()
                         }
                         Meter(value: water / max(waterGoal, 1), stops: CategoryGradient.water, height: 6)
                             .padding(.vertical, 5)
@@ -81,7 +83,7 @@ struct IntakeSummary: View {
                             Label("250 ml", systemImage: "plus").frame(maxWidth: .infinity)
                         }
                         .buttonStyle(.wSecondary)
-                        .accessibilityLabel("Log 250 millilitres of water")
+                        .accessibilityLabel(tr("Log 250 millilitres of water"))
                     }
                 }
             }
@@ -117,9 +119,9 @@ struct CustomCaffeineSheet: View {
         NavigationStack {
             Form {
                 Stepper(value: $mg, in: 5...500, step: 5) {
-                    LabeledContent("Amount", value: "\(Int(mg)) mg")
+                    LabeledContent("Amount", value: Fmt.mg(mg))
                 }
-                DatePicker("Time", selection: $date, in: ...Date.now.addingTimeInterval(60), displayedComponents: [.date, .hourAndMinute])
+                WDatePicker("Time", selection: $date, maximum: Date.now.addingTimeInterval(60), mode: .dateAndTime)
             }
             .navigationTitle("Log caffeine")
             .navigationBarTitleDisplayMode(.inline)

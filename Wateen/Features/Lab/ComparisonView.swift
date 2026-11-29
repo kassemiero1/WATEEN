@@ -42,14 +42,14 @@ struct ComparisonView: View {
                 Section("Day by day (Whoop / Wateen)") {
                     ForEach(rows) { r in
                         VStack(alignment: .leading, spacing: 4) {
-                            Text(r.day.formatted(.dateTime.weekday(.abbreviated).day().month(.abbreviated)))
+                            Text(r.day.wFormatted(.dateTime.weekday(.abbreviated).day().month(.abbreviated)))
                                 .font(.subheadline.weight(.semibold))
                             Grid(alignment: .leading, horizontalSpacing: Spacing.m, verticalSpacing: 2) {
-                                pair("Recovery", r.whoop.recovery, r.wateen.recovery, "%.0f")
-                                pair("HRV", r.whoop.hrv, r.wateen.hrv, "%.0f ms")
-                                pair("Resting HR", r.whoop.restingHR, r.wateen.restingHR, "%.0f")
-                                pair("Sleep", r.whoop.sleepHours, r.wateen.sleepHours, "%.1f h")
-                                pair("Strain", r.whoop.strain, r.wateen.strain, "%.1f")
+                                pair("Recovery", r.whoop.recovery, r.wateen.recovery) { Fmt.percent($0) }
+                                pair("HRV", r.whoop.hrv, r.wateen.hrv) { Fmt.ms($0) }
+                                pair("Resting HR", r.whoop.restingHR, r.wateen.restingHR) { Fmt.bpm($0) }
+                                pair("Sleep", r.whoop.sleepHours, r.wateen.sleepHours) { Fmt.duration(hours: $0) }
+                                pair("Strain", r.whoop.strain, r.wateen.strain) { Fmt.decimal($0) }
                             }
                             .font(.caption).monospacedDigit()
                         }
@@ -63,21 +63,28 @@ struct ComparisonView: View {
         .task { load() }
     }
 
-    @ViewBuilder private func pair(_ name: String, _ a: Double?, _ b: Double?, _ fmt: String) -> some View {
+    @ViewBuilder private func pair(_ name: String, _ a: Double?, _ b: Double?, _ fmt: (Double) -> String) -> some View {
         if a != nil || b != nil {
             GridRow {
-                Text(LocalizedStringKey(name)).foregroundStyle(.wText2)
-                Text(a.map { String(format: fmt, $0) } ?? "—").foregroundStyle(.wText)
-                Text(b.map { String(format: fmt, $0) } ?? "—").foregroundStyle(Palette.ai)
+                Text(tr(name)).foregroundStyle(.wText2)
+                Text(a.map(fmt) ?? "—").foregroundStyle(.wText)
+                Text(b.map(fmt) ?? "—").foregroundStyle(Palette.ai)
             }
         }
     }
 
     private func detail(_ a: MetricAgreement) -> String {
-        let unit = a.unit.isEmpty ? "" : " \(a.unit)"
-        let sign = a.meanDiff >= 0 ? "+" : "−"
-        var s = tr("Wateen reads %@ on average, typically %@ apart", sign + String(format: "%.1f", abs(a.meanDiff)) + unit, String(format: "%.1f", a.meanAbsDiff) + unit)
-        if let r = a.correlation { s += String(format: " · r = %.2f", r) }
+        let unit = a.unit.isEmpty ? "" : " " + tr(a.unit)
+        let mean: String, spread: String
+        if a.unit == "h" {
+            mean = (a.meanDiff >= 0 ? "+" : "−") + Fmt.duration(hours: abs(a.meanDiff))
+            spread = Fmt.duration(hours: a.meanAbsDiff)
+        } else {
+            mean = Fmt.signed(a.meanDiff) + unit
+            spread = Fmt.decimal(a.meanAbsDiff) + unit
+        }
+        var s = tr("Wateen reads %@ on average, typically %@ apart", mean, spread)
+        if let r = a.correlation { s += " · " + tr("r = %@", Fmt.decimal(r, 2)) }
         return s
     }
 

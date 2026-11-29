@@ -19,13 +19,24 @@ enum Backup {
     }
 
     enum BackupError: LocalizedError {
-        case notBackup
-        var errorDescription: String? { tr("That isn't a Wateen backup.") }
+        case notBackup, newerVersion
+        var errorDescription: String? {
+            switch self {
+            case .notBackup: tr("That isn't a Wateen backup.")
+            case .newerVersion: tr("This backup is from a newer Wateen. Install the latest build first.")
+            }
+        }
+    }
+
+    /// Settings that belong to this iPhone, not to the person: never carried over.
+    static func isDeviceKey(_ k: String) -> Bool {
+        k.hasPrefix("demo.") || k.hasPrefix("health.signingBlocked") || k.hasPrefix("Apple") || k.hasPrefix("NS")
+            || ["band.peripheralID", "band.lastSync", SettingsKey.aiConnected].contains(k)
     }
 
     @MainActor
     static func export(context: ModelContext, includeRaw: Bool) throws -> URL {
-        let day = Date.now.formatted(.iso8601.year().month().day())
+        let day = Date.now.formatted(Date.ISO8601FormatStyle(timeZone: .current).year().month().day())   // Riyadh date, not UTC
         let url = FileManager.default.temporaryDirectory.appendingPathComponent("Wateen-backup-\(day).zip")
         try? FileManager.default.removeItem(at: url)
         let zip = try ZipWriter(url: url)
@@ -45,7 +56,8 @@ enum Backup {
                  carbs: $0.carbs, fat: $0.fat, barcode: $0.barcode, brand: $0.brand, lastUsed: $0.lastUsed, uses: $0.uses)
         }))
 
-        if let id = Bundle.main.bundleIdentifier, let prefs = UserDefaults.standard.persistentDomain(forName: id) {
+        if let id = Bundle.main.bundleIdentifier, let all = UserDefaults.standard.persistentDomain(forName: id) {
+            let prefs = all.filter { !isDeviceKey($0.key) }
             try zip.add(name: "settings.plist",
                         data: PropertyListSerialization.data(fromPropertyList: prefs, format: .binary, options: 0))
         }
@@ -68,9 +80,13 @@ enum Backup {
         let dec = JSONDecoder()
         dec.dateDecodingStrategy = .iso8601
         guard let m = files["manifest.json"], let manifest = try? dec.decode(Manifest.self, from: m) else { throw BackupError.notBackup }
+        guard manifest.version <= 1 else { throw BackupError.newerVersion }
+        // Read everything first, so a bad file can't leave a half-restored phone.
+        let intake = try files["intake.json"].map { try dec.decode([Intake].self, from: $0) }
+        let foods = try files["foods.json"].map { try dec.decode([Food].self, from: $0) }
+        let prefs = try files["settings.plist"].map { try PropertyListSerialization.propertyList(from: $0, format: nil) as? [String: Any] }
 
-        if let d = files["intake.json"] {
-            let items = try dec.decode([Intake].self, from: d)
+        if let items = intake {
             try context.delete(model: IntakeEntry.self)
             for i in items {
                 let e = IntakeEntry(kind: IntakeEntry.Kind(rawValue: i.kind) ?? .water, amount: i.amount, date: i.date,
@@ -79,8 +95,7 @@ enum Backup {
                 context.insert(e)
             }
         }
-        if let d = files["foods.json"] {
-            let items = try dec.decode([Food].self, from: d)
+        if let items = foods {
             try context.delete(model: SavedFood.self)
             for f in items {
                 let s = SavedFood(FoodItem(name: f.name, arabicName: f.arabicName, serving: f.serving, kcal: f.kcal,
@@ -91,16 +106,20 @@ enum Backup {
         }
         try context.save()
 
-        if let d = files["settings.plist"],
-           let prefs = try PropertyListSerialization.propertyList(from: d, format: nil) as? [String: Any] {
-            for (k, v) in prefs { UserDefaults.standard.set(v, forKey: k) }
+        if let prefs = prefs ?? nil {
+            for (k, v) in prefs where !isDeviceKey(k) { UserDefaults.standard.set(v, forKey: k) }
         }
+        // API keys live in this iPhone's Keychain: connected only if one is there.
+        UserDefaults.standard.set(!AIStore.key(for: AIStore.provider).isEmpty, forKey: SettingsKey.aiConnected)
 
         let bandFiles = files.filter { $0.key.hasPrefix("band/") }
         if !bandFiles.isEmpty {
             BandStore.shared.eraseAll()
             for (name, data) in bandFiles {
-                let dest = BandStore.shared.realFolder.appendingPathComponent(String(name.dropFirst(5)))
+                // Plain file names only: no "band/../../" paths out of the folder.
+                let leaf = String(name.dropFirst(5))
+                guard !leaf.isEmpty, (leaf as NSString).lastPathComponent == leaf, leaf != "..", leaf != "." else { continue }
+                let dest = BandStore.shared.realFolder.appendingPathComponent(leaf)
                 try data.write(to: dest, options: .atomic)
             }
         }
