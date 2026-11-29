@@ -395,9 +395,9 @@ fun WSwitch(checked: Boolean, enabled: Boolean = true, tint: Color = SwitchGreen
             .background(if (checked) tint else if (c.dark) Color(0xFF39393D) else Color(0xFFE9E9EB))
             .clickable(enabled = enabled, role = Role.Switch) { onChange(!checked) },
     ) {
-        val dir = androidx.compose.ui.platform.LocalLayoutDirection.current
+        // offset() already mirrors in Arabic, like the iPhone's switch.
         val shift = (20 * x).dp
-        Box(Modifier.padding(2.dp).offset(x = if (dir == androidx.compose.ui.unit.LayoutDirection.Rtl) -shift else shift).size(27.dp)
+        Box(Modifier.padding(2.dp).offset(x = shift).size(27.dp)
             .shadow(2.dp, CircleShape).clip(CircleShape).background(Color.White))
     }
 }

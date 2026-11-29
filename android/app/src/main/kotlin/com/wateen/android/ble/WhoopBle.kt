@@ -400,7 +400,7 @@ class WhoopBle {
         sync = SyncStatus.Done(records, now)
         onNewData?.invoke()
         // The band clears an alarm once it fires, and alarms set before pairing never reached it: re-arm after every sync.
-        if (S.alarmOn) BandAlarmSync.applyLater()
+        if (S.alarmOn) com.wateen.android.alarm.BandAlarmSync.applyLater()
     }
 
     /** Signs that the Whoop membership just started: switch to listening. */

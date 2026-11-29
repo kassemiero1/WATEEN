@@ -325,14 +325,16 @@ fun SleepScreen() {
     }
 }
 
-private fun sleepNote(night: SleepNight?): String = tr(when {
+private fun sleepNote(night: SleepNight?): String {
+    if (night?.qualityNote != null) return localizedQualityNote(night)!!
+    return tr(when {
     night == null -> "Wear the band tonight. After the first night you'll see stages and time asleep. Patterns need about two weeks."
-    night.qualityNote != null -> return localizedQualityNote(night)!!
     night.liveOnly == true -> "Measured from live heart rate only (the band's history isn't available), so sleep times and stages are rougher than usual."
     night.source == "whoop" -> "Imported from Whoop: these are Whoop's numbers."
     night.source == "apple" -> "Imported from Apple Health: these are its sleep stages."
     else -> "Stages are estimated from heart rate, HRV and stillness, not brain waves. Treat them as a guide, and watch the trend."
-})
+    })
+}
 
 fun localizedQualityNote(n: SleepNight): String? {
     val cov = n.coverage
