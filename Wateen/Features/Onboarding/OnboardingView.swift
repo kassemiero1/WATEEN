@@ -181,6 +181,8 @@ struct OnboardingView: View {
                 .font(.footnote).foregroundStyle(.wText3)
                 .multilineTextAlignment(.center)
         }
+        // Room between the privacy line and the Get started button.
+        .padding(.bottom, Spacing.l)
     }
 
     private var sexStep: some View {

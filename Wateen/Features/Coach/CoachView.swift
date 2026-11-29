@@ -27,7 +27,7 @@ struct CoachView: View {
                     Text(connected ? tr("Talking to %@ about your own data", assistantName) : tr("Explains your own data, with evidence"))
                         .font(.footnote.weight(.semibold)).foregroundStyle(.wText2)
                 }
-                .padding(.top, -Spacing.m)
+                .padding(.top, -Spacing.xs)
 
                 WeeklySummaryCard(entries: entries) {
                     send(tr(CoachContext.weeklyReportPrompt))

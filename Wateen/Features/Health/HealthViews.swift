@@ -30,7 +30,7 @@ struct HealthView: View {
         Screen(title: "Health") {
             Text("Recovery, sleep and strain from your band.")
                 .font(.footnote.weight(.semibold)).foregroundStyle(.wText2)
-                .padding(.top, -Spacing.m)
+                .padding(.top, -Spacing.xs)
 
             Card {
                 VStack(alignment: .leading, spacing: Spacing.s) {
@@ -209,7 +209,7 @@ struct SleepView: View {
     var body: some View {
         let night = insights.night
         Screen(title: "Sleep", glow: .sleep) {
-            Text("Last night").font(.footnote.weight(.semibold)).foregroundStyle(.wText2).padding(.top, -Spacing.m)
+            Text("Last night").font(.footnote.weight(.semibold)).foregroundStyle(.wText2).padding(.top, -Spacing.xs)
 
             RingSummary(progress: night.map { min(1, $0.asleepMinutes / 60 / (insights.sleepNeedHours ?? baseNeed)) },
                         stops: CategoryGradient.sleep,
@@ -404,7 +404,7 @@ struct StrainView: View {
         let strain = insights.strain
         let maxZone = max(1, strain?.zoneMinutes.max() ?? 1)
         Screen(title: "Strain", glow: .strain) {
-            Text("Today").font(.footnote.weight(.semibold)).foregroundStyle(.wText2).padding(.top, -Spacing.m)
+            Text("Today").font(.footnote.weight(.semibold)).foregroundStyle(.wText2).padding(.top, -Spacing.xs)
 
             RingSummary(progress: strain.map { $0.strain / 21 }, stops: CategoryGradient.activity,
                         headline: strain.map { strainWord($0.strain) } ?? "No band data yet",

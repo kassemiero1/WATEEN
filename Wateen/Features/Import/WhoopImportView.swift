@@ -141,7 +141,7 @@ struct WhoopImportView: View {
         Screen(title: "Import from Whoop", glow: .sleep) {
             Text("Bring your history from the Whoop app: recovery, sleep, HRV, resting heart rate, strain and workouts. Imported data is marked as Whoop's, and Wateen uses it as your starting baseline.")
                 .font(.footnote.weight(.semibold)).foregroundStyle(.wText2)
-                .padding(.top, -Spacing.m)
+                .padding(.top, -Spacing.xs)
             Card { WhoopImportPanel() }
         }
         .navigationBarTitleDisplayMode(.inline)
