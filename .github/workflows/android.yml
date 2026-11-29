@@ -35,16 +35,19 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
       - name: Core tests (band protocol)
         run: ./gradlew :core:test --no-daemon
+      - name: Screenshots (Band test, light/dark, English/Arabic)
+        run: ./gradlew :app:testDebugUnitTest --no-daemon
       - name: Build APK
         run: ./gradlew :app:assembleRelease --no-daemon
       - name: Collect APK
         run: |
           mkdir -p out
           cp app/build/outputs/apk/release/app-release.apk out/Wateen-android.apk
+          for f in app/build/screens/*.png; do cp "$f" "out/screen-$(basename "$f")"; done
       - uses: actions/upload-artifact@v4
         with:
           name: Wateen-android
-          path: android/out/Wateen-android.apk
+          path: android/out/
       - name: Publish to the android-latest release
         uses: softprops/action-gh-release@v2
         with:
@@ -56,4 +59,6 @@ jobs:
             Test build ${{ github.run_number }} from `${{ github.ref_name }}` (${{ github.sha }}).
             Install: open this page on the Android phone, tap Wateen-android.apk, allow "Install unknown apps" for the browser once.
             Updates install over the old version. Obtainium can track this release automatically.
-          files: android/out/Wateen-android.apk
+          files: |
+            android/out/Wateen-android.apk
+            android/out/screen-*.png

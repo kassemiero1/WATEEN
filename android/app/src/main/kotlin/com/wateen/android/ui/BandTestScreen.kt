@@ -108,7 +108,43 @@ fun BandTestScreen(
     var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
     LaunchedEffect(state.running) { while (state.running) { now = System.currentTimeMillis(); delay(1_000) } }
     val liveFresh = state.liveBpm != null && now - state.liveAtMillis < 10_000
+    val title = stringResource(R.string.report_share_title)
 
+    BandTestContent(
+        state = state,
+        mode = mode,
+        onMode = { mode = it; prefs.testMode = it },
+        permission = permission,
+        bluetoothOn = bluetoothOn,
+        unrestricted = unrestricted,
+        liveFresh = liveFresh,
+        onStartStop = startOrStop,
+        onAllowBackground = openBatterySettings,
+        onSendReport = { TestReport.share(context, TestReport.build(context, tester, state, unrestricted), title) },
+        settingsOpen = showSettings,
+        onToggleSettings = { showSettings = !showSettings },
+        settings = { SettingsCard(prefs, restart = restart, onDone = { showSettings = false }) },
+    )
+}
+
+/** The Band test layout, with no Bluetooth or Android services (also used for screenshots). */
+@Composable
+fun BandTestContent(
+    state: BandTestState,
+    mode: Int,
+    onMode: (Int) -> Unit,
+    permission: Boolean,
+    bluetoothOn: Boolean,
+    unrestricted: Boolean,
+    liveFresh: Boolean,
+    onStartStop: () -> Unit,
+    onAllowBackground: () -> Unit,
+    onSendReport: () -> Unit,
+    settingsOpen: Boolean,
+    onToggleSettings: () -> Unit,
+    settings: @Composable () -> Unit,
+) {
+    val c = W.colors
     val steps = buildSteps(state, permission, bluetoothOn, unrestricted)
 
     Box(Modifier.fillMaxSize().background(c.background)) {
@@ -124,14 +160,12 @@ fun BandTestScreen(
                 WText(stringResource(R.string.app_name), size = 24.sp, weight = FontWeight.Bold,
                     style = androidx.compose.ui.text.TextStyle(fontFamily = ElMessiri))
                 Spacer(Modifier.weight(1f))
-                IconButton(onClick = { showSettings = !showSettings }) {
+                IconButton(onClick = onToggleSettings) {
                     Icon(Icons.Filled.Settings, contentDescription = stringResource(R.string.settings), tint = c.textSecondary)
                 }
             }
 
-            AnimatedVisibility(showSettings) {
-                SettingsCard(prefs, restart = restart, onDone = { showSettings = false })
-            }
+            AnimatedVisibility(settingsOpen) { settings() }
 
             Spacer(Modifier.height(20.dp))
             WText(stringResource(R.string.band_test_title), size = 34.sp, weight = FontWeight.Bold)
@@ -152,10 +186,10 @@ fun BandTestScreen(
             }
 
             Spacer(Modifier.height(20.dp))
-            ModePicker(mode, enabled = !state.running) { mode = it; prefs.testMode = it }
+            ModePicker(mode, enabled = !state.running, onSelect = onMode)
 
             Spacer(Modifier.height(16.dp))
-            PrimaryButton(stringResource(if (state.running) R.string.stop else R.string.start), onClick = startOrStop)
+            PrimaryButton(stringResource(if (state.running) R.string.stop else R.string.start), onClick = onStartStop)
 
             if (!permission && !state.running) {
                 Spacer(Modifier.height(8.dp))
@@ -183,14 +217,11 @@ fun BandTestScreen(
 
             if (!unrestricted) {
                 Spacer(Modifier.height(12.dp))
-                SecondaryButton(stringResource(R.string.allow_background), onClick = openBatterySettings)
+                SecondaryButton(stringResource(R.string.allow_background), onClick = onAllowBackground)
             }
 
             Spacer(Modifier.height(24.dp))
-            val title = stringResource(R.string.report_share_title)
-            SecondaryButton(stringResource(R.string.send_report)) {
-                TestReport.share(context, TestReport.build(context, tester, state, unrestricted), title)
-            }
+            SecondaryButton(stringResource(R.string.send_report), onClick = onSendReport)
             Spacer(Modifier.height(8.dp))
             WText(stringResource(R.string.report_note), color = c.textTertiary, size = 13.sp, lineHeight = 18.sp)
 
@@ -405,7 +436,7 @@ fun SecondaryButton(label: String, onClick: () -> Unit) {
 }
 
 @Composable
-private fun SettingsCard(prefs: AppPrefs, restart: () -> Unit, onDone: () -> Unit) {
+fun SettingsCard(prefs: AppPrefs, restart: () -> Unit, onDone: () -> Unit) {
     val c = W.colors
     Column(Modifier.padding(top = 12.dp)) {
         Card {
