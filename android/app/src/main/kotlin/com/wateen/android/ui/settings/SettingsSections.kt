@@ -47,6 +47,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.wateen.android.data.Backup
+import com.wateen.android.data.DailyReport
 import com.wateen.android.data.DemoMode
 import com.wateen.android.data.HealthConnectSync
 import com.wateen.android.data.Insights
@@ -294,6 +295,91 @@ fun DemoBadge() {
                 color = c.textSecondary, modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp).width(260.dp))
             DropdownMenuItem(text = { WText(tr("Turn off demo data"), style = Type.body, color = c.alert) },
                 leadingIcon = { Icon(Sym("xmark.circle"), null, tint = c.alert) }, onClick = { open = false; DemoMode.turnOff() })
+        }
+    }
+}
+
+/**
+ * Settings > Daily report: sends one Telegram message a day, with last
+ * night's scores and the band's data, to the person who set up the bot.
+ * Off until the wearer turns it on, and it says exactly what goes out.
+ */
+@Composable
+fun DailyReportSection() {
+    val c = W.colors
+    val scope = rememberCoroutineScope()
+    var token by remember { mutableStateOf("") }
+    var working by remember { mutableStateOf(false) }
+    var message by remember { mutableStateOf<String?>(null) }
+    var on by remember { mutableStateOf(DailyReport.on) }
+    var minutes by remember { mutableStateOf(DailyReport.minutes) }
+    var raw by remember { mutableStateOf(DailyReport.includeRaw) }
+    var connected by remember { mutableStateOf(DailyReport.connected) }
+    var confirmOff by remember { mutableStateOf(false) }
+
+    FormSection("Daily report", footer = "Once a day, Wateen sends one Telegram message with last night's sleep, recovery, HRV, resting heart rate and strain, plus a file with the band's data from the last 36 hours and any Whoop export you imported. It goes straight from this phone to Telegram. Nothing else is sent: no food logs, no location, no AI chats.") {
+        if (!connected) {
+            FormRow {
+                com.wateen.android.ui.WTextField(token, { token = it }, "Paste the bot token", Modifier.weight(1f))
+            }
+            RowDivider()
+            FormRow(onClick = if (working || token.isBlank()) null else ({
+                working = true; message = null
+                scope.launch {
+                    runCatching { DailyReport.connect(token) }
+                        .onSuccess { name -> connected = true; message = tr("Reports go to %@ on Telegram.", name) }
+                        .onFailure { message = it.message }
+                    working = false
+                }
+            })) {
+                if (working) com.wateen.android.ui.SmallSpinner(c.textSecondary)
+                WText(tr("Connect"), style = Type.body, color = if (working || token.isBlank()) c.textTertiary else c.brand, modifier = Modifier.weight(1f))
+            }
+        } else {
+            FormRow {
+                WText(tr("Sends to"), style = Type.body, modifier = Modifier.weight(1f))
+                WText(DailyReport.recipient.ifBlank { tr("Telegram") }, style = Type.body, color = c.textSecondary, convertDigits = false)
+            }
+            RowDivider()
+            ToggleRow(tr("Send every day"), on) { v ->
+                on = v; DailyReport.on = v; DailyReport.schedule()
+            }
+            if (on) {
+                RowDivider()
+                com.wateen.android.ui.TimeRow("Send at", minutes, { m -> minutes = m; DailyReport.minutes = m; DailyReport.schedule() })
+            }
+            RowDivider()
+            ToggleRow(tr("Include raw Bluetooth data"), raw, subtitle = tr("Bigger file, but it lets the scores be worked out again with better methods.")) { v ->
+                raw = v; DailyReport.includeRaw = v
+            }
+            RowDivider()
+            FormRow(onClick = if (DailyReport.sending) null else ({
+                message = null
+                scope.launch {
+                    message = runCatching { DailyReport.sendNow() }.fold({ tr("Sent.") }, { it.message })
+                    DailyReport.schedule()
+                }
+            })) {
+                if (DailyReport.sending) com.wateen.android.ui.SmallSpinner(c.textSecondary)
+                WText(tr("Send now"), style = Type.body, color = if (DailyReport.sending) c.textTertiary else c.brand, modifier = Modifier.weight(1f))
+            }
+            if (message == null) DailyReport.lastResult.takeIf { it.startsWith("sent:") }?.removePrefix("sent:")?.toLongOrNull()?.let { ms ->
+                RowDivider()
+                Box(Modifier.padding(horizontal = 16.dp, vertical = 10.dp)) { WText(tr("Last sent %@.", Fmt.dateTime(ms)), style = Type.footnote, color = c.textSecondary) }
+            }
+            RowDivider()
+            ButtonRow(tr("Stop and remove"), color = c.alert) { confirmOff = true }
+        }
+        message?.let { m ->
+            RowDivider()
+            Box(Modifier.padding(horizontal = 16.dp, vertical = 10.dp)) { WText(tr(m), style = Type.footnote, color = c.textSecondary) }
+        }
+    }
+
+    if (confirmOff) {
+        Confirm("Stop the daily report?", "Wateen stops sending and forgets the bot. Reports already sent stay in Telegram.", "Stop",
+            onDismiss = { confirmOff = false }) {
+            DailyReport.disconnect(); connected = false; on = false; token = ""; message = null
         }
     }
 }

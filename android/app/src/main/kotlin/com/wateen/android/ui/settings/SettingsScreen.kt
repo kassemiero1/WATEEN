@@ -171,6 +171,7 @@ fun SettingsScreen() {
         }
 
         BackupSection()
+        DailyReportSection()
         DemoSection()
 
         FormSection("Appearance") {

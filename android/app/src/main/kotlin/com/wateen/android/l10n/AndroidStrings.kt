@@ -62,5 +62,28 @@ object AndroidStrings {
         "Done. Your trace is above." to "خلصنا. الإشارة فوق.",
         "No trace came from the band." to "ما وصلت أي إشارة من السوار.",
         "ECG trace" to "إشارة تخطيط القلب",
+        // Daily report (Telegram)
+        "Daily report" to "التقرير اليومي",
+        "Once a day, Wateen sends one Telegram message with last night's sleep, recovery, HRV, resting heart rate and strain, plus a file with the band's data from the last 36 hours and any Whoop export you imported. It goes straight from this phone to Telegram. Nothing else is sent: no food logs, no location, no AI chats." to
+            "مرة باليوم، وتين يرسل رسالة وحدة في Telegram فيها نومك البارحة والتعافي وHRV ونبض الراحة والإجهاد، ومعها ملف فيه بيانات السوار لآخر 36 ساعة وأي تصدير من Whoop استوردته. تروح من جوالك لـTelegram مباشرة. وما يُرسل غيرها: لا سجل أكل، ولا موقع، ولا محادثات الذكاء الاصطناعي.",
+        "Paste the bot token" to "الصق رمز البوت",
+        "Connect" to "وصّل",
+        "Reports go to %@ on Telegram." to "التقارير تروح لـ%@ في Telegram.",
+        "Sends to" to "يرسل إلى",
+        "Send every day" to "أرسل كل يوم",
+        "Send at" to "وقت الإرسال",
+        "Include raw Bluetooth data" to "أرفق بيانات البلوتوث الخام",
+        "Bigger file, but it lets the scores be worked out again with better methods." to "الملف أكبر، بس يخلي النتائج تنحسب من جديد بطرق أفضل.",
+        "Send now" to "أرسل الحين",
+        "Sent." to "تم الإرسال.",
+        "Last sent %@." to "آخر إرسال %@.",
+        "Stop and remove" to "إيقاف وحذف",
+        "Stop the daily report?" to "توقف التقرير اليومي؟",
+        "Wateen stops sending and forgets the bot. Reports already sent stay in Telegram." to "وتين يوقف الإرسال وينسى البوت. التقارير اللي انرسلت تبقى في Telegram.",
+        "That bot token isn't right. Copy it again from the message you were sent." to "رمز البوت مو صحيح. انسخه مرة ثانية من الرسالة اللي وصلتك.",
+        "No one has started this bot yet. Ask the person who sent it to open the bot in Telegram and tap Start, then try again." to "محد فتح هذا البوت للحين. اطلب من اللي أرسله لك يفتح البوت في Telegram ويضغط Start، وبعدين جرّب مرة ثانية.",
+        "Set up the Telegram bot first." to "جهّز بوت Telegram أول.",
+        "Turn off demo mode first. Demo numbers are never sent." to "طفّ وضع التجربة أول. أرقام التجربة ما تنرسل أبد.",
+        "No internet connection. Wateen tries again in an hour." to "ما فيه اتصال بالإنترنت. وتين بيحاول مرة ثانية بعد ساعة.",
     )
 }

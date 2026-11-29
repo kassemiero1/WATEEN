@@ -12,6 +12,7 @@ import com.wateen.android.WateenApp
 import com.wateen.android.l10n.Fmt
 import com.wateen.android.l10n.tr
 import java.time.LocalDate
+import kotlinx.coroutines.launch
 import java.time.LocalTime
 import java.time.ZonedDateTime
 
@@ -59,11 +60,20 @@ object Reminders {
         }
     }
 
-    fun syncAll() { syncWindDown() }
+    fun syncAll() { syncWindDown(); DailyReport.schedule() }
 }
 
 class ReminderReceiver : BroadcastReceiver() {
-    override fun onReceive(context: Context, intent: Intent) { Reminders.fire(intent.getStringExtra("id") ?: return) }
+    override fun onReceive(context: Context, intent: Intent) {
+        val id = intent.getStringExtra("id") ?: return
+        if (id == DailyReport.ALARM_ID) {
+            // Keeps the process alive while the report uploads.
+            val pending = goAsync()
+            kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.IO).launch {
+                try { DailyReport.fire() } finally { pending.finish() }
+            }
+        } else Reminders.fire(id)
+    }
 }
 
 class BootReceiver : BroadcastReceiver() {

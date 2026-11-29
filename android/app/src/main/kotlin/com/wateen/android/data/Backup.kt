@@ -48,7 +48,7 @@ object Backup {
     private val json = Json { ignoreUnknownKeys = true; encodeDefaults = true }
 
     /** Settings that belong to this phone, not to the person: never carried over. */
-    fun isDeviceKey(k: String) = k.startsWith("demo.") || k in setOf(WhoopBle.KEY_PERIPHERAL, WhoopBle.KEY_LAST_SYNC, "ai.connected")
+    fun isDeviceKey(k: String) = k.startsWith("demo.") || k.startsWith("report.") || k in setOf(WhoopBle.KEY_PERIPHERAL, WhoopBle.KEY_LAST_SYNC, "ai.connected")
 
     suspend fun export(ctx: Context, includeRaw: Boolean): File {
         val day = LocalDate.now(ZoneId.systemDefault()).toString()   // the local date, not UTC
