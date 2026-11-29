@@ -1,6 +1,7 @@
 package com.wateen.android.ui
 
 import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.Spring
@@ -209,11 +210,17 @@ private fun MarkCanvas(size: Dp, modifier: Modifier, angle: Float, trim: Float, 
 
 /** The waw drawing itself, then breathing softly (welcome screen). */
 @Composable
-fun DrawnMark(size: Dp, animate: Boolean = true) {
+fun DrawnMark(size: Dp, animate: Boolean = true, modifier: Modifier = Modifier) {
     val drawn = remember { Animatable(if (animate) 0f else 1f) }
-    LaunchedEffect(Unit) { if (animate) drawn.animateTo(1f, tween(1400)) }
-    Box(contentAlignment = Alignment.Center) {
-        Canvas(Modifier.size(size * 2)) {
+    val breathe = remember { Animatable(0.92f) }
+    LaunchedEffect(Unit) {
+        if (!animate) return@LaunchedEffect
+        drawn.animateTo(1f, tween(1400, easing = FastOutSlowInEasing))
+        // Then the glow breathes softly.
+        breathe.animateTo(1.08f, infiniteRepeatable(tween(2400, easing = FastOutSlowInEasing), RepeatMode.Reverse))
+    }
+    Box(modifier, contentAlignment = Alignment.Center) {
+        Canvas(Modifier.size(size * 2).scale(breathe.value)) {
             drawCircle(
                 Brush.radialGradient(listOf(CategoryGradient.ai[1].copy(alpha = 0.45f * drawn.value), Color.Transparent)),
                 radius = this.size.width / 2,

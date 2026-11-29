@@ -64,6 +64,7 @@ import androidx.compose.material.icons.filled.Translate
 import androidx.compose.material.icons.filled.Unarchive
 import androidx.compose.material.icons.filled.UnfoldMore
 import androidx.compose.material.icons.filled.VisibilityOff
+import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material.icons.filled.Watch
 import androidx.compose.material.icons.filled.WaterDrop
 import androidx.compose.material.icons.filled.WbSunny
@@ -166,6 +167,8 @@ object Sym {
         "text.bubble.fill" to Icons.AutoMirrored.Filled.Chat,
         "diamond.fill" to Icons.Filled.Diamond,
         "eye.slash" to Icons.Filled.VisibilityOff,
+        "eye" to Icons.Filled.Visibility,
+        "sparkle" to Icons.Filled.AutoAwesome,
         "lock.fill" to Icons.Filled.Lock,
         "lock.open" to Icons.Filled.LockOpen,
         "lock.iphone" to Icons.Filled.ScreenLockPortrait,

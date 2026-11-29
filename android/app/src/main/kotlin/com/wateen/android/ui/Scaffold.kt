@@ -196,13 +196,14 @@ fun GlassText(label: String, bold: Boolean = true, color: Color = W.colors.brand
 @Composable
 fun WSheet(
     onDismiss: () -> Unit,
+    container: Color? = null,
     content: @Composable () -> Unit,
 ) {
     val state = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = state,
-        containerColor = W.colors.background,
+        containerColor = container ?: W.colors.background,
         dragHandle = null,
         shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
     ) {

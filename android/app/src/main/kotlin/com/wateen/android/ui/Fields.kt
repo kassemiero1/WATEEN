@@ -66,11 +66,12 @@ fun WTextField(
     minLines: Int = 1,
     align: TextAlign = TextAlign.Start,
     style: androidx.compose.ui.text.TextStyle = Type.body,
+    visual: androidx.compose.ui.text.input.VisualTransformation = androidx.compose.ui.text.input.VisualTransformation.None,
 ) {
     val c = W.colors
     BasicTextField(
         value = value, onValueChange = onChange, modifier = modifier,
-        singleLine = singleLine, minLines = minLines,
+        singleLine = singleLine, minLines = minLines, visualTransformation = visual,
         textStyle = style.copy(color = c.textPrimary, textAlign = align),
         cursorBrush = SolidColor(c.brand),
         keyboardOptions = KeyboardOptions(keyboardType = keyboard),
