@@ -1,5 +1,6 @@
 import Foundation
 import UserNotifications
+import WidgetKit
 import WateenCore
 
 /// The latest scores in one small record, for Siri and Shortcuts, and the
@@ -31,6 +32,9 @@ enum MorningSummary {
                        asleepMinutes: night?.asleepMinutes, hrv: night?.rmssd, restingHR: night?.restingHR,
                        strain: strain?.strain, notScored: night?.lowQuality ?? false)
         UserDefaults.standard.set(try? JSONEncoder().encode(r), forKey: key)
+        BodySnapshot(date: r.date, recovery: r.recovery, asleepMinutes: r.asleepMinutes, strain: r.strain,
+                     hrv: r.hrv, restingHR: r.restingHR, notScored: r.notScored).save()
+        WidgetCenter.shared.reloadTimelines(ofKind: "WateenBody")
         if let night, let recovery { notifyIfNew(night: night, recovery: recovery) }
     }
 

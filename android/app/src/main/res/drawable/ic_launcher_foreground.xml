@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The approved Waw mark (WateenMark.svg) in the AI violet-blue gradient. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="100"
+    android:viewportHeight="100">
+    <group android:scaleX="0.62" android:scaleY="0.62" android:translateX="19" android:translateY="19">
+        <path
+            android:pathData="M57,24a14,14 0,1 1,0 28a14,14 0,1 1,0 -28z"
+            android:strokeWidth="9"
+            android:fillColor="#00000000">
+            <aapt:attr name="android:strokeColor">
+                <gradient android:type="linear" android:startX="0" android:startY="0" android:endX="100" android:endY="100">
+                    <item android:offset="0" android:color="#FFA98BFF" />
+                    <item android:offset="0.5" android:color="#FF7C7CFF" />
+                    <item android:offset="1" android:color="#FF4A9BFF" />
+                </gradient>
+            </aapt:attr>
+        </path>
+        <path
+            android:pathData="M71,38c0,28 -16,44 -42,46"
+            android:strokeWidth="9"
+            android:strokeLineCap="round"
+            android:fillColor="#00000000">
+            <aapt:attr name="android:strokeColor">
+                <gradient android:type="linear" android:startX="0" android:startY="0" android:endX="100" android:endY="100">
+                    <item android:offset="0" android:color="#FFA98BFF" />
+                    <item android:offset="0.5" android:color="#FF7C7CFF" />
+                    <item android:offset="1" android:color="#FF4A9BFF" />
+                </gradient>
+            </aapt:attr>
+        </path>
+    </group>
+</vector>

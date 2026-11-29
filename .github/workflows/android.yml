@@ -1,0 +1,66 @@
+name: Android
+
+# Builds the Android test app (android/) on GitHub's Linux runners: core
+# tests, then a signed APK. The newest APK is always on the "android-latest"
+# release, so it can be installed from the phone's browser or Obtainium.
+
+on:
+  push:
+    paths:
+      - "android/**"
+      - ".github/workflows/android.yml"
+  workflow_dispatch:
+
+concurrency:
+  group: android-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: write
+
+jobs:
+  apk:
+    name: Core tests + APK
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: android
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Core tests (band protocol)
+        run: ./gradlew :core:test --no-daemon
+      - name: App tests and screen renders
+        timeout-minutes: 15
+        run: ./gradlew :app:testDebugUnitTest --no-daemon
+      - name: Build APK
+        run: ./gradlew :app:assembleRelease --no-daemon
+      - name: Collect APK
+        run: |
+          mkdir -p out
+          cp app/build/outputs/apk/release/app-release.apk out/Wateen-android.apk
+          for f in app/build/screens/*.png; do cp "$f" "out/screen-$(basename "$f")"; done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Wateen-android
+          path: android/out/
+      # Only a manual run publishes, so work-in-progress builds never reach the release.
+      - name: Publish to the android-latest release
+        if: github.event_name == 'workflow_dispatch'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: android-latest
+          name: Wateen for Android (test build ${{ github.run_number }})
+          prerelease: true
+          make_latest: false
+          body: |
+            Test build ${{ github.run_number }} from `${{ github.ref_name }}` (${{ github.sha }}).
+            Install: open this page on the Android phone, tap Wateen-android.apk, allow "Install unknown apps" for the browser once.
+            Updates install over the old version. Obtainium can track this release automatically.
+          files: |
+            android/out/Wateen-android.apk
