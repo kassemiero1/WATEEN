@@ -231,10 +231,10 @@ struct FoodRow: View {
                 VStack(alignment: .leading, spacing: 2) {
                     HStack(spacing: 6) {
                         if AppLanguage.isArabic, let ar = item.arabicName {
-                            Text(ar).font(.subheadline.weight(.semibold)).foregroundStyle(.wText)
+                            Text(ar.displayDigits).font(.subheadline.weight(.semibold)).foregroundStyle(.wText)
                         } else {
                             Text(item.name).font(.subheadline.weight(.semibold)).foregroundStyle(.wText)
-                            if let ar = item.arabicName { Text(ar).font(.subheadline).foregroundStyle(.wText2) }
+                            if let ar = item.arabicName { Text(ar.displayDigits).font(.subheadline).foregroundStyle(.wText2) }
                         }
                     }
                     Text([item.brand, item.shownServing].compactMap { $0 }.joined(separator: " · "))
