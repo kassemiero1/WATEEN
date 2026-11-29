@@ -9,6 +9,8 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.isImeVisible
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -58,8 +60,7 @@ fun RootView(initial: Tab = Tab.TODAY, tabRoots: Map<Tab, @Composable () -> Unit
         // Each tab keeps its own stack, like a NavigationStack per tab.
         NavHost(navs.getValue(tab)) { tabRoots.getValue(tab)() }
         // The keyboard covers the tab bar, as on the iPhone.
-        @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
-        val typing = androidx.compose.foundation.layout.WindowInsets.isImeVisible
+        val typing = imeShowing()
         if (!typing) TabBar(tab, Modifier.align(Alignment.BottomCenter)) { t ->
             if (t == tab) navs.getValue(t).popToRoot() else tab = t
         }
@@ -106,3 +107,7 @@ fun TabBar(current: Tab, modifier: Modifier = Modifier, onSelect: (Tab) -> Unit)
         }
     }
 }
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun imeShowing(): Boolean = WindowInsets.isImeVisible
