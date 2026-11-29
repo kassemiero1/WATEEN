@@ -35,7 +35,7 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
       - name: Core tests (band protocol)
         run: ./gradlew :core:test --no-daemon
-      - name: Screenshots (Band test, light/dark, English/Arabic)
+      - name: App tests and screen renders
         timeout-minutes: 15
         run: ./gradlew :app:testDebugUnitTest --no-daemon
       - name: Build APK
@@ -49,7 +49,9 @@ jobs:
         with:
           name: Wateen-android
           path: android/out/
+      # Only a manual run publishes, so work-in-progress builds never reach the release.
       - name: Publish to the android-latest release
+        if: github.event_name == 'workflow_dispatch'
         uses: softprops/action-gh-release@v2
         with:
           tag_name: android-latest
@@ -62,4 +64,3 @@ jobs:
             Updates install over the old version. Obtainium can track this release automatically.
           files: |
             android/out/Wateen-android.apk
-            android/out/screen-*.png

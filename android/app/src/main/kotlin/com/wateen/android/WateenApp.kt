@@ -14,6 +14,8 @@ class WateenApp : Application() {
         ctx = this
         Prefs.init(this)
         L10n.init(this)
+        Thread { runCatching { com.wateen.core.nutrition.FoodLibrary.load(assets.open("FoodLibraryData.txt").bufferedReader().use { it.readText() }) } }.start()
+        com.wateen.android.data.Notifications.createChannels()
     }
 
     companion object {

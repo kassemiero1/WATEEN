@@ -34,15 +34,11 @@ class MainActivity : ComponentActivity() {
         tester = BandTester(this)
         setContent {
             WateenTheme(appearance = S.appearanceRaw, arabicDigits = com.wateen.android.l10n.L10n.arabicDigits) {
-                BandTestScreen(
-                    tester = tester,
-                    resumeTick = resumeTick.intValue,
-                    hasPermission = ::hasBluetoothPermission,
-                    batteryUnrestricted = ::batteryUnrestricted,
-                    openBatterySettings = ::openBatterySettings,
-                )
+                if (S.onboarded) com.wateen.android.ui.RootView()
+                else com.wateen.android.ui.onboarding.OnboardingScreen()
             }
         }
+        com.wateen.android.data.Insights.refresh()
     }
 
     override fun onResume() {
