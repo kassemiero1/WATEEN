@@ -2,4 +2,6 @@
 <resources>
     <color name="launch_background">#F6F4F0</color>
     <color name="icon_background">#F6F4F0</color>
+    <color name="icon_background_light">#F6F4F0</color>
+    <color name="icon_background_dark">#0F1012</color>
 </resources>

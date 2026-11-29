@@ -144,7 +144,7 @@ fun rememberMinuteClock(): Long {
  */
 @Composable
 fun TodayScreen() {
-    var showSettings by remember { mutableStateOf(false) }
+    var showSettings by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
     var showMeal by remember { mutableStateOf(false) }
     var showCaffeine by remember { mutableStateOf(false) }
     var caffeineMenu by remember { mutableStateOf(false) }
