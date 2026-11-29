@@ -14,6 +14,7 @@ struct UITestScreen: View {
     let name: String
     @State private var ready = UITestHook.arg("demo") != "1"
     @AppStorage(SettingsKey.appearance) private var appearance: Appearance = .automatic
+    @Environment(\.modelContext) private var modelContext
 
     var body: some View {
         Group {
@@ -21,6 +22,15 @@ struct UITestScreen: View {
         }
         .preferredColorScheme(appearance.colorScheme)
         .task {
+            // -wateen.ui.intake 1: a few drinks today, so the caffeine and
+            // water cards show real numbers in screenshots.
+            if UITestHook.arg("intake") == "1", !UserDefaults.standard.bool(forKey: "uitest.intakeSeeded") {
+                UserDefaults.standard.set(true, forKey: "uitest.intakeSeeded")
+                let log = IntakeLogger(context: modelContext)
+                log.logCaffeine(130, label: "Coffee", at: .now.addingTimeInterval(-3 * 3600))
+                log.logCaffeine(90, label: "Tea", at: .now.addingTimeInterval(-40 * 60))
+                log.logWater(500, at: .now.addingTimeInterval(-2 * 3600))
+            }
             guard !ready else { return }
             if !DemoMode.isOn { await DemoMode.turnOn() } else { BandInsights.shared.refresh() }
             ready = true

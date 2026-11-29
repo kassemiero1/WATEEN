@@ -31,6 +31,7 @@ final class ArabicAuditTests: XCTestCase {
         ("sleep", ["-wateen.ui.screen", "sleep"]),
         ("strain", ["-wateen.ui.screen", "strain"]),
         ("nutrition", ["-wateen.ui.screen", "nutrition"]),
+        ("nutrition-logged", ["-wateen.ui.screen", "nutrition", "-wateen.ui.intake", "1"]),
         ("addFood", ["-wateen.ui.screen", "addFood"]),
         ("meal", ["-wateen.ui.screen", "meal"]),
         ("caffeine", ["-wateen.ui.screen", "caffeine"]),

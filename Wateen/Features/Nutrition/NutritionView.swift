@@ -236,7 +236,10 @@ private struct CaffeineCard: View {
                     AxisMarks(values: .stride(by: .hour, count: 6)) { value in
                         AxisGridLine().foregroundStyle(Palette.textTertiary.opacity(0.15))
                         AxisValueLabel {
-                            if let d = value.as(Date.self) { Text(verbatim: d.wFormatted(.dateTime.hour())) }
+                            // Skip a label that would sit on the edge and get cut off.
+                            if let d = value.as(Date.self), d > start.addingTimeInterval(1800), d < end.addingTimeInterval(-1800) {
+                                Text(verbatim: d.wFormatted(.dateTime.hour()))
+                            }
                         }
                     }
                 }
