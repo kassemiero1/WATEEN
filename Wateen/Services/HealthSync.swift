@@ -24,7 +24,13 @@ enum HealthSync {
         HKQuantityType(.dietaryWater), HKQuantityType(.dietaryCaffeine), HKQuantityType(.dietaryEnergyConsumed),
         HKQuantityType(.dietaryProtein), HKQuantityType(.dietaryCarbohydrates), HKQuantityType(.dietaryFatTotal),
     ]
-    private static let readTypes: Set<HKObjectType> = [HKQuantityType(.bodyMass), HKQuantityType(.height)]
+    private static let readTypes: Set<HKObjectType> = [
+        HKQuantityType(.bodyMass), HKQuantityType(.height),
+        // Movement on Strain until the band is on (the iPhone counts these itself).
+        HKQuantityType(.stepCount), HKQuantityType(.distanceWalkingRunning), HKQuantityType(.flightsClimbed),
+        HKQuantityType(.activeEnergyBurned), HKQuantityType(.basalEnergyBurned),
+        HKQuantityType(.appleExerciseTime), HKQuantityType(.appleStandTime),
+    ]
 
     /// Asks for permission. Returns false when Health isn't usable in this build.
     /// Set when iOS says this install has no HealthKit entitlement (the
@@ -136,6 +142,55 @@ enum HealthSync {
             let sort = NSSortDescriptor(key: HKSampleSortIdentifierEndDate, ascending: false)
             let q = HKSampleQuery(sampleType: HKQuantityType(id), predicate: nil, limit: 1, sortDescriptors: [sort]) { _, results, _ in
                 cont.resume(returning: (results?.first as? HKQuantitySample)?.quantity.doubleValue(for: unit))
+            }
+            store.execute(q)
+        }
+    }
+
+    // MARK: Movement today
+
+    /// Today's totals from Apple Health. Nil fields: no data (or not allowed;
+    /// iOS doesn't say which for reading).
+    struct Movement: Equatable {
+        var steps: Double?
+        var distanceKm: Double?
+        var flights: Double?
+        var activeKcal: Double?
+        var restingKcal: Double?
+        var exerciseMin: Double?
+        var standMin: Double?
+        var isEmpty: Bool { [steps, distanceKm, flights, activeKcal, restingKcal, exerciseMin, standMin].allSatisfy { $0 == nil } }
+    }
+
+    private static var askedForMovement = false
+
+    /// Asks once per launch for the movement types (iOS only shows the sheet
+    /// for types not decided yet), then sums today.
+    static func movementToday(now: Date = .now) async -> Movement? {
+        guard enabled else { return nil }
+        if !askedForMovement {
+            askedForMovement = true
+            _ = await requestAccess()
+        }
+        let start = Calendar.current.startOfDay(for: now)
+        async let steps = sum(.stepCount, .count(), from: start, to: now)
+        async let km = sum(.distanceWalkingRunning, .meterUnit(with: .kilo), from: start, to: now)
+        async let flights = sum(.flightsClimbed, .count(), from: start, to: now)
+        async let active = sum(.activeEnergyBurned, .kilocalorie(), from: start, to: now)
+        async let resting = sum(.basalEnergyBurned, .kilocalorie(), from: start, to: now)
+        async let exercise = sum(.appleExerciseTime, .minute(), from: start, to: now)
+        async let stand = sum(.appleStandTime, .minute(), from: start, to: now)
+        return await Movement(steps: steps, distanceKm: km, flights: flights, activeKcal: active,
+                              restingKcal: resting, exerciseMin: exercise, standMin: stand)
+    }
+
+    private static func sum(_ id: HKQuantityTypeIdentifier, _ unit: HKUnit, from: Date, to: Date) async -> Double? {
+        await withCheckedContinuation { cont in
+            let predicate = HKQuery.predicateForSamples(withStart: from, end: to, options: .strictStartDate)
+            let q = HKStatisticsQuery(quantityType: HKQuantityType(id), quantitySamplePredicate: predicate,
+                                      options: .cumulativeSum) { _, stats, _ in
+                let v = stats?.sumQuantity()?.doubleValue(for: unit)
+                cont.resume(returning: v.flatMap { $0 > 0 ? $0 : nil })
             }
             store.execute(q)
         }

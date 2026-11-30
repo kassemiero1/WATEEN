@@ -351,3 +351,17 @@ final class SleepPlanTests: XCTestCase {
         XCTAssertEqual(cal.component(.day, from: p2.wake), 28)
     }
 }
+
+final class EnergyBurnTests: XCTestCase {
+    /// Man, 30, 180 cm, 80 kg: BMR 1780. 30 min at 150 bpm: Keytel 14.7 kcal/min,
+    /// minus resting 1.24/min = about 404 active kcal. Resting half a day = 890.
+    func testKeytelAndResting() {
+        let start = Date(timeIntervalSince1970: 0)
+        let hard = (0..<60).map { Epoch(start: start.addingTimeInterval(Double($0) * 30), bpm: 150, rr: [], movement: nil, steps: 0, skinTemp: nil, motion: nil) }
+        let calm = (0..<60).map { Epoch(start: start.addingTimeInterval(3600 + Double($0) * 30), bpm: 70, rr: [], movement: nil, steps: 0, skinTemp: nil, motion: nil) }
+        let b = EnergyBurn(epochs: hard + calm, elapsed: 43200, restingHR: 60, age: 30, female: false, weightKg: 80, heightCm: 180)
+        XCTAssertEqual(b.activeKcal, 404, accuracy: 3)
+        XCTAssertEqual(b.restingKcal, 890)
+        XCTAssertEqual(b.totalKcal, b.activeKcal + b.restingKcal)
+    }
+}

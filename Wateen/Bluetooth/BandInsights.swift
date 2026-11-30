@@ -14,6 +14,8 @@ final class BandInsights: ObservableObject {
     @Published private(set) var baseline = Baseline(history: [])
     @Published private(set) var recentNights: [SleepNight] = []
     @Published private(set) var steps: Int?
+    /// Calories burned today from the band's heart rate (estimate).
+    @Published private(set) var burn: EnergyBurn?
     @Published private(set) var sleepNeedHours: Double?
     @Published private(set) var updated: Date?
     /// Last 30 nights (measured and imported), oldest first.
@@ -53,8 +55,11 @@ final class BandInsights: ObservableObject {
         let cycleOn = female && UserDefaults.standard.bool(forKey: SettingsKey.featureCycle)
         let starts = CycleStore.decode(UserDefaults.standard.string(forKey: SettingsKey.cycleStarts) ?? "")
         let cycle: CycleModel? = cycleOn && !starts.isEmpty ? CycleModel(periodStarts: starts) : nil
+        let body = (weight: UserDefaults.standard.object(forKey: SettingsKey.weightKg) as? Double ?? 75,
+                    height: UserDefaults.standard.object(forKey: SettingsKey.heightCm) as? Double ?? 175)
         Task.detached(priority: .utility) {
-            let result = Self.compute(now: now, age: age, female: female, baseNeed: baseNeed, cycle: cycle)
+            let result = Self.compute(now: now, age: age, female: female, baseNeed: baseNeed, cycle: cycle,
+                                      weightKg: body.weight, heightCm: body.height)
             await MainActor.run {
                 self.night = result.night
                 self.recovery = result.recovery
@@ -62,6 +67,7 @@ final class BandInsights: ObservableObject {
                 self.baseline = result.baseline
                 self.recentNights = result.nights
                 self.steps = result.steps
+                self.burn = result.burn
                 self.sleepNeedHours = result.need
                 self.updated = now
                 self.monthNights = result.month
@@ -84,6 +90,7 @@ final class BandInsights: ObservableObject {
         var baseline: Baseline
         var nights: [SleepNight]
         var steps: Int?
+        var burn: EnergyBurn?
         var need: Double?
         var cycleMatched: Bool
         var workouts: [DetectedWorkout]
@@ -93,7 +100,8 @@ final class BandInsights: ObservableObject {
         var resp: Double?
     }
 
-    nonisolated private static func compute(now: Date, age: Int, female: Bool, baseNeed: Double, cycle: CycleModel?) -> Result {
+    nonisolated private static func compute(now: Date, age: Int, female: Bool, baseNeed: Double, cycle: CycleModel?,
+                                            weightKg: Double, heightCm: Double) -> Result {
         let store = BandStore.shared
         let cal = Fmt.calendar
         let dayStart = cal.startOfDay(for: now)
@@ -134,6 +142,11 @@ final class BandInsights: ObservableObject {
             ? choice.strain(base: StrainScore(epochs: dayEpochs, restingHR: resting, age: age, female: female),
                             epochs: dayEpochs, restingHR: resting, age: age, female: female) : nil
         let stepCount = epochs.filter { $0.start >= dayStart }.reduce(0) { $0 + $1.steps }
+        // Calories from midnight; resting share of the day plus heart-rate active burn.
+        let todayEpochs = epochs.filter { $0.start >= dayStart }
+        let burn: EnergyBurn? = todayEpochs.compactMap(\.bpm).count >= 20
+            ? EnergyBurn(epochs: todayEpochs, elapsed: now.timeIntervalSince(dayStart), restingHR: resting,
+                         age: age, female: female, weightKg: weightKg, heightCm: heightCm) : nil
         let need = history.isEmpty ? nil : SleepNeed.hours(base: baseNeed, strain: strain?.strain, recentNights: history)
 
         if strain != nil || recovery != nil {
@@ -159,7 +172,7 @@ final class BandInsights: ObservableObject {
         }
 
         return Result(night: night, recovery: recovery, strain: strain, baseline: baseline,
-                      nights: Array(history.suffix(7)), steps: records.contains { $0.steps != nil } ? stepCount : nil, need: need,
+                      nights: Array(history.suffix(7)), steps: records.contains { $0.steps != nil } ? stepCount : nil, burn: burn, need: need,
                       cycleMatched: cycleMatched,
                       workouts: WorkoutDetector.detect(epochs.filter { $0.start >= dayStart }, restingHR: resting, age: age, female: female),
                       month: month, recoveries: recoveries, week: week, resp: resp)
