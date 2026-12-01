@@ -18651,6 +18651,1096 @@
           }
         }
       }
+    },
+    "Your day at a glance: how ready you are, how you slept and how hard you've pushed. Tap any card to see more.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يومك بنظرة وحدة: قد إيش أنت جاهز، كيف نمت، وقد إيش أجهدت نفسك. اضغط على أي بطاقة عشان تشوف أكثر."
+          }
+        }
+      }
+    },
+    "How ready your body is today, from your HRV, resting heart rate and sleep, compared only with your own usual.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "قد إيش جسمك جاهز اليوم، من HRV ونبض الراحة والنوم، مقارنة بمعدّلك أنت بس."
+          }
+        }
+      }
+    },
+    "How long and how well you slept, and how much sleep you need tonight. Wear the band to bed to fill this page.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "كم نمت وكيف كانت جودة نومك، وكم تحتاج نوم الليلة. البس السوار وأنت نايم عشان تتعبى هذي الصفحة."
+          }
+        }
+      }
+    },
+    "How much load your heart has carried today, on a 0 to 21 scale. Your target comes from this morning's recovery.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "قد إيش تحمّل قلبك جهد اليوم، على مقياس من 0 إلى 21. هدفك يجي من تعافيك هذا الصباح."
+          }
+        }
+      }
+    },
+    "How hard your body is working while you're still, from heart rate and HRV. 0 is calm, 3 is high.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "قد إيش جسمك شغّال وأنت مرتاح، من النبض وHRV. صفر يعني هادي، و3 يعني مرتفع."
+          }
+        }
+      }
+    },
+    "Your overnight vitals next to your own normal range, so a change stands out early.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مؤشراتك الحيوية بالليل جنب معدّلك الطبيعي، عشان أي تغيّر يبان بدري."
+          }
+        }
+      }
+    },
+    "How your numbers move over weeks and months. Look for direction, not single days.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "كيف تتحرك أرقامك على مدى أسابيع وشهور. ركّز على الاتجاه، مو على يوم واحد."
+          }
+        }
+      }
+    },
+    "Everything the band measures, in one place. Each row opens its own page.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "كل اللي يقيسه السوار في مكان واحد. كل سطر يفتح صفحته."
+          }
+        }
+      }
+    },
+    "Meals, water and caffeine you log, against the goals you set.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الوجبات والموية والكافيين اللي تسجّلها، مقارنة بالأهداف اللي حطيتها."
+          }
+        }
+      }
+    },
+    "Recovery is %@ today. Ask what moved it.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تعافيك اليوم %@. اسأل وش اللي أثّر عليه."
+          }
+        }
+      }
+    },
+    "Strain is %@ so far, aiming for about %@. Ask how to get there.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "إجهادك لين الحين %@، والهدف تقريبًا %@. اسأل كيف توصل له."
+          }
+        }
+      }
+    },
+    "Strain is %@ so far. Ask what it means for today.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "إجهادك لين الحين %@. اسأل وش يعني لليوم."
+          }
+        }
+      }
+    },
+    "You slept %@. Ask how to sleep better tonight.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "نمت %@. اسأل كيف تنام أفضل الليلة."
+          }
+        }
+      }
+    },
+    "Stress is %@ of 3 right now. Ask how to bring it down.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "توترك الحين %@ من 3. اسأل كيف تنزّله."
+          }
+        }
+      }
+    },
+    "Recovery %@ today. Ask how to plan your day.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تعافيك اليوم %@. اسأل كيف ترتّب يومك."
+          }
+        }
+      }
+    },
+    "Ask Coach about your %@": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اسأل المدرّب عن %@"
+          }
+        }
+      }
+    },
+    "Ask Coach": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اسأل المدرّب"
+          }
+        }
+      }
+    },
+    "Tap the (i) button on this page any time to read more, with sources.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اضغط زر (i) في هذي الصفحة متى ما تبي عشان تقرأ أكثر، مع المصادر."
+          }
+        }
+      }
+    },
+    "Got it": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تمام"
+          }
+        }
+      }
+    },
+    "Connect your AI and Coach will talk you through this page using your own numbers.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اربط الذكاء الاصطناعي حقك، والمدرّب يشرح لك هذي الصفحة بأرقامك أنت."
+          }
+        }
+      }
+    },
+    "Memory": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الذاكرة"
+          }
+        }
+      }
+    },
+    "Open full Coach": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "افتح المدرّب كامل"
+          }
+        }
+      }
+    },
+    "More": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "المزيد"
+          }
+        }
+      }
+    },
+    "Ask Coach anything": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اسأل المدرّب أي شي"
+          }
+        }
+      }
+    },
+    "Everyday moving and easy activity. Lets the body rebuild.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "حركة يومية ونشاط خفيف. يعطي الجسم فرصة يرجع يبني نفسه."
+          }
+        }
+      }
+    },
+    "A steady workout or a busy day on your feet. Keeps fitness ticking over.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تمرين ثابت أو يوم كله مشي ووقوف. يحافظ على لياقتك."
+          }
+        }
+      }
+    },
+    "A tough session. Builds fitness when recovery allows it.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تمرين قوي. يرفع لياقتك إذا تعافيك يسمح."
+          }
+        }
+      }
+    },
+    "Races, very long or very intense days. Needs real recovery after.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "سباقات، أو أيام طويلة أو شديدة جدًا. تحتاج راحة حقيقية بعدها."
+          }
+        }
+      }
+    },
+    "Restorative": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "استشفائي"
+          }
+        }
+      }
+    },
+    "Optimal": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مثالي"
+          }
+        }
+      }
+    },
+    "Overreaching": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "فوق الطاقة"
+          }
+        }
+      }
+    },
+    "Strain below today's target. Good for easy days, tapering and when you're run down.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "إجهاد أقل من هدف اليوم. مناسب للأيام الخفيفة، وقبل المنافسات، ولما تكون مستنزف."
+          }
+        }
+      }
+    },
+    "Strain inside today's target. Enough load to improve, without digging a hole.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "إجهاد داخل هدف اليوم. جهد كافي عشان تتحسن، بدون ما تستنزف نفسك."
+          }
+        }
+      }
+    },
+    "Strain above today's target. Useful in short blocks to build fitness, risky if it becomes the norm.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "إجهاد فوق هدف اليوم. مفيد لفترات قصيرة عشان ترفع لياقتك، بس خطر إذا صار هو العادة."
+          }
+        }
+      }
+    },
+    "Strain and recovery": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الإجهاد والتعافي"
+          }
+        }
+      }
+    },
+    "Two numbers, one day. Recovery tells you how ready your body is this morning. Strain tells you how much load you put on it since. Used together, they help you push on the right days and ease off on the others.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "رقمين ليوم واحد. التعافي يقول لك قد إيش جسمك جاهز هذا الصباح، والإجهاد يقول لك قد إيش حمّلته من بعدها. مع بعض يساعدونك تضغط في الأيام الصح وتخفف في الباقي."
+          }
+        }
+      }
+    },
+    "Set once, in the morning": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يتحدد مرة وحدة، الصباح"
+          }
+        }
+      }
+    },
+    "Grows all day, 0 to 21": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يزيد طول اليوم، من 0 إلى 21"
+          }
+        }
+      }
+    },
+    "What is strain?": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "وش هو الإجهاد؟"
+          }
+        }
+      }
+    },
+    "Strain adds up the time your heart spends above resting, giving more weight to higher zones. The scale gets harder to climb as it goes up: moving from 5 to 10 takes far less than moving from 15 to 20.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الإجهاد يجمع الوقت اللي يقضيه قلبك فوق نبض الراحة، ويعطي وزن أكبر للمناطق الأعلى. كل ما ارتفع المقياس صار الصعود أصعب: من 5 إلى 10 يحتاج جهد أقل بكثير من 15 إلى 20."
+          }
+        }
+      }
+    },
+    "Your daily target": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "هدفك اليومي"
+          }
+        }
+      }
+    },
+    "Each morning, Wateen turns your recovery into a strain range for the day. The more ready you are, the higher it goes.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "كل صباح، وتين يحوّل تعافيك إلى مدى إجهاد لليوم. كل ما كنت جاهز أكثر، يرتفع الهدف."
+          }
+        }
+      }
+    },
+    "Low recovery": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تعافي منخفض"
+          }
+        }
+      }
+    },
+    "Targets are Wateen's own rule of thumb, not a medical limit.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الأهداف قاعدة تقريبية من وتين، مو حد طبي."
+          }
+        }
+      }
+    },
+    "Your training, decoded": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تمرينك بالتفصيل"
+          }
+        }
+      }
+    },
+    "Every day lands in one of three zones, depending on where strain ended up against that day's target.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "كل يوم يطيح في وحدة من ثلاث مناطق، حسب وين انتهى إجهادك مقارنة بهدف ذاك اليوم."
+          }
+        }
+      }
+    },
+    "Pick your zone for your goal": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اختر منطقتك حسب هدفك"
+          }
+        }
+      }
+    },
+    "Getting fitter": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ترفع لياقتك"
+          }
+        }
+      }
+    },
+    "Mostly optimal days, with a few overreaching days in a row, then easier days to absorb them.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أغلب الأيام مثالية، مع كم يوم فوق الطاقة ورا بعض، بعدها أيام أخف عشان جسمك يستوعبها."
+          }
+        }
+      }
+    },
+    "Keeping fitness": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تحافظ على لياقتك"
+          }
+        }
+      }
+    },
+    "Mostly optimal, with restorative days when recovery drops.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أغلبها مثالية، مع أيام استشفائية لما ينزل تعافيك."
+          }
+        }
+      }
+    },
+    "Before a race or big day": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "قبل سباق أو يوم مهم"
+          }
+        }
+      }
+    },
+    "Taper: a week or so of mostly restorative days, keeping a little intensity.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "خفّف تدريجيًا: أسبوع تقريبًا أغلبه أيام استشفائية، مع شوية شدة."
+          }
+        }
+      }
+    },
+    "Unwell or very tired": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تعبان أو مرهق جدًا"
+          }
+        }
+      }
+    },
+    "Restorative until recovery comes back to your usual.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أيام استشفائية لين يرجع تعافيك لمعدّله."
+          }
+        }
+      }
+    },
+    "No zone is right or wrong by itself. What matters is the mix across weeks, and that hard blocks are followed by real rest.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ما فيه منطقة صح أو غلط بحد ذاتها. المهم التوازن على مدى أسابيع، وإن الفترات القوية يجي بعدها راحة حقيقية."
+          }
+        }
+      }
+    },
+    "Good to know": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "معلومة مفيدة"
+          }
+        }
+      }
+    },
+    "High strain often goes with lower recovery the next morning, but sleep, stress, alcohol and illness move recovery too. One doesn't simply cause the other.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الإجهاد العالي غالبًا يجي معه تعافي أقل الصباح اللي بعده، بس النوم والتوتر والكحول والمرض كلها تأثر على التعافي بعد. وحدة ما تسبب الثانية بشكل مباشر."
+          }
+        }
+      }
+    },
+    "Recovery %": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "التعافي %"
+          }
+        }
+      }
+    },
+    "Your days will show here once the band has a few.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أيامك بتطلع هنا بعد ما يسجّل السوار كم يوم."
+          }
+        }
+      }
+    },
+    "Strain against recovery for the last 30 days. The shaded band is the target.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الإجهاد مقابل التعافي لآخر 30 يوم. المنطقة المظللة هي الهدف."
+          }
+        }
+      }
+    },
+    "Strain %@": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "إجهاد %@"
+          }
+        }
+      }
+    },
+    "Read more": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اقرأ أكثر"
+          }
+        }
+      }
+    },
+    "How the two work together, and your training zones": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "كيف يشتغلون مع بعض، ومناطق تمرينك"
+          }
+        }
+      }
+    },
+    "Sleep stages": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مراحل النوم"
+          }
+        }
+      }
+    },
+    "Light, deep and REM sleep, and the short wakings in between, through the night.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "النوم الخفيف والعميق وREM، والصحوات القصيرة بينها، طول الليل."
+          }
+        }
+      }
+    },
+    "A night cycles through light, deep and REM sleep about every 90 minutes. Deep sleep comes mostly early in the night and REM mostly late, so cutting a night short cuts REM most. The reference method (a sleep lab, with brain waves) is needed to score stages exactly; wrist bands estimate them from movement and heart rate, and agree with the lab on about 6 or 7 epochs in 10.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الليلة تمر بدورات من النوم الخفيف والعميق وREM كل 90 دقيقة تقريبًا. النوم العميق أغلبه أول الليل وREM أغلبه آخره، فإذا قصّرت نومك أكثر شي تخسره REM. عشان تنحسب المراحل بدقة لازم مختبر نوم يقيس موجات الدماغ؛ أساور المعصم تقدّرها من الحركة والنبض، وتتفق مع المختبر في 6 أو 7 مقاطع من كل 10 تقريبًا."
+          }
+        }
+      }
+    },
+    "Wateen splits the night into 30-second pieces and estimates the stage of each from movement, heart rate and HRV. Total sleep and wake times are its strongest numbers; the split between stages is an estimate.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "وتين يقسّم الليلة لمقاطع كل وحدة 30 ثانية، ويقدّر مرحلة كل مقطع من الحركة والنبض وHRV. مجموع النوم وأوقات الصحيان أقوى أرقامه؛ أما توزيع المراحل فهو تقدير."
+          }
+        }
+      }
+    },
+    "Naps and sleep debt": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "القيلولة ودَين النوم"
+          }
+        }
+      }
+    },
+    "Daytime sleep, and the sleep you've missed over recent nights.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "النوم بالنهار، والنوم اللي فاتك في الليالي الأخيرة."
+          }
+        }
+      }
+    },
+    "Missing sleep adds up: several short nights in a row lower attention and reaction time step by step, often more than people notice. A short nap of 10 to 30 minutes can lift alertness for a few hours. Longer naps reach deep sleep and can leave you groggy for a while and make it harder to fall asleep at night.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "قلة النوم تتراكم: كم ليلة قصيرة ورا بعض تنزّل التركيز وسرعة رد الفعل شوي شوي، وغالبًا أكثر مما يحس الشخص. قيلولة قصيرة من 10 إلى 30 دقيقة ممكن ترفع نشاطك كم ساعة. القيلولة الأطول توصل للنوم العميق، وممكن تخليك مدوّخ فترة وتصعّب عليك النوم بالليل."
+          }
+        }
+      }
+    },
+    "Wateen finds naps when the band sees a stretch of sleep during the day and counts them toward today's sleep need. Sleep debt is the sleep need you didn't get over the last few nights, with recent nights counting more.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "وتين يلقط القيلولة لما يشوف السوار فترة نوم بالنهار، ويحسبها من احتياجك للنوم اليوم. دَين النوم هو النوم اللي احتجته وما أخذته في آخر كم ليلة، والليالي الأقرب لها وزن أكبر."
+          }
+        }
+      }
+    },
+    "How much of your sleep need you want to get, and when you need to be up.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "قد إيش تبي تاخذ من احتياجك للنوم، ومتى لازم تصحى."
+          }
+        }
+      }
+    },
+    "Expert panels recommend 7 hours or more a night for adults, and more for some people, after illness or during hard training. Going to bed and waking at similar times each day helps the body clock, which links with better sleep and mood.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لجان الخبراء توصي البالغين بـ 7 ساعات أو أكثر كل ليلة، وأكثر لبعض الناس، أو بعد المرض أو وقت التمرين القوي. النوم والصحيان في أوقات متقاربة كل يوم يساعد ساعة الجسم، وهذا مرتبط بنوم ومزاج أفضل."
+          }
+        }
+      }
+    },
+    "Your goal sets the share of your sleep need Wateen plans for: Peak (all of it), Perform (85 %) or Get by (70 %). From your wake time that day, it works back to a bedtime.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "هدفك يحدد قد إيش من احتياجك للنوم يخطط له وتين: القمة (كله)، الأداء (85 %)، أو الحد الأدنى (70 %). ومن وقت صحيانك ذاك اليوم يحسب لك وقت النوم."
+          }
+        }
+      }
+    },
+    "Band alarm": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "منبّه السوار"
+          }
+        }
+      }
+    },
+    "A quiet vibration on your wrist to wake you, without waking others.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اهتزاز هادي على معصمك يصحّيك، بدون ما يصحّي غيرك."
+          }
+        }
+      }
+    },
+    "Waking from deep sleep often brings sleep inertia: grogginess that can last a while. Waking from lighter sleep tends to feel easier. Alarms that pick a lighter moment in a window are popular, but strong studies of them are still few.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الصحيان من نوم عميق غالبًا يجيب خمول النوم: دوخة ممكن تطوّل شوي. الصحيان من نوم أخف عادةً أسهل. المنبهات اللي تختار لحظة أخف داخل فترة معينة منتشرة، بس الدراسات القوية عنها للحين قليلة."
+          }
+        }
+      }
+    },
+    "Set a time, and optionally a window before it. The band vibrates at the time, or earlier inside the window if it sees you moving into lighter sleep. The phone alarm stays as a backup.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "حدد وقت، ولو تبي فترة قبله. السوار يهتز في الوقت، أو أبدر داخل الفترة إذا شاف إنك دخلت نوم أخف. منبّه الجوال يبقى احتياط."
+          }
+        }
+      }
+    },
+    "Activities and workouts": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الأنشطة والتمارين"
+          }
+        }
+      }
+    },
+    "Workouts you record or that Wateen spots, with their strain, heart rate, zones and calories.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "التمارين اللي تسجّلها أو يلقطها وتين، مع الإجهاد والنبض والمناطق والسعرات."
+          }
+        }
+      }
+    },
+    "Heart rate rises with effort, so the time spent at each heart rate is a good guide to how hard a session was for you. Calories from heart rate are estimates: they are closest for steady cardio and can be well off for strength work. Guidelines advise at least 150 minutes of moderate or 75 of vigorous activity a week, plus strength training twice a week.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "النبض يرتفع مع الجهد، فالوقت اللي تقضيه في كل نبض مؤشر جيد لقد إيش كان التمرين صعب عليك. السعرات من النبض تقدير: أقرب ما تكون للكارديو الثابت، وممكن تبعد كثير في تمارين القوة. الإرشادات توصي بـ 150 دقيقة على الأقل من النشاط المتوسط أو 75 من الشديد كل أسبوع، مع تمارين قوة مرتين بالأسبوع."
+          }
+        }
+      }
+    },
+    "Start a workout to record live heart rate and, outdoors, your route from the iPhone's GPS. Wateen also spots sustained raised heart rate and suggests it as an activity. Strain is worked out from heart rate (TRIMP); calories use the Keytel formula.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ابدأ تمرين عشان يتسجّل نبضك مباشرة، وبرّا يتسجّل مسارك من GPS الآيفون. وتين كمان يلقط النبض المرتفع لفترة ويقترحه كنشاط. الإجهاد يتحسب من النبض (TRIMP)، والسعرات بمعادلة Keytel."
+          }
+        }
+      }
+    },
+    "Calories and protein": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "السعرات والبروتين"
+          }
+        }
+      }
+    },
+    "What you eat against goals worked out from your body and your day.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اللي تاكله مقارنة بأهداف محسوبة من جسمك ويومك."
+          }
+        }
+      }
+    },
+    "Daily energy needs are your resting needs plus what you burn moving. Resting needs can be estimated from weight, height, age and sex. For people who train, eating about 1.6 g of protein per kg of body weight a day, spread over meals, supports muscle gain; more brings little extra benefit.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "احتياجك اليومي من الطاقة هو احتياجك وأنت مرتاح زائد اللي تحرقه بالحركة. احتياج الراحة ينحسب تقريبًا من الوزن والطول والعمر والجنس. للي يتمرنون، أكل حوالي 1.6 غ بروتين لكل كغ من وزن الجسم يوميًا، موزعة على الوجبات، يدعم بناء العضل؛ وأكثر من كذا فايدته قليلة."
+          }
+        }
+      }
+    },
+    "Your calorie goal starts from the Mifflin-St Jeor formula and the calories the band estimates you burned. Food you log by photo, barcode or search counts toward it. Photo estimates come from your AI and can be off; check them.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "هدف السعرات يبدأ من معادلة Mifflin-St Jeor والسعرات اللي يقدّر السوار إنك حرقتها. الأكل اللي تسجّله بالصورة أو الباركود أو البحث ينحسب منه. تقديرات الصور من الذكاء الاصطناعي حقك وممكن تكون غلط؛ راجعها."
+          }
+        }
+      }
+    },
+    "How much you drink against a daily goal.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "قد إيش تشرب مقارنة بهدف يومي."
+          }
+        }
+      }
+    },
+    "European guidance suggests about 2 litres of water a day for women and 2.5 for men from all drinks and food, more in heat and when you sweat. Losing more than about 2 % of body weight as sweat can lower performance. Thirst and pale urine are good everyday guides.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الإرشادات الأوروبية تقترح حوالي 2 لتر موية يوميًا للنساء و2.5 للرجال من كل المشروبات والأكل، وأكثر في الحر ولما تعرق. إذا خسرت أكثر من 2 % تقريبًا من وزنك عرق ممكن ينزل أداؤك. العطش ولون البول الفاتح مؤشرات يومية كويسة."
+          }
+        }
+      }
+    },
+    "You set the goal and log drinks. Wateen doesn't measure hydration; the number is what you logged.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أنت تحدد الهدف وتسجّل اللي تشربه. وتين ما يقيس الترطيب؛ الرقم هو اللي سجّلته."
+          }
+        }
+      }
+    },
+    "An AI that explains your own numbers and helps you plan, using your own AI account.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ذكاء اصطناعي يشرح لك أرقامك ويساعدك تخطط، بحسابك أنت."
+          }
+        }
+      }
+    },
+    "Large language models can answer many health questions well, but they can also be wrong with confidence. They work best when given the actual data and asked to explain it, not to diagnose.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "النماذج اللغوية الكبيرة تقدر تجاوب على أسئلة صحية كثيرة بشكل جيد، بس ممكن تغلط وهي واثقة. تشتغل أفضل لما تعطيها البيانات الفعلية وتطلب منها تشرحها، مو تشخّص."
+          }
+        }
+      }
+    },
+    "Coach sends your AI a summary of the numbers Wateen worked out on your iPhone, what it remembers about your goals, and your question. Every claim is tagged measured, estimate, pattern or AI. Your key and memory stay on this iPhone. Coach doesn't give medical advice.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "المدرّب يرسل للذكاء الاصطناعي حقك ملخص الأرقام اللي حسبها وتين على آيفونك، واللي يتذكره عن أهدافك، وسؤالك. كل معلومة عليها وسم: مُقاس، تقدير، نمط، أو ذكاء اصطناعي. مفتاحك والذاكرة يبقون على هذا الآيفون. المدرّب ما يعطي نصيحة طبية."
+          }
+        }
+      }
+    },
+    "Streaks and achievements": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "السلاسل والإنجازات"
+          }
+        }
+      }
+    },
+    "Small rewards for wearing the band, logging and keeping good habits.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مكافآت صغيرة على لبس السوار والتسجيل والمحافظة على العادات الزينة."
+          }
+        }
+      }
+    },
+    "Habits form by repeating a behaviour in the same setting; in one study it took a median of about 66 days for a new habit to feel automatic, and missing a single day didn't undo it. Visible progress and small rewards help some people keep going.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "العادات تتكوّن بتكرار نفس السلوك في نفس الظروف؛ في دراسة وحدة أخذت العادة الجديدة بالوسيط حوالي 66 يوم عشان تصير تلقائية، وتفويت يوم واحد ما خرّبها. إنك تشوف تقدّمك والمكافآت الصغيرة تساعد بعض الناس يكمّلون."
+          }
+        }
+      }
+    },
+    "Wateen counts days in a row with the band on or something logged, and unlocks badges and levels as you go. A missed day breaks a streak but never removes badges you earned.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "وتين يعدّ الأيام المتتالية اللي لبست فيها السوار أو سجّلت شي، ويفتح لك أوسمة ومستويات مع الوقت. اليوم اللي يفوتك يقطع السلسلة، بس ما يشيل أي وسام حصّلته."
+          }
+        }
+      }
+    },
+    "Tap a source to look it up.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اضغط على أي مصدر عشان تدوّر عليه."
+          }
+        }
+      }
+    },
+    "Opens a search for this study": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يفتح بحث عن هذي الدراسة"
+          }
+        }
+      }
+    },
+    "Coach, labs and limits": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "المدرّب والتحاليل والحدود"
+          }
+        }
+      }
+    },
+    "How old your habits make your body look.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "كم عمر جسمك حسب عاداتك."
+          }
+        }
+      }
+    },
+    "Pace of aging": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "سرعة التقدّم بالعمر"
+          }
+        }
+      }
+    },
+    "Whether your Wateen Age is speeding up or slowing down.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "هل عمر وتين حقك يتسارع أو يتباطأ."
+          }
+        }
+      }
+    },
+    "%lld of %lld nights": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld من %lld ليالي"
+          }
+        }
+      }
+    },
+    "Wear the band to sleep for %lld more nights to learn your sleep need and regularity.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "البس السوار وأنت نايم %lld ليالي زيادة عشان نعرف احتياجك للنوم وانتظامه."
+          }
+        }
+      }
+    },
+    "Wear the band to sleep for %lld more nights to fully calibrate your recovery.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "البس السوار وأنت نايم %lld ليالي زيادة عشان يكتمل ضبط تعافيك."
+          }
+        }
+      }
+    },
+    "Wear the band to sleep for %lld more nights to get your personal daily strain target.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "البس السوار وأنت نايم %lld ليالي زيادة عشان يطلع لك هدف الإجهاد اليومي الخاص فيك."
+          }
+        }
+      }
+    },
+    "Page tips will show again": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "النصائح بتطلع مرة ثانية"
+          }
+        }
+      }
+    },
+    "Show page tips again": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اعرض نصائح الصفحات مرة ثانية"
+          }
+        }
+      }
     }
   }
 }

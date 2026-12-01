@@ -51,6 +51,20 @@ enum CoachPage: String, CaseIterable, Identifiable {
         }
     }
 
+    /// Explainer for a toolbar (i) button, on pages that don't have one inline.
+    var toolbarInfo: MetricID? {
+        switch self {
+        case .sleep: .sleep
+        case .strain: .strain
+        case .health: .limits
+        case .nutrition: .nutrition
+        default: nil
+        }
+    }
+
+    /// Whether the page has an (i) button at all.
+    var hasInfo: Bool { self != .today }
+
     var tipKey: String { "coachmark.seen." + rawValue }
 
     static func resetTips() {
@@ -62,7 +76,7 @@ enum CoachPage: String, CaseIterable, Identifiable {
         let i = BandInsights.shared
         let first = (UserDefaults.standard.string(forKey: SettingsKey.name) ?? "")
             .split(separator: " ").first.map(String.init) ?? ""
-        let hello = first.isEmpty ? "" : first + "، "
+        let hello = first.isEmpty ? "" : first + (AppLanguage.isArabic ? "، " : ", ")
         let line: String? = {
             switch self {
             case .recovery:
@@ -118,6 +132,11 @@ private struct PageCoachModifier: ViewModifier {
                 }
             }
             .sheet(isPresented: $open) { CoachSheet(page: page) }
+            .toolbar {
+                if let id = page.toolbarInfo {
+                    ToolbarItem(placement: .topBarTrailing) { InfoButton(id: id) }
+                }
+            }
             .task {
                 guard !UserDefaults.standard.bool(forKey: page.tipKey) else { return }
                 try? await Task.sleep(nanoseconds: 450_000_000)
@@ -176,9 +195,11 @@ struct CoachMark: View {
                 Text(tr(page.tip))
                     .font(.subheadline).foregroundStyle(.wText2)
                     .fixedSize(horizontal: false, vertical: true)
-                Text("Tap the (i) buttons on this page any time to read more.")
-                    .font(.caption).foregroundStyle(.wText3)
-                    .fixedSize(horizontal: false, vertical: true)
+                if page.hasInfo {
+                    Text("Tap the (i) button on this page any time to read more, with sources.")
+                        .font(.caption).foregroundStyle(.wText3)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
                 Button(action: done) {
                     Text("Got it").frame(maxWidth: .infinity)
                 }

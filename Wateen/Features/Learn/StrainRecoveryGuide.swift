@@ -13,9 +13,9 @@ struct StrainRecoveryGuide: View {
         var id: String { name }
     }
     private let levels: [Level] = [
-        Level(name: "Light", range: "0 – 7", detail: "Everyday moving and easy activity. Lets the body rebuild.", low: 0, high: 7),
-        Level(name: "Moderate", range: "7 – 12", detail: "A steady workout or a busy day on your feet. Keeps fitness ticking over.", low: 7, high: 12),
-        Level(name: "Hard", range: "12 – 17", detail: "A tough session. Builds fitness when recovery allows it.", low: 12, high: 17),
+        Level(name: "Light day", range: "0 – 7", detail: "Everyday moving and easy activity. Lets the body rebuild.", low: 0, high: 7),
+        Level(name: "Moderate day", range: "7 – 12", detail: "A steady workout or a busy day on your feet. Keeps fitness ticking over.", low: 7, high: 12),
+        Level(name: "Hard day", range: "12 – 17", detail: "A tough session. Builds fitness when recovery allows it.", low: 12, high: 17),
         Level(name: "All out", range: "17 – 21", detail: "Races, very long or very intense days. Needs real recovery after.", low: 17, high: 21),
     ]
 

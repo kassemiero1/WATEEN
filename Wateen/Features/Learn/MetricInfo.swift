@@ -35,6 +35,7 @@ enum Evidence: String {
 enum MetricID: String, CaseIterable, Identifiable {
     case recovery, hrv, restingHR, sleep, sleepScore, sleepNeed, strain, strainTarget, zones, respiratoryRate, skinTemp, vitals
     case stress, breathing, calories, steps, vo2max, longevity, caffeine, patterns, journal, ramadan, cycle, labs, limits
+    case sleepStages, naps, sleepGoal, alarm, activities, nutrition, hydration, coach, achievements
     var id: Self { self }
 }
 
@@ -240,6 +241,78 @@ struct MetricInfo {
                 method: "Every number in Wateen is labelled: measured, estimate, pattern (likely related, not proven) or AI (written by your AI). Patchy nights are marked rather than scored.",
                 evidence: .established,
                 sources: ["de Zambotti M et al. Medicine and Science in Sports and Exercise, 2019"])
+        case .sleepStages:
+            MetricInfo(
+                title: "Sleep stages",
+                line: "Light, deep and REM sleep, and the short wakings in between, through the night.",
+                science: "A night cycles through light, deep and REM sleep about every 90 minutes. Deep sleep comes mostly early in the night and REM mostly late, so cutting a night short cuts REM most. The reference method (a sleep lab, with brain waves) is needed to score stages exactly; wrist bands estimate them from movement and heart rate, and agree with the lab on about 6 or 7 epochs in 10.",
+                method: "Wateen splits the night into 30-second pieces and estimates the stage of each from movement, heart rate and HRV. Total sleep and wake times are its strongest numbers; the split between stages is an estimate.",
+                evidence: .good,
+                sources: ["Berry RB et al. AASM Manual for the Scoring of Sleep and Associated Events, 2017", "Chinoy ED et al. Sleep, 2021", "de Zambotti M et al. Medicine and Science in Sports and Exercise, 2019"])
+        case .naps:
+            MetricInfo(
+                title: "Naps and sleep debt",
+                line: "Daytime sleep, and the sleep you've missed over recent nights.",
+                science: "Missing sleep adds up: several short nights in a row lower attention and reaction time step by step, often more than people notice. A short nap of 10 to 30 minutes can lift alertness for a few hours. Longer naps reach deep sleep and can leave you groggy for a while and make it harder to fall asleep at night.",
+                method: "Wateen finds naps when the band sees a stretch of sleep during the day and counts them toward today's sleep need. Sleep debt is the sleep need you didn't get over the last few nights, with recent nights counting more.",
+                evidence: .good,
+                sources: ["Van Dongen HPA et al. Sleep, 2003", "Dutheil F et al. International Journal of Environmental Research and Public Health, 2021"])
+        case .sleepGoal:
+            MetricInfo(
+                title: "Sleep goal and wake times",
+                line: "How much of your sleep need you want to get, and when you need to be up.",
+                science: "Expert panels recommend 7 hours or more a night for adults, and more for some people, after illness or during hard training. Going to bed and waking at similar times each day helps the body clock, which links with better sleep and mood.",
+                method: "Your goal sets the share of your sleep need Wateen plans for: Peak (all of it), Perform (85 %) or Get by (70 %). From your wake time that day, it works back to a bedtime.",
+                evidence: .established,
+                sources: ["Watson NF et al. Sleep, 2015", "Hirshkowitz M et al. Sleep Health, 2015"])
+        case .alarm:
+            MetricInfo(
+                title: "Band alarm",
+                line: "A quiet vibration on your wrist to wake you, without waking others.",
+                science: "Waking from deep sleep often brings sleep inertia: grogginess that can last a while. Waking from lighter sleep tends to feel easier. Alarms that pick a lighter moment in a window are popular, but strong studies of them are still few.",
+                method: "Set a time, and optionally a window before it. The band vibrates at the time, or earlier inside the window if it sees you moving into lighter sleep. The phone alarm stays as a backup.",
+                evidence: .emerging,
+                sources: ["Tassi P, Muzet A. Sleep Medicine Reviews, 2000", "Hilditch CJ, McHill AW. Nature and Science of Sleep, 2019"])
+        case .activities:
+            MetricInfo(
+                title: "Activities and workouts",
+                line: "Workouts you record or that Wateen spots, with their strain, heart rate, zones and calories.",
+                science: "Heart rate rises with effort, so the time spent at each heart rate is a good guide to how hard a session was for you. Calories from heart rate are estimates: they are closest for steady cardio and can be well off for strength work. Guidelines advise at least 150 minutes of moderate or 75 of vigorous activity a week, plus strength training twice a week.",
+                method: "Start a workout to record live heart rate and, outdoors, your route from the iPhone's GPS. Wateen also spots sustained raised heart rate and suggests it as an activity. Strain is worked out from heart rate (TRIMP); calories use the Keytel formula.",
+                evidence: .good,
+                sources: ["Keytel LR et al. Journal of Sports Sciences, 2005", "Bull FC et al. British Journal of Sports Medicine, 2020"])
+        case .nutrition:
+            MetricInfo(
+                title: "Calories and protein",
+                line: "What you eat against goals worked out from your body and your day.",
+                science: "Daily energy needs are your resting needs plus what you burn moving. Resting needs can be estimated from weight, height, age and sex. For people who train, eating about 1.6 g of protein per kg of body weight a day, spread over meals, supports muscle gain; more brings little extra benefit.",
+                method: "Your calorie goal starts from the Mifflin-St Jeor formula and the calories the band estimates you burned. Food you log by photo, barcode or search counts toward it. Photo estimates come from your AI and can be off; check them.",
+                evidence: .established,
+                sources: ["Mifflin MD et al. American Journal of Clinical Nutrition, 1990", "Morton RW et al. British Journal of Sports Medicine, 2018", "Jäger R et al. Journal of the International Society of Sports Nutrition, 2017"])
+        case .hydration:
+            MetricInfo(
+                title: "Water",
+                line: "How much you drink against a daily goal.",
+                science: "European guidance suggests about 2 litres of water a day for women and 2.5 for men from all drinks and food, more in heat and when you sweat. Losing more than about 2 % of body weight as sweat can lower performance. Thirst and pale urine are good everyday guides.",
+                method: "You set the goal and log drinks. Wateen doesn't measure hydration; the number is what you logged.",
+                evidence: .good,
+                sources: ["EFSA Panel on Dietetic Products, Nutrition and Allergies. EFSA Journal, 2010", "Sawka MN et al. Medicine and Science in Sports and Exercise, 2007"])
+        case .coach:
+            MetricInfo(
+                title: "Coach",
+                line: "An AI that explains your own numbers and helps you plan, using your own AI account.",
+                science: "Large language models can answer many health questions well, but they can also be wrong with confidence. They work best when given the actual data and asked to explain it, not to diagnose.",
+                method: "Coach sends your AI a summary of the numbers Wateen worked out on your iPhone, what it remembers about your goals, and your question. Every claim is tagged measured, estimate, pattern or AI. Your key and memory stay on this iPhone. Coach doesn't give medical advice.",
+                evidence: .emerging,
+                sources: ["Singhal K et al. Nature, 2023"])
+        case .achievements:
+            MetricInfo(
+                title: "Streaks and achievements",
+                line: "Small rewards for wearing the band, logging and keeping good habits.",
+                science: "Habits form by repeating a behaviour in the same setting; in one study it took a median of about 66 days for a new habit to feel automatic, and missing a single day didn't undo it. Visible progress and small rewards help some people keep going.",
+                method: "Wateen counts days in a row with the band on or something logged, and unlocks badges and levels as you go. A missed day breaks a streak but never removes badges you earned.",
+                evidence: .good,
+                sources: ["Lally P et al. European Journal of Social Psychology, 2010"])
         case .patterns:
             MetricInfo(
                 title: "Patterns",
@@ -308,10 +381,9 @@ struct MetricInfoSheet: View {
 
                     block("Sources") {
                         ForEach(info.sources, id: \.self) { s in
-                            Text("• " + s).font(.footnote).foregroundStyle(.wText2)
-                                .environment(\.layoutDirection, .leftToRight)
-                                .frame(maxWidth: .infinity, alignment: AppLanguage.isArabic ? .trailing : .leading)
+                            SourceLink(citation: s)
                         }
+                        Text("Tap a source to look it up.").font(.caption).foregroundStyle(.wText3)
                     }
 
                     Text("Wateen is not a medical device. Talk to a doctor about anything that worries you.")
@@ -358,5 +430,33 @@ struct EvidenceRow: View {
         }
         .accessibilityElement(children: .combine)
         .accessibilityLabel(tr("Evidence: %@", tr(evidence.rawValue)))
+    }
+}
+
+
+/// A source that opens a search for the study, so it can be read.
+struct SourceLink: View {
+    let citation: String
+
+    var url: URL? {
+        var c = URLComponents(string: "https://scholar.google.com/scholar")
+        c?.queryItems = [URLQueryItem(name: "q", value: citation)]
+        return c?.url
+    }
+
+    var body: some View {
+        if let url {
+            Link(destination: url) {
+                HStack(alignment: .firstTextBaseline, spacing: 6) {
+                    Image(systemName: "book.pages").font(.caption).accessibilityHidden(true)
+                    Text(verbatim: citation).font(.footnote).multilineTextAlignment(.leading)
+                    Spacer(minLength: 0)
+                    Image(systemName: "arrow.up.forward").font(.caption2.weight(.bold)).accessibilityHidden(true)
+                }
+                .foregroundStyle(Palette.ai)
+                .environment(\.layoutDirection, .leftToRight)
+            }
+            .accessibilityHint(tr("Opens a search for this study"))
+        }
     }
 }

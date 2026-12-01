@@ -6,11 +6,11 @@ struct LearnSection: View {
 
     private let groups: [(title: String, items: [MetricID])] = [
         ("Recovery and heart", [.recovery, .hrv, .restingHR, .respiratoryRate, .skinTemp, .vitals, .stress, .breathing]),
-        ("Sleep", [.sleep, .sleepScore, .sleepNeed]),
-        ("Training", [.strain, .strainTarget, .zones, .calories, .steps, .vo2max, .longevity]),
-        ("Habits and food", [.journal, .patterns, .caffeine, .ramadan]),
+        ("Sleep", [.sleep, .sleepStages, .sleepScore, .sleepNeed, .naps, .sleepGoal, .alarm]),
+        ("Training", [.strain, .strainTarget, .zones, .activities, .calories, .steps, .vo2max, .longevity]),
+        ("Habits and food", [.nutrition, .hydration, .caffeine, .journal, .patterns, .achievements, .ramadan]),
         ("Women's health", [.cycle]),
-        ("Labs and limits", [.labs, .limits]),
+        ("Coach, labs and limits", [.coach, .labs, .limits]),
     ]
 
     var body: some View {
@@ -25,6 +25,10 @@ struct LearnSection: View {
 
             Text("Short explanations of every number in Wateen, the science behind it with sources, and how sure that science is.")
                 .font(.footnote).foregroundStyle(.wText2)
+
+            if query.isEmpty || tr("Strain and recovery").lowercased().contains(query.lowercased()) || "strain and recovery".contains(query.lowercased()) {
+                StrainRecoveryGuideLink()
+            }
 
             ForEach(groups, id: \.title) { g in
                 let items = g.items.filter(matches)
