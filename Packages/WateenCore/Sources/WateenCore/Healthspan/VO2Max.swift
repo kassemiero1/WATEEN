@@ -49,7 +49,7 @@ public struct HealthspanDay: Codable, Hashable, Sendable {
     }
 }
 
-public struct HealthspanProfile: Codable, Hashable, Sendable {
+public struct HealthspanProfile: Hashable, Sendable {
     public var age: Int
     public var sex: BiologicalSex
     public var heightCm: Double
