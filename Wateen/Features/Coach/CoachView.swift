@@ -74,7 +74,7 @@ struct CoachView: View {
                         }
                     }
                     ForEach(messages) { m in
-                        Bubble(message: m).id(m.id)
+                        CoachBubble(message: m).id(m.id)
                     }
                     if thinking {
                         HStack(spacing: Spacing.xs) {
@@ -244,7 +244,7 @@ struct CoachView: View {
     }
 }
 
-private struct Bubble: View {
+struct CoachBubble: View {
     let message: AIMessage
     var body: some View {
         let mine = message.role == .user

@@ -188,18 +188,18 @@ struct MetricInfo {
             MetricInfo(
                 title: "VO2 max (estimate)",
                 line: "How much oxygen your body can use at full effort: a key measure of fitness.",
-                science: "Higher cardiorespiratory fitness is strongly linked with longer life, more than many other risk factors. The accurate test needs a lab and a mask. Simple estimates exist, such as the ratio of max to resting heart rate, but they can be off by 10 % or more for one person.",
-                method: "Wateen uses the Uth method: 15.3 × max heart rate ÷ resting heart rate, with your usual resting heart rate. It needs 14 nights. It is a rough estimate; a lab test result can be typed in to replace it.",
+                science: "Higher cardiorespiratory fitness is strongly linked with longer life, more than many other risk factors: each extra 3.5 mL/kg/min goes with about 13% lower risk of early death. The accurate test needs a lab and a mask. Estimates without a test are usually within about 5 to 6 mL/kg/min, but can be further off for one person.",
+                method: "Wateen starts with the HUNT study formula (Nes 2011): age, sex, BMI, sleeping heart rate and how active you are, read from your band's heart-rate zones instead of a questionnaire. It needs 7 nights. Once the band sees a heart rate close to your max, it blends in the Uth method (15.3 × max heart rate ÷ resting heart rate). A lab test or WHOOP's VO2 max can be added to correct it, and the range shrinks.",
                 evidence: .good,
-                sources: ["Uth N et al. European Journal of Applied Physiology, 2004", "Kodama S et al. JAMA, 2009", "Mandsager K et al. JAMA Network Open, 2018"])
+                sources: ["Nes BM et al. Medicine & Science in Sports & Exercise, 2011", "Uth N et al. European Journal of Applied Physiology, 2004", "Kodama S et al. JAMA, 2009", "Kaminsky LA et al. Mayo Clinic Proceedings, 2015"])
         case .longevity:
             MetricInfo(
-                title: "Long-term habits",
-                line: "Eight habits that long studies link with a longer, healthier life, and where you stand on each.",
-                science: "Sleep of 7 hours or more, regular sleep times, at least 150 minutes a week of moderate activity or 75 of vigorous, strength training twice a week, more daily steps, good fitness and a lower resting heart rate are each linked with lower risk of early death in large studies. These are associations: they show what to aim for, not a precise prediction for you.",
-                method: "Each habit is checked over the last 30 days against a published target. The score is the share of targets you meet, weighted equally. Wateen doesn't turn this into a 'body age', because there's no validated way to do that from a wrist band.",
-                evidence: .good,
-                sources: ["WHO Guidelines on Physical Activity and Sedentary Behaviour, 2020", "Paluch AE et al. The Lancet Public Health, 2022", "Windred DP et al. Sleep, 2024", "Kodama S et al. JAMA, 2009"])
+                title: "Wateen Age (estimate)",
+                line: "How old your habits make your body look, compared with your real age, and how fast that's changing.",
+                science: "Sleep of 7 hours or more, regular sleep times, moderate and hard activity, strength training, daily steps, fitness and a lower resting heart rate are each linked with lower risk of early death in large studies. Risk rises about 10% for every year of age, so a change in risk can be shown as years. These are associations: they show what to aim for, not a precise prediction for you.",
+                method: "Each habit's last-6-month average is compared with a guideline target and turned into years using the risk numbers from its study (years = 10 × ln of the risk ratio). Habits that go together are counted with an overlap correction. The result has a ± range. Pace of Aging compares your last 30 days with the 6 months: 1.0× means one year per year. It needs 21 days of data; Pace of Aging needs 60.",
+                evidence: .emerging,
+                sources: ["WHOOP Healthspan white paper, 2025", "Lee DH et al. Circulation, 2022", "Paluch AE et al. The Lancet Public Health, 2022", "Windred DP et al. Sleep, 2024", "Cappuccio FP et al. Sleep, 2010", "Momma H et al. British Journal of Sports Medicine, 2022", "Zhang D et al. CMAJ, 2016", "Kodama S et al. JAMA, 2009"])
         case .journal:
             MetricInfo(
                 title: "Daily journal",

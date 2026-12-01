@@ -15,10 +15,11 @@ enum CalibrationPlan {
         Milestone(nights: 1, title: "Sleep stages and sleep score", detail: "From your first night.", symbol: "moon.fill"),
         Milestone(nights: 3, title: "Recovery, stress and strain target", detail: "Your baseline HRV and resting heart rate.", symbol: "heart.fill"),
         Milestone(nights: 3, title: "Sleep regularity", detail: "Bed and wake times compared with earlier nights.", symbol: "clock.fill"),
+        Milestone(nights: 7, title: "VO2 max estimate", detail: "A rough fitness estimate from your heart rates.", symbol: "lungs.fill"),
         Milestone(nights: 7, title: "Vitals ranges and highlights", detail: "Your normal range for each vital.", symbol: "waveform.path.ecg"),
         Milestone(nights: 14, title: "Journal patterns", detail: "Links between your habits and your nights.", symbol: "book.closed.fill"),
-        Milestone(nights: 14, title: "VO2 max estimate", detail: "A rough fitness estimate from your heart rates.", symbol: "lungs.fill"),
-        Milestone(nights: 21, title: "Long-term habits", detail: "Where you stand on habits linked with a longer life.", symbol: "infinity"),
+        Milestone(nights: 21, title: "Wateen Age", detail: "How old your habits make your body look.", symbol: "infinity"),
+        Milestone(nights: 60, title: "Pace of aging", detail: "Whether your Wateen Age is speeding up or slowing down.", symbol: "speedometer"),
     ]
 
     /// Nights Wateen has measured with good data.
@@ -28,7 +29,7 @@ enum CalibrationPlan {
 struct CalibrationCard: View {
     let nights: Int
     var body: some View {
-        let goal = 21
+        let goal = 60
         HStack(spacing: Spacing.m) {
             GradientRing(progress: min(1, Double(nights) / Double(goal)), stops: CategoryGradient.ai, size: 54, lineWidth: 6) {
                 Text("\(min(nights, goal))".displayDigits).font(.subheadline.bold())
@@ -58,7 +59,7 @@ struct CalibrationView: View {
 
             HStack {
                 Spacer()
-                GradientRing(progress: min(1, Double(nights) / 21), stops: CategoryGradient.ai, size: 140, lineWidth: 12) {
+                GradientRing(progress: min(1, Double(nights) / 60), stops: CategoryGradient.ai, size: 140, lineWidth: 12) {
                     VStack(spacing: 0) {
                         Text("\(nights)".displayDigits).font(.system(size: 40, weight: .bold))
                         Text("nights").font(.caption).foregroundStyle(.wText2)
@@ -95,5 +96,39 @@ struct CalibrationView: View {
                 .font(.caption).foregroundStyle(.wText3)
         }
         .task { nights = CalibrationPlan.nights }
+    }
+}
+
+/// "Wear the band to sleep for N more nights…" with one segment per night.
+/// Hidden once the page has what it needs.
+struct CalibrationStrip: View {
+    let goal: Int
+    let done: Int
+    let text: String
+
+    var body: some View {
+        if done < goal {
+            let left = goal - done
+            VStack(alignment: .leading, spacing: Spacing.s) {
+                HStack(alignment: .top, spacing: Spacing.s) {
+                    Image(systemName: "moon.stars.fill").foregroundStyle(Palette.ai).accessibilityHidden(true)
+                    Text(tr(text, left))
+                        .font(.footnote.weight(.semibold)).foregroundStyle(.wText)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                HStack(spacing: 4) {
+                    ForEach(0..<goal, id: \.self) { i in
+                        Capsule()
+                            .fill(i < done ? AnyShapeStyle(CategoryGradient.diagonal(CategoryGradient.ai)) : AnyShapeStyle(.wTrack))
+                            .frame(height: 6)
+                    }
+                }
+                .accessibilityHidden(true)
+            }
+            .padding(Spacing.m)
+            .background(.wSurface, in: RoundedRectangle(cornerRadius: Radius.card, style: .continuous))
+            .accessibilityElement(children: .combine)
+            .accessibilityValue(tr("%lld of %lld nights", done, goal))
+        }
     }
 }

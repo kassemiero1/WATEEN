@@ -302,6 +302,7 @@ private struct TodayContent: View {
                 Timeline(entries: today, now: now, responses: responses.responses, bandEvents: bandEvents(dayStart: dayStart))
             }
         }
+        .pageCoach(.today)
         .sensoryFeedback(.success, trigger: logged)
         .onAppear { responses.evaluate(entries.filter { $0.kind != .water && $0.date > now.addingTimeInterval(-86400) }.map(\.date)) }
         .onChange(of: now) { responses.evaluate(entries.filter { $0.kind != .water && $0.date > now.addingTimeInterval(-86400) }.map(\.date)) }

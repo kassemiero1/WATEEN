@@ -106,6 +106,7 @@ struct VitalsView: View {
             Text("Wateen is not a medical device. Blood oxygen shows only when it came from a Whoop export, because the band doesn't share it with Wateen.")
                 .font(.caption).foregroundStyle(.wText3)
         }
+        .pageCoach(.vitals)
         .task {
             vitals = [.restingHR, .hrv, .respiratoryRate, .skinTemp].map { Vital.make($0, measured: $0 != .respiratoryRate) }
             spo2 = BandStore.shared.savedImport()?.days.sorted { $0.cycleStart < $1.cycleStart }.last { $0.spo2 != nil }?.spo2

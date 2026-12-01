@@ -4,11 +4,8 @@ name: Android
 # tests, then a signed APK. The newest APK is always on the "android-latest"
 # release, so it can be installed from the phone's browser or Obtainium.
 
+# Paused by Mazen (2026-12-01): runs only by hand until Android resumes.
 on:
-  push:
-    paths:
-      - "android/**"
-      - ".github/workflows/android.yml"
   workflow_dispatch:
 
 concurrency:

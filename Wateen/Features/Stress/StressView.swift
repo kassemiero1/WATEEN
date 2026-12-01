@@ -76,6 +76,7 @@ struct StressView: View {
             Text("Stress shows your body's reaction (heart rate up, HRV down). Excitement, caffeine, heat or standing up can raise it too, so it isn't a measure of your feelings.")
                 .font(.caption).foregroundStyle(.wText2)
         }
+        .pageCoach(.stress)
         .onAppear { insights.refresh() }
     }
 

@@ -74,7 +74,7 @@ struct HealthView: View {
             }
             .buttonStyle(.plain)
 
-            if calibrationNights < 21 {
+            if calibrationNights < 60 {
                 NavigationLink(value: HealthRoute.calibration) { CalibrationCard(nights: calibrationNights) }
                     .buttonStyle(.plain)
             }
@@ -118,9 +118,12 @@ struct HealthView: View {
                 .buttonStyle(.plain)
             }
 
+            WateenAgeCard()
+
             NavigationLink(value: HealthRoute.band) { BandStatusRow() }
                 .buttonStyle(.plain)
         }
+        .pageCoach(.health)
         .onAppear { insights.refresh(); calibrationNights = CalibrationPlan.nights }
         .navigationDestination(for: HealthRoute.self) { $0.destination }
     }
@@ -262,6 +265,9 @@ struct SleepView: View {
                 RingCenter(value: night.map { clock($0.asleepMinutes) }, label: "asleep")
             }
 
+            CalibrationStrip(goal: 3, done: insights.recentNights.count,
+                             text: "Wear the band to sleep for %lld more nights to learn your sleep need and regularity.")
+
             AICard {
                 HStack(alignment: .firstTextBaseline, spacing: Spacing.xs) {
                     ClaimChip(kind: night == nil ? .measured : .estimate)
@@ -342,6 +348,7 @@ struct SleepView: View {
                 }
             }
         }
+        .pageCoach(.sleep)
         .onAppear { insights.refresh() }
     }
 
@@ -458,6 +465,9 @@ struct StrainView: View {
                 RingCenter(value: strain.map { Fmt.decimal($0.strain) }, label: "of 21")
             }
 
+            CalibrationStrip(goal: 3, done: min(insights.baseline.hrvNights, insights.baseline.rhrNights),
+                             text: "Wear the band to sleep for %lld more nights to get your personal daily strain target.")
+
             AICard(title: "Today's target") {
                 HStack(alignment: .firstTextBaseline, spacing: Spacing.xs) {
                     ClaimChip(kind: .estimate)
@@ -475,6 +485,8 @@ struct StrainView: View {
                 .padding(.top, Spacing.xs)
             }
             .sheet(isPresented: $showPlan) { StrainPlanSheet() }
+
+            StrainRecoveryGuideLink()
 
             MovementSection()
 
@@ -534,6 +546,7 @@ struct StrainView: View {
                 }
             }
         }
+        .pageCoach(.strain)
         .onAppear { insights.refresh() }
     }
 

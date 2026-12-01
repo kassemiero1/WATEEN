@@ -23,6 +23,9 @@ struct RecoveryView: View {
                 RingCenter(value: r.map { "\($0.score)%" }, label: "Recovery")
             }
 
+            CalibrationStrip(goal: 3, done: min(insights.baseline.hrvNights, insights.baseline.rhrNights),
+                             text: "Wear the band to sleep for %lld more nights to fully calibrate your recovery.")
+
             SectionHeader("What moved it")
             Card {
                 if let r {
@@ -49,6 +52,8 @@ struct RecoveryView: View {
                 }
             }
 
+            StrainRecoveryGuideLink()
+
             SectionHeader("Your usual")
             HStack(spacing: Spacing.xs) {
                 StatTile(value: usualHRV, label: "HRV range")
@@ -70,6 +75,7 @@ struct RecoveryView: View {
                 }
             }
         }
+        .pageCoach(.recovery)
         .onAppear { insights.refresh() }
     }
 

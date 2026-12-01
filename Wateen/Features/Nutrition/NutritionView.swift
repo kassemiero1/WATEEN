@@ -135,6 +135,7 @@ private struct NutritionContent: View {
                 Text("Touch and hold an entry to delete it.").font(.caption).foregroundStyle(.wText3)
             }
         }
+        .pageCoach(.nutrition)
         .sensoryFeedback(.success, trigger: logged)
         .sheet(isPresented: $showMeal) {
             AddFoodSheet { name, kcal, p, c, f, date in

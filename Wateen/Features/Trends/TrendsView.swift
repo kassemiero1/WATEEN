@@ -54,6 +54,7 @@ struct TrendsView: View {
 
             HighlightsSection()
         }
+        .pageCoach(.trends)
         .task(id: "\(metric.rawValue)-\(period.rawValue)") {
             points = TrendData.series(metric, days: period.rawValue)
         }
