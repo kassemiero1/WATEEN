@@ -432,3 +432,25 @@ final class SleepScoreTests: XCTestCase {
         XCTAssertEqual(SleepDebt.nightsToRepay(3), 3)
     }
 }
+
+final class StressTests: XCTestCase {
+    func testScale() {
+        let base = log(60.0)
+        XCTAssertEqual(StressMonitor.value(hr: 60, rmssd: 60, restingHR: 60, baselineLnRMSSD: base), 0, accuracy: 0.01)
+        let calm = StressMonitor.value(hr: 68, rmssd: 45, restingHR: 60, baselineLnRMSSD: base)
+        XCTAssertEqual(StressMonitor.level(calm), .low)
+        let high = StressMonitor.value(hr: 90, rmssd: 20, restingHR: 60, baselineLnRMSSD: base)
+        XCTAssertEqual(StressMonitor.level(high), .high)
+        XCTAssertLessThanOrEqual(StressMonitor.value(hr: 180, rmssd: 5, restingHR: 60, baselineLnRMSSD: base), 3)
+    }
+
+    func testActiveWindows() {
+        let start = Date(timeIntervalSince1970: 0)
+        let still = (0..<10).map { Epoch(start: start.addingTimeInterval(Double($0) * 30), bpm: 70, rr: [], movement: 0, steps: 0, skinTemp: nil, motion: .still) }
+        let walk = (10..<20).map { Epoch(start: start.addingTimeInterval(Double($0) * 30), bpm: 110, rr: [], movement: 0.5, steps: 50, skinTemp: nil, motion: .wake) }
+        let d = StressMonitor.day(still + walk, restingHR: 60, baselineLnRMSSD: log(60))
+        XCTAssertEqual(d.points.count, 2)
+        XCTAssertNotNil(d.points[0].value)
+        XCTAssertTrue(d.points[1].active)
+    }
+}

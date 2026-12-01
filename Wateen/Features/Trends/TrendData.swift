@@ -125,9 +125,8 @@ enum TrendData {
                 if let v { out[day] = TrendPoint(day: day, value: v, imported: false) }
             }
         }
-        if metric == .respiratoryRate, let r = BandInsights.shared.respiratoryRate, let n = BandInsights.shared.night {
-            let day = cal.startOfDay(for: n.outOfBed)
-            out[day] = TrendPoint(day: day, value: r, imported: false)
+        if metric == .respiratoryRate {
+            for (day, v) in RespStore.all() where day >= from { out[day] = TrendPoint(day: day, value: v, imported: false) }
         }
         return out.values.sorted { $0.day < $1.day }
     }

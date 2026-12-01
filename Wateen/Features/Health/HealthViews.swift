@@ -8,12 +8,13 @@ import WateenCore
 // screen keeps its full shape but shows honest empty states: an empty ring
 // track and a dash, never a fake zero.
 
-enum HealthRoute: Hashable { case recovery, sleep, strain, alarm, band, trends }
+enum HealthRoute: Hashable { case recovery, sleep, strain, alarm, band, trends, stress, vitals, calibration }
 
 struct HealthView: View {
     @AppStorage(SettingsKey.featureCycle) private var cycle = false
     @AppStorage(SettingsKey.sex) private var sex: Sex = .unset
     @ObservedObject private var insights = BandInsights.shared
+    @State private var calibrationNights = 21
 
     private var recoveryNote: String {
         if let r = insights.recovery {
@@ -57,6 +58,11 @@ struct HealthView: View {
             }
             .buttonStyle(.plain)
 
+            if calibrationNights < 21 {
+                NavigationLink(value: HealthRoute.calibration) { CalibrationCard(nights: calibrationNights) }
+                    .buttonStyle(.plain)
+            }
+
             VStack(spacing: Spacing.s) {
                 NavigationLink(value: HealthRoute.sleep) {
                     HealthLinkRow(title: "Sleep", detail: "Stages, need and 7-night trend", symbol: "moon.fill",
@@ -65,6 +71,14 @@ struct HealthView: View {
                 NavigationLink(value: HealthRoute.strain) {
                     HealthLinkRow(title: "Strain", detail: "Day strain, heart-rate zones and activities", symbol: "flame.fill",
                                   color: Palette.activity, stops: CategoryGradient.activity, value: insights.strain.map { Fmt.decimal($0.strain) })
+                }
+                NavigationLink(value: HealthRoute.stress) {
+                    HealthLinkRow(title: "Stress", detail: "Your body's stress today, and breathing sessions", symbol: "waveform.path",
+                                  color: Palette.hrv, stops: CategoryGradient.hrv, value: insights.stress?.latest?.value.map { Fmt.decimal($0) })
+                }
+                NavigationLink(value: HealthRoute.vitals) {
+                    HealthLinkRow(title: "Vitals", detail: "Heart, breathing and temperature against your normal", symbol: "waveform.path.ecg",
+                                  color: Palette.heartRate, stops: CategoryGradient.heartRate, value: insights.night?.restingHR.map { Fmt.bpm($0) })
                 }
                 NavigationLink(value: HealthRoute.trends) {
                     HealthLinkRow(title: "Trends", detail: "Every metric by week, month or 6 months", symbol: "chart.xyaxis.line",
@@ -83,10 +97,13 @@ struct HealthView: View {
             NavigationLink(value: HealthRoute.band) { BandStatusRow() }
                 .buttonStyle(.plain)
         }
-        .onAppear { insights.refresh() }
+        .onAppear { insights.refresh(); calibrationNights = Calibration.nights }
         .navigationDestination(for: HealthRoute.self) { route in
             switch route {
             case .recovery: RecoveryView()
+            case .stress: StressView()
+            case .vitals: VitalsView()
+            case .calibration: CalibrationView()
             case .trends: TrendsView()
             case .sleep: SleepView()
             case .strain: StrainView()
