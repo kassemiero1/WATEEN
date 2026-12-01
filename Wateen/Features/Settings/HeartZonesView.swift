@@ -50,7 +50,7 @@ struct HeartZonesView: View {
                 ForEach(0..<5, id: \.self) { i in
                     if !manualRaw.isEmpty, bounds.count == 5 {
                         Stepper(value: Binding(get: { bounds[i] }, set: { bounds[i] = $0; save() }),
-                                in: (i == 0 ? resting + 1 : bounds[i - 1] + 1)...(i == 4 ? zones.maxHR - 1 : bounds[i + 1] - 1), step: 1) {
+                                in: stepRange(i), step: 1) {
                             zoneRow(i)
                         }
                     } else {
@@ -73,6 +73,12 @@ struct HeartZonesView: View {
 
     private func save() {
         manualRaw = bounds.map { String(Int($0)) }.joined(separator: ",")
+    }
+
+    private func stepRange(_ i: Int) -> ClosedRange<Double> {
+        let low: Double = i == 0 ? resting + 1 : bounds[i - 1] + 1
+        let high: Double = i == 4 ? zones.maxHR - 1 : bounds[i + 1] - 1
+        return low...max(low, high)
     }
 
     private func zoneRow(_ i: Int) -> some View {

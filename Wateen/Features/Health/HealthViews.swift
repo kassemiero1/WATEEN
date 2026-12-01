@@ -121,7 +121,7 @@ struct HealthView: View {
             NavigationLink(value: HealthRoute.band) { BandStatusRow() }
                 .buttonStyle(.plain)
         }
-        .onAppear { insights.refresh(); calibrationNights = Calibration.nights }
+        .onAppear { insights.refresh(); calibrationNights = CalibrationPlan.nights }
         .navigationDestination(for: HealthRoute.self) { $0.destination }
     }
 }

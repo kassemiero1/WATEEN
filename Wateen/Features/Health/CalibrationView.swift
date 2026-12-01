@@ -2,7 +2,7 @@ import SwiftUI
 import WateenCore
 
 /// What unlocks after how many nights with the band.
-enum Calibration {
+enum CalibrationPlan {
     struct Milestone: Identifiable {
         let nights: Int
         let title: String
@@ -68,7 +68,7 @@ struct CalibrationView: View {
             }
 
             VStack(spacing: 0) {
-                ForEach(Calibration.milestones) { m in
+                ForEach(CalibrationPlan.milestones) { m in
                     let done = nights >= m.nights
                     HStack(alignment: .top, spacing: Spacing.m) {
                         Image(systemName: done ? "checkmark.circle.fill" : m.symbol)
@@ -94,6 +94,6 @@ struct CalibrationView: View {
             Text("Nights imported from Whoop don't count here: they help baselines, but Wateen learns your band's signals from its own nights.")
                 .font(.caption).foregroundStyle(.wText3)
         }
-        .task { nights = Calibration.nights }
+        .task { nights = CalibrationPlan.nights }
     }
 }

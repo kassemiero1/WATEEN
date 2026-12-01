@@ -42,7 +42,7 @@ struct TodayLayoutView: View {
 }
 
 /// Plain CSV files of your data, for spreadsheets or other apps.
-enum CSVExport {
+enum DataExportCSV {
     static func make() throws -> URL {
         let dir = FileManager.default.temporaryDirectory.appendingPathComponent("Wateen-export-" + stamp(), isDirectory: true)
         try? FileManager.default.removeItem(at: dir)
@@ -92,7 +92,7 @@ struct CSVExportRow: View {
     var body: some View {
         Button(tr("Export my data as CSV")) {
             do {
-                let dir = try CSVExport.make()
+                let dir = try DataExportCSV.make()
                 files = (try? FileManager.default.contentsOfDirectory(at: dir, includingPropertiesForKeys: nil)) ?? []
             } catch { self.error = error.localizedDescription }
         }
