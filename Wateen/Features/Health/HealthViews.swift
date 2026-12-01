@@ -8,7 +8,7 @@ import WateenCore
 // screen keeps its full shape but shows honest empty states: an empty ring
 // track and a dash, never a fake zero.
 
-enum HealthRoute: Hashable { case sleep, strain, alarm, band }
+enum HealthRoute: Hashable { case recovery, sleep, strain, alarm, band, trends }
 
 struct HealthView: View {
     @AppStorage(SettingsKey.featureCycle) private var cycle = false
@@ -32,9 +32,14 @@ struct HealthView: View {
                 .font(.footnote.weight(.semibold)).foregroundStyle(.wText2)
                 .padding(.top, -Spacing.xs)
 
+            NavigationLink(value: HealthRoute.recovery) {
             Card {
                 VStack(alignment: .leading, spacing: Spacing.s) {
-                    CardTitle(title: "Recovery", symbol: "heart.fill", color: Palette.recovery)
+                    HStack {
+                        CardTitle(title: "Recovery", symbol: "heart.fill", color: Palette.recovery)
+                        Spacer()
+                        Image(systemName: "chevron.forward").font(.footnote.weight(.semibold)).foregroundStyle(.wText3)
+                    }
                     HStack(spacing: Spacing.m) {
                         GradientRing(progress: insights.recovery.map { Double($0.score) / 100 }, stops: CategoryGradient.recovery, size: 72, lineWidth: 8) {
                             Text(insights.recovery.map { "\($0.score)".displayDigits } ?? "—").font(.title2.bold())
@@ -49,6 +54,8 @@ struct HealthView: View {
                     }
                 }
             }
+            }
+            .buttonStyle(.plain)
 
             VStack(spacing: Spacing.s) {
                 NavigationLink(value: HealthRoute.sleep) {
@@ -58,6 +65,10 @@ struct HealthView: View {
                 NavigationLink(value: HealthRoute.strain) {
                     HealthLinkRow(title: "Strain", detail: "Day strain, heart-rate zones and activities", symbol: "flame.fill",
                                   color: Palette.activity, stops: CategoryGradient.activity, value: insights.strain.map { Fmt.decimal($0.strain) })
+                }
+                NavigationLink(value: HealthRoute.trends) {
+                    HealthLinkRow(title: "Trends", detail: "Every metric by week, month or 6 months", symbol: "chart.xyaxis.line",
+                                  color: Palette.ai, stops: CategoryGradient.ai, value: "")
                 }
                 NavigationLink(value: HealthRoute.alarm) {
                     AlarmLinkRow()
@@ -75,6 +86,8 @@ struct HealthView: View {
         .onAppear { insights.refresh() }
         .navigationDestination(for: HealthRoute.self) { route in
             switch route {
+            case .recovery: RecoveryView()
+            case .trends: TrendsView()
             case .sleep: SleepView()
             case .strain: StrainView()
             case .alarm: AlarmView()

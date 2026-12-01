@@ -409,3 +409,26 @@ final class RecoveryDriverTests: XCTestCase {
         XCTAssertFalse(r.overriding(score: r.score + 10).isOwnMethod)
     }
 }
+
+final class SleepScoreTests: XCTestCase {
+    func testScoreParts() throws {
+        let cal = Calendar.current
+        func night(_ day: Int, bedHour: Int, hours: Double, eff: Double = 0.9) -> SleepNight {
+            let bed = cal.date(from: DateComponents(year: 2026, month: 11, day: day, hour: bedHour))!
+            return SleepNight(inBed: bed, outOfBed: bed.addingTimeInterval(hours / eff * 3600), stages: [],
+                              asleepMinutes: hours * 60, efficiency: eff, latencyMinutes: 0, wakeups: 0,
+                              minutes: [:], rmssd: nil, restingHR: nil, skinTemp: nil)
+        }
+        let prev = [night(1, bedHour: 23, hours: 8), night(2, bedHour: 23, hours: 8)]
+        let same = SleepScore(night: night(3, bedHour: 23, hours: 8), previous: prev, needHours: 8)
+        XCTAssertEqual(same.hours, 100, accuracy: 0.1)
+        XCTAssertEqual(try XCTUnwrap(same.regularity), 100, accuracy: 0.1)
+        XCTAssertEqual(same.score, 98)
+        let late = SleepScore(night: night(3, bedHour: 1, hours: 5), previous: prev, needHours: 8)
+        XCTAssertLessThan(try XCTUnwrap(late.score), try XCTUnwrap(same.score))
+        XCTAssertEqual(late.band, .low)
+        XCTAssertNil(SleepScore(night: night(3, bedHour: 23, hours: 8), previous: [], needHours: 8).regularity)
+        XCTAssertEqual(SleepDebt.hours(nights: [night(1, bedHour: 23, hours: 6), night(2, bedHour: 23, hours: 7)], needHours: 8), 3, accuracy: 0.01)
+        XCTAssertEqual(SleepDebt.nightsToRepay(3), 3)
+    }
+}
