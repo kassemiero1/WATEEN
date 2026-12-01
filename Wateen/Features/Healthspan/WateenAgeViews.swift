@@ -516,7 +516,7 @@ private struct VO2TestSheet: View {
                 Stepper(value: $value, in: 15...90, step: 0.5) {
                     HStack { Text(tr("VO2 max")); Spacer(); Text(Fmt.decimal(value).displayDigits).monospacedDigit() }
                 }
-                DatePicker(tr("Date"), selection: $date, in: ...Date.now, displayedComponents: .date)
+                WDatePicker("Date", selection: $date, maximum: .now)
                 Section {
                     Text(tr("Wateen moves its estimate toward your results. A lab test counts more than WHOOP's number."))
                         .font(.footnote).foregroundStyle(.wText2)
