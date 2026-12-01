@@ -20,10 +20,10 @@ public struct EnergyBurn: Sendable, Equatable {
     ///   - epochs: today's epochs (from midnight).
     ///   - elapsed: seconds since midnight, for the resting share of the day.
     public init(epochs: [Epoch], elapsed: TimeInterval, restingHR: Double, age: Int, female: Bool,
-                weightKg: Double, heightCm: Double) {
+                weightKg: Double, heightCm: Double, maxHR: Double? = nil) {
         let bmr = 10 * weightKg + 6.25 * heightCm - 5 * Double(age) + (female ? -161 : 5)
         let bmrPerMin = bmr / 1440
-        let hrMax = 208 - 0.7 * Double(age)
+        let hrMax = maxHR ?? HeartZones.ageMax(age: age)
         let minutes = Epoch.length / 60
         var active = 0.0
         for e in epochs {

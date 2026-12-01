@@ -48,6 +48,40 @@ extension SettingsKey {
     static let breathCheck = "alarm.breathCheck"
     static let pendingBreathCheck = "alarm.pendingBreathCheck"
     static let healthSync = "health.sync"
+    /// Max heart rate the user typed (0 = automatic).
+    static let hrMaxUser = "hr.maxUser"
+    /// Highest heart rate the band has seen (30-second average), for the automatic max.
+    static let hrHighestSeen = "hr.highestSeen"
+    /// Manual zones: the lowest bpm of zones 1-5, comma separated ("" = off).
+    static let hrManualZones = "hr.manualZones"
+}
+
+/// The user's heart-rate zones (Karvonen unless set by hand).
+enum ZoneSettings {
+    static func maxHR(age: Int = SettingsKey.age) -> Double {
+        let d = UserDefaults.standard
+        let user = d.double(forKey: SettingsKey.hrMaxUser)
+        let seen = d.double(forKey: SettingsKey.hrHighestSeen)
+        return HeartZones.maxHR(age: age, userSet: user > 0 ? user : nil, highestSeen: seen > 0 ? seen : nil)
+    }
+
+    static var manualBounds: [Double]? {
+        let raw = UserDefaults.standard.string(forKey: SettingsKey.hrManualZones) ?? ""
+        let v = raw.split(separator: ",").compactMap { Double($0) }
+        return v.count == 5 ? v : nil
+    }
+
+    static func zones(restingHR: Double, age: Int = SettingsKey.age) -> HeartZones {
+        HeartZones(restingHR: restingHR, maxHR: maxHR(age: age), manualLowerBounds: manualBounds)
+    }
+
+    /// Remembers a new highest heart rate (not in demo mode; 30-second averages only).
+    static func noteHighest(_ bpm: Double) {
+        guard !DemoMode.isOn, bpm >= 100, bpm <= 230 else { return }
+        if bpm > UserDefaults.standard.double(forKey: SettingsKey.hrHighestSeen) {
+            UserDefaults.standard.set(bpm.rounded(), forKey: SettingsKey.hrHighestSeen)
+        }
+    }
 }
 
 enum RamadanMode: String, CaseIterable, Identifiable {

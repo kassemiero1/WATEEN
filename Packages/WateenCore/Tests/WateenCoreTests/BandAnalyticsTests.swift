@@ -207,7 +207,8 @@ final class AnalyticsTests: XCTestCase {
         let s = StrainScore(epochs: run, restingHR: 55, age: 30, female: false)
         XCTAssertGreaterThan(s.strain, 6)
         XCTAssertLessThan(s.strain, 12)
-        XCTAssertEqual(s.zoneMinutes[3], 60, accuracy: 0.01)
+        // 160 bpm with rest 55 and max 187 is 80 % of reserve minus a little: zone 3.
+        XCTAssertEqual(s.zoneMinutes[2], 60, accuracy: 0.01)
     }
 
     func testSleepNeed() {

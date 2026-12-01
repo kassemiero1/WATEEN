@@ -114,7 +114,7 @@ final class BandStore: @unchecked Sendable {
         var all = nights().filter { !Fmt.calendar.isDate($0.outOfBed, inSameDayAs: night.outOfBed) }
         all.append(night)
         all.sort { $0.outOfBed < $1.outOfBed }
-        if let d = try? JSONEncoder().encode(Array(all.suffix(120))) { try? d.write(to: nightsURL, options: .atomic) }
+        if let d = try? JSONEncoder().encode(Array(all.suffix(200))) { try? d.write(to: nightsURL, options: .atomic) }
     }
 
     // MARK: Days (strain and recovery per day)
@@ -152,7 +152,7 @@ final class BandStore: @unchecked Sendable {
         let imported = data.nights.filter { n in !measured.contains { cal.isDate($0.outOfBed, inSameDayAs: n.outOfBed) } }
         let apple = current.filter { a in a.source == "apple" && !imported.contains { cal.isDate($0.outOfBed, inSameDayAs: a.outOfBed) } }
         let all = (measured + imported + apple).sorted { $0.outOfBed < $1.outOfBed }
-        if let d = try? JSONEncoder().encode(Array(all.suffix(120))) { try? d.write(to: nightsURL, options: .atomic) }
+        if let d = try? JSONEncoder().encode(Array(all.suffix(200))) { try? d.write(to: nightsURL, options: .atomic) }
     }
 
     /// When the Whoop export was last imported (the saved file's date).
@@ -185,7 +185,7 @@ final class BandStore: @unchecked Sendable {
         let current = nights().filter { $0.source != "apple" }
         let added = data.nights.filter { n in !current.contains { cal.isDate($0.outOfBed, inSameDayAs: n.outOfBed) } }
         let all = (current + added).sorted { $0.outOfBed < $1.outOfBed }
-        if let d = try? JSONEncoder().encode(Array(all.suffix(120))) { try? d.write(to: nightsURL, options: .atomic) }
+        if let d = try? JSONEncoder().encode(Array(all.suffix(200))) { try? d.write(to: nightsURL, options: .atomic) }
     }
 
     var hasAppleImport: Bool { FileManager.default.fileExists(atPath: appleURL.path) }

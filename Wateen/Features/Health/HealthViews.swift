@@ -408,7 +408,7 @@ struct StrainView: View {
 
             RingSummary(progress: strain.map { $0.strain / 21 }, stops: CategoryGradient.activity,
                         headline: strain.map { strainWord($0.strain) } ?? "No band data yet",
-                        rows: [("Target today", target ?? "—"), ("Steps", insights.steps.map { Fmt.number($0) } ?? "—"),
+                        rows: [("Target today", target ?? "—"), ("Calories burned", insights.burn.map { Fmt.kcal($0.totalKcal) } ?? "—"),
                                ("Max HR used", strain.map { Fmt.bpm($0.maxHR) } ?? "—")]) {
                 RingCenter(value: strain.map { Fmt.decimal($0.strain) }, label: "of 21")
             }
@@ -421,7 +421,13 @@ struct StrainView: View {
                 }
             }
 
-            SectionHeader("Heart rate zones")
+            MovementSection()
+
+            SectionHeader(title: "Heart rate zones") {
+                NavigationLink { HeartZonesView() } label: {
+                    Text("Edit").font(.footnote.weight(.semibold))
+                }
+            }
             Card {
                 VStack(alignment: .leading, spacing: Spacing.xs) {
                     ForEach(zones.indices, id: \.self) { i in
@@ -430,7 +436,7 @@ struct StrainView: View {
                         HStack(spacing: Spacing.s) {
                             VStack(alignment: .leading, spacing: 0) {
                                 Text(tr(zone.name)).font(.footnote).foregroundStyle(.wText)
-                                Text(zone.range.displayDigits).font(.caption2).foregroundStyle(.wText2)
+                                Text(zoneRange(i, fallback: zone.range)).font(.caption2).foregroundStyle(.wText2)
                             }
                             .frame(width: zoneLabelWidth, alignment: .leading)
                             GeometryReader { g in
@@ -444,10 +450,10 @@ struct StrainView: View {
                                 .foregroundStyle(minutes == nil ? Palette.textTertiary : Palette.textPrimary).frame(width: zoneValueWidth, alignment: .trailing)
                         }
                         .accessibilityElement(children: .ignore)
-                        .accessibilityLabel(tr(zone.name) + "، " + zone.range.displayDigits)
+                        .accessibilityLabel(tr(zone.name) + "، " + zoneRange(i, fallback: zone.range))
                         .accessibilityValue(minutes.map { Fmt.minutes($0) } ?? "—")
                     }
-                    if strain == nil { PendingNote(text: "Minutes in each zone, from your max heart rate.") }
+                    if strain == nil { PendingNote(text: "Minutes in each zone, from your heart-rate reserve (max minus resting).") }
                 }
             }
 
@@ -474,6 +480,12 @@ struct StrainView: View {
             }
         }
         .onAppear { insights.refresh() }
+    }
+
+    /// "122–134 bpm" once zones are known, else the share of heart-rate reserve.
+    private func zoneRange(_ i: Int, fallback: String) -> String {
+        guard let z = insights.zones else { return fallback.displayDigits }
+        return tr("%lld–%lld bpm", Int(z.lowerBounds[i]), Int(z.upperBounds[i]))
     }
 
     private var target: String? {

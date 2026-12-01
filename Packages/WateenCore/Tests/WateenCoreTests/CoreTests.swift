@@ -365,3 +365,47 @@ final class EnergyBurnTests: XCTestCase {
         XCTAssertEqual(b.totalKcal, b.activeKcal + b.restingKcal)
     }
 }
+
+final class HeartZonesTests: XCTestCase {
+    /// Rest 57, max 187 (reserve 130): zones start at 122, 135, 148, 161, 174.
+    func testKarvonen() {
+        let z = HeartZones(restingHR: 57, maxHR: 187)
+        XCTAssertEqual(z.lowerBounds, [122, 135, 148, 161, 174])
+        XCTAssertEqual(z.upperBounds, [134, 147, 160, 173, 187])
+        XCTAssertNil(z.zone(for: 110))
+        XCTAssertEqual(z.zone(for: 150), 2)
+        XCTAssertEqual(z.zone(for: 200), 4)
+        XCTAssertFalse(z.manual)
+    }
+
+    func testManualAndMaxChoice() {
+        let m = HeartZones(restingHR: 57, maxHR: 187, manualLowerBounds: [109, 136, 149, 162, 175])
+        XCTAssertTrue(m.manual)
+        XCTAssertEqual(m.zone(for: 120), 0)
+        // Bounds out of order fall back to Karvonen.
+        XCTAssertFalse(HeartZones(restingHR: 57, maxHR: 187, manualLowerBounds: [140, 130, 149, 162, 175]).manual)
+        XCTAssertEqual(HeartZones.maxHR(age: 30, userSet: 195, highestSeen: 201), 195)
+        XCTAssertEqual(HeartZones.maxHR(age: 30, userSet: nil, highestSeen: 192), 192)
+        XCTAssertEqual(HeartZones.maxHR(age: 30, userSet: nil, highestSeen: 150), 187)
+    }
+}
+
+final class RecoveryDriverTests: XCTestCase {
+    func testDriversAddUp() throws {
+        let start = Date(timeIntervalSince1970: 0)
+        func night(_ i: Int, rmssd: Double, rhr: Double, hours: Double) -> SleepNight {
+            let bed = start.addingTimeInterval(Double(i) * 86400)
+            return SleepNight(inBed: bed, outOfBed: bed.addingTimeInterval(hours * 3600 + 600), stages: [],
+                              asleepMinutes: hours * 60, efficiency: 0.9, latencyMinutes: 10, wakeups: 1,
+                              minutes: [:], rmssd: rmssd, restingHR: rhr, skinTemp: nil)
+        }
+        let history = [night(0, rmssd: 50, rhr: 55, hours: 8), night(1, rmssd: 60, rhr: 53, hours: 7.5),
+                       night(2, rmssd: 55, rhr: 54, hours: 8), night(3, rmssd: 45, rhr: 56, hours: 7)]
+        let r = try XCTUnwrap(RecoveryScore(night: night(4, rmssd: 40, rhr: 58, hours: 6), baseline: Baseline(history: history), sleepNeedHours: 8))
+        let sum = r.drivers.map(\.points).reduce(0, +)
+        XCTAssertEqual(Double(RecoveryScore.neutral) + sum, Double(r.ownScore), accuracy: 0.6)
+        XCTAssertLessThan(r.drivers.first { $0.kind == .hrv }!.points, 0)
+        XCTAssertTrue(r.isOwnMethod)
+        XCTAssertFalse(r.overriding(score: r.score + 10).isOwnMethod)
+    }
+}

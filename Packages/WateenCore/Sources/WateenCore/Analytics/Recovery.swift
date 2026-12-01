@@ -13,8 +13,8 @@ import Foundation
 // Strain (0-21): Banister TRIMP (1991) per minute,
 //   TRIMP = sum(minutes * HRr * a * e^(b * HRr)), HRr = (HR - rest)/(max - rest)
 //   a, b = 0.64, 1.92 for men; 0.86, 1.67 for women
-// mapped to 0-21 with strain = 21 * (1 - e^(-TRIMP / 250)). HR max by Tanaka
-// (208 - 0.7 * age).
+// mapped to 0-21 with strain = 21 * (1 - e^(-TRIMP / 250)). Max HR and
+// zones come from HeartZones (Karvonen; the user's max HR, else Tanaka).
 
 public struct Baseline: Sendable, Equatable {
     public let nights: Int
@@ -53,6 +53,8 @@ public struct RecoveryScore: Sendable, Equatable {
     public let sleepScore: Double
     /// Skin temperature vs baseline, °C.
     public let tempDelta: Double?
+    /// Wateen's own score, before any bake-off method replaced it.
+    public let ownScore: Int
 
     public init?(night: SleepNight, baseline: Baseline, sleepNeedHours: Double) {
         guard !night.lowQuality, let h = baseline.lnRMSSD, let r = baseline.restingHR,
@@ -62,6 +64,7 @@ public struct RecoveryScore: Sendable, Equatable {
         sleepScore = min(1, max(-2, (night.asleepMinutes / 60 / sleepNeedHours - 0.85) / 0.15))
         let z = 0.55 * hrvZ - 0.25 * rhrZ + 0.20 * sleepScore
         score = Int(min(99, max(1, (55 + 20 * z).rounded())))
+        ownScore = score
         tempDelta = night.skinTemp.flatMap { t in baseline.skinTemp.map { t - $0 } }
     }
 
@@ -70,6 +73,29 @@ public struct RecoveryScore: Sendable, Equatable {
         var c = self; c.score = min(99, max(1, s)); return c
     }
 
+    /// What moved the score, in points around the neutral 55 (Wateen's own method).
+    /// The points add up to ownScore - 55 (before the 1-99 limits).
+    public struct Driver: Sendable, Equatable, Identifiable {
+        public enum Kind: String, Sendable { case hrv, restingHR, sleep }
+        public let kind: Kind
+        /// Points added to (or taken from) the score.
+        public let points: Double
+        /// Standard deviations from the personal baseline (sleep: the 0.85-of-need scale).
+        public let z: Double
+        public var id: String { kind.rawValue }
+    }
+
+    public static let neutral = 55
+
+    public var drivers: [Driver] {
+        [Driver(kind: .hrv, points: 20 * 0.55 * hrvZ, z: hrvZ),
+         Driver(kind: .restingHR, points: -20 * 0.25 * rhrZ, z: rhrZ),
+         Driver(kind: .sleep, points: 20 * 0.20 * sleepScore, z: sleepScore)]
+    }
+
+    /// True when the shown score is Wateen's own method (so the drivers explain it exactly).
+    public var isOwnMethod: Bool { score == ownScore }
+
     public enum Level: String, Sendable { case low, medium, high }
     public var level: Level { score >= 67 ? .high : score >= 34 ? .medium : .low }
 }
@@ -77,27 +103,30 @@ public struct RecoveryScore: Sendable, Equatable {
 public struct StrainScore: Sendable, Equatable {
     public private(set) var strain: Double
     public let trimp: Double
-    /// Minutes in zones 1-5 (50-60 ... 90-100 % of HR max).
+    /// Minutes in zones 1-5 (50-60 ... 90-100 % of heart-rate reserve, or the user's manual zones).
     public let zoneMinutes: [Double]
     public let maxHR: Double
+    public let zones: HeartZones
 
-    public init(epochs: [Epoch], restingHR: Double, age: Int, female: Bool) {
-        let hrMax = 208 - 0.7 * Double(age)
+    /// - Parameter zones: the user's zones; nil uses resting HR and the age formula.
+    public init(epochs: [Epoch], restingHR: Double, age: Int, female: Bool, zones: HeartZones? = nil) {
+        let z = zones ?? HeartZones(restingHR: restingHR, maxHR: HeartZones.ageMax(age: age))
+        let hrMax = z.maxHR
         maxHR = hrMax
+        self.zones = z
         let a = female ? 0.86 : 0.64, b = female ? 1.67 : 1.92
         var t = 0.0
-        var zones = [Double](repeating: 0, count: 5)
+        var mins = [Double](repeating: 0, count: 5)
         for e in epochs {
             guard let hr = e.bpm else { continue }
             let minutes = Epoch.length / 60
             let hrr = max(0, min(1, (hr - restingHR) / max(1, hrMax - restingHR)))
             t += minutes * hrr * a * exp(b * hrr)
-            let pct = hr / hrMax
-            if pct >= 0.5 { zones[min(4, Int(((pct - 0.5) / 0.1 + 1e-9).rounded(.down)))] += minutes }
+            if let i = z.zone(for: hr) { mins[i] += minutes }
         }
         trimp = t
         strain = (21 * (1 - exp(-t / 250)) * 10).rounded() / 10
-        zoneMinutes = zones
+        zoneMinutes = mins
     }
 
     /// The same zones with another method's strain (bake-off).
@@ -136,8 +165,12 @@ public struct DaySummary: Codable, Hashable, Sendable {
     public var strain: Double?
     public var recovery: Int?
     public var source: String?
-    public init(day: Date, strain: Double?, recovery: Int?, source: String? = nil) {
+    /// Steps and calories burned that day (band, estimate). Older files don't have them.
+    public var steps: Int?
+    public var kcal: Double?
+    public init(day: Date, strain: Double?, recovery: Int?, source: String? = nil, steps: Int? = nil, kcal: Double? = nil) {
         self.day = day; self.strain = strain; self.recovery = recovery; self.source = source
+        self.steps = steps; self.kcal = kcal
     }
 }
 

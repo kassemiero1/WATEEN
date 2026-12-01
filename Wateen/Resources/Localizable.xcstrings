@@ -10751,6 +10751,266 @@
           }
         }
       }
+    },
+    "Movement": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الحركة"
+          }
+        }
+      }
+    },
+    "Calories burned": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "السعرات المحروقة"
+          }
+        }
+      }
+    },
+    "Active calories": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "سعرات النشاط"
+          }
+        }
+      }
+    },
+    "Distance": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "المسافة"
+          }
+        }
+      }
+    },
+    "Active time": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "وقت النشاط"
+          }
+        }
+      }
+    },
+    "Floors climbed": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الأدوار المصعودة"
+          }
+        }
+      }
+    },
+    "%@ km": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ كم"
+          }
+        }
+      }
+    },
+    "Calories are estimated from your band's heart rate, your body and your age. Distance is estimated from your steps.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "السعرات تقدير من نبض سوارك ووزنك وطولك وعمرك، والمسافة تقدير من خطواتك."
+          }
+        }
+      }
+    },
+    "Calories are estimated from your band's heart rate. Distance and floors come from Apple Health.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "السعرات تقدير من نبض سوارك. المسافة والأدوار من Apple Health."
+          }
+        }
+      }
+    },
+    "From Apple Health (your iPhone's own counts) until the band is on.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "من Apple Health (حساب الآيفون نفسه) إلى أن تلبس السوار."
+          }
+        }
+      }
+    },
+    "Wear the band, or turn on Apple Health in Settings to see your iPhone's steps and distance here.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "البس السوار، أو شغّل Apple Health من الإعدادات عشان تشوف خطوات الآيفون والمسافة هنا."
+          }
+        }
+      }
+    },
+    "Calories, steps and distance appear here once the band is on.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "السعرات والخطوات والمسافة تظهر هنا أول ما تلبس السوار."
+          }
+        }
+      }
+    },
+    "Edit": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تعديل"
+          }
+        }
+      }
+    },
+    "%lld–%lld bpm": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld–%lld نبضة/د"
+          }
+        }
+      }
+    },
+    "Minutes in each zone, from your heart-rate reserve (max minus resting).": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الدقائق في كل نطاق، على حسب احتياطي النبض (أعلى نبض ناقص نبض الراحة)."
+          }
+        }
+      }
+    },
+    "Set my own max heart rate": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أحدد أعلى نبض بنفسي"
+          }
+        }
+      }
+    },
+    "Max heart rate": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أعلى نبض"
+          }
+        }
+      }
+    },
+    "Resting heart rate": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "نبض الراحة"
+          }
+        }
+      }
+    },
+    "Your own number is used for zones, strain and calories.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "رقمك هو المستخدم للنطاقات والإجهاد والسعرات."
+          }
+        }
+      }
+    },
+    "Automatic: the highest heart rate your band has seen (%@), because it's above the age formula (%@).": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تلقائي: أعلى نبض سجّله سوارك (%@)، لأنه أعلى من معادلة العمر (%@)."
+          }
+        }
+      }
+    },
+    "Automatic: the age formula 208 − 0.7 × age (%@), until the band sees a higher heart rate. A max from a hard test is more accurate.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تلقائي: معادلة العمر 208 − 0.7 × العمر (%@)، إلى أن يسجّل السوار نبض أعلى. أعلى نبض من اختبار مجهود قوي أدق."
+          }
+        }
+      }
+    },
+    "Set zones by hand": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أحدد النطاقات بنفسي"
+          }
+        }
+      }
+    },
+    "Zones": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "النطاقات"
+          }
+        }
+      }
+    },
+    "Karvonen method: each zone is a share of your heart-rate reserve (max minus resting), from 50 % for zone 1 to 90 % for zone 5. Zones follow your resting heart rate as it changes.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "طريقة كارفونن: كل نطاق نسبة من احتياطي النبض (أعلى نبض ناقص نبض الراحة)، من 50٪ للنطاق 1 إلى 90٪ للنطاق 5. والنطاقات تتغير مع نبض الراحة."
+          }
+        }
+      }
+    },
+    "Manual zones stay as you set them. Each zone starts at the bpm shown.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "النطاقات اليدوية تبقى كما حددتها. كل نطاق يبدأ من النبض الظاهر."
+          }
+        }
+      }
+    },
+    "Zone %lld": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "النطاق %lld"
+          }
+        }
+      }
     }
   }
 }
