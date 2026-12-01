@@ -306,6 +306,8 @@ struct SleepView: View {
                 StatTile(value: skinTempText, label: "Skin temp")
             }
 
+            SleepScoreCard()
+
             SectionHeader("Tonight")
             SleepPlanCard(now: .now)
 
@@ -428,6 +430,7 @@ struct StrainView: View {
     @ScaledMetric(relativeTo: .footnote) private var zoneLabelWidth: CGFloat = 62
     @ScaledMetric(relativeTo: .footnote) private var zoneValueWidth: CGFloat = 52
     @ObservedObject private var insights = BandInsights.shared
+    @State private var showPlan = false
     private let zones: [(name: String, range: String, color: Color)] = [
         ("Zone 1", "50–60%", ZoneColor.all[0]), ("Zone 2", "60–70%", ZoneColor.all[1]),
         ("Zone 3", "70–80%", ZoneColor.all[2]), ("Zone 4", "80–90%", ZoneColor.all[3]),
@@ -453,7 +456,17 @@ struct StrainView: View {
                     Text(target.map { tr("Aim for about %@ today, from your recovery. Strain is worked out from heart rate (Banister TRIMP), so it's an estimate.", "\($0)") }
                          ?? tr("Your daily strain target will come from your recovery and your recent training, once the band is on."))
                 }
+                if let r = insights.recovery {
+                    TargetBar(strain: strain?.strain ?? 0, target: StrainPlanner.target(recovery: r.score))
+                        .padding(.top, Spacing.xs)
+                }
+                Button { showPlan = true } label: {
+                    Label(tr("Plan a workout"), systemImage: "slider.horizontal.3").font(.subheadline.weight(.semibold))
+                }
+                .buttonStyle(SecondaryButtonStyle())
+                .padding(.top, Spacing.xs)
             }
+            .sheet(isPresented: $showPlan) { StrainPlanSheet() }
 
             MovementSection()
 
@@ -524,11 +537,38 @@ struct StrainView: View {
 
     private var target: String? {
         guard let r = insights.recovery else { return nil }
-        let t = 6 + 12 * Double(r.score) / 100
-        return Fmt.decimal(t - 1.5, 0) + "–" + Fmt.decimal(t + 1.5, 0)
+        let t = StrainPlanner.target(recovery: r.score)
+        return Fmt.decimal(t.lowerBound, 0) + "–" + Fmt.decimal(t.upperBound, 0)
     }
 
     private func strainWord(_ s: Double) -> String {
         s < 7 ? "Light day" : s < 12 ? "Moderate day" : s < 17 ? "Hard day" : "All out"
+    }
+}
+
+
+/// 0-21 scale with today's target band and where you are now.
+struct TargetBar: View {
+    let strain: Double
+    let target: ClosedRange<Double>
+
+    var body: some View {
+        GeometryReader { g in
+            let w = g.size.width
+            ZStack(alignment: .leading) {
+                Capsule().fill(.wTrack).frame(height: 8)
+                Capsule().fill(Palette.activity.opacity(0.35))
+                    .frame(width: w * (target.upperBound - target.lowerBound) / 21, height: 8)
+                    .offset(x: w * target.lowerBound / 21)
+                Circle().fill(Palette.activity).frame(width: 14, height: 14)
+                    .overlay(Circle().stroke(Palette.surface, lineWidth: 2))
+                    .offset(x: max(0, min(w - 14, w * strain / 21 - 7)))
+            }
+            .frame(maxHeight: .infinity)
+        }
+        .frame(height: 16)
+        .environment(\.layoutDirection, .leftToRight)
+        .accessibilityElement()
+        .accessibilityLabel(tr("Strain %@, target %@", Fmt.decimal(strain), Fmt.decimal(target.lowerBound, 0) + "–" + Fmt.decimal(target.upperBound, 0)))
     }
 }

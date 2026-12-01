@@ -13,7 +13,7 @@ enum SleepPlanner {
     /// rings within a day, otherwise the usual wake time.
     static func wakeMinutes(now: Date = .now) -> Int {
         let d = UserDefaults.standard
-        let usual = d.object(forKey: SettingsKey.usualWake) as? Int ?? 7 * 60
+        let usual = WakeSchedule.wake(after: now, usual: d.object(forKey: SettingsKey.usualWake) as? Int ?? 7 * 60)
         guard d.bool(forKey: SettingsKey.alarmOn) || d.bool(forKey: SettingsKey.phoneAlarmOn) else { return usual }
         let minutes = d.object(forKey: SettingsKey.alarmMinutes) as? Int ?? 7 * 60
         let mask = d.integer(forKey: SettingsKey.alarmDays)
@@ -24,7 +24,7 @@ enum SleepPlanner {
 
     static func plan(entries: [IntakeEntry], now: Date = .now) -> SleepPlan {
         let d = UserDefaults.standard
-        let need = d.object(forKey: SettingsKey.sleepNeed) as? Double ?? 8
+        let need = (d.object(forKey: SettingsKey.sleepNeed) as? Double ?? 8) * SleepGoal.current.share
         let halfLife = d.object(forKey: SettingsKey.caffeineHalfLife) as? Double ?? 5
         let threshold = d.object(forKey: SettingsKey.caffeineSleepThreshold) as? Double ?? 50
         let doses = entries.filter { $0.kind == .caffeine && $0.date > now.addingTimeInterval(-CaffeineModel(halfLifeHours: halfLife).lookback) }.caffeineDoses
@@ -38,7 +38,7 @@ enum SleepPlanner {
         center.removePendingNotificationRequests(withIdentifiers: ["wateen.winddown"])
         let d = UserDefaults.standard
         guard d.bool(forKey: SettingsKey.windDownReminder) else { return }
-        let need = d.object(forKey: SettingsKey.sleepNeed) as? Double ?? 8
+        let need = (d.object(forKey: SettingsKey.sleepNeed) as? Double ?? 8) * SleepGoal.current.share
         let wake = wakeMinutes()   // the alarm when one is on, like the plan card
         var minutes = (wake - Int(need * 60) - 15 - 30) % 1440
         if minutes < 0 { minutes += 1440 }
@@ -74,7 +74,7 @@ struct SleepPlanCard: View {
                     Text(plan.bedtime.wTime).metric(MetricSize.card).foregroundStyle(.wText)
                     Text("in bed").font(.subheadline).foregroundStyle(.wText2)
                 }
-                Text(tr("For %@ of sleep before %@.", Fmt.duration(hours: need), plan.wake.wTime))
+                Text(tr("For %@ of sleep before %@.", Fmt.duration(hours: need * SleepGoal.current.share), plan.wake.wTime))
                     .font(.footnote).foregroundStyle(.wText2)
                 Divider().overlay(.wSeparator)
                 row("moon.zzz.fill", "Wind down", plan.windDown.wTime)

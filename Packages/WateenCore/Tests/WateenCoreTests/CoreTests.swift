@@ -454,3 +454,20 @@ final class StressTests: XCTestCase {
         XCTAssertTrue(d.points[1].active)
     }
 }
+
+final class StrainPlannerTests: XCTestCase {
+    func testTargetGrowsWithRecovery() {
+        XCTAssertLessThan(StrainPlanner.target(recovery: 20).upperBound, StrainPlanner.target(recovery: 90).lowerBound)
+    }
+    func testProjectionAddsStrain() {
+        let easy = StrainPlanner.projected(currentTrimp: 0, minutes: 30, zone: 1, restingHR: 60, maxHR: 190, female: false)
+        let hard = StrainPlanner.projected(currentTrimp: 0, minutes: 30, zone: 3, restingHR: 60, maxHR: 190, female: false)
+        XCTAssertGreaterThan(hard, easy)
+        XCTAssertGreaterThan(easy, 0)
+    }
+    func testMinutesToReachRoundTrips() {
+        let m = StrainPlanner.minutesToReach(10, currentTrimp: 0, zone: 2, female: false)!
+        let s = StrainPlanner.projected(currentTrimp: 0, minutes: m, zone: 2, restingHR: 60, maxHR: 190, female: false)
+        XCTAssertEqual(s, 10, accuracy: 0.1)
+    }
+}
