@@ -34,7 +34,9 @@ public struct SleepScore: Sendable, Equatable {
         } else {
             regularity = nil
         }
-        let s = regularity.map { 0.5 * hours + 0.25 * $0 + 0.25 * efficiency } ?? (2 * hours + efficiency) / 3
+        let h = hours, e = efficiency
+        let s: Double
+        if let r = regularity { s = 0.5 * h + 0.25 * r + 0.25 * e } else { s = (2 * h + e) / 3 }
         score = Int(s.rounded())
     }
 
