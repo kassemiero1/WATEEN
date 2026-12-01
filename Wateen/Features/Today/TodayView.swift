@@ -9,21 +9,19 @@ struct TodayView: View {
     @AppStorage(SettingsKey.hijriAdjustment) private var hijriAdjustment = 0
     // Scene storage: switching the language rebuilds the views, and Settings must stay open.
     @SceneStorage("today.showSettings") private var showSettings = false
+    @State private var showProfile = false
 
     var body: some View {
         TimelineView(.everyMinute) { context in
             TodayContent(clock: context.date, hijri: HijriDate(context.date, adjustmentDays: hijriAdjustment))
         }
-        .navigationDestination(for: HealthRoute.self) { route in
-            switch route {
-            case .sleep: SleepView()
-            case .strain: StrainView()
-            case .alarm: AlarmView()
-            case .band: BandView()
-            }
-        }
+        .navigationDestination(for: HealthRoute.self) { $0.destination }
         .toolbar {
             ToolbarItem(placement: .topBarLeading) { DemoBadge() }
+            ToolbarItem(placement: .topBarTrailing) {
+                Button { showProfile = true } label: { Image(systemName: "person.crop.circle") }
+                    .accessibilityLabel(tr("Profile"))
+            }
             ToolbarItem(placement: .topBarTrailing) {
                 Button { showSettings = true } label: { Image(systemName: "gearshape") }
                     .accessibilityLabel("Settings")
@@ -31,6 +29,9 @@ struct TodayView: View {
         }
         .sheet(isPresented: $showSettings) {
             NavigationStack { SettingsView() }
+        }
+        .sheet(isPresented: $showProfile) {
+            NavigationStack { ProfileView() }
         }
     }
 }
@@ -51,6 +52,7 @@ private struct TodayContent: View {
     @AppStorage(SettingsKey.featureCaffeine) private var showCaffeine_ = true
     @State private var showMeal = false
     @State private var showCaffeine = false
+    @State private var showJournal = false
     @State private var logged = 0
     @ObservedObject private var insights = BandInsights.shared
     @ObservedObject private var band = BandHub.ble
@@ -196,6 +198,7 @@ private struct TodayContent: View {
 
             // Quick log.
             HStack(spacing: Spacing.xs) {
+                quickButton("Journal", symbol: "book.closed.fill", color: Palette.ai) { showJournal = true }
                 quickButton("Meal", symbol: "plus", color: Palette.nutrition) { showMeal = true }
                 quickButton("Water", symbol: "drop.fill", color: Palette.water) { logger.logWater(250); logged += 1 }
                     .accessibilityLabel(tr("Log 250 millilitres of water"))
@@ -291,6 +294,7 @@ private struct TodayContent: View {
                 logger.logMeal(name, kcal: kcal, protein: p, carbs: c, fat: f, at: date); logged += 1
             }
         }
+        .sheet(isPresented: $showJournal) { JournalView() }
         .sheet(isPresented: $showCaffeine) {
             CustomCaffeineSheet { mg, date in
                 logger.logCaffeine(mg, label: "Caffeine", at: date); logged += 1

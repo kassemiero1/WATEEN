@@ -79,6 +79,9 @@ struct PatternsSection: View {
             case .water: nil
             }
         }
+        let journal = JournalStore.shared
+        let answers = journal.answersForPatterns
+        let habits = journal.allHabits.map { (id: $0.id, title: $0.title) }
         let (r, n) = await Task.detached(priority: .utility) { () -> ([PatternResult], [SleepNight]) in
             let store = BandStore.shared
             let nights = store.nights()
@@ -86,7 +89,9 @@ struct PatternsSection: View {
             if let imp = store.savedImport() {
                 days += imp.days.map { DaySummary(day: Fmt.calendar.startOfDay(for: $0.cycleStart), strain: $0.strain, recovery: nil, source: "whoop") }
             }
-            return (PatternEngine.run(nights: nights, events: events, days: days), nights)
+            let all = PatternEngine.run(nights: nights, events: events, days: days)
+                + PatternEngine.journal(nights: nights, habits: habits, answers: answers)
+            return (all.sorted { $0.pValue < $1.pValue }, nights)
         }.value
         results = r
         nights = n

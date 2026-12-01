@@ -13,11 +13,25 @@ struct CoachView: View {
     @State private var error: String?
     @FocusState private var focused: Bool
     @State private var request: Task<Void, Never>?
+    @StateObject private var dictation = Dictation()
+    @ObservedObject private var insights = BandInsights.shared
 
     /// Free or busy models can hang; give up after this and say so.
     private static let timeout: UInt64 = 90
 
     private let suggestions = ["How was my week?", "Is my protein enough?", "When should I stop caffeine?", "What should I eat tonight?"]
+    private let goals = ["Sleep better", "More energy", "Get fitter", "Lose weight", "Build muscle", "Feel less stressed"]
+
+    /// Questions that fit today's numbers.
+    private var contextual: [String] {
+        var out: [String] = []
+        if let r = insights.recovery {
+            out.append(r.score < 34 ? "Why is my recovery low today?" : r.score >= 67 ? "How hard should I train today?" : "What does my recovery mean today?")
+        }
+        if let s = insights.stress?.latest?.value, s >= 2 { out.append("How can I calm my body down?") }
+        if let n = insights.night, n.asleepMinutes < 360 { out.append("I slept badly. What should I do today?") }
+        return out
+    }
 
     var body: some View {
         ScrollViewReader { proxy in
@@ -34,9 +48,21 @@ struct CoachView: View {
                 }
 
                 if connected {
+                    if messages.isEmpty && CoachMemory.items.isEmpty {
+                        SectionHeader("What's your main goal?")
+                        Text("Tell Coach once and it will keep it in mind in every answer.").font(.footnote).foregroundStyle(.wText2)
+                        FlowRow(items: goals) { text in
+                            Button { send(tr("My main goal is: %@. Remember it, and ask me one short question about what's driving it.", tr(text))) } label: {
+                                Text(tr(text)).font(.footnote.weight(.semibold)).foregroundStyle(.wText)
+                                    .padding(.horizontal, 12).padding(.vertical, 8)
+                                    .background(CategoryGradient.ai[1].opacity(0.16), in: Capsule())
+                            }
+                            .buttonStyle(.plain)
+                        }
+                    }
                     if messages.isEmpty {
                         SectionHeader("Try asking")
-                        FlowRow(items: suggestions) { text in
+                        FlowRow(items: contextual + suggestions) { text in
                             Button { send(tr(text)) } label: {
                                 Text(tr(text)).font(.footnote.weight(.semibold)).foregroundStyle(.wText)
                                     .padding(.horizontal, 12).padding(.vertical, 8)
@@ -90,6 +116,8 @@ struct CoachView: View {
                 if connected { inputBar.padding(.horizontal, Spacing.gutter).padding(.bottom, Spacing.xs) }
             }
             .onChange(of: messages.count) { withAnimation { proxy.scrollTo("bottom") } }
+            .onChange(of: dictation.text) { _, t in if dictation.listening || !t.isEmpty { draft = t } }
+            .onChange(of: dictation.listening) { _, on in if !on && !dictation.text.isEmpty { draft = dictation.text } }
             // Show the "Thinking…" line as soon as a question is sent.
             .onChange(of: thinking) { if thinking { withAnimation { proxy.scrollTo("thinking", anchor: .bottom) } } }
             .toolbar {
@@ -112,6 +140,19 @@ struct CoachView: View {
                 .padding(.vertical, 10)
                 .frame(minHeight: 44)
                 .modifier(GlassCapsule())
+            if !thinking && draft.isEmpty {
+                Button {
+                    if dictation.listening { dictation.stop() } else { dictation.text = ""; dictation.start() }
+                } label: {
+                    Image(systemName: dictation.listening ? "waveform" : "mic.fill")
+                        .font(.body.weight(.bold))
+                        .foregroundStyle(dictation.listening ? Palette.onInk : Palette.textPrimary)
+                        .frame(width: 44, height: 44)
+                        .background(dictation.listening ? Palette.ai : Palette.raised, in: Circle())
+                        .symbolEffect(.variableColor, isActive: dictation.listening)
+                }
+                .accessibilityLabel(tr(dictation.listening ? "Stop listening" : "Talk"))
+            }
             if thinking {
                 Button { request?.cancel() } label: {
                     Image(systemName: "stop.fill")
@@ -168,7 +209,7 @@ struct CoachView: View {
         messages.append(AIMessage(role: .user, text: text))
         thinking = true
         let history = messages
-        let system = CoachContext.systemPrompt(entries: entries)
+        let system = CoachContext.systemPrompt(entries: entries) + "\n\n" + CoachMemory.promptLines
         request = Task {
             defer { thinking = false; request = nil }
             do {
@@ -182,7 +223,7 @@ struct CoachView: View {
                     guard let first = try await group.next() else { throw CancellationError() }
                     return first
                 }
-                messages.append(AIMessage(role: .assistant, text: reply.latinDigits))
+                messages.append(AIMessage(role: .assistant, text: CoachMemory.extract(reply).latinDigits))
             } catch {
                 if Task.isCancelled { if !messages.isEmpty { self.error = tr("Stopped.") } }
                 else if error is CancellationError || (error as? URLError)?.code == .timedOut {
@@ -215,6 +256,20 @@ private struct Bubble: View {
                 .padding(.vertical, 10)
                 .background(mine ? Palette.ink : Palette.surface,
                             in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+                if !mine {
+                    HStack(spacing: Spacing.m) {
+                        Button { UIPasteboard.general.string = message.text } label: { Image(systemName: "doc.on.doc") }
+                            .accessibilityLabel(tr("Copy"))
+                        Button { CoachFeedback.rate(message, good: true) } label: { Image(systemName: "hand.thumbsup") }
+                            .accessibilityLabel(tr("Good answer"))
+                        Button { CoachFeedback.rate(message, good: false) } label: { Image(systemName: "hand.thumbsdown") }
+                            .accessibilityLabel(tr("Bad answer"))
+                    }
+                    .font(.caption)
+                    .foregroundStyle(.wText3)
+                    .buttonStyle(.plain)
+                    .padding(.leading, 6)
+                }
                 if !mine && message.text.hasForeignScript {
                     Label("This model mixed in another language. For better Arabic, pick another model in Settings > AI.", systemImage: "character.bubble")
                         .font(.caption).foregroundStyle(Palette.caution)
@@ -346,5 +401,16 @@ extension String {
             default: false
             }
         }
+    }
+}
+
+
+/// Thumbs up/down on answers, kept locally to tell which model works best for you.
+enum CoachFeedback {
+    static func rate(_ m: AIMessage, good: Bool) {
+        UISelectionFeedbackGenerator().selectionChanged()
+        let key = good ? "coach.feedback.good" : "coach.feedback.bad"
+        UserDefaults.standard.set(UserDefaults.standard.integer(forKey: key) + 1, forKey: key)
+        if !good { CoachMemory.add(tr("Prefers shorter, more specific answers")) }
     }
 }

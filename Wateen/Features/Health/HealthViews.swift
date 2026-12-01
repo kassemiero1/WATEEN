@@ -8,7 +8,23 @@ import WateenCore
 // screen keeps its full shape but shows honest empty states: an empty ring
 // track and a dash, never a fake zero.
 
-enum HealthRoute: Hashable { case recovery, sleep, strain, alarm, band, trends, stress, vitals, calibration }
+enum HealthRoute: Hashable {
+    case recovery, sleep, strain, alarm, band, trends, stress, vitals, calibration
+
+    @MainActor @ViewBuilder var destination: some View {
+        switch self {
+        case .recovery: RecoveryView()
+        case .stress: StressView()
+        case .vitals: VitalsView()
+        case .calibration: CalibrationView()
+        case .trends: TrendsView()
+        case .sleep: SleepView()
+        case .strain: StrainView()
+        case .alarm: AlarmView()
+        case .band: BandView()
+        }
+    }
+}
 
 struct HealthView: View {
     @AppStorage(SettingsKey.featureCycle) private var cycle = false
@@ -98,19 +114,7 @@ struct HealthView: View {
                 .buttonStyle(.plain)
         }
         .onAppear { insights.refresh(); calibrationNights = Calibration.nights }
-        .navigationDestination(for: HealthRoute.self) { route in
-            switch route {
-            case .recovery: RecoveryView()
-            case .stress: StressView()
-            case .vitals: VitalsView()
-            case .calibration: CalibrationView()
-            case .trends: TrendsView()
-            case .sleep: SleepView()
-            case .strain: StrainView()
-            case .alarm: AlarmView()
-            case .band: BandView()
-            }
-        }
+        .navigationDestination(for: HealthRoute.self) { $0.destination }
     }
 }
 

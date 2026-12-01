@@ -176,6 +176,8 @@ struct BreathSessionView: View {
         endHR = band.liveBPM
         UIApplication.shared.isIdleTimerDisabled = false
         UINotificationFeedbackGenerator().notificationOccurred(.success)
+        UserDefaults.standard.set(UserDefaults.standard.integer(forKey: Achievements.breathKey) + 1, forKey: Achievements.breathKey)
+        Achievements.shared.refresh()
     }
 
     private func stop() {

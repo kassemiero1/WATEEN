@@ -17,7 +17,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "يقرأ وتين وزنك وطولك من Apple Health لحساب هدف السعرات."
+            "value": "يقرأ وتين وزنك وطولك لحساب احتياجك من السعرات، وخطواتك والمسافة والطاقة النشطة لصفحة الإجهاد."
           }
         }
       }
@@ -68,6 +68,36 @@
           "stringUnit": {
             "state": "translated",
             "value": "يتصل وتين بسوار Whoop عبر البلوتوث لقراءة نبضك ونومك ونشاطك."
+          }
+        }
+      }
+    },
+    "NSMicrophoneUsageDescription": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يستخدم وتين الميكروفون فقط وأنت ضاغط على زر المايك، ليحوّل سؤالك للمدرب إلى نص."
+          }
+        }
+      }
+    },
+    "NSSpeechRecognitionUsageDescription": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يحوّل وتين كلامك للمدرب إلى نص."
+          }
+        }
+      }
+    },
+    "NSLocationWhenInUseUsageDescription": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يسجّل وتين مسارك فقط أثناء تمرين تبدأه مع تشغيل تتبّع المسار."
           }
         }
       }
