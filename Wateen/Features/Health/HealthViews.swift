@@ -100,6 +100,10 @@ struct HealthView: View {
                     HealthLinkRow(title: "Trends", detail: "Every metric by week, month or 6 months", symbol: "chart.xyaxis.line",
                                   color: Palette.ai, stops: CategoryGradient.ai, value: "")
                 }
+                NavigationLink { LabResultsView() } label: {
+                    HealthLinkRow(title: "Lab results", detail: "Blood tests from a photo or PDF, with your lab's ranges", symbol: "cross.vial.fill",
+                                  color: Palette.ai, stops: CategoryGradient.ai, value: "")
+                }
                 NavigationLink(value: HealthRoute.alarm) {
                     AlarmLinkRow()
                 }
@@ -108,6 +112,10 @@ struct HealthView: View {
 
             if sex == .woman && cycle {
                 CycleCard()
+                NavigationLink { CycleDetailView() } label: {
+                    HealthLinkRow(title: "Cycle calendar", detail: "Phases, symptoms and settings", symbol: "calendar", color: Palette.sleep, stops: CategoryGradient.sleep)
+                }
+                .buttonStyle(.plain)
             }
 
             NavigationLink(value: HealthRoute.band) { BandStatusRow() }

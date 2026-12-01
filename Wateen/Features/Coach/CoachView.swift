@@ -15,6 +15,8 @@ struct CoachView: View {
     @State private var request: Task<Void, Never>?
     @StateObject private var dictation = Dictation()
     @ObservedObject private var insights = BandInsights.shared
+    /// Text to start with (e.g. from a lab result).
+    var prefill: String? = nil
 
     /// Free or busy models can hang; give up after this and say so.
     private static let timeout: UInt64 = 90
@@ -116,6 +118,7 @@ struct CoachView: View {
                 if connected { inputBar.padding(.horizontal, Spacing.gutter).padding(.bottom, Spacing.xs) }
             }
             .onChange(of: messages.count) { withAnimation { proxy.scrollTo("bottom") } }
+            .onAppear { if let prefill, draft.isEmpty, messages.isEmpty { draft = prefill } }
             .onChange(of: dictation.text) { _, t in if dictation.listening || !t.isEmpty { draft = t } }
             .onChange(of: dictation.listening) { _, on in if !on && !dictation.text.isEmpty { draft = dictation.text } }
             // Show the "Thinking…" line as soon as a question is sent.
