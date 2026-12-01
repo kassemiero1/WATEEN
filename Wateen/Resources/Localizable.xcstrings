@@ -19741,6 +19741,26 @@
           }
         }
       }
+    },
+    "1 day": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يوم واحد"
+          }
+        }
+      }
+    },
+    "Ask Coach how to plan your day": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اسأل المدرّب كيف ترتّب يومك"
+          }
+        }
+      }
     }
   }
 }
