@@ -409,3 +409,65 @@ final class RecoveryDriverTests: XCTestCase {
         XCTAssertFalse(r.overriding(score: r.score + 10).isOwnMethod)
     }
 }
+
+final class SleepScoreTests: XCTestCase {
+    func testScoreParts() throws {
+        let cal = Calendar.current
+        func night(_ day: Int, bedHour: Int, hours: Double, eff: Double = 0.9) -> SleepNight {
+            let bed = cal.date(from: DateComponents(year: 2026, month: 11, day: day, hour: bedHour))!
+            return SleepNight(inBed: bed, outOfBed: bed.addingTimeInterval(hours / eff * 3600), stages: [],
+                              asleepMinutes: hours * 60, efficiency: eff, latencyMinutes: 0, wakeups: 0,
+                              minutes: [:], rmssd: nil, restingHR: nil, skinTemp: nil)
+        }
+        let prev = [night(1, bedHour: 23, hours: 8), night(2, bedHour: 23, hours: 8)]
+        let same = SleepScore(night: night(3, bedHour: 23, hours: 8), previous: prev, needHours: 8)
+        XCTAssertEqual(same.hours, 100, accuracy: 0.1)
+        XCTAssertEqual(try XCTUnwrap(same.regularity), 100, accuracy: 0.1)
+        XCTAssertEqual(same.score, 98)
+        let late = SleepScore(night: night(3, bedHour: 1, hours: 5), previous: prev, needHours: 8)
+        XCTAssertLessThan(try XCTUnwrap(late.score), try XCTUnwrap(same.score))
+        XCTAssertEqual(late.band, .low)
+        XCTAssertNil(SleepScore(night: night(3, bedHour: 23, hours: 8), previous: [], needHours: 8).regularity)
+        XCTAssertEqual(SleepDebt.hours(nights: [night(1, bedHour: 23, hours: 6), night(2, bedHour: 23, hours: 7)], needHours: 8), 3, accuracy: 0.01)
+        XCTAssertEqual(SleepDebt.nightsToRepay(3), 3)
+    }
+}
+
+final class StressTests: XCTestCase {
+    func testScale() {
+        let base = log(60.0)
+        XCTAssertEqual(StressMonitor.value(hr: 60, rmssd: 60, restingHR: 60, baselineLnRMSSD: base), 0, accuracy: 0.01)
+        let calm = StressMonitor.value(hr: 68, rmssd: 45, restingHR: 60, baselineLnRMSSD: base)
+        XCTAssertEqual(StressMonitor.level(calm), .low)
+        let high = StressMonitor.value(hr: 90, rmssd: 20, restingHR: 60, baselineLnRMSSD: base)
+        XCTAssertEqual(StressMonitor.level(high), .high)
+        XCTAssertLessThanOrEqual(StressMonitor.value(hr: 180, rmssd: 5, restingHR: 60, baselineLnRMSSD: base), 3)
+    }
+
+    func testActiveWindows() {
+        let start = Date(timeIntervalSince1970: 0)
+        let still = (0..<10).map { Epoch(start: start.addingTimeInterval(Double($0) * 30), bpm: 70, rr: [], movement: 0, steps: 0, skinTemp: nil, motion: .still) }
+        let walk = (10..<20).map { Epoch(start: start.addingTimeInterval(Double($0) * 30), bpm: 110, rr: [], movement: 0.5, steps: 50, skinTemp: nil, motion: .wake) }
+        let d = StressMonitor.day(still + walk, restingHR: 60, baselineLnRMSSD: log(60))
+        XCTAssertEqual(d.points.count, 2)
+        XCTAssertNotNil(d.points[0].value)
+        XCTAssertTrue(d.points[1].active)
+    }
+}
+
+final class StrainPlannerTests: XCTestCase {
+    func testTargetGrowsWithRecovery() {
+        XCTAssertLessThan(StrainPlanner.target(recovery: 20).upperBound, StrainPlanner.target(recovery: 90).lowerBound)
+    }
+    func testProjectionAddsStrain() {
+        let easy = StrainPlanner.projected(currentTrimp: 0, minutes: 30, zone: 1, restingHR: 60, maxHR: 190, female: false)
+        let hard = StrainPlanner.projected(currentTrimp: 0, minutes: 30, zone: 3, restingHR: 60, maxHR: 190, female: false)
+        XCTAssertGreaterThan(hard, easy)
+        XCTAssertGreaterThan(easy, 0)
+    }
+    func testMinutesToReachRoundTrips() {
+        let m = StrainPlanner.minutesToReach(10, currentTrimp: 0, zone: 2, female: false)!
+        let s = StrainPlanner.projected(currentTrimp: 0, minutes: m, zone: 2, restingHR: 60, maxHR: 190, female: false)
+        XCTAssertEqual(s, 10, accuracy: 0.1)
+    }
+}

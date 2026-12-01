@@ -8,6 +8,20 @@ enum ActivityStore {
         var name: String
         var start: Date
         var minutes: Double
+        // Filled for typed and recorded activities (older entries have none).
+        var type: String?
+        var wear: WearLocation?
+        var avgHR: Double?
+        var maxHR: Double?
+        var strain: Double?
+        var kcal: Double?
+        var zoneMinutes: [Double]?
+        /// Heart rate every 10 seconds during a recorded workout.
+        var hr: [Double]?
+        /// GPS route as [latitude, longitude] pairs.
+        var route: [[Double]]?
+        var distanceKm: Double?
+        var notes: String?
     }
 
     private static let d = UserDefaults.standard
@@ -36,6 +50,7 @@ struct ActivitiesCard: View {
     @State private var manual = ActivityStore.manual
     @State private var naming: DetectedWorkout?
     @State private var adding = false
+    @State private var recording = false
     @State private var draftName = ""
     @State private var refresh = 0
 
@@ -48,27 +63,36 @@ struct ActivitiesCard: View {
                     PendingNote(text: "Workouts are detected from heart rate and movement. You can name them, or add one yourself.")
                 }
                 ForEach(workouts) { w in
-                    Button {
-                        draftName = ActivityStore.name(for: w) ?? tr(w.guess)
-                        naming = w
-                    } label: {
+                    NavigationLink { WorkoutDetailView(detected: w) } label: {
                         row(title: ActivityStore.name(for: w) ?? w.guess,
                             detail: tr("%@ · %@ · avg %@", w.start.wTime, Fmt.duration(minutes: w.minutes), Fmt.bpm(w.avgHR)),
                             trailing: Fmt.decimal(w.strain), symbol: "figure.run")
                     }
                     .buttonStyle(.plain)
+                    .contextMenu {
+                        Button(tr("Rename"), systemImage: "pencil") { draftName = ActivityStore.name(for: w) ?? tr(w.guess); naming = w }
+                    }
                 }
                 ForEach(today) { m in
-                    row(title: m.name, detail: tr("%@ · %@ · added by you", m.start.wTime, Fmt.duration(minutes: m.minutes)),
-                        trailing: nil, symbol: "plus.circle")
+                    NavigationLink { WorkoutDetailView(manual: m) } label: {
+                        row(title: m.name, detail: m.hr != nil
+                                ? tr("%@ · %@ · recorded live", m.start.wTime, Fmt.duration(minutes: m.minutes))
+                                : tr("%@ · %@ · added by you", m.start.wTime, Fmt.duration(minutes: m.minutes)),
+                            trailing: m.strain.map { Fmt.decimal($0) }, symbol: ActivityType.find(m.type)?.symbol ?? "plus.circle")
+                    }
+                    .buttonStyle(.plain)
                         .contextMenu {
                             Button("Delete", role: .destructive) {
                                 manual.removeAll { $0.id == m.id }; ActivityStore.manual = manual
                             }
                         }
                 }
-                Button { adding = true } label: { Label("Add activity", systemImage: "plus") }
-                    .buttonStyle(.wSecondary)
+                HStack(spacing: Spacing.s) {
+                    Button { recording = true } label: { Label("Start workout", systemImage: "record.circle") }
+                        .buttonStyle(.wPrimary)
+                    Button { adding = true } label: { Label("Add activity", systemImage: "plus") }
+                        .buttonStyle(.wSecondary)
+                }
             }
         }
         .alert("Name this workout", isPresented: Binding(get: { naming != nil }, set: { if !$0 { naming = nil } })) {
@@ -81,6 +105,7 @@ struct ActivitiesCard: View {
             }
             Button("Cancel", role: .cancel) { naming = nil }
         }
+        .fullScreenCover(isPresented: $recording, onDismiss: { manual = ActivityStore.manual }) { LiveWorkoutView() }
         .sheet(isPresented: $adding) {
             AddActivitySheet { m in manual.append(m); ActivityStore.manual = manual }
                 .presentationDetents([.medium])
@@ -119,15 +144,27 @@ struct AddActivitySheet: View {
     var onAdd: (ActivityStore.Manual) -> Void
     @Environment(\.dismiss) private var dismiss
     @State private var name = ""
+    @State private var type: String?
+    @State private var wear = WearLocation.wrist
     @State private var start = Date.now.addingTimeInterval(-3600)
     @State private var minutes = 45.0
 
     var body: some View {
         NavigationStack {
             Form {
-                TextField("Activity, e.g. Padel", text: $name)
+                NavigationLink {
+                    ActivityTypePicker(selection: $type)
+                } label: {
+                    LabeledContent(tr("Activity"), value: ActivityType.find(type).map { tr($0.name) } ?? tr("Choose"))
+                }
+                TextField("Name (optional)", text: $name)
                 WDatePicker("Started", selection: $start, maximum: Date.now, mode: .dateAndTime)
                 Stepper(Fmt.duration(minutes: minutes), value: $minutes, in: 5...300, step: 5)
+                Section {
+                    Picker("Band worn on", selection: $wear) {
+                        ForEach(WearLocation.allCases) { Text(tr($0.title)).tag($0) }
+                    }
+                } footer: { Text(tr(wear.note)) }
             }
             .navigationTitle("Add activity")
             .navigationBarTitleDisplayMode(.inline)
@@ -135,10 +172,15 @@ struct AddActivitySheet: View {
                 ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Add") {
-                        onAdd(ActivityStore.Manual(name: name.trimmingCharacters(in: .whitespaces), start: start, minutes: minutes))
+                        let typed = name.trimmingCharacters(in: .whitespaces)
+                        var m = ActivityStore.Manual(name: typed.isEmpty ? (ActivityType.find(type).map { tr($0.name) } ?? "") : typed,
+                                                     start: start, minutes: minutes)
+                        m.type = type; m.wear = wear
+                        m.strain = WorkoutRecorder.strainFromBand(start: start, minutes: minutes)
+                        onAdd(m)
                         dismiss()
                     }
-                    .disabled(name.trimmingCharacters(in: .whitespaces).isEmpty)
+                    .disabled(type == nil && name.trimmingCharacters(in: .whitespaces).isEmpty)
                 }
             }
         }

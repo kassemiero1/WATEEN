@@ -5,7 +5,7 @@ import WateenCore
 /// Lab: the raw data room. Trends, patterns with their evidence, and the data
 /// itself. No glow here on purpose.
 struct LabView: View {
-    enum Segment: String, CaseIterable, Identifiable { case trends = "Trends", patterns = "Patterns", scoreboard = "Scores", data = "Data"
+    enum Segment: String, CaseIterable, Identifiable { case trends = "Trends", patterns = "Patterns", learn = "Learn", scoreboard = "Scores", data = "Data"
         var id: Self { self }
     }
 
@@ -34,6 +34,7 @@ struct LabView: View {
             switch segment {
             case .trends: trends
             case .patterns: PatternsSection(entries: entries)
+            case .learn: LearnSection()
             case .scoreboard: ScoreboardSection()
             case .data: data
             }
@@ -56,6 +57,11 @@ struct LabView: View {
         let hrvs = nights.compactMap(\.rmssd)
         let rhrs = nights.compactMap(\.restingHR)
         let recs = insights.recoveryHistory.map(\.score)
+        NavigationLink { TrendsView() } label: {
+            HealthLinkRow(title: "All trends", detail: "Every metric by week, month or 6 months, with highlights",
+                          symbol: "chart.xyaxis.line", color: Palette.ai, stops: CategoryGradient.ai, value: "")
+        }
+        .buttonStyle(.plain)
         Card {
             VStack(alignment: .leading, spacing: Spacing.xs) {
                 CardTitle(title: "HRV, 30 days", symbol: "waveform.path.ecg", color: Palette.hrv)

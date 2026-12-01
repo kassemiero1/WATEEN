@@ -131,6 +131,25 @@ public enum PatternEngine {
 
         return out.sorted { $0.pValue < $1.pValue }
     }
+
+    /// Journal habits -> that night's HRV. `answers[day][habit]` is the day's
+    /// yes/no; days without an answer for a habit are left out of that habit.
+    public static func journal(nights: [SleepNight], habits: [(id: String, title: String)],
+                               answers: [Date: [String: Bool]], calendar: Calendar = .current) -> [PatternResult] {
+        let usable = nights.filter { !$0.lowQuality }
+        var out: [PatternResult] = []
+        for h in habits {
+            let points: [PatternPoint] = usable.compactMap { n in
+                guard let hrv = n.rmssd else { return nil }
+                let day = calendar.startOfDay(for: n.inBed.addingTimeInterval(-6 * 3600))
+                guard let yes = answers[day]?[h.id] else { return nil }
+                return PatternPoint(day: n.outOfBed, value: hrv, exposed: yes)
+            }
+            if let r = evaluate(id: "journal-" + h.id, title: h.title, outcome: "that night's HRV", unit: "ms",
+                                higherIsBetter: true, points: points) { out.append(r) }
+        }
+        return out.sorted { $0.pValue < $1.pValue }
+    }
 }
 
 // MARK: - N-of-1 experiments
