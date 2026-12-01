@@ -11011,6 +11011,6856 @@
           }
         }
       }
+    },
+    "Popular": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الأكثر شيوعًا"
+          }
+        }
+      }
+    },
+    "Cardio": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "كارديو"
+          }
+        }
+      }
+    },
+    "Strength and gym": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "القوة والنادي"
+          }
+        }
+      }
+    },
+    "Sports": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الرياضات"
+          }
+        }
+      }
+    },
+    "Mind and body": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "العقل والجسم"
+          }
+        }
+      }
+    },
+    "Everyday": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اليومي"
+          }
+        }
+      }
+    },
+    "Padel": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "بادل"
+          }
+        }
+      }
+    },
+    "Football": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "كرة القدم"
+          }
+        }
+      }
+    },
+    "Weightlifting": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "رفع الأثقال"
+          }
+        }
+      }
+    },
+    "Cycling": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ركوب الدراجة"
+          }
+        }
+      }
+    },
+    "Swimming": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "السباحة"
+          }
+        }
+      }
+    },
+    "Hiking": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "هايكنق"
+          }
+        }
+      }
+    },
+    "Treadmill": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "سير كهربائي"
+          }
+        }
+      }
+    },
+    "Indoor cycling": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "دراجة ثابتة"
+          }
+        }
+      }
+    },
+    "Elliptical": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "جهاز الإليبتكال"
+          }
+        }
+      }
+    },
+    "Stair climber": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "جهاز الدرج"
+          }
+        }
+      }
+    },
+    "Rowing machine": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "جهاز التجديف"
+          }
+        }
+      }
+    },
+    "HIIT": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "HIIT"
+          }
+        }
+      }
+    },
+    "Jump rope": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "نط الحبل"
+          }
+        }
+      }
+    },
+    "Dance": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "رقص"
+          }
+        }
+      }
+    },
+    "Aerobics": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أيروبكس"
+          }
+        }
+      }
+    },
+    "Trail run": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "جري في الطبيعة"
+          }
+        }
+      }
+    },
+    "Sprints": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "سرعات"
+          }
+        }
+      }
+    },
+    "Functional training": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تمارين وظيفية"
+          }
+        }
+      }
+    },
+    "CrossFit": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "CrossFit"
+          }
+        }
+      }
+    },
+    "Calisthenics": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "كاليستنكس"
+          }
+        }
+      }
+    },
+    "Powerlifting": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "باورلفتنق"
+          }
+        }
+      }
+    },
+    "Core training": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تمارين البطن والجذع"
+          }
+        }
+      }
+    },
+    "Pilates": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "بيلاتس"
+          }
+        }
+      }
+    },
+    "Boxing": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ملاكمة"
+          }
+        }
+      }
+    },
+    "Kickboxing": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "كيك بوكسنق"
+          }
+        }
+      }
+    },
+    "Martial arts": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "فنون قتالية"
+          }
+        }
+      }
+    },
+    "Wrestling": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مصارعة"
+          }
+        }
+      }
+    },
+    "Climbing": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تسلّق"
+          }
+        }
+      }
+    },
+    "Basketball": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "كرة السلة"
+          }
+        }
+      }
+    },
+    "Volleyball": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "كرة الطائرة"
+          }
+        }
+      }
+    },
+    "Tennis": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تنس"
+          }
+        }
+      }
+    },
+    "Squash": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "سكواش"
+          }
+        }
+      }
+    },
+    "Badminton": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ريشة طائرة"
+          }
+        }
+      }
+    },
+    "Table tennis": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تنس طاولة"
+          }
+        }
+      }
+    },
+    "Golf": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "قولف"
+          }
+        }
+      }
+    },
+    "Handball": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "كرة اليد"
+          }
+        }
+      }
+    },
+    "Cricket": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "كريكيت"
+          }
+        }
+      }
+    },
+    "Baseball": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "بيسبول"
+          }
+        }
+      }
+    },
+    "American football": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "كرة قدم أمريكية"
+          }
+        }
+      }
+    },
+    "Rugby": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "رقبي"
+          }
+        }
+      }
+    },
+    "Hockey": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "هوكي"
+          }
+        }
+      }
+    },
+    "Skating": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تزلّج على العجلات"
+          }
+        }
+      }
+    },
+    "Skiing": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تزلّج على الثلج"
+          }
+        }
+      }
+    },
+    "Snowboarding": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "سنوبورد"
+          }
+        }
+      }
+    },
+    "Horse riding": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ركوب الخيل"
+          }
+        }
+      }
+    },
+    "Archery": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "رماية بالقوس"
+          }
+        }
+      }
+    },
+    "Fencing": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مبارزة"
+          }
+        }
+      }
+    },
+    "Sandboarding": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تزلّج على الرمل"
+          }
+        }
+      }
+    },
+    "Open water swim": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "سباحة في البحر"
+          }
+        }
+      }
+    },
+    "Surfing": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ركوب الأمواج"
+          }
+        }
+      }
+    },
+    "Kayaking": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "كاياك"
+          }
+        }
+      }
+    },
+    "Paddleboarding": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "بادل بورد"
+          }
+        }
+      }
+    },
+    "Diving": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "غوص"
+          }
+        }
+      }
+    },
+    "Sailing": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "إبحار"
+          }
+        }
+      }
+    },
+    "Yoga": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يوقا"
+          }
+        }
+      }
+    },
+    "Stretching": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "إطالة"
+          }
+        }
+      }
+    },
+    "Mobility": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تمارين المرونة"
+          }
+        }
+      }
+    },
+    "Breathwork": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تمارين التنفّس"
+          }
+        }
+      }
+    },
+    "Tai chi": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تاي تشي"
+          }
+        }
+      }
+    },
+    "Housework": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أعمال البيت"
+          }
+        }
+      }
+    },
+    "Gardening": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "زراعة وحديقة"
+          }
+        }
+      }
+    },
+    "Playing with kids": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لعب مع الأطفال"
+          }
+        }
+      }
+    },
+    "Tawaf and sa'i": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "طواف وسعي"
+          }
+        }
+      }
+    },
+    "Physical work": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "عمل بدني"
+          }
+        }
+      }
+    },
+    "Wrist": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "المعصم"
+          }
+        }
+      }
+    },
+    "Upper arm": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أعلى الذراع"
+          }
+        }
+      }
+    },
+    "Other (body garment)": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "غيره (ملابس الجسم)"
+          }
+        }
+      }
+    },
+    "Fine for most activities. Grip-heavy sessions (weights, padel) can disturb wrist heart rate.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مناسب لأغلب الأنشطة. التمارين اللي فيها قبضة قوية (الأوزان، البادل) ممكن تخرّب قراءة النبض من المعصم."
+          }
+        }
+      }
+    },
+    "Usually steadier during weights and racket sports.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "غالبًا أثبت مع الأوزان ورياضات المضرب."
+          }
+        }
+      }
+    },
+    "Chest or waist garments read well too.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ملابس الصدر أو الخصر تقرأ زين بعد."
+          }
+        }
+      }
+    },
+    "Search activities": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ابحث عن نشاط"
+          }
+        }
+      }
+    },
+    "Choose": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اختر"
+          }
+        }
+      }
+    },
+    "Band worn on": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مكان لبس السوار"
+          }
+        }
+      }
+    },
+    "Record route with GPS": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "سجّل المسار بـ GPS"
+          }
+        }
+      }
+    },
+    "The band isn't sending heart rate right now. You can still start; strain fills in once it connects.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "السوار ما يرسل النبض الحين. تقدر تبدأ، والإجهاد ينحسب أول ما يتصل."
+          }
+        }
+      }
+    },
+    "Keep Wateen open during the workout. Heart rate comes live from the band.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "خلّ وتين مفتوح وقت التمرين. النبض يجي مباشرة من السوار."
+          }
+        }
+      }
+    },
+    "New workout": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تمرين جديد"
+          }
+        }
+      }
+    },
+    "Resume": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "كمّل"
+          }
+        }
+      }
+    },
+    "Pause": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "إيقاف مؤقت"
+          }
+        }
+      }
+    },
+    "End": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "إنهاء"
+          }
+        }
+      }
+    },
+    "End workout?": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تنهي التمرين؟"
+          }
+        }
+      }
+    },
+    "Save workout": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "احفظ التمرين"
+          }
+        }
+      }
+    },
+    "Discard": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تجاهل"
+          }
+        }
+      }
+    },
+    "Keep going": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "كمّل التمرين"
+          }
+        }
+      }
+    },
+    "Workouts under a minute aren't saved.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "التمارين الأقل من دقيقة ما تنحفظ."
+          }
+        }
+      }
+    },
+    "Avg HR": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "متوسط النبض"
+          }
+        }
+      }
+    },
+    "Max HR": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أعلى نبض"
+          }
+        }
+      }
+    },
+    "Worn on": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مكان اللبس"
+          }
+        }
+      }
+    },
+    "Time in zones": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الوقت في كل نطاق"
+          }
+        }
+      }
+    },
+    "Route": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "المسار"
+          }
+        }
+      }
+    },
+    "Strain and calories are estimated from heart rate (Banister TRIMP and Keytel 2005).": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الإجهاد والسعرات تقدير من النبض (Banister TRIMP وKeytel 2005)."
+          }
+        }
+      }
+    },
+    "Nothing yet.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ما فيه شي للحين."
+          }
+        }
+      }
+    },
+    "Add something Coach should know": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أضف شي لازم يعرفه المدرّب"
+          }
+        }
+      }
+    },
+    "Coach saves your goals and lasting facts you share in chat, and uses them in every answer. It stays on this iPhone and is sent only to your own AI.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "المدرّب يحفظ أهدافك والمعلومات الثابتة اللي تقولها في المحادثة، ويستخدمها في كل رد. تبقى على هذا الآيفون وما تنرسل إلا لذكاءك الاصطناعي."
+          }
+        }
+      }
+    },
+    "Nothing yet. Tell Coach your goals and it will remember them.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ما فيه شي للحين. قل للمدرّب أهدافك وبيتذكّرها."
+          }
+        }
+      }
+    },
+    "My memory": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ذاكرتي"
+          }
+        }
+      }
+    },
+    "Allow speech recognition in iPhone Settings to talk to Coach.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "فعّل التعرّف على الكلام من إعدادات الآيفون عشان تكلّم المدرّب."
+          }
+        }
+      }
+    },
+    "Speech recognition isn't available right now.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "التعرّف على الكلام غير متاح الحين."
+          }
+        }
+      }
+    },
+    "The microphone couldn't start.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الميكروفون ما اشتغل."
+          }
+        }
+      }
+    },
+    "Sleep better": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "نوم أفضل"
+          }
+        }
+      }
+    },
+    "More energy": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "طاقة أكثر"
+          }
+        }
+      }
+    },
+    "Get fitter": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لياقة أعلى"
+          }
+        }
+      }
+    },
+    "Build muscle": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "بناء العضل"
+          }
+        }
+      }
+    },
+    "Feel less stressed": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "توتر أقل"
+          }
+        }
+      }
+    },
+    "Why is my recovery low today?": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ليش تعافيّ منخفض اليوم؟"
+          }
+        }
+      }
+    },
+    "How hard should I train today?": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "كم أتمرّن اليوم؟"
+          }
+        }
+      }
+    },
+    "What does my recovery mean today?": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "وش معنى تعافيّ اليوم؟"
+          }
+        }
+      }
+    },
+    "How can I calm my body down?": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "كيف أهدّي جسمي؟"
+          }
+        }
+      }
+    },
+    "I slept badly. What should I do today?": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "نومي كان سيئ. وش أسوي اليوم؟"
+          }
+        }
+      }
+    },
+    "What's your main goal?": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "وش هدفك الأساسي؟"
+          }
+        }
+      }
+    },
+    "Tell Coach once and it will keep it in mind in every answer.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "قوله مرة وحدة وبيحطه في باله في كل رد."
+          }
+        }
+      }
+    },
+    "My main goal is: %@. Remember it, and ask me one short question about what's driving it.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "هدفي الأساسي: %@. تذكّره، واسألني سؤال قصير عن السبب ورا هالهدف."
+          }
+        }
+      }
+    },
+    "Stop listening": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "وقّف الاستماع"
+          }
+        }
+      }
+    },
+    "Talk": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تكلّم"
+          }
+        }
+      }
+    },
+    "Copy": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "نسخ"
+          }
+        }
+      }
+    },
+    "Good answer": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "رد زين"
+          }
+        }
+      }
+    },
+    "Bad answer": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "رد مو زين"
+          }
+        }
+      }
+    },
+    "Prefers shorter, more specific answers": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يفضّل ردود أقصر وأدق"
+          }
+        }
+      }
+    },
+    "Rename": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "إعادة تسمية"
+          }
+        }
+      }
+    },
+    "%@ · %@ · recorded live": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ · %@ · مسجّل مباشرة"
+          }
+        }
+      }
+    },
+    "Start workout": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ابدأ تمرين"
+          }
+        }
+      }
+    },
+    "Name (optional)": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الاسم (اختياري)"
+          }
+        }
+      }
+    },
+    "Stress": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "التوتر"
+          }
+        }
+      }
+    },
+    "Your body's stress today, and breathing sessions": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "توتر جسمك اليوم، وجلسات التنفّس"
+          }
+        }
+      }
+    },
+    "Vitals": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "المؤشرات الحيوية"
+          }
+        }
+      }
+    },
+    "Heart, breathing and temperature against your normal": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "القلب والتنفّس والحرارة مقارنة بمعدّلك"
+          }
+        }
+      }
+    },
+    "Every metric by week, month or 6 months": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "كل مقياس بالأسبوع أو الشهر أو 6 أشهر"
+          }
+        }
+      }
+    },
+    "Lab results": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "نتائج التحاليل"
+          }
+        }
+      }
+    },
+    "Blood tests from a photo or PDF, with your lab's ranges": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تحاليل الدم من صورة أو PDF، مع المعدّلات اللي يحددها المختبر"
+          }
+        }
+      }
+    },
+    "Cycle calendar": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تقويم الدورة"
+          }
+        }
+      }
+    },
+    "Phases, symptoms and settings": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "المراحل والأعراض والإعدادات"
+          }
+        }
+      }
+    },
+    "Plan a workout": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "خطّط تمرين"
+          }
+        }
+      }
+    },
+    "Strain %@, target %@": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الإجهاد %@، الهدف %@"
+          }
+        }
+      }
+    },
+    "Learn": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تعلّم"
+          }
+        }
+      }
+    },
+    "All trends": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "كل الاتجاهات"
+          }
+        }
+      }
+    },
+    "Every metric by week, month or 6 months, with highlights": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "كل مقياس بالأسبوع أو الشهر أو 6 أشهر، مع أبرز الملاحظات"
+          }
+        }
+      }
+    },
+    "%@ more %@": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ أكثر في %@"
+          }
+        }
+      }
+    },
+    "%@ less %@": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ أقل في %@"
+          }
+        }
+      }
+    },
+    " (better)": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": " (أفضل)"
+          }
+        }
+      }
+    },
+    " (worse)": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": " (أسوأ)"
+          }
+        }
+      }
+    },
+    "Recovery and heart": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "التعافي والقلب"
+          }
+        }
+      }
+    },
+    "Training": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "التمرين"
+          }
+        }
+      }
+    },
+    "Habits and food": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "العادات والأكل"
+          }
+        }
+      }
+    },
+    "Women's health": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "صحة المرأة"
+          }
+        }
+      }
+    },
+    "Labs and limits": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "التحاليل والحدود"
+          }
+        }
+      }
+    },
+    "Search topics": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ابحث في المواضيع"
+          }
+        }
+      }
+    },
+    "Short explanations of every number in Wateen, the science behind it with sources, and how sure that science is.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "شرح مختصر لكل رقم في وتين، والعلم اللي وراه مع المصادر، وقد إيش هذا العلم مؤكد."
+          }
+        }
+      }
+    },
+    "Customise Today": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تخصيص صفحة اليوم"
+          }
+        }
+      }
+    },
+    "Sleep goal and wake times": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "هدف النوم وأوقات الصحيان"
+          }
+        }
+      }
+    },
+    "What Coach remembers": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "وش يتذكّر المدرّب"
+          }
+        }
+      }
+    },
+    "Personalise": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "التخصيص"
+          }
+        }
+      }
+    },
+    "Export": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "التصدير"
+          }
+        }
+      }
+    },
+    "Sleep, days, activities and lab results as CSV files for a spreadsheet.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "النوم والأيام والأنشطة ونتائج التحاليل كملفات CSV لجداول البيانات."
+          }
+        }
+      }
+    },
+    "Hours asleep": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ساعات النوم"
+          }
+        }
+      }
+    },
+    "%@ /min": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ /دقيقة"
+          }
+        }
+      }
+    },
+    "Pill": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "حبوب منع الحمل"
+          }
+        }
+      }
+    },
+    "Hormonal IUD": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لولب هرموني"
+          }
+        }
+      }
+    },
+    "Copper IUD": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لولب نحاسي"
+          }
+        }
+      }
+    },
+    "Implant or injection": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "غرسة أو إبرة"
+          }
+        }
+      }
+    },
+    "Understand my cycle": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أفهم دورتي"
+          }
+        }
+      }
+    },
+    "Track symptoms": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أتابع الأعراض"
+          }
+        }
+      }
+    },
+    "Train around my cycle": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أتمرّن حسب دورتي"
+          }
+        }
+      }
+    },
+    "Trying to conceive": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أحاول أحمل"
+          }
+        }
+      }
+    },
+    "Cramps": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تقلّصات"
+          }
+        }
+      }
+    },
+    "Bloating": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "انتفاخ"
+          }
+        }
+      }
+    },
+    "Headache": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "صداع"
+          }
+        }
+      }
+    },
+    "Back pain": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ألم الظهر"
+          }
+        }
+      }
+    },
+    "Tender breasts": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ألم في الصدر"
+          }
+        }
+      }
+    },
+    "Acne": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "حبوب"
+          }
+        }
+      }
+    },
+    "Tired": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تعب"
+          }
+        }
+      }
+    },
+    "Cravings": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "رغبة في الأكل"
+          }
+        }
+      }
+    },
+    "Low mood": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مزاج منخفض"
+          }
+        }
+      }
+    },
+    "Irritable": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "عصبية"
+          }
+        }
+      }
+    },
+    "Anxious": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "قلق"
+          }
+        }
+      }
+    },
+    "Poor sleep": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "نوم سيئ"
+          }
+        }
+      }
+    },
+    "Spotting": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تنقيط"
+          }
+        }
+      }
+    },
+    "Heavy flow": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "نزول غزير"
+          }
+        }
+      }
+    },
+    "Light flow": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "نزول خفيف"
+          }
+        }
+      }
+    },
+    "Nausea": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "غثيان"
+          }
+        }
+      }
+    },
+    "Set up cycle tracking": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "جهّزي متابعة الدورة"
+          }
+        }
+      }
+    },
+    "Three quick questions so Wateen reads your heart rate, HRV and temperature in the light of your cycle.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ثلاث أسئلة سريعة عشان يقرأ وتين نبضك وتقلّب نبضك وحرارتك حسب دورتك."
+          }
+        }
+      }
+    },
+    "Calendar": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "التقويم"
+          }
+        }
+      }
+    },
+    "Symptoms, %@": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الأعراض، %@"
+          }
+        }
+      }
+    },
+    "This phase": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "هذي المرحلة"
+          }
+        }
+      }
+    },
+    "You often log in this phase: %@": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "غالبًا تسجّلين في هذي المرحلة: %@"
+          }
+        }
+      }
+    },
+    "Ranges vary a lot between people. Not for contraception or diagnosis.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "المعدّلات تختلف كثير من شخص لشخص. مو لمنع الحمل ولا للتشخيص."
+          }
+        }
+      }
+    },
+    "Cycle settings": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "إعدادات الدورة"
+          }
+        }
+      }
+    },
+    "With hormonal contraception the natural phase shifts in temperature and heart rate are mostly flattened, so Wateen compares you with your own recent nights instead.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مع موانع الحمل الهرمونية، تغيّرات الحرارة والنبض الطبيعية بين المراحل تكاد تختفي، فوتين يقارنك بلياليك الأخيرة بدالها."
+          }
+        }
+      }
+    },
+    "Hormones are at their lowest. Some people feel tired or crampy in the first days; light movement often helps.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الهرمونات في أقل مستوى. بعض الناس يحسون بتعب أو تقلّصات أول الأيام، والحركة الخفيفة غالبًا تساعد."
+          }
+        }
+      }
+    },
+    "Oestrogen rises. Resting heart rate is usually at its lowest and HRV at its highest, often a good time for harder training.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الإستروجين يرتفع. نبض الراحة غالبًا في أقل مستوى وتقلّب النبض في أعلاه، وهذا وقت مناسب غالبًا للتمرين الأقوى."
+          }
+        }
+      }
+    },
+    "Around ovulation skin temperature starts to rise by about 0.3 °C over the next days.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "حول الإباضة تبدأ حرارة الجلد ترتفع تقريبًا 0.3 °م خلال الأيام اللي بعدها."
+          }
+        }
+      }
+    },
+    "Progesterone raises resting heart rate a few beats and lowers HRV a little. Wateen compares you with past luteal phases, so recovery isn't marked down unfairly.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "البروجسترون يرفع نبض الراحة كم نبضة ويخفّض تقلّب النبض شوي. وتين يقارنك بمراحلك الأصفرية السابقة، عشان ما ينزل تعافيك بدون وجه حق."
+          }
+        }
+      }
+    },
+    "Previous month": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الشهر السابق"
+          }
+        }
+      }
+    },
+    "Next month": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الشهر الجاي"
+          }
+        }
+      }
+    },
+    "Predicted": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "متوقّع"
+          }
+        }
+      }
+    },
+    "Your goal": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "هدفك"
+          }
+        }
+      }
+    },
+    "Contraception": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مانع الحمل"
+          }
+        }
+      }
+    },
+    "My cycle is usually regular": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "دورتي منتظمة غالبًا"
+          }
+        }
+      }
+    },
+    "Hormonal methods change what the band can see, so Wateen adjusts how it reads your nights.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الطرق الهرمونية تغيّر اللي يقدر يقيسه السوار، فوتين يعدّل طريقة قراءته للياليك."
+          }
+        }
+      }
+    },
+    "Last period started": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "بداية آخر دورة"
+          }
+        }
+      }
+    },
+    "Sleep stages and sleep score": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مراحل النوم ودرجة النوم"
+          }
+        }
+      }
+    },
+    "From your first night.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "من أول ليلة."
+          }
+        }
+      }
+    },
+    "Recovery, stress and strain target": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "التعافي والتوتر وهدف الإجهاد"
+          }
+        }
+      }
+    },
+    "Your baseline HRV and resting heart rate.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "معدّلك الأساسي لتقلّب النبض ونبض الراحة."
+          }
+        }
+      }
+    },
+    "Sleep regularity": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "انتظام النوم"
+          }
+        }
+      }
+    },
+    "Bed and wake times compared with earlier nights.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أوقات النوم والصحيان مقارنة بالليالي اللي قبل."
+          }
+        }
+      }
+    },
+    "Vitals ranges and highlights": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "معدّلات المؤشرات الحيوية وأبرز الملاحظات"
+          }
+        }
+      }
+    },
+    "Your normal range for each vital.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "معدّلك الطبيعي لكل مؤشر."
+          }
+        }
+      }
+    },
+    "Journal patterns": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أنماط اليوميات"
+          }
+        }
+      }
+    },
+    "Links between your habits and your nights.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "العلاقة بين عاداتك ولياليك."
+          }
+        }
+      }
+    },
+    "VO2 max estimate": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تقدير VO2 max"
+          }
+        }
+      }
+    },
+    "A rough fitness estimate from your heart rates.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تقدير تقريبي للياقتك من نبضك."
+          }
+        }
+      }
+    },
+    "Long-term habits": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "العادات طويلة المدى"
+          }
+        }
+      }
+    },
+    "Where you stand on habits linked with a longer life.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "وين وصلت في العادات المرتبطة بعمر أطول."
+          }
+        }
+      }
+    },
+    "Getting to know you": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "قاعد أتعرّف عليك"
+          }
+        }
+      }
+    },
+    "%lld of %lld nights. Each night unlocks more.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld من %lld ليلة. كل ليلة تفتح أشياء أكثر."
+          }
+        }
+      }
+    },
+    "Wateen compares you only with yourself, so it needs a few nights to learn your normal. Wear the band to sleep: every night counts.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "وتين يقارنك بنفسك بس، فيحتاج كم ليلة عشان يعرف معدّلك الطبيعي. نام وأنت لابس السوار: كل ليلة تفرق."
+          }
+        }
+      }
+    },
+    "Ready": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "جاهز"
+          }
+        }
+      }
+    },
+    "Nights imported from Whoop don't count here: they help baselines, but Wateen learns your band's signals from its own nights.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الليالي المستوردة من Whoop ما تنحسب هنا: تساعد في المعدّلات الأساسية، بس وتين يتعلّم إشارات سوارك من لياليه هو."
+          }
+        }
+      }
+    },
+    "No score yet": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ما فيه درجة للحين"
+          }
+        }
+      }
+    },
+    "Asleep": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "نايم"
+          }
+        }
+      }
+    },
+    "What moved it": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "وش أثّر عليه"
+          }
+        }
+      }
+    },
+    "Skin temperature was %@° from your usual. It isn't part of the score, but a rise can come with illness.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "حرارة الجلد كانت %@° عن معدّلك. ما تدخل في الدرجة، بس ارتفاعها ممكن يجي مع المرض."
+          }
+        }
+      }
+    },
+    "A normal day for you scores about %lld. The bars show how many points each part added or took away.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يومك العادي درجته تقريبًا %lld. الأشرطة توضّح كم نقطة زاد أو نقّص كل جزء."
+          }
+        }
+      }
+    },
+    "The score shown comes from the method that matched Whoop best in Lab > Scores. The bars show Wateen's own method (%lld), which uses the same inputs.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الدرجة المعروضة من الطريقة اللي طابقت Whoop أكثر في المختبر > الدرجات. الأشرطة توضّح طريقة وتين نفسها (%lld)، وتستخدم نفس المدخلات."
+          }
+        }
+      }
+    },
+    "Your usual": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "معدّلك"
+          }
+        }
+      }
+    },
+    "HRV range": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "معدّل تقلّب النبض"
+          }
+        }
+      }
+    },
+    "Resting HR range": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "معدّل نبض الراحة"
+          }
+        }
+      }
+    },
+    "Nights used": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الليالي المستخدمة"
+          }
+        }
+      }
+    },
+    "Last 30 days": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "آخر 30 يوم"
+          }
+        }
+      }
+    },
+    "Your daily recovery appears here after a few nights.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تعافيك اليومي يطلع هنا بعد كم ليلة."
+          }
+        }
+      }
+    },
+    "%lld–%lld ms": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld–%lld مللي ثانية"
+          }
+        }
+      }
+    },
+    "Ready for a hard day": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "جاهز ليوم قوي"
+          }
+        }
+      }
+    },
+    "Steady: a normal day": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ثابت: يوم عادي"
+          }
+        }
+      }
+    },
+    "Take it easier today": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "خفّف على نفسك اليوم"
+          }
+        }
+      }
+    },
+    "Today's biggest factor: %@ (%@ points).": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أكبر عامل اليوم: %@ (%@ نقطة)."
+          }
+        }
+      }
+    },
+    "Sleep vs need": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "النوم مقابل الاحتياج"
+          }
+        }
+      }
+    },
+    "Higher than usual": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أعلى من المعتاد"
+          }
+        }
+      }
+    },
+    "Lower than usual": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أقل من المعتاد"
+          }
+        }
+      }
+    },
+    "About usual": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "قريب من المعتاد"
+          }
+        }
+      }
+    },
+    "Enough sleep": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "نوم كافي"
+          }
+        }
+      }
+    },
+    "Short of your need": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أقل من احتياجك"
+          }
+        }
+      }
+    },
+    "A little short": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ناقص شوي"
+          }
+        }
+      }
+    },
+    "%@ points": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ نقطة"
+          }
+        }
+      }
+    },
+    "Peak": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "القمة"
+          }
+        }
+      }
+    },
+    "Perform": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الأداء"
+          }
+        }
+      }
+    },
+    "Get by": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الحد الأدنى"
+          }
+        }
+      }
+    },
+    "Consistency": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الانتظام"
+          }
+        }
+      }
+    },
+    "100% of your sleep need": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "100% من احتياجك للنوم"
+          }
+        }
+      }
+    },
+    "85% of your sleep need": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "85% من احتياجك للنوم"
+          }
+        }
+      }
+    },
+    "70% of your sleep need": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "70% من احتياجك للنوم"
+          }
+        }
+      }
+    },
+    "Same bed and wake time every day": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "نفس وقت النوم والصحيان كل يوم"
+          }
+        }
+      }
+    },
+    "Sleep goal": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "هدف النوم"
+          }
+        }
+      }
+    },
+    "Your bedtime in Tonight's plan aims for this. Most adults do best on all of their need; less is fine for a busy stretch.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "وقت نومك في خطة الليلة يستهدف هذا. أغلب الكبار يكونون بأفضل حال مع احتياجهم كامل، والأقل مقبول في الفترات المزحومة."
+          }
+        }
+      }
+    },
+    "Wake at": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الصحيان الساعة"
+          }
+        }
+      }
+    },
+    "Wake time by day": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "وقت الصحيان لكل يوم"
+          }
+        }
+      }
+    },
+    "For days off or early shifts. Days that are off use your usual wake time. An alarm that's on still comes first.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لأيام الإجازة أو الدوام المبكر. الأيام المطفأة تستخدم وقت صحيانك المعتاد. والمنبّه المفعّل له الأولوية."
+          }
+        }
+      }
+    },
+    "Sleep score": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "درجة النوم"
+          }
+        }
+      }
+    },
+    "Hours vs need": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الساعات مقابل الاحتياج"
+          }
+        }
+      }
+    },
+    "Regularity": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الانتظام"
+          }
+        }
+      }
+    },
+    "Sleep debt, 7 nights": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "دَين النوم، 7 ليالي"
+          }
+        }
+      }
+    },
+    "About %lld nights of an extra hour pays it back.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تقريبًا %lld ليالي بساعة زيادة تسدّه."
+          }
+        }
+      }
+    },
+    "Nap today": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "قيلولة اليوم"
+          }
+        }
+      }
+    },
+    "Tonight's need is lowered by your nap.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "احتياجك الليلة أقل بسبب القيلولة."
+          }
+        }
+      }
+    },
+    "Goal: %@": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الهدف: %@"
+          }
+        }
+      }
+    },
+    "Your sleep score appears after the first night with the band.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "درجة نومك تطلع بعد أول ليلة مع السوار."
+          }
+        }
+      }
+    },
+    "After this workout": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "بعد هالتمرين"
+          }
+        }
+      }
+    },
+    "Length": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "المدة"
+          }
+        }
+      }
+    },
+    "Effort": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الشدّة"
+          }
+        }
+      }
+    },
+    "To reach today's target you need about %@ in zone %lld.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "عشان توصل هدف اليوم تحتاج تقريبًا %@ في النطاق %lld."
+          }
+        }
+      }
+    },
+    "Assumes steady effort in the middle of the zone. Real strain comes from your heart rate during the workout.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يفترض شدّة ثابتة في نص النطاق. الإجهاد الحقيقي يجي من نبضك وقت التمرين."
+          }
+        }
+      }
+    },
+    "Still under today's target (%@).": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "للحين تحت هدف اليوم (%@)."
+          }
+        }
+      }
+    },
+    "Above today's target (%@). Fine now and then; watch tomorrow's recovery.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "فوق هدف اليوم (%@). عادي بين فترة وفترة، بس انتبه لتعافيك بكرة."
+          }
+        }
+      }
+    },
+    "Right in today's target (%@).": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "بالضبط في هدف اليوم (%@)."
+          }
+        }
+      }
+    },
+    "Easy: a walk, you can sing.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "سهل: مشي، تقدر تغنّي."
+          }
+        }
+      }
+    },
+    "Light: you can chat in full sentences.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "خفيف: تقدر تسولف بجمل كاملة."
+          }
+        }
+      }
+    },
+    "Moderate: a few words at a time.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "متوسط: كم كلمة بكل نَفَس."
+          }
+        }
+      }
+    },
+    "Hard: short phrases only.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "قوي: جمل قصيرة بس."
+          }
+        }
+      }
+    },
+    "Max: all out, a minute or two.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أقصى: بكل طاقتك، دقيقة أو دقيقتين."
+          }
+        }
+      }
+    },
+    "Upload a blood test as a photo or PDF. Your AI reads the values and the lab's own ranges; nothing leaves your iPhone except to your AI.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ارفع تحليل الدم كصورة أو PDF. ذكاءك الاصطناعي يقرأ القيم والمعدّلات حقت المختبر، وما يطلع شي من آيفونك إلا لذكاءك الاصطناعي."
+          }
+        }
+      }
+    },
+    "Add a lab report": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أضف تقرير تحليل"
+          }
+        }
+      }
+    },
+    "Your reports and how each marker changes over time appear here.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تقاريرك وتغيّر كل مؤشر مع الوقت تطلع هنا."
+          }
+        }
+      }
+    },
+    "%lld outside the lab's range": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld خارج معدّل المختبر"
+          }
+        }
+      }
+    },
+    "Values are the lab's. Read by AI, so check them against the report. Talk to your doctor about anything flagged.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "القيم من المختبر. قرأها الذكاء الاصطناعي، فطابقها مع التقرير. وكلّم دكتورك عن أي شي معلّم."
+          }
+        }
+      }
+    },
+    "Range %@": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "المعدّل %@"
+          }
+        }
+      }
+    },
+    "Date": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "التاريخ"
+          }
+        }
+      }
+    },
+    "Add another report with this marker to see how it changes.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أضف تقرير ثاني فيه هالمؤشر عشان تشوف كيف يتغيّر."
+          }
+        }
+      }
+    },
+    "Explain my %@ result: %@ %@ (lab range %@). What could affect it, and what should I ask my doctor?": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اشرح لي نتيجة %@: %@ %@ (معدّل المختبر %@). وش ممكن يأثر عليها، ووش أسأل دكتوري؟"
+          }
+        }
+      }
+    },
+    "Ask Coach about this": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اسأل المدرّب عنها"
+          }
+        }
+      }
+    },
+    "Test date": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تاريخ التحليل"
+          }
+        }
+      }
+    },
+    "%lld results found": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لقينا %lld نتيجة"
+          }
+        }
+      }
+    },
+    "Name": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الاسم"
+          }
+        }
+      }
+    },
+    "Unit": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الوحدة"
+          }
+        }
+      }
+    },
+    "Take a photo": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "صوّر"
+          }
+        }
+      }
+    },
+    "Choose a photo": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اختر صورة"
+          }
+        }
+      }
+    },
+    "Choose a PDF": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اختر ملف PDF"
+          }
+        }
+      }
+    },
+    "Photos or the first 4 pages of a PDF go to your AI provider to read the values.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الصور أو أول 4 صفحات من الـ PDF تنرسل لمزوّد الذكاء الاصطناعي عشان يقرأ القيم."
+          }
+        }
+      }
+    },
+    "%lld pages ready.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld صفحات جاهزة."
+          }
+        }
+      }
+    },
+    "Reading…": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "قاعد يقرأ…"
+          }
+        }
+      }
+    },
+    "Read results": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اقرأ النتائج"
+          }
+        }
+      }
+    },
+    "Add lab report": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "إضافة تقرير تحليل"
+          }
+        }
+      }
+    },
+    "That PDF couldn't be opened.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ما قدرنا نفتح ملف الـ PDF."
+          }
+        }
+      }
+    },
+    "No results could be read. Try a sharper photo.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ما قدرنا نقرأ أي نتيجة. جرّب صورة أوضح."
+          }
+        }
+      }
+    },
+    "Quick log buttons": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أزرار التسجيل السريع"
+          }
+        }
+      }
+    },
+    "Body: sleep, activity, heart": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الجسم: النوم، النشاط، القلب"
+          }
+        }
+      }
+    },
+    "Fuel: nutrition and water": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الوقود: الأكل والماء"
+          }
+        }
+      }
+    },
+    "Today's timeline": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الخط الزمني لليوم"
+          }
+        }
+      }
+    },
+    "Recovery always stays at the top. Hidden sections are still on their own pages.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "التعافي يبقى دايم فوق. الأقسام المخفية موجودة في صفحاتها."
+          }
+        }
+      }
+    },
+    "Export my data as CSV": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "صدّر بياناتي كـ CSV"
+          }
+        }
+      }
+    },
+    "Food and drink": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الأكل والشرب"
+          }
+        }
+      }
+    },
+    "Sleep and evening": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "النوم والمساء"
+          }
+        }
+      }
+    },
+    "Body and health": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الجسم والصحة"
+          }
+        }
+      }
+    },
+    "Mind and work": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "البال والشغل"
+          }
+        }
+      }
+    },
+    "Life and travel": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الحياة والسفر"
+          }
+        }
+      }
+    },
+    "Your own": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "عاداتك أنت"
+          }
+        }
+      }
+    },
+    "Did you have coffee, tea or energy drinks?": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "شربت قهوة أو شاي أو مشروب طاقة؟"
+          }
+        }
+      }
+    },
+    "Did you eat within 3 hours of bed?": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أكلت قبل النوم بأقل من 3 ساعات؟"
+          }
+        }
+      }
+    },
+    "Heavy dinner": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "عشاء ثقيل"
+          }
+        }
+      }
+    },
+    "Was dinner big or heavy (kabsa, mandi, fast food)?": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "عشاك كان كثير أو ثقيل (كبسة، مندي، وجبات سريعة)؟"
+          }
+        }
+      }
+    },
+    "Sweets at night": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "حلا بالليل"
+          }
+        }
+      }
+    },
+    "Did you have sweets or sugary drinks in the evening?": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أكلت حلا أو شربت مشروبات سكرية بالليل؟"
+          }
+        }
+      }
+    },
+    "Shisha": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "شيشة"
+          }
+        }
+      }
+    },
+    "Did you smoke shisha?": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "شربت شيشة؟"
+          }
+        }
+      }
+    },
+    "Cigarettes": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "دخان"
+          }
+        }
+      }
+    },
+    "Did you smoke cigarettes or vape?": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "دخّنت أو استخدمت فيب؟"
+          }
+        }
+      }
+    },
+    "Enough water": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ماء كافي"
+          }
+        }
+      }
+    },
+    "Did you drink enough water?": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "شربت ماء كفاية؟"
+          }
+        }
+      }
+    },
+    "Did you fast today?": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "صمت اليوم؟"
+          }
+        }
+      }
+    },
+    "Phone in bed": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الجوال في السرير"
+          }
+        }
+      }
+    },
+    "Did you use your phone or screen in bed?": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "استخدمت الجوال أو أي شاشة وأنت في السرير؟"
+          }
+        }
+      }
+    },
+    "Nap": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "قيلولة"
+          }
+        }
+      }
+    },
+    "Did you nap during the day?": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "نمت قيلولة في النهار؟"
+          }
+        }
+      }
+    },
+    "Up at night": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "صحيت بالليل"
+          }
+        }
+      }
+    },
+    "Did you wake for Qiyam, suhoor or a late prayer?": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "صحيت لقيام أو سحور أو صلاة متأخرة؟"
+          }
+        }
+      }
+    },
+    "Late night": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "سهر"
+          }
+        }
+      }
+    },
+    "Did you go to bed after 1 AM?": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "نمت بعد الساعة 1 الفجر؟"
+          }
+        }
+      }
+    },
+    "Read in bed": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "قراءة قبل النوم"
+          }
+        }
+      }
+    },
+    "Did you read before sleep?": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "قريت قبل ما تنام؟"
+          }
+        }
+      }
+    },
+    "Dark, cool room": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "غرفة مظلمة وباردة"
+          }
+        }
+      }
+    },
+    "Was your bedroom dark and cool?": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "غرفة نومك كانت مظلمة وباردة؟"
+          }
+        }
+      }
+    },
+    "Late workout": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تمرين متأخر"
+          }
+        }
+      }
+    },
+    "Did you train within 3 hours of bed?": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تمرّنت قبل النوم بأقل من 3 ساعات؟"
+          }
+        }
+      }
+    },
+    "Time outdoors": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "وقت برا"
+          }
+        }
+      }
+    },
+    "Did you spend time outside in daylight?": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "طلعت برا في ضوء النهار؟"
+          }
+        }
+      }
+    },
+    "Feeling sick": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تعبان"
+          }
+        }
+      }
+    },
+    "Did you feel ill or run down?": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "حسّيت بمرض أو إرهاق؟"
+          }
+        }
+      }
+    },
+    "Sore muscles": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ألم العضلات"
+          }
+        }
+      }
+    },
+    "Were your muscles sore?": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "عضلاتك كانت توجعك؟"
+          }
+        }
+      }
+    },
+    "Did you have a headache?": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "كان عندك صداع؟"
+          }
+        }
+      }
+    },
+    "Medication": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أدوية"
+          }
+        }
+      }
+    },
+    "Did you take any medication?": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أخذت أي دواء؟"
+          }
+        }
+      }
+    },
+    "Supplements": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مكمّلات"
+          }
+        }
+      }
+    },
+    "Did you take supplements (magnesium, vitamin D…)?": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أخذت مكمّلات (مغنيسيوم، فيتامين د…)؟"
+          }
+        }
+      }
+    },
+    "Sauna or hot bath": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ساونا أو حمّام حار"
+          }
+        }
+      }
+    },
+    "Did you use a sauna or have a hot bath?": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "دخلت ساونا أو تروّشت بماء حار؟"
+          }
+        }
+      }
+    },
+    "Stressful day": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يوم متوتر"
+          }
+        }
+      }
+    },
+    "Was today stressful?": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اليوم كان متعب نفسيًا؟"
+          }
+        }
+      }
+    },
+    "Worked late": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "شغل لين متأخر"
+          }
+        }
+      }
+    },
+    "Did you work late into the evening?": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اشتغلت لين وقت متأخر بالليل؟"
+          }
+        }
+      }
+    },
+    "Breathing or meditation": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تنفّس أو تأمّل"
+          }
+        }
+      }
+    },
+    "Did you do breathing or meditation?": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "سويت تمارين تنفّس أو تأمّل؟"
+          }
+        }
+      }
+    },
+    "Time with people": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "وقت مع الناس"
+          }
+        }
+      }
+    },
+    "Did you spend good time with family or friends?": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "قضيت وقت حلو مع أهلك أو ربعك؟"
+          }
+        }
+      }
+    },
+    "Late gaming": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ألعاب لين متأخر"
+          }
+        }
+      }
+    },
+    "Did you play games late at night?": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لعبت ألعاب لين وقت متأخر؟"
+          }
+        }
+      }
+    },
+    "Travel": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "سفر"
+          }
+        }
+      }
+    },
+    "Did you travel today?": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "سافرت اليوم؟"
+          }
+        }
+      }
+    },
+    "Long drive": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "سواقة طويلة"
+          }
+        }
+      }
+    },
+    "Did you drive for more than an hour?": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "سقت أكثر من ساعة؟"
+          }
+        }
+      }
+    },
+    "Very hot day": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يوم حار جدًا"
+          }
+        }
+      }
+    },
+    "Were you out in strong heat?": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "طلعت في حر قوي؟"
+          }
+        }
+      }
+    },
+    "Are you on your period?": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "عندك الدورة؟"
+          }
+        }
+      }
+    },
+    "Did you have period cramps?": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "كان عندك تقلّصات الدورة؟"
+          }
+        }
+      }
+    },
+    "Did you feel bloated?": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "حسّيتي بانتفاخ؟"
+          }
+        }
+      }
+    },
+    "Mood swings": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تقلّب المزاج"
+          }
+        }
+      }
+    },
+    "Did you have mood swings?": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "كان مزاجك متقلّب؟"
+          }
+        }
+      }
+    },
+    "How was %@?": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "كيف كان %@؟"
+          }
+        }
+      }
+    },
+    "Choose habits": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اختر العادات"
+          }
+        }
+      }
+    },
+    "Notes": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ملاحظات"
+          }
+        }
+      }
+    },
+    "Anything else about today?": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "فيه شي ثاني عن اليوم؟"
+          }
+        }
+      }
+    },
+    "After about 2 weeks of answers, Lab > Patterns shows which habits go with better or worse nights for you.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "بعد تقريبًا أسبوعين من الإجابات، المختبر > الأنماط يوضّح أي العادات تجي مع ليالي أفضل أو أسوأ عندك."
+          }
+        }
+      }
+    },
+    "Journal": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اليوميات"
+          }
+        }
+      }
+    },
+    "Saved": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "انحفظ"
+          }
+        }
+      }
+    },
+    "%lld days in a row": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld يوم ورا بعض"
+          }
+        }
+      }
+    },
+    "Quick log with AI": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تسجيل سريع بالذكاء الاصطناعي"
+          }
+        }
+      }
+    },
+    "Describe your day in a sentence, in English or Arabic. Wateen fills in the answers for you to check.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اوصف يومك بجملة، بالعربي أو الإنجليزي. وتين يعبّي الإجابات وأنت تراجعها."
+          }
+        }
+      }
+    },
+    "e.g. two coffees, dinner at 11, phone in bed": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مثلًا: كوبين قهوة، عشاء الساعة 11، الجوال في السرير"
+          }
+        }
+      }
+    },
+    "Fill in": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "عبّي"
+          }
+        }
+      }
+    },
+    "Connect your AI in Settings to use quick log.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اربط ذكاءك الاصطناعي من الإعدادات عشان تستخدم التسجيل السريع."
+          }
+        }
+      }
+    },
+    "Nothing matched your habits.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ما فيه شي يطابق عاداتك."
+          }
+        }
+      }
+    },
+    "Filled in %lld answers. Check them below.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "عبّينا %lld إجابة. راجعها تحت."
+          }
+        }
+      }
+    },
+    "What time?": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الساعة كم؟"
+          }
+        }
+      }
+    },
+    "How many: %lld": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "كم مرة: %lld"
+          }
+        }
+      }
+    },
+    "Yes": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "نعم"
+          }
+        }
+      }
+    },
+    "No": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لا"
+          }
+        }
+      }
+    },
+    "Add your own habit": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أضف عادة خاصة فيك"
+          }
+        }
+      }
+    },
+    "Search habits": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ابحث عن عادة"
+          }
+        }
+      }
+    },
+    "Habits": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "العادات"
+          }
+        }
+      }
+    },
+    "Sand": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "رمل"
+          }
+        }
+      }
+    },
+    "Stone": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "حجر"
+          }
+        }
+      }
+    },
+    "Clay": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "طين"
+          }
+        }
+      }
+    },
+    "Copper": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "نحاس"
+          }
+        }
+      }
+    },
+    "Bronze": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "برونز"
+          }
+        }
+      }
+    },
+    "Silver": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "فضة"
+          }
+        }
+      }
+    },
+    "Gold": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ذهب"
+          }
+        }
+      }
+    },
+    "Pearl": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لؤلؤ"
+          }
+        }
+      }
+    },
+    "Emerald": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "زمرّد"
+          }
+        }
+      }
+    },
+    "Diamond": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ألماس"
+          }
+        }
+      }
+    },
+    "Full tank": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "خزان مليان"
+          }
+        }
+      }
+    },
+    "Nights with all the sleep you needed": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ليالي أخذت فيها كل احتياجك من النوم"
+          }
+        }
+      }
+    },
+    "Seven plus": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "سبع وأكثر"
+          }
+        }
+      }
+    },
+    "Nights with 7 hours of sleep or more": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ليالي نمت فيها 7 ساعات أو أكثر"
+          }
+        }
+      }
+    },
+    "Like clockwork": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مثل الساعة"
+          }
+        }
+      }
+    },
+    "Nights within 20 minutes of your usual times": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ليالي في حدود 20 دقيقة من أوقاتك المعتادة"
+          }
+        }
+      }
+    },
+    "Sound sleeper": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "نومه عميق"
+          }
+        }
+      }
+    },
+    "Nights with a sleep score of 85 or more": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ليالي درجة نومك فيها 85 أو أكثر"
+          }
+        }
+      }
+    },
+    "In the green": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "في الأخضر"
+          }
+        }
+      }
+    },
+    "Days with recovery of 67 % or more": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أيام تعافيك فيها 67% أو أكثر"
+          }
+        }
+      }
+    },
+    "Green week": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أسبوع أخضر"
+          }
+        }
+      }
+    },
+    "7 green days in a row": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "7 أيام خضراء ورا بعض"
+          }
+        }
+      }
+    },
+    "Peak day": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يوم القمة"
+          }
+        }
+      }
+    },
+    "Days with recovery of 90 % or more": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أيام تعافيك فيها 90% أو أكثر"
+          }
+        }
+      }
+    },
+    "Big day": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يوم كبير"
+          }
+        }
+      }
+    },
+    "Days with strain of 14 or more": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أيام إجهادك فيها 14 أو أكثر"
+          }
+        }
+      }
+    },
+    "Days with strain of 18 or more": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أيام إجهادك فيها 18 أو أكثر"
+          }
+        }
+      }
+    },
+    "10,000 steps": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "10,000 خطوة"
+          }
+        }
+      }
+    },
+    "Days with 10,000 steps or more": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أيام مشيت فيها 10,000 خطوة أو أكثر"
+          }
+        }
+      }
+    },
+    "Journal keeper": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ملتزم باليوميات"
+          }
+        }
+      }
+    },
+    "Days you filled in the journal": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أيام عبّيت فيها اليوميات"
+          }
+        }
+      }
+    },
+    "Deep breather": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "نَفَسه طويل"
+          }
+        }
+      }
+    },
+    "Breathing sessions finished": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "جلسات تنفّس خلّصتها"
+          }
+        }
+      }
+    },
+    "Never off": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ما يفصخه"
+          }
+        }
+      }
+    },
+    "Your longest run of days wearing the band": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أطول فترة أيام لبست فيها السوار ورا بعض"
+          }
+        }
+      }
+    },
+    "Profile": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الملف الشخصي"
+          }
+        }
+      }
+    },
+    "%lld years": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld سنة"
+          }
+        }
+      }
+    },
+    "With Wateen since %@": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مع وتين من %@"
+          }
+        }
+      }
+    },
+    "Level %lld": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "المستوى %lld"
+          }
+        }
+      }
+    },
+    "Day streak": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أيام متتالية"
+          }
+        }
+      }
+    },
+    "Best %lld": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الأفضل %lld"
+          }
+        }
+      }
+    },
+    "Achievements": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الإنجازات"
+          }
+        }
+      }
+    },
+    "See all": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "عرض الكل"
+          }
+        }
+      }
+    },
+    "What Coach remembers about you": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "وش يتذكّر المدرّب عنك"
+          }
+        }
+      }
+    },
+    "Top level": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أعلى مستوى"
+          }
+        }
+      }
+    },
+    "%lld more nights to level %lld": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "باقي %lld ليلة للمستوى %lld"
+          }
+        }
+      }
+    },
+    "%lld times": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld مرة"
+          }
+        }
+      }
+    },
+    "Category": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الفئة"
+          }
+        }
+      }
+    },
+    "All": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الكل"
+          }
+        }
+      }
+    },
+    "%lld more for the next milestone (%lld)": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "باقي %lld للهدف الجاي (%lld)"
+          }
+        }
+      }
+    },
+    "Levels": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "المستويات"
+          }
+        }
+      }
+    },
+    "Levels go up with every night you sleep with the band. They reward wearing it, not hard training.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "المستوى يرتفع مع كل ليلة تنام فيها بالسوار. المكافأة على لبسه، مو على التمرين القوي."
+          }
+        }
+      }
+    },
+    "days in a row wearing the band": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يوم ورا بعض لابس السوار"
+          }
+        }
+      }
+    },
+    "Next milestone: %lld days": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الهدف الجاي: %lld يوم"
+          }
+        }
+      }
+    },
+    "Best so far: %lld days": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أفضل رقم للحين: %lld يوم"
+          }
+        }
+      }
+    },
+    "A day counts when the band recorded your night or your day. Charge it while you shower so you don't break the run.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اليوم ينحسب إذا السوار سجّل ليلتك أو يومك. اشحنه وأنت تتروّش عشان ما تنقطع السلسلة."
+          }
+        }
+      }
+    },
+    "I've worn my band %lld days in a row with Wateen.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لبست سواري %lld يوم ورا بعض مع وتين."
+          }
+        }
+      }
+    },
+    "Share streak": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "شارك السلسلة"
+          }
+        }
+      }
+    },
+    "Slow down": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "هدّي"
+          }
+        }
+      }
+    },
+    "Sighing breath": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تنهيدة"
+          }
+        }
+      }
+    },
+    "Relax · 6 breaths a minute · 3 min": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "استرخاء · 6 أنفاس بالدقيقة · 3 دقايق"
+          }
+        }
+      }
+    },
+    "Relax · two inhales, long exhale · 5 min": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "استرخاء · شهيقين وزفير طويل · 5 دقايق"
+          }
+        }
+      }
+    },
+    "Alert · 3 rounds of 30 fast breaths": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تنشيط · 3 جولات من 30 نَفَس سريع"
+          }
+        }
+      }
+    },
+    "Breathe in through the nose for 4 seconds, out slowly for 6. Slow breathing with longer exhales raises HRV and calms the nervous system.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "خذ نَفَس من أنفك 4 ثواني، وطلّعه على مهل 6 ثواني. التنفّس البطيء مع زفير أطول يرفع تقلّب النبض ويهدّي الجهاز العصبي."
+          }
+        }
+      }
+    },
+    "Two inhales through the nose (a full one, then a short top-up), then a long, slow exhale through the mouth. Studied as 'cyclic sighing' for daily stress.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "شهيقين من الأنف (واحد كامل، وبعده واحد قصير يكمّله)، وبعدها زفير طويل وبطيء من الفم. مدروس باسم 'التنهيد الدوري' للتوتر اليومي."
+          }
+        }
+      }
+    },
+    "Take 30 quick, full breaths, then breathe out and hold for 15 seconds. Repeat 3 times. Sit down: it can make you dizzy. Never do it in water, while driving or standing.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "خذ 30 نَفَس سريع وكامل، وبعدها طلّع النَفَس واحبسه 15 ثانية. كرّرها 3 مرات. اجلس لأنها ممكن تدوّخك. لا تسويها أبدًا في الماء أو وأنت تسوق أو واقف."
+          }
+        }
+      }
+    },
+    "In a little more": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "شهيق زيادة شوي"
+          }
+        }
+      }
+    },
+    "Long breath out": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "زفير طويل"
+          }
+        }
+      }
+    },
+    "In": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "شهيق"
+          }
+        }
+      }
+    },
+    "Out": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "زفير"
+          }
+        }
+      }
+    },
+    "Heart rate before": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "النبض قبل"
+          }
+        }
+      }
+    },
+    "Heart rate after": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "النبض بعد"
+          }
+        }
+      }
+    },
+    "Start again": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ابدأ من جديد"
+          }
+        }
+      }
+    },
+    "Breathe out and hold": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "طلّع النَفَس واحبسه"
+          }
+        }
+      }
+    },
+    "Stress needs your sleeping baseline: %lld more nights with the band.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "التوتر يحتاج معدّلك وقت النوم: باقي %lld ليلة مع السوار."
+          }
+        }
+      }
+    },
+    "Stress appears while you wear the band. It's measured only when you are still.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "التوتر يطلع وأنت لابس السوار، وينقاس بس وأنت ساكن."
+          }
+        }
+      }
+    },
+    "Today's line": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "خط اليوم"
+          }
+        }
+      }
+    },
+    "Still": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ساكن"
+          }
+        }
+      }
+    },
+    "Moving": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تتحرك"
+          }
+        }
+      }
+    },
+    "A point every 5 minutes while you're still and wearing the band.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "نقطة كل 5 دقايق وأنت ساكن ولابس السوار."
+          }
+        }
+      }
+    },
+    "Medium": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "متوسط"
+          }
+        }
+      }
+    },
+    "Breathing sessions": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "جلسات التنفّس"
+          }
+        }
+      }
+    },
+    "Evening summary": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ملخّص المساء"
+          }
+        }
+      }
+    },
+    "A notification at 9 PM with today's time in high stress.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تنبيه الساعة 9 بالليل بوقتك في التوتر العالي اليوم."
+          }
+        }
+      }
+    },
+    "Stress shows your body's reaction (heart rate up, HRV down). Excitement, caffeine, heat or standing up can raise it too, so it isn't a measure of your feelings.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "التوتر يوضّح ردة فعل جسمك (النبض يرتفع، تقلّب النبض ينزل). الحماس والكافيين والحر والوقوف ممكن يرفعونه بعد، فهو مو مقياس لمشاعرك."
+          }
+        }
+      }
+    },
+    "Today so far: average %@, %@ in high stress.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اليوم للحين: المتوسط %@، و%@ في توتر عالي."
+          }
+        }
+      }
+    },
+    "No reading yet": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ما فيه قراءة للحين"
+          }
+        }
+      }
+    },
+    "At %@": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الساعة %@"
+          }
+        }
+      }
+    },
+    "Stress during the day": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "التوتر خلال اليوم"
+          }
+        }
+      }
+    },
+    "Today's stress": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "توتر اليوم"
+          }
+        }
+      }
+    },
+    "Average %@ while still, %@ in high stress. A 3-minute breathing session can help you wind down.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "المتوسط %@ وأنت ساكن، و%@ في توتر عالي. جلسة تنفّس 3 دقايق ممكن تهدّيك."
+          }
+        }
+      }
+    },
+    "Open Wateen to see today's stress and try a short breathing session.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "افتح وتين وشوف توترك اليوم وجرّب جلسة تنفّس قصيرة."
+          }
+        }
+      }
+    },
+    "Week": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أسبوع"
+          }
+        }
+      }
+    },
+    "Month": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "شهر"
+          }
+        }
+      }
+    },
+    "6 months": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "6 أشهر"
+          }
+        }
+      }
+    },
+    "Metric": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "المقياس"
+          }
+        }
+      }
+    },
+    "Metric: %@": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "المقياس: %@"
+          }
+        }
+      }
+    },
+    "Faded points are from your Whoop export.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "النقاط الباهتة من ملف Whoop المصدّر."
+          }
+        }
+      }
+    },
+    "Average": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "المتوسط"
+          }
+        }
+      }
+    },
+    "Lowest": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الأقل"
+          }
+        }
+      }
+    },
+    "Highest": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الأعلى"
+          }
+        }
+      }
+    },
+    "%@: average %@ over %lld days": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@: المتوسط %@ خلال %lld يوم"
+          }
+        }
+      }
+    },
+    "The dashed line is the average. The shaded band is your usual range (average ± 1 SD).": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الخط المتقطّع هو المتوسط. والشريط المظلّل معدّلك المعتاد (المتوسط ± 1 انحراف معياري)."
+          }
+        }
+      }
+    },
+    "Not enough days yet for this metric. Wear the band, or import your Whoop data in Settings.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الأيام للحين ما تكفي لهالمقياس. البس السوار، أو استورد بيانات Whoop من الإعدادات."
+          }
+        }
+      }
+    },
+    "Highlights": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أبرز الملاحظات"
+          }
+        }
+      }
+    },
+    "1 month": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "شهر"
+          }
+        }
+      }
+    },
+    "3 months": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "3 أشهر"
+          }
+        }
+      }
+    },
+    "All time": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "كل الوقت"
+          }
+        }
+      }
+    },
+    "Peak recovery": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أعلى تعافي"
+          }
+        }
+      }
+    },
+    "Lowest recovery": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أقل تعافي"
+          }
+        }
+      }
+    },
+    "Longest sleep": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أطول نوم"
+          }
+        }
+      }
+    },
+    "Highest strain": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أعلى إجهاد"
+          }
+        }
+      }
+    },
+    "Highest HRV": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أعلى تقلّب نبض"
+          }
+        }
+      }
+    },
+    "Lowest HRV": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أقل تقلّب نبض"
+          }
+        }
+      }
+    },
+    "Lowest resting HR": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أقل نبض راحة"
+          }
+        }
+      }
+    },
+    "Highest resting HR": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أعلى نبض راحة"
+          }
+        }
+      }
+    },
+    "Nights with 7 hours or more": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ليالي 7 ساعات أو أكثر"
+          }
+        }
+      }
+    },
+    "Days with high recovery (67+)": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أيام تعافي عالي (67+)"
+          }
+        }
+      }
+    },
+    "Hard days (strain 14+)": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أيام قوية (إجهاد 14+)"
+          }
+        }
+      }
+    },
+    "Your bests and lows appear after a few days with the band.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أفضل وأقل أرقامك تطلع بعد كم يوم مع السوار."
+          }
+        }
+      }
+    },
+    "Last night against your normal range": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ليلة أمس مقارنة بمعدّلك الطبيعي"
+          }
+        }
+      }
+    },
+    "Heart rate now": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "النبض الحين"
+          }
+        }
+      }
+    },
+    "Worth a look": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يستاهل نظرة"
+          }
+        }
+      }
+    },
+    "%lld of your vitals are outside your usual range. When several move together it can mean your body is fighting something: rest and drink more today.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld من مؤشراتك الحيوية خارج معدّلك المعتاد. لما يتغيّر أكثر من واحد مع بعض ممكن يعني إن جسمك يقاوم شي: ارتاح واشرب أكثر اليوم."
+          }
+        }
+      }
+    },
+    "Your normal ranges appear after 7 nights with the band.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "معدّلاتك الطبيعية تطلع بعد 7 ليالي مع السوار."
+          }
+        }
+      }
+    },
+    "Share": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مشاركة"
+          }
+        }
+      }
+    },
+    "A one-page PDF of the last 30 days (vitals, sleep, recovery) to share with a doctor or coach.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ملف PDF من صفحة وحدة لآخر 30 يوم (المؤشرات الحيوية، النوم، التعافي) تشاركه مع دكتور أو مدرّب."
+          }
+        }
+      }
+    },
+    "Share health report": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "شارك التقرير الصحي"
+          }
+        }
+      }
+    },
+    "Make health report": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "سوّ التقرير الصحي"
+          }
+        }
+      }
+    },
+    "Wateen is not a medical device. Blood oxygen shows only when it came from a Whoop export, because the band doesn't share it with Wateen.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "وتين مو جهاز طبي. أكسجين الدم يطلع بس إذا جا من ملف Whoop المصدّر، لأن السوار ما يشاركه مع وتين."
+          }
+        }
+      }
+    },
+    "Everything last night was inside your usual range.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "كل شي ليلة أمس كان ضمن معدّلك المعتاد."
+          }
+        }
+      }
+    },
+    "Outside your range last night: %@.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "خارج معدّلك ليلة أمس: %@."
+          }
+        }
+      }
+    },
+    "From Whoop": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "من Whoop"
+          }
+        }
+      }
+    },
+    "In your range": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ضمن معدّلك"
+          }
+        }
+      }
+    },
+    "Above your range": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "فوق معدّلك"
+          }
+        }
+      }
+    },
+    "Below your range": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تحت معدّلك"
+          }
+        }
+      }
+    },
+    "Learning your range": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "قاعد يتعلّم معدّلك"
+          }
+        }
+      }
+    },
+    "No data last night": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ما فيه بيانات ليلة أمس"
+          }
+        }
+      }
+    },
+    "Wateen health report": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تقرير وتين الصحي"
+          }
+        }
+      }
+    },
+    "Last 30 days, measured on the wrist with a Whoop 5.0 band and worked out by Wateen's open methods. Not a medical device.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "آخر 30 يوم، مقاسة من المعصم بسوار Whoop 5.0 ومحسوبة بطرق وتين المفتوحة. مو جهاز طبي."
+          }
+        }
+      }
+    },
+    "Night-time vitals": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "المؤشرات الحيوية الليلية"
+          }
+        }
+      }
+    },
+    "Averages": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "المتوسطات"
+          }
+        }
+      }
+    },
+    "Ranges are this person's own average ± 2 standard deviations over the last 30 nights, not clinical reference ranges.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "المعدّلات هي متوسط هالشخص نفسه ± انحرافين معياريين خلال آخر 30 ليلة، مو معدّلات طبية مرجعية."
+          }
+        }
+      }
+    },
+    "Established": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مثبت"
+          }
+        }
+      }
+    },
+    "Good evidence": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أدلة قوية"
+          }
+        }
+      }
+    },
+    "Emerging": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أدلة أولية"
+          }
+        }
+      }
+    },
+    "Hypothesis": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "فرضية"
+          }
+        }
+      }
+    },
+    "Consistent findings across many studies or official guidelines.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "نتائج متّفقة في دراسات كثيرة أو في توصيات رسمية."
+          }
+        }
+      }
+    },
+    "Several solid studies agree, with some open questions.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "كذا دراسة قوية متّفقة، مع بعض الأسئلة المفتوحة."
+          }
+        }
+      }
+    },
+    "Early or mixed studies. Treat it as likely, not certain.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "دراسات أولية أو نتائجها مختلطة. اعتبرها محتملة، مو أكيدة."
+          }
+        }
+      }
+    },
+    "A reasonable idea that hasn't been properly tested yet.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "فكرة منطقية بس ما انختبرت بشكل كافي للحين."
+          }
+        }
+      }
+    },
+    "How ready your body looks today, from 1 to 99, compared with your own normal.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "قد إيش جسمك جاهز اليوم، من 1 إلى 99، مقارنة بمعدّلك أنت."
+          }
+        }
+      }
+    },
+    "When you are well rested, the calming (parasympathetic) side of the nervous system is more active at night: heart rate variability tends to be higher and resting heart rate lower than usual. Hard training, poor sleep, alcohol, illness and stress usually push them the other way. Comparing these with your own recent nights, rather than with other people, is how most research on HRV-guided training works.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لما تكون مرتاح، الجزء المهدّئ (الباراسمبثاوي) من الجهاز العصبي يكون أنشط بالليل: تقلّب النبض غالبًا أعلى ونبض الراحة أقل من المعتاد. التمرين القوي وقلة النوم والكحول والمرض والتوتر عادةً تدفعهم بالاتجاه الثاني. ومقارنتهم بلياليك الأخيرة، مو بالناس الثانيين، هي الطريقة اللي تمشي عليها أغلب أبحاث التمرين الموجّه بتقلّب النبض."
+          }
+        }
+      }
+    },
+    "Wateen compares last night's HRV (as ln RMSSD) and resting heart rate with your last 30 nights, adds how much of your sleep need you got, and turns the result into 1-99. 55 is a normal day for you. It needs 3 nights to start. It's an estimate, not a diagnosis.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "وتين يقارن تقلّب نبضك ليلة أمس (كـ ln RMSSD) ونبض الراحة بآخر 30 ليلة، ويضيف قد إيش أخذت من احتياجك للنوم، ويحوّل النتيجة لرقم من 1 إلى 99. الـ 55 يعني يوم عادي لك. يحتاج 3 ليالي عشان يبدأ. هذا تقدير، مو تشخيص."
+          }
+        }
+      }
+    },
+    "Plews DJ et al. Sports Medicine, 2013": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plews DJ et al. Sports Medicine, 2013"
+          }
+        }
+      }
+    },
+    "Kiviniemi AM et al. European Journal of Applied Physiology, 2007": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kiviniemi AM et al. European Journal of Applied Physiology, 2007"
+          }
+        }
+      }
+    },
+    "Shaffer F, Ginsberg JP. Frontiers in Public Health, 2017": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shaffer F, Ginsberg JP. Frontiers in Public Health, 2017"
+          }
+        }
+      }
+    },
+    "Heart rate variability (HRV)": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تقلّب النبض (HRV)"
+          }
+        }
+      }
+    },
+    "The small changes in time between heartbeats. Higher than your usual is generally a good sign.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "التغيّرات الصغيرة في الوقت بين نبضات القلب. إذا كان أعلى من معدّلك فهذا غالبًا مؤشر زين."
+          }
+        }
+      }
+    },
+    "Your heart doesn't beat like a metronome. Breathing and the nervous system speed it up and slow it down a little all the time. RMSSD measures these beat-to-beat changes and mostly reflects the calming branch of the nervous system. HRV differs a lot between people and falls with age, so only your own trend is meaningful. One low night is common; several low nights in a row are more telling.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "قلبك ما ينبض مثل المترونوم. التنفّس والجهاز العصبي يسرّعونه ويبطّئونه شوي طول الوقت. الـ RMSSD يقيس هالتغيّرات من نبضة لنبضة، وأغلبه يعكس الجزء المهدّئ من الجهاز العصبي. تقلّب النبض يختلف كثير بين الناس وينزل مع العمر، فالمهم هو اتجاهك أنت بس. ليلة وحدة منخفضة شي عادي، بس كم ليلة منخفضة ورا بعض تعني أكثر."
+          }
+        }
+      }
+    },
+    "Wateen measures RMSSD from the band's beat-to-beat intervals during light and deep sleep, after removing obvious errors, and shows it in milliseconds.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "وتين يقيس الـ RMSSD من الفترات بين النبضات اللي يسجّلها السوار وقت النوم الخفيف والعميق، بعد ما يشيل الأخطاء الواضحة، ويعرضه بالمللي ثانية."
+          }
+        }
+      }
+    },
+    "Task Force of the ESC and NASPE. Circulation, 1996": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Task Force of the ESC and NASPE. Circulation, 1996"
+          }
+        }
+      }
+    },
+    "Your lowest steady heart rate during sleep. Lower than your usual often means better recovery.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أقل نبض ثابت وقت نومك. إذا كان أقل من معدّلك غالبًا يعني تعافي أفضل."
+          }
+        }
+      }
+    },
+    "Resting heart rate falls as fitness improves and rises with poor sleep, dehydration, alcohol, heat, illness and stress. A jump of several beats above your normal, especially with lower HRV, is a common early sign that your body is dealing with something.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "نبض الراحة ينزل لما تتحسّن لياقتك، ويرتفع مع قلة النوم والجفاف والكحول والحر والمرض والتوتر. لو ارتفع كم نبضة فوق معدّلك، خصوصًا مع تقلّب نبض أقل، فهذي علامة مبكّرة شائعة إن جسمك يتعامل مع شي."
+          }
+        }
+      }
+    },
+    "Wateen takes the lowest 5-minute average heart rate while you are asleep.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "وتين ياخذ أقل متوسط نبض لمدة 5 دقايق وأنت نايم."
+          }
+        }
+      }
+    },
+    "Sleep and sleep stages": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "النوم ومراحله"
+          }
+        }
+      }
+    },
+    "How long you slept and how the night was split between light, deep and REM sleep.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "كم نمت وكيف توزّعت ليلتك بين النوم الخفيف والعميق والـ REM."
+          }
+        }
+      }
+    },
+    "Adults are advised to sleep at least 7 hours a night. Deep sleep comes mostly early in the night and REM sleep mostly late. A wrist band can't read brain waves, so stages are estimated from heart rate, HRV and movement. Studies find wrist devices are good at telling sleep from wake, and much less precise for individual stages.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يُنصح الكبار بالنوم 7 ساعات على الأقل كل ليلة. النوم العميق يجي أغلبه أول الليل، والـ REM أغلبه آخره. السوار ما يقدر يقرأ موجات الدماغ، فالمراحل تقدير من النبض وتقلّب النبض والحركة. الدراسات تقول إن أجهزة المعصم زينة في التفريق بين النوم والصحيان، وأقل دقة بكثير في المراحل نفسها."
+          }
+        }
+      }
+    },
+    "Wateen finds your longest still period with low heart rate, then labels each 30 seconds as awake, light, deep or REM from your heart rate, HRV and movement compared with the rest of that night. Patchy nights are marked rather than scored.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "وتين يلقى أطول فترة سكون مع نبض منخفض، وبعدين يصنّف كل 30 ثانية كصاحي أو خفيف أو عميق أو REM من نبضك وتقلّب نبضك وحركتك مقارنة بباقي الليلة. الليالي المتقطّعة تنعلّم بدل ما تاخذ درجة."
+          }
+        }
+      }
+    },
+    "Watson NF et al. Sleep, 2015": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Watson NF et al. Sleep, 2015"
+          }
+        }
+      }
+    },
+    "de Zambotti M et al. Medicine and Science in Sports and Exercise, 2019": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "de Zambotti M et al. Medicine and Science in Sports and Exercise, 2019"
+          }
+        }
+      }
+    },
+    "Fonseca P et al. Sleep, 2018": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fonseca P et al. Sleep, 2018"
+          }
+        }
+      }
+    },
+    "Sleep need and sleep debt": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "احتياج النوم ودَين النوم"
+          }
+        }
+      }
+    },
+    "How much sleep tonight would cover your usual need, a hard day and any recent shortfall.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "كم تحتاج تنام الليلة عشان تغطي احتياجك المعتاد، ويومك القوي، وأي نقص قريب."
+          }
+        }
+      }
+    },
+    "Losing sleep adds up: in controlled studies, several nights of short sleep steadily worsened attention, even when people felt they had adapted. One long night only partly repays it. Regular sleep and wake times matter too.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "نقص النوم يتراكم: في دراسات مضبوطة، كم ليلة من النوم القليل خلّت التركيز يسوء باستمرار، حتى لما الناس حسّوا إنهم تعوّدوا. وليلة وحدة طويلة تسدّ جزء منه بس. وانتظام أوقات النوم والصحيان مهم بعد."
+          }
+        }
+      }
+    },
+    "Your usual need (set in Settings) plus a little after a hard day (strain above 10), plus a third of what you missed over the last 3 nights, up to 1.5 hours.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "احتياجك المعتاد (من الإعدادات) وزيادة بسيطة بعد اليوم القوي (إجهاد فوق 10)، وثلث اللي نقصك في آخر 3 ليالي، لحد ساعة ونص."
+          }
+        }
+      }
+    },
+    "Van Dongen HPA et al. Sleep, 2003": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Van Dongen HPA et al. Sleep, 2003"
+          }
+        }
+      }
+    },
+    "Phillips AJK et al. Scientific Reports, 2017": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Phillips AJK et al. Scientific Reports, 2017"
+          }
+        }
+      }
+    },
+    "How hard your heart worked today, on a 0-21 scale that gets harder to climb near the top.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "قد إيش اشتغل قلبك اليوم، على مقياس من 0 إلى 21 يصعب الصعود فيه كل ما قربت من فوق."
+          }
+        }
+      }
+    },
+    "Training load can be estimated from how long your heart rate stays high and how high it goes, compared with your resting and maximum heart rate. This idea (TRIMP) has been used in sports science for decades. Hard days help fitness only when recovery keeps up.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "حِمل التمرين ممكن ينقدّر من كم يبقى نبضك مرتفع وقد إيش يرتفع، مقارنة بنبض الراحة وأعلى نبض. هالفكرة (TRIMP) مستخدمة في علوم الرياضة من عقود. والأيام القوية تفيد اللياقة بس إذا التعافي ماشي معها."
+          }
+        }
+      }
+    },
+    "Wateen adds up Banister's TRIMP for every minute since you woke, using your heart-rate reserve, then maps it to 0-21. It's an estimate from heart rate only, so strength training and short sprints may count less than they feel.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "وتين يجمع TRIMP حق Banister لكل دقيقة من صحيت، باستخدام احتياطي نبضك، وبعدين يحوّله لمقياس 0 إلى 21. هذا تقدير من النبض بس، فتمارين القوة والسرعات القصيرة ممكن تنحسب أقل من إحساسك فيها."
+          }
+        }
+      }
+    },
+    "Banister EW. Physiological Testing of the High-Performance Athlete, 1991": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Banister EW. Physiological Testing of the High-Performance Athlete, 1991"
+          }
+        }
+      }
+    },
+    "Borg GA. Medicine and Science in Sports and Exercise, 1982": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Borg GA. Medicine and Science in Sports and Exercise, 1982"
+          }
+        }
+      }
+    },
+    "Heart-rate zones": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "نطاقات النبض"
+          }
+        }
+      }
+    },
+    "Five bands of effort, from easy (zone 1) to all-out (zone 5).": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "خمس مستويات للشدّة، من السهل (النطاق 1) لأقصى جهد (النطاق 5)."
+          }
+        }
+      }
+    },
+    "Zones based on heart-rate reserve (max minus resting) fit each person better than zones based on max heart rate alone, because they take your resting heart rate into account. Formulas for max heart rate can be off by 10 beats or more for an individual, so your own measured max is better.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "النطاقات المبنية على احتياطي النبض (الأعلى ناقص نبض الراحة) تناسب كل شخص أكثر من المبنية على أعلى نبض بس، لأنها تحسب نبض راحتك. ومعادلات أعلى نبض ممكن تغلط 10 نبضات أو أكثر للشخص الواحد، فأعلى نبض مقاس منك أفضل."
+          }
+        }
+      }
+    },
+    "Wateen uses the Karvonen method: zone 1 starts at 50 % of your reserve, then 60, 70, 80 and 90 %. Max heart rate is yours if you set it, otherwise the highest the band has seen if that is above the age formula (208 - 0.7 × age).": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "وتين يستخدم طريقة Karvonen: النطاق 1 يبدأ من 50% من احتياطيك، وبعده 60 و70 و80 و90%. أعلى نبض هو اللي تحدّده أنت، وإلا أعلى نبض شافه السوار إذا كان فوق معادلة العمر (208 - 0.7 × العمر)."
+          }
+        }
+      }
+    },
+    "Karvonen MJ et al. Annales Medicinae Experimentalis et Biologiae Fenniae, 1957": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Karvonen MJ et al. Annales Medicinae Experimentalis et Biologiae Fenniae, 1957"
+          }
+        }
+      }
+    },
+    "Tanaka H et al. Journal of the American College of Cardiology, 2001": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tanaka H et al. Journal of the American College of Cardiology, 2001"
+          }
+        }
+      }
+    },
+    "Breathing rate": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "معدّل التنفّس"
+          }
+        }
+      }
+    },
+    "Breaths per minute while you sleep. It is usually very steady for each person.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "عدد الأنفاس بالدقيقة وأنت نايم. غالبًا ثابت جدًا لكل شخص."
+          }
+        }
+      }
+    },
+    "Sleeping breathing rate changes little from night to night, so a clear rise above your normal can be an early sign of illness. It can be estimated from the way breathing speeds up and slows down the heart.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "معدّل التنفّس وقت النوم ما يتغيّر كثير من ليلة لليلة، فلو ارتفع بوضوح فوق معدّلك ممكن يكون علامة مبكّرة للمرض. وينقدّر من طريقة تسريع التنفّس للقلب وتبطيئه."
+          }
+        }
+      }
+    },
+    "Wateen estimates it from the breathing rhythm in your heartbeats. The band doesn't measure breathing directly, so treat it as an estimate.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "وتين يقدّره من إيقاع التنفّس في نبضات قلبك. السوار ما يقيس التنفّس مباشرة، فاعتبره تقدير."
+          }
+        }
+      }
+    },
+    "Charlton PH et al. IEEE Reviews in Biomedical Engineering, 2018": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Charlton PH et al. IEEE Reviews in Biomedical Engineering, 2018"
+          }
+        }
+      }
+    },
+    "How much warmer or cooler your wrist was than your usual during sleep.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "قد إيش كان معصمك أدفى أو أبرد من معدّلك وقت النوم."
+          }
+        }
+      }
+    },
+    "Skin temperature at night follows your body clock, your room and, for women, the menstrual cycle (it rises after ovulation). A clear rise can also come with illness. Because the room matters, only bigger changes are worth noticing.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "حرارة الجلد بالليل تمشي مع ساعة جسمك وغرفتك، وعند النساء مع الدورة الشهرية (ترتفع بعد الإباضة). والارتفاع الواضح ممكن يجي مع المرض بعد. ولأن الغرفة تأثر، التغيّرات الكبيرة بس هي اللي تستاهل الانتباه."
+          }
+        }
+      }
+    },
+    "Wateen compares last night's average with your recent nights and shows the difference in degrees.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "وتين يقارن متوسط ليلة أمس بلياليك الأخيرة ويعرض الفرق بالدرجات."
+          }
+        }
+      }
+    },
+    "Maijala A et al. BMC Women's Health, 2019": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Maijala A et al. BMC Women's Health, 2019"
+          }
+        }
+      }
+    },
+    "Energy your body used today: resting burn plus the extra from activity.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الطاقة اللي استهلكها جسمك اليوم: حرق الراحة وفوقه اللي زاد من النشاط."
+          }
+        }
+      }
+    },
+    "Resting energy can be estimated from height, weight, age and sex. Activity energy can be estimated from heart rate once it is clearly above resting. Both are estimates: the error for one person can be 10-20 % or more.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "طاقة الراحة تنقدّر من الطول والوزن والعمر والجنس. وطاقة النشاط تنقدّر من النبض لما يكون فوق نبض الراحة بوضوح. الاثنين تقديرات: الخطأ للشخص الواحد ممكن يوصل 10-20% أو أكثر."
+          }
+        }
+      }
+    },
+    "Resting burn uses the Mifflin-St Jeor equation spread over the day. Active burn uses Keytel's heart-rate equation only when heart rate is at least 30 % of your reserve. Without the band, Wateen shows Apple Health's numbers.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "حرق الراحة يستخدم معادلة Mifflin-St Jeor موزّعة على اليوم. وحرق النشاط يستخدم معادلة Keytel للنبض بس لما يكون النبض 30% من احتياطيك على الأقل. وبدون السوار، وتين يعرض أرقام Apple Health."
+          }
+        }
+      }
+    },
+    "Mifflin MD et al. American Journal of Clinical Nutrition, 1990": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mifflin MD et al. American Journal of Clinical Nutrition, 1990"
+          }
+        }
+      }
+    },
+    "Keytel LR et al. Journal of Sports Sciences, 2005": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keytel LR et al. Journal of Sports Sciences, 2005"
+          }
+        }
+      }
+    },
+    "Steps and distance": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الخطوات والمسافة"
+          }
+        }
+      }
+    },
+    "How much you moved on foot today.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "قد إيش تحرّكت على رجولك اليوم."
+          }
+        }
+      }
+    },
+    "More daily steps are linked to a lower risk of early death, with benefits growing up to about 8,000-10,000 steps a day for most adults. This is an association from large studies, not proof that steps alone cause it.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الخطوات اليومية الأكثر مرتبطة بخطر أقل للوفاة المبكرة، والفايدة تزيد لحد تقريبًا 8,000-10,000 خطوة باليوم لأغلب الكبار. هذا ارتباط من دراسات كبيرة، مو دليل إن الخطوات لحالها هي السبب."
+          }
+        }
+      }
+    },
+    "Steps come from the band when it reports them, otherwise from Apple Health. Distance comes from Apple Health.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الخطوات من السوار إذا أرسلها، وإلا من Apple Health. والمسافة من Apple Health."
+          }
+        }
+      }
+    },
+    "Paluch AE et al. The Lancet Public Health, 2022": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Paluch AE et al. The Lancet Public Health, 2022"
+          }
+        }
+      }
+    },
+    "An estimate of how much caffeine is still active, and when it will be low enough for sleep.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تقدير لكمية الكافيين اللي للحين فعّالة، ومتى بتنزل لمستوى ما يأثر على النوم."
+          }
+        }
+      }
+    },
+    "Caffeine's half-life is about 5 hours on average but ranges roughly from 2 to 10 hours between people. In a controlled study, 400 mg taken even 6 hours before bed still disturbed sleep.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "نصف عمر الكافيين تقريبًا 5 ساعات بالمتوسط، بس يتراوح تقريبًا من 2 لـ 10 ساعات بين الناس. وفي دراسة مضبوطة، 400 ملغ حتى لو قبل النوم بـ 6 ساعات أثّرت على النوم."
+          }
+        }
+      }
+    },
+    "Each drink counts in full when you log it, then halves every half-life (5 hours unless you change it in Settings).": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "كل مشروب ينحسب كامل لما تسجّله، وبعدين ينقص للنص كل نصف عمر (5 ساعات إلا إذا غيّرتها من الإعدادات)."
+          }
+        }
+      }
+    },
+    "Nehlig A. Pharmacological Reviews, 2018": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nehlig A. Pharmacological Reviews, 2018"
+          }
+        }
+      }
+    },
+    "Drake C et al. Journal of Clinical Sleep Medicine, 2013": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Drake C et al. Journal of Clinical Sleep Medicine, 2013"
+          }
+        }
+      }
+    },
+    "One number for last night, built from three parts you can see: hours, regular timing and efficiency.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "رقم واحد لليلة أمس، مبني من ثلاث أجزاء تقدر تشوفها: الساعات، وانتظام الوقت، والكفاءة."
+          }
+        }
+      }
+    },
+    "Getting enough sleep matters most, but timing matters too: large studies link irregular sleep and wake times with worse health, even at the same total sleep. Efficiency (time asleep out of time in bed) shows how broken the night was.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "إنك تنام كفاية هو الأهم، بس التوقيت مهم بعد: دراسات كبيرة تربط عدم انتظام أوقات النوم والصحيان بصحة أسوأ، حتى مع نفس مجموع النوم. والكفاءة (وقت النوم من وقتك في السرير) توضّح قد إيش كانت الليلة متقطّعة."
+          }
+        }
+      }
+    },
+    "Hours = asleep compared with your need. Regular timing = how close your sleep and wake times were to the previous 4 nights. Efficiency = asleep ÷ in bed. Score = half hours, a quarter timing, a quarter efficiency. 85+ is good, 70-84 fair, under 70 low.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الساعات = نومك مقارنة باحتياجك. انتظام الوقت = قد إيش كانت أوقات نومك وصحيانك قريبة من آخر 4 ليالي. الكفاءة = النوم ÷ الوقت في السرير. الدرجة = نصها من الساعات، وربعها من الانتظام، وربعها من الكفاءة. 85 وفوق زين، 70-84 مقبول، وتحت 70 منخفض."
+          }
+        }
+      }
+    },
+    "Windred DP et al. Sleep, 2024": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Windred DP et al. Sleep, 2024"
+          }
+        }
+      }
+    },
+    "Strain target": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "هدف الإجهاد"
+          }
+        }
+      }
+    },
+    "A suggested range for today's strain, based on how recovered you are.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "معدّل مقترح لإجهادك اليوم، حسب قد إيش أنت متعافي."
+          }
+        }
+      }
+    },
+    "Studies where athletes trained hard on days their HRV was normal or high, and easier when it was low, found similar or better fitness gains than fixed plans. Going above the range now and then is normal training; staying above it day after day without recovering is where problems start.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "في دراسات تمرّن فيها الرياضيين بقوة في الأيام اللي تقلّب نبضهم فيها طبيعي أو عالي، وبخفّة لما كان منخفض، كانت مكاسب اللياقة مثل الخطط الثابتة أو أفضل. إنك تطلع فوق المعدّل بين فترة وفترة تمرين عادي، بس إنك تبقى فوقه يوم ورا يوم بدون تعافي هنا تبدأ المشاكل."
+          }
+        }
+      }
+    },
+    "The middle of the range rises with recovery, from about 6 at 0 % to about 18 at 100 %, give or take 1.5. It's a guide, not a rule. The planner estimates a workout's strain by running its heart rate and length through the same strain formula.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "نص المعدّل يرتفع مع التعافي، من تقريبًا 6 عند 0% لتقريبًا 18 عند 100%، بزيادة أو نقص 1.5. هذا دليل، مو قاعدة. ومخطّط التمرين يقدّر إجهاد التمرين بحساب نبضه ومدته بنفس معادلة الإجهاد."
+          }
+        }
+      }
+    },
+    "Vitals and normal ranges": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "المؤشرات الحيوية والمعدّلات الطبيعية"
+          }
+        }
+      }
+    },
+    "Your resting heart rate, HRV, breathing rate and skin temperature, each against your own normal range.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "نبض الراحة وتقلّب النبض ومعدّل التنفّس وحرارة الجلد، كل واحد مقارنة بمعدّلك الطبيعي."
+          }
+        }
+      }
+    },
+    "Each person has their own stable range for these night-time numbers. When several move out of range together, for example resting heart rate and breathing rate up and HRV down, it often comes before feeling ill. One number out of range on its own is usually noise.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "كل شخص له معدّل ثابت خاص فيه لهالأرقام الليلية. لما يطلع أكثر من واحد عن المعدّل مع بعض، مثلًا نبض الراحة ومعدّل التنفّس يرتفعون وتقلّب النبض ينزل، كثير يجي هذا قبل الإحساس بالمرض. ورقم واحد لحاله خارج المعدّل غالبًا مجرد تذبذب."
+          }
+        }
+      }
+    },
+    "Your range is the average of your last 30 good nights, give or take two standard deviations. It needs 7 nights. Values outside it are flagged. Blood oxygen appears only if it came from a Whoop export, because the band doesn't share it with Wateen.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "معدّلك هو متوسط آخر 30 ليلة زينة، بزيادة أو نقص انحرافين معياريين. يحتاج 7 ليالي. والقيم اللي برا تنعلّم. وأكسجين الدم يطلع بس إذا جا من ملف Whoop المصدّر، لأن السوار ما يشاركه مع وتين."
+          }
+        }
+      }
+    },
+    "How strongly your body is reacting right now, from 0 (calm) to 3 (high), while you are still.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "قد إيش جسمك متفاعل الحين، من 0 (هادي) لـ 3 (عالي)، وأنت ساكن."
+          }
+        }
+      }
+    },
+    "When you are stressed, the body's alarm system raises heart rate and lowers HRV. A meta-analysis found HRV falls under stress across many studies. But the same signals also rise with excitement, caffeine, heat or standing up, so the score shows your body's reaction, not your feelings.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لما تتوتر، نظام الإنذار في جسمك يرفع النبض ويخفّض تقلّب النبض. تحليل لدراسات كثيرة لقى إن تقلّب النبض ينزل مع التوتر. بس نفس الإشارات تتغيّر مع الحماس والكافيين والحر والوقوف، فالرقم يوضّح ردة فعل جسمك، مو مشاعرك."
+          }
+        }
+      }
+    },
+    "Every 5 minutes while you are still, Wateen compares your heart rate with your resting heart rate and your HRV with your sleeping HRV. More heart rate and less HRV means a higher score: 0-0.9 low, 1-1.9 medium, 2-3 high. While you move it shows 'active' instead. It needs 3 nights of baseline and is an estimate.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "كل 5 دقايق وأنت ساكن، وتين يقارن نبضك بنبض الراحة، وتقلّب نبضك بتقلّب نبضك وقت النوم. نبض أكثر وتقلّب أقل يعني رقم أعلى: 0-0.9 منخفض، 1-1.9 متوسط، 2-3 عالي. ولما تتحرك يعرض 'نشط' بداله. يحتاج 3 ليالي كمعدّل أساسي، وهو تقدير."
+          }
+        }
+      }
+    },
+    "Kim HG et al. Psychiatry Investigation, 2018": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kim HG et al. Psychiatry Investigation, 2018"
+          }
+        }
+      }
+    },
+    "Guided breathing": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تنفّس موجّه"
+          }
+        }
+      }
+    },
+    "Short breathing sessions to calm down or to wake up.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "جلسات تنفّس قصيرة عشان تهدأ أو تنشط."
+          }
+        }
+      }
+    },
+    "Slow breathing, around 6 breaths a minute with longer exhales, raises HRV and calms the nervous system in many studies. In a randomised study, 5 minutes a day of cyclic sighing (two inhales, one long exhale) improved mood and lowered breathing rate more than mindfulness meditation. Fast breathing with breath holds is energising but can cause dizziness: never do it in water, while driving or standing.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "التنفّس البطيء، تقريبًا 6 أنفاس بالدقيقة مع زفير أطول، يرفع تقلّب النبض ويهدّي الجهاز العصبي في دراسات كثيرة. وفي دراسة عشوائية، 5 دقايق يوميًا من التنهيد الدوري (شهيقين وزفير طويل) حسّنت المزاج وخفّضت معدّل التنفّس أكثر من تأمّل اليقظة. والتنفّس السريع مع حبس النَفَس ينشّط بس ممكن يدوّخ: لا تسويه أبدًا في الماء أو وأنت تسوق أو واقف."
+          }
+        }
+      }
+    },
+    "Each session paces you with a moving circle and phone vibrations. If the band is connected, your heart rate before and after is shown.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "كل جلسة تمشّيك بدائرة تتحرك واهتزازات من الجوال. وإذا السوار متصل، يطلع نبضك قبل وبعد."
+          }
+        }
+      }
+    },
+    "Zaccaro A et al. Frontiers in Human Neuroscience, 2018": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zaccaro A et al. Frontiers in Human Neuroscience, 2018"
+          }
+        }
+      }
+    },
+    "Balban MY et al. Cell Reports Medicine, 2023": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Balban MY et al. Cell Reports Medicine, 2023"
+          }
+        }
+      }
+    },
+    "VO2 max (estimate)": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "VO2 max (تقدير)"
+          }
+        }
+      }
+    },
+    "How much oxygen your body can use at full effort: a key measure of fitness.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "كمية الأكسجين اللي يقدر جسمك يستخدمها بأقصى جهد: من أهم مقاييس اللياقة."
+          }
+        }
+      }
+    },
+    "Higher cardiorespiratory fitness is strongly linked with longer life, more than many other risk factors. The accurate test needs a lab and a mask. Simple estimates exist, such as the ratio of max to resting heart rate, but they can be off by 10 % or more for one person.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لياقة القلب والتنفّس الأعلى مرتبطة بقوة بعمر أطول، أكثر من عوامل خطر كثيرة. الاختبار الدقيق يحتاج مختبر وكمّام. فيه تقديرات بسيطة، مثل نسبة أعلى نبض لنبض الراحة، بس ممكن تغلط 10% أو أكثر للشخص الواحد."
+          }
+        }
+      }
+    },
+    "Wateen uses the Uth method: 15.3 × max heart rate ÷ resting heart rate, with your usual resting heart rate. It needs 14 nights. It is a rough estimate; a lab test result can be typed in to replace it.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "وتين يستخدم طريقة Uth: 15.3 × أعلى نبض ÷ نبض الراحة، مع نبض راحتك المعتاد. يحتاج 14 ليلة. هو تقدير تقريبي، وتقدر تكتب نتيجة اختبار مختبر بداله."
+          }
+        }
+      }
+    },
+    "Uth N et al. European Journal of Applied Physiology, 2004": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uth N et al. European Journal of Applied Physiology, 2004"
+          }
+        }
+      }
+    },
+    "Kodama S et al. JAMA, 2009": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kodama S et al. JAMA, 2009"
+          }
+        }
+      }
+    },
+    "Mandsager K et al. JAMA Network Open, 2018": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mandsager K et al. JAMA Network Open, 2018"
+          }
+        }
+      }
+    },
+    "Eight habits that long studies link with a longer, healthier life, and where you stand on each.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ثمان عادات تربطها دراسات طويلة بعمر أطول وصحة أفضل، ووين أنت من كل وحدة."
+          }
+        }
+      }
+    },
+    "Sleep of 7 hours or more, regular sleep times, at least 150 minutes a week of moderate activity or 75 of vigorous, strength training twice a week, more daily steps, good fitness and a lower resting heart rate are each linked with lower risk of early death in large studies. These are associations: they show what to aim for, not a precise prediction for you.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "النوم 7 ساعات أو أكثر، وانتظام أوقات النوم، و150 دقيقة نشاط متوسط بالأسبوع على الأقل أو 75 دقيقة نشاط قوي، وتمارين القوة مرتين بالأسبوع، وخطوات يومية أكثر، ولياقة زينة، ونبض راحة أقل، كل وحدة منها مرتبطة بخطر أقل للوفاة المبكرة في دراسات كبيرة. هذي ارتباطات: توضّح وش تستهدف، مو توقّع دقيق لك."
+          }
+        }
+      }
+    },
+    "Each habit is checked over the last 30 days against a published target. The score is the share of targets you meet, weighted equally. Wateen doesn't turn this into a 'body age', because there's no validated way to do that from a wrist band.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "كل عادة تنفحص خلال آخر 30 يوم مقابل هدف منشور. والدرجة هي نسبة الأهداف اللي حقّقتها، بوزن متساوي. وتين ما يحوّل هذا لـ 'عمر جسم'، لأنه ما فيه طريقة مثبتة تسوي هذا من سوار المعصم."
+          }
+        }
+      }
+    },
+    "WHO Guidelines on Physical Activity and Sedentary Behaviour, 2020": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "WHO Guidelines on Physical Activity and Sedentary Behaviour, 2020"
+          }
+        }
+      }
+    },
+    "Daily journal": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اليوميات"
+          }
+        }
+      }
+    },
+    "Quick yes-or-no answers about your day, so Wateen can look for links with your sleep and recovery.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "إجابات سريعة بنعم أو لا عن يومك، عشان يدوّر وتين على علاقتها بنومك وتعافيك."
+          }
+        }
+      }
+    },
+    "Many habits are known to affect sleep and heart rate in studies (late caffeine, alcohol, late heavy meals, screens in bed). But people react differently, so the useful question is how they affect you. That needs honest daily logs over a few weeks.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "عادات كثيرة معروف من الدراسات إنها تأثر على النوم والنبض (الكافيين المتأخر، الكحول، الأكل الثقيل المتأخر، الشاشات في السرير). بس الناس تختلف في تفاعلها، فالسؤال المفيد هو كيف تأثر عليك أنت. وهذا يحتاج تسجيل يومي صادق لكم أسبوع."
+          }
+        }
+      }
+    },
+    "Answer once a day, the same evening or the next morning. After about 2 weeks, Lab > Patterns compares nights after a yes with nights after a no, and marks how likely the difference is to be chance.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "جاوب مرة باليوم، بنفس الليلة أو الصبح اللي بعدها. بعد تقريبًا أسبوعين، المختبر > الأنماط يقارن الليالي بعد نعم بالليالي بعد لا، ويوضّح قد إيش الفرق ممكن يكون صدفة."
+          }
+        }
+      }
+    },
+    "Pietilä J et al. JMIR Mental Health, 2018": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pietilä J et al. JMIR Mental Health, 2018"
+          }
+        }
+      }
+    },
+    "Chang AM et al. PNAS, 2015": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chang AM et al. PNAS, 2015"
+          }
+        }
+      }
+    },
+    "Ramadan and sleep": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "رمضان والنوم"
+          }
+        }
+      }
+    },
+    "How fasting and the changed daily rhythm usually affect sleep.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "كيف يأثر الصيام وتغيّر روتين اليوم على النوم عادةً."
+          }
+        }
+      }
+    },
+    "A meta-analysis found that during Ramadan total sleep often gets shorter and bedtime later, mostly because of late meals, suhoor and social habits rather than fasting itself. Splitting sleep and protecting a regular core sleep helps.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تحليل لدراسات كثيرة لقى إن النوم في رمضان غالبًا يقصر ووقت النوم يتأخر، وأغلب السبب الأكل المتأخر والسحور والعادات الاجتماعية، مو الصيام نفسه. تقسيم النوم والمحافظة على نومة أساسية منتظمة يساعد."
+          }
+        }
+      }
+    },
+    "In Ramadan mode Wateen plans around your suhoor and iftar times and counts naps toward your sleep.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "في وضع رمضان، وتين يخطّط حسب أوقات سحورك وفطورك ويحسب القيلولة من نومك."
+          }
+        }
+      }
+    },
+    "Faris MAE et al. Sleep and Breathing, 2020": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Faris MAE et al. Sleep and Breathing, 2020"
+          }
+        }
+      }
+    },
+    "Menstrual cycle": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الدورة الشهرية"
+          }
+        }
+      }
+    },
+    "Your cycle's phases and how they can change your numbers.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مراحل دورتك وكيف ممكن تغيّر أرقامك."
+          }
+        }
+      }
+    },
+    "In the second half of the cycle (luteal phase) HRV tends to be a little lower and resting heart rate and skin temperature a little higher. This is normal, not poor recovery. Cycle length varies between people and from month to month.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "في النص الثاني من الدورة (المرحلة الأصفرية) تقلّب النبض غالبًا أقل شوي، ونبض الراحة وحرارة الجلد أعلى شوي. هذا طبيعي، مو تعافي ضعيف. وطول الدورة يختلف بين الناس ومن شهر لشهر."
+          }
+        }
+      }
+    },
+    "Wateen estimates phases from the period starts you log and your average cycle length: menstrual, follicular, ovulation window, then luteal. Recovery compares luteal nights with luteal nights. Predictions are estimates and must not be used as contraception.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "وتين يقدّر المراحل من بدايات الدورة اللي تسجّلينها ومتوسط طول دورتك: الدورة، الجُريبية، فترة الإباضة، وبعدها الأصفرية. والتعافي يقارن الليالي الأصفرية بالليالي الأصفرية. التوقّعات تقديرات ولا تُستخدم أبدًا كمانع حمل."
+          }
+        }
+      }
+    },
+    "Schmalenberger KM et al. Journal of Clinical Medicine, 2019": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schmalenberger KM et al. Journal of Clinical Medicine, 2019"
+          }
+        }
+      }
+    },
+    "Your blood test results kept in one place, with each value against the lab's own range.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "نتائج تحاليل دمك في مكان واحد، وكل قيمة مقارنة بمعدّل المختبر نفسه."
+          }
+        }
+      }
+    },
+    "A lab's reference range shows where most healthy people fall for that test and method. Being slightly outside it isn't always a problem, and being inside it isn't always ideal. Trends across several tests tell more than one result.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "المعدّل المرجعي للمختبر يوضّح وين يكون أغلب الأصحّاء في هالتحليل وبهالطريقة. إنك تكون برا بشوي مو دايم مشكلة، وإنك تكون داخله مو دايم مثالي. واتجاه النتائج عبر كذا تحليل يقول أكثر من نتيجة وحدة."
+          }
+        }
+      }
+    },
+    "You add a photo or PDF of your results. Your AI reads the values and the lab's ranges; check them before saving. Wateen never invents ranges and doesn't give medical advice.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تضيف صورة أو PDF لنتائجك. ذكاءك الاصطناعي يقرأ القيم ومعدّلات المختبر، وأنت تراجعها قبل الحفظ. وتين ما يخترع معدّلات أبدًا وما يعطي نصائح طبية."
+          }
+        }
+      }
+    },
+    "Clinical and Laboratory Standards Institute. EP28-A3c, 2010": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Clinical and Laboratory Standards Institute. EP28-A3c, 2010"
+          }
+        }
+      }
+    },
+    "What a wrist band can't do": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "وش ما يقدر يسويه سوار المعصم"
+          }
+        }
+      }
+    },
+    "Where Wateen's numbers are strong, and where they are only estimates.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "وين أرقام وتين قوية، ووين هي تقديرات بس."
+          }
+        }
+      }
+    },
+    "Wrist bands measure heart rate and beat-to-beat timing well when still and snug, and movement well. They estimate sleep stages, calories, stress, breathing rate and fitness from those signals, with real errors. They don't diagnose illness. Fast movement, a loose fit and dark or tattooed skin can lower signal quality.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أساور المعصم تقيس النبض والوقت بين النبضات زين لما تكون ساكن والسوار مشدود، وتقيس الحركة زين. وتقدّر مراحل النوم والسعرات والتوتر ومعدّل التنفّس واللياقة من هالإشارات، مع أخطاء حقيقية. وما تشخّص الأمراض. الحركة السريعة والسوار الواسع والبشرة الداكنة أو الموشومة ممكن تقلّل جودة الإشارة."
+          }
+        }
+      }
+    },
+    "Every number in Wateen is labelled: measured, estimate, pattern (likely related, not proven) or AI (written by your AI). Patchy nights are marked rather than scored.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "كل رقم في وتين له علامة: مقاس، تقدير، نمط (مرتبط غالبًا، مو مثبت)، أو ذكاء اصطناعي (كتبه ذكاءك الاصطناعي). والليالي المتقطّعة تنعلّم بدل ما تاخذ درجة."
+          }
+        }
+      }
+    },
+    "Things in your log that tend to go with better or worse nights. Likely related, not proven.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أشياء في سجلّك غالبًا تجي مع ليالي أفضل أو أسوأ. مرتبطة غالبًا، مو مثبتة."
+          }
+        }
+      }
+    },
+    "When two things happen together, it doesn't show that one causes the other: other habits, the day of the week or chance can explain it. The best way to test it for yourself is a short experiment where you change one thing and keep the rest the same.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لما يصير شيئين مع بعض، هذا ما يعني إن واحد سبب الثاني: عادات ثانية، أو يوم الأسبوع، أو الصدفة ممكن تفسّره. أفضل طريقة تختبره فيها بنفسك تجربة قصيرة تغيّر فيها شي واحد وتخلّي الباقي مثل ما هو."
+          }
+        }
+      }
+    },
+    "Wateen compares nights with and without each habit and checks how often a difference that big would happen by chance (a permutation test). More dots mean less likely to be chance. Experiments compare two weeks before and during a change.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "وتين يقارن الليالي مع كل عادة وبدونها، ويفحص كم مرة ممكن يصير فرق بهالحجم بالصدفة (اختبار التبديل). نقاط أكثر تعني احتمال الصدفة أقل. والتجارب تقارن أسبوعين قبل التغيير وأسبوعين خلاله."
+          }
+        }
+      }
+    },
+    "Lillie EO et al. Personalized Medicine, 2011": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lillie EO et al. Personalized Medicine, 2011"
+          }
+        }
+      }
+    },
+    "About %@": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "عن %@"
+          }
+        }
+      }
+    },
+    "For you today": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لك اليوم"
+          }
+        }
+      }
+    },
+    "The science": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "العلم"
+          }
+        }
+      }
+    },
+    "How Wateen works it out": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "كيف يحسبه وتين"
+          }
+        }
+      }
+    },
+    "Sources": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "المصادر"
+          }
+        }
+      }
+    },
+    "Wateen is not a medical device. Talk to a doctor about anything that worries you.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "وتين مو جهاز طبي. كلّم دكتور عن أي شي يقلقك."
+          }
+        }
+      }
+    },
+    "Evidence: %@": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الأدلة: %@"
+          }
+        }
+      }
     }
   }
 }
