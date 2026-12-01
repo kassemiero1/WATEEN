@@ -50,6 +50,8 @@ struct UITestScreen: View {
         case "experiment": NewExperimentSheet { _ in }
         case "activity": AddActivitySheet { _ in }
         case "screenshotImport": ScreenshotImportView()
+        case "coachSheet": CoachSheet(page: .strain)
+        case "infoSheet": MetricInfoSheet(id: .sleepStages)
         default:
             NavigationStack {
                 switch name {
@@ -68,6 +70,12 @@ struct UITestScreen: View {
                 case "whoopImport": WhoopImportView()
                 case "healthImport": AppleHealthImportView()
                 case "replay": ReplayView()
+                case "recovery": RecoveryView()
+                case "stress": StressView()
+                case "vitals": VitalsView()
+                case "trends": TrendsView()
+                case "strainGuide": StrainRecoveryGuide()
+                case "learn": ScrollView { LearnSection().padding() }
                 default: Text(verbatim: "Unknown screen \(name)")
                 }
             }

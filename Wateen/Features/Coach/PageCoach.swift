@@ -139,6 +139,10 @@ private struct PageCoachModifier: ViewModifier {
             }
             .task {
                 guard !UserDefaults.standard.bool(forKey: page.tipKey) else { return }
+                #if DEBUG
+                // UI tests and screenshots: no tips unless asked for (-wateen.ui.tips 1).
+                if UITestHook.screen != nil && UITestHook.arg("tips") != "1" { return }
+                #endif
                 try? await Task.sleep(nanoseconds: 450_000_000)
                 withAnimation(.easeOut(duration: 0.25)) { showTip = true }
             }
