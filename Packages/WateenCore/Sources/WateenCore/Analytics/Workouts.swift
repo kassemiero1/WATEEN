@@ -25,8 +25,8 @@ public struct DetectedWorkout: Codable, Hashable, Sendable, Identifiable {
 
 public enum WorkoutDetector {
     public static func detect(_ epochs: [Epoch], restingHR: Double, age: Int, female: Bool,
-                              minMinutes: Double = 10) -> [DetectedWorkout] {
-        let hrMax = 208 - 0.7 * Double(age)
+                              minMinutes: Double = 10, zones: HeartZones? = nil) -> [DetectedWorkout] {
+        let hrMax = zones?.maxHR ?? HeartZones.ageMax(age: age)
         let threshold = restingHR + 0.5 * (hrMax - restingHR)
         let e = epochs.sorted { $0.start < $1.start }
         var out: [DetectedWorkout] = []
@@ -46,7 +46,7 @@ public enum WorkoutDetector {
             if mins >= minMinutes {
                 let hrs = bout.compactMap(\.bpm)
                 let steps = bout.reduce(0) { $0 + $1.steps }
-                let s = StrainScore(epochs: bout, restingHR: restingHR, age: age, female: female)
+                let s = StrainScore(epochs: bout, restingHR: restingHR, age: age, female: female, zones: zones)
                 out.append(DetectedWorkout(start: bout.first!.start, end: bout.last!.start.addingTimeInterval(Epoch.length),
                                            avgHR: hrs.reduce(0, +) / Double(hrs.count), maxHR: hrs.max() ?? 0,
                                            strain: s.strain, stepsPerMinute: steps > 0 ? Double(steps) / mins : nil))

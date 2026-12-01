@@ -9,21 +9,19 @@ struct TodayView: View {
     @AppStorage(SettingsKey.hijriAdjustment) private var hijriAdjustment = 0
     // Scene storage: switching the language rebuilds the views, and Settings must stay open.
     @SceneStorage("today.showSettings") private var showSettings = false
+    @State private var showProfile = false
 
     var body: some View {
         TimelineView(.everyMinute) { context in
             TodayContent(clock: context.date, hijri: HijriDate(context.date, adjustmentDays: hijriAdjustment))
         }
-        .navigationDestination(for: HealthRoute.self) { route in
-            switch route {
-            case .sleep: SleepView()
-            case .strain: StrainView()
-            case .alarm: AlarmView()
-            case .band: BandView()
-            }
-        }
+        .navigationDestination(for: HealthRoute.self) { $0.destination }
         .toolbar {
             ToolbarItem(placement: .topBarLeading) { DemoBadge() }
+            ToolbarItem(placement: .topBarTrailing) {
+                Button { showProfile = true } label: { Image(systemName: "person.crop.circle") }
+                    .accessibilityLabel(tr("Profile"))
+            }
             ToolbarItem(placement: .topBarTrailing) {
                 Button { showSettings = true } label: { Image(systemName: "gearshape") }
                     .accessibilityLabel("Settings")
@@ -31,6 +29,9 @@ struct TodayView: View {
         }
         .sheet(isPresented: $showSettings) {
             NavigationStack { SettingsView() }
+        }
+        .sheet(isPresented: $showProfile) {
+            NavigationStack { ProfileView() }
         }
     }
 }
@@ -51,6 +52,13 @@ private struct TodayContent: View {
     @AppStorage(SettingsKey.featureCaffeine) private var showCaffeine_ = true
     @State private var showMeal = false
     @State private var showCaffeine = false
+    @AppStorage(TodaySection.briefing.key) private var hideBriefing = false
+    @AppStorage(TodaySection.responses.key) private var hideResponses = false
+    @AppStorage(TodaySection.quickLog.key) private var hideQuickLog = false
+    @AppStorage(TodaySection.body.key) private var hideBody = false
+    @AppStorage(TodaySection.fuel.key) private var hideFuel = false
+    @AppStorage(TodaySection.timeline.key) private var hideTimeline = false
+    @State private var showJournal = false
     @State private var logged = 0
     @ObservedObject private var insights = BandInsights.shared
     @ObservedObject private var band = BandHub.ble
@@ -145,37 +153,39 @@ private struct TodayContent: View {
             }
             .buttonStyle(.plain)
 
-            // Briefing: only things Wateen actually knows today.
-            AICard(title: "Today's briefing") {
-                VStack(alignment: .leading, spacing: Spacing.s) {
-                    Text(tr(briefingLine))
-                        .font(.subheadline.weight(.semibold))
-                    if let r = insights.recovery {
-                        evidence(.estimate, tr("Recovery %lld%%.", r.score) + " " + tr(r.hrvZ >= 0 ? "HRV is above your baseline." : "HRV is below your baseline.") + " " + tr(r.rhrZ <= 0 ? "Resting heart rate is at or below it." : "Resting heart rate is above it."),
-                                 note: tempNote(r))
-                    }
-                    if showCaffeine_ && caffeine >= 1 {
-                        evidence(.estimate, tr("About %lld mg of caffeine is still active.", Int(caffeine.rounded())),
-                                 note: clearBy.map { $0 <= now ? tr("Already below the %lld mg sleep-safe level.", Int(threshold))
-                                       : $0.daysAfter(now) >= 2 ? tr("Stays above %lld mg for more than a day.", Int(threshold))
-                                       : tr($0.daysAfter(now) == 0 ? "Below %lld mg from about %@." : "Below %lld mg from about %@ tomorrow.", Int(threshold), $0.wTime) })
-                    }
-                    if water > 0 || kcal > 0 {
-                        evidence(.measured, tr("Logged so far: %@ of water, %lld kcal.", Fmt.water(water), Int(kcal)), note: nil)
-                    }
-                    let plan = SleepPlanner.plan(entries: entries, now: now)
-                    let coffeeNote: String? = !showCaffeine_ ? nil
-                        : (plan.coffeeCutoff.map { tr("Last coffee by %@.", $0.wTime) } ?? tr("No more coffee today if you want to sleep well."))
-                    evidence(.estimate, tr("Bed by %@ for your sleep need.", plan.bedtime.wTime), note: coffeeNote)
-                    if (!showCaffeine_ || caffeine < 1) && water == 0 && kcal == 0 {
-                        evidence(.measured, tr("Nothing logged yet today."), note: tr("Use the buttons below to log a meal, water or caffeine."))
+            if !hideBriefing {
+                // Briefing: only things Wateen actually knows today.
+                AICard(title: "Today's briefing") {
+                    VStack(alignment: .leading, spacing: Spacing.s) {
+                        Text(tr(briefingLine))
+                            .font(.subheadline.weight(.semibold))
+                        if let r = insights.recovery {
+                            evidence(.estimate, tr("Recovery %lld%%.", r.score) + " " + tr(r.hrvZ >= 0 ? "HRV is above your baseline." : "HRV is below your baseline.") + " " + tr(r.rhrZ <= 0 ? "Resting heart rate is at or below it." : "Resting heart rate is above it."),
+                                     note: tempNote(r))
+                        }
+                        if showCaffeine_ && caffeine >= 1 {
+                            evidence(.estimate, tr("About %lld mg of caffeine is still active.", Int(caffeine.rounded())),
+                                     note: clearBy.map { $0 <= now ? tr("Already below the %lld mg sleep-safe level.", Int(threshold))
+                                           : $0.daysAfter(now) >= 2 ? tr("Stays above %lld mg for more than a day.", Int(threshold))
+                                           : tr($0.daysAfter(now) == 0 ? "Below %lld mg from about %@." : "Below %lld mg from about %@ tomorrow.", Int(threshold), $0.wTime) })
+                        }
+                        if water > 0 || kcal > 0 {
+                            evidence(.measured, tr("Logged so far: %@ of water, %lld kcal.", Fmt.water(water), Int(kcal)), note: nil)
+                        }
+                        let plan = SleepPlanner.plan(entries: entries, now: now)
+                        let coffeeNote: String? = !showCaffeine_ ? nil
+                            : (plan.coffeeCutoff.map { tr("Last coffee by %@.", $0.wTime) } ?? tr("No more coffee today if you want to sleep well."))
+                        evidence(.estimate, tr("Bed by %@ for your sleep need.", plan.bedtime.wTime), note: coffeeNote)
+                        if (!showCaffeine_ || caffeine < 1) && water == 0 && kcal == 0 {
+                            evidence(.measured, tr("Nothing logged yet today."), note: tr("Use the buttons below to log a meal, water or caffeine."))
+                        }
                     }
                 }
             }
 
             // Instant responses to today's caffeine and meals.
             let reacted = today.filter { $0.kind != .water }.compactMap { e in responses.response(for: e.date).map { (e, $0) } }
-            if !reacted.isEmpty {
+            if !reacted.isEmpty && !hideResponses {
                 Card {
                     VStack(alignment: .leading, spacing: Spacing.s) {
                         CardTitle(title: "How your body responded", symbol: "waveform.path.ecg", color: Palette.heartRate)
@@ -194,95 +204,105 @@ private struct TodayContent: View {
                 }
             }
 
-            // Quick log.
-            HStack(spacing: Spacing.xs) {
-                quickButton("Meal", symbol: "plus", color: Palette.nutrition) { showMeal = true }
-                quickButton("Water", symbol: "drop.fill", color: Palette.water) { logger.logWater(250); logged += 1 }
-                    .accessibilityLabel(tr("Log 250 millilitres of water"))
-                if showCaffeine_ {
-                    Menu {
-                        ForEach(CaffeinePreset.all) { preset in
-                            Button(tr("%@, %lld mg", tr(preset.name), Int(preset.milligrams))) {
-                                logger.logCaffeine(preset.milligrams, label: preset.name); logged += 1
+            if !hideQuickLog {
+                // Quick log.
+                HStack(spacing: Spacing.xs) {
+                    quickButton("Journal", symbol: "book.closed.fill", color: Palette.ai) { showJournal = true }
+                    quickButton("Meal", symbol: "plus", color: Palette.nutrition) { showMeal = true }
+                    quickButton("Water", symbol: "drop.fill", color: Palette.water) { logger.logWater(250); logged += 1 }
+                        .accessibilityLabel(tr("Log 250 millilitres of water"))
+                    if showCaffeine_ {
+                        Menu {
+                            ForEach(CaffeinePreset.all) { preset in
+                                Button(tr("%@, %lld mg", tr(preset.name), Int(preset.milligrams))) {
+                                    logger.logCaffeine(preset.milligrams, label: preset.name); logged += 1
+                                }
+                            }
+                            Divider()
+                            Button("Custom amount or time…") { showCaffeine = true }
+                        } label: {
+                            quickLabel("Caffeine", symbol: "cup.and.saucer.fill", color: Palette.nutrition)
+                        }
+                    }
+                }
+            }
+
+            if !hideBody {
+                // Body.
+                SectionHeader("Body")
+                HStack(alignment: .top, spacing: Spacing.s) {
+                    NavigationLink(value: HealthRoute.sleep) {
+                        bodyCard(title: "Sleep", symbol: "moon.fill", color: Palette.sleep,
+                                 value: insights.night.map { ($0.asleepMinutes / 60).hoursMinutes }, unit: nil,
+                                 note: insights.night.map { tr("%@ efficiency", Fmt.percent($0.efficiency * 100)) } ?? "No night yet")
+                    }
+                    NavigationLink(value: HealthRoute.strain) {
+                        bodyCard(title: "Activity", symbol: "bolt.fill", color: Palette.activity,
+                                 value: insights.strain.map { Fmt.decimal($0.strain) }, unit: "strain",
+                                 note: insights.strain == nil ? "No band data" : "Day strain, estimate")
+                    }
+                }
+                .buttonStyle(.plain)
+                Card {
+                    VStack(alignment: .leading, spacing: Spacing.xs) {
+                        HStack(alignment: .top) {
+                            VStack(alignment: .leading, spacing: 4) {
+                                CardTitle(title: band.liveBPM == nil ? "Resting HR" : "Heart rate", symbol: "heart.fill", color: Palette.heartRate)
+                                valueLine(band.liveBPM.map(String.init) ?? insights.night?.restingHR.map { "\(Int($0.rounded()))" }, unit: "bpm")
+                            }
+                            Spacer()
+                            VStack(alignment: .trailing, spacing: 4) {
+                                CardTitle(title: "HRV", symbol: "waveform.path.ecg", color: Palette.hrv)
+                                valueLine(insights.night?.rmssd.map { "\(Int($0.rounded()))" }, unit: "ms")
                             }
                         }
-                        Divider()
-                        Button("Custom amount or time…") { showCaffeine = true }
-                    } label: {
-                        quickLabel("Caffeine", symbol: "cup.and.saucer.fill", color: Palette.nutrition)
+                        if let b = insights.baseline.lnRMSSD, let r = insights.baseline.restingHR {
+                            Text(tr("Your usual: HRV %lld–%lld ms, resting HR %lld–%lld bpm.", Int(exp(b.mean - b.sd)), Int(exp(b.mean + b.sd)), Int(r.mean - r.sd), Int(r.mean + r.sd)))
+                                .font(.caption).foregroundStyle(.wText2)
+                        } else {
+                            PendingNote(text: tr(band.isPaired ? "Your usual range appears after 3 nights with the band." : "Live heart rate and your usual range appear once the band is paired."))
+                        }
                     }
                 }
             }
 
-            // Body.
-            SectionHeader("Body")
-            HStack(alignment: .top, spacing: Spacing.s) {
-                NavigationLink(value: HealthRoute.sleep) {
-                    bodyCard(title: "Sleep", symbol: "moon.fill", color: Palette.sleep,
-                             value: insights.night.map { ($0.asleepMinutes / 60).hoursMinutes }, unit: nil,
-                             note: insights.night.map { tr("%@ efficiency", Fmt.percent($0.efficiency * 100)) } ?? "No night yet")
+            if !hideFuel {
+                // Fuel.
+                SectionHeader(title: "Fuel") {
+                    Button("Log") { showMeal = true }.font(.subheadline.weight(.semibold))
                 }
-                NavigationLink(value: HealthRoute.strain) {
-                    bodyCard(title: "Activity", symbol: "bolt.fill", color: Palette.activity,
-                             value: insights.strain.map { Fmt.decimal($0.strain) }, unit: "strain",
-                             note: insights.steps.map { tr("%@ steps", Fmt.number($0)) } ?? (insights.strain == nil ? "No band data" : "Day strain, estimate"))
-                }
-            }
-            .buttonStyle(.plain)
-            Card {
-                VStack(alignment: .leading, spacing: Spacing.xs) {
-                    HStack(alignment: .top) {
-                        VStack(alignment: .leading, spacing: 4) {
-                            CardTitle(title: band.liveBPM == nil ? "Resting HR" : "Heart rate", symbol: "heart.fill", color: Palette.heartRate)
-                            valueLine(band.liveBPM.map(String.init) ?? insights.night?.restingHR.map { "\(Int($0.rounded()))" }, unit: "bpm")
+                Card {
+                    VStack(alignment: .leading, spacing: Spacing.s) {
+                        CardTitle(title: "Nutrition", symbol: "fork.knife", color: Palette.nutrition)
+                        HStack(alignment: .lastTextBaseline, spacing: 4) {
+                            Text(Fmt.number(kcal)).metric(MetricSize.card).foregroundStyle(.wText)
+                            Text(tr("of %lld kcal", Int(kcalGoal))).font(.caption).foregroundStyle(.wText2)
                         }
-                        Spacer()
-                        VStack(alignment: .trailing, spacing: 4) {
-                            CardTitle(title: "HRV", symbol: "waveform.path.ecg", color: Palette.hrv)
-                            valueLine(insights.night?.rmssd.map { "\(Int($0.rounded()))" }, unit: "ms")
+                        Meter(value: kcal / max(kcalGoal, 1), stops: CategoryGradient.nutrition)
+                        Text(tr("%lld of %lld g protein", Int(protein.rounded()), Int(proteinGoal.rounded()))).font(.caption).foregroundStyle(.wText2)
+                        Divider().overlay(.wSeparator)
+                        HStack {
+                            VStack(alignment: .leading, spacing: 4) {
+                                CardTitle(title: "Water", symbol: "drop.fill", color: Palette.water)
+                                Text(tr("%@ of %@", Fmt.water(water), Fmt.water(waterGoal)))
+                                    .font(.subheadline.weight(.semibold)).monospacedDigit().foregroundStyle(.wText)
+                                Drops(filled: Int((water / max(waterGoal, 1) * 10).rounded(.down)))
+                            }
+                            Spacer()
+                            Button { logger.logWater(250); logged += 1 } label: { Label(Fmt.ml(250), systemImage: "plus") }
+                                .buttonStyle(.wSecondary)
                         }
-                    }
-                    if let b = insights.baseline.lnRMSSD, let r = insights.baseline.restingHR {
-                        Text(tr("Your usual: HRV %lld–%lld ms, resting HR %lld–%lld bpm.", Int(exp(b.mean - b.sd)), Int(exp(b.mean + b.sd)), Int(r.mean - r.sd), Int(r.mean + r.sd)))
-                            .font(.caption).foregroundStyle(.wText2)
-                    } else {
-                        PendingNote(text: tr(band.isPaired ? "Your usual range appears after 3 nights with the band." : "Live heart rate and your usual range appear once the band is paired."))
-                    }
-                }
-            }
-
-            // Fuel.
-            SectionHeader(title: "Fuel") {
-                Button("Log") { showMeal = true }.font(.subheadline.weight(.semibold))
-            }
-            Card {
-                VStack(alignment: .leading, spacing: Spacing.s) {
-                    CardTitle(title: "Nutrition", symbol: "fork.knife", color: Palette.nutrition)
-                    HStack(alignment: .lastTextBaseline, spacing: 4) {
-                        Text(Fmt.number(kcal)).metric(MetricSize.card).foregroundStyle(.wText)
-                        Text(tr("of %lld kcal", Int(kcalGoal))).font(.caption).foregroundStyle(.wText2)
-                    }
-                    Meter(value: kcal / max(kcalGoal, 1), stops: CategoryGradient.nutrition)
-                    Text(tr("%lld of %lld g protein", Int(protein.rounded()), Int(proteinGoal.rounded()))).font(.caption).foregroundStyle(.wText2)
-                    Divider().overlay(.wSeparator)
-                    HStack {
-                        VStack(alignment: .leading, spacing: 4) {
-                            CardTitle(title: "Water", symbol: "drop.fill", color: Palette.water)
-                            Text(tr("%@ of %@", Fmt.water(water), Fmt.water(waterGoal)))
-                                .font(.subheadline.weight(.semibold)).monospacedDigit().foregroundStyle(.wText)
-                            Drops(filled: Int((water / max(waterGoal, 1) * 10).rounded(.down)))
-                        }
-                        Spacer()
-                        Button { logger.logWater(250); logged += 1 } label: { Label(Fmt.ml(250), systemImage: "plus") }
-                            .buttonStyle(.wSecondary)
                     }
                 }
             }
 
             // Timeline.
-            SectionHeader("Today")
-            Timeline(entries: today, now: now, responses: responses.responses, bandEvents: bandEvents(dayStart: dayStart))
+            if !hideTimeline {
+                SectionHeader("Today")
+                Timeline(entries: today, now: now, responses: responses.responses, bandEvents: bandEvents(dayStart: dayStart))
+            }
         }
+        .pageCoach(.today)
         .sensoryFeedback(.success, trigger: logged)
         .onAppear { responses.evaluate(entries.filter { $0.kind != .water && $0.date > now.addingTimeInterval(-86400) }.map(\.date)) }
         .onChange(of: now) { responses.evaluate(entries.filter { $0.kind != .water && $0.date > now.addingTimeInterval(-86400) }.map(\.date)) }
@@ -291,6 +311,7 @@ private struct TodayContent: View {
                 logger.logMeal(name, kcal: kcal, protein: p, carbs: c, fat: f, at: date); logged += 1
             }
         }
+        .sheet(isPresented: $showJournal) { JournalView() }
         .sheet(isPresented: $showCaffeine) {
             CustomCaffeineSheet { mg, date in
                 logger.logCaffeine(mg, label: "Caffeine", at: date); logged += 1

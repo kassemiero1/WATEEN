@@ -8,12 +8,29 @@ import WateenCore
 // screen keeps its full shape but shows honest empty states: an empty ring
 // track and a dash, never a fake zero.
 
-enum HealthRoute: Hashable { case sleep, strain, alarm, band }
+enum HealthRoute: Hashable {
+    case recovery, sleep, strain, alarm, band, trends, stress, vitals, calibration
+
+    @MainActor @ViewBuilder var destination: some View {
+        switch self {
+        case .recovery: RecoveryView()
+        case .stress: StressView()
+        case .vitals: VitalsView()
+        case .calibration: CalibrationView()
+        case .trends: TrendsView()
+        case .sleep: SleepView()
+        case .strain: StrainView()
+        case .alarm: AlarmView()
+        case .band: BandView()
+        }
+    }
+}
 
 struct HealthView: View {
     @AppStorage(SettingsKey.featureCycle) private var cycle = false
     @AppStorage(SettingsKey.sex) private var sex: Sex = .unset
     @ObservedObject private var insights = BandInsights.shared
+    @State private var calibrationNights = 21
 
     private var recoveryNote: String {
         if let r = insights.recovery {
@@ -32,9 +49,14 @@ struct HealthView: View {
                 .font(.footnote.weight(.semibold)).foregroundStyle(.wText2)
                 .padding(.top, -Spacing.xs)
 
+            NavigationLink(value: HealthRoute.recovery) {
             Card {
                 VStack(alignment: .leading, spacing: Spacing.s) {
-                    CardTitle(title: "Recovery", symbol: "heart.fill", color: Palette.recovery)
+                    HStack {
+                        CardTitle(title: "Recovery", symbol: "heart.fill", color: Palette.recovery)
+                        Spacer()
+                        Image(systemName: "chevron.forward").font(.footnote.weight(.semibold)).foregroundStyle(.wText3)
+                    }
                     HStack(spacing: Spacing.m) {
                         GradientRing(progress: insights.recovery.map { Double($0.score) / 100 }, stops: CategoryGradient.recovery, size: 72, lineWidth: 8) {
                             Text(insights.recovery.map { "\($0.score)".displayDigits } ?? "—").font(.title2.bold())
@@ -49,6 +71,13 @@ struct HealthView: View {
                     }
                 }
             }
+            }
+            .buttonStyle(.plain)
+
+            if calibrationNights < 60 {
+                NavigationLink(value: HealthRoute.calibration) { CalibrationCard(nights: calibrationNights) }
+                    .buttonStyle(.plain)
+            }
 
             VStack(spacing: Spacing.s) {
                 NavigationLink(value: HealthRoute.sleep) {
@@ -59,6 +88,22 @@ struct HealthView: View {
                     HealthLinkRow(title: "Strain", detail: "Day strain, heart-rate zones and activities", symbol: "flame.fill",
                                   color: Palette.activity, stops: CategoryGradient.activity, value: insights.strain.map { Fmt.decimal($0.strain) })
                 }
+                NavigationLink(value: HealthRoute.stress) {
+                    HealthLinkRow(title: "Stress", detail: "Your body's stress today, and breathing sessions", symbol: "waveform.path",
+                                  color: Palette.hrv, stops: CategoryGradient.hrv, value: insights.stress?.latest?.value.map { Fmt.decimal($0) })
+                }
+                NavigationLink(value: HealthRoute.vitals) {
+                    HealthLinkRow(title: "Vitals", detail: "Heart, breathing and temperature against your normal", symbol: "waveform.path.ecg",
+                                  color: Palette.heartRate, stops: CategoryGradient.heartRate, value: insights.night?.restingHR.map { Fmt.bpm($0) })
+                }
+                NavigationLink(value: HealthRoute.trends) {
+                    HealthLinkRow(title: "Trends", detail: "Every metric by week, month or 6 months", symbol: "chart.xyaxis.line",
+                                  color: Palette.ai, stops: CategoryGradient.ai, value: "")
+                }
+                NavigationLink { LabResultsView() } label: {
+                    HealthLinkRow(title: "Lab results", detail: "Blood tests from a photo or PDF, with your lab's ranges", symbol: "cross.vial.fill",
+                                  color: Palette.ai, stops: CategoryGradient.ai, value: "")
+                }
                 NavigationLink(value: HealthRoute.alarm) {
                     AlarmLinkRow()
                 }
@@ -67,20 +112,20 @@ struct HealthView: View {
 
             if sex == .woman && cycle {
                 CycleCard()
+                NavigationLink { CycleDetailView() } label: {
+                    HealthLinkRow(title: "Cycle calendar", detail: "Phases, symptoms and settings", symbol: "calendar", color: Palette.sleep, stops: CategoryGradient.sleep)
+                }
+                .buttonStyle(.plain)
             }
+
+            WateenAgeCard()
 
             NavigationLink(value: HealthRoute.band) { BandStatusRow() }
                 .buttonStyle(.plain)
         }
-        .onAppear { insights.refresh() }
-        .navigationDestination(for: HealthRoute.self) { route in
-            switch route {
-            case .sleep: SleepView()
-            case .strain: StrainView()
-            case .alarm: AlarmView()
-            case .band: BandView()
-            }
-        }
+        .pageCoach(.health)
+        .onAppear { insights.refresh(); calibrationNights = CalibrationPlan.nights }
+        .navigationDestination(for: HealthRoute.self) { $0.destination }
     }
 }
 
@@ -220,6 +265,9 @@ struct SleepView: View {
                 RingCenter(value: night.map { clock($0.asleepMinutes) }, label: "asleep")
             }
 
+            CalibrationStrip(goal: 3, done: insights.recentNights.count,
+                             text: "Wear the band to sleep for %lld more nights to learn your sleep need and regularity.")
+
             AICard {
                 HStack(alignment: .firstTextBaseline, spacing: Spacing.xs) {
                     ClaimChip(kind: night == nil ? .measured : .estimate)
@@ -272,6 +320,8 @@ struct SleepView: View {
                 StatTile(value: skinTempText, label: "Skin temp")
             }
 
+            SleepScoreCard()
+
             SectionHeader("Tonight")
             SleepPlanCard(now: .now)
 
@@ -298,6 +348,7 @@ struct SleepView: View {
                 }
             }
         }
+        .pageCoach(.sleep)
         .onAppear { insights.refresh() }
     }
 
@@ -394,6 +445,7 @@ struct StrainView: View {
     @ScaledMetric(relativeTo: .footnote) private var zoneLabelWidth: CGFloat = 62
     @ScaledMetric(relativeTo: .footnote) private var zoneValueWidth: CGFloat = 52
     @ObservedObject private var insights = BandInsights.shared
+    @State private var showPlan = false
     private let zones: [(name: String, range: String, color: Color)] = [
         ("Zone 1", "50–60%", ZoneColor.all[0]), ("Zone 2", "60–70%", ZoneColor.all[1]),
         ("Zone 3", "70–80%", ZoneColor.all[2]), ("Zone 4", "80–90%", ZoneColor.all[3]),
@@ -408,10 +460,13 @@ struct StrainView: View {
 
             RingSummary(progress: strain.map { $0.strain / 21 }, stops: CategoryGradient.activity,
                         headline: strain.map { strainWord($0.strain) } ?? "No band data yet",
-                        rows: [("Target today", target ?? "—"), ("Steps", insights.steps.map { Fmt.number($0) } ?? "—"),
+                        rows: [("Target today", target ?? "—"), ("Calories burned", insights.burn.map { Fmt.kcal($0.totalKcal) } ?? "—"),
                                ("Max HR used", strain.map { Fmt.bpm($0.maxHR) } ?? "—")]) {
                 RingCenter(value: strain.map { Fmt.decimal($0.strain) }, label: "of 21")
             }
+
+            CalibrationStrip(goal: 3, done: min(insights.baseline.hrvNights, insights.baseline.rhrNights),
+                             text: "Wear the band to sleep for %lld more nights to get your personal daily strain target.")
 
             AICard(title: "Today's target") {
                 HStack(alignment: .firstTextBaseline, spacing: Spacing.xs) {
@@ -419,9 +474,27 @@ struct StrainView: View {
                     Text(target.map { tr("Aim for about %@ today, from your recovery. Strain is worked out from heart rate (Banister TRIMP), so it's an estimate.", "\($0)") }
                          ?? tr("Your daily strain target will come from your recovery and your recent training, once the band is on."))
                 }
+                if let r = insights.recovery {
+                    TargetBar(strain: strain?.strain ?? 0, target: StrainPlanner.target(recovery: r.score))
+                        .padding(.top, Spacing.xs)
+                }
+                Button { showPlan = true } label: {
+                    Label(tr("Plan a workout"), systemImage: "slider.horizontal.3").font(.subheadline.weight(.semibold))
+                }
+                .buttonStyle(SecondaryButtonStyle())
+                .padding(.top, Spacing.xs)
             }
+            .sheet(isPresented: $showPlan) { StrainPlanSheet() }
 
-            SectionHeader("Heart rate zones")
+            StrainRecoveryGuideLink()
+
+            MovementSection()
+
+            SectionHeader(title: "Heart rate zones") {
+                NavigationLink { HeartZonesView() } label: {
+                    Text("Edit").font(.footnote.weight(.semibold))
+                }
+            }
             Card {
                 VStack(alignment: .leading, spacing: Spacing.xs) {
                     ForEach(zones.indices, id: \.self) { i in
@@ -430,7 +503,7 @@ struct StrainView: View {
                         HStack(spacing: Spacing.s) {
                             VStack(alignment: .leading, spacing: 0) {
                                 Text(tr(zone.name)).font(.footnote).foregroundStyle(.wText)
-                                Text(zone.range.displayDigits).font(.caption2).foregroundStyle(.wText2)
+                                Text(zoneRange(i, fallback: zone.range)).font(.caption2).foregroundStyle(.wText2)
                             }
                             .frame(width: zoneLabelWidth, alignment: .leading)
                             GeometryReader { g in
@@ -444,10 +517,10 @@ struct StrainView: View {
                                 .foregroundStyle(minutes == nil ? Palette.textTertiary : Palette.textPrimary).frame(width: zoneValueWidth, alignment: .trailing)
                         }
                         .accessibilityElement(children: .ignore)
-                        .accessibilityLabel(tr(zone.name) + "، " + zone.range.displayDigits)
+                        .accessibilityLabel(tr(zone.name) + "، " + zoneRange(i, fallback: zone.range))
                         .accessibilityValue(minutes.map { Fmt.minutes($0) } ?? "—")
                     }
-                    if strain == nil { PendingNote(text: "Minutes in each zone, from your max heart rate.") }
+                    if strain == nil { PendingNote(text: "Minutes in each zone, from your heart-rate reserve (max minus resting).") }
                 }
             }
 
@@ -473,16 +546,50 @@ struct StrainView: View {
                 }
             }
         }
+        .pageCoach(.strain)
         .onAppear { insights.refresh() }
+    }
+
+    /// "122–134 bpm" once zones are known, else the share of heart-rate reserve.
+    private func zoneRange(_ i: Int, fallback: String) -> String {
+        guard let z = insights.zones else { return fallback.displayDigits }
+        return tr("%lld–%lld bpm", Int(z.lowerBounds[i]), Int(z.upperBounds[i]))
     }
 
     private var target: String? {
         guard let r = insights.recovery else { return nil }
-        let t = 6 + 12 * Double(r.score) / 100
-        return Fmt.decimal(t - 1.5, 0) + "–" + Fmt.decimal(t + 1.5, 0)
+        let t = StrainPlanner.target(recovery: r.score)
+        return Fmt.decimal(t.lowerBound, 0) + "–" + Fmt.decimal(t.upperBound, 0)
     }
 
     private func strainWord(_ s: Double) -> String {
         s < 7 ? "Light day" : s < 12 ? "Moderate day" : s < 17 ? "Hard day" : "All out"
+    }
+}
+
+
+/// 0-21 scale with today's target band and where you are now.
+struct TargetBar: View {
+    let strain: Double
+    let target: ClosedRange<Double>
+
+    var body: some View {
+        GeometryReader { g in
+            let w = g.size.width
+            ZStack(alignment: .leading) {
+                Capsule().fill(.wTrack).frame(height: 8)
+                Capsule().fill(Palette.activity.opacity(0.35))
+                    .frame(width: w * (target.upperBound - target.lowerBound) / 21, height: 8)
+                    .offset(x: w * target.lowerBound / 21)
+                Circle().fill(Palette.activity).frame(width: 14, height: 14)
+                    .overlay(Circle().stroke(Palette.surface, lineWidth: 2))
+                    .offset(x: max(0, min(w - 14, w * strain / 21 - 7)))
+            }
+            .frame(maxHeight: .infinity)
+        }
+        .frame(height: 16)
+        .environment(\.layoutDirection, .leftToRight)
+        .accessibilityElement()
+        .accessibilityLabel(tr("Strain %@, target %@", Fmt.decimal(strain), Fmt.decimal(target.lowerBound, 0) + "–" + Fmt.decimal(target.upperBound, 0)))
     }
 }

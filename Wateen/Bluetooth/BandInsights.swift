@@ -14,6 +14,8 @@ final class BandInsights: ObservableObject {
     @Published private(set) var baseline = Baseline(history: [])
     @Published private(set) var recentNights: [SleepNight] = []
     @Published private(set) var steps: Int?
+    /// Calories burned today from the band's heart rate (estimate).
+    @Published private(set) var burn: EnergyBurn?
     @Published private(set) var sleepNeedHours: Double?
     @Published private(set) var updated: Date?
     /// Last 30 nights (measured and imported), oldest first.
@@ -28,6 +30,12 @@ final class BandInsights: ObservableObject {
     @Published private(set) var workouts: [DetectedWorkout] = []
     /// Breaths per minute last night (from heart rate's breathing rhythm).
     @Published private(set) var respiratoryRate: Double?
+    /// Heart-rate zones in use (Karvonen with the user's max, or manual).
+    @Published private(set) var zones: HeartZones?
+    /// Today's stress (0-3) every 5 minutes while still; nil until the baseline is ready.
+    @Published private(set) var stress: StressDay?
+    /// Today's naps (daytime sleep of 20 minutes to 3 hours).
+    @Published private(set) var nap: Nap?
 
     /// Nights still needed before recovery has a baseline.
     /// 0 only once the baseline is ready (3 nights with HRV and 3 with resting HR).
@@ -53,8 +61,11 @@ final class BandInsights: ObservableObject {
         let cycleOn = female && UserDefaults.standard.bool(forKey: SettingsKey.featureCycle)
         let starts = CycleStore.decode(UserDefaults.standard.string(forKey: SettingsKey.cycleStarts) ?? "")
         let cycle: CycleModel? = cycleOn && !starts.isEmpty ? CycleModel(periodStarts: starts) : nil
+        let body = (weight: UserDefaults.standard.object(forKey: SettingsKey.weightKg) as? Double ?? 75,
+                    height: UserDefaults.standard.object(forKey: SettingsKey.heightCm) as? Double ?? 175)
         Task.detached(priority: .utility) {
-            let result = Self.compute(now: now, age: age, female: female, baseNeed: baseNeed, cycle: cycle)
+            let result = Self.compute(now: now, age: age, female: female, baseNeed: baseNeed, cycle: cycle,
+                                      weightKg: body.weight, heightCm: body.height)
             await MainActor.run {
                 self.night = result.night
                 self.recovery = result.recovery
@@ -62,12 +73,18 @@ final class BandInsights: ObservableObject {
                 self.baseline = result.baseline
                 self.recentNights = result.nights
                 self.steps = result.steps
+                self.burn = result.burn
+                self.zones = result.zones
+                self.stress = result.stress
+                self.nap = result.nap
+                StressSummary.scheduleIfNeeded(result.stress)
                 self.sleepNeedHours = result.need
                 self.updated = now
                 self.monthNights = result.month
                 self.cycleMatched = result.cycleMatched
                 self.workouts = result.workouts
                 self.respiratoryRate = result.resp
+                if let r = result.resp, let n = result.night { RespStore.save(r, on: n.outOfBed) }
                 self.recoveryHistory = result.recoveries
                 self.week = result.week
                 self.running = false
@@ -84,6 +101,10 @@ final class BandInsights: ObservableObject {
         var baseline: Baseline
         var nights: [SleepNight]
         var steps: Int?
+        var burn: EnergyBurn?
+        var zones: HeartZones
+        var stress: StressDay?
+        var nap: Nap?
         var need: Double?
         var cycleMatched: Bool
         var workouts: [DetectedWorkout]
@@ -93,7 +114,8 @@ final class BandInsights: ObservableObject {
         var resp: Double?
     }
 
-    nonisolated private static func compute(now: Date, age: Int, female: Bool, baseNeed: Double, cycle: CycleModel?) -> Result {
+    nonisolated private static func compute(now: Date, age: Int, female: Bool, baseNeed: Double, cycle: CycleModel?,
+                                            weightKg: Double, heightCm: Double) -> Result {
         let store = BandStore.shared
         let cal = Fmt.calendar
         let dayStart = cal.startOfDay(for: now)
@@ -130,14 +152,29 @@ final class BandInsights: ObservableObject {
         let from = max(dayStart, night?.outOfBed ?? dayStart)
         let dayEpochs = epochs.filter { $0.start >= from }
         let resting = night?.restingHR ?? baseline.restingHR?.mean ?? 60
+        if let top = epochs.compactMap(\.bpm).max() { ZoneSettings.noteHighest(top) }
+        // Zones use the usual resting HR (steadier than one night's).
+        let zones = ZoneSettings.zones(restingHR: (baseline.restingHR?.mean ?? resting).rounded(), age: age)
         let strain: StrainScore? = dayEpochs.compactMap(\.bpm).count >= 20
-            ? choice.strain(base: StrainScore(epochs: dayEpochs, restingHR: resting, age: age, female: female),
+            ? choice.strain(base: StrainScore(epochs: dayEpochs, restingHR: resting, age: age, female: female, zones: zones),
                             epochs: dayEpochs, restingHR: resting, age: age, female: female) : nil
         let stepCount = epochs.filter { $0.start >= dayStart }.reduce(0) { $0 + $1.steps }
-        let need = history.isEmpty ? nil : SleepNeed.hours(base: baseNeed, strain: strain?.strain, recentNights: history)
+        // Calories from midnight; resting share of the day plus heart-rate active burn.
+        let todayEpochs = epochs.filter { $0.start >= dayStart }
+        let burn: EnergyBurn? = todayEpochs.compactMap(\.bpm).count >= 20
+            ? EnergyBurn(epochs: todayEpochs, elapsed: now.timeIntervalSince(dayStart), restingHR: resting,
+                         age: age, female: female, weightKg: weightKg, heightCm: heightCm, maxHR: zones.maxHR) : nil
+        let napFound = night.flatMap { n in NapDetector.detect(epochs.filter { $0.start >= n.outOfBed.addingTimeInterval(1800) }) }
+        let stress: StressDay? = baseline.lnRMSSD.map { b in
+            StressMonitor.day(dayEpochs, restingHR: baseline.restingHR?.mean ?? resting, baselineLnRMSSD: b.mean)
+        }
+        let rawNeed = history.isEmpty ? nil : SleepNeed.hours(base: baseNeed, strain: strain?.strain, recentNights: history)
+        // A nap today lowers tonight's need by its length (at most 1.5 h).
+        let need = rawNeed.map { max(baseNeed - 1, $0 - min(1.5, (napFound?.minutes ?? 0) / 60)) }
 
         if strain != nil || recovery != nil {
-            store.upsert(day: DaySummary(day: dayStart, strain: strain?.strain, recovery: recovery?.score))
+            store.upsert(day: DaySummary(day: dayStart, strain: strain?.strain, recovery: recovery?.score,
+                                         steps: records.contains { $0.steps != nil } ? stepCount : nil, kcal: burn?.totalKcal))
         }
         let month = history.filter { $0.outOfBed > now.addingTimeInterval(-30 * 86400) }
         let recoveries = RecoveryHistory.scores(nights: history, sleepNeedHours: baseNeed)
@@ -159,9 +196,9 @@ final class BandInsights: ObservableObject {
         }
 
         return Result(night: night, recovery: recovery, strain: strain, baseline: baseline,
-                      nights: Array(history.suffix(7)), steps: records.contains { $0.steps != nil } ? stepCount : nil, need: need,
+                      nights: Array(history.suffix(7)), steps: records.contains { $0.steps != nil } ? stepCount : nil, burn: burn, zones: zones, stress: stress, nap: napFound, need: need,
                       cycleMatched: cycleMatched,
-                      workouts: WorkoutDetector.detect(epochs.filter { $0.start >= dayStart }, restingHR: resting, age: age, female: female),
+                      workouts: WorkoutDetector.detect(epochs.filter { $0.start >= dayStart }, restingHR: resting, age: age, female: female, zones: zones),
                       month: month, recoveries: recoveries, week: week, resp: resp)
     }
 }
@@ -169,4 +206,24 @@ final class BandInsights: ObservableObject {
 extension Double {
     /// Hours as "7h 12m" / "7 س 12 د".
     var hoursMinutes: String { Fmt.duration(hours: self) }
+}
+
+
+/// Breathing rate per night (Wateen only computes it for the night it scores).
+enum RespStore {
+    private static var key: String { DemoMode.isOn ? "vitals.resp.demo" : "vitals.resp" }
+
+    static func all() -> [Date: Double] {
+        let raw = UserDefaults.standard.dictionary(forKey: key) as? [String: Double] ?? [:]
+        var out: [Date: Double] = [:]
+        for (k, v) in raw { if let t = Double(k) { out[Date(timeIntervalSince1970: t)] = v } }
+        return out
+    }
+
+    static func save(_ value: Double, on day: Date) {
+        var raw = UserDefaults.standard.dictionary(forKey: key) as? [String: Double] ?? [:]
+        raw[String(Int(Fmt.calendar.startOfDay(for: day).timeIntervalSince1970))] = (value * 10).rounded() / 10
+        if raw.count > 200 { for k in raw.keys.sorted().prefix(raw.count - 200) { raw[k] = nil } }
+        UserDefaults.standard.set(raw, forKey: key)
+    }
 }

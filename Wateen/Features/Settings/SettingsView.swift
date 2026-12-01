@@ -9,6 +9,7 @@ struct SettingsView: View {
 
     @AppStorage(SettingsKey.hijriAdjustment) private var hijriAdjustment = 0
     @AppStorage(SettingsKey.name) private var name = ""
+    @State private var tipsReset = false
     @AppStorage(SettingsKey.appearance) private var appearance: Appearance = .automatic
     @AppStorage(MorningSummary.notifyKey) private var recoveryReady = false
     @State private var language = AppLanguage.current
@@ -122,6 +123,21 @@ struct SettingsView: View {
                 Text(tr(languageChanged ? "Done. A few system texts, like Siri and notifications, switch the next time you open Wateen." : "Arabic switches the whole app to right-to-left, and lets you pick how numbers look."))
             }
 
+            Section {
+                NavigationLink { TodayLayoutView() } label: { Label(tr("Customise Today"), systemImage: "rectangle.3.group") }
+                NavigationLink { SleepGoalView() } label: { Label(tr("Sleep goal and wake times"), systemImage: "bed.double") }
+                NavigationLink { HeartZonesView() } label: { Label(tr("Heart rate zones"), systemImage: "heart.text.square") }
+                NavigationLink { CoachMemoryView() } label: { Label(tr("What Coach remembers"), systemImage: "brain") }
+                Button { CoachPage.resetTips(); tipsReset = true } label: {
+                    Label(tr(tipsReset ? "Page tips will show again" : "Show page tips again"), systemImage: "lightbulb")
+                }
+                .disabled(tipsReset)
+            } header: { Text("Personalise") }
+            Section {
+                CSVExportRow()
+            } header: { Text("Export") } footer: {
+                Text("Sleep, days, activities and lab results as CSV files for a spreadsheet.")
+            }
             BackupSection()
             DemoSection()
 

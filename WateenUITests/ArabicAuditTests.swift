@@ -56,6 +56,15 @@ final class ArabicAuditTests: XCTestCase {
         ("whoopImport", ["-wateen.ui.screen", "whoopImport"]),
         ("healthImport", ["-wateen.ui.screen", "healthImport"]),
         ("tabs", ["-wateen.ui.screen", "tabs"]),
+        ("recovery", ["-wateen.ui.screen", "recovery"]),
+        ("stress", ["-wateen.ui.screen", "stress"]),
+        ("vitals", ["-wateen.ui.screen", "vitals"]),
+        ("trends", ["-wateen.ui.screen", "trends"]),
+        ("strainGuide", ["-wateen.ui.screen", "strainGuide"]),
+        ("learn", ["-wateen.ui.screen", "learn"]),
+        ("infoSheet", ["-wateen.ui.screen", "infoSheet"]),
+        ("coachSheet", ["-wateen.ui.screen", "coachSheet"]),
+        ("tip-strain", ["-wateen.ui.screen", "strain", "-wateen.ui.tips", "1"]),
     ]
 
     /// Latin words that may stay in Arabic UI: brands, product names, codes.
