@@ -140,7 +140,7 @@ struct LabView: View {
 
     private var bandText: String {
         guard band.isPaired else { return tr("Whoop 5.0, not paired") }
-        return "Whoop 5.0" + (band.firmware.map { tr(", firmware %@", $0) } ?? "") + (band.phase == .connected ? tr(", connected") : "")
+        return band.variant.displayName + (band.firmware.map { tr(", firmware %@", $0) } ?? "") + (band.phase == .connected ? tr(", connected") : "")
     }
 
     private func dataRow(_ title: String, _ value: String, symbol: String?) -> some View {

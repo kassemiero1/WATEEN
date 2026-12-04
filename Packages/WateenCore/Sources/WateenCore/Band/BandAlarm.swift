@@ -72,6 +72,12 @@ public enum BandCommand: Hashable, Sendable {
     case startHistory
     case historyAck(token: [UInt8])
     case realtimeHR(on: Bool)
+    // Whoop MG ECG (NOOP docs/PROTOCOL_ECG.md, 50.42.1.0; not tried on an MG
+    // by Wateen). Each one only queues a change: an OK reply doesn't mean the
+    // ECG is running, only valid R16/R17 records do. The 5.0 refuses them.
+    case ecgWrist(ECGWrist)
+    case ecgGeneration(on: Bool)
+    case ecgOutput(ECGOutput, on: Bool)
 
     public var number: UInt8 {
         switch self {
@@ -86,6 +92,9 @@ public enum BandCommand: Hashable, Sendable {
         case .startHistory: 22
         case .historyAck: 23
         case .realtimeHR: 3
+        case .ecgWrist: 123
+        case .ecgGeneration: 124
+        case .ecgOutput(let o, _): o.command
         }
     }
 
@@ -112,6 +121,9 @@ public enum BandCommand: Hashable, Sendable {
         case .startHistory: return [0]
         case .historyAck(let token): return [1] + token
         case .realtimeHR(let on): return [on ? 1 : 0]
+        case .ecgWrist(let w): return [1, w.rawValue]
+        case .ecgGeneration(let on): return [1, on ? 2 : 1]    // 2 start, 1 stop
+        case .ecgOutput(_, let on): return [1, on ? 1 : 0]
         }
     }
 
