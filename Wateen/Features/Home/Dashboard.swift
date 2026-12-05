@@ -231,7 +231,7 @@ struct DashRow: View {
 
     var body: some View {
         HStack(spacing: 14) {
-            Image(systemName: metric.symbol).font(.system(size: 18)).foregroundStyle(.wText2).frame(width: 24)
+            Image(systemName: metric.symbol).font(.system(size: 18)).foregroundStyle(.wText2).frame(width: 24).accessibilityHidden(true)
                 .accessibilityHidden(true)
             Text(tr(metric.title)).trackedCaps(12.5)
             Spacer(minLength: 6)
@@ -280,7 +280,7 @@ struct CustomizeDashboardView: View {
                             }
                             .buttonStyle(.plain)
                             .accessibilityLabel(tr("Remove %@", tr(m.title)))
-                            Image(systemName: m.symbol).foregroundStyle(.wText2).frame(width: 24)
+                            Image(systemName: m.symbol).foregroundStyle(.wText2).frame(width: 24).accessibilityHidden(true)
                             Text(tr(m.title)).trackedCaps(12)
                             Spacer()
                             if m.isChart { Image(systemName: "chart.bar").font(.caption).foregroundStyle(.wText3) }
@@ -297,7 +297,7 @@ struct CustomizeDashboardView: View {
                                 withAnimation { chosen.append(m) }
                             } label: {
                                 HStack(spacing: 12) {
-                                    Image(systemName: m.symbol).foregroundStyle(.wText2).frame(width: 24)
+                                    Image(systemName: m.symbol).foregroundStyle(.wText2).frame(width: 24).accessibilityHidden(true)
                                     Text(tr(m.title)).trackedCaps(12)
                                     Spacer()
                                     Image(systemName: "plus.circle").font(.system(size: 22)).foregroundStyle(.wText2)

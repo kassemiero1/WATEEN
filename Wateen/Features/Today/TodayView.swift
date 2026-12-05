@@ -565,7 +565,7 @@ private struct TodayContent: View {
                     }
                     Spacer()
                     VStack(alignment: .leading, spacing: 2) {
-                        Text("\(Int(protein.rounded())) g".displayDigits).font(.system(size: 22, weight: .bold)).foregroundStyle(.wText)
+                        Text(Fmt.grams(protein)).font(.system(size: 22, weight: .bold)).foregroundStyle(.wText)
                         Text(tr("of %lld g protein", Int(proteinGoal))).font(.system(size: 12)).foregroundStyle(.wText2)
                     }
                     Spacer()
@@ -576,7 +576,7 @@ private struct TodayContent: View {
                 }
                 HStack(spacing: 8) {
                     Button { showMeal = true } label: { Label("Meal", systemImage: "fork.knife") }.buttonStyle(.wWell)
-                    Button { logger.logWater(250); logged += 1 } label: { Label(Fmt.ml(250), systemImage: "drop") }.buttonStyle(.wWell)
+                    Button { logger.logWater(250); logged += 1 } label: { Label { Text(Fmt.ml(250)) } icon: { Image(systemName: "drop").accessibilityHidden(true) } }.buttonStyle(.wWell)
                         .accessibilityLabel(tr("Log 250 millilitres of water"))
                 }
             }

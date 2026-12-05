@@ -164,7 +164,7 @@ struct SleepScoreCard: View {
                     SleepGoalView()
                 } label: {
                     HStack {
-                        Label(tr("Goal: %@", tr(SleepGoal.current.title)), systemImage: "target").font(.subheadline)
+                        Label { Text(tr("Goal: %@", tr(SleepGoal.current.title))) } icon: { Image(systemName: "target").accessibilityHidden(true) }.font(.subheadline)
                         Spacer()
                         Image(systemName: "chevron.forward").font(.caption.weight(.bold)).foregroundStyle(.wText3)
                     }

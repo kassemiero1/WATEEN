@@ -20,13 +20,13 @@ struct IntroView: View {
                 VStack(spacing: 0) {
                     if let img = card.image {
                         if card.photo {
-                            Image(img).resizable().scaledToFill()
+                            Image(decorative: img).resizable().scaledToFill()
                                 .frame(maxWidth: .infinity).frame(height: 430).clipped()
                                 .overlay(LinearGradient(colors: [.clear, .black], startPoint: .center, endPoint: .bottom))
                                 .ignoresSafeArea(edges: .top)
                         } else {
                             Spacer(minLength: 60)
-                            Image(img).resizable().scaledToFit()
+                            Image(decorative: img).resizable().scaledToFit()
                                 .frame(maxWidth: 340, maxHeight: 340)
                                 .mask(card.fade ? AnyView(LinearGradient(colors: [.black, .black, .clear], startPoint: .top, endPoint: .bottom)) : AnyView(Rectangle()))
                         }

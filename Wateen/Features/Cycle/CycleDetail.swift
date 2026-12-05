@@ -141,7 +141,7 @@ struct CycleDetailView: View {
                     }
                 }
             }
-            Button { showSetup = true } label: { Label(tr("Cycle settings"), systemImage: "gearshape") }
+            Button { showSetup = true } label: { Label { Text(tr("Cycle settings")) } icon: { Image(systemName: "gearshape").accessibilityHidden(true) } }
                 .buttonStyle(.wSecondary)
         }
         .onChange(of: selected) { _, d in symptoms = SymptomStore.on(d) }

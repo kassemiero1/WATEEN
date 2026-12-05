@@ -271,7 +271,12 @@ final class ButtonCrawlTests: XCTestCase {
                 if ["nan", "inf"].contains(r), t.range(of: "\\b\(r)\\b", options: .regularExpression) == nil { continue }
                 problems.append("raw “\(r)”")
             }
-            if lang == "ar" { problems += ArabicAuditTests.problems(in: t) }
+            if lang == "ar" {
+                var found = ArabicAuditTests.problems(in: t)
+                // iOS draws the open calendar with the device's own digits; Wateen can't change them.
+                if place.contains("منتقي التاريخ والوقت") || place.contains("Date Picker") { found.removeAll { $0 == "Arabic-Indic digits" } }
+                problems += found
+            }
             if !problems.isEmpty {
                 let line = "  - ⚠️ \(place): «\(t)» [\(problems.joined(separator: ", "))]"
                 if !lines.contains(line) { lines.append(line); serious += 1 }

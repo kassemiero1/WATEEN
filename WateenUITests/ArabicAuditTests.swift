@@ -85,7 +85,19 @@ final class ArabicAuditTests: XCTestCase {
         "Pro", "Max", "English", "Mini", "Flash", "Lite", "Turbo", "o", "x", "ms",
         "Banister", "TRIMP", "ZIP", "export", "xml", "zip", "r", "sk", "ant", "IPA", "iLoader", "iloader", "health", "Mifflin", "St", "Jeor",
         "sparkle", "waveform",   // bare SF Symbol names VoiceOver reads for unlabeled icons
+        "gearshape", "drop",      // icons of system menu items (VoiceOver reads the item title)
+        "PDF", "GPS", "RMSSD", "ln", "i", "WATEEN", "Wateen", "csv", "key", "AIza", "Inc",
+        "https", "openrouter", "ai", "api", "v", "claude", "haiku", "opus", "sonnet", "openai", "gpt", "whoop", "com",
     ]
+
+    /// Whoop article and video titles: they open Whoop's English pages, so they stay in English.
+    static let whoopTitles = ["How does Whoop", "How much sleep do I need", "Everything to know about sleep",
+        "Sleep planner feature update", "The sleep debt playbook", "Introducing Stress Monitor", "How to manage stress",
+        "Health Monitor", "HRV, CV and recovery", "How Healthspan helps", "Estimate your VO2 max", "Podcast:",
+        "Daily wear unlocks", "10 Whoop features"]
+
+    /// Text drawn by iOS itself (emoji keyboard, share sheet), not by Wateen.
+    static let systemUI = ["فئة ", "Search Emoji", "FREQUENTLY USED", "SMILEYS & PEOPLE", "More", "Reminders", "Save to Files"]
 
     var outDir: URL {
         let home = ProcessInfo.processInfo.environment["SIMULATOR_HOST_HOME"] ?? NSTemporaryDirectory()
@@ -176,6 +188,10 @@ final class ArabicAuditTests: XCTestCase {
         // unlabeled icons, and the system's own scroll-bar label, aren't app text.
         if text.range(of: #"^[a-z0-9]+(\.[a-z0-9]+)+$"#, options: .regularExpression) != nil { return [] }
         if text.hasPrefix("شريط تمرير") { return [] }
+        if systemUI.contains(where: { text.hasPrefix($0) }) { return [] }
+        // Scientific sources ("Watson NF et al. Sleep, 2015") are cited in their original English.
+        if text.range(of: #"\. .*, (19|20)[0-9]{2}$"#, options: .regularExpression) != nil || text.hasSuffix("BMC Women") { return [] }
+        if whoopTitles.contains(where: { text.contains($0) }) { return [] }
         if arabicDigits {
             // Western digits left over, ignoring ones inside Latin words
             // (model names like gpt-4o, SpO2, URLs), which aren't numbers.

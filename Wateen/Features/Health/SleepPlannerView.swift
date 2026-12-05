@@ -162,7 +162,7 @@ struct SleepPlannerView: View {
                      : tr("Wakes you between %@ and %@ once your recovery is in the green, or at %@ at the latest.", early, wakeByText, wakeByText))
                     .font(.system(size: 13)).foregroundStyle(.wText2).multilineTextAlignment(.center)
                 HStack(spacing: 10) {
-                    Button { Task { buzzing = true; status = await testBuzz(); buzzing = false } } label: { Label("Test buzz", systemImage: "waveform") }
+                    Button { Task { buzzing = true; status = await testBuzz(); buzzing = false } } label: { Label { Text("Test buzz") } icon: { Image(systemName: "waveform").accessibilityHidden(true) } }
                         .buttonStyle(.wWell).disabled(buzzing)
                     Button { Task { status = await BandBuzz.stop() } } label: { Label("Stop buzz", systemImage: "stop.fill") }
                         .buttonStyle(.wWell)

@@ -78,7 +78,7 @@ struct AlarmView: View {
                     Button {
                         Task { await testBuzz() }
                     } label: {
-                        Label(tr(testing ? "Buzzing…" : "Test on band"), systemImage: "waveform")
+                        Label { Text(tr(testing ? "Buzzing…" : "Test on band")) } icon: { Image(systemName: "waveform").accessibilityHidden(true) }
                             .frame(maxWidth: .infinity)
                     }
                     .buttonStyle(SecondaryButtonStyle())
