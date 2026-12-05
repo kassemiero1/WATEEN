@@ -112,11 +112,14 @@ enum CoachPage: String, CaseIterable, Identifiable {
 
 extension View {
     /// Adds the Coach bar at the bottom and the first-visit tip.
-    func pageCoach(_ page: CoachPage) -> some View { modifier(PageCoachModifier(page: page)) }
+    /// `bar: false` keeps the first-visit tip, sheet and toolbar but leaves out the floating Coach bar
+    /// (Today has its own Coach bar in the page).
+    func pageCoach(_ page: CoachPage, bar: Bool = true) -> some View { modifier(PageCoachModifier(page: page, bar: bar)) }
 }
 
 private struct PageCoachModifier: ViewModifier {
     let page: CoachPage
+    var bar = true
     @State private var open = false
     @State private var showTip = false
     @ObservedObject private var insights = BandInsights.shared
@@ -124,9 +127,11 @@ private struct PageCoachModifier: ViewModifier {
     func body(content: Content) -> some View {
         content
             .safeAreaInset(edge: .bottom) {
-                CoachPill(text: page.teaser) { open = true }
-                    .padding(.horizontal, Spacing.gutter)
-                    .padding(.bottom, Spacing.xs)
+                if bar {
+                    CoachPill(text: page.teaser) { open = true }
+                        .padding(.horizontal, Spacing.gutter)
+                        .padding(.bottom, Spacing.xs)
+                }
             }
             .overlay {
                 if showTip {

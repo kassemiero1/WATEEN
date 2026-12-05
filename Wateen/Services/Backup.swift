@@ -28,6 +28,16 @@ enum Backup {
         }
     }
 
+    /// Files outside the band folder that hold the person's own data: Journal entries and Lab results.
+    /// Plain names only; restore never writes anywhere else.
+    static let extraFiles = ["journal.json", "labs.json"]
+
+    private static var supportFolder: URL {
+        let base = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
+        try? FileManager.default.createDirectory(at: base, withIntermediateDirectories: true)
+        return base
+    }
+
     /// Settings that belong to this iPhone, not to the person: never carried over.
     static func isDeviceKey(_ k: String) -> Bool {
         k.hasPrefix("demo.") || k.hasPrefix("health.signingBlocked") || k.hasPrefix("Apple") || k.hasPrefix("NS")
@@ -60,6 +70,12 @@ enum Backup {
             let prefs = all.filter { !isDeviceKey($0.key) }
             try zip.add(name: "settings.plist",
                         data: PropertyListSerialization.data(fromPropertyList: prefs, format: .binary, options: 0))
+        }
+
+        // Journal and Lab results live next to the band folder, not in it (missed before build 190).
+        for name in extraFiles {
+            let url = supportFolder.appendingPathComponent(name)
+            if let data = try? Data(contentsOf: url) { try zip.add(name: "extra/" + name, data: data) }
         }
 
         for file in BandStore.shared.files {
@@ -111,6 +127,13 @@ enum Backup {
         }
         // API keys live in this iPhone's Keychain: connected only if one is there.
         UserDefaults.standard.set(!AIStore.key(for: AIStore.provider).isEmpty, forKey: SettingsKey.aiConnected)
+
+        // Backups made before build 190 have no extra/ files: leave Journal and Lab results as they are.
+        for name in extraFiles {
+            guard let data = files["extra/" + name] else { continue }
+            try data.write(to: supportFolder.appendingPathComponent(name), options: [.atomic, .completeFileProtection])
+        }
+        JournalStore.shared.load()
 
         let bandFiles = files.filter { $0.key.hasPrefix("band/") }
         if !bandFiles.isEmpty {
