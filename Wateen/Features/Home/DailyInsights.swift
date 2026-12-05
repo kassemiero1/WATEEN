@@ -303,13 +303,16 @@ struct InsightCard: View {
             }
             Spacer(minLength: 0)
             Button { dismiss() } label: {
-                VStack(spacing: 6) {
-                    Image(systemName: "checkmark").font(.system(size: 16, weight: .bold))
-                    Text("\(max(readCount, 1))".displayDigits).font(.system(size: 13, weight: .semibold))
+                // Measured on WHOOP (IMG_6525): 24 x 45 pt, radius 6, #373B3E,
+                // a small grey check over a 13 pt grey count.
+                VStack(spacing: 8) {
+                    Image(systemName: "checkmark").font(.system(size: 10, weight: .semibold))
+                    Text("\(max(readCount, 1))".displayDigits).font(.system(size: 12.5, weight: .medium))
                 }
-                .foregroundStyle(Palette.recoveryHigh)
-                .frame(width: 38, height: 58)
-                .background(Palette.textPrimary.opacity(0.08), in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+                .foregroundStyle(Color(light: 0x8B9197, dark: 0x9B9D9F))
+                .frame(width: 24, height: 45)
+                .background(Color(light: 0xE6E8EA, dark: 0x373B3E), in: RoundedRectangle(cornerRadius: 6, style: .continuous))
+                .contentShape(Rectangle().inset(by: -10))
             }
             .buttonStyle(.plain)
             .accessibilityLabel(tr("Mark as read"))
