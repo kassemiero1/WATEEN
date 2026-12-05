@@ -129,6 +129,7 @@ struct SettingsView: View {
                 NavigationLink { TodayLayoutView() } label: { Label(tr("Customise Today"), systemImage: "rectangle.3.group") }
                 NavigationLink { SleepGoalView() } label: { Label(tr("Sleep goal and wake times"), systemImage: "bed.double") }
                 NavigationLink { HeartZonesView() } label: { Label(tr("Heart rate zones"), systemImage: "heart.text.square") }
+                NavigationLink { BandAlertsView() } label: { Label { Text(tr("Band alerts")) } icon: { Image(systemName: "waveform").accessibilityHidden(true) } }
                 NavigationLink { CoachMemoryView() } label: { Label { Text(tr("What Coach remembers")) } icon: { Image(systemName: "brain").accessibilityHidden(true) } }
                 Button { CoachPage.resetTips(); tipsReset = true } label: {
                     Label { Text(tr(tipsReset ? "Page tips will show again" : "Show page tips again")) } icon: { Image(systemName: "lightbulb").accessibilityHidden(true) }

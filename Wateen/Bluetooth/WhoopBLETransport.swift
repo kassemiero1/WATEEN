@@ -266,8 +266,10 @@ final class WhoopBLETransport: NSObject, ObservableObject, BandTransport, @unche
     func send(_ command: BandCommand) async throws {
         try await withCheckedThrowingContinuation { (c: CheckedContinuation<Void, Error>) in
             DispatchQueue.main.async { [self] in
-                if benchmark { c.resume(throwing: BandError.listenOnly); return }
-                guard let p = peripheral, p.state == .connected, let ch = chars[WhoopUUID.command], helloSent else {
+                // Benchmark: only a buzz (and its stop) may go out, and only if the person allowed it.
+                let buzzOnly = benchmark && BandBuzzer.mayBuzzInBenchmark(command)
+                if benchmark && !buzzOnly { c.resume(throwing: BandError.listenOnly); return }
+                guard let p = peripheral, p.state == .connected, let ch = chars[WhoopUUID.command], helloSent || buzzOnly else {
                     c.resume(throwing: BandError.notConnected); return
                 }
                 let seq = nextSequence()
@@ -488,6 +490,7 @@ final class WhoopBLETransport: NSObject, ObservableObject, BandTransport, @unche
             return
         }
         if !isHello && p.kind != .console { BandStore.shared.logRaw(p.raw, channel: channel) }
+        if p.kind == .event || p.kind == .console { BandTaps.observe(p) }
 
         switch p.kind {
         case .commandResponse:
