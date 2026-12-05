@@ -96,6 +96,9 @@ final class ArabicAuditTests: XCTestCase {
         "Health Monitor", "HRV, CV and recovery", "How Healthspan helps", "Estimate your VO2 max", "Podcast:",
         "Daily wear unlocks", "10 Whoop features"]
 
+    static let iconNames: Set<String> = ["lungs", "dumbbell", "drop", "target", "waveform", "gearshape", "scalemass",
+        "brain", "lightbulb", "sparkle", "sparkles", "stopwatch", "hourglass", "powersleep", "flame", "bolt", "heart"]
+
     /// Text drawn by iOS itself (emoji keyboard, share sheet), not by Wateen.
     static let systemUI = ["فئة ", "مثلاً صحن كبسة", "Search Emoji", "FREQUENTLY USED", "SMILEYS & PEOPLE", "More", "Reminders", "Save to Files"]
 
@@ -189,6 +192,13 @@ final class ArabicAuditTests: XCTestCase {
         if text.range(of: #"^[a-z0-9]+(\.[a-z0-9]+)+$"#, options: .regularExpression) != nil { return [] }
         if text.hasPrefix("شريط تمرير") { return [] }
         if systemUI.contains(where: { text.hasPrefix($0) }) { return [] }
+        // Icon and image names: XCUITest still lists decorative images by name even when
+        // they're hidden from VoiceOver, so they aren't text a person sees or hears.
+        if iconNames.contains(text.lowercased()) || text.hasPrefix("intro-") { return [] }
+        // Day cells of iOS's own calendar popup ("الأحد، ١٢ جمادى الآخرة").
+        if text.range(of: #"^(الأحد|الاثنين|الثلاثاء|الأربعاء|الخميس|الجمعة|السبت)، [٠-٩]+ "#, options: .regularExpression) != nil { return [] }
+        // Swift Charts' own axis descriptions ("من ٠ إلى ١٠") use the system digits.
+        if text.hasPrefix("من ⁨") && text.contains("إلى ⁨") && text.count < 60 { return [] }
         // Scientific sources ("Watson NF et al. Sleep, 2015") are cited in their original English.
         if text.range(of: #"\. .*, (19|20)[0-9]{2}$"#, options: .regularExpression) != nil || text.hasSuffix("BMC Women") { return [] }
         if whoopTitles.contains(where: { text.contains($0) }) { return [] }

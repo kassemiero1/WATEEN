@@ -283,7 +283,7 @@ final class ButtonCrawlTests: XCTestCase {
             if lang == "ar" {
                 var found = ArabicAuditTests.problems(in: t)
                 // iOS draws the open calendar with the device's own digits; Wateen can't change them.
-                if place.contains("منتقي التاريخ والوقت") || place.contains("Date Picker") { found.removeAll { $0 == "Arabic-Indic digits" } }
+                if place.contains("منتقي التاريخ") || place.contains("Date Picker") { found.removeAll { $0 == "Arabic-Indic digits" } }
                 problems += found
             }
             if !problems.isEmpty {
