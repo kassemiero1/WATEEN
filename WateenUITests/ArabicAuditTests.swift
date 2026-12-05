@@ -100,7 +100,7 @@ final class ArabicAuditTests: XCTestCase {
         "brain", "lightbulb", "sparkle", "sparkles", "stopwatch", "hourglass", "powersleep", "flame", "bolt", "heart"]
 
     /// Text drawn by iOS itself (emoji keyboard, share sheet), not by Wateen.
-    static let systemUI = ["فئة ", "مثلاً صحن كبسة", "Search Emoji", "FREQUENTLY USED", "SMILEYS & PEOPLE", "More", "Reminders", "Save to Files", "Save Password", "Securely store your password", "Save", "Not Now", "copy", "Vertical scroll bar", "Horizontal scroll bar"]
+    static let systemUI = ["فئة ", "مثلاً صحن كبسة", "Search Emoji", "FREQUENTLY USED", "SMILEYS & PEOPLE", "More", "Reminders", "Save to Files", "Save Password", "Securely store your password", "Vertical scroll bar", "Horizontal scroll bar"]
 
     var outDir: URL {
         let home = ProcessInfo.processInfo.environment["SIMULATOR_HOST_HOME"] ?? NSTemporaryDirectory()
@@ -195,6 +195,7 @@ final class ArabicAuditTests: XCTestCase {
         // Icon and image names: XCUITest still lists decorative images by name even when
         // they're hidden from VoiceOver, so they aren't text a person sees or hears.
         if text.hasSuffix(".csv") { return [] }   // file names
+        if ["Save", "Not Now", "copy"].contains(text) { return [] }   // iOS password and share sheets
         if iconNames.contains(text.lowercased()) || text.hasPrefix("intro-") { return [] }
         // Day cells of iOS's own calendar popup ("الأحد، ١٢ جمادى الآخرة").
         if text.range(of: #"^(الأحد|الاثنين|الثلاثاء|الأربعاء|الخميس|الجمعة|السبت)، [٠-٩]+ "#, options: .regularExpression) != nil { return [] }
