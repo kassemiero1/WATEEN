@@ -131,12 +131,20 @@ A redesign is not done if any of these comes back.
 
 ---
 
+## M1 repairs (5 Dec 2026, commit 32572d6, device check pending)
+### R32. Today dates restored (was O1)
+- Gregorian date and, with the Hijri switch on, the Hijri date (with the user's adjustment) under the wordmark; follows the day picker. File: `Features/Today/TodayView.swift` (`dateLine`).
+### R33. Backup includes Journal and Lab results (was O2)
+- `journal.json` and `labs.json` go in `extra/` inside the backup; restore writes them back with file protection and reloads Journal. Manifest stays v1, old backups still restore. File: `Services/Backup.swift`.
+### R34. Today's lost cards restored (was O3)
+- Today's briefing (recovery evidence, caffeine still active, water/kcal logged, bedtime and coffee cutoff), "How your body responded" (measured, one event is not a pattern), body card (live HR or resting HR, HRV, usual range; opens Vitals), Coach bar line from build 158, first-visit Coach tip. Timeline still hidden by default (unchanged; switch in Customise Today).
+### R35. Customise Today switches all work (was O4)
+- Lists only sections that exist on Today: briefing, responses, body, fuel, timeline. Quick log lives in the + menu, always shown. File: `Features/Settings/TodayLayout.swift`.
+### R36. Intros only on the visible tab (was O5)
+- `tabVisible` environment value; FeatureIntro shows only when its tab is on screen. Files: `Features/Intro/IntroView.swift`, `App/WateenApp.swift`.
+
 ## Open problems (not repaired yet, found in this audit or earlier)
-- O1. Hijri date not displayed anywhere since build 189; Hijri switch has no effect.
-- O2. Backup misses `journal.json` and `labs.json`.
-- O3. Today lost: briefing, "How your body responded", live HR / usual range, page coach, dates. Timeline hidden by default.
-- O4. Customise Today has 4 dead switches.
-- O5. Suspected: Nutrition/Lab intros fire at launch from hidden tabs.
+- O1-O5: repaired in M1 (R32-R36).
 - O6. Deep sleep under-counted on live-only nights (tuning).
 - O7. Band alarm and smart modes cannot reach the band in Benchmark mode.
 - O8. Learn search keyboard stays open when tapping the nav bar (minor).
