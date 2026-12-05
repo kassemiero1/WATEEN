@@ -431,7 +431,7 @@ final class WhoopBLETransport: NSObject, ObservableObject, BandTransport, @unche
             // Night 3: a band the Whoop app had just synced sent nothing new and
             // looked "locked". If history came through recently on this
             // firmware, silence most likely means nothing new, not a lock.
-                lock = .unlocked
+            if let last = UnlockWindow.lastUnlocked, now.timeIntervalSince(last) < 3 * 86400 {
                 if n > 0 { finishSync(records: n) } else { sync = .done(records: 0, at: now) }
             } else {
                 sync = .failed("The band didn't send history. Live heart rate still works.")
