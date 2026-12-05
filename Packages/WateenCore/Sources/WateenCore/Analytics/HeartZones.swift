@@ -39,7 +39,9 @@ public struct HeartZones: Sendable, Equatable, Codable {
     public static func maxHR(age: Int, userSet: Double?, highestSeen: Double?) -> Double {
         if let u = userSet, u >= 120, u <= 230 { return u }
         let formula = ageMax(age: age)
-        if let h = highestSeen, h > formula, h <= 230 { return h.rounded() }
+        // A seen peak only raises max HR a little: single-beat spikes (night 1
+        // showed 198) made zones and strain far too low.
+        if let h = highestSeen, h > formula, h <= 230 { return min(h, formula + 8).rounded() }
         return formula
     }
 

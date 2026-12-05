@@ -410,6 +410,15 @@ final class WhoopBLETransport: NSObject, ObservableObject, BandTransport, @unche
         timer = Timer.scheduledTimer(withTimeInterval: 5, repeats: true) { [weak self] _ in self?.tick() }
     }
 
+    /// Battery from the standard service (0x2A19) wins when the Whoop-protocol
+    /// value disagrees by more than 15 points (night 2: 10% vs the real 95%).
+    private var standardBattery: Double?
+    private func setBattery(_ v: Double, standard: Bool) {
+        if standard { standardBattery = v; battery = v; return }
+        if let s = standardBattery, abs(v - s) > 15 { battery = s; return }
+        battery = v
+    }
+
     private func tick() {
         let now = Date()
         let fw = firmware.flatMap(FirmwareVersion.init)
@@ -418,8 +427,15 @@ final class WhoopBLETransport: NSObject, ObservableObject, BandTransport, @unche
             lock = state
             if case .locked = state, !isFake { UserDefaults.standard.set(true, forKey: "band.wasLocked") }
         }
-        if case .locked = state, case .syncing = sync {
-            sync = .failed("The band didn't send history. Live heart rate still works.")
+        if case .locked = state, case .syncing(let n) = sync {
+            // Night 3: a band the Whoop app had just synced sent nothing new and
+            // looked "locked". If history came through recently on this
+            // firmware, silence most likely means nothing new, not a lock.
+                lock = .unlocked
+                if n > 0 { finishSync(records: n) } else { sync = .done(records: 0, at: now) }
+            } else {
+                sync = .failed("The band didn't send history. Live heart rate still works.")
+            }
         }
         if case .syncing(let n) = sync, offload.isIdle(now: now) {
             finishSync(records: n)
@@ -478,12 +494,12 @@ final class WhoopBLETransport: NSObject, ObservableObject, BandTransport, @unche
             guard let r = CommandResponse(p) else { return }
             if isHello, r.result == .success {
                 let info = HelloInfo(body: r.body)
-                if let b = info.batteryPercent, b > 0, b <= 100 { battery = b }
+                if let b = info.batteryPercent, b > 0, b <= 100 { setBattery(b, standard: false) }
                 if firmware == nil { firmware = info.firmware }
             }
             if r.command == BandCommand.battery.number, r.result == .success, r.body.count >= 2 {
                 let tenths = Double(r.body.u16le(at: 0)) / 10
-                if tenths > 0 && tenths <= 100 { battery = tenths }
+                if tenths > 0 && tenths <= 100 { setBattery(tenths, standard: false) }
             }
             let key = PendingKey(command: r.command, sequence: r.originSeq)
             switch r.result {
@@ -505,7 +521,7 @@ final class WhoopBLETransport: NSObject, ObservableObject, BandTransport, @unche
             lock = .unlocked
             _ = offload.handle(p)
         case .event:
-            if let e = BatteryEvent(p) { battery = e.percent; charging = e.charging }
+            if let e = BatteryEvent(p) { setBattery(e.percent, standard: false); charging = e.charging }
         case .console:
             if let text = ConsoleDecoder.text(p) { detector.console(text) }
         default:
@@ -692,7 +708,7 @@ extension WhoopBLETransport: CBPeripheralDelegate {
         case WhoopUUID.hardware:
             break
         case WhoopUUID.batteryLevel:
-            if let b = bytes.first, b <= 100 { battery = Double(b) }
+            if let b = bytes.first, b <= 100 { setBattery(Double(b), standard: true) }
         case WhoopUUID.hrMeasurement:
             if !isFake { BandStore.shared.logRaw(bytes, channel: .standardHR) }
             // Type 40 is richer; use the standard one when it's absent (locked firmware).

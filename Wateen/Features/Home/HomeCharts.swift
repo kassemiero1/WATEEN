@@ -44,7 +44,7 @@ struct StressHomeCard: View {
                     PendingNote(text: "Stress shows here once the band has a few minutes of still heart rate today.")
                 }
                 if !insights.baseline.isReady {
-                    CalibrationBar(done: max(0, 4 - insights.calibrationNightsLeft), total: 4,
+                    CalibrationBar(done: max(0, 3 - insights.calibrationNightsLeft), total: 3,
                                    text: tr("Wear the band to sleep tonight to calibrate"))
                 }
             }

@@ -205,8 +205,9 @@ final class AnalyticsTests: XCTestCase {
         XCTAssertLessThan(StrainScore(epochs: rest, restingHR: 55, age: 30, female: false).strain, 0.5)
         let run = (0..<120).map { Epoch(start: start.addingTimeInterval(Double($0) * 30), bpm: 160, rr: [], movement: 0.5, steps: 5, skinTemp: nil, motion: .wake) }
         let s = StrainScore(epochs: run, restingHR: 55, age: 30, female: false)
-        XCTAssertGreaterThan(s.strain, 6)
-        XCTAssertLessThan(s.strain, 12)
+        // An hour at ~80 % of reserve: Whoop puts this around 13-16 (scale recalibrated 5 Dec 2026).
+        XCTAssertGreaterThan(s.strain, 12)
+        XCTAssertLessThan(s.strain, 17)
         // 160 bpm with rest 55 and max 187 is 80 % of reserve minus a little: zone 3.
         XCTAssertEqual(s.zoneMinutes[2], 60, accuracy: 0.01)
     }

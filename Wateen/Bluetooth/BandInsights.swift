@@ -164,7 +164,12 @@ final class BandInsights: ObservableObject {
         let from = max(dayStart, night?.outOfBed ?? dayStart)
         let dayEpochs = epochs.filter { $0.start >= from }
         let resting = night?.restingHR ?? baseline.restingHR?.mean ?? 60
-        if let top = epochs.compactMap(\.bpm).max() { ZoneSettings.noteHighest(top) }
+        // Highest heart rate held for 2 minutes (4 epochs), so one bad beat can't raise max HR.
+        let bpms = epochs.map(\.bpm)
+        if bpms.count >= 4, let top = (0...(bpms.count - 4)).compactMap({ i -> Double? in
+            let w = bpms[i..<(i + 4)].compactMap { $0 }
+            return w.count == 4 ? w.min() : nil
+        }).max() { ZoneSettings.noteHighest(top) }
         // Zones use the usual resting HR (steadier than one night's).
         let zones = ZoneSettings.zones(restingHR: (baseline.restingHR?.mean ?? resting).rounded(), age: age)
         let strain: StrainScore? = dayEpochs.compactMap(\.bpm).count >= 20

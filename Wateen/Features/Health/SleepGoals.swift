@@ -125,7 +125,7 @@ struct SleepScoreCard: View {
         let nights = insights.recentNights
         let score = insights.night.map { SleepScore(night: $0, previous: Array(nights.dropLast()), needHours: need) }
         let naps = insights.nap.map { [$0] } ?? []
-        let debt = SleepDebt.hours(nights: nights, needHours: baseNeed, naps: naps)
+        let debt = SleepDebt.hours(nights: nights, needHours: baseNeed, naps: naps, count: 3)
         Card {
             VStack(alignment: .leading, spacing: Spacing.s) {
                 HStack {
@@ -144,7 +144,7 @@ struct SleepScoreCard: View {
                 part("Efficiency", score.map { $0.efficiency }, weight: "25%")
                 Divider().overlay(.wSeparator)
                 HStack {
-                    Label(tr("Sleep debt, 7 nights"), systemImage: "hourglass").font(.subheadline).foregroundStyle(.wText)
+                    Label(tr("Sleep debt, 3 nights"), systemImage: "hourglass").font(.subheadline).foregroundStyle(.wText)
                     Spacer()
                     Text(nights.isEmpty ? "—" : debt.hoursMinutes.displayDigits).font(.subheadline.weight(.semibold)).monospacedDigit()
                 }

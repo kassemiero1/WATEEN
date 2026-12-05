@@ -129,6 +129,9 @@ private struct TodayContent: View {
             if celebrate == nil, let m = StreakCelebration.due(streak: ach.streak) { celebrate = m }
         }
         .onChange(of: now) {
+            // Night 3: with the app left open all night, sleep debt and tonight's
+            // need stayed on yesterday's numbers. Re-score every 10 minutes.
+            if now.timeIntervalSince(insights.updated ?? .distantPast) > 600 { insights.refresh() }
             responses.evaluate(entries.filter { $0.kind != .water && $0.date > now.addingTimeInterval(-86400) }.map(\.date))
             if let z = insights.strain?.zoneMinutes { ZoneLog.record(z) }
         }

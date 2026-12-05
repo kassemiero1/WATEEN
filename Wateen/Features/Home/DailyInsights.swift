@@ -159,7 +159,7 @@ enum DailyInsights {
         .init(id: "ramadan-sleep", title: "Split sleep in Ramadan", body: "Your core sleep was short. A nap after Dhuhr helps fill the gap.", priority: 77) { c in
             c.ramadan && (c.asleepHours ?? 9) < 5.5 ? "" : nil },
         // Fallbacks, so the card always has something useful.
-        .init(id: "calibrating", title: "Getting to know you", body: "Wear the band to sleep tonight. Recovery becomes fully personal after 4 nights.", priority: 5) {
+        .init(id: "calibrating", title: "Getting to know you", body: "Wear the band to sleep tonight. Recovery becomes fully personal after 3 nights.", priority: 5) {
             !$0.baselineReady ? "" : nil },
         .init(id: "plan-tonight", title: "Plan tonight's sleep", body: "Open the Sleep planner to see when to go to bed for tomorrow's goal.", priority: 2) { _ in "" },
     ]

@@ -107,6 +107,8 @@ public struct StrainScore: Sendable, Equatable {
     public let zoneMinutes: [Double]
     public let maxHR: Double
     public let zones: HeartZones
+    /// TRIMP that gives about 13 of 21 (63 % of the way).
+    public static let scale = 110.0
 
     /// - Parameter zones: the user's zones; nil uses resting HR and the age formula.
     public init(epochs: [Epoch], restingHR: Double, age: Int, female: Bool, zones: HeartZones? = nil) {
@@ -125,7 +127,9 @@ public struct StrainScore: Sendable, Equatable {
             if let i = z.zone(for: hr) { mins[i] += minutes }
         }
         trimp = t
-        strain = (21 * (1 - exp(-t / 250)) * 10).rounded() / 10
+        // Scale recalibrated 5 Dec 2026 against Whoop on Mazen's band: with 250
+        // Wateen read about half of Whoop's day strain (1.5 vs 4.5, 4.8 vs 9.1).
+        strain = (21 * (1 - exp(-t / StrainScore.scale)) * 10).rounded() / 10
         zoneMinutes = mins
     }
 

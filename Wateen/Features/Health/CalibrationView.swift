@@ -29,14 +29,18 @@ enum CalibrationPlan {
 struct CalibrationCard: View {
     let nights: Int
     var body: some View {
-        let goal = 60
+        // One countdown everywhere: the next thing that unlocks (night 1 showed
+        // "3 more nights", "2 more nights" and "1 of 60" side by side).
+        let next = CalibrationPlan.milestones.first { $0.nights > nights }
+        let goal = next?.nights ?? 60
         HStack(spacing: Spacing.m) {
             GradientRing(progress: min(1, Double(nights) / Double(goal)), stops: CategoryGradient.ai, size: 54, lineWidth: 6) {
                 Text("\(min(nights, goal))".displayDigits).font(.subheadline.bold())
             }
             VStack(alignment: .leading, spacing: 2) {
                 Text("Getting to know you").font(.body.weight(.semibold)).foregroundStyle(.wText)
-                Text(tr("%lld of %lld nights. Each night unlocks more.", min(nights, goal), goal)).font(.caption).foregroundStyle(.wText2)
+                Text(next.map { tr("%lld of %lld nights to %@.", min(nights, goal), goal, tr($0.title)) } ?? tr("Fully calibrated."))
+                    .font(.caption).foregroundStyle(.wText2)
             }
             Spacer()
             Image(systemName: "chevron.forward").font(.footnote.weight(.semibold)).foregroundStyle(.wText3)

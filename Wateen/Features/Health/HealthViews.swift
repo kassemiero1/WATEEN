@@ -246,7 +246,9 @@ struct SleepView: View {
     /// Skin temperature against your normal (as on the approved Sleep screen),
     /// or the reading itself until there's a baseline.
     private var skinTempText: String? {
-        guard let t = insights.night?.skinTemp else { return nil }
+        // Live-only nights hear only the heart-rate stream; a temperature there
+        // can't be trusted (night 1 showed 33.3°), so it's hidden.
+        guard insights.night?.liveOnly != true, let t = insights.night?.skinTemp else { return nil }
         guard let base = insights.baseline.skinTemp else { return Fmt.decimal(t) + "°" }
         return Fmt.signed(t - base) + "°"
     }
@@ -265,7 +267,7 @@ struct SleepView: View {
                 RingCenter(value: night.map { clock($0.asleepMinutes) }, label: "asleep")
             }
 
-            CalibrationStrip(goal: 3, done: insights.recentNights.count,
+            CalibrationStrip(goal: 3, done: 3 - insights.calibrationNightsLeft,
                              text: "Wear the band to sleep for %lld more nights to learn your sleep need and regularity.")
 
             AICard {
@@ -316,7 +318,7 @@ struct SleepView: View {
             HStack(spacing: Spacing.xs) {
                 // As on the approved Sleep screen: breathing, lowest HR, skin temp vs your normal.
                 StatTile(value: insights.respiratoryRate.map { Fmt.decimal($0) }, label: "Breaths / min")
-                StatTile(value: night?.restingHR.map { Fmt.bpm($0) }, label: "Lowest HR")
+                StatTile(value: night?.restingHR.map { Fmt.bpm($0) }, label: "Resting HR")
                 StatTile(value: skinTempText, label: "Skin temp")
             }
 
@@ -329,7 +331,7 @@ struct SleepView: View {
             Card {
                 VStack(spacing: Spacing.xs) {
                     needRow("Your baseline", baseNeed.hoursMinutes)
-                    needRow("Yesterday's strain", insights.strain.map { Fmt.decimal($0.strain) })
+                    needRow("Today's strain so far", insights.strain.map { Fmt.decimal($0.strain) })
                     needRow("Sleep debt, 3 nights", insights.recentNights.isEmpty ? nil : debt.hoursMinutes)
                     Divider().overlay(.wSeparator)
                     needRow("Tonight's need", insights.sleepNeedHours?.hoursMinutes, bold: true)
