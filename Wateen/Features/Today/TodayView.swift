@@ -94,9 +94,6 @@ private struct TodayContent: View {
                         healthTile
                         stressTile
                     }
-                    if !hideBriefing { briefingCard(today: today, water: water, kcal: kcal) }
-                    if !hideResponses { responsesCard(today: today) }
-                    if !hideBody { bodyCard }
                     if missedNight { missedNightCard }
                     if !insights.baseline.isReady { calibrationCard }
 
@@ -111,6 +108,11 @@ private struct TodayContent: View {
                     askBar
                     activitiesCard
                     tonightCard
+                    // Wateen's own day cards (restored in M1) sit under My Day, so the
+                    // top of Home follows WHOOP's order: rings, insight, monitors, My Day.
+                    if !hideBriefing { briefingCard(today: today, water: water, kcal: kcal) }
+                    if !hideResponses { responsesCard(today: today) }
+                    if !hideBody { bodyCard }
                     if !hideFuel { fuelCard(kcal: kcal, protein: protein, water: water, logger: logger) }
 
                     WSectionTitle(title: "My dashboard") {
