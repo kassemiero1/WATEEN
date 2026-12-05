@@ -5,7 +5,7 @@ Baseline `c780dba` (build 189). Every milestone works on a `claude/…` branch w
 until Mazen says to publish (a push to `main` releases a build). Each milestone ends with the regression
 checklist and the CI audit + crawl (EN + AR) as the last step, text-only report.
 
-Dependency order: M1 → M2 → M3 → M4 → M5 → M6 → M8. M7 only if Mazen puts it back in scope.
+Dependency order: M1 → M2 → M3 → M4 → M5 → M6 → M8. M7 dropped (Mazen, 5 Dec).
 M2 also depends on the WHOOP reference library (other thread) for measured sizes.
 
 ---
@@ -51,7 +51,7 @@ M2 also depends on the WHOOP reference library (other thread) for measured sizes
 - Band nights with PR 9 reconnect, battery, nothing-new vs locked, alarm + stop, band alerts, double-tap, Apple Health, widgets, Siri, backup/restore on device. Results into the register and the Whoop-vs-Wateen log.
 - Blocked by: Mazen's time and the Whoop membership (ends 1 Jan 2027).
 
-## M7. Environmental health (ONLY if Mazen puts it back in scope, Q1)
+## M7. Environmental health: REMOVED (Mazen, 5 Dec: "I removed them"). Kept for the record only.
 - Weather, feels-like, humidity, wind, UV, air quality, dust, daylight, sunrise/sunset, correlations with sleep/recovery/HR/HRV/strain/hydration.
 - Needs: a data source (Apple WeatherKit needs a paid developer account; free options such as Open-Meteo), location permission, a new privacy decision. Correlations reuse `Core/Analytics/Patterns.swift`.
 
@@ -61,6 +61,6 @@ M2 also depends on the WHOOP reference library (other thread) for measured sizes
 ---
 
 ## Open decisions for Mazen
-- Q1. Weather, sunrise/sunset/daylight and environmental health were removed (27 Nov) and deferred (1 Dec); the new directive lists them. Back in scope (M7), or stay out?
+- Q1. Weather, sunrise/sunset/daylight and environmental health were removed (27 Nov) and deferred (1 Dec); the new directive lists them. Back in scope (M7), or stay out? **Answered 5 Dec: stay out.**
 - Q2. WHOOP is dark only, but the directive requires light and dark. Keep a light mode derived from the WHOOP look (recommended), or go dark-only?
 - Q3. Intro art: build 189 uses crops of WHOOP's own intro art; the directive says no proprietary assets and the repo is public. Replace with Wateen-made art (recommended), or keep WHOOP-derived art?

@@ -6,6 +6,10 @@ affected, tests run, results, remaining risks.
 
 ---
 
+## 2026-12-05 · DOCS · Weather and environmental health marked REMOVED
+- What: Mazen answered Q1 ("No dont include them i removed them"). Register, audit, roadmap (M7 dropped), requirements, traceability, progress and handover updated.
+- Application source changed: none.
+
 ## 2026-12-05 · DOCS · Audit baseline (branch `claude/project-thread-5iaeg8`)
 - What: added `docs/WATEEN_PROJECT_AUDIT.md`, `WATEEN_MASTER_FEATURE_REGISTER.md`, `WATEEN_REPAIRED_ISSUES.md`,
   `WATEEN_DESIGN_BASELINE.md`, `WATEEN_REGRESSION_CHECKLIST.md`, `WATEEN_TRACEABILITY_MATRIX.md`,

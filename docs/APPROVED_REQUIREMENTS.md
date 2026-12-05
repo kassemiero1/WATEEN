@@ -14,7 +14,7 @@ Status: IMPLEMENTED / PARTIAL / NOT STARTED / REMOVED / SUPERSEDED. Evidence: re
 | REQ-004 | Digits 123 / ١٢٣ choice, default 123 | 29 Nov | Must | all | LANG-2 | IMPLEMENTED | H3 |
 | REQ-005 | Arabic rules: product names kept (Apple Health), short standard statuses (متصل/غير متصل/غير متاح), dialect for conversational text | 28 Nov | Must | all | LANG-1 | IMPLEMENTED | R28 |
 | REQ-006 | Light and dark mode both | 27 Nov, 5 Dec | Must | all | LANG-5 | PARTIAL (see C2) | design baseline |
-| REQ-007 | Weather removed (incl. sunrise/sunset/daylight on Today); no location for weather | 27 Nov | — | Today | — | REMOVED | conflict C1 |
+| REQ-007 | Weather removed (incl. sunrise/sunset/daylight on Today); no location for weather | 27 Nov | — | Today | — | REMOVED | C1 resolved: Mazen confirmed 5 Dec 2026: keep out |
 | REQ-008 | Prayer times removed | 27 Nov | — | — | — | REMOVED | |
 | REQ-009 | Circadian light advice dropped | 28 Nov | — | — | — | REMOVED | |
 | REQ-010 | Gregorian + Hijri date on Today | 27 Nov | Must | Today | TODAY-12 | **BROKEN in 189** | F2, O1 |
@@ -46,6 +46,6 @@ Status: IMPLEMENTED / PARTIAL / NOT STARTED / REMOVED / SUPERSEDED. Evidence: re
 | REQ-036 | Separate preview first for each new/redesigned piece, then app code after approval | 28 Nov | Must | process | | ONGOING | |
 
 ## Conflicts needing a decision
-- C1. REQ-007/008 (weather, sun removed; environmental deferred 1 Dec) vs the 5 Dec directive listing weather, daylight, sunrise/sunset and environmental health. → Roadmap Q1.
-- C2. REQ-024 (look like WHOOP, which is dark-only) vs REQ-006 (light and dark). → Roadmap Q2.
-- C3. REQ-028 intro art from WHOOP recordings vs directive "no proprietary assets" (repo is public). → Roadmap Q3.
+- C1. REQ-007/008 (weather, sun removed; environmental deferred 1 Dec) vs the 5 Dec directive listing weather, daylight, sunrise/sunset and environmental health. **Resolved 5 Dec: Mazen said keep them out ("I removed them").** Was → Roadmap Q1.
+- C2. REQ-024 (look like WHOOP, which is dark-only) vs REQ-006 (light and dark). **Resolved 5 Dec: Mazen said keep them out ("I removed them").** Was → Roadmap Q2.
+- C3. REQ-028 intro art from WHOOP recordings vs directive "no proprietary assets" (repo is public). **Resolved 5 Dec: Mazen said keep them out ("I removed them").** Was → Roadmap Q3.

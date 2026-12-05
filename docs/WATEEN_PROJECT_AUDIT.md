@@ -172,12 +172,12 @@ The new directive lists these as product features. The code and the owner's earl
 
 | Item | Status | Owner decision |
 |---|---|---|
-| Live weather, temperature, feels-like, humidity, wind | PLANNED (not in code) | Weather REMOVED 27 Nov 2026 |
-| Sunrise, sunset, daylight | PLANNED (sun math kept only for Ramadan iftar default) | REMOVED from UI 27 Nov 2026 |
-| UV, air quality, dust, environmental correlations | PLANNED (not in code) | Environmental health DEFERRED 1 Dec 2026 |
+| Live weather, temperature, feels-like, humidity, wind | REMOVED (not in code) | Weather REMOVED 27 Nov 2026 |
+| Sunrise, sunset, daylight | REMOVED (sun math kept only for Ramadan iftar default) | REMOVED from UI 27 Nov 2026 |
+| UV, air quality, dust, environmental correlations | REMOVED (not in code) | Environmental health DEFERRED 1 Dec 2026 |
 | Prayer times | Not in directive; REMOVED 27 Nov 2026 | Stay removed unless asked |
 
-These are recorded as PLANNED and are not being built until the owner confirms they are back in scope.
+**Resolved 5 Dec 2026: Mazen said keep them out ("I removed them"). They are REMOVED, not planned.**
 
 ### 8.3b WHOOP reference library (verified, not redone)
 A separate thread is building it on the Mac at `~/Desktop/WATEEN/WHOOP-REFERENCE` (read-only check on
@@ -210,7 +210,7 @@ A separate thread is building it on the Mac at `~/Desktop/WATEEN/WHOOP-REFERENCE
    (being built in a separate thread): Sleep, Recovery, Strain, Health first (still in the old layout),
    then sizes (~20-25% too large), buttons (lighter than the glass capsules), intro art.
    One screen per change, each checked against the regression checklist.
-5. Only after the owner confirms scope: environmental health / weather.
+5. Weather and environmental health: out of scope (Mazen, 5 Dec).
 
 ## 10. Security and privacy (static review)
 - No accounts, no analytics, no Wateen server. Health data stays on the iPhone except where the user turns on:

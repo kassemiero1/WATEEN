@@ -214,8 +214,8 @@ Paths are relative to the repo root. `Core/` means `Packages/WateenCore/Sources/
 ---
 
 ## E. Environmental health intelligence
-- Temperature, feels-like, humidity, wind, UV, air quality, dust, daylight, sunrise/sunset, environmental correlations: **PLANNED. Not in code.**
-- Owner history: weather and sun display REMOVED 27 Nov 2026; environmental health DEFERRED 1 Dec 2026. Listed again in the 5 Dec directive. Do not build until the owner confirms scope.
+- Temperature, feels-like, humidity, wind, UV, air quality, dust, daylight, sunrise/sunset, environmental correlations: **REMOVED. Not in code. Mazen confirmed 5 Dec 2026: keep them out.**
+- Owner history: weather and sun display REMOVED 27 Nov 2026; environmental health DEFERRED 1 Dec 2026. Listed again in the 5 Dec directive, then Mazen said "I removed them" (5 Dec). Do not build.
 - Only remnant: `Core/Sky/SunTimes.swift` + `SolarMath.swift`, used for the Ramadan iftar default (Riyadh sunset).
 
 ---
@@ -234,7 +234,7 @@ Paths are relative to the repo root. `Core/` means `Packages/WateenCore/Sources/
 - Gregorian date pickers pinned (fix R23).
 
 ### F3. Live weather
-- PLANNED. Removed 27 Nov 2026 by owner (see E).
+- REMOVED (confirmed 5 Dec). Removed 27 Nov 2026 by owner (see E).
 
 ### F4. Ramadan mode
 - Status: NOT VERIFIED (logic in `Core/Ramadan/Ramadan.swift`; Ramadan not active now). Auto by Hijri or on/off; user suhoor/iftar; iftar default Riyadh sunset. Today Ramadan card, fasting Live Activity. Intro set `ra`.
@@ -303,8 +303,8 @@ Paths are relative to the repo root. `Core/` means `Packages/WateenCore/Sources/
 ## Removed by owner decision (do not restore without asking)
 | Feature | Removed | Note |
 |---|---|---|
-| Weather on Today | 27 Nov 2026 | Directive now lists it; awaiting confirmation |
-| Sunrise/sunset/daylight, sky arc | 27 Nov 2026 | Same |
+| Weather on Today | 27 Nov 2026 | Re-confirmed removed 5 Dec |
+| Sunrise/sunset/daylight, sky arc | 27 Nov 2026 | Re-confirmed removed 5 Dec |
 | Prayer times | 27 Nov 2026 | |
 | Circadian light advice | 28 Nov 2026 | |
 | Whoop membership countdown card | 29 Nov 2026 | commit 128c14e |

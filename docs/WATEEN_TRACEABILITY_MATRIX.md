@@ -39,4 +39,4 @@ Result: PASS (unit) = CI unit test; CRAWL = simulator tap crawl; DEVICE = Mazen'
 | Claude connector (B9) | PR 8 | Settings > Claude | `F/Settings/ClaudeSection` | `S/ClaudeExport` | Cloudflare Worker | 90 days upload | — | NOT RUN |
 | Widgets / Live Activities (F7) | 27 Nov | Home/Lock Screen | `WateenWidget/*` | `S/WidgetSync`, `S/LiveActivities` | App Group | snapshot | WIDGET-1/2 | NOT RUN |
 | Siri (F8) | 28 Nov | Shortcuts | `Wateen/Intents` | — | App Intents | `IntakeEntry` | SIRI-1 | NOT RUN |
-| Weather / environmental (E) | C1 | — | — | — | — | — | — | PLANNED (removed/deferred) |
+| Weather / environmental (E) | REQ-007 | — | — | — | — | — | — | REMOVED (Mazen 5 Dec) |

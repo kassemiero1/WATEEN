@@ -13,14 +13,14 @@ Updated: 5 Dec 2026.
 | M4 Nutrition, Coach, Lab | NOT STARTED | |
 | M5 Settings, onboarding, band, alarm, intros | NOT STARTED | Q3 for intro art |
 | M6 Device verification | BLOCKED | Needs Mazen and the band |
-| M7 Environmental health | BLOCKED | Needs Q1 |
+| M7 Environmental health | REMOVED | Mazen 5 Dec: keep weather and environmental features out |
 | M8 Final QA, release, handover | NOT STARTED | |
 
 ## Completed
 - Read-only audit of `c780dba`, six core docs plus traceability, requirements, roadmap, progress, handover, QA and readiness skeletons.
 
 ## Current
-- Waiting for approval of the audit and roadmap, and answers to Q1-Q3.
+- Waiting for approval of the audit and roadmap, and answers to Q2-Q3 (Q1 answered: weather/environmental stay out).
 
 ## Blockers
 - Visual rebuild waits for the WHOOP reference library (separate thread on the Mac; stage 1 done, per-screen notes in progress).
@@ -32,5 +32,5 @@ Updated: 5 Dec 2026.
 - Two design systems: every shared-component change touches many screens.
 
 ## Next actions
-1. Mazen approves or edits the roadmap and answers Q1-Q3.
+1. Mazen approves or edits the roadmap and answers Q2-Q3.
 2. Start M1 on a new branch.

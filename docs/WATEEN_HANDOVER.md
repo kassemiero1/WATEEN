@@ -5,7 +5,7 @@ Read this first in a new conversation. Updated 5 Dec 2026 after the audit (M0).
 ## State
 - Repo `github.com/kassemiero1/wateen` (public). `main` = `c780dba` = build 189 (released 5 Dec, release "latest"). Mazen rejected 189's design the same day.
 - Audit docs on branch `claude/project-thread-5iaeg8` (draft PR). No application source changed.
-- Waiting on Mazen: approval of `docs/PROJECT_ROADMAP.md` and answers to Q1 (weather/environment back?), Q2 (light mode?), Q3 (intro art).
+- Waiting on Mazen: approval of `docs/PROJECT_ROADMAP.md` and (Q1 answered 5 Dec: weather/environmental stay REMOVED) answers to Q2 (light mode?), Q3 (intro art).
 
 ## Architecture in one paragraph
 SwiftUI app (iOS 17+, XcodeGen `project.yml`) + `Packages/WateenCore` pure-logic package with 106 unit tests. Band via CoreBluetooth in `Wateen/Bluetooth/WhoopBLETransport.swift`; scores in `BandInsights` from WateenCore analytics; logs in SwiftData; band data as files in Application Support/`band/`; settings in UserDefaults. Root = 4 tab stacks + Coach sheet. Two UI kits coexist (old Atmosphere, new WHOOP kit in `Features/Home/HomeKit.swift`).
