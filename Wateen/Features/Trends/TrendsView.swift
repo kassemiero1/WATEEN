@@ -19,45 +19,115 @@ struct TrendsView: View {
             case .sixMonths: "6 months"
             }
         }
+        var short: String {
+            switch self {
+            case .week: "W"
+            case .month: "M"
+            case .sixMonths: "6M"
+            }
+        }
     }
 
+    @State private var page = 0   // 0 = the period ending today, -1 the one before…
+
     var body: some View {
-        Screen(title: "Trends") {
-            HStack {
+        let end = Fmt.calendar.date(byAdding: .day, value: page * period.rawValue, to: .now)!
+        let values = points.map(\.value)
+        let avg = Stats.mean(values)
+        // Rebuilt from WHOOP's Trend view (IMG_6386, 6444): centred title, metric
+        // dropdown, average headline with W/M/6M, date pager, one bar chart with AVG line.
+        ScrollView {
+            VStack(alignment: .leading, spacing: 18) {
                 Menu {
                     Picker(tr("Metric"), selection: $metric) {
                         ForEach(TrendMetric.allCases) { Text(tr($0.title)).tag($0) }
                     }
                 } label: {
-                    HStack(spacing: 4) {
-                        Text(tr(metric.title)).font(.title3.weight(.semibold))
-                        Image(systemName: "chevron.down").font(.footnote.weight(.semibold))
+                    HStack(spacing: 10) {
+                        Image(systemName: "chart.bar").font(.system(size: 15, weight: .light))
+                        Text(tr(metric.title)).trackedCaps(12)
+                        Spacer()
+                        Image(systemName: "chevron.down").font(.system(size: 14, weight: .semibold))
                     }
                     .foregroundStyle(.wText)
-                    .frame(minHeight: 44)
+                    .padding(.horizontal, 16).frame(height: 56)
+                    .background(Color(light: 0xE6E8EA, dark: 0x383F43), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
                 }
                 .accessibilityLabel(tr("Metric: %@", tr(metric.title)))
-                Spacer()
-                InfoButton(id: metric.info)
+
+                HStack(alignment: .top) {
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text(tr("Average")).trackedCaps(11, color: Palette.textSecondary)
+                        Text((avg.map(metric.format) ?? "—").displayDigits)
+                            .font(.system(size: 33, weight: .bold).width(.condensed)).monospacedDigit().foregroundStyle(.wText)
+                            .lineLimit(1).minimumScaleFactor(0.6)
+                    }
+                    Spacer()
+                    VStack(alignment: .trailing, spacing: 10) {
+                        PeriodSwitch(period: $period).onChange(of: period) { page = 0 }
+                        HStack(spacing: 12) {
+                            Button { page -= 1 } label: { Image(systemName: "chevron.backward") }
+                                .accessibilityLabel(tr("Earlier"))
+                            Text(rangeText(end: end)).trackedCaps(10.5)
+                            Button { page += 1 } label: { Image(systemName: "chevron.forward") }
+                                .disabled(page >= 0).accessibilityLabel(tr("Later"))
+                        }
+                        .font(.system(size: 13, weight: .semibold)).foregroundStyle(.wText)
+                        .environment(\.layoutDirection, .leftToRight)
+                    }
+                }
+
+                if let avg {
+                    Text(tr("Your average %@ over these %lld days was %@.", tr(metric.title).lowercased(), period.rawValue, metric.format(avg)).displayDigits)
+                        .font(.system(size: 14)).foregroundStyle(.wText)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+
+                TrendCard(metric: metric, points: points, period: period)
+
+                if points.contains(where: \.imported) {
+                    Text(tr("Faded points are from your Whoop export.")).font(.system(size: 12)).foregroundStyle(.wText3)
+                }
+
+                HighlightsSection()
             }
-
-            Picker(tr("Period"), selection: $period) {
-                ForEach(Period.allCases) { Text(tr($0.title)).tag($0) }
-            }
-            .pickerStyle(.segmented)
-
-            TrendCard(metric: metric, points: points, period: period)
-
-            if points.contains(where: \.imported) {
-                Text("Faded points are from your Whoop export.").font(.caption).foregroundStyle(.wText3)
-            }
-
-            HighlightsSection()
+            .padding(.horizontal, 16)
+            .padding(.bottom, 96)
         }
+        .whoopPage()
+        .detailNav("Trend view") { InfoButton(id: metric.info) }
         .pageCoach(.trends)
-        .task(id: "\(metric.rawValue)-\(period.rawValue)") {
-            points = TrendData.series(metric, days: period.rawValue)
+        .task(id: "\(metric.rawValue)-\(period.rawValue)-\(page)") {
+            points = TrendData.series(metric, days: period.rawValue, now: end)
         }
+    }
+
+    private func rangeText(end: Date) -> String {
+        let start = Fmt.calendar.date(byAdding: .day, value: -(period.rawValue - 1), to: end)!
+        return start.wFormatted(.dateTime.month(.abbreviated).day()) + " - " + end.wFormatted(.dateTime.month(.abbreviated).day().year(.twoDigits))
+    }
+}
+
+/// WHOOP's W / M / 6M switch (IMG_6386): 42 pt tall, dark track, lighter selected segment.
+struct PeriodSwitch: View {
+    @Binding var period: TrendsView.Period
+    var body: some View {
+        HStack(spacing: 0) {
+            ForEach(TrendsView.Period.allCases) { p in
+                Button { withAnimation(.snappy) { period = p } } label: {
+                    Text(tr(p.short)).trackedCaps(11)
+                        .frame(width: 58, height: 34)
+                        .background(period == p ? Color(light: 0xFFFFFF, dark: 0x2C3033) : .clear,
+                                    in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(tr(p.title))
+                .accessibilityAddTraits(period == p ? .isSelected : [])
+            }
+        }
+        .padding(4)
+        .background(Color(light: 0xE6E8EA, dark: 0x15191D), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+        .environment(\.layoutDirection, .leftToRight)
     }
 }
 
@@ -70,34 +140,28 @@ struct TrendCard: View {
         let values = points.map(\.value)
         let avg = Stats.mean(values)
         let sd = Stats.sd(values)
-        Card {
-            VStack(alignment: .leading, spacing: Spacing.s) {
-                HStack(alignment: .firstTextBaseline) {
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text("Average").capsLabel()
-                        Text(avg.map(metric.format) ?? "—").font(.title2.bold()).foregroundStyle(.wText)
-                    }
-                    Spacer()
+        VStack(alignment: .leading, spacing: Spacing.s) {
+                HStack {
                     stat("Lowest", values.min())
                     stat("Highest", values.max())
+                    Spacer()
                 }
                 if points.count >= 2 {
                     Chart {
                         if let avg, let sd, points.count >= 7 {
                             RectangleMark(xStart: .value("From", points.first!.day), xEnd: .value("To", points.last!.day),
                                           yStart: .value("Low", avg - sd), yEnd: .value("High", avg + sd))
-                                .foregroundStyle(Palette.ai.opacity(0.08))
+                                .foregroundStyle(Palette.textPrimary.opacity(0.05))
                         }
                         ForEach(points) { p in
                             if period == .sixMonths {
                                 LineMark(x: .value("Day", p.day, unit: .day), y: .value("Value", p.value))
-                                    .foregroundStyle(Palette.ai)
+                                    .foregroundStyle(Color(light: 0x5F84A6, dark: 0xAFC4D6))
                                     .interpolationMethod(.monotone)
                             } else {
                                 BarMark(x: .value("Day", p.day, unit: .day), y: .value("Value", p.value))
-                                    .foregroundStyle(CategoryGradient.diagonal(CategoryGradient.ai))
+                                    .foregroundStyle(Color(light: 0x5F84A6, dark: 0xAFC4D6))
                                     .opacity(p.imported ? 0.45 : 1)
-                                    .cornerRadius(4)
                             }
                         }
                         if let avg {
@@ -120,16 +184,15 @@ struct TrendCard: View {
                 } else {
                     PendingNote(text: "Not enough days yet for this metric. Wear the band, or import your Whoop data in Settings.")
                 }
-            }
         }
     }
 
     private func stat(_ label: String, _ v: Double?) -> some View {
-        VStack(alignment: .trailing, spacing: 2) {
-            Text(tr(label)).capsLabel()
+        VStack(alignment: .leading, spacing: 2) {
+            Text(tr(label)).trackedCaps(10, color: Palette.textSecondary)
             Text(v.map(metric.format) ?? "—").font(.subheadline.weight(.semibold)).foregroundStyle(.wText)
         }
-        .padding(.leading, Spacing.s)
+        .padding(.trailing, Spacing.m)
     }
 }
 
