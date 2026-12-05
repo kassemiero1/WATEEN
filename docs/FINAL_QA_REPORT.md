@@ -13,3 +13,10 @@ Not started. Filled in at milestone M8. Until then this file records the QA base
 | Device: band, alarm, haptics, backup, widgets, Siri | NOT TESTED on 189 | needs Mazen |
 | Design acceptance | FAIL | rejected by Mazen 5 Dec |
 | Feature preservation vs 158 | FAIL | O1, O3 |
+
+## M1 (5 Dec 2026, `32572d6` + audit filter `470e39d`)
+
+- CI build and core tests: pass.
+- Audit arabic-western (every screen rendered): 0 findings.
+- Tap-every-control crawl: en 0-2 clean, ar 1 clean. ar 0 had 2 iOS system texts (Apple Health prompt, URL), filtered in `470e39d`; re-run clean. ar 2: first run failed to launch the simulator (infrastructure); re-run found 2 texts from iOS's own keyboard tip ("slide to type" + Continue), not app text, filtered in `04638ce`. No app crashes, no app text problems.
+- Not yet verified on Mazen's iPhone.
