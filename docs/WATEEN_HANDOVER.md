@@ -14,7 +14,7 @@ SwiftUI app (iOS 17+, XcodeGen `project.yml`) + `Packages/WateenCore` pure-logic
 See the register. Logic is unit-tested; UI is simulator-crawled with demo data; real-device evidence exists only from build 158 nights 1-3 and the Apple Health install.
 
 ## Protected repairs
-`docs/WATEEN_REPAIRED_ISSUES.md` R1-R31. Open problems O1-O8.
+`docs/WATEEN_REPAIRED_ISSUES.md` R1-R31. R32-R36 (M1). Open problems O6-O8.
 
 ## How to work
 - Cloud container has no Swift/Xcode. Build = push a `claude/…` branch / PR → GitHub Actions `build.yml` (core tests + IPA). Never push to `main` without Mazen's go (it publishes a release).
@@ -23,7 +23,7 @@ See the register. Logic is unit-tested; UI is simulator-crawled with demo data; 
 - Mac (Intel 2017, OCLP Sequoia) cannot run current Xcode. WHOOP reference library: `~/Desktop/WATEEN/WHOOP-REFERENCE` (140 screenshots, 19 recordings; built by another thread).
 
 ## Next recommended task
-M1 in the roadmap (restore Today's lost functions, fix backup coverage), after approval.
+M1 is coded (commit 32572d6, R32-R36). Next: check the audit+crawl run 47538103785, report, then M2 (one design system, from the WHOOP reference library).
 
 ## Resume commands
 ```

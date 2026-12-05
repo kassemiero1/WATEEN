@@ -6,6 +6,15 @@ affected, tests run, results, remaining risks.
 
 ---
 
+## 2026-12-05 · BUG FIX + DATA · M1: restore what build 189 lost (commit 32572d6)
+- What: Today shows Gregorian + Hijri dates again; Today's briefing, "How your body responded" and the body card (live HR, HRV, usual range) are back; Today's Coach bar shows the page line; first-visit Coach tip on Today; Customise Today lists only real sections; backup includes Journal and Lab results; feature intros wait for their tab.
+- Why: audit findings O1-O5; roadmap approved by Mazen 5 Dec.
+- Files: `Features/Today/TodayView.swift`, `Features/Coach/PageCoach.swift` (`bar:` option, default unchanged), `Features/Settings/TodayLayout.swift`, `Services/Backup.swift`, `Features/Intro/IntroView.swift`, `App/WateenApp.swift`, `Resources/Extra.xcstrings`.
+- Calculations untouched (briefing reuses CaffeineModel, SleepPlanner, BandInsights as in build 158).
+- Data: backup format stays v1; old backups restore; new backups carry `extra/journal.json` and `extra/labs.json`.
+- Tests: CI build + core tests PASS (run 47537450869). Audit + crawl EN+AR: run 47538103785. Not verified on device.
+- Risks: Today is longer.
+
 ## 2026-12-05 · DOCS · Light mode and intro art decisions
 - What: Mazen answered Q2 (light mode stays) and Q3 (intro art from WHOOP, recreated in the same style where quality is bad). Requirements, roadmap, progress, handover updated; fixed C2/C3 lines that an earlier edit had wrongly marked.
 - Application source changed: none.
