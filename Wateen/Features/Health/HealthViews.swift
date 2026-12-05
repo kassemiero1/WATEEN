@@ -255,16 +255,43 @@ struct SleepView: View {
 
     var body: some View {
         let night = insights.night
-        Screen(title: "Sleep", glow: .sleep) {
-            Text("Last night").font(.footnote.weight(.semibold)).foregroundStyle(.wText2).padding(.top, -Spacing.xs)
+        let score = night.map { n in SleepScore(night: n, previous: Array(insights.recentNights.filter { $0.outOfBed < n.inBed }.suffix(4)),
+                                                needHours: insights.sleepNeedHours ?? baseNeed) }
+        // Rebuilt from WHOOP's Sleep page (IMG_6539-6556): centred TODAY, hero
+        // ring with sleep performance, 4 rated contributors, then last night.
+        ScrollView {
+          VStack(alignment: .leading, spacing: 16) {
+            HeroRing(progress: score?.score.map { Double($0) / 100 }, color: Palette.sleep,
+                     value: score?.score.map { "\($0)" }, unit: "%", label: "Sleep performance")
+                .padding(.top, 8)
 
-            RingSummary(progress: night.map { min(1, $0.asleepMinutes / 60 / (insights.sleepNeedHours ?? baseNeed)) },
-                        stops: CategoryGradient.sleep,
-                        headline: night.map { tr("%@ asleep", ($0.asleepMinutes / 60).hoursMinutes) } ?? "No night recorded yet",
-                        rows: [("Efficiency", night.map { Fmt.percent($0.efficiency * 100) } ?? "—"),
-                               ("Fell asleep in", night.map { Fmt.minutes($0.latencyMinutes) } ?? "—"),
-                               ("Woke up", night.map { $0.outOfBed.wTime } ?? "—")]) {
-                RingCenter(value: night.map { clock($0.asleepMinutes) }, label: "asleep")
+            ContributorBlock(ratingKey: true) {
+                RatingRow(symbol: "clock", label: "Hours vs. needed", pct: score?.hours)
+                RowDivider()
+                RatingRow(symbol: "calendar", label: "Sleep consistency", pct: score?.regularity)
+                RowDivider()
+                RatingRow(symbol: "bed.double", label: "Sleep efficiency", pct: score?.efficiency)
+                RowDivider()
+                let stressPct = sleepStressPercent
+                RatingRow(symbol: "waveform.path", label: "High sleep stress", pct: stressPct,
+                          rating: stressPct.map { $0 <= 5 ? .optimal : $0 <= 15 ? .sufficient : .poor })
+            }
+
+            HStack {
+                Text(tr("Last night's sleep")).font(.system(size: 20, weight: .semibold)).foregroundStyle(.wText)
+                    .accessibilityAddTraits(.isHeader)
+                Spacer()
+                if let night {
+                    Text(tr("%@ asleep", (night.asleepMinutes / 60).hoursMinutes).displayDigits)
+                        .font(.system(size: 13)).foregroundStyle(.wText2)
+                }
+            }
+            .padding(.top, 8)
+
+            HStack(spacing: Spacing.xs) {
+                StatTile(value: night.map { Fmt.percent($0.efficiency * 100) }, label: "Efficiency")
+                StatTile(value: night.map { Fmt.minutes($0.latencyMinutes) }, label: "Fell asleep in")
+                StatTile(value: night.map { $0.outOfBed.wTime }, label: "Woke up")
             }
 
             CalibrationStrip(goal: 3, done: 3 - insights.calibrationNightsLeft,
@@ -349,9 +376,29 @@ struct SleepView: View {
                     NightBars(nights: insights.recentNights, need: insights.sleepNeedHours ?? baseNeed).frame(height: 120)
                 }
             }
+
+            Text(tr("Weekly Trends")).font(.system(size: 20, weight: .semibold)).foregroundStyle(.wText)
+                .accessibilityAddTraits(.isHeader).padding(.top, 8)
+            WeeklyTrendCard(metric: .sleepScore, title: "Sleep performance", style: .bars, color: Color(light: 0x5F84A6, dark: 0x7A9BBD)) { Fmt.percent($0) }
+            WeeklyTrendCard(metric: .sleepHours, title: "Hours of sleep", style: .bars, color: Color(light: 0x5F84A6, dark: 0x7A9BBD)) { ($0).hoursMinutes }
+            WeeklyTrendCard(metric: .efficiency, title: "Sleep efficiency", style: .line, color: Color(light: 0x3E79B5, dark: 0x6E9FD0)) { Fmt.percent($0) }
+            WeeklyTrendCard(metric: .respiratoryRate, title: "Respiratory rate", style: .line, color: Color(light: 0x3E79B5, dark: 0x6E9FD0)) { Fmt.decimal($0) }
+          }
+          .padding(.horizontal, 16)
+          .padding(.bottom, 96)
         }
+        .whoopPage()
+        .detailNav("Today") { InfoButton(id: .sleep) }
         .pageCoach(.sleep)
         .onAppear { insights.refresh() }
+    }
+
+    /// Share of last night's stress readings at 2 or above (WHOOP's "high sleep stress").
+    private var sleepStressPercent: Double? {
+        guard let n = insights.night, let pts = insights.stress?.points else { return nil }
+        let inNight = pts.filter { $0.time >= n.inBed && $0.time <= n.outOfBed }.compactMap(\.value)
+        guard inNight.count >= 6 else { return nil }
+        return Double(inNight.filter { $0 >= 2 }.count) / Double(inNight.count) * 100
     }
 
     private var debt: Double {

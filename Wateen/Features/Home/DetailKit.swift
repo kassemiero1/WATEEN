@@ -109,12 +109,28 @@ struct ContributorRow: View {
 /// WHOOP's darker contributor panel under the hero ring, with the
 /// "today vs. last 30 days" key at the bottom.
 struct ContributorBlock<Content: View>: View {
+    /// Sleep's block shows the Poor / Sufficient / Optimal key instead (IMG_6539).
+    var ratingKey = false
     @ViewBuilder var content: Content
     var body: some View {
         VStack(spacing: 0) {
             Triangle().fill(Color(light: 0xF2F3F4, dark: 0x1B1F22)).frame(width: 16, height: 8)
             VStack(spacing: 0) {
                 content
+                if ratingKey {
+                    HStack(spacing: 14) {
+                        ForEach(Rating.allCases, id: \.self) { r in
+                            HStack(spacing: 6) {
+                                Capsule().fill(r.color).frame(width: 12, height: 3)
+                                Text(tr(r.title)).font(.system(size: 12)).foregroundStyle(.wText2)
+                            }
+                        }
+                        Spacer()
+                    }
+                    .padding(.horizontal, 14).frame(height: 32)
+                    .background(Color(light: 0xE9EBED, dark: 0x090A0B), in: RoundedRectangle(cornerRadius: 6, style: .continuous))
+                    .padding(.top, 8).padding(.bottom, 14)
+                } else {
                 HStack(spacing: 6) {
                     HStack(spacing: 1) {
                         Image(systemName: "arrowtriangle.up.fill").foregroundStyle(Palette.recoveryHigh)
@@ -128,6 +144,7 @@ struct ContributorBlock<Content: View>: View {
                 .padding(.horizontal, 14).frame(height: 32)
                 .background(Color(light: 0xE9EBED, dark: 0x080A0B), in: RoundedRectangle(cornerRadius: 6, style: .continuous))
                 .padding(.top, 8).padding(.bottom, 14)
+                }
             }
             .padding(.horizontal, 16)
             .background(LinearGradient(colors: [Color(light: 0xF2F3F4, dark: 0x1B1F22), Color(light: 0xF7F8F9, dark: 0x111417)],
@@ -258,5 +275,53 @@ struct WeeklyTrendCard: View {
         }
         .buttonStyle(.plain)
         .environment(\.layoutDirection, .leftToRight)
+    }
+}
+
+/// WHOOP's three-step rating for sleep contributors (IMG_6539): 3 bars of
+/// 20 pt, 2 pt apart; only the earned one is lit.
+enum Rating: CaseIterable {
+    case poor, sufficient, optimal
+    var title: String {
+        switch self { case .poor: "Poor"; case .sufficient: "Sufficient"; case .optimal: "Optimal" }
+    }
+    /// Measured: poor #F2AB45, optimal #6EEDA5. Sufficient is an estimate.
+    var color: Color {
+        switch self {
+        case .poor: Color(light: 0xD98A1F, dark: 0xF2AB45)
+        case .sufficient: Color(light: 0xB9A200, dark: 0xE8D25A)
+        case .optimal: Color(light: 0x14A86A, dark: 0x6EEDA5)
+        }
+    }
+    /// Higher is better: 85+ optimal, 70+ sufficient.
+    static func of(_ pct: Double) -> Rating { pct >= 85 ? .optimal : pct >= 70 ? .sufficient : .poor }
+}
+
+struct RatingRow: View {
+    let symbol: String
+    let label: String
+    let pct: Double?
+    var rating: Rating? = nil
+
+    var body: some View {
+        let r = rating ?? pct.map(Rating.of)
+        HStack(spacing: 10) {
+            Image(systemName: symbol).font(.system(size: 15, weight: .light)).foregroundStyle(.wText2).frame(width: 22)
+            Text(tr(label)).trackedCaps(11.5)
+            Spacer(minLength: 8)
+            HStack(spacing: 2) {
+                ForEach(Rating.allCases, id: \.self) { c in
+                    Capsule().fill(c == r ? c.color : Palette.textPrimary.opacity(0.12)).frame(width: 20, height: 3)
+                }
+            }
+            .environment(\.layoutDirection, .leftToRight)
+            Text((pct.map { Fmt.percent($0) } ?? "—").displayDigits)
+                .font(.system(size: 19, weight: .semibold).width(.condensed)).monospacedDigit()
+                .foregroundStyle(pct == nil ? Palette.textTertiary : Palette.textPrimary)
+                .frame(minWidth: 50, alignment: .trailing)
+        }
+        .frame(minHeight: 66)
+        .accessibilityElement(children: .combine)
+        .accessibilityValue(r.map { tr($0.title) } ?? "")
     }
 }

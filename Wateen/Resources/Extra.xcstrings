@@ -521,6 +521,56 @@
           }
         }
       }
+    },
+    "Hours vs. needed": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الساعات مقابل الاحتياج"
+          }
+        }
+      }
+    },
+    "High sleep stress": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "توتر عالي أثناء النوم"
+          }
+        }
+      }
+    },
+    "Last night's sleep": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "نوم البارحة"
+          }
+        }
+      }
+    },
+    "Poor": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ضعيف"
+          }
+        }
+      }
+    },
+    "Sufficient": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "كافي"
+          }
+        }
+      }
     }
   }
 }
