@@ -280,35 +280,59 @@ struct InsightCard: View {
     let arg: String
     @AppStorage(DailyInsights.readKey) private var readCount = 0
     @AppStorage(DailyInsights.readTodayKey) private var readDay = 0.0
+    @State private var drag: CGFloat = 0
+
+    /// As in WHOOP: tap the check or swipe the card sideways to dismiss it for today.
+    private func dismiss() {
+        guard readDay != Fmt.calendar.startOfDay(for: .now).timeIntervalSince1970 else { return }
+        withAnimation(.snappy) { readDay = Fmt.calendar.startOfDay(for: .now).timeIntervalSince1970 }
+        readCount += 1
+    }
 
     var body: some View {
-        let (title, body) = insight.text(arg)
         let readToday = readDay == Fmt.calendar.startOfDay(for: .now).timeIntervalSince1970
-        HStack(alignment: .top, spacing: 12) {
+        if !readToday { card }
+    }
+
+    private var card: some View {
+        let (title, body) = insight.text(arg)
+        return HStack(alignment: .top, spacing: 12) {
             VStack(alignment: .leading, spacing: 4) {
-                Text(title).font(.system(size: 14.5, weight: .semibold))   // measured ≈ 14-15 pt (IMG_6525).foregroundStyle(.wText)
+                Text(title).font(.system(size: 14.5, weight: .semibold)).foregroundStyle(.wText)   // measured ≈ 14-15 pt (IMG_6525)
                 Text(body).font(.system(size: 14.5)).foregroundStyle(.wText2).fixedSize(horizontal: false, vertical: true)
             }
             Spacer(minLength: 0)
-            Button {
-                guard !readToday else { return }
-                readDay = Fmt.calendar.startOfDay(for: .now).timeIntervalSince1970
-                readCount += 1
-            } label: {
+            Button { dismiss() } label: {
                 VStack(spacing: 6) {
                     Image(systemName: "checkmark").font(.system(size: 16, weight: .bold))
                     Text("\(max(readCount, 1))".displayDigits).font(.system(size: 13, weight: .semibold))
                 }
-                .foregroundStyle(readToday ? Palette.recoveryHigh : Palette.textPrimary)
+                .foregroundStyle(Palette.recoveryHigh)
                 .frame(width: 38, height: 58)
                 .background(Palette.textPrimary.opacity(0.08), in: RoundedRectangle(cornerRadius: 8, style: .continuous))
             }
             .buttonStyle(.plain)
-            .accessibilityLabel(tr(readToday ? "Read" : "Mark as read"))
+            .accessibilityLabel(tr("Mark as read"))
             .sensoryFeedback(.success, trigger: readCount)
         }
         .padding(16)
         .background(WCardFill(), in: RoundedRectangle(cornerRadius: Radius.card, style: .continuous))
+        .offset(x: drag)
+        .opacity(1 - min(0.6, abs(drag) / 300))
+        .gesture(
+            DragGesture(minimumDistance: 20)
+                .onChanged { v in if abs(v.translation.width) > abs(v.translation.height) { drag = v.translation.width } }
+                .onEnded { v in
+                    if abs(v.translation.width) > 110 || abs(v.predictedEndTranslation.width) > 220 {
+                        withAnimation(.easeOut(duration: 0.2)) { drag = v.translation.width > 0 ? 500 : -500 }
+                        DispatchQueue.main.asyncAfter(deadline: .now() + 0.2) { dismiss(); drag = 0 }
+                    } else {
+                        withAnimation(.snappy) { drag = 0 }
+                    }
+                }
+        )
+        .transition(.move(edge: .leading).combined(with: .opacity))
         .accessibilityElement(children: .contain)
+        .accessibilityAction(named: tr("Dismiss")) { dismiss() }
     }
 }
