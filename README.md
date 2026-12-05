@@ -23,9 +23,10 @@ your own API key.
   - **Scoreboard**: every metric in the Whoop export is worked out with several method versions (Wateen's own, plus NOOP-style, OpenStrap-style and published methods) and scored against Whoop's numbers. The closest version is picked after 10 nights.
 - **Nutrition**: meals with macros, Saudi and Arabic dishes, barcode lookup (Open Food Facts), AI estimates from a photo or a description, caffeine-in-body curve, water and Ramadan mode.
 - **Coach**: answers questions about your own data, with each claim tagged by how certain it is. Uses your own Claude, ChatGPT, Gemini or OpenAI-compatible key.
+- **Claude**: Settings > Claude sends a 7- or 30-day summary to the Claude app, and an optional connector on your own free Cloudflare account lets Claude read your data in any chat (see [connector/](connector/README.md)).
 - **Alarm**: a silent band vibration alarm, plus an iPhone alarm with a breathing check to stop it.
 - **Imports**: the Whoop data export (cycles, sleeps, naps, workouts and zones), Apple Health export.zip/export.xml, and Whoop sleep stage screenshots read by your AI.
-- **Siri and Shortcuts**: log water, caffeine and meals, and ask for today's recovery. There is also an optional "recovery ready" morning notification.
+- **Siri and Shortcuts**: log water, caffeine and meals, ask for today's recovery, and get a text summary of the last days to send to Claude or any app. There is also an optional "recovery ready" morning notification.
 - **Arabic**: full Arabic UI with right-to-left layout. Choose the language and the digits (Western or Arabic-Indic) in Settings.
 - **Backup**: one file with everything, saved to Files, and restore from it.
 - **Demo mode** (Settings): three weeks of made-up band data and a matching Whoop export, so every screen can be reviewed without a band. It's kept apart from real data and deleted when turned off.
@@ -68,6 +69,7 @@ Wateen/                     The SwiftUI app
   Resources/                String catalogs (English, Arabic), fonts, pairing media
 WateenWidget/               Home and Lock Screen widgets, Live Activities
 Tools/FakeBand/             Mac command-line test band
+connector/                  Claude connector: one-file Cloudflare Worker (MCP) and setup guide
 ```
 
 ## Algorithms

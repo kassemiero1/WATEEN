@@ -130,7 +130,7 @@ struct StrainRecoveryGuide: View {
                                     Text(tr(z.rawValue)).font(.subheadline.weight(.semibold)).foregroundStyle(.wText)
                                     Spacer()
                                     if !paired.isEmpty {
-                                        Text(tr("%lld days", count)).font(.footnote.weight(.semibold)).foregroundStyle(.wText2)
+                                        Text(count == 1 ? tr("1 day") : tr("%lld days", count)).font(.footnote.weight(.semibold)).foregroundStyle(.wText2)
                                     }
                                 }
                                 Text(tr(z.detail)).font(.caption).foregroundStyle(.wText2)
@@ -260,7 +260,7 @@ struct StrainRecoveryGuideLink: View {
     var body: some View {
         NavigationLink { StrainRecoveryGuide() } label: {
             HealthLinkRow(title: "Strain and recovery", detail: "How the two work together, and your training zones",
-                          symbol: "arrow.triangle.2.circlepath", color: Palette.activity, stops: CategoryGradient.activity)
+                          symbol: "arrow.triangle.2.circlepath", color: Palette.activity, stops: CategoryGradient.activity, value: "")
         }
         .buttonStyle(.plain)
     }
