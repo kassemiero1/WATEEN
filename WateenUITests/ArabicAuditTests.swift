@@ -88,7 +88,7 @@ final class ArabicAuditTests: XCTestCase {
         "sparkle", "waveform",   // bare SF Symbol names VoiceOver reads for unlabeled icons
         "gearshape", "drop",      // icons of system menu items (VoiceOver reads the item title)
         "PDF", "GPS", "RMSSD", "ln", "i", "WATEEN", "Wateen", "csv", "key", "AIza", "Inc",
-        "https", "openrouter", "ai", "api", "v", "claude", "haiku", "opus", "sonnet", "openai", "gpt", "whoop", "com",
+        "https", "openrouter", "Cloudflare", "Worker", "WATEEN_KEY", "KEY", "workers", "dev", "yourname", "backup", "zip", "ai", "api", "v", "claude", "haiku", "opus", "sonnet", "openai", "gpt", "whoop", "com",
     ]
 
     /// Whoop article and video titles: they open Whoop's English pages, so they stay in English.
@@ -98,10 +98,10 @@ final class ArabicAuditTests: XCTestCase {
         "Daily wear unlocks", "10 Whoop features"]
 
     static let iconNames: Set<String> = ["lungs", "dumbbell", "drop", "target", "waveform", "gearshape", "scalemass",
-        "brain", "lightbulb", "sparkle", "sparkles", "stopwatch", "hourglass", "powersleep", "flame", "bolt", "heart"]
+        "brain", "lightbulb", "sparkle", "sparkles", "figure", "stopwatch", "hourglass", "powersleep", "flame", "bolt", "heart"]
 
     /// Text drawn by iOS itself (emoji keyboard, share sheet), not by Wateen.
-    static let systemUI = ["فئة ", "مثلاً صحن كبسة", "Search Emoji", "FREQUENTLY USED", "SMILEYS & PEOPLE", "More", "Reminders", "Save to Files", "Save Password", "Securely store your password", "Vertical scroll bar", "Horizontal scroll bar"]
+    static let systemUI = ["فئة ", "مثلاً صحن كبسة", "Search Emoji", "FREQUENTLY USED", "SMILEYS & PEOPLE", "Reminders", "Save to Files", "Save Password", "Securely store your password", "Vertical scroll bar", "Horizontal scroll bar", "App Explanation", "Allow “Wateen”", "Health Access"]
 
     var outDir: URL {
         let home = ProcessInfo.processInfo.environment["SIMULATOR_HOST_HOME"] ?? NSTemporaryDirectory()
@@ -196,7 +196,13 @@ final class ArabicAuditTests: XCTestCase {
         // Icon and image names: XCUITest still lists decorative images by name even when
         // they're hidden from VoiceOver, so they aren't text a person sees or hears.
         if text.hasSuffix(".csv") { return [] }   // file names
-        if ["Save", "Not Now", "copy"].contains(text) { return [] }   // iOS password and share sheets
+        if ["Save", "Not Now", "copy", "More"].contains(text) { return [] }   // iOS password and share sheets
+        // Rows of iOS's own Apple Health permission sheet (exact titles only).
+        if ["Turn On All", "Don’t Allow", "Allow", "Weight", "Height", "Steps", "Water", "Protein", "Caffeine", "Carbohydrates",
+            "Total Fat", "Dietary Energy", "Active Energy", "Resting Energy", "Exercise Minutes", "Stand Minutes",
+            "Flights Climbed", "Walking + Running Distance", "Flame"].contains(text) { return [] }
+        // A generated key: one long run of letters and digits.
+        if text.count >= 30, text.range(of: #"^[A-Za-z0-9_-]+$"#, options: .regularExpression) != nil { return [] }
         if iconNames.contains(text.lowercased()) || text.hasPrefix("intro-") { return [] }
         // Day cells of iOS's own calendar popup ("الأحد، ١٢ جمادى الآخرة").
         if text.range(of: #"^(الأحد|الاثنين|الثلاثاء|الأربعاء|الخميس|الجمعة|السبت)، [٠-٩]+ "#, options: .regularExpression) != nil { return [] }

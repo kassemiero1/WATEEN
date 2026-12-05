@@ -23,6 +23,12 @@ struct LearnSection: View {
                     .textInputAutocapitalization(.never)
                     .submitLabel(.search)
                     .focused($searching)
+                    .toolbar {
+                        ToolbarItemGroup(placement: .keyboard) {
+                            Spacer()
+                            Button(tr("Done")) { searching = false }
+                        }
+                    }
             }
             .padding(Spacing.s)
             .background(.wSurface, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
