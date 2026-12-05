@@ -481,6 +481,16 @@
           }
         }
       }
+    },
+    "Body: heart rate and HRV": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الجسم: النبض وتقلّب النبض"
+          }
+        }
+      }
     }
   }
 }

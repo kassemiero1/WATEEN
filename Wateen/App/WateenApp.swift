@@ -106,6 +106,7 @@ struct RootView: View {
             .opacity(tab == t ? 1 : 0)
             .allowsHitTesting(tab == t)
             .accessibilityHidden(tab != t)
+            .environment(\.tabVisible, tab == t)
     }
 }
 

@@ -39,6 +39,13 @@ private struct TodayContent: View {
     @AppStorage(SettingsKey.proteinGoal) private var proteinGoal = 140.0
     @AppStorage(SettingsKey.featureCaffeine) private var showCaffeine_ = true
     @AppStorage(SettingsKey.sleepNeed) private var sleepNeed = 8.0
+    @AppStorage(SettingsKey.featureHijri) private var showHijri = true
+    @AppStorage(SettingsKey.hijriAdjustment) private var hijriAdjustment = 0
+    @AppStorage(SettingsKey.caffeineHalfLife) private var halfLife = 5.0
+    @AppStorage(SettingsKey.caffeineSleepThreshold) private var threshold = 50.0
+    @AppStorage(TodaySection.briefing.key) private var hideBriefing = false
+    @AppStorage(TodaySection.responses.key) private var hideResponses = false
+    @AppStorage(TodaySection.body.key) private var hideBody = false
     @AppStorage(TodaySection.fuel.key) private var hideFuel = false
     @AppStorage(TodaySection.timeline.key) private var hideTimeline = true
     @AppStorage(DashStore.key) private var dashRaw = ""
@@ -76,6 +83,7 @@ private struct TodayContent: View {
             VStack(alignment: .leading, spacing: 12) {
                 topBar
                 wordmark
+                dateLine
                 rings
                 if dayOffset == 0 {
                     if let pick = insight {
@@ -85,6 +93,9 @@ private struct TodayContent: View {
                         healthTile
                         stressTile
                     }
+                    if !hideBriefing { briefingCard(today: today, water: water, kcal: kcal) }
+                    if !hideResponses { responsesCard(today: today) }
+                    if !hideBody { bodyCard }
                     if missedNight { missedNightCard }
                     if !insights.baseline.isReady { calibrationCard }
 
@@ -125,6 +136,7 @@ private struct TodayContent: View {
             .padding(.bottom, 24)
         }
         .whoopPage()
+        .pageCoach(.today, bar: false)
         .sensoryFeedback(.success, trigger: logged)
         .onAppear {
             pickInsight(protein: protein)
@@ -252,6 +264,139 @@ private struct TodayContent: View {
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("Wateen")
         .accessibilityAddTraits(.isHeader)
+    }
+
+    // MARK: Date (restored from build 158: Gregorian and, if switched on, Hijri)
+
+    private var dateLine: some View {
+        let day = shownDay
+        let hijriDay = dayOffset == 0 ? hijri : HijriDate(day, adjustmentDays: hijriAdjustment)
+        let gregorian = day.wFormatted(.dateTime.weekday(.wide).day().month(.wide))
+        let text = showHijri ? gregorian + " · " + (AppLanguage.isArabic ? hijriDay.arabicText : hijriDay.englishText).displayDigits : gregorian
+        return Text(verbatim: text)
+            .font(.system(size: 13, weight: .semibold)).foregroundStyle(.wText2)
+            .frame(maxWidth: .infinity)
+            .padding(.top, -6)
+            .accessibilityElement(children: .combine)
+    }
+
+    // MARK: Briefing, responses, body (restored from build 158)
+
+    private func briefingCard(today: [IntakeEntry], water: Double, kcal: Double) -> some View {
+        let model = CaffeineModel(halfLifeHours: halfLife)
+        let doses = entries.filter { $0.kind == .caffeine && $0.date > now.addingTimeInterval(-model.lookback) }.caffeineDoses
+        let caffeine = model.amount(at: now, doses: doses)
+        let clearBy = model.timeBelow(threshold, after: now, doses: doses)
+        let plan = SleepPlanner.plan(entries: entries, now: now)
+        return WCard {
+            VStack(alignment: .leading, spacing: 10) {
+                WCardHeader(title: "Today's briefing", chevron: false)
+                Text(tr(briefingLine)).font(.system(size: 15, weight: .semibold)).foregroundStyle(.wText)
+                    .fixedSize(horizontal: false, vertical: true)
+                if let r = insights.recovery {
+                    evidence(.estimate, tr("Recovery %lld%%.", r.score) + " " + tr(r.hrvZ >= 0 ? "HRV is above your baseline." : "HRV is below your baseline.") + " " + tr(r.rhrZ <= 0 ? "Resting heart rate is at or below it." : "Resting heart rate is above it."),
+                             note: tempNote(r))
+                }
+                if showCaffeine_ && caffeine >= 1 {
+                    evidence(.estimate, tr("About %lld mg of caffeine is still active.", Int(caffeine.rounded())),
+                             note: clearBy.map { $0 <= now ? tr("Already below the %lld mg sleep-safe level.", Int(threshold))
+                                   : $0.daysAfter(now) >= 2 ? tr("Stays above %lld mg for more than a day.", Int(threshold))
+                                   : tr($0.daysAfter(now) == 0 ? "Below %lld mg from about %@." : "Below %lld mg from about %@ tomorrow.", Int(threshold), $0.wTime) })
+                }
+                if water > 0 || kcal > 0 {
+                    evidence(.measured, tr("Logged so far: %@ of water, %lld kcal.", Fmt.water(water), Int(kcal)), note: nil)
+                }
+                let coffeeNote: String? = !showCaffeine_ ? nil
+                    : (plan.coffeeCutoff.map { tr("Last coffee by %@.", $0.wTime) } ?? tr("No more coffee today if you want to sleep well."))
+                evidence(.estimate, tr("Bed by %@ for your sleep need.", plan.bedtime.wTime), note: coffeeNote)
+                if (!showCaffeine_ || caffeine < 1) && water == 0 && kcal == 0 {
+                    evidence(.measured, tr("Nothing logged yet today."), note: nil)
+                }
+            }
+        }
+    }
+
+    private var briefingLine: String {
+        if insights.recovery != nil { return "Here's how your body is doing today." }
+        if insights.night != nil { return "Sleep is recorded. Recovery starts once Wateen knows your baseline." }
+        return "Your recovery, sleep and strain start after your first night with the band."
+    }
+
+    private func tempNote(_ r: RecoveryScore) -> String? {
+        guard insights.night?.liveOnly != true, let d = r.tempDelta, abs(d) >= 0.5 else { return nil }
+        return tr("Skin temperature is %@° from your normal.", Fmt.signed(d))
+    }
+
+    private func evidence(_ kind: ClaimChip.Kind, _ text: String, note: String?) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: 8) {
+            ClaimChip(kind: kind)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(verbatim: text).font(.system(size: 14)).foregroundStyle(.wText)
+                if let note { Text(verbatim: note).font(.system(size: 13)).foregroundStyle(.wText2) }
+            }
+            .fixedSize(horizontal: false, vertical: true)
+        }
+    }
+
+    /// Heart-rate change after today's caffeine and meals. Measured once each, never called a cause.
+    @ViewBuilder private func responsesCard(today: [IntakeEntry]) -> some View {
+        let reacted = today.filter { $0.kind != .water }.compactMap { e in responses.response(for: e.date).map { (e, $0) } }
+        if !reacted.isEmpty {
+            WCard {
+                VStack(alignment: .leading, spacing: 10) {
+                    WCardHeader(title: "How your body responded", chevron: false)
+                    ForEach(reacted.indices, id: \.self) { i in
+                        let pair = reacted[i]
+                        HStack(alignment: .firstTextBaseline, spacing: 8) {
+                            ClaimChip(kind: .measured)
+                            Text(verbatim: ResponseCenter.sentence(pair.1, label: pair.0.displayName))
+                                .font(.system(size: 14)).foregroundStyle(.wText)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
+                    }
+                    Text("One event is a measurement, not a pattern. Lab looks for patterns over weeks.")
+                        .font(.system(size: 12)).foregroundStyle(.wText3)
+                }
+            }
+        }
+    }
+
+    /// Live heart rate (resting HR when not live), HRV and the usual range.
+    private var bodyCard: some View {
+        let live = band.liveBPM
+        return NavigationLink(value: HealthRoute.vitals) {
+            WCard {
+                VStack(alignment: .leading, spacing: 10) {
+                    HStack(alignment: .top) {
+                        VStack(alignment: .leading, spacing: 4) {
+                            Text(tr(live == nil ? "Resting HR" : "Heart rate")).trackedCaps(11, color: .wText2)
+                            bodyValue(live.map(String.init) ?? insights.night?.restingHR.map { "\(Int($0.rounded()))" }, unit: tr("bpm"))
+                        }
+                        Spacer()
+                        VStack(alignment: .trailing, spacing: 4) {
+                            Text(tr("HRV")).trackedCaps(11, color: .wText2)
+                            bodyValue(insights.night?.rmssd.map { "\(Int($0.rounded()))" }, unit: tr("ms"))
+                        }
+                    }
+                    if let b = insights.baseline.lnRMSSD, let r = insights.baseline.restingHR {
+                        Text(tr("Your usual: HRV %lld–%lld ms, resting HR %lld–%lld bpm.", Int(exp(b.mean - b.sd)), Int(exp(b.mean + b.sd)), Int(r.mean - r.sd), Int(r.mean + r.sd)))
+                            .font(.system(size: 13)).foregroundStyle(.wText2)
+                    } else {
+                        Text(tr(band.isPaired ? "Your usual range appears after 3 nights with the band." : "Live heart rate and your usual range appear once the band is paired."))
+                            .font(.system(size: 13)).foregroundStyle(.wText2).fixedSize(horizontal: false, vertical: true)
+                    }
+                }
+            }
+        }
+        .buttonStyle(.plain)
+    }
+
+    private func bodyValue(_ value: String?, unit: String) -> some View {
+        HStack(alignment: .lastTextBaseline, spacing: 3) {
+            Text((value ?? "—").displayDigits).font(.system(size: 22, weight: .bold)).monospacedDigit()
+                .foregroundStyle(value == nil ? Palette.textTertiary : Palette.textPrimary)
+            Text(unit).font(.system(size: 12)).foregroundStyle(.wText2)
+        }
     }
 
     // MARK: Rings
@@ -455,7 +600,11 @@ private struct TodayContent: View {
         Button { openCoach() } label: {
             HStack(spacing: 10) {
                 WateenMarkView(size: 22)
-                Text("Ask a question, get support…").font(.system(size: 15)).foregroundStyle(.wText)
+                // Build 158's Coach bar line ("Recovery 64% today…") once there is a score.
+                Group {
+                    if insights.recovery != nil { Text(verbatim: CoachPage.today.teaser.displayDigits) } else { Text("Ask a question, get support…") }
+                }
+                .font(.system(size: 15)).foregroundStyle(.wText).lineLimit(2)
                 Spacer()
                 Image(systemName: "chevron.forward").font(.system(size: 13, weight: .semibold)).foregroundStyle(.wText2)
             }
