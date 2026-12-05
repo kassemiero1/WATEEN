@@ -681,6 +681,76 @@
           }
         }
       }
+    },
+    "BPM": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "نبضة/د"
+          }
+        }
+      }
+    },
+    "Blood oxygen (SpO₂)": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أكسجين الدم (SpO₂)"
+          }
+        }
+      }
+    },
+    "RHR": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "نبض الراحة"
+          }
+        }
+      }
+    },
+    "Skin temp (from baseline)": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "حرارة الجلد (عن معدّلك)"
+          }
+        }
+      }
+    },
+    "rpm": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "نفس/د"
+          }
+        }
+      }
+    },
+    "Calibrating range": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "نحسب معدّلك"
+          }
+        }
+      }
+    },
+    "Wear the band to sleep for %lld more nights to learn your normal ranges.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "نام بالسوار %lld ليالي زيادة عشان نعرف معدّلاتك الطبيعية."
+          }
+        }
+      }
     }
   }
 }
