@@ -51,14 +51,12 @@ struct IntroView: View {
             }
             VStack {
                 HStack {
-                    Button {
-                        if index == 0 { dismiss() } else { withAnimation(.easeInOut(duration: 0.25)) { index -= 1 } }
-                    } label: {
-                        Image(systemName: index == 0 ? "xmark" : "chevron.backward")
+                    Button { dismiss() } label: {
+                        Image(systemName: "xmark")
                             .font(.system(size: 17, weight: .semibold)).foregroundStyle(.white)
                             .frame(width: 44, height: 44)
                     }
-                    .accessibilityLabel(tr(index == 0 ? "Close" : "Back"))
+                    .accessibilityLabel(tr("Close"))
                     Spacer()
                 }
                 .padding(.horizontal, 10)
@@ -74,12 +72,27 @@ struct IntroView: View {
         })
     }
 
+    private func back() { withAnimation(.easeInOut(duration: 0.25)) { if index > 0 { index -= 1 } } }
+
+    /// Round Back button beside Next, from the second card on.
+    private var backButton: some View {
+        Button(action: back) {
+            Image(systemName: "chevron.backward").font(.system(size: 17, weight: .bold)).foregroundStyle(.white)
+                .flipsForRightToLeftLayoutDirection(true)
+                .frame(width: 48, height: 48)
+                .background(Circle().stroke(.white.opacity(0.3), lineWidth: 1.5))
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(tr("Back"))
+    }
+
     private func advance(last: Bool) {
         if last { dismiss() } else { withAnimation(.easeInOut(duration: 0.25)) { index += 1 } }
     }
 
     private func footer(label: String, last: Bool, count: Int) -> some View {
-        HStack {
+        HStack(spacing: 14) {
+            if index > 0 { backButton }
             Text(tr(label)).trackedCaps(12, color: .white)
             Spacer()
             Button { advance(last: last) } label: {
@@ -120,6 +133,13 @@ struct IntroView: View {
                     .overlay(Capsule().stroke(.white.opacity(0.4)))
             }
             .buttonStyle(.plain)
+            if index > 0 {
+                Button(action: back) {
+                    Text(tr("Back")).font(.system(size: 15, weight: .semibold)).foregroundStyle(.white.opacity(0.7))
+                        .padding(.horizontal, 18).frame(height: 40)
+                }
+                .buttonStyle(.plain)
+            }
             Spacer()
             HStack(spacing: 10) {
                 Image(systemName: "plus").foregroundStyle(.white.opacity(0.6))
