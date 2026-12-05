@@ -294,7 +294,7 @@ struct CoachSheet: View {
                     }
                 }
                 ToolbarItem(placement: .topBarLeading) {
-                    Button { showMemory = true } label: { Label(tr("Memory"), systemImage: "brain") }
+                    Button { showMemory = true } label: { Label { Text(tr("Memory")) } icon: { Image(systemName: "brain").accessibilityHidden(true) } }
                 }
                 ToolbarItem(placement: .topBarTrailing) {
                     Button { request?.cancel(); dismiss() } label: { Image(systemName: "xmark") }
@@ -315,7 +315,7 @@ struct CoachSheet: View {
         HStack(spacing: Spacing.xs) {
             Menu {
                 Button { showFull = true } label: { Label(tr("Open full Coach"), systemImage: "bubble.left.and.bubble.right") }
-                Button { showMemory = true } label: { Label(tr("What Coach remembers"), systemImage: "brain") }
+                Button { showMemory = true } label: { Label { Text(tr("What Coach remembers")) } icon: { Image(systemName: "brain").accessibilityHidden(true) } }
                 Button { request?.cancel(); messages = []; replies = []; Self.clearOpening(page); start() } label: {
                     Label(tr("New conversation"), systemImage: "square.and.pencil")
                 }
