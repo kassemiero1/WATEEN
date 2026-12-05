@@ -23901,6 +23901,16 @@
           }
         }
       }
+    },
+    "nights": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الليالي"
+          }
+        }
+      }
     }
   }
 }

@@ -97,7 +97,7 @@ final class ArabicAuditTests: XCTestCase {
         "Daily wear unlocks", "10 Whoop features"]
 
     /// Text drawn by iOS itself (emoji keyboard, share sheet), not by Wateen.
-    static let systemUI = ["فئة ", "Search Emoji", "FREQUENTLY USED", "SMILEYS & PEOPLE", "More", "Reminders", "Save to Files"]
+    static let systemUI = ["فئة ", "مثلاً صحن كبسة", "Search Emoji", "FREQUENTLY USED", "SMILEYS & PEOPLE", "More", "Reminders", "Save to Files"]
 
     var outDir: URL {
         let home = ProcessInfo.processInfo.environment["SIMULATOR_HOST_HOME"] ?? NSTemporaryDirectory()
