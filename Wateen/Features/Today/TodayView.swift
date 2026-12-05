@@ -609,7 +609,7 @@ private struct TodayContent: View {
                 Image(systemName: "chevron.forward").font(.system(size: 13, weight: .semibold)).foregroundStyle(.wText2)
             }
             .padding(.horizontal, 14).frame(height: 50)
-            .background(WCardFill(), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+            .background(WCardFill(), in: RoundedRectangle(cornerRadius: Radius.card, style: .continuous))
         }
         .buttonStyle(.plain)
     }

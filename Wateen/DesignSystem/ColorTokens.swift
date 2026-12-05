@@ -68,11 +68,15 @@ enum Palette {
     static let recoveryLow = Color(light: 0xE0001F, dark: 0xFF0026)
     static func recovery(score: Int) -> Color { score >= 67 ? recoveryHigh : score >= 34 ? recoveryMid : recoveryLow }
     /// Page gradient, top and bottom (Whoop's charcoal).
-    static let pageTop = Color(light: 0xEEF0F2, dark: 0x232C30)
-    static let pageBottom = Color(light: 0xF9FAFB, dark: 0x101113)
-    /// Card fill gradient, top and bottom.
-    static let cardTop = Color(light: 0xFFFFFF, dark: 0x2E3338)
-    static let cardBottom = Color(light: 0xFFFFFF, dark: 0x222529)
+    /// Measured (IMG_6380/6539): #272F34 at the top fading to #0F1213 at the bottom.
+    static let pageTop = Color(light: 0xEEF0F2, dark: 0x272F34)
+    static let pageMid = Color(light: 0xF4F5F6, dark: 0x181D21)
+    static let pageBottom = Color(light: 0xF9FAFB, dark: 0x0F1213)
+    /// Card fill gradient, top and bottom (measured #32363A to #2E3135, IMG_6380).
+    static let cardTop = Color(light: 0xFFFFFF, dark: 0x33373B)
+    static let cardBottom = Color(light: 0xFFFFFF, dark: 0x2D3034)
+    /// Button well inside a card (measured #3F4143, IMG_6380).
+    static let well = Color(light: 0x121315, dark: 0x3F4143, lightAlpha: 0.08, darkAlpha: 1)
     /// Calibration and coach banners.
     static let banner = Color(light: 0xF1E8F6, dark: 0x2A1E33)
     static let mint = Color(light: 0x0FA86A, dark: 0x5FE3A1)

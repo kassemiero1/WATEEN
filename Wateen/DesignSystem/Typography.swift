@@ -19,8 +19,9 @@ enum Spacing {
 }
 
 enum Radius {
-    static let hero: CGFloat = 16
-    static let card: CGFloat = 14
+    // Measured on WHOOP: every card 12 pt (IMG_6380/6535).
+    static let hero: CGFloat = 12
+    static let card: CGFloat = 12
     static let control: CGFloat = 10
 }
 
@@ -78,8 +79,10 @@ struct TrackedCaps: ViewModifier {
     var color: Color = Palette.textPrimary
     func body(content: Content) -> some View {
         content
-            .font(.system(size: AppLanguage.isArabic ? size + 1.5 : size, weight: .bold))
-            .tracking(AppLanguage.isArabic ? 0 : size * 0.12)
+            // WHOOP's tracked caps measure ≈ 10% smaller and a weight lighter
+            // than build 189's (cap height 7.3-8.7 pt = 10.5-12 pt semibold).
+            .font(.system(size: AppLanguage.isArabic ? size * 0.9 + 1.5 : size * 0.9, weight: .semibold))
+            .tracking(AppLanguage.isArabic ? 0 : size * 0.09)
             .textCase(.uppercase)
             .foregroundStyle(color)
             .lineLimit(1)

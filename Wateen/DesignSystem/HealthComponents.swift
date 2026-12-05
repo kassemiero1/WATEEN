@@ -158,7 +158,7 @@ struct RingSummary<Center: View>: View {
                     }
                 }
                 .padding(.vertical, 14)
-                .background(WCardFill(), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                .background(WCardFill(), in: RoundedRectangle(cornerRadius: Radius.card, style: .continuous))
             }
         }
         .frame(maxWidth: .infinity)

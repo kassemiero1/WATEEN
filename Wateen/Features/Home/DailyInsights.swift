@@ -308,7 +308,7 @@ struct InsightCard: View {
             .sensoryFeedback(.success, trigger: readCount)
         }
         .padding(16)
-        .background(WCardFill(), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+        .background(WCardFill(), in: RoundedRectangle(cornerRadius: Radius.card, style: .continuous))
         .accessibilityElement(children: .contain)
     }
 }
