@@ -41,8 +41,9 @@ final class ButtonCrawlTests: XCTestCase {
         let only = env["WATEEN_AUDIT_ONLY"].flatMap { $0.isEmpty ? nil : $0 }.map { Set($0.split(separator: ",").map(String.init)) }
         try? FileManager.default.createDirectory(at: outDir.appendingPathComponent("shots"), withIntermediateDirectories: true)
 
-        let screens = ArabicAuditTests.screens.enumerated()
-            .filter { $0.offset % shards == shard && (only?.contains($0.element.0) ?? true) }
+        // Pick the screens first, then deal them out, so a short list still splits evenly.
+        let screens = ArabicAuditTests.screens.filter { only?.contains($0.0) ?? true }.enumerated()
+            .filter { $0.offset % shards == shard }
             .map(\.element)
         for (name, args) in screens {
             crawl(name, args)
@@ -68,8 +69,15 @@ final class ButtonCrawlTests: XCTestCase {
         var page = 0
         var pageGuard = 0
         var shotPage = -1
+        // Time budget per screen, so one huge screen (Settings) can't eat the whole run.
+        let minutes = Double(ProcessInfo.processInfo.environment["WATEEN_CRAWL_SCREEN_MINUTES"] ?? "") ?? 10
+        let stopAt = Date().addingTimeInterval(minutes * 60)
         while page < 8 && pageGuard < 400 {
             pageGuard += 1
+            if Date() > stopAt {
+                lines.append("  - ⏱ stopped after \(Int(minutes)) min (time budget)")
+                break
+            }
             if shotPage != page {
                 shotPage = page
                 shot(app, "\(name)-p\(page)")
@@ -168,7 +176,8 @@ final class ButtonCrawlTests: XCTestCase {
         let language = lang == "ar"
             ? ["-AppleLanguages", "(ar)", "-AppleLocale", "ar_SA", "-app.language", "arabic", "-profile.name", "سارة"]
             : ["-AppleLanguages", "(en)", "-AppleLocale", "en_US", "-app.language", "english", "-profile.name", "Sara"]
-        app.launchArguments = language + ["-onboarding.done", "YES", "-wateen.ui.demo", "1",
+        // Pin the digits: a tapped digits picker must not carry ١٢٣ over to the next screens.
+        app.launchArguments = language + ["-app.digits", "western", "-onboarding.done", "YES", "-wateen.ui.demo", "1",
                                           "-ui.appearance", dark ? "dark" : "light"] + args
         app.launch()
         let deadline = Date().addingTimeInterval(40)
