@@ -123,6 +123,16 @@ final class WhoopBLETransport: NSObject, ObservableObject, BandTransport, @unche
     private var liveBuffer: [BandRecord] = []
     private var timer: Timer?
     private var helloFallback: DispatchWorkItem?
+    /// Keeps the connection alive: runs while a band is paired, connected or not.
+    private var watchdog: Timer?
+    private var connectingSince: Date?
+    private var lastValueAt: Date?
+    private var lastStallKick: Date?
+    private var failStreak = 0
+
+    /// iOS 17: iOS itself reconnects a bonded band after a drop, even while
+    /// Wateen is suspended, instead of waiting for Wateen to ask again.
+    private static let connectOptions: [String: Any] = [CBConnectPeripheralOptionEnableAutoReconnect: true]
 
     private struct PendingKey: Hashable { let command: UInt8; let sequence: UInt8 }
     private var pending: [PendingKey: CheckedContinuation<Void, Error>] = [:]
@@ -149,12 +159,25 @@ final class WhoopBLETransport: NSObject, ObservableObject, BandTransport, @unche
         ])
     }
 
-    /// App launch: reconnect to the saved band, if any.
+    /// App launch, or the Connect button: reconnect to the saved band, if any.
+    /// Also called from the app's init so the central exists at launch, which
+    /// iOS needs to hand a background relaunch back to Wateen.
     func resume() {
         guard isPaired else { return }
         userDisconnected = false
         ensureCentral()
-        if central?.state == .poweredOn { reconnectSaved() }
+        startWatchdog()
+        if central?.state == .poweredOn { reconnectSaved(force: phase != .connected) }
+    }
+
+    /// Coming back to the app: check the link without overriding a manual disconnect.
+    func checkConnection() {
+        DispatchQueue.main.async { [self] in
+            guard isPaired, !userDisconnected else { return }
+            ensureCentral()
+            startWatchdog()
+            watch()
+        }
     }
 
     // MARK: BandTransport
@@ -197,14 +220,18 @@ final class WhoopBLETransport: NSObject, ObservableObject, BandTransport, @unche
             }
             p.delegate = self
             phase = .connecting
+            connectingSince = .now
             stateOut.yield(.connecting)
-            central.connect(p, options: nil)
+            ConnectionLog.add("pair/connect \(p.state.text)")
+            central.connect(p, options: Self.connectOptions)
+            startWatchdog()
         }
     }
 
     func disconnect() {
         DispatchQueue.main.async { [self] in
             userDisconnected = true
+            ConnectionLog.add("disconnect tapped")
             if let p = peripheral { central?.cancelPeripheralConnection(p) }
         }
     }
@@ -282,23 +309,90 @@ final class WhoopBLETransport: NSObject, ObservableObject, BandTransport, @unche
         central.scanForPeripherals(withServices: [WhoopUUID.service], options: [CBCentralManagerScanOptionAllowDuplicatesKey: false])
     }
 
-    private func reconnectSaved() {
-        guard let central, let id = savedID, !userDisconnected else { return }
+    /// `force` drops a connect request that has been pending too long and asks
+    /// again; a stale request otherwise sits there forever (the Connect button
+    /// did nothing in that state).
+    private func reconnectSaved(force: Bool = false) {
+        guard let central, central.state == .poweredOn, let id = savedID, !userDisconnected else { return }
         let p = peripheral ?? central.retrievePeripherals(withIdentifiers: [id]).first
-        guard let p else { return }
+        guard let p else { ConnectionLog.add("saved band not known to iOS"); return }
         peripheral = p
         p.delegate = self
-        if p.state == .connected {
-            didConnect(p)
-        } else if p.state != .connecting {
+        switch p.state {
+        case .connected:
+            if phase != .connected { ConnectionLog.add("attach to live link"); didConnect(p) }
+        case .connecting where !force:
+            if phase != .connecting { phase = .connecting; connectingSince = .now }
+        default:
+            if p.state == .connecting || p.state == .disconnecting { central.cancelPeripheralConnection(p) }
             phase = .connecting
+            connectingSince = .now
+            ConnectionLog.add("connect request (was \(p.state.text))")
             // A pending connect has no timeout; iOS completes it when the band is in range.
-            central.connect(p, options: nil)
+            central.connect(p, options: Self.connectOptions)
+        }
+    }
+
+    private func startWatchdog() {
+        guard watchdog == nil else { return }
+        watchdog = Timer.scheduledTimer(withTimeInterval: 15, repeats: true) { [weak self] _ in self?.watch() }
+    }
+
+    /// Runs every 15 s while Wateen is awake (live heart rate keeps it awake
+    /// in the background). Catches the cases where CoreBluetooth goes quiet
+    /// instead of reporting a disconnect.
+    private func watch() {
+        guard let central, central.state == .poweredOn, isPaired, !userDisconnected, !wantScan else { return }
+        let now = Date()
+        let id = savedID
+        let iosHasIt = central.retrieveConnectedPeripherals(withServices: [WhoopUUID.service]).contains { $0.identifier == id }
+        switch phase {
+        case .idle, .unavailable:
+            ConnectionLog.add("watchdog: idle, reconnecting")
+            reconnectSaved(force: true)
+        case .connecting:
+            let waited = now.timeIntervalSince(connectingSince ?? now)
+            if iosHasIt, let p = peripheral, p.state == .connected {
+                ConnectionLog.add("watchdog: link up but no didConnect")
+                didConnect(p)
+            } else if (iosHasIt && waited > 20) || waited > 300 {
+                // iOS has the band (the Whoop app holds the link), so a connect
+                // should finish in a second. Ask again.
+                ConnectionLog.add("watchdog: connect pending \(Int(waited)) s, iOS link \(iosHasIt ? "up" : "down"), retrying")
+                reconnectSaved(force: true)
+            }
+        case .connected:
+            guard let p = peripheral else { return }
+            if p.state != .connected {
+                ConnectionLog.add("watchdog: marked connected but iOS says \(p.state.text)")
+                reconnectSaved(force: true)
+                return
+            }
+            let quiet = now.timeIntervalSince(lastValueAt ?? now)
+            guard quiet > 120, now.timeIntervalSince(lastStallKick ?? .distantPast) > 120 else { return }
+            lastStallKick = now
+            if quiet > 300 {
+                // Nothing at all for 5 minutes: drop Wateen's side of the link
+                // (the Whoop app's side stays) and connect again.
+                ConnectionLog.add("watchdog: no data for \(Int(quiet)) s, reconnecting")
+                central.cancelPeripheralConnection(p)
+            } else {
+                ConnectionLog.add("watchdog: no data for \(Int(quiet)) s, resubscribing")
+                for ch in chars.values where [WhoopUUID.hrMeasurement, WhoopUUID.responses, WhoopUUID.events, WhoopUUID.data].contains(ch.uuid) {
+                    p.setNotifyValue(true, for: ch)
+                }
+            }
+        case .scanning:
+            break
         }
     }
 
     private func didConnect(_ p: CBPeripheral) {
         phase = .connected
+        connectingSince = nil
+        lastValueAt = .now
+        failStreak = 0
+        ConnectionLog.add("connected (firmware \(firmware ?? "?"))")
         problem = nil
         chars = [:]
         assemblers = [:]
@@ -462,6 +556,7 @@ private extension Array where Element == UInt8 {
 
 extension WhoopBLETransport: CBCentralManagerDelegate {
     func centralManagerDidUpdateState(_ c: CBCentralManager) {
+        ConnectionLog.add("bluetooth state \(c.state.rawValue)")
         switch c.state {
         case .poweredOn:
             if phase != .connecting && phase != .connected { phase = .idle }
@@ -482,6 +577,12 @@ extension WhoopBLETransport: CBCentralManagerDelegate {
            let p = ps.first(where: { $0.identifier == savedID }) ?? ps.first {
             peripheral = p
             p.delegate = self
+            // iOS relaunched Wateen in the background for the band. The link (or
+            // the pending connect) is picked up once Bluetooth reports powered on.
+            ConnectionLog.add("restored by iOS, band \(p.state.text)")
+            if p.state == .connecting { phase = .connecting; connectingSince = .now }
+        } else {
+            ConnectionLog.add("restored by iOS, no band")
         }
     }
 
@@ -497,12 +598,22 @@ extension WhoopBLETransport: CBCentralManagerDelegate {
     }
 
     func centralManager(_ c: CBCentralManager, didFailToConnect p: CBPeripheral, error: Error?) {
-        phase = .idle
-        problem = "Couldn't connect to the band. Keep it close and try again."
+        ConnectionLog.add("connect failed: \(ConnectionLog.describe(error))")
         stateOut.yield(.disconnected(reason: error?.localizedDescription))
+        failStreak += 1
+        if failStreak >= 3 { problem = "Couldn't connect to the band. Keep it close and try again." }
+        // This used to stop here with the band "not connected" for good. Try again.
+        guard !userDisconnected, savedID == p.identifier else { phase = .idle; return }
+        phase = .connecting
+        connectingSince = .now
+        DispatchQueue.main.asyncAfter(deadline: .now() + min(60, 3 * Double(failStreak))) { [self] in
+            if phase == .connecting, peripheral?.state != .connecting { reconnectSaved(force: true) }
+        }
     }
 
-    func centralManager(_ c: CBCentralManager, didDisconnectPeripheral p: CBPeripheral, error: Error?) {
+    // iOS 17 calls this one instead of didDisconnectPeripheral(_:error:).
+    func centralManager(_ c: CBCentralManager, didDisconnectPeripheral p: CBPeripheral, timestamp: CFAbsoluteTime, isReconnecting: Bool, error: Error?) {
+        ConnectionLog.add("disconnected: \(ConnectionLog.describe(error))\(isReconnecting ? ", iOS reconnecting" : "")")
         timer?.invalidate()
         flushLive()
         for (_, cont) in pending { cont.resume(throwing: BandError.notConnected) }
@@ -513,10 +624,11 @@ extension WhoopBLETransport: CBCentralManagerDelegate {
         phase = .idle
         stateOut.yield(.disconnected(reason: error?.localizedDescription))
         // Stay connected: queue a reconnect unless the person disconnected.
-        if !userDisconnected, savedID == p.identifier {
-            phase = .connecting
-            c.connect(p, options: nil)
-        }
+        guard !userDisconnected, savedID == p.identifier else { return }
+        phase = .connecting
+        connectingSince = .now
+        // With auto-reconnect iOS is already on it; asking again would cancel that.
+        if !isReconnecting { c.connect(p, options: Self.connectOptions) }
     }
 }
 
@@ -561,6 +673,7 @@ extension WhoopBLETransport: CBPeripheralDelegate {
 
     func peripheral(_ p: CBPeripheral, didUpdateValueFor ch: CBCharacteristic, error: Error?) {
         guard error == nil, let value = ch.value else { return }
+        lastValueAt = .now
         let bytes = [UInt8](value)
         switch ch.uuid {
         case WhoopUUID.firmware:
@@ -608,4 +721,52 @@ extension WhoopBLETransport: CBPeripheralDelegate {
 enum BandHub {
     static let ble = WhoopBLETransport()
     static var shared: BandTransport { ble }
+}
+
+private extension CBPeripheralState {
+    var text: String {
+        switch self {
+        case .disconnected: "disconnected"
+        case .connecting: "connecting"
+        case .connected: "connected"
+        case .disconnecting: "disconnecting"
+        @unknown default: "unknown"
+        }
+    }
+}
+
+/// Plain-text log of every connect, drop and retry, with the reason iOS gave.
+/// Kept next to the raw band files (Band > raw data export), capped at ~256 KB.
+/// It holds no band data, serial or token.
+enum ConnectionLog {
+    private static let url = BandStore.shared.realFolder.appendingPathComponent("connection-log.txt")
+    private static let stamp: DateFormatter = {
+        let f = DateFormatter()
+        f.locale = Locale(identifier: "en_US_POSIX")
+        f.dateFormat = "yyyy-MM-dd HH:mm:ss ZZZZZ"
+        return f
+    }()
+
+    static func add(_ line: String) {
+        let text = "\(stamp.string(from: .now)) \(line)\n"
+        guard let data = text.data(using: .utf8) else { return }
+        let fm = FileManager.default
+        if let size = (try? fm.attributesOfItem(atPath: url.path)[.size] as? Int), size > 256_000 {
+            let old = url.deletingLastPathComponent().appendingPathComponent("connection-log-old.txt")
+            try? fm.removeItem(at: old)
+            try? fm.moveItem(at: url, to: old)
+        }
+        if let h = try? FileHandle(forWritingTo: url) {
+            defer { try? h.close() }
+            _ = try? h.seekToEnd()
+            try? h.write(contentsOf: data)
+        } else {
+            try? data.write(to: url)
+        }
+    }
+
+    static func describe(_ error: Error?) -> String {
+        guard let e = error as NSError? else { return "no error" }
+        return "\(e.domain) \(e.code) \(e.localizedDescription)"
+    }
 }
