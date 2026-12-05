@@ -23911,6 +23911,106 @@
           }
         }
       }
+    },
+    "My Day": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يومي"
+          }
+        }
+      }
+    },
+    "My Dashboard": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لوحتي"
+          }
+        }
+      }
+    },
+    "Welcome to Wateen": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أهلًا بك في وتين"
+          }
+        }
+      }
+    },
+    "More from Wateen": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "المزيد من وتين"
+          }
+        }
+      }
+    },
+    "My Journal": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يومياتي"
+          }
+        }
+      }
+    },
+    "Behavior insights": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أثر العادات"
+          }
+        }
+      }
+    },
+    "Edit alarm": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "عدّل المنبّه"
+          }
+        }
+      }
+    },
+    "Alarm on": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "المنبّه مفعّل"
+          }
+        }
+      }
+    },
+    "Alarm off": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "المنبّه متوقف"
+          }
+        }
+      }
+    },
+    "Not logged": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ما انسجّل"
+          }
+        }
+      }
     }
   }
 }

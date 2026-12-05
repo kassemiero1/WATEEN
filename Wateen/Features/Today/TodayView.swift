@@ -68,6 +68,10 @@ private struct TodayContent: View {
     @ObservedObject private var band = BandHub.ble
     @ObservedObject private var ach = Achievements.shared
     @ObservedObject private var responses = ResponseCenter.shared
+    @ObservedObject private var journal = JournalStore.shared
+    /// Bottom of the big rings in scroll coordinates; below 0 shows the pinned mini rings.
+    @State private var ringsBottom: CGFloat = 1_000
+    private static let scrollSpace = "home.scroll"
 
     var body: some View {
         let dayStart = Fmt.calendar.startOfDay(for: now)
@@ -80,61 +84,104 @@ private struct TodayContent: View {
         let _ = dashRaw
 
         ScrollView {
-            VStack(alignment: .leading, spacing: 12) {
+            // WHOOP Home order and sizes, measured from IMG_6380-6385 (6 Dec): top bar,
+            // wordmark, rings, insight, monitors, My Day, ask bar, activities, tonight's
+            // sleep, My Journal, calibration, My Dashboard. Wateen's own cards follow
+            // under "More from Wateen" (Mazen: same order and buttons as WHOOP).
+            VStack(alignment: .leading, spacing: 0) {
                 topBar
-                wordmark
-                dateLine
+                wordmark.padding(.top, 28)
                 rings
+                    .padding(.top, 24)
+                    .background {
+                        GeometryReader { g in
+                            Color.clear
+                                .onAppear { ringsBottom = g.frame(in: .named(Self.scrollSpace)).maxY }
+                                .onChange(of: g.frame(in: .named(Self.scrollSpace)).maxY) { _, y in ringsBottom = y }
+                        }
+                    }
                 if dayOffset == 0 {
                     if let pick = insight {
-                        InsightCard(insight: pick.0, arg: pick.1)
+                        InsightCard(insight: pick.0, arg: pick.1).padding(.top, 30)
                     }
-                    HStack(spacing: 10) {
+                    HStack(spacing: 12) {
                         healthTile
                         stressTile
                     }
-                    if !hideBriefing { briefingCard(today: today, water: water, kcal: kcal) }
-                    if !hideResponses { responsesCard(today: today) }
-                    if !hideBody { bodyCard }
-                    if missedNight { missedNightCard }
-                    if !insights.baseline.isReady { calibrationCard }
+                    .padding(.top, insight == nil ? 30 : 17)
 
-                    if RamadanSchedule.isActive(now: now) {
-                        // Water since the last iftar: the eating window runs past midnight.
-                        let rDay = RamadanSchedule.day(now: now)
-                        let windowStart = rDay.state == .eating ? rDay.iftar.addingTimeInterval(-86_400) : dayStart
-                        RamadanCard(now: now, waterToday: entries.filter { $0.kind == .water && $0.date >= windowStart && $0.date <= now }.reduce(0) { $0 + $1.amount })
+                    WSectionTitle(title: "My Day") { plusMenu(logger: logger) }.padding(.top, 33)
+                    askBar.padding(.top, 17)
+                    activitiesCard.padding(.top, 17)
+                    tonightCard.padding(.top, 17)
+                    journalCard.padding(.top, 17)
+
+                    if !insights.baseline.isReady {
+                        WSectionTitle(title: "Welcome to Wateen") { EmptyView() }.padding(.top, 27)
+                        calibrationCard.padding(.top, 8)
                     }
 
-                    WSectionTitle(title: "My day") { plusMenu(logger: logger) }
-                    askBar
-                    activitiesCard
-                    tonightCard
-                    if !hideFuel { fuelCard(kcal: kcal, protein: protein, water: water, logger: logger) }
-
-                    WSectionTitle(title: "My dashboard") {
-                        Button { customizing = true } label: { Text("Customize").trackedCaps(12, color: Palette.brand) }
+                    WSectionTitle(title: "My Dashboard") {
+                        Button { customizing = true } label: {
+                            HStack(spacing: 10) {
+                                Text("Customize").homeCaps(11.3)
+                                Image(systemName: "pencil").font(.system(size: 18)).foregroundStyle(.wText)
+                            }
+                            .frame(minHeight: 36)
+                        }
+                        .buttonStyle(.plain)
                     }
-                    ForEach(DashStore.metrics) { m in
-                        switch m {
-                        case .stressChart: NavigationLink(value: HealthRoute.stress) { StressHomeCard() }.buttonStyle(.plain)
-                        case .strainRecoveryChart: NavigationLink(value: HealthRoute.strain) { StrainRecoveryHomeCard() }.buttonStyle(.plain)
-                        default: DashRow(metric: m, value: DashValues.value(m, entries: entries))
+                    .padding(.top, 26)
+                    VStack(spacing: 14) {
+                        ForEach(DashStore.metrics) { m in
+                            switch m {
+                            case .stressChart: NavigationLink(value: HealthRoute.stress) { StressHomeCard() }.buttonStyle(.plain)
+                            case .strainRecoveryChart: NavigationLink(value: HealthRoute.strain) { StrainRecoveryHomeCard() }.buttonStyle(.plain)
+                            default: DashRow(metric: m, value: DashValues.value(m, entries: entries))
+                            }
                         }
                     }
+                    .padding(.top, 8)
 
-                    if !hideTimeline {
-                        WSectionTitle(title: "Timeline") { EmptyView() }
-                        Timeline(entries: today, now: now, responses: responses.responses, bandEvents: bandEvents(dayStart: dayStart))
+                    // Wateen's own cards, below WHOOP's sections.
+                    WSectionTitle(title: "More from Wateen") { EmptyView() }.padding(.top, 26)
+                    VStack(alignment: .leading, spacing: 17) {
+                        dateLine
+                        if missedNight { missedNightCard }
+                        if RamadanSchedule.isActive(now: now) {
+                            // Water since the last iftar: the eating window runs past midnight.
+                            let rDay = RamadanSchedule.day(now: now)
+                            let windowStart = rDay.state == .eating ? rDay.iftar.addingTimeInterval(-86_400) : dayStart
+                            RamadanCard(now: now, waterToday: entries.filter { $0.kind == .water && $0.date >= windowStart && $0.date <= now }.reduce(0) { $0 + $1.amount })
+                        }
+                        if !hideBriefing { briefingCard(today: today, water: water, kcal: kcal) }
+                        if !hideResponses { responsesCard(today: today) }
+                        if !hideBody { bodyCard }
+                        if !hideFuel { fuelCard(kcal: kcal, protein: protein, water: water, logger: logger) }
+                        if !hideTimeline {
+                            Text("Timeline").font(.system(size: 21, weight: .semibold)).foregroundStyle(.wText)
+                                .accessibilityAddTraits(.isHeader).padding(.top, 9)
+                            Timeline(entries: today, now: now, responses: responses.responses, bandEvents: bandEvents(dayStart: dayStart))
+                        }
                     }
+                    .padding(.top, 8)
                 } else {
                     Text(tr("Showing %@. Swipe back to today for your day and dashboard.", shownDay.wFormatted(.dateTime.weekday(.wide).day().month(.wide))))
-                        .font(.footnote).foregroundStyle(.wText2).frame(maxWidth: .infinity).padding(.top, 8)
+                        .font(.footnote).foregroundStyle(.wText2).frame(maxWidth: .infinity).padding(.top, 20)
+                    dateLine.padding(.top, 8)
                 }
             }
-            .padding(.horizontal, 14)
+            .padding(.horizontal, 16)
             .padding(.bottom, 24)
         }
+        .coordinateSpace(.named(Self.scrollSpace))
+        // WHOOP-005/006: once the rings scroll away, small rings stay pinned at the top.
+        .overlay(alignment: .top) {
+            if dayOffset == 0 && ringsBottom < 0 {
+                stickyRings.transition(.opacity)
+            }
+        }
+        .animation(.easeOut(duration: 0.18), value: ringsBottom < 0)
         .whoopPage()
         .pageCoach(.today, bar: false)
         .sensoryFeedback(.success, trigger: logged)
@@ -204,29 +251,30 @@ private struct TodayContent: View {
             Spacer(minLength: 4)
             batteryView
         }
-        .frame(height: 44)
+        .frame(height: 32)
     }
 
     private var pager: some View {
-        HStack(spacing: 2) {
+        HStack(spacing: 0) {
             Button { withAnimation(.snappy) { dayOffset = max(-6, dayOffset - 1) } } label: {
-                Image(systemName: "chevron.backward").font(.system(size: 13, weight: .bold)).frame(width: 26, height: 32)
+                Image(systemName: "chevron.backward").font(.system(size: 12, weight: .bold)).frame(width: 28, height: 30)
             }
             .disabled(dayOffset <= -6)
             .accessibilityLabel(tr("Previous day"))
             Text(dayOffset == 0 ? tr("Today") : dayOffset == -1 ? tr("Yesterday") : shownDay.wFormatted(.dateTime.weekday(.abbreviated).day()))
-                .trackedCaps(12)
-                .lineLimit(1)
-                .frame(minWidth: 62)
+                .homeCaps(11.5)
+                .lineLimit(1).minimumScaleFactor(0.7)
+                .frame(width: 82, height: 26)
+                .background(Color(light: 0xD5D9DC, dark: 0x454C51), in: Capsule())
             Button { withAnimation(.snappy) { dayOffset = min(0, dayOffset + 1) } } label: {
-                Image(systemName: "chevron.forward").font(.system(size: 13, weight: .bold)).frame(width: 26, height: 32)
+                Image(systemName: "chevron.forward").font(.system(size: 12, weight: .bold)).frame(width: 28, height: 30)
             }
             .disabled(dayOffset >= 0)
             .accessibilityLabel(tr("Next day"))
         }
         .foregroundStyle(.wText)
-        .padding(.horizontal, 4)
-        .background(Palette.textPrimary.opacity(0.08), in: Capsule())
+        .frame(width: 138, height: 30)
+        .background(Color(light: 0xE6E9EB, dark: 0x31383D), in: Capsule())
     }
 
     private var batteryView: some View {
@@ -234,11 +282,11 @@ private struct TodayContent: View {
         return NavigationLink(value: HealthRoute.band) {
             HStack(spacing: 5) {
                 if let b = band.battery {
-                    Text(Fmt.percent(b)).font(.system(size: 13, weight: .semibold)).monospacedDigit().foregroundStyle(.wText2)
+                    Text(Fmt.percent(b)).font(.system(size: 15)).monospacedDigit().foregroundStyle(.wText2)
                 }
                 ZStack(alignment: .topTrailing) {
                     RoundedRectangle(cornerRadius: 3.5, style: .continuous).stroke(Palette.textSecondary, lineWidth: 1.6)
-                        .frame(width: 12, height: 20)
+                        .frame(width: 13, height: 22)
                         .overlay(Rectangle().fill(Palette.textSecondary).frame(width: 7, height: 1.6))
                     if connected {
                         Circle().fill(Palette.recoveryHigh).frame(width: 7, height: 7)
@@ -256,8 +304,8 @@ private struct TodayContent: View {
 
     private var wordmark: some View {
         HStack(spacing: 8) {
-            WateenMarkView(size: 26)
-            Text("وتين").font(.custom("ElMessiri-Bold", size: 24)).foregroundStyle(.wText)
+            WateenMarkView(size: 17)
+            Text("وتين").font(.custom("ElMessiri-Bold", size: 17)).foregroundStyle(.wText)
         }
         .environment(\.layoutDirection, .leftToRight)
         .frame(maxWidth: .infinity)
@@ -274,9 +322,8 @@ private struct TodayContent: View {
         let gregorian = day.wFormatted(.dateTime.weekday(.wide).day().month(.wide))
         let text = showHijri ? gregorian + " · " + (AppLanguage.isArabic ? hijriDay.arabicText : hijriDay.englishText).displayDigits : gregorian
         return Text(verbatim: text)
-            .font(.system(size: 13, weight: .semibold)).foregroundStyle(.wText2)
-            .frame(maxWidth: .infinity)
-            .padding(.top, -6)
+            .font(.system(size: 15)).foregroundStyle(.wText2)
+            .frame(maxWidth: .infinity, alignment: .leading)
             .accessibilityElement(children: .combine)
     }
 
@@ -418,43 +465,75 @@ private struct TodayContent: View {
         let recovery = dayOffset == 0 ? insights.recovery?.score : daySummary?.recovery
         let strain = dayOffset == 0 ? insights.strain?.strain : daySummary?.strain
         let target = recovery.map { StrainPlanner.target(recovery: $0) }
-        return HStack(alignment: .top) {
+        return HStack(alignment: .top, spacing: 0) {
             ringLink(.sleep, title: "Sleep") {
-                WDial(progress: sleepPct.map { Double($0) / 100 }, color: Palette.sleep) {
-                    DialNumber(value: sleepPct.map(String.init), unit: "%")
+                WDial(progress: sleepPct.map { Double($0) / 100 }, color: Palette.sleep, size: 88, lineWidth: 6) {
+                    DialNumber(value: sleepPct.map(String.init), unit: "%", size: 27)
                 }
             }
-            Spacer(minLength: 4)
             ringLink(.recovery, title: "Recovery") {
-                WDial(progress: recovery.map { Double($0) / 100 }, color: recovery.map { Palette.recovery(score: $0) } ?? Palette.recoveryHigh) {
-                    DialNumber(value: recovery.map(String.init), unit: "%")
+                WDial(progress: recovery.map { Double($0) / 100 }, color: recovery.map { Palette.recovery(score: $0) } ?? Palette.recoveryHigh,
+                      size: 88, lineWidth: 6) {
+                    DialNumber(value: recovery.map(String.init), unit: "%", size: 27)
                 }
             }
-            Spacer(minLength: 4)
             ringLink(.strain, title: "Strain") {
-                WDial(progress: strain.map { $0 / 21 }, color: Palette.activity,
+                WDial(progress: strain.map { $0 / 21 }, color: Palette.activity, size: 88, lineWidth: 6,
                       band: target.map { ($0.lowerBound / 21)...($0.upperBound / 21) },
                       tick: target.map { ($0.lowerBound + $0.upperBound) / 2 / 21 }) {
-                    DialNumber(value: strain.map { Fmt.decimal($0) })
+                    DialNumber(value: strain.map { Fmt.decimal($0) }, size: 27)
                 }
             }
         }
-        .padding(.horizontal, 6)
-        .padding(.top, 2)
     }
 
     private func ringLink<D: View>(_ route: HealthRoute, title: String, @ViewBuilder dial: () -> D) -> some View {
         NavigationLink(value: route) {
-            VStack(spacing: 8) {
+            VStack(spacing: 10) {
                 dial()
-                HStack(spacing: 3) {
-                    Text(tr(title)).trackedCaps(12)
-                    Image(systemName: "chevron.forward").font(.system(size: 10, weight: .bold)).foregroundStyle(.wText2)
+                HStack(spacing: 4) {
+                    Text(tr(title)).homeCaps(10.5)
+                    Image(systemName: "chevron.forward").font(.system(size: 9, weight: .heavy)).foregroundStyle(.wText)
                 }
             }
+            .frame(maxWidth: .infinity)
         }
         .buttonStyle(.plain)
         .accessibilityHint(tr("Opens %@", tr(title)))
+    }
+
+    private func stickyItem(_ route: HealthRoute, _ title: String, _ progress: Double?, _ color: Color) -> some View {
+        NavigationLink(value: route) {
+            HStack(spacing: 8) {
+                WDial(progress: progress, color: color, size: 24, lineWidth: 2.5) { EmptyView() }
+                Text(tr(title)).homeCaps(11)
+            }
+            .frame(maxWidth: .infinity)
+            .frame(height: 40)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityHint(tr("Opens %@", tr(title)))
+    }
+
+    /// WHOOP-005/006: the pinned strip of small rings shown once the big rings scroll away.
+    private var stickyRings: some View {
+        let night = insights.night
+        let need = insights.sleepNeedHours ?? sleepNeed
+        let sleepPct = night.map { min(100, Int(($0.asleepMinutes / 60 / max(need, 1) * 100).rounded())) }
+        let recovery = insights.recovery?.score
+        let strain = insights.strain?.strain
+        return HStack(spacing: 0) {
+            stickyItem(.sleep, "Sleep", sleepPct.map { Double($0) / 100 }, Palette.sleep)
+            stickyItem(.recovery, "Recovery", recovery.map { Double($0) / 100 }, recovery.map { Palette.recovery(score: $0) } ?? Palette.recoveryHigh)
+            stickyItem(.strain, "Strain", strain.map { $0 / 21 }, Palette.activity)
+        }
+        .padding(.leading, 16).padding(.trailing, 40)
+        .padding(.bottom, 8)
+        .background {
+            LinearGradient(colors: [Palette.pageTop, Palette.pageTop, Palette.pageTop.opacity(0)], startPoint: .top, endPoint: .bottom)
+                .ignoresSafeArea(edges: .top)
+        }
     }
 
     // MARK: Monitors
@@ -478,50 +557,60 @@ private struct TodayContent: View {
     private var healthTile: some View {
         let v = vitalsInRange
         return NavigationLink(value: HealthRoute.vitals) {
-            WCard(padding: 12) {
-                VStack(alignment: .leading, spacing: 10) {
-                    WCardHeader(title: "Health monitor")
-                    HStack(spacing: 8) {
-                        if let v {
-                            Image(systemName: v.inRange == v.total ? "checkmark" : "exclamationmark")
-                                .font(.system(size: 12, weight: .bold)).foregroundStyle(.black)
-                                .frame(width: 26, height: 26)
-                                .background(v.inRange == v.total ? Palette.recoveryHigh : Palette.caution, in: RoundedRectangle(cornerRadius: 6))
-                            VStack(alignment: .leading, spacing: 0) {
-                                Text("\(v.inRange)/\(v.total)".displayDigits).font(.system(size: 15, weight: .bold)).foregroundStyle(.wText)
-                                Text(v.inRange == v.total ? tr("Within range") : tr("Outside range")).font(.system(size: 12)).foregroundStyle(.wText2)
-                            }
-                        } else {
-                            Image(systemName: "circle.dotted").foregroundStyle(.wText3)
-                            Text(insights.baseline.isReady ? tr("No night yet") : tr("Calibrating")).font(.system(size: 14)).foregroundStyle(.wText2)
-                        }
+            halfCard(title: "Health monitor") {
+                if let v {
+                    Image(systemName: v.inRange == v.total ? "checkmark" : "exclamationmark")
+                        .font(.system(size: 11, weight: .heavy)).foregroundStyle(.black)
+                        .frame(width: 24, height: 24)
+                        .background(v.inRange == v.total ? Palette.recoveryHigh : Palette.caution, in: RoundedRectangle(cornerRadius: 6))
+                    VStack(alignment: .leading, spacing: 0) {
+                        Text("\(v.inRange)/\(v.total)".displayDigits).font(.system(size: 15, weight: .bold)).foregroundStyle(.wText)
+                        Text(v.inRange == v.total ? tr("Within range") : tr("Outside range")).font(.system(size: 13)).foregroundStyle(.wText2)
                     }
+                } else {
+                    Circle().fill(Palette.textSecondary).frame(width: 7, height: 7)
+                        .frame(width: 24, height: 24)
+                        .background(Color(light: 0xE2E5E8, dark: 0x45494D), in: RoundedRectangle(cornerRadius: 6))
+                    Text(insights.baseline.isReady ? tr("No night yet") : tr("Calibrating")).font(.system(size: 15)).foregroundStyle(.wText2)
                 }
             }
         }
         .buttonStyle(.plain)
     }
 
+    /// WHOOP's half card on Home: header with chevron, one row of content at the bottom.
+    private func halfCard<C: View>(title: String, @ViewBuilder content: () -> C) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            HStack(spacing: 4) {
+                Text(tr(title)).homeCaps(11.3).lineLimit(1).minimumScaleFactor(0.7)
+                Spacer(minLength: 0)
+                Image(systemName: "chevron.forward").font(.system(size: 13, weight: .medium)).foregroundStyle(.wText2)
+            }
+            Spacer(minLength: 8)
+            HStack(spacing: 10) { content() }
+        }
+        .padding(.horizontal, 16).padding(.top, 18).padding(.bottom, 18)
+        .frame(maxWidth: .infinity, minHeight: 92, maxHeight: 92, alignment: .leading)
+        .background(WCardFill(), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+    }
+
     private var stressTile: some View {
         let latest = insights.stress?.latest
         return NavigationLink(value: HealthRoute.stress) {
-            WCard(padding: 12) {
-                VStack(alignment: .leading, spacing: 10) {
-                    WCardHeader(title: "Stress monitor")
-                    HStack(spacing: 8) {
-                        if let v = latest?.value {
-                            Text(Fmt.decimal(v)).font(.system(size: 13, weight: .bold)).monospacedDigit().foregroundStyle(StressHomeCard.color(v))
-                                .frame(width: 30, height: 26)
-                                .background(StressHomeCard.color(v).opacity(0.18), in: RoundedRectangle(cornerRadius: 6))
-                            VStack(alignment: .leading, spacing: 0) {
-                                Text(tr(StressGauge.word(StressMonitor.level(v)))).trackedCaps(11, color: StressHomeCard.color(v))
-                                if let t = latest?.time { Text(t.wTime).font(.system(size: 12)).foregroundStyle(.wText2) }
-                            }
-                        } else {
-                            Image(systemName: "circle.dotted").foregroundStyle(.wText3)
-                            Text(tr("No reading yet")).font(.system(size: 14)).foregroundStyle(.wText2)
-                        }
+            halfCard(title: "Stress monitor") {
+                if let v = latest?.value {
+                    Text(Fmt.decimal(v)).font(.system(size: 14, weight: .bold)).monospacedDigit().foregroundStyle(StressHomeCard.color(v))
+                        .frame(width: 24, height: 24)
+                        .background(StressHomeCard.color(v).opacity(0.18), in: RoundedRectangle(cornerRadius: 6))
+                    VStack(alignment: .leading, spacing: 0) {
+                        Text(tr(StressGauge.word(StressMonitor.level(v)))).homeCaps(10.5, color: StressHomeCard.color(v))
+                        if let t = latest?.time { Text(t.wTime).font(.system(size: 15)).foregroundStyle(.wText) }
                     }
+                } else {
+                    Circle().fill(Palette.textSecondary).frame(width: 7, height: 7)
+                        .frame(width: 24, height: 24)
+                        .background(Color(light: 0xE2E5E8, dark: 0x45494D), in: RoundedRectangle(cornerRadius: 6))
+                    Text(tr("No reading yet")).font(.system(size: 15)).foregroundStyle(.wText2)
                 }
             }
         }
@@ -532,19 +621,25 @@ private struct TodayContent: View {
         let left = insights.calibrationNightsLeft
         let done = max(0, 3 - left)
         return NavigationLink(value: HealthRoute.calibration) {
-            WCard(padding: 14) {
-                HStack(spacing: 14) {
-                    VStack(alignment: .leading, spacing: 6) {
-                        WCardHeader(title: "Calibration timeline", chevron: false)
-                        Text(left == 1 ? tr("One more night to a fully personal Recovery.") : tr("%lld more nights to a fully personal Recovery.", left))
-                            .font(.system(size: 15)).foregroundStyle(.wText2).fixedSize(horizontal: false, vertical: true)
-                    }
+            VStack(alignment: .leading, spacing: 18) {
+                HStack {
+                    Text("Calibration timeline").homeCaps(12)
+                    Spacer()
+                    Image(systemName: "chevron.forward").font(.system(size: 16, weight: .medium)).foregroundStyle(.wText2)
+                }
+                HStack(alignment: .center, spacing: 16) {
+                    Text(left == 1 ? tr("One more night to a fully personal Recovery.") : tr("%lld more nights to a fully personal Recovery.", left))
+                        .font(.system(size: 15.5)).foregroundStyle(.wText2).lineSpacing(3)
+                        .fixedSize(horizontal: false, vertical: true)
                     Spacer(minLength: 0)
-                    WDial(progress: Double(done) / 3, color: Palette.ai, size: 58, lineWidth: 5) {
-                        Text("\(done)/3".displayDigits).font(.system(size: 15, weight: .bold)).foregroundStyle(.wText)
+                    WDial(progress: Double(done) / 3, color: Palette.ai, size: 56, lineWidth: 4) {
+                        Text("\(done)/3".displayDigits).font(.system(size: 17, weight: .bold)).foregroundStyle(.wText)
                     }
                 }
             }
+            .padding(.horizontal, 20).padding(.vertical, 22)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(WCardFill(), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
         }
         .buttonStyle(.plain)
     }
@@ -598,27 +693,37 @@ private struct TodayContent: View {
 
     private var askBar: some View {
         Button { openCoach() } label: {
-            HStack(spacing: 10) {
-                WateenMarkView(size: 22)
+            HStack(spacing: 8) {
+                WateenMarkView(size: 20)
                 // Build 158's Coach bar line ("Recovery 64% today…") once there is a score.
                 Group {
                     if insights.recovery != nil { Text(verbatim: CoachPage.today.teaser.displayDigits) } else { Text("Ask a question, get support…") }
                 }
-                .font(.system(size: 15)).foregroundStyle(.wText).lineLimit(2)
+                .font(.system(size: 15.5)).foregroundStyle(.wText).lineLimit(2)
                 Spacer()
-                Image(systemName: "chevron.forward").font(.system(size: 13, weight: .semibold)).foregroundStyle(.wText2)
+                Image(systemName: "chevron.forward").font(.system(size: 15, weight: .medium)).foregroundStyle(.wText2)
             }
-            .padding(.horizontal, 14).frame(height: 50)
-            .background(WCardFill(), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+            .padding(.horizontal, 12).padding(.vertical, 6).frame(minHeight: 46)
+            .background(WCardFill(), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
         }
         .buttonStyle(.plain)
     }
 
     private var activitiesCard: some View {
         let todayManual = manual.filter { Fmt.calendar.isDateInToday($0.start) }
-        return WCard {
-            VStack(alignment: .leading, spacing: 10) {
-                WCardHeader(title: "Today's activities", chevron: false)
+        // IMG_6380: 12 pt side padding, rows on a #3F4244 panel, two 40 pt buttons.
+        return VStack(alignment: .leading, spacing: 12) {
+                HStack {
+                    Text("Today's activities").homeCaps(11.3)
+                    Spacer()
+                    NavigationLink(value: HealthRoute.strain) {
+                        Image(systemName: "arrow.up.left.and.arrow.down.right").font(.system(size: 16, weight: .regular)).foregroundStyle(.wText2)
+                            .frame(width: 30, height: 30)
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel(tr("Strain"))
+                }
+                .padding(.horizontal, 4).padding(.top, 2)
                 if let n = insights.night {
                     NavigationLink(value: HealthRoute.sleep) {
                         activityRow(symbol: "moon.fill", tint: Palette.sleep, value: (n.asleepMinutes / 60).hoursMinutes,
@@ -645,62 +750,153 @@ private struct TodayContent: View {
                 }
                 if insights.night == nil && insights.workouts.isEmpty && todayManual.isEmpty {
                     PendingNote(text: "Workouts are detected from heart rate and steps, and named by type. You can also add one or start one live.")
+                        .padding(.horizontal, 4)
                 }
-                HStack(spacing: 8) {
-                    Button { showAddActivity = true } label: { Label("Add activity", systemImage: "plus") }.buttonStyle(.wWell)
-                    Button { recording = true } label: { Label("Start activity", systemImage: "stopwatch") }.buttonStyle(.wWell)
+                HStack(spacing: 12) {
+                    Button { showAddActivity = true } label: { Label("Add activity", systemImage: "plus") }.buttonStyle(HomeButtonStyle())
+                    Button { recording = true } label: { Label("Start activity", systemImage: "stopwatch") }.buttonStyle(HomeButtonStyle())
                 }
-            }
+                .padding(.top, 8)
         }
+        .padding(.horizontal, 12).padding(.top, 14).padding(.bottom, 16)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(WCardFill(), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
     }
 
     private func activityRow(symbol: String, tint: Color, value: String, title: String, times: String, tag: String?) -> some View {
-        HStack(spacing: 12) {
-            HStack(spacing: 6) {
-                Image(systemName: symbol).font(.system(size: 14, weight: .semibold))
-                Text(value.displayDigits).font(.system(size: 15, weight: .bold)).monospacedDigit()
+        HStack(spacing: 0) {
+            HStack(spacing: 10) {
+                Image(systemName: symbol).font(.system(size: 17, weight: .semibold))
+                Text(value.displayDigits).font(.system(size: 17, weight: .bold)).monospacedDigit()
             }
             .foregroundStyle(.white)
-            .padding(.horizontal, 10).frame(minWidth: 84, minHeight: 36, alignment: .leading)
+            .frame(width: 95, height: 38)
             .background(tint, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
             VStack(alignment: .leading, spacing: 2) {
-                Text(title).trackedCaps(12.5)
-                if let tag { Text(tag).trackedCaps(10, color: Palette.brand) }
+                Text(title).homeCaps(12)
+                if let tag { Text(tag).homeCaps(9.5, color: Palette.brand) }
             }
+            .padding(.leading, 16)
             Spacer(minLength: 4)
-            Text(times.displayDigits).font(.system(size: 12)).foregroundStyle(.wText2).multilineTextAlignment(.trailing)
-            Image(systemName: "chevron.forward").font(.system(size: 12, weight: .semibold)).foregroundStyle(.wText3)
+            Text(times.displayDigits).font(.system(size: 12.5, weight: .semibold)).foregroundStyle(.wText2)
+                .multilineTextAlignment(.trailing).lineSpacing(4)
+            Capsule().fill(tint).frame(width: 2, height: 27).padding(.leading, 8)
         }
+        .padding(.leading, 8).padding(.trailing, 12)
+        .frame(height: 56)
+        .background(Color(light: 0xE9EBED, dark: 0x3F4244), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
         .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
     }
 
     private var tonightCard: some View {
         let plan = SleepPlanner.plan(entries: entries, now: now)
-        let alarmOn = UserDefaults.standard.bool(forKey: SettingsKey.alarmOn)
-        return NavigationLink { SleepPlannerView() } label: {
-            WCard {
-                VStack(alignment: .leading, spacing: 12) {
-                    WCardHeader(title: "Tonight's sleep")
-                    HStack {
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(plan.bedtime.wTime.displayDigits).font(.system(size: 24, weight: .bold)).foregroundStyle(.wText)
-                            Text("Recommended bedtime").font(.system(size: 13)).foregroundStyle(.wText2)
+        let d = UserDefaults.standard
+        let alarmOn = d.bool(forKey: SettingsKey.alarmOn) || d.bool(forKey: SettingsKey.phoneAlarmOn)
+        let green = Color(light: 0x1E9E5A, dark: 0x6EEDA5)
+        return VStack(spacing: 0) {
+            NavigationLink(value: HealthRoute.alarm) {
+                HStack {
+                    Text("Tonight's sleep").homeCaps(11.3)
+                    Spacer()
+                    Image(systemName: "chevron.forward").font(.system(size: 15, weight: .medium)).foregroundStyle(.wText2)
+                }
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+
+            HStack(alignment: .top, spacing: 0) {
+                VStack(spacing: 10) {
+                    HStack(spacing: 8) {
+                        Image(systemName: "sunset").font(.system(size: 17)).foregroundStyle(.wText2)
+                        Text(plan.bedtime.wTime.displayDigits).font(.system(size: 21, weight: .bold)).monospacedDigit().foregroundStyle(.wText)
+                    }
+                    Text("Recommended bedtime").homeCaps(10.8, color: Palette.textSecondary)
+                        .multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
+                }
+                .frame(maxWidth: .infinity)
+                Line()
+                    .stroke(Palette.textTertiary, style: StrokeStyle(lineWidth: 1, dash: [3, 3]))
+                    .frame(width: 58, height: 1).padding(.top, 12)
+                VStack(spacing: 10) {
+                    HStack(spacing: 8) {
+                        Image(systemName: "applewatch.radiowaves.left.and.right").font(.system(size: 16)).foregroundStyle(.wText2)
+                        Text(plan.wake.wTime.displayDigits).font(.system(size: 21, weight: .bold)).monospacedDigit().foregroundStyle(.wText)
+                    }
+                    VStack(spacing: 6) {
+                        HStack(spacing: 6) {
+                            Circle().fill(alarmOn ? green : Palette.textTertiary).frame(width: 7, height: 7)
+                            Text(alarmOn ? tr("Alarm on") : tr("Alarm off")).homeCaps(10.8, color: alarmOn ? green : Palette.textSecondary)
                         }
-                        Spacer()
-                        VStack(alignment: .trailing, spacing: 2) {
-                            Text(plan.wake.wTime.displayDigits).font(.system(size: 24, weight: .bold)).foregroundStyle(.wText)
-                            HStack(spacing: 4) {
-                                Image(systemName: alarmOn ? "alarm.fill" : "alarm").font(.system(size: 11))
-                                Text(alarmOn ? tr("Band alarm on") : tr("Wake time"))
-                            }
-                            .font(.system(size: 13)).foregroundStyle(.wText2)
-                        }
+                        if alarmOn { Text(tr(AlarmMode.current.title)).homeCaps(10.8, color: Palette.textSecondary) }
                     }
                 }
+                .frame(maxWidth: .infinity)
             }
+            .padding(.top, 22)
+
+            NavigationLink(value: HealthRoute.alarm) { Label("Edit alarm", systemImage: "pencil") }
+                .buttonStyle(HomeButtonStyle())
+                .padding(.top, 20)
         }
-        .buttonStyle(.plain)
+        .padding(.horizontal, 16).padding(.top, 17).padding(.bottom, 16)
+        .frame(maxWidth: .infinity)
+        .background(WCardFill(), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+    }
+
+    /// WHOOP's My Journal card (IMG_6381): this week Sun-Sat, a tick on logged days,
+    /// today's ring still open, and Behavior insights (Wateen: Lab patterns).
+    private var journalCard: some View {
+        let cal = Fmt.calendar
+        let today = cal.startOfDay(for: now)
+        let weekday = cal.component(.weekday, from: today)   // 1 = Sunday
+        let sunday = cal.date(byAdding: .day, value: 1 - weekday, to: today) ?? today
+        let days = (0..<7).compactMap { cal.date(byAdding: .day, value: $0, to: sunday) }
+        return VStack(spacing: 0) {
+            Button { showJournal = true } label: {
+                VStack(spacing: 0) {
+                    HStack {
+                        Text("My Journal").homeCaps(11.3)
+                        Spacer()
+                        Image(systemName: "chevron.forward").font(.system(size: 15, weight: .medium)).foregroundStyle(.wText2)
+                    }
+                    HStack(spacing: 0) {
+                        ForEach(days, id: \.self) { d in
+                            let isToday = cal.isDate(d, inSameDayAs: today)
+                            let mark: JournalDayMark.Mark = !journal.day(d).answers.isEmpty ? .done : (isToday ? .open : .empty)
+                            VStack(spacing: 10) {
+                                Text(Fmt.format(d, .dateTime.weekday(.abbreviated)))
+                                    .homeCaps(9.5, color: isToday ? Palette.textPrimary : Palette.textSecondary)
+                                    .lineLimit(1).minimumScaleFactor(0.7)
+                                JournalDayMark(mark: mark)
+                            }
+                            .frame(width: 45.3)
+                            .accessibilityElement(children: .ignore)
+                            .accessibilityLabel(Fmt.format(d, .dateTime.weekday(.wide)))
+                            .accessibilityValue(mark == .done ? tr("Logged") : tr("Not logged"))
+                        }
+                    }
+                    .frame(maxWidth: .infinity)
+                    .padding(.top, 35)
+                }
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+
+            NavigationLink {
+                ScrollView { PatternsSection(entries: entries).padding(16) }
+                    .whoopPage()
+                    .navigationTitle(tr("Behavior insights"))
+                    .navigationBarTitleDisplayMode(.inline)
+            } label: {
+                Label("Behavior insights", systemImage: "lightbulb")
+            }
+            .buttonStyle(HomeButtonStyle())
+            .padding(.top, 31)
+        }
+        .padding(.horizontal, 16).padding(.top, 17).padding(.bottom, 16)
+        .frame(maxWidth: .infinity)
+        .background(WCardFill(), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
     }
 
     private func fuelCard(kcal: Double, protein: Double, water: Double, logger: IntakeLogger) -> some View {
@@ -865,5 +1061,78 @@ private struct Timeline: View {
         case .caffeine: tr("%lld mg caffeine", Int(e.amount))
         case .meal: e.protein.map { tr("%@, %@", Fmt.kcal(e.amount), tr("%lld g protein", Int($0))) } ?? Fmt.kcal(e.amount)
         }
+    }
+}
+
+
+// MARK: - Home pieces measured from WHOOP (IMG_6380-6385)
+
+/// WHOOP's tracked capitals on Home. Unlike `trackedCaps` it can wrap
+/// ("RECOMMENDED / BEDTIME") and tracks a little tighter.
+extension View {
+    func homeCaps(_ size: CGFloat, color: Color = Palette.textPrimary) -> some View {
+        font(.system(size: AppLanguage.isArabic ? size + 1.5 : size, weight: .bold))
+            .tracking(AppLanguage.isArabic ? 0 : size * 0.1)
+            .textCase(.uppercase)
+            .foregroundStyle(color)
+    }
+}
+
+/// WHOOP's inner card button: 40 pt tall, radius 8, #3E4143, small tracked caps.
+struct HomeButtonStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .labelStyle(HomeButtonLabel())
+            .frame(maxWidth: .infinity, minHeight: 40)
+            .background(Color(light: 0xE4E7E9, dark: 0x3E4143), in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+            .opacity(configuration.isPressed ? 0.7 : 1)
+    }
+}
+
+private struct HomeButtonLabel: LabelStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        HStack(spacing: 10) {
+            configuration.icon.font(.system(size: 15, weight: .regular))
+            configuration.title.homeCaps(11)
+        }
+        .foregroundStyle(Palette.textPrimary)
+        .lineLimit(1).minimumScaleFactor(0.7)
+        .padding(.horizontal, 10)
+    }
+}
+
+/// One day on the My Journal card: a green tick, today's open ring, or an empty circle.
+struct JournalDayMark: View {
+    enum Mark { case done, open, empty }
+    let mark: Mark
+    private static let green = Color(light: 0x1E9E5A, dark: 0x6EEDA5)
+
+    var body: some View {
+        ZStack {
+            switch mark {
+            case .done:
+                Circle().fill(Self.green)
+                Image(systemName: "checkmark").font(.system(size: 10, weight: .heavy)).foregroundStyle(.black)
+            case .open:
+                Circle().stroke(Color(light: 0xC9CDD0, dark: 0x55585A), lineWidth: 2)
+                Circle().trim(from: 0, to: 0.3)
+                    .stroke(Self.green, style: StrokeStyle(lineWidth: 2, lineCap: .round))
+                    .rotationEffect(.degrees(-90))
+            case .empty:
+                Circle().stroke(Color(light: 0xC9CDD0, dark: 0x55585A), lineWidth: 2)
+            }
+        }
+        .frame(width: 20, height: 20)
+        .environment(\.layoutDirection, .leftToRight)
+    }
+}
+
+/// A straight horizontal line (dashed between bedtime and alarm).
+private struct Line: Shape {
+    func path(in rect: CGRect) -> Path {
+        var p = Path()
+        p.move(to: CGPoint(x: rect.minX, y: rect.midY))
+        p.addLine(to: CGPoint(x: rect.maxX, y: rect.midY))
+        return p
     }
 }

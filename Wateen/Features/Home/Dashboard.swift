@@ -230,10 +230,11 @@ struct DashRow: View {
     let value: DashValue
 
     var body: some View {
-        HStack(spacing: 14) {
-            Image(systemName: metric.symbol).font(.system(size: 18)).foregroundStyle(.wText2).frame(width: 24).accessibilityHidden(true)
-                .accessibilityHidden(true)
-            Text(tr(metric.title)).trackedCaps(12.5)
+        // WHOOP dashboard row (IMG_6383): 58 pt, radius 12, 20 pt icon, 11 pt caps,
+        // 19 pt value over an 11 pt grey normal, 14 pt between rows.
+        HStack(spacing: 9) {
+            Image(systemName: metric.symbol).font(.system(size: 17)).foregroundStyle(.wText2).frame(width: 20).accessibilityHidden(true)
+            Text(tr(metric.title)).homeCaps(11.3).lineLimit(1).minimumScaleFactor(0.7)
             Spacer(minLength: 6)
             if metric == .vo2max && value.today == nil {
                 Image(systemName: "chevron.forward").font(.system(size: 14, weight: .semibold)).foregroundStyle(.wText2)
@@ -241,12 +242,12 @@ struct DashRow: View {
                 VStack(alignment: .trailing, spacing: 0) {
                     HStack(alignment: .center, spacing: 6) {
                         Text((value.today ?? "—").displayDigits)
-                            .font(.system(size: 24, weight: .bold)).monospacedDigit()
+                            .font(.system(size: 19, weight: .bold)).monospacedDigit()
                             .foregroundStyle(value.today == nil ? Palette.textTertiary : Palette.textPrimary)
                         TrendArrow(dir: value.dir, good: value.good)
                     }
                     if let n = value.normal {
-                        Text(n.displayDigits).font(.system(size: 12, weight: .semibold)).monospacedDigit().foregroundStyle(.wText3)
+                        Text(n.displayDigits).font(.system(size: 11, weight: .semibold)).monospacedDigit().foregroundStyle(.wText2)
                             .padding(.trailing, 15)
                     }
                 }
@@ -254,9 +255,9 @@ struct DashRow: View {
             }
         }
         .padding(.horizontal, 16)
-        .padding(.vertical, 14)
-        .frame(maxWidth: .infinity, minHeight: 64)
-        .background(WCardFill(), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+        .padding(.vertical, 10)
+        .frame(maxWidth: .infinity, minHeight: 58)
+        .background(WCardFill(), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
         .accessibilityElement(children: .combine)
     }
 }

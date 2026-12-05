@@ -112,13 +112,14 @@ struct WSectionTitle<Trailing: View>: View {
     let title: String
     @ViewBuilder var trailing: Trailing
     var body: some View {
+        // WHOOP "My Day" / "My Dashboard": about 21 pt semibold on a 36 pt row (IMG_6380, 6383).
         HStack(alignment: .center) {
-            Text(tr(title)).font(.system(size: 26, weight: .semibold)).foregroundStyle(.wText)
+            Text(tr(title)).font(.system(size: 21, weight: .semibold)).foregroundStyle(.wText)
                 .accessibilityAddTraits(.isHeader)
             Spacer()
             trailing
         }
-        .padding(.top, 10)
+        .frame(minHeight: 36)
     }
 }
 
