@@ -212,11 +212,11 @@ private struct TodayContent: View {
             Button { showStreak = true } label: { StreakPill() }.buttonStyle(.plain)
             DemoBadge()
             Spacer(minLength: 4)
-            pager
-            Spacer(minLength: 4)
             batteryView
         }
         .frame(height: 44)
+        // The day pill sits in the exact centre, as on WHOOP.
+        .overlay { pager }
     }
 
     private var pager: some View {
@@ -435,19 +435,18 @@ private struct TodayContent: View {
         let recovery = dayOffset == 0 ? insights.recovery?.score : daySummary?.recovery
         let strain = dayOffset == 0 ? insights.strain?.strain : daySummary?.strain
         let target = recovery.map { StrainPlanner.target(recovery: $0) }
-        return HStack(alignment: .top) {
+        // WHOOP (IMG_6525): three equal columns, ring centres at 77 / 201 / 325 pt.
+        return HStack(alignment: .top, spacing: 0) {
             ringLink(.sleep, title: "Sleep") {
                 WDial(progress: sleepPct.map { Double($0) / 100 }, color: Palette.sleep) {
                     DialNumber(value: sleepPct.map(String.init), unit: "%")
                 }
             }
-            Spacer(minLength: 4)
             ringLink(.recovery, title: "Recovery") {
                 WDial(progress: recovery.map { Double($0) / 100 }, color: recovery.map { Palette.recovery(score: $0) } ?? Palette.recoveryHigh) {
                     DialNumber(value: recovery.map(String.init), unit: "%")
                 }
             }
-            Spacer(minLength: 4)
             ringLink(.strain, title: "Strain") {
                 WDial(progress: strain.map { $0 / 21 }, color: Palette.activity,
                       band: target.map { ($0.lowerBound / 21)...($0.upperBound / 21) },
@@ -456,7 +455,6 @@ private struct TodayContent: View {
                 }
             }
         }
-        .padding(.horizontal, 6)
         .padding(.top, 2)
     }
 
@@ -471,6 +469,7 @@ private struct TodayContent: View {
             }
         }
         .buttonStyle(.plain)
+        .frame(maxWidth: .infinity)
         .accessibilityHint(tr("Opens %@", tr(title)))
     }
 
