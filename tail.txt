@@ -1,0 +1,60 @@
+    t =  1023.38s     Synthesize event
+    t =  1023.78s     Wait for com.wateen.app to idle
+    t =  1025.00s Find the Target Application 'com.wateen.app'
+    t =  1025.08s Checking existence of `"BackButton" Button`
+    t =  1025.12s Checking existence of `"Cancel" Button`
+    t =  1025.16s Checking existence of `"Done" Button`
+    t =  1025.21s Checking existence of `"Close" Button`
+    t =  1025.26s Checking existence of `"Not now" Button`
+    t =  1025.31s Checking existence of `"OK" Button`
+    t =  1025.35s Checking existence of `"Back" Button`
+    t =  1025.39s Checking existence of `"إلغاء" Button`
+    t =  1025.44s Checking existence of `"تم" Button`
+    t =  1025.48s Checking existence of `"إغلاق" Button`
+    t =  1025.53s Checking existence of `"مو الحين" Button`
+    t =  1025.59s Checking existence of `"حسناً" Button`
+    t =  1025.63s Checking existence of `"رجوع" Button`
+    t =  1025.66s Swipe down Target Application 'com.wateen.app'
+    t =  1025.66s     Wait for com.wateen.app to idle
+    t =  1025.67s     Find the Target Application 'com.wateen.app'
+    t =  1025.70s     Check for interrupting elements affecting "Wateen" Application
+    t =  1025.73s     Synthesize event
+    t =  1026.12s     Wait for com.wateen.app to idle
+    t =  1027.33s Find the Target Application 'com.wateen.app'
+    t =  1027.40s Terminate com.wateen.app:47639
+    t =  1028.48s Open com.wateen.app
+    t =  1028.48s     Launch com.wateen.app
+2026-12-05 13:09:17.515 xcodebuild[1509:8048] [MT] IDELaunchParametersSnapshot: The operation couldn’t be completed. (DebuggerLLDB.DebuggerVersionStore.StoreError error 0.)
+2026-12-05 13:09:17.515 xcodebuild[1509:8048] [MT] IDELaunchParametersSnapshot: no debugger version
+    t =  1028.90s         Setting up automation session
+    t =  1030.49s         Wait for com.wateen.app to idle
+    t =  1032.38s Get number of matches for: Descendants matching type ActivityIndicator
+    t =  1033.56s Find the Target Application 'com.wateen.app'
+    t =  1033.67s Find the Window (First Match)
+    t =  1033.69s Find the Target Application 'com.wateen.app'
+    t =  1033.79s Swipe up Target Application 'com.wateen.app'
+    t =  1033.79s     Wait for com.wateen.app to idle
+    t =  1033.79s     Find the Target Application 'com.wateen.app'
+    t =  1033.84s     Check for interrupting elements affecting "Wateen" Application
+    t =  1033.89s     Synthesize event
+    t =  1034.29s     Wait for com.wateen.app to idle
+    t =  1036.72s Find the Target Application 'com.wateen.app'
+    t =  1036.87s Terminate com.wateen.app:48489
+    t =  1038.00s Tear Down
+Test Case '-[WateenUITests.ButtonCrawlTests testTapEveryControl]' passed (1039.492 seconds).
+Test Suite 'ButtonCrawlTests' passed at 2026-12-05 13:09:28.527.
+	 Executed 1 test, with 0 failures (0 unexpected) in 1039.492 (1039.495) seconds
+Test Suite 'WateenUITests.xctest' passed at 2026-12-05 13:09:28.528.
+	 Executed 1 test, with 0 failures (0 unexpected) in 1039.492 (1039.497) seconds
+Test Suite 'Selected tests' passed at 2026-12-05 13:09:28.528.
+	 Executed 1 test, with 0 failures (0 unexpected) in 1039.492 (1039.498) seconds
+2026-12-05 13:10:24.209 xcodebuild[1509:8048] [MT] IDETestOperationsObserverDebug: 1328.231 elapsed -- Testing started completed.
+2026-12-05 13:10:24.209 xcodebuild[1509:8048] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-12-05 13:10:24.209 xcodebuild[1509:8048] [MT] IDETestOperationsObserverDebug: 1328.231 sec, +1328.231 sec -- end
+
+Test session results, code coverage, and logs:
+	/Users/runner/work/WATEEN/WATEEN/build/Logs/Test/Test-Wateen-2026.12.05_12-46-35-+0000.xcresult
+
+** TEST SUCCEEDED **
+
+Testing started
