@@ -74,9 +74,14 @@ struct RootView: View {
             SigningExpiry.reschedule()
         }
         .onChange(of: scenePhase) {
-            if scenePhase == .active { BandInsights.shared.refresh() }
+            if scenePhase == .active {
+                BandInsights.shared.refresh()
+                ClaudeConnector.syncIfDue(context: modelContext)
+            }
             // Deletes and goal changes reach the widget when you leave the app.
             if scenePhase != .active { WidgetSync.update(modelContext) }
+            // What you just logged reaches your Claude connector too.
+            if scenePhase == .background { ClaudeConnector.syncIfDue(context: modelContext, minutes: 5) }
         }
         .fullScreenCover(isPresented: $pendingBreathCheck) {
             BreathingCheckView { pendingBreathCheck = false }
