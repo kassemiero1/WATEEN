@@ -20,3 +20,15 @@ The pages below still have build 189's structure, which stages 2-4 rebuild.
 
 Stage 1 items now matching the spec: card radius 12, card fill gradient, page
 fade, inner buttons 40 pt, rings 88/6 (Home only), lighter tracked caps.
+
+## Round 2 (6 Dec, handover)
+
+| Wateen screen | WHOOP ref | Visual | Functional | Notes |
+|---|---|---|---|---|
+| Today / Home | IMG_6525 | CLOSE (EN shot at 69824cc) | yes | Fixed after that shot: check button 24x45, cards under My Day, equal ring columns, centred pill. Date line stays (Mazen's M1 ask); "Demo" badge is CI-only |
+| Recovery | IMG_6534-6538 | rebuilt, not yet compared | yes | |
+| Sleep | IMG_6539-6556 | rebuilt, not yet compared | yes | "Sufficient" colour is an estimate |
+| Strain | Night 3.MP4 0:47-0:56 | rebuilt, not yet compared | yes | Strength activity time row left out until the strength trainer exists |
+| Stress Monitor | STRESS-top, -totalday | rebuilt, not yet compared | yes | No day pager (only today's data), no zoom, no gear (Mazen: no settings) |
+| Trend view | IMG_6386, 6444 | rebuilt, not yet compared | yes | |
+| Health Monitor | HEALTH-MONITOR-top.png | rebuilt, not yet compared | yes | |
