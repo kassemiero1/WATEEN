@@ -491,6 +491,36 @@
           }
         }
       }
+    },
+    "Weekly Trends": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الاتجاهات الأسبوعية"
+          }
+        }
+      }
+    },
+    "vs. last 30 days": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مقارنة بآخر 30 يوم"
+          }
+        }
+      }
+    },
+    "No days yet this week": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ما فيه أيام هالأسبوع للحين"
+          }
+        }
+      }
     }
   }
 }
