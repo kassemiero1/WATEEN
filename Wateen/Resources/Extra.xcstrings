@@ -591,6 +591,16 @@
           }
         }
       }
+    },
+    "Total day": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اليوم كامل"
+          }
+        }
+      }
     }
   }
 }
