@@ -76,6 +76,7 @@ struct RootView: View {
             BandHub.ble.resume()
             BandInsights.shared.refresh()
             SigningExpiry.reschedule()
+            SleepPlanner.syncReminder()
         }
         .onChange(of: scenePhase) {
             if scenePhase == .active {

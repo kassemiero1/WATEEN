@@ -83,6 +83,7 @@ private struct TodayContent: View {
                         healthTile
                         stressTile
                     }
+                    if missedNight { missedNightCard }
                     if !insights.baseline.isReady { calibrationCard }
 
                     if RamadanSchedule.isActive(now: now) {
@@ -395,6 +396,25 @@ private struct TodayContent: View {
             }
         }
         .buttonStyle(.plain)
+    }
+
+    /// Paired band, morning, and no night recorded (night 2 was lost to a force-quit).
+    private var missedNight: Bool {
+        let h = Fmt.calendar.component(.hour, from: now)
+        return band.isPaired && insights.night == nil && h >= 5 && h < 15 && !BandStore.shared.nights().isEmpty
+    }
+
+    private var missedNightCard: some View {
+        WCard {
+            HStack(alignment: .top, spacing: 12) {
+                Image(systemName: "moon.zzz").font(.system(size: 20)).foregroundStyle(Palette.caution)
+                VStack(alignment: .leading, spacing: 4) {
+                    Text("No sleep recorded last night").font(.system(size: 16, weight: .semibold)).foregroundStyle(.wText)
+                    Text("Was Wateen swiped closed, or the band off? iPhone can't wake a closed app for Bluetooth, so leave Wateen in the background at night.")
+                        .font(.system(size: 14)).foregroundStyle(.wText2).fixedSize(horizontal: false, vertical: true)
+                }
+            }
+        }
     }
 
     // MARK: My day
