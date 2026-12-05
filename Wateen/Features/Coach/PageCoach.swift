@@ -244,7 +244,7 @@ struct CoachSheet: View {
     @StateObject private var dictation = Dictation()
     @FocusState private var focused: Bool
 
-    private static let timeout: UInt64 = 90
+    private static let timeout: UInt64 = 45
 
     var body: some View {
         NavigationStack {
@@ -254,11 +254,7 @@ struct CoachSheet: View {
                         if connected {
                             ForEach(messages) { m in CoachBubble(message: m).id(m.id) }
                             if thinking {
-                                HStack(spacing: Spacing.xs) {
-                                    WateenSpinner(size: 22)
-                                    Text("Thinking…").font(.footnote).foregroundStyle(.wText2)
-                                }
-                                .id("thinking")
+                                ThinkingRow().id("thinking")
                             }
                             if let error { Text(error).font(.footnote).foregroundStyle(Palette.alert) }
                             if !thinking && !replies.isEmpty {
