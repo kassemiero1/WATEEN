@@ -137,24 +137,31 @@ struct RingSummary<Center: View>: View {
     let rows: [(label: String, value: String)]
     @ViewBuilder var center: Center
 
+    /// Whoop layout (approved 5 Dec 2026): one big thin ring in the middle,
+    /// the headline under it, and the key numbers in a row card.
     var body: some View {
-        HStack(alignment: .center, spacing: 18) {
-            GradientRing(progress: progress, stops: stops) { center }
-            VStack(alignment: .leading, spacing: 8) {
-                Text(tr(headline)).font(.subheadline.weight(.semibold)).foregroundStyle(.wText)
-                ForEach(rows.indices, id: \.self) { i in
-                    VStack(spacing: 7) {
-                        Divider().overlay(.wSeparator)
-                        HStack(alignment: .firstTextBaseline) {
-                            Text(tr(rows[i].label)).font(.footnote).foregroundStyle(.wText2)
-                            Spacer()
-                            Text(rows[i].value.displayDigits).font(.subheadline.weight(.semibold)).monospacedDigit().foregroundStyle(.wText)
+        VStack(spacing: 16) {
+            WDial(progress: progress, color: stops.last ?? Palette.brand, size: 196, lineWidth: 11) { center }
+                .padding(.top, 6)
+            Text(tr(headline)).font(.system(size: 17, weight: .semibold)).foregroundStyle(.wText)
+                .multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
+            if !rows.isEmpty {
+                HStack(spacing: 0) {
+                    ForEach(rows.indices, id: \.self) { i in
+                        if i > 0 { Rectangle().fill(Palette.separator).frame(width: 1, height: 34) }
+                        VStack(spacing: 4) {
+                            Text(rows[i].value.displayDigits).font(.system(size: 19, weight: .bold)).monospacedDigit().foregroundStyle(.wText)
+                                .lineLimit(1).minimumScaleFactor(0.7)
+                            Text(tr(rows[i].label)).trackedCaps(10, color: Palette.textSecondary).lineLimit(1).minimumScaleFactor(0.7)
                         }
+                        .frame(maxWidth: .infinity)
                     }
                 }
+                .padding(.vertical, 14)
+                .background(WCardFill(), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
             }
         }
-        .padding(.top, Spacing.m)
+        .frame(maxWidth: .infinity)
         .accessibilityElement(children: .combine)
     }
 }
@@ -172,7 +179,7 @@ struct RingCenter: View {
                 .foregroundStyle(value == nil ? Palette.textTertiary : Palette.textPrimary)
                 .lineLimit(1)
                 .minimumScaleFactor(0.6)
-            Text(tr(label)).font(.caption.weight(.semibold)).foregroundStyle(.wText2)
+            Text(tr(label)).trackedCaps(11, color: Palette.textSecondary)
         }
         .padding(.horizontal, 16)
     }
@@ -232,9 +239,13 @@ struct CardTitle: View {
     let symbol: String
     let color: Color
     var body: some View {
-        Label(tr(title), systemImage: symbol)
-            .font(.footnote.weight(.semibold))
-            .foregroundStyle(color)
+        // Whoop-style card header: small coloured icon, tracked capitals.
+        HStack(spacing: 6) {
+            Image(systemName: symbol).font(.system(size: 12, weight: .semibold)).foregroundStyle(color)
+                .accessibilityHidden(true)
+            Text(tr(title)).trackedCaps(12)
+        }
+        .accessibilityElement(children: .combine)
     }
 }
 

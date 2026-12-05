@@ -59,7 +59,7 @@ struct CapsLabel: ViewModifier {
 struct SectionTitle: ViewModifier {
     func body(content: Content) -> some View {
         content
-            .font(.title3.bold())
+            .font(.system(size: 22, weight: .semibold))
             .foregroundStyle(.wText)
             .accessibilityAddTraits(.isHeader)
     }
