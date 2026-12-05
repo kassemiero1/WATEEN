@@ -74,6 +74,7 @@ struct UITestScreen: View {
                 case "band": BandView()
                 case "alarm": AlarmView()
                 case "settings": SettingsView()
+                case "bandAlerts": BandAlertsView()
                 case "ai": AISettingsView()
                 case "comparison": ComparisonView()
                 case "whoopImport": WhoopImportView()

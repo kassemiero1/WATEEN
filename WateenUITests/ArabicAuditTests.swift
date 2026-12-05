@@ -74,6 +74,7 @@ final class ArabicAuditTests: XCTestCase {
         ("intro-co", ["-wateen.ui.screen", "intro-co"]),
         ("intro-sv", ["-wateen.ui.screen", "intro-sv"]),
         ("tip-strain", ["-wateen.ui.screen", "strain", "-wateen.ui.tips", "1"]),
+        ("bandAlerts", ["-wateen.ui.screen", "bandAlerts"]),
     ]
 
     /// Latin words that may stay in Arabic UI: brands, product names, codes.
