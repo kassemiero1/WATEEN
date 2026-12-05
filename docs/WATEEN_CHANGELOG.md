@@ -6,6 +6,10 @@ affected, tests run, results, remaining risks.
 
 ---
 
+## 2026-12-05 · DOCS · Light mode and intro art decisions
+- What: Mazen answered Q2 (light mode stays) and Q3 (intro art from WHOOP, recreated in the same style where quality is bad). Requirements, roadmap, progress, handover updated; fixed C2/C3 lines that an earlier edit had wrongly marked.
+- Application source changed: none.
+
 ## 2026-12-05 · DOCS · Weather and environmental health marked REMOVED
 - What: Mazen answered Q1 ("No dont include them i removed them"). Register, audit, roadmap (M7 dropped), requirements, traceability, progress and handover updated.
 - Application source changed: none.

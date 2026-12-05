@@ -29,7 +29,7 @@ M2 also depends on the WHOOP reference library (other thread) for measured sizes
 
 ## M2. One design system, measured from WHOOP
 - Objective: a single token + component set; old Atmosphere components retired only after every screen moved.
-- Work: extend the WHOOP kit (card, header, list row, stat row, big ring hero, chart frame, sheet, empty/loading/error states, well/solid/text buttons replacing glass capsules); sizes measured from the 140 screenshots (402x874 pt); light-mode values per decision Q2.
+- Work: extend the WHOOP kit (card, header, list row, stat row, big ring hero, chart frame, sheet, empty/loading/error states, well/solid/text buttons replacing glass capsules); sizes measured from the 140 screenshots (402x874 pt); light-mode values derived from the WHOOP look (Mazen, 5 Dec: light mode stays).
 - Files likely: `Features/Home/HomeKit.swift` → move to `DesignSystem/`, `ColorTokens.swift`, `Typography.swift`, `Components.swift`.
 - Depends on: WHOOP-REFERENCE design-system output; Mazen's answer on light mode.
 - Risks: shared components touch every screen; change one at a time, re-crawl all users of it.
@@ -45,7 +45,7 @@ M2 also depends on the WHOOP reference library (other thread) for measured sizes
 
 ## M5. Settings, Profile, Onboarding/pairing, Band, alarm screens, intros
 - Merge the legacy Alarm screen into Sleep planner without losing strength, repeat days, iPhone alarm, Test on band.
-- Intros: full-resolution art (own art, or Mazen's decision on WHOOP-derived art, see Q3); (i) replay on every feature that has an intro.
+- Intros: WHOOP's own intro images at full resolution (from the 1206x2622 screenshots/recordings); any image that is low quality is recreated in the same style (Mazen, 5 Dec); (i) replay on every feature that has an intro.
 
 ## M6. Device verification with Mazen
 - Band nights with PR 9 reconnect, battery, nothing-new vs locked, alarm + stop, band alerts, double-tap, Apple Health, widgets, Siri, backup/restore on device. Results into the register and the Whoop-vs-Wateen log.
@@ -60,7 +60,7 @@ M2 also depends on the WHOOP reference library (other thread) for measured sizes
 
 ---
 
-## Open decisions for Mazen
+## Decisions (all answered 5 Dec 2026)
 - Q1. Weather, sunrise/sunset/daylight and environmental health were removed (27 Nov) and deferred (1 Dec); the new directive lists them. Back in scope (M7), or stay out? **Answered 5 Dec: stay out.**
-- Q2. WHOOP is dark only, but the directive requires light and dark. Keep a light mode derived from the WHOOP look (recommended), or go dark-only?
-- Q3. Intro art: build 189 uses crops of WHOOP's own intro art; the directive says no proprietary assets and the repo is public. Replace with Wateen-made art (recommended), or keep WHOOP-derived art?
+- Q2. WHOOP is dark only, but the directive requires light and dark. Keep a light mode derived from the WHOOP look (recommended), or go dark-only? **Answered 5 Dec: light mode stays.**
+- Q3. Intro art: build 189 uses crops of WHOOP's own intro art; the directive says no proprietary assets and the repo is public. Replace with Wateen-made art (recommended), or keep WHOOP-derived art? **Answered 5 Dec: use WHOOP's images; recreate in the same style where quality is bad.**
