@@ -69,8 +69,9 @@ private struct TodayContent: View {
     @ObservedObject private var ach = Achievements.shared
     @ObservedObject private var responses = ResponseCenter.shared
     @ObservedObject private var journal = JournalStore.shared
-    /// Bottom of the big rings in scroll coordinates; below 0 shows the pinned mini rings.
-    @State private var ringsBottom: CGFloat = 1_000
+    /// True once the big rings have scrolled off the top: shows the pinned mini rings.
+    /// A Bool, so the page only redraws when it flips, not on every scroll frame.
+    @State private var ringsGone = false
     private static let scrollSpace = "home.scroll"
 
     var body: some View {
@@ -96,8 +97,7 @@ private struct TodayContent: View {
                     .background {
                         GeometryReader { g in
                             Color.clear
-                                .onAppear { ringsBottom = g.frame(in: .named(Self.scrollSpace)).maxY }
-                                .onChange(of: g.frame(in: .named(Self.scrollSpace)).maxY) { _, y in ringsBottom = y }
+                                .onChange(of: g.frame(in: .named(Self.scrollSpace)).maxY < 0) { _, gone in ringsGone = gone }
                         }
                     }
                 if dayOffset == 0 {
@@ -177,11 +177,11 @@ private struct TodayContent: View {
         .coordinateSpace(.named(Self.scrollSpace))
         // WHOOP-005/006: once the rings scroll away, small rings stay pinned at the top.
         .overlay(alignment: .top) {
-            if dayOffset == 0 && ringsBottom < 0 {
+            if dayOffset == 0 && ringsGone {
                 stickyRings.transition(.opacity)
             }
         }
-        .animation(.easeOut(duration: 0.18), value: ringsBottom < 0)
+        .animation(.easeOut(duration: 0.18), value: ringsGone)
         .whoopPage()
         .pageCoach(.today, bar: false)
         .sensoryFeedback(.success, trigger: logged)
