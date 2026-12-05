@@ -12,7 +12,22 @@ struct Card<Content: View>: View {
         content
             .padding(padding)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(.wSurface, in: RoundedRectangle(cornerRadius: hero ? Radius.hero : Radius.card, style: .continuous))
+            .background(WCardFill(), in: RoundedRectangle(cornerRadius: hero ? Radius.hero : Radius.card, style: .continuous))
+    }
+}
+
+/// Whoop-style card fill: a soft top-to-bottom charcoal gradient in dark mode, white in light.
+struct WCardFill: ShapeStyle {
+    func resolve(in environment: EnvironmentValues) -> LinearGradient {
+        LinearGradient(colors: [Palette.cardTop, Palette.cardBottom], startPoint: .top, endPoint: .bottom)
+    }
+}
+
+/// The page ground: Whoop's charcoal gradient, top to bottom.
+struct PageBackground: View {
+    var body: some View {
+        LinearGradient(colors: [Palette.pageTop, Palette.pageBottom], startPoint: .top, endPoint: .init(x: 0.5, y: 0.6))
+            .ignoresSafeArea()
     }
 }
 
@@ -129,16 +144,8 @@ struct Screen<Content: View>: View {
             VStack(alignment: .leading, spacing: Spacing.l) { content }
                 .padding(.horizontal, Spacing.gutter)
                 .padding(.bottom, Spacing.xxl)
-                .background(alignment: .top) {
-                    if let glow {
-                        AtmosphereGlow(style: glow)
-                            .frame(height: 470)
-                            .padding(.horizontal, -80)
-                            .offset(y: -140)
-                    }
-                }
         }
-        .background(.wBackground)
+        .background { PageBackground() }
         .navigationTitle(tr(title))
     }
 }

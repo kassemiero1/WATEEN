@@ -266,7 +266,7 @@ struct WorkoutDetailView: View {
     var detected: DetectedWorkout?
 
     var body: some View {
-        let title = manual?.name ?? detected.map { ActivityStore.name(for: $0) ?? tr($0.guess) } ?? ""
+        let title = manual?.name ?? detected.map { WorkoutTypeGuess.title(for: $0) } ?? ""
         let start = manual?.start ?? detected?.start ?? .now
         let minutes = manual?.minutes ?? detected?.minutes ?? 0
         let strain = manual?.strain ?? detected?.strain

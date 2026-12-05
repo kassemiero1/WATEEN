@@ -25,17 +25,29 @@ struct WateenMark: Shape {
     }
 }
 
+/// The approved mark (4 Dec 2026): a thin ring with the و inside, black and white.
+/// `ring: false` draws the bare و (inside dials, where a circle is already around it).
 struct WateenMarkView: View {
     var size: CGFloat = 20
-    var gradient = true
+    var gradient = false
+    var ring = true
+
     var body: some View {
-        WateenMark()
-            .stroke(gradient ? AnyShapeStyle(CategoryGradient.diagonal(CategoryGradient.ai)) : AnyShapeStyle(.foreground),
-                    style: StrokeStyle(lineWidth: size / 10, lineCap: .round))
-            .frame(width: size, height: size)
-            // The logo is a letter, not a direction: never mirror it in Arabic.
-            .environment(\.layoutDirection, .leftToRight)
-            .accessibilityHidden(true)
+        ZStack {
+            if ring {
+                Circle().stroke(.foreground, lineWidth: max(1, size * 0.045))
+                    .padding(size * 0.06)
+            }
+            WateenMark()
+                .stroke(gradient ? AnyShapeStyle(CategoryGradient.diagonal(CategoryGradient.ai)) : AnyShapeStyle(.foreground),
+                        style: StrokeStyle(lineWidth: ring ? size * 0.068 : size / 10, lineCap: .round))
+                .frame(width: ring ? size * 0.62 : size, height: ring ? size * 0.62 : size)
+                .offset(x: ring ? size * 0.01 : 0, y: ring ? size * 0.03 : 0)
+        }
+        .frame(width: size, height: size)
+        // The logo is a letter, not a direction: never mirror it in Arabic.
+        .environment(\.layoutDirection, .leftToRight)
+        .accessibilityHidden(true)
     }
 }
 
@@ -46,7 +58,7 @@ struct WateenSpinner: View {
     @State private var turning = false
 
     var body: some View {
-        WateenMarkView(size: size)
+        WateenMarkView(size: size, ring: false)
             .rotationEffect(.degrees(reduceMotion ? 0 : (turning ? 360 : 0)))
             .opacity(reduceMotion ? (turning ? 1 : 0.4) : 1)
             .animation(reduceMotion ? .easeInOut(duration: 0.9).repeatForever(autoreverses: true)

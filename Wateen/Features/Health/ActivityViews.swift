@@ -64,13 +64,13 @@ struct ActivitiesCard: View {
                 }
                 ForEach(workouts) { w in
                     NavigationLink { WorkoutDetailView(detected: w) } label: {
-                        row(title: ActivityStore.name(for: w) ?? w.guess,
+                        row(title: WorkoutTypeGuess.title(for: w),
                             detail: tr("%@ · %@ · avg %@", w.start.wTime, Fmt.duration(minutes: w.minutes), Fmt.bpm(w.avgHR)),
-                            trailing: Fmt.decimal(w.strain), symbol: "figure.run")
+                            trailing: Fmt.decimal(w.strain), symbol: WorkoutTypeGuess.type(for: w).symbol)
                     }
                     .buttonStyle(.plain)
                     .contextMenu {
-                        Button(tr("Rename"), systemImage: "pencil") { draftName = ActivityStore.name(for: w) ?? tr(w.guess); naming = w }
+                        Button(tr("Rename"), systemImage: "pencil") { draftName = WorkoutTypeGuess.title(for: w); naming = w }
                     }
                 }
                 ForEach(today) { m in

@@ -1,7 +1,10 @@
 import SwiftUI
 import UIKit
 
-// MARK: - Atmosphere color system (approved 27 Nov 2026)
+// MARK: - Whoop-style color system (approved 2-5 Dec 2026)
+// Charcoal gradient ground, cards a step lighter, recovery green/yellow/red,
+// strain blue, sleep steel blue. Replaces the Atmosphere palette.
+// (History: Atmosphere color system approved 27 Nov 2026.)
 //
 // A neutral foundation (warm off-white / deep charcoal) with one color family
 // per health category. Color always means the same category on every screen,
@@ -28,36 +31,52 @@ extension Color {
 
 enum Palette {
     // Foundation
-    static let background = Color(light: 0xF6F4F0, dark: 0x0F1012)
-    static let surface = Color(light: 0xFFFFFF, dark: 0x1A1B1F)
-    static let raised = Color(light: 0xF0EDE8, dark: 0x24252A)
-    static let separator = Color(light: 0x17171A, dark: 0xF4F1EC, lightAlpha: 0.08, darkAlpha: 0.07)
-    static let track = Color(light: 0x17171A, dark: 0xF4F1EC, lightAlpha: 0.07, darkAlpha: 0.09)
+    static let background = Color(light: 0xF4F5F6, dark: 0x16191C)
+    static let surface = Color(light: 0xFFFFFF, dark: 0x2A2E33)
+    static let raised = Color(light: 0xECEEF0, dark: 0x1C1F22)
+    static let separator = Color(light: 0x121315, dark: 0xFFFFFF, lightAlpha: 0.08, darkAlpha: 0.07)
+    static let track = Color(light: 0x121315, dark: 0xFFFFFF, lightAlpha: 0.08, darkAlpha: 0.10)
 
     // Text
-    static let textPrimary = Color(light: 0x17171A, dark: 0xF4F1EC)
-    static let textSecondary = Color(light: 0x5F5E66, dark: 0xA9A7AE)
-    static let textTertiary = Color(light: 0x8C8A93, dark: 0x85838B)
+    static let textPrimary = Color(light: 0x121315, dark: 0xFFFFFF)
+    static let textSecondary = Color(light: 0x5B6168, dark: 0xA4A9AE)
+    static let textTertiary = Color(light: 0x8B9197, dark: 0x6C7278)
 
     /// Neutral primary action: ink fill with an inverted label.
     static let ink = textPrimary
-    static let onInk = Color(light: 0xFFFFFF, dark: 0x0F1012)
+    static let onInk = Color(light: 0xFFFFFF, dark: 0x0B0C0D)
 
     /// Brand tint (tab bar, links): the AI violet, readable in both modes.
-    static let brand = Color(light: 0x5A45D6, dark: 0xB4A2FF)
+    static let brand = Color(light: 0x0077CC, dark: 0x2E9BFF)
 
     // Category text colors: readable on the background (WCAG AA).
-    static let recovery = Color(light: 0x0B7F86, dark: 0x5FE0CF)
-    static let sleep = Color(light: 0xC2414F, dark: 0xFF9C8A)
-    static let hrv = Color(light: 0x5A45D6, dark: 0xB4A2FF)
-    static let heartRate = Color(light: 0xB9531A, dark: 0xFFB066)
-    static let activity = Color(light: 0x1F62D6, dark: 0x7DBBFF)
-    static let nutrition = Color(light: 0x8C6400, dark: 0xFFD36B)
-    static let ai = Color(light: 0x5A45D6, dark: 0xB4A2FF)
-    static let water = Color(light: 0x0A7AAF, dark: 0x7FD4F5)
+    static let recovery = Color(light: 0x11A904, dark: 0x16EC06)
+    static let sleep = Color(light: 0x4F7A9A, dark: 0x7097B5)
+    static let hrv = Color(light: 0x6A5BD6, dark: 0xA99CFF)
+    static let heartRate = Color(light: 0xC46A00, dark: 0xFF8A00)
+    static let activity = Color(light: 0x0077CC, dark: 0x0093E7)
+    static let nutrition = Color(light: 0x9A7A00, dark: 0xFFD84A)
+    static let ai = Color(light: 0x7A3FC0, dark: 0xC04BE0)
+    static let water = Color(light: 0x0A7AAF, dark: 0x5EC8F2)
 
-    static let caution = Color(light: 0xA86F00, dark: 0xE8B04A)
-    static let alert = Color(light: 0xC8373D, dark: 0xFF6B6E)
+    static let caution = Color(light: 0xC9A800, dark: 0xFFDE00)
+    static let alert = Color(light: 0xE0001F, dark: 0xFF3346)
+
+    /// Recovery bands: green 67-100, yellow 34-66, red 0-33.
+    static let recoveryHigh = Color(light: 0x11A904, dark: 0x16EC06)
+    static let recoveryMid = Color(light: 0xC9A800, dark: 0xFFDE00)
+    static let recoveryLow = Color(light: 0xE0001F, dark: 0xFF0026)
+    static func recovery(score: Int) -> Color { score >= 67 ? recoveryHigh : score >= 34 ? recoveryMid : recoveryLow }
+    /// Page gradient, top and bottom (Whoop's charcoal).
+    static let pageTop = Color(light: 0xEEF0F2, dark: 0x232C30)
+    static let pageBottom = Color(light: 0xF9FAFB, dark: 0x101113)
+    /// Card fill gradient, top and bottom.
+    static let cardTop = Color(light: 0xFFFFFF, dark: 0x2E3338)
+    static let cardBottom = Color(light: 0xFFFFFF, dark: 0x222529)
+    /// Calibration and coach banners.
+    static let banner = Color(light: 0xF1E8F6, dark: 0x2A1E33)
+    static let mint = Color(light: 0x0FA86A, dark: 0x5FE3A1)
+    static let streak = Color(light: 0xE07000, dark: 0xFF8A00)
 
     // Aliases used by features.
     static let strain = activity
@@ -68,14 +87,14 @@ enum Palette {
 
 /// Three-stop category gradients, soft to deep. Same in light and dark.
 enum CategoryGradient {
-    static let recovery = [Color(hex: 0x9BF0D4), Color(hex: 0x3CCFC4), Color(hex: 0x1F9AAE)]
-    static let sleep = [Color(hex: 0xFFC59E), Color(hex: 0xFF8C7A), Color(hex: 0xF06292)]
-    static let hrv = [Color(hex: 0xC9B8FF), Color(hex: 0x9278FF), Color(hex: 0x5B4BDB)]
-    static let heartRate = [Color(hex: 0xFFD27A), Color(hex: 0xFF9A4D), Color(hex: 0xFF6A5C)]
-    static let activity = [Color(hex: 0x9EDCFF), Color(hex: 0x4AA8FF), Color(hex: 0x2F6BFF)]
-    static let nutrition = [Color(hex: 0xFFE9A0), Color(hex: 0xFFCB57), Color(hex: 0xE9A23B)]
-    static let ai = [Color(hex: 0xA98BFF), Color(hex: 0x7C7CFF), Color(hex: 0x4A9BFF)]
-    static let water = [Color(hex: 0xB5ECFF), Color(hex: 0x4FC3F7)]
+    static let recovery = [Color(hex: 0x16EC06), Color(hex: 0x16EC06), Color(hex: 0x12C905)]
+    static let sleep = [Color(hex: 0x8FB2CC), Color(hex: 0x7097B5), Color(hex: 0x5A7F9C)]
+    static let hrv = [Color(hex: 0xBDB3FF), Color(hex: 0xA99CFF), Color(hex: 0x8C7DF0)]
+    static let heartRate = [Color(hex: 0xFFA640), Color(hex: 0xFF8A00), Color(hex: 0xFF6A00)]
+    static let activity = [Color(hex: 0x33AAF0), Color(hex: 0x0093E7), Color(hex: 0x0080CC)]
+    static let nutrition = [Color(hex: 0xFFE680), Color(hex: 0xFFD84A), Color(hex: 0xF2C200)]
+    static let ai = [Color(hex: 0xFF5ED9), Color(hex: 0xC04BE0), Color(hex: 0x8A5CFF)]
+    static let water = [Color(hex: 0x8ADAF7), Color(hex: 0x5EC8F2)]
 
     static let sun = heartRate
     static let caffeine = nutrition
@@ -94,15 +113,15 @@ enum CategoryGradient {
 /// Each screen's single glow, placed only at the top. Lab has none.
 /// Sleep stages, from the sleep gradient (approved Sleep screen).
 enum StageColor {
-    static let deep = CategoryGradient.sleep[2]
-    static let rem = CategoryGradient.sleep[1]
-    static let light = CategoryGradient.sleep[0]
+    static let deep = Color(hex: 0xFF5ED9)
+    static let rem = Color(hex: 0xA23BEA)
+    static let light = Color(hex: 0xA99CFF)
     static let awake = Palette.textTertiary
 }
 
 /// Heart-rate zones 1-5, light gold to red (approved Strain screen).
 enum ZoneColor {
-    static let all = [Color(hex: 0xFFE2A3), Color(hex: 0xFFD27A), Color(hex: 0xFF9A4D), Color(hex: 0xFF7A55), Color(hex: 0xFF5A5A)]
+    static let all = [Color(hex: 0x8FD3FF), Color(hex: 0x33AAF0), Color(hex: 0x16EC06), Color(hex: 0xFF8A00), Color(hex: 0xFF0026)]
 }
 
 enum GlowStyle {
