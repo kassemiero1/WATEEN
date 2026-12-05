@@ -64,6 +64,15 @@ final class ArabicAuditTests: XCTestCase {
         ("learn", ["-wateen.ui.screen", "learn"]),
         ("infoSheet", ["-wateen.ui.screen", "infoSheet"]),
         ("coachSheet", ["-wateen.ui.screen", "coachSheet"]),
+        ("sleepPlanner", ["-wateen.ui.screen", "sleepPlanner"]),
+        ("sleepSchedule", ["-wateen.ui.screen", "sleepSchedule"]),
+        ("streak", ["-wateen.ui.screen", "streak"]),
+        ("streakPopup", ["-wateen.ui.screen", "streakPopup"]),
+        ("customize", ["-wateen.ui.screen", "customize"]),
+        ("article", ["-wateen.ui.screen", "article"]),
+        ("intro-sp", ["-wateen.ui.screen", "intro-sp"]),
+        ("intro-co", ["-wateen.ui.screen", "intro-co"]),
+        ("intro-sv", ["-wateen.ui.screen", "intro-sv"]),
         ("tip-strain", ["-wateen.ui.screen", "strain", "-wateen.ui.tips", "1"]),
     ]
 
