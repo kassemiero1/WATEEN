@@ -506,14 +506,29 @@ struct StrainView: View {
     @ViewBuilder private var bodyCore: some View {
         let strain = insights.strain
         let maxZone = max(1, strain?.zoneMinutes.max() ?? 1)
-        Screen(title: "Strain", glow: .strain) {
-            Text("Today").font(.footnote.weight(.semibold)).foregroundStyle(.wText2).padding(.top, -Spacing.xs)
+        let z13 = strain.map { $0.zoneMinutes.prefix(3).reduce(0, +) }, z45 = strain.map { $0.zoneMinutes.suffix(2).reduce(0, +) }
+        let u13 = ZoneLog.usual([0, 1, 2]), u45 = ZoneLog.usual([3, 4])
+        let steps = TodayVsUsual(.steps)
+        // Rebuilt from WHOOP's Strain page (Night 3 recording 0:47-0:56): centred
+        // TODAY, hero ring, contributor rows vs. last 30 days, activities, weekly trends.
+        ScrollView {
+          VStack(alignment: .leading, spacing: 16) {
+            HeroRing(progress: strain.map { $0.strain / 21 }, color: Palette.activity,
+                     value: strain.map { Fmt.decimal($0.strain) }, label: "Strain")
+                .padding(.top, 8)
 
-            RingSummary(progress: strain.map { $0.strain / 21 }, stops: CategoryGradient.activity,
-                        headline: strain.map { strainWord($0.strain) } ?? "No band data yet",
-                        rows: [("Target today", target ?? "—"), ("Calories burned", insights.burn.map { Fmt.kcal($0.totalKcal) } ?? "—"),
-                               ("Max HR used", strain.map { Fmt.bpm($0.maxHR) } ?? "—")]) {
-                RingCenter(value: strain.map { Fmt.decimal($0.strain) }, label: "of 21")
+            ContributorBlock {
+                ContributorRow(symbol: "heart", label: "Heart rate zones 1-3",
+                               value: z13.map { Fmt.clockMinutes($0) }, usual: u13.map { Fmt.clockMinutes($0) },
+                               dir: dir(z13, u13), good: dir(z13, u13).map { $0 == .up })
+                RowDivider()
+                ContributorRow(symbol: "heart.fill", label: "Heart rate zones 4-5",
+                               value: z45.map { Fmt.clockMinutes($0) }, usual: u45.map { Fmt.clockMinutes($0) },
+                               dir: dir(z45, u45), good: nil)
+                RowDivider()
+                ContributorRow(symbol: "figure.walk", label: "Steps",
+                               value: (insights.steps.map(Double.init) ?? steps.today).map { Fmt.number($0) },
+                               usual: steps.usual.map { Fmt.number($0) }, dir: steps.dir, good: steps.dir.map { $0 == .up })
             }
 
             CalibrationStrip(goal: 3, done: min(insights.baseline.hrvNights, insights.baseline.rhrNights),
@@ -596,7 +611,18 @@ struct StrainView: View {
                     PendingNote(text: "Daily strain bars with your recovery line, after a few days with the band.")
                 }
             }
+
+            Text(tr("Weekly Trends")).font(.system(size: 20, weight: .semibold)).foregroundStyle(.wText)
+                .accessibilityAddTraits(.isHeader).padding(.top, 8)
+            WeeklyTrendCard(metric: .strain, style: .bars, color: Color(light: 0x0A7BC4, dark: 0x1F8BE6)) { Fmt.decimal($0) }
+            WeeklyTrendCard(metric: .steps, style: .bars, color: Color(light: 0x0A7BC4, dark: 0x1F8BE6)) { Fmt.number($0) }
+            WeeklyTrendCard(metric: .calories, title: "Calories", style: .bars, color: Color(light: 0x0A7BC4, dark: 0x1F8BE6)) { Fmt.number($0) }
+          }
+          .padding(.horizontal, 16)
+          .padding(.bottom, 96)
         }
+        .whoopPage()
+        .detailNav("Today") { InfoButton(id: .strain) }
         .pageCoach(.strain)
         .onAppear { insights.refresh() }
     }
@@ -611,6 +637,11 @@ struct StrainView: View {
         guard let r = insights.recovery else { return nil }
         let t = StrainPlanner.target(recovery: r.score)
         return Fmt.decimal(t.lowerBound, 0) + "–" + Fmt.decimal(t.upperBound, 0)
+    }
+
+    private func dir(_ today: Double?, _ usual: Double?) -> TrendArrow.Dir? {
+        guard let today, let usual else { return nil }
+        return today > usual + 1 ? .up : today < usual - 1 ? .down : .flat
     }
 
     private func strainWord(_ s: Double) -> String {

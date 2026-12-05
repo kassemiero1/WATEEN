@@ -571,6 +571,26 @@
           }
         }
       }
+    },
+    "Heart rate zones 1-3": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مناطق النبض 1-3"
+          }
+        }
+      }
+    },
+    "Heart rate zones 4-5": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مناطق النبض 4-5"
+          }
+        }
+      }
     }
   }
 }
