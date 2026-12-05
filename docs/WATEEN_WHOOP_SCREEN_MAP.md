@@ -3,7 +3,7 @@
 Audit only. No app source was changed for this document. 5 Dec 2026, branch `claude/project-thread-5iaeg8`.
 
 ## What was inspected (and what was not)
-- 5 Dec, 15 more screenshots from Mazen (Recovery, Sleep, Stress in full), saved in `/mnt/project-files/wateen-ui/whoop-refs-5dec/`.
+- 5 Dec, 27 more screenshots from Mazen (IMG_6525, 6534…6556 and the Stress set) (Recovery, Sleep, Stress in full), saved in `/mnt/project-files/wateen-ui/whoop-refs-5dec/`.
 - **All 140 WHOOP screenshots** (WHOOP-001…140), looked at one by one on the library's 7 contact sheets, plus Mazen's 3 new uploads (Home IMG_6525, Stress Monitor, Sleep TODAY).
 - Library notes on the Mac (`~/Desktop/WATEEN/WHOOP-REFERENCE`): 45 screen documents (SCR-01…45), 140 per-screenshot notes, navigation map, interactions list, recording timelines.
 - **Recordings:** the 42 recording-only screens (RSC-01…42) are taken from the library's frame classification and recording notes. I did not replay the 19 videos myself for this audit; each of those rows says "from recording notes". Before building any of them I will open the frames for that segment.
@@ -37,6 +37,9 @@ Status: **Implemented** (structure and taps match) · **Partial** (exists, struc
 | IMG_6540, IMG_6541 | Last Night's Sleep (Today vs prior 30 days, EDIT): Hours of sleep with heart-rate line over the night (in/out times), stages with typical-range bars: Awake, Light, SWS (deep), REM with % and duration; Restorative sleep | Partial: stages exist as a simple bar | Rebuild with night HR chart and range bars per stage |
 | IMG_6544 | Hours vs needed card (hours of sleep vs sleep needed, Healthy minimum, Recent strain add-on), Sleep consistency (% + bed/wake bars vs optimal), Sleep efficiency | Partial: values exist, cards missing | Add the three cards from existing sleep-need / consistency / efficiency calcs |
 | IMG_6542, IMG_6543 | (i) sheets: "What is Hours of Sleep?", "What is Hours vs Needed?" with High/Moderate/Low ranges | Missing | Bottom sheets with Wateen's own text |
+| IMG_6546, IMG_6549 | Sleep efficiency card (asleep vs awake bars, wake events), Sleep stress card (0-3 night chart, High/Medium/Low times) | Partial: efficiency number only; no sleep-stress card | Add both cards from stored night data |
+| IMG_6545, IMG_6547, IMG_6548 | (i) sheets: Sleep consistency, Sleep efficiency, Sleep stress | Missing | Bottom sheets, Wateen's own text |
+| IMG_6549…6556 | Sleep Weekly Trends: Sleep performance, Hours vs needed (hours: two lines; %: bars), Restorative sleep (deep + REM stacked), Sleep consistency, Time in bed (floating bed→wake bars), Sleep efficiency (line), Sleep debt, Sleep stress (stacked H/M/L); each → Trend view | Missing | Add 8 weekly cards from stored nights |
 | Mazen upload "TODAY" (sleep), RSC-41 | Nav `< TODAY (i)`, big ring "80% Sleep performance" with 3-dot pager, contributors card: Hours vs needed, Sleep consistency, Sleep efficiency, High sleep stress, each with 3-segment bar + %, legend Poor/Sufficient/Optimal; Last Night's Sleep + EDIT; 8:34 with trend | Partial: SleepView is a short generic page (last night, stages) | Rebuild SleepView to this structure. Ring pager pages 2-3 and everything below "Last Night's Sleep" are **uncertain** (not in any still): need a scroll recording or screenshots |
 | RSC-42, RSC-23 | Trend view Sleep performance; "What is sleep performance" explainer | Partial (Trends has sleep score) | Trend view metric + Wateen explainer |
 | WHOOP-009/010/011 (SCR-05) | Trend view Sleep debt: average, W/M/6M, date pager, bar chart with AVG chip, breakdown (high/moderate/low days), Learn more carousel, "What is sleep debt" | Missing (no sleep-debt trend) | Add metric from existing sleep-debt calc |
@@ -116,7 +119,8 @@ Status: **Implemented** (structure and taps match) · **Partial** (exists, struc
 | RSC-28 | Humans tab (community) | N/A | Dock keeps Lab (Mazen's decision) |
 
 ## 11. Gaps in the references (cannot be exact yet)
-- Strain detail page; Sleep ring pager pages 2-3 (Recovery top and Sleep below "Last Night's Sleep" now covered by the 5 Dec screenshots); Trend metric picker list; live breathing exercise; More tab; article pages.
+- Covered now (5 Dec screenshots): Recovery top to bottom with Weekly Trends; Sleep detail top to bottom with all info sheets and 8 Weekly Trends; Stress Monitor in full and its article.
+- Still no reference anywhere in the library, recordings or uploads: **Strain detail page** (tap the Strain ring); the 2nd and 3rd pages of the Sleep ring pager; Trend view metric picker sheet; a breathing exercise in progress; Stress Monitor settings (gear); one article/video page. More tab and Humans are not needed (Wateen's dock differs).
 - Library list: `quality-reports/missing-and-unreadable.md`. Each of these is built from the closest evidenced pattern and marked "not exact" until screenshots arrive.
 
 ---
