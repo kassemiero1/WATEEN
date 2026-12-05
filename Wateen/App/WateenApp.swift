@@ -10,6 +10,10 @@ struct WateenApp: App {
 
     init() {
         UNUserNotificationCenter.current().delegate = NotificationRouter.shared
+        // Create the Bluetooth central at launch, not when the first screen
+        // appears: when iOS relaunches Wateen in the background overnight for
+        // the band, the restored connection is lost unless it exists by then.
+        BandHub.ble.resume()
     }
 
     var body: some Scene {
@@ -76,6 +80,7 @@ struct RootView: View {
         .onChange(of: scenePhase) {
             if scenePhase == .active {
                 BandInsights.shared.refresh()
+                BandHub.ble.checkConnection()
                 ClaudeConnector.syncIfDue(context: modelContext)
             }
             // Deletes and goal changes reach the widget when you leave the app.
