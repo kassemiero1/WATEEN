@@ -114,7 +114,7 @@ struct WSectionTitle<Trailing: View>: View {
     @ViewBuilder var trailing: Trailing
     var body: some View {
         HStack(alignment: .center) {
-            Text(tr(title)).font(.system(size: 22, weight: .semibold)).foregroundStyle(.wText)
+            Text(tr(title)).font(.system(size: 20, weight: .semibold))   // "My Day" ≈ 20 pt (IMG_6525).foregroundStyle(.wText)
                 .accessibilityAddTraits(.isHeader)
             Spacer()
             trailing

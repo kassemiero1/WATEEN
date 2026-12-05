@@ -286,8 +286,8 @@ struct InsightCard: View {
         let readToday = readDay == Fmt.calendar.startOfDay(for: .now).timeIntervalSince1970
         HStack(alignment: .top, spacing: 12) {
             VStack(alignment: .leading, spacing: 4) {
-                Text(title).font(.system(size: 17, weight: .semibold)).foregroundStyle(.wText)
-                Text(body).font(.system(size: 15)).foregroundStyle(.wText2).fixedSize(horizontal: false, vertical: true)
+                Text(title).font(.system(size: 14.5, weight: .semibold))   // measured ≈ 14-15 pt (IMG_6525).foregroundStyle(.wText)
+                Text(body).font(.system(size: 14.5)).foregroundStyle(.wText2).fixedSize(horizontal: false, vertical: true)
             }
             Spacer(minLength: 0)
             Button {
