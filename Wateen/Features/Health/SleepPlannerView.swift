@@ -26,7 +26,9 @@ struct SleepPlannerView: View {
     private var goal: SleepGoal { SleepGoal(rawValue: goalRaw) ?? .perform }
     private var mode: AlarmMode { AlarmMode(rawValue: modeRaw) ?? .exact }
 
-    var body: some View {
+    var body: some View { bodyCore.featureIntro(.sp) }
+
+    @ViewBuilder private var bodyCore: some View {
         let plan = SleepPlanner.plan(entries: entries, now: .now)
         let inBed = plan.wake.timeIntervalSince(plan.bedtime) / 3600
         ScrollView {
@@ -87,6 +89,7 @@ struct SleepPlannerView: View {
         .navigationTitle(tr("Sleep planner"))
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
+            ToolbarItem(placement: .topBarTrailing) { IntroReplayButton(set: .sp) }
             ToolbarItem(placement: .topBarTrailing) {
                 Button { showSchedule = true } label: { Image(systemName: "calendar.badge.clock") }
                     .accessibilityLabel(tr("Schedule"))

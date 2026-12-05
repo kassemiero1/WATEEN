@@ -20,7 +20,9 @@ struct LabView: View {
     @ObservedObject private var insights = BandInsights.shared
     @ObservedObject private var band = BandHub.ble
 
-    var body: some View {
+    var body: some View { bodyCore.featureIntro(.lb) }
+
+    @ViewBuilder private var bodyCore: some View {
         Screen(title: "Lab") {
             Text("Your raw data, trends and patterns")
                 .font(.footnote.weight(.semibold)).foregroundStyle(.wText2)

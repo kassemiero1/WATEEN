@@ -5,7 +5,9 @@ import WateenCore
 
 /// Nutrition tab: calories ring and macros, quick actions, caffeine, water and the day's log.
 struct NutritionView: View {
-    var body: some View {
+    var body: some View { bodyCore.featureIntro(.nu) }
+
+    @ViewBuilder private var bodyCore: some View {
         TimelineView(.everyMinute) { context in
             NutritionContent(clock: context.date)
         }

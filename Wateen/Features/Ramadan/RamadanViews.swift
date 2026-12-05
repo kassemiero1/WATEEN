@@ -53,7 +53,9 @@ struct RamadanCard: View {
     @AppStorage(SettingsKey.waterGoal) private var waterGoal = 2500.0
     @State private var onLockScreen = LiveActivities.isRunning(.fasting)
 
-    var body: some View {
+    var body: some View { bodyCore.featureIntro(.ra) }
+
+    @ViewBuilder private var bodyCore: some View {
         let day = RamadanSchedule.day(now: now)
         let left = max(0, day.nextChange.timeIntervalSince(now))
         let h = Int(left) / 3600, m = Int(left) % 3600 / 60

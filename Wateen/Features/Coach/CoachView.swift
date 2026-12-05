@@ -58,7 +58,9 @@ struct CoachView: View {
         return out
     }
 
-    var body: some View {
+    var body: some View { bodyCore.featureIntro(.co) }
+
+    @ViewBuilder private var bodyCore: some View {
         ScrollViewReader { proxy in
             Screen(title: "Coach", glow: .coach) {
                 HStack(spacing: Spacing.s) {

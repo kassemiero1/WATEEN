@@ -454,7 +454,9 @@ struct StrainView: View {
         ("Zone 5", "90–100%", ZoneColor.all[4]),
     ]
 
-    var body: some View {
+    var body: some View { bodyCore.featureIntro(.sv) }
+
+    @ViewBuilder private var bodyCore: some View {
         let strain = insights.strain
         let maxZone = max(1, strain?.zoneMinutes.max() ?? 1)
         Screen(title: "Strain", glow: .strain) {
