@@ -12,6 +12,17 @@ struct BandView: View {
     @AppStorage("band.membershipAsked") private var membershipAsked = false
     @State private var membershipStart = UnlockWindow.membershipStart ?? .now
 
+    /// Why live heart rate is blank, instead of a bare dash (night 3).
+    private var liveBlankReason: String? {
+        switch band.phase {
+        case .unavailable: return "Bluetooth is off or not allowed for Wateen."
+        case .idle: return band.isPaired ? "Wateen isn't connected to the band right now." : "Pair the band to see live heart rate."
+        case .scanning, .connecting: return "Connecting to the band…"
+        case .connected:
+            return "Connected, but the band isn't sending heart rate. Check the band is on your wrist, and in the Whoop app that Broadcast Heart Rate is on."
+        }
+    }
+
     var body: some View {
         Screen(title: "Band", glow: .strain) {
             if let problem = band.problem {
@@ -140,6 +151,9 @@ struct BandView: View {
                         .font(.title2.bold()).monospacedDigit().foregroundStyle(.wText)
                         .contentTransition(.numericText())
                     Text("Live heart rate").font(.caption).foregroundStyle(.wText2)
+                    if band.liveBPM == nil, let why = liveBlankReason {
+                        Text(tr(why)).font(.caption).foregroundStyle(.wText3).fixedSize(horizontal: false, vertical: true)
+                    }
                 }
                 Spacer()
                 ClaimChip(kind: .measured)
@@ -147,7 +161,7 @@ struct BandView: View {
             .animation(.snappy, value: band.liveBPM)
             .accessibilityElement(children: .ignore)
             .accessibilityLabel("Live heart rate")
-            .accessibilityValue(band.liveBPM.map { Fmt.bpm($0) } ?? tr("No data yet"))
+            .accessibilityValue(band.liveBPM.map { Fmt.bpm($0) } ?? tr(liveBlankReason ?? "No data yet"))
         }
 
         Card {

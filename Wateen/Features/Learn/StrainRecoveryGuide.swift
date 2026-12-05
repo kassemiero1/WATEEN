@@ -201,6 +201,7 @@ struct StrainRecoveryGuide: View {
                     .font(.caption).foregroundStyle(.wText3)
             }
         }
+        .accessibilityElement(children: .ignore)
         .accessibilityLabel(tr("Strain against recovery for the last 30 days. The shaded band is the target."))
     }
 

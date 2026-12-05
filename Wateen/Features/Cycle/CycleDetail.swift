@@ -87,7 +87,9 @@ struct CycleDetailView: View {
     @State private var showLog = false
     @State private var showSetup = false
 
-    var body: some View {
+    var body: some View { bodyCore.featureIntro(.hc) }
+
+    @ViewBuilder private var bodyCore: some View {
         let model = CycleModel(periodStarts: CycleStore.decode(raw), periodLength: periodLength)
         Screen(title: "Cycle", glow: .sleep) {
             if !setupDone {
@@ -139,7 +141,7 @@ struct CycleDetailView: View {
                     }
                 }
             }
-            Button { showSetup = true } label: { Label(tr("Cycle settings"), systemImage: "gearshape") }
+            Button { showSetup = true } label: { Label { Text(tr("Cycle settings")) } icon: { Image(systemName: "gearshape").accessibilityHidden(true) } }
                 .buttonStyle(.wSecondary)
         }
         .onChange(of: selected) { _, d in symptoms = SymptomStore.on(d) }

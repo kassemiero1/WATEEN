@@ -137,7 +137,9 @@ struct WhoopImportPanel: View {
 
 /// Settings > Import from Whoop.
 struct WhoopImportView: View {
-    var body: some View {
+    var body: some View { bodyCore.featureIntro(.ix) }
+
+    @ViewBuilder private var bodyCore: some View {
         Screen(title: "Import from Whoop", glow: .sleep) {
             Text("Bring your history from the Whoop app: recovery, sleep, HRV, resting heart rate, strain and workouts. Imported data is marked as Whoop's, and Wateen uses it as your starting baseline.")
                 .font(.footnote.weight(.semibold)).foregroundStyle(.wText2)

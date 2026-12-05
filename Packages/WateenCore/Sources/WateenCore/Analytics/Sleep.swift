@@ -157,15 +157,19 @@ public enum SleepAnalyzer {
         for s in SleepStage.allCases { mins[s] = Double(stages.filter { $0 == s }.count) / epochsPerMinute }
 
         let sleepRR = zip(night, stages).filter { $0.1 == .deep || $0.1 == .light }.flatMap { $0.0.rr }
-        // Lowest rolling 5-min (10-epoch) mean HR while asleep.
+        // Resting HR: average of the calmest third of rolling 5-min (10-epoch)
+        // means while asleep, which tracks deep sleep. The single lowest window
+        // read about 5 bpm under Whoop on nights 1 and 3 (5 Dec 2026).
         let asleepHR: [Double?] = zip(night, stages).map { $0.1 == .awake ? nil : $0.0.bpm }
-        var lowest: Double?
+        var windows: [Double] = []
         if asleepHR.count >= 10 {
             for i in 0...(asleepHR.count - 10) {
                 let w = asleepHR[i..<(i + 10)].compactMap { $0 }
-                if w.count >= 8, let m = Stats.mean(w) { lowest = min(lowest ?? m, m) }
+                if w.count >= 8, let m = Stats.mean(w) { windows.append(m) }
             }
         }
+        let calm = windows.sorted().prefix(max(1, windows.count / 3))
+        let lowest: Double? = windows.isEmpty ? nil : Stats.mean(Array(calm))
         let temps = night.compactMap(\.skinTemp)
 
         // Data quality: time with on-wrist heart rate, and sleep with R-R data.

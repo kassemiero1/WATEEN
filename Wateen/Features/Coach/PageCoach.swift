@@ -244,7 +244,7 @@ struct CoachSheet: View {
     @StateObject private var dictation = Dictation()
     @FocusState private var focused: Bool
 
-    private static let timeout: UInt64 = 90
+    private static let timeout: UInt64 = 45
 
     var body: some View {
         NavigationStack {
@@ -254,11 +254,7 @@ struct CoachSheet: View {
                         if connected {
                             ForEach(messages) { m in CoachBubble(message: m).id(m.id) }
                             if thinking {
-                                HStack(spacing: Spacing.xs) {
-                                    WateenSpinner(size: 22)
-                                    Text("Thinking…").font(.footnote).foregroundStyle(.wText2)
-                                }
-                                .id("thinking")
+                                ThinkingRow().id("thinking")
                             }
                             if let error { Text(error).font(.footnote).foregroundStyle(Palette.alert) }
                             if !thinking && !replies.isEmpty {
@@ -298,7 +294,7 @@ struct CoachSheet: View {
                     }
                 }
                 ToolbarItem(placement: .topBarLeading) {
-                    Button { showMemory = true } label: { Label(tr("Memory"), systemImage: "brain") }
+                    Button { showMemory = true } label: { Label { Text(tr("Memory")) } icon: { Image(systemName: "brain").accessibilityHidden(true) } }
                 }
                 ToolbarItem(placement: .topBarTrailing) {
                     Button { request?.cancel(); dismiss() } label: { Image(systemName: "xmark") }
@@ -319,7 +315,7 @@ struct CoachSheet: View {
         HStack(spacing: Spacing.xs) {
             Menu {
                 Button { showFull = true } label: { Label(tr("Open full Coach"), systemImage: "bubble.left.and.bubble.right") }
-                Button { showMemory = true } label: { Label(tr("What Coach remembers"), systemImage: "brain") }
+                Button { showMemory = true } label: { Label { Text(tr("What Coach remembers")) } icon: { Image(systemName: "brain").accessibilityHidden(true) } }
                 Button { request?.cancel(); messages = []; replies = []; Self.clearOpening(page); start() } label: {
                     Label(tr("New conversation"), systemImage: "square.and.pencil")
                 }

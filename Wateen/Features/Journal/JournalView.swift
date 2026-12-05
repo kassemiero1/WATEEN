@@ -14,7 +14,9 @@ struct JournalView: View {
     @State private var editing = false
     @State private var saved = false
 
-    var body: some View {
+    var body: some View { bodyCore.featureIntro(.jr) }
+
+    @ViewBuilder private var bodyCore: some View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: Spacing.l) {

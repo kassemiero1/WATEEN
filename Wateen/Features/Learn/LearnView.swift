@@ -13,12 +13,22 @@ struct LearnSection: View {
         ("Coach, labs and limits", [.coach, .labs, .limits]),
     ]
 
+    @FocusState private var searching: Bool
+
     var body: some View {
         VStack(alignment: .leading, spacing: Spacing.m) {
             HStack {
                 Image(systemName: "magnifyingglass").foregroundStyle(.wText3).accessibilityHidden(true)
                 TextField(tr("Search topics"), text: $query)
                     .textInputAutocapitalization(.never)
+                    .submitLabel(.search)
+                    .focused($searching)
+                    .toolbar {
+                        ToolbarItemGroup(placement: .keyboard) {
+                            Spacer()
+                            Button(tr("Done")) { searching = false }
+                        }
+                    }
             }
             .padding(Spacing.s)
             .background(.wSurface, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
@@ -41,6 +51,8 @@ struct LearnSection: View {
                 }
             }
         }
+        .contentShape(Rectangle())
+        .onTapGesture { searching = false }
     }
 
     private func matches(_ id: MetricID) -> Bool {

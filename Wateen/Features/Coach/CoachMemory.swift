@@ -47,7 +47,9 @@ struct CoachMemoryView: View {
     @State private var items = CoachMemory.items
     @State private var draft = ""
 
-    var body: some View {
+    var body: some View { bodyCore.featureIntro(.cm) }
+
+    @ViewBuilder private var bodyCore: some View {
         List {
             Section {
                 HStack {

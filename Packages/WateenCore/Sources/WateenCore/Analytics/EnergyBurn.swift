@@ -29,7 +29,10 @@ public struct EnergyBurn: Sendable, Equatable {
         for e in epochs {
             guard let hr = e.bpm else { continue }
             let hrr = (hr - restingHR) / max(1, hrMax - restingHR)
-            guard hrr >= 0.3 else { continue }
+            // Keytel's formula overshoots at light effort; count active burn from
+            // moderate intensity (40 % of reserve, ACSM) up. At 30 % Wateen read
+            // 35-45 % above Whoop on Mazen's band (5 Dec 2026).
+            guard hrr >= 0.4 else { continue }
             let perMin = Self.keytel(hr: hr, weightKg: weightKg, age: age, female: female)
             active += max(0, perMin - bmrPerMin) * minutes
         }

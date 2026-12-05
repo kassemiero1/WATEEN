@@ -19,9 +19,9 @@ enum Spacing {
 }
 
 enum Radius {
-    static let hero: CGFloat = 26
-    static let card: CGFloat = 22
-    static let control: CGFloat = 14
+    static let hero: CGFloat = 16
+    static let card: CGFloat = 14
+    static let control: CGFloat = 10
 }
 
 enum MetricSize {
@@ -48,7 +48,9 @@ struct CapsLabel: ViewModifier {
     var color: Color = Palette.textSecondary
     func body(content: Content) -> some View {
         content
-            .font(.footnote.weight(.semibold))
+            .font(.caption.weight(.bold))
+            .tracking(1.1)
+            .textCase(.uppercase)
             .foregroundStyle(color)
     }
 }
@@ -57,7 +59,7 @@ struct CapsLabel: ViewModifier {
 struct SectionTitle: ViewModifier {
     func body(content: Content) -> some View {
         content
-            .font(.title3.bold())
+            .font(.system(size: 22, weight: .semibold))
             .foregroundStyle(.wText)
             .accessibilityAddTraits(.isHeader)
     }
@@ -67,4 +69,26 @@ extension View {
     func metric(_ size: CGFloat) -> some View { modifier(MetricText(size: size)) }
     func capsLabel(_ color: Color = Palette.textSecondary) -> some View { modifier(CapsLabel(color: color)) }
     func sectionTitle() -> some View { modifier(SectionTitle()) }
+}
+
+/// Whoop-style tracked capital label ("SLEEP", "STRESS MONITOR"). Arabic has no
+/// capitals, so it only gets the weight.
+struct TrackedCaps: ViewModifier {
+    var size: CGFloat = 12
+    var color: Color = Palette.textPrimary
+    func body(content: Content) -> some View {
+        content
+            .font(.system(size: AppLanguage.isArabic ? size + 1.5 : size, weight: .bold))
+            .tracking(AppLanguage.isArabic ? 0 : size * 0.12)
+            .textCase(.uppercase)
+            .foregroundStyle(color)
+            .lineLimit(1)
+            .minimumScaleFactor(0.7)
+    }
+}
+
+extension View {
+    func trackedCaps(_ size: CGFloat = 12, color: Color = Palette.textPrimary) -> some View {
+        modifier(TrackedCaps(size: size, color: color))
+    }
 }

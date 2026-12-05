@@ -19,10 +19,33 @@ struct CoachView: View {
     var prefill: String? = nil
 
     /// Free or busy models can hang; give up after this and say so.
-    private static let timeout: UInt64 = 90
+    private static let timeout: UInt64 = 45
 
     private let suggestions = ["How was my week?", "Is my protein enough?", "When should I stop caffeine?", "What should I eat tonight?"]
     private let goals = ["Sleep better", "More energy", "Get fitter", "Lose weight", "Build muscle", "Feel less stressed"]
+
+    private var isMorning: Bool { Fmt.calendar.component(.hour, from: .now) < 12 }
+
+    private var openingQuestion: String {
+        let name = (UserDefaults.standard.string(forKey: SettingsKey.name) ?? "").trimmingCharacters(in: .whitespaces)
+        if isMorning {
+            if let n = insights.night {
+                return name.isEmpty ? tr("Good morning. You slept %@ last night. How did you feel when you woke up?", (n.asleepMinutes / 60).hoursMinutes)
+                                    : tr("Good morning, %@. You slept %@ last night. How did you feel when you woke up?", name, (n.asleepMinutes / 60).hoursMinutes)
+            }
+            return name.isEmpty ? tr("Good morning. How did you feel when you woke up?") : tr("Good morning, %@. How did you feel when you woke up?", name)
+        }
+        return name.isEmpty ? tr("How is your day going so far?") : tr("Hi %@. How is your day going so far?", name)
+    }
+
+    private var openingChips: [String] {
+        isMorning ? ["Rested", "Okay", "Groggy", "Sore", "Stressed"] : ["Great", "Busy", "Tired", "Stressed", "Hungry"]
+    }
+
+    private var openingSentence: String {
+        isMorning ? "I woke up feeling %@. Look at last night and today's numbers and tell me what that means for my day, in a few short lines."
+                  : "Today I'm feeling %@. Look at my numbers so far and tell me what would help most for the rest of the day, in a few short lines."
+    }
 
     /// Questions that fit today's numbers.
     private var contextual: [String] {
@@ -35,7 +58,9 @@ struct CoachView: View {
         return out
     }
 
-    var body: some View {
+    var body: some View { bodyCore.featureIntro(.co) }
+
+    @ViewBuilder private var bodyCore: some View {
         ScrollViewReader { proxy in
             Screen(title: "Coach", glow: .coach) {
                 HStack(spacing: Spacing.s) {
@@ -50,6 +75,18 @@ struct CoachView: View {
                 }
 
                 if connected {
+                    if messages.isEmpty {
+                        // Opening question, like a coach checking in (approved 5 Dec 2026).
+                        CoachBubble(message: AIMessage(role: .assistant, text: openingQuestion))
+                        FlowRow(items: openingChips) { chip in
+                            Button { send(tr(openingSentence, tr(chip).lowercased())) } label: {
+                                Text(tr(chip)).font(.footnote.weight(.semibold)).foregroundStyle(.wText)
+                                    .padding(.horizontal, 14).padding(.vertical, 9)
+                                    .overlay(Capsule().stroke(Palette.textPrimary.opacity(0.35), lineWidth: 1))
+                            }
+                            .buttonStyle(.plain)
+                        }
+                    }
                     if messages.isEmpty && CoachMemory.items.isEmpty {
                         SectionHeader("What's your main goal?")
                         Text("Tell Coach once and it will keep it in mind in every answer.").font(.footnote).foregroundStyle(.wText2)
@@ -77,11 +114,7 @@ struct CoachView: View {
                         CoachBubble(message: m).id(m.id)
                     }
                     if thinking {
-                        HStack(spacing: Spacing.xs) {
-                            WateenSpinner(size: 22)
-                            Text("Thinking…").font(.footnote).foregroundStyle(.wText2)
-                        }
-                        .id("thinking")
+                        ThinkingRow().id("thinking")
                     }
                     if let error {
                         Text(error).font(.footnote).foregroundStyle(Palette.alert)
@@ -217,7 +250,7 @@ struct CoachView: View {
             defer { thinking = false; request = nil }
             do {
                 let reply = try await withThrowingTaskGroup(of: String.self) { group -> String in
-                    group.addTask { try await client.complete(system: system, messages: history) }
+                    group.addTask { try await client.complete(system: system, messages: history, maxTokens: 2500) }
                     group.addTask {
                         try await Task.sleep(nanoseconds: Self.timeout * 1_000_000_000)
                         throw CancellationError()
@@ -415,5 +448,28 @@ enum CoachFeedback {
         let key = good ? "coach.feedback.good" : "coach.feedback.bad"
         UserDefaults.standard.set(UserDefaults.standard.integer(forKey: key) + 1, forKey: key)
         if !good { CoachMemory.add(tr("Prefers shorter, more specific answers")) }
+    }
+}
+
+/// "Thinking… 12 s" with a note once the model is slow, so a long wait never
+/// looks frozen (night 3: Coach sat on "Thinking…" for a minute).
+struct ThinkingRow: View {
+    @State private var start = Date.now
+    var body: some View {
+        TimelineView(.periodic(from: .now, by: 1)) { ctx in
+            let secs = Int(ctx.date.timeIntervalSince(start))
+            VStack(alignment: .leading, spacing: 4) {
+                HStack(spacing: Spacing.xs) {
+                    WateenSpinner(size: 22)
+                    Text(secs < 3 ? tr("Thinking…") : tr("Thinking… %lld s", secs)).font(.footnote).foregroundStyle(.wText2)
+                        .monospacedDigit()
+                }
+                if secs >= 15 {
+                    Text("The model is slow right now. It stops by itself after 45 seconds, or tap stop and try a faster model in Settings > AI.")
+                        .font(.caption).foregroundStyle(.wText3).fixedSize(horizontal: false, vertical: true)
+                }
+            }
+        }
+        .accessibilityElement(children: .combine)
     }
 }

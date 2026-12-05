@@ -24,7 +24,7 @@ enum SleepPlanner {
 
     static func plan(entries: [IntakeEntry], now: Date = .now) -> SleepPlan {
         let d = UserDefaults.standard
-        let need = (d.object(forKey: SettingsKey.sleepNeed) as? Double ?? 8) * SleepGoal.current.share
+        let need = SleepGoal.targetHours(need: d.object(forKey: SettingsKey.sleepNeed) as? Double ?? 8)
         let halfLife = d.object(forKey: SettingsKey.caffeineHalfLife) as? Double ?? 5
         let threshold = d.object(forKey: SettingsKey.caffeineSleepThreshold) as? Double ?? 50
         let doses = entries.filter { $0.kind == .caffeine && $0.date > now.addingTimeInterval(-CaffeineModel(halfLifeHours: halfLife).lookback) }.caffeineDoses
@@ -35,10 +35,22 @@ enum SleepPlanner {
     /// Daily "time to wind down" notification at bedtime - 30 min.
     static func syncReminder() {
         let center = UNUserNotificationCenter.current()
-        center.removePendingNotificationRequests(withIdentifiers: ["wateen.winddown"])
+        center.removePendingNotificationRequests(withIdentifiers: ["wateen.winddown", "wateen.recording"])
         let d = UserDefaults.standard
+        // Night 2 was lost when Wateen was swiped closed. At bedtime, remind
+        // that the band is recording and the app must stay in the background.
+        if d.string(forKey: "band.peripheralID") != nil || d.object(forKey: "band.lastSync") != nil {
+            let need = SleepGoal.targetHours(need: d.object(forKey: SettingsKey.sleepNeed) as? Double ?? 8)
+            var m = (wakeMinutes() - Int(need * 60) - 15) % 1440
+            if m < 0 { m += 1440 }
+            let c = UNMutableNotificationContent()
+            c.title = tr("Wateen is recording tonight")
+            c.body = tr("Keep the band on and leave Wateen in the background. Don't swipe it away, or tonight won't be recorded.")
+            center.add(UNNotificationRequest(identifier: "wateen.recording", content: c,
+                                             trigger: UNCalendarNotificationTrigger(dateMatching: DateComponents(hour: m / 60, minute: m % 60), repeats: true)))
+        }
         guard d.bool(forKey: SettingsKey.windDownReminder) else { return }
-        let need = (d.object(forKey: SettingsKey.sleepNeed) as? Double ?? 8) * SleepGoal.current.share
+        let need = SleepGoal.targetHours(need: d.object(forKey: SettingsKey.sleepNeed) as? Double ?? 8)
         let wake = wakeMinutes()   // the alarm when one is on, like the plan card
         var minutes = (wake - Int(need * 60) - 15 - 30) % 1440
         if minutes < 0 { minutes += 1440 }

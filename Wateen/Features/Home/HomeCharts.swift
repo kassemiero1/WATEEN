@@ -1,0 +1,171 @@
+import Charts
+import SwiftUI
+import WateenCore
+
+/// Home: today's stress line (0-3) with the latest reading on the right.
+struct StressHomeCard: View {
+    @ObservedObject private var insights = BandInsights.shared
+
+    var body: some View {
+        let pts = (insights.stress?.points ?? []).filter { $0.value != nil }
+        let latest = insights.stress?.latest
+        WCard {
+            VStack(alignment: .leading, spacing: 10) {
+                WCardHeader(title: "Stress monitor")
+                HStack(alignment: .firstTextBaseline) {
+                    if let t = latest?.time {
+                        Text(tr("Last updated %@", t.wTime)).font(.system(size: 14)).foregroundStyle(.wText2)
+                    } else {
+                        Text(tr("No reading yet")).font(.system(size: 14)).foregroundStyle(.wText2)
+                    }
+                    Spacer()
+                    if let v = latest?.value {
+                        Text(tr(StressGauge.word(StressMonitor.level(v)))).trackedCaps(12, color: StressHomeCard.color(v))
+                        Text(Fmt.decimal(v)).font(.system(size: 22, weight: .bold)).monospacedDigit().foregroundStyle(.wText)
+                    }
+                }
+                if pts.count >= 2 {
+                    Chart(pts) { p in
+                        AreaMark(x: .value("Time", p.time), y: .value("Stress", p.value ?? 0))
+                            .foregroundStyle(LinearGradient(colors: [Palette.recoveryHigh.opacity(0.35), Palette.recoveryHigh.opacity(0)], startPoint: .top, endPoint: .bottom))
+                            .interpolationMethod(.monotone)
+                        LineMark(x: .value("Time", p.time), y: .value("Stress", p.value ?? 0))
+                            .foregroundStyle(Palette.recoveryHigh)
+                            .lineStyle(StrokeStyle(lineWidth: 1.4))
+                            .interpolationMethod(.monotone)
+                    }
+                    .chartYScale(domain: 0...3)
+                    .chartYAxis { AxisMarks(values: [0, 1, 2, 3]) { _ in AxisGridLine().foregroundStyle(Palette.separator); AxisValueLabel() } }
+                    .chartXAxis { AxisMarks(values: .automatic(desiredCount: 4)) { _ in AxisValueLabel(format: .dateTime.hour()) } }
+                    .frame(height: 130)
+                    .environment(\.layoutDirection, .leftToRight)
+                    .accessibilityLabel(tr("Stress through the day"))
+                } else {
+                    PendingNote(text: "Stress shows here once the band has a few minutes of still heart rate today.")
+                }
+                if !insights.baseline.isReady {
+                    CalibrationBar(done: max(0, 3 - insights.calibrationNightsLeft), total: 3,
+                                   text: tr("Wear the band to sleep tonight to calibrate"))
+                }
+            }
+        }
+    }
+
+    static func color(_ v: Double) -> Color {
+        switch StressMonitor.level(v) {
+        case .low: Palette.recoveryHigh
+        case .medium: Palette.recoveryHigh
+        case .high: Palette.caution
+        }
+    }
+}
+
+/// Purple progress segments under a calibrating card.
+struct CalibrationBar: View {
+    let done: Int
+    let total: Int
+    let text: String
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Text(text).font(.system(size: 15)).foregroundStyle(.wText)
+            HStack(spacing: 5) {
+                ForEach(0..<total, id: \.self) { i in
+                    Capsule().fill(i < done ? Palette.ai : Palette.textPrimary.opacity(0.18)).frame(height: 4)
+                }
+            }
+            .frame(maxWidth: 220)
+        }
+        .padding(14)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(Palette.raised, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+    }
+}
+
+/// Home: the last 7 days of strain (blue, 0-21) and recovery (%, 0-100) on one chart.
+struct StrainRecoveryHomeCard: View {
+    @ObservedObject private var insights = BandInsights.shared
+
+    private struct Pt: Identifiable { let day: Date; let v: Double; let kind: String; var id: String { kind + "\(day.timeIntervalSince1970)" } }
+
+    var body: some View {
+        let cal = Fmt.calendar
+        let today = cal.startOfDay(for: .now)
+        let days = (0..<7).reversed().map { cal.date(byAdding: .day, value: -$0, to: today)! }
+        let byDay = Dictionary(insights.week.map { (cal.startOfDay(for: $0.day), $0) }, uniquingKeysWith: { a, _ in a })
+        // Strain plotted on the recovery scale: 21 strain = 100%.
+        let strain = days.compactMap { d -> Pt? in
+            let s = cal.isDate(d, inSameDayAs: today) ? nil : byDay[d]?.strain
+            return s.map { Pt(day: d, v: $0 / 21 * 100, kind: "s") }
+        }
+        let rec = days.compactMap { d -> Pt? in
+            let r = cal.isDate(d, inSameDayAs: today) ? insights.recovery?.score : byDay[d]?.recovery
+            return r.map { Pt(day: d, v: Double($0), kind: "r") }
+        }
+        WCard {
+            VStack(alignment: .leading, spacing: 10) {
+                WCardHeader(title: "Strain & recovery", chevron: false,
+                            trailing: AnyView(Image(systemName: "info.circle").foregroundStyle(.wText2)))
+                if strain.isEmpty && rec.isEmpty {
+                    PendingNote(text: "Your week of strain and recovery fills in as you wear the band.")
+                } else {
+                    Chart {
+                        RectangleMark(x: .value("Day", today, unit: .day), yStart: .value("", 0.0), yEnd: .value("", 100.0))
+                            .foregroundStyle(Palette.textPrimary.opacity(0.07))
+                        ForEach(strain) { p in
+                            LineMark(x: .value("Day", p.day, unit: .day), y: .value("Strain", p.v), series: .value("k", "Strain"))
+                                .foregroundStyle(Palette.activity)
+                            PointMark(x: .value("Day", p.day, unit: .day), y: .value("Strain", p.v))
+                                .foregroundStyle(Palette.activity)
+                                .annotation(position: .top, spacing: 4) {
+                                    Text(Fmt.decimal(p.v / 100 * 21)).font(.system(size: 11, weight: .bold)).foregroundStyle(Palette.activity)
+                                }
+                        }
+                        ForEach(rec) { p in
+                            LineMark(x: .value("Day", p.day, unit: .day), y: .value("Recovery", p.v), series: .value("k", "Recovery"))
+                                .foregroundStyle(Palette.textTertiary)
+                            PointMark(x: .value("Day", p.day, unit: .day), y: .value("Recovery", p.v))
+                                .foregroundStyle(Palette.recovery(score: Int(p.v)))
+                                .annotation(position: .bottom, spacing: 4) {
+                                    Text("\(Int(p.v))%".displayDigits).font(.system(size: 11, weight: .bold)).foregroundStyle(.wText)
+                                }
+                        }
+                    }
+                    .chartYScale(domain: 0...100)
+                    .chartYAxis {
+                        AxisMarks(position: .leading, values: [0, 33.3, 66.6, 100]) { v in
+                            AxisGridLine().foregroundStyle(Palette.separator)
+                            AxisValueLabel {
+                                let i = Int(((v.as(Double.self) ?? 0) / 100 * 21).rounded())
+                                Text("\(i)".displayDigits).font(.system(size: 10, weight: .bold)).foregroundStyle(Palette.activity)
+                            }
+                        }
+                        AxisMarks(position: .trailing, values: [0, 33.3, 66.6, 100]) { v in
+                            AxisValueLabel {
+                                let p = Int((v.as(Double.self) ?? 0).rounded())
+                                Text("\(p)%".displayDigits).font(.system(size: 10, weight: .bold))
+                                    .foregroundStyle(p >= 67 ? Palette.recoveryHigh : p >= 34 ? Palette.recoveryMid : Palette.recoveryLow)
+                            }
+                        }
+                    }
+                    .chartXAxis {
+                        AxisMarks(values: days) { v in
+                            AxisValueLabel {
+                                if let d = v.as(Date.self) {
+                                    VStack(spacing: 0) {
+                                        Text(d.wFormatted(.dateTime.weekday(.abbreviated)))
+                                        Text(d.wFormatted(.dateTime.day()))
+                                    }
+                                    .font(.system(size: 10, weight: cal.isDate(d, inSameDayAs: today) ? .bold : .regular))
+                                    .foregroundStyle(cal.isDate(d, inSameDayAs: today) ? Palette.textPrimary : Palette.textTertiary)
+                                }
+                            }
+                        }
+                    }
+                    .frame(height: 210)
+                    .environment(\.layoutDirection, .leftToRight)
+                    .accessibilityLabel(tr("Strain and recovery for the last 7 days"))
+                }
+            }
+        }
+    }
+}

@@ -8,7 +8,9 @@ struct StressView: View {
     @ObservedObject private var insights = BandInsights.shared
     @AppStorage(StressSummary.key) private var eveningSummary = false
 
-    var body: some View {
+    var body: some View { bodyCore.featureIntro(.sm) }
+
+    @ViewBuilder private var bodyCore: some View {
         let day = insights.stress
         Screen(title: "Stress", glow: .coach) {
             HStack {

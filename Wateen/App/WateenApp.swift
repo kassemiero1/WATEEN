@@ -14,6 +14,7 @@ struct WateenApp: App {
         // appears: when iOS relaunches Wateen in the background overnight for
         // the band, the restored connection is lost unless it exists by then.
         BandHub.ble.resume()
+        BandAlertCenter.shared.start()
     }
 
     var body: some Scene {
@@ -40,8 +41,9 @@ struct WateenApp: App {
     }
 }
 
-/// Five tabs: Today, Nutrition, Health, Lab, Coach. Sleep and Strain are pushed
-/// from Health and from the cards on Today.
+/// Whoop-style dock (approved 4 Dec 2026): four tabs in a floating pill, Today,
+/// Nutrition, Health and Lab, plus a separate round Coach button that opens the
+/// Coach as a sheet. Each tab keeps its own navigation stack alive.
 struct RootView: View {
     @SceneStorage("tab") private var tab = Tab.today
     @AppStorage(SettingsKey.onboarded) private var onboarded = false
@@ -49,33 +51,33 @@ struct RootView: View {
     @Environment(\.scenePhase) private var scenePhase
     @AppStorage(SettingsKey.pendingBreathCheck) private var pendingBreathCheck = false
     @Environment(\.modelContext) private var modelContext
+    @State private var coachOpen = false
 
-    enum Tab: String { case today, nutrition, health, lab, coach }
+    enum Tab: String, CaseIterable { case today, nutrition, health, lab, coach }
 
     var body: some View {
-        TabView(selection: $tab) {
-            NavigationStack { TodayView() }
-                .tabItem { Label("Today", systemImage: "sun.horizon.fill") }
-                .tag(Tab.today)
-            NavigationStack { NutritionView() }
-                .tabItem { Label("Nutrition", systemImage: "fork.knife") }
-                .tag(Tab.nutrition)
-            NavigationStack { HealthView() }
-                .tabItem { Label("Health", systemImage: "heart.fill") }
-                .tag(Tab.health)
-            NavigationStack { LabView() }
-                .tabItem { Label("Lab", systemImage: "chart.bar.xaxis") }
-                .tag(Tab.lab)
-            NavigationStack { CoachView() }
-                .tabItem { Label { Text("Coach") } icon: { Image("WateenMark") } }
-                .tag(Tab.coach)
+        ZStack {
+            tabRoot(.today) { TodayView() }
+            tabRoot(.nutrition) { NutritionView() }
+            tabRoot(.health) { HealthView() }
+            tabRoot(.lab) { LabView() }
         }
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            Dock(tab: Binding(get: { tab == .coach ? .today : tab }, set: { tab = $0 })) { coachOpen = true }
+        }
+        .environment(\.openCoach, OpenCoachAction { coachOpen = true })
+        .sheet(isPresented: $coachOpen) {
+            NavigationStack { CoachView() }
+                .presentationDragIndicator(.visible)
+        }
+        .onAppear { if tab == .coach { tab = .today } }
         .preferredColorScheme(appearance.colorScheme)
         .task {
             // Reconnect to a paired band and work out the latest scores.
             BandHub.ble.resume()
             BandInsights.shared.refresh()
             SigningExpiry.reschedule()
+            SleepPlanner.syncReminder()
         }
         .onChange(of: scenePhase) {
             if scenePhase == .active {
@@ -96,6 +98,68 @@ struct RootView: View {
             OnboardingView()
                 .preferredColorScheme(appearance.colorScheme)
         }
+    }
+
+    /// Every tab stays alive (keeps its scroll and pushed pages); only the chosen one shows.
+    private func tabRoot<V: View>(_ t: Tab, @ViewBuilder _ content: () -> V) -> some View {
+        NavigationStack { content() }
+            .opacity(tab == t ? 1 : 0)
+            .allowsHitTesting(tab == t)
+            .accessibilityHidden(tab != t)
+    }
+}
+
+/// The floating tab pill and the round Coach button.
+struct Dock: View {
+    @Binding var tab: RootView.Tab
+    var openCoach: () -> Void
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    private let items: [(RootView.Tab, String, String)] = [
+        (.today, "Today", "house"),
+        (.nutrition, "Nutrition", "fork.knife"),
+        (.health, "Health", "heart.text.square"),
+        (.lab, "Lab", "chart.bar.xaxis"),
+    ]
+
+    var body: some View {
+        HStack(spacing: 10) {
+            HStack(spacing: 0) {
+                ForEach(items, id: \.0) { item in
+                    let on = tab == item.0
+                    Button {
+                        if reduceMotion { tab = item.0 } else { withAnimation(.snappy(duration: 0.25)) { tab = item.0 } }
+                    } label: {
+                        VStack(spacing: 3) {
+                            Image(systemName: item.2).font(.system(size: 19, weight: on ? .semibold : .regular))
+                            Text(tr(item.1)).font(.system(size: 10, weight: .medium)).lineLimit(1).minimumScaleFactor(0.7)
+                        }
+                        .foregroundStyle(on ? Palette.textPrimary : Palette.textSecondary)
+                        .frame(maxWidth: .infinity, minHeight: 50)
+                        .background { if on { Capsule().fill(Palette.textPrimary.opacity(0.1)) } }
+                        .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel(tr(item.1))
+                    .accessibilityAddTraits(on ? .isSelected : [])
+                }
+            }
+            .padding(5)
+            .background(.ultraThinMaterial, in: Capsule())
+            .overlay(Capsule().stroke(Palette.separator, lineWidth: 1))
+
+            Button(action: openCoach) {
+                WateenMarkView(size: 34)
+                    .foregroundStyle(Palette.textPrimary)
+                    .frame(width: 62, height: 62)
+                    .background(.ultraThinMaterial, in: Circle())
+                    .overlay(Circle().stroke(Color(hex: 0x8C82FF).opacity(0.35), lineWidth: 1))
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(tr("Coach"))
+        }
+        .padding(.horizontal, 12)
+        .padding(.bottom, 2)
     }
 }
 
@@ -186,7 +250,9 @@ enum AppDigits: String, CaseIterable, Identifiable {
 /// strings built in code. Keys are the English format strings in
 /// Localizable.xcstrings; %@ for text, %lld for whole numbers.
 func tr(_ key: String, _ args: CVarArg...) -> String {
-    let format = L10n.bundle.localizedString(forKey: key, value: key, table: nil)
+    var format = L10n.bundle.localizedString(forKey: key, value: key, table: nil)
+    // Extra.xcstrings: strings added by side branches, kept apart so they don't clash with Localizable's edits.
+    if format == key { format = L10n.bundle.localizedString(forKey: key, value: key, table: "Extra") }
     // POSIX formats numbers Western (15.2) first; ArabicCount works on those,
     // then displayDigits turns them into ١٥٫٢ if Arabic digits are chosen.
     let text = (args.isEmpty ? format : String(format: format, locale: Locale(identifier: "en_US_POSIX"), arguments: args)).latinDigits

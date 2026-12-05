@@ -349,67 +349,208 @@ struct InfoButton: View {
     }
 }
 
+/// Whoop's own articles and podcasts for each feature. Linked, never copied:
+/// they open on whoop.com.
+enum WhoopLinks {
+    struct Item: Hashable { let title: String; let path: String; var video = false
+        var url: URL { URL(string: "https://www.whoop.com/thelocker/" + path)! } }
+
+    static func of(_ id: MetricID) -> [Item] {
+        switch id {
+        case .recovery: [.init(title: "How does Whoop Recovery work? 101", path: "how-does-whoop-recovery-work-101/", video: true),
+                         .init(title: "Podcast: maximise your readiness", path: "podcast-40-whoop-recovery-maximize-readiness/")]
+        case .strain, .strainTarget, .zones: [.init(title: "How does Whoop Strain work? 101", path: "how-does-whoop-strain-work-101/", video: true),
+                                              .init(title: "Podcast: understanding strain", path: "podcast-26-understanding-strain/")]
+        case .sleep, .sleepScore, .sleepStages, .naps: [.init(title: "How much sleep do I need?", path: "how-much-sleep-do-i-need/"),
+                                                        .init(title: "Everything to know about sleep", path: "everything-to-know-about-sleep/")]
+        case .sleepNeed, .sleepGoal, .alarm: [.init(title: "Sleep planner feature update", path: "feature-update-whoop-app-sleep-planner/", video: true),
+                                              .init(title: "The sleep debt playbook", path: "sleep-debt-optimal-playbook/")]
+        case .stress, .breathing: [.init(title: "Introducing Stress Monitor", path: "introducing-stress-monitor-a-new-way-to-monitor-manage-stress/", video: true),
+                                   .init(title: "How to manage stress", path: "how-to-manage-stress/")]
+        case .vitals, .respiratoryRate, .skinTemp: [.init(title: "Health Monitor", path: "health-monitor-feature/")]
+        case .hrv, .restingHR: [.init(title: "HRV, CV and recovery", path: "hrv-cv-recovery-metric/")]
+        case .longevity: [.init(title: "How Healthspan helps you optimise longevity", path: "how-healthspan-on-whoop-helps-you-optimize-longevity/")]
+        case .vo2max: [.init(title: "Estimate your VO2 max", path: "estimate-your-vo-max-with-whoop-/")]
+        case .journal: [.init(title: "Podcast: the Whoop Journal", path: "podcast-64-whoop-journal/")]
+        case .achievements: [.init(title: "Daily wear unlocks better sleep, activity and health", path: "daily-whoop-wear-unlocks-better-sleep-activity-and-health-heres-the-proof/")]
+        default: [.init(title: "10 Whoop features you need to know", path: "10-whoop-features-you-need-to-know/")]
+        }
+    }
+}
+
+/// A feature's article, shaped like Whoop's: title, lead, video, how it
+/// works, how Wateen measures it, more from Whoop, sources.
 struct MetricInfoSheet: View {
     let id: MetricID
     var personal: String?
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.openURL) private var openURL
 
     var body: some View {
         let info = MetricInfo.of(id)
+        let links = WhoopLinks.of(id)
         NavigationStack {
             ScrollView {
-                VStack(alignment: .leading, spacing: Spacing.l) {
-                    Text(tr(info.line))
-                        .font(.title3.weight(.semibold))
-                        .foregroundStyle(.wText)
+                VStack(alignment: .leading, spacing: 12) {
+                    Text(tr("%@ 101", tr(info.title))).trackedCaps(11, color: Palette.textSecondary).padding(.top, 4)
+                    Text(tr("What is %@?", tr(info.title))).font(.system(size: 28, weight: .semibold)).foregroundStyle(.wText)
                         .fixedSize(horizontal: false, vertical: true)
+                    Text(tr(info.line)).font(.system(size: 16)).foregroundStyle(.wText2).fixedSize(horizontal: false, vertical: true)
 
+                    if let v = links.first(where: \.video) {
+                        Button { openURL(v.url) } label: { videoRow(v) }.buttonStyle(.plain)
+                    }
                     if let personal {
-                        AICard(title: "For you today") {
-                            Text(personal)
+                        WCard {
+                            VStack(alignment: .leading, spacing: 6) {
+                                Text("For you today").trackedCaps(11, color: Palette.ai)
+                                Text(personal).font(.system(size: 15)).foregroundStyle(.wText)
+                            }
                         }
                     }
 
-                    block("The science") {
-                        Text(tr(info.science))
-                        EvidenceRow(evidence: info.evidence)
+                    heading(id == .recovery ? "How is Recovery measured?" : "How it works")
+                    if id == .recovery {
+                        RecoveryScaleGauge().frame(width: 270, height: 270).frame(maxWidth: .infinity)
+                        Text("Recovery is reported on a 0–100% scale:").font(.system(size: 16)).foregroundStyle(.wText2)
+                        scaleBand(Palette.recoveryHigh, "Green", "67–100%", "Your body is well recovered and ready to perform. A good day for a hard session.")
+                        scaleBand(Palette.recoveryMid, "Yellow", "34–66%", "Your body is holding steady. Moderate effort is fine.")
+                        scaleBand(Palette.recoveryLow, "Red", "0–33%", "Your body is working hard to recover. Favour rest and easy movement.")
                     }
+                    paragraph(info.science)
+                    EvidenceRow(evidence: info.evidence)
 
-                    block("How Wateen works it out") {
-                        Text(tr(info.method))
-                    }
+                    heading("How Wateen measures it")
+                    paragraph(info.method)
 
-                    block("Sources") {
-                        ForEach(info.sources, id: \.self) { s in
-                            SourceLink(citation: s)
-                        }
-                        Text("Tap a source to look it up.").font(.caption).foregroundStyle(.wText3)
+                    if !links.isEmpty {
+                        Text("More from Whoop").trackedCaps(12, color: Palette.textSecondary).padding(.top, 18)
+                        linkList(links.map { ($0.title, $0.url) })
                     }
+                    Text("Sources").trackedCaps(12, color: Palette.textSecondary).padding(.top, 14)
+                    VStack(alignment: .leading, spacing: 10) {
+                        ForEach(info.sources, id: \.self) { SourceLink(citation: $0) }
+                    }
+                    .padding(14)
+                    .background(WCardFill(), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
 
                     Text("Wateen is not a medical device. Talk to a doctor about anything that worries you.")
-                        .font(.caption).foregroundStyle(.wText3)
+                        .font(.caption).foregroundStyle(.wText3).padding(.top, 8)
                 }
-                .padding(Spacing.gutter)
+                .padding(.horizontal, 18).padding(.bottom, 30)
             }
-            .background(.wBackground)
+            .whoopPage()
             .navigationTitle(tr(info.title))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .confirmationAction) {
-                    Button(tr("Done")) { dismiss() }
+                ToolbarItem(placement: .cancellationAction) {
+                    Button { dismiss() } label: { Image(systemName: "xmark") }.accessibilityLabel(tr("Close"))
                 }
             }
         }
     }
 
-    private func block<C: View>(_ title: String, @ViewBuilder _ content: () -> C) -> some View {
-        VStack(alignment: .leading, spacing: Spacing.xs) {
-            Text(tr(title)).sectionTitle()
-            content()
-                .font(.subheadline)
-                .foregroundStyle(.wText)
-                .fixedSize(horizontal: false, vertical: true)
+    private func heading(_ t: String) -> some View {
+        Text(tr(t)).font(.system(size: 24, weight: .semibold)).foregroundStyle(.wText).padding(.top, 20)
+            .accessibilityAddTraits(.isHeader)
+    }
+
+    private func paragraph(_ t: String) -> some View {
+        Text(tr(t)).font(.system(size: 15)).lineSpacing(3).foregroundStyle(.wText2).fixedSize(horizontal: false, vertical: true)
+    }
+
+    private func scaleBand(_ c: Color, _ name: String, _ range: String, _ text: String) -> some View {
+        HStack(alignment: .top, spacing: 12) {
+            Capsule().fill(c).frame(width: 4)
+            VStack(alignment: .leading, spacing: 3) {
+                HStack(spacing: 8) {
+                    Text(tr(name)).font(.system(size: 15, weight: .bold)).foregroundStyle(c)
+                    Text(range.displayDigits).font(.system(size: 13, weight: .semibold)).foregroundStyle(.wText2)
+                }
+                Text(tr(text)).font(.system(size: 14)).foregroundStyle(.wText2).fixedSize(horizontal: false, vertical: true)
+            }
         }
+        .padding(.vertical, 8)
+    }
+
+    private func videoRow(_ v: WhoopLinks.Item) -> some View {
+        HStack(spacing: 12) {
+            ZStack {
+                RoundedRectangle(cornerRadius: 9, style: .continuous)
+                    .fill(RadialGradient(colors: [Color(hex: 0x3A4047), Color(hex: 0x121417)], center: .topLeading, startRadius: 4, endRadius: 120))
+                Image(systemName: "play.fill").font(.system(size: 12)).foregroundStyle(.black)
+                    .frame(width: 30, height: 30).background(.white.opacity(0.9), in: Circle())
+            }
+            .frame(width: 112, height: 70)
+            VStack(alignment: .leading, spacing: 3) {
+                Text("Video · Whoop").trackedCaps(10, color: Palette.textSecondary)
+                Text(v.title).font(.system(size: 15, weight: .semibold)).foregroundStyle(.wText).lineLimit(2)
+                HStack(spacing: 4) { Text("Opens on whoop.com"); Image(systemName: "arrow.up.forward") }
+                    .font(.system(size: 12)).foregroundStyle(Palette.brand)
+            }
+            Spacer(minLength: 0)
+        }
+        .padding(10)
+        .background(WCardFill(), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+    }
+
+    private func linkList(_ items: [(String, URL)]) -> some View {
+        VStack(spacing: 0) {
+            ForEach(items.indices, id: \.self) { i in
+                Button { openURL(items[i].1) } label: {
+                    HStack {
+                        Text(items[i].0).font(.system(size: 15, weight: .medium)).foregroundStyle(.wText).multilineTextAlignment(.leading)
+                        Spacer()
+                        Image(systemName: "arrow.up.forward.square").foregroundStyle(.wText2)
+                    }
+                    .padding(.horizontal, 16).frame(minHeight: 50)
+                }
+                .buttonStyle(.plain)
+                if i < items.count - 1 { Divider().overlay(Palette.separator) }
+            }
+        }
+        .background(WCardFill(), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+    }
+}
+
+/// The 0-100% recovery scale: three glowing arcs with gaps, a dashed inner
+/// ring with markers, and the 100 / 66 / 33 labels.
+struct RecoveryScaleGauge: View {
+    var body: some View {
+        Canvas { ctx, size in
+            let c = CGPoint(x: size.width / 2, y: size.height / 2)
+            let s = min(size.width, size.height) / 300
+            func arc(_ r: CGFloat, _ a: Double, _ b: Double) -> Path {
+                var p = Path()
+                // Angles from 12 o'clock, clockwise.
+                p.addArc(center: c, radius: r * s, startAngle: .degrees(a - 90), endAngle: .degrees(b - 90), clockwise: false)
+                return p
+            }
+            let segs: [(Double, Double, Color)] = [(3, 117, Color(hex: 0xFF3B3B)), (123, 237, Color(hex: 0xFFD93B)), (243, 357, Color(hex: 0x4DEA3B))]
+            for (a, b, col) in segs {
+                ctx.stroke(arc(112, a, b), with: .color(col.opacity(0.10)), lineWidth: 22 * s)
+                ctx.stroke(arc(116, a, b), with: .color(col.opacity(0.28)), lineWidth: 10 * s)
+                ctx.stroke(arc(121, a, b), with: .color(col), style: StrokeStyle(lineWidth: 2.6 * s, lineCap: .round))
+            }
+            ctx.stroke(arc(88, 8, 118), with: .color(Color(hex: 0x8A9097)), style: StrokeStyle(lineWidth: 1.6 * s, dash: [4 * s, 4 * s]))
+            ctx.stroke(arc(88, 122, 352), with: .color(Palette.textPrimary), style: StrokeStyle(lineWidth: 1.6 * s, dash: [4 * s, 4 * s]))
+            for (a, white) in [(4.0, false), (356.0, true), (124.0, false), (118.0, true), (236.0, true), (242.0, false)] {
+                let r = 88 * s, rad = (a - 90) * .pi / 180
+                let pt = CGPoint(x: c.x + r * cos(rad), y: c.y + r * sin(rad))
+                ctx.fill(Path(ellipseIn: CGRect(x: pt.x - 4.2 * s, y: pt.y - 4.2 * s, width: 8.4 * s, height: 8.4 * s)),
+                         with: .color(white ? Palette.textPrimary : Color(hex: 0x5B6168)))
+            }
+            func label(_ t: String, _ col: Color, _ x: CGFloat, _ y: CGFloat) {
+                ctx.draw(Text(t.displayDigits).font(.system(size: 19 * s, weight: .bold)).foregroundColor(col),
+                         at: CGPoint(x: c.x + x * s, y: c.y + y * s))
+            }
+            label("100%", Color(hex: 0x4DEA3B), 0, -56)
+            label("66%", Color(hex: 0xFFD93B), -36, 40)
+            label("33%", Color(hex: 0xFF3B3B), 36, 40)
+        }
+        .environment(\.layoutDirection, .leftToRight)
+        .accessibilityElement()
+        .accessibilityLabel(tr("Recovery scale: red 0 to 33, yellow 34 to 66, green 67 to 100"))
     }
 }
 

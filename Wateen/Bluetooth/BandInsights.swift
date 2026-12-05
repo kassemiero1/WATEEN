@@ -44,6 +44,18 @@ final class BandInsights: ObservableObject {
     }
     var hasData: Bool { night != nil || strain != nil }
 
+    /// Tonight's sleep so far, while it's still going (for the smart alarm modes).
+    func tonightSoFar(now: Date = .now) -> SleepNight? {
+        let cal = Fmt.calendar
+        let midnight = cal.startOfDay(for: now)
+        let start = cal.component(.hour, from: now) < 12 ? midnight.addingTimeInterval(-6 * 3600) : midnight.addingTimeInterval(18 * 3600)
+        guard now > start else { return nil }
+        let epochs = Epoch.build(from: BandStore.shared.records(from: start, to: now))
+        guard let n = BakeoffStore.choice.night(from: epochs), n.inBed >= start,
+              now.timeIntervalSince(n.outOfBed) < 20 * 60 else { return nil }
+        return n
+    }
+
     private var running = false
     /// A refresh asked for while one was running (e.g. a sync finishing); run it after.
     private var again = false
@@ -152,7 +164,12 @@ final class BandInsights: ObservableObject {
         let from = max(dayStart, night?.outOfBed ?? dayStart)
         let dayEpochs = epochs.filter { $0.start >= from }
         let resting = night?.restingHR ?? baseline.restingHR?.mean ?? 60
-        if let top = epochs.compactMap(\.bpm).max() { ZoneSettings.noteHighest(top) }
+        // Highest heart rate held for 2 minutes (4 epochs), so one bad beat can't raise max HR.
+        let bpms = epochs.map(\.bpm)
+        if bpms.count >= 4, let top = (0...(bpms.count - 4)).compactMap({ i -> Double? in
+            let w = bpms[i..<(i + 4)].compactMap { $0 }
+            return w.count == 4 ? w.min() : nil
+        }).max() { ZoneSettings.noteHighest(top) }
         // Zones use the usual resting HR (steadier than one night's).
         let zones = ZoneSettings.zones(restingHR: (baseline.restingHR?.mean ?? resting).rounded(), age: age)
         let strain: StrainScore? = dayEpochs.compactMap(\.bpm).count >= 20

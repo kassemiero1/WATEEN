@@ -56,6 +56,15 @@ struct UITestScreen: View {
             NavigationStack {
                 switch name {
                 case "today": TodayView()
+                case "sleepPlanner": SleepPlannerView()
+                case "sleepSchedule": SleepScheduleView()
+                case "streak": StreakInfoView()
+                case "streakPopup": StreakCelebration(milestone: 5)
+                case "customize": CustomizeDashboardView()
+                case "article": MetricInfoSheet(id: .recovery)
+                case "intro-sp": IntroView(set: .sp)
+                case "intro-co": IntroView(set: .co)
+                case "intro-sv": IntroView(set: .sv)
                 case "nutrition": NutritionView()
                 case "health": HealthView()
                 case "lab": LabView()
@@ -65,6 +74,7 @@ struct UITestScreen: View {
                 case "band": BandView()
                 case "alarm": AlarmView()
                 case "settings": SettingsView()
+                case "bandAlerts": BandAlertsView()
                 case "ai": AISettingsView()
                 case "comparison": ComparisonView()
                 case "whoopImport": WhoopImportView()

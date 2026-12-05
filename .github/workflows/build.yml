@@ -20,6 +20,10 @@ on:
         description: "Which checks: audit, crawl (tap every control, en+ar), or audit,crawl"
         required: false
         default: "audit"
+      crawl_matrix:
+        description: 'Tap runs as JSON: [{"lang":"ar","shard":0,"shards":3,"only":"today,settings"}, ...] (only/shards optional)'
+        required: false
+        default: '[{"lang":"en","shard":0},{"lang":"en","shard":1},{"lang":"en","shard":2},{"lang":"ar","shard":0},{"lang":"ar","shard":1},{"lang":"ar","shard":2}]'
       audit_variants:
         description: "Audit runs, language-digits, comma-separated: arabic-western, arabic-arabic, english-western"
         required: false
@@ -128,8 +132,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        lang: [en, ar]
-        shard: [0, 1, 2]
+        include: ${{ fromJSON(github.event.inputs.crawl_matrix || '[{"lang":"en","shard":0},{"lang":"en","shard":1},{"lang":"en","shard":2},{"lang":"ar","shard":0},{"lang":"ar","shard":1},{"lang":"ar","shard":2}]') }}
     steps:
       - uses: actions/checkout@v5
       - name: Generate Xcode project
@@ -138,10 +141,11 @@ jobs:
           xcodegen generate
       - name: Tap through every screen
         env:
-          TEST_RUNNER_WATEEN_AUDIT_ONLY: ${{ github.event.inputs.audit_only }}
+          TEST_RUNNER_WATEEN_AUDIT_ONLY: ${{ matrix.only || github.event.inputs.audit_only }}
           TEST_RUNNER_WATEEN_CRAWL_LANG: ${{ matrix.lang }}
           TEST_RUNNER_WATEEN_CRAWL_SHARD: ${{ matrix.shard }}
-          TEST_RUNNER_WATEEN_CRAWL_SHARDS: 3
+          TEST_RUNNER_WATEEN_CRAWL_SHARDS: ${{ matrix.shards || 3 }}
+          TEST_RUNNER_WATEEN_CRAWL_SCREEN_MINUTES: 10
         run: |
           SIM=$(xcrun simctl list devices available | grep -Eo "iPhone [0-9]+ Pro \(" | head -1 | sed 's/ ($//')
           [ -z "$SIM" ] && SIM=$(xcrun simctl list devices available | grep -Eo "iPhone [^(]+\(" | head -1 | sed 's/ ($//')
