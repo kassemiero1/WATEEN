@@ -26,7 +26,11 @@ struct WCardFill: ShapeStyle {
 /// The page ground: Whoop's charcoal gradient, top to bottom.
 struct PageBackground: View {
     var body: some View {
-        LinearGradient(colors: [Palette.pageTop, Palette.pageBottom], startPoint: .top, endPoint: .init(x: 0.5, y: 0.6))
+        // Measured stops (pt of 874): 57 #272F34, 357 #181D21, 657 #111517, 850 #0F1213.
+        LinearGradient(stops: [.init(color: Palette.pageTop, location: 0.06),
+                               .init(color: Palette.pageMid, location: 0.41),
+                               .init(color: Palette.pageBottom, location: 0.97)],
+                       startPoint: .top, endPoint: .bottom)
             .ignoresSafeArea()
     }
 }

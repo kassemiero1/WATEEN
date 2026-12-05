@@ -111,6 +111,14 @@ enum ZoneLog {
         let start = Fmt.calendar.startOfDay(for: .now).timeIntervalSince1970 - 6 * 86_400
         return all.filter { (Double($0.key) ?? 0) >= start }.values.reduce(0) { sum, z in sum + zones.reduce(0) { $0 + (z.indices.contains($1) ? z[$1] : 0) } }
     }
+    /// Average minutes per day in the zones over the earlier logged days (today left out).
+    static func usual(_ zones: [Int]) -> Double? {
+        let all = UserDefaults.standard.dictionary(forKey: key) as? [String: [Double]] ?? [:]
+        let today = stamp(.now)
+        let days = all.filter { $0.key != today }.values
+        guard !days.isEmpty else { return nil }
+        return days.reduce(0) { sum, z in sum + zones.reduce(0) { $0 + (z.indices.contains($1) ? z[$1] : 0) } } / Double(days.count)
+    }
     private static func stamp(_ d: Date) -> String { String(Int(Fmt.calendar.startOfDay(for: d).timeIntervalSince1970)) }
 }
 
@@ -256,7 +264,7 @@ struct DashRow: View {
         .padding(.horizontal, 16)
         .padding(.vertical, 14)
         .frame(maxWidth: .infinity, minHeight: 64)
-        .background(WCardFill(), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+        .background(WCardFill(), in: RoundedRectangle(cornerRadius: Radius.card, style: .continuous))
         .accessibilityElement(children: .combine)
     }
 }

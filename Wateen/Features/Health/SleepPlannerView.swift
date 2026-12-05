@@ -79,7 +79,7 @@ struct SleepPlannerView: View {
                         Image(systemName: "chevron.forward").font(.system(size: 12, weight: .semibold)).foregroundStyle(.wText3)
                     }
                     .padding(14)
-                    .background(WCardFill(), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                    .background(WCardFill(), in: RoundedRectangle(cornerRadius: Radius.card, style: .continuous))
                 }
                 .buttonStyle(.plain)
             }

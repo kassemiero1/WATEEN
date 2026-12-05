@@ -432,7 +432,7 @@ struct MetricInfoSheet: View {
                         ForEach(info.sources, id: \.self) { SourceLink(citation: $0) }
                     }
                     .padding(14)
-                    .background(WCardFill(), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                    .background(WCardFill(), in: RoundedRectangle(cornerRadius: Radius.card, style: .continuous))
 
                     Text("Wateen is not a medical device. Talk to a doctor about anything that worries you.")
                         .font(.caption).foregroundStyle(.wText3).padding(.top, 8)
@@ -491,7 +491,7 @@ struct MetricInfoSheet: View {
             Spacer(minLength: 0)
         }
         .padding(10)
-        .background(WCardFill(), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+        .background(WCardFill(), in: RoundedRectangle(cornerRadius: Radius.card, style: .continuous))
     }
 
     private func linkList(_ items: [(String, URL)]) -> some View {
@@ -509,7 +509,7 @@ struct MetricInfoSheet: View {
                 if i < items.count - 1 { Divider().overlay(Palette.separator) }
             }
         }
-        .background(WCardFill(), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+        .background(WCardFill(), in: RoundedRectangle(cornerRadius: Radius.card, style: .continuous))
     }
 }
 

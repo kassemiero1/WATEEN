@@ -196,7 +196,12 @@ final class ArabicAuditTests: XCTestCase {
         // Icon and image names: XCUITest still lists decorative images by name even when
         // they're hidden from VoiceOver, so they aren't text a person sees or hears.
         if text.hasSuffix(".csv") { return [] }   // file names
+        // iOS's own Apple Health permission prompt header, and web addresses (the Claude connector's example URL).
+        if text.contains("would like to access and update your Health data") { return [] }
+        if text.range(of: #"^https?://\S+$"#, options: .regularExpression) != nil { return [] }
         if ["Save", "Not Now", "copy", "More"].contains(text) { return [] }   // iOS password and share sheets
+        // iOS keyboard's own first-use tip ("slide to type") and its Continue button.
+        if text.hasPrefix("Speed up your typing by sliding") || text == "Continue" { return [] }
         // Rows of iOS's own Apple Health permission sheet (exact titles only).
         if ["Turn On All", "Don’t Allow", "Allow", "Weight", "Height", "Steps", "Water", "Protein", "Caffeine", "Carbohydrates",
             "Total Fat", "Dietary Energy", "Active Energy", "Resting Energy", "Exercise Minutes", "Stand Minutes",

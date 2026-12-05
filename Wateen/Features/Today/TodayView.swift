@@ -39,6 +39,13 @@ private struct TodayContent: View {
     @AppStorage(SettingsKey.proteinGoal) private var proteinGoal = 140.0
     @AppStorage(SettingsKey.featureCaffeine) private var showCaffeine_ = true
     @AppStorage(SettingsKey.sleepNeed) private var sleepNeed = 8.0
+    @AppStorage(SettingsKey.featureHijri) private var showHijri = true
+    @AppStorage(SettingsKey.hijriAdjustment) private var hijriAdjustment = 0
+    @AppStorage(SettingsKey.caffeineHalfLife) private var halfLife = 5.0
+    @AppStorage(SettingsKey.caffeineSleepThreshold) private var threshold = 50.0
+    @AppStorage(TodaySection.briefing.key) private var hideBriefing = false
+    @AppStorage(TodaySection.responses.key) private var hideResponses = false
+    @AppStorage(TodaySection.body.key) private var hideBody = false
     @AppStorage(TodaySection.fuel.key) private var hideFuel = false
     @AppStorage(TodaySection.timeline.key) private var hideTimeline = true
     @AppStorage(DashStore.key) private var dashRaw = ""
@@ -73,15 +80,17 @@ private struct TodayContent: View {
         let _ = dashRaw
 
         ScrollView {
-            VStack(alignment: .leading, spacing: 12) {
+            // WHOOP Home (IMG_6525): 16 pt margins, 16 pt between blocks, 12 between the tiles.
+            VStack(alignment: .leading, spacing: 16) {
                 topBar
                 wordmark
+                dateLine
                 rings
                 if dayOffset == 0 {
                     if let pick = insight {
                         InsightCard(insight: pick.0, arg: pick.1)
                     }
-                    HStack(spacing: 10) {
+                    HStack(spacing: 12) {
                         healthTile
                         stressTile
                     }
@@ -99,6 +108,11 @@ private struct TodayContent: View {
                     askBar
                     activitiesCard
                     tonightCard
+                    // Wateen's own day cards (restored in M1) sit under My Day, so the
+                    // top of Home follows WHOOP's order: rings, insight, monitors, My Day.
+                    if !hideBriefing { briefingCard(today: today, water: water, kcal: kcal) }
+                    if !hideResponses { responsesCard(today: today) }
+                    if !hideBody { bodyCard }
                     if !hideFuel { fuelCard(kcal: kcal, protein: protein, water: water, logger: logger) }
 
                     WSectionTitle(title: "My dashboard") {
@@ -121,17 +135,18 @@ private struct TodayContent: View {
                         .font(.footnote).foregroundStyle(.wText2).frame(maxWidth: .infinity).padding(.top, 8)
                 }
             }
-            .padding(.horizontal, 14)
+            .padding(.horizontal, 16)
             .padding(.bottom, 24)
         }
         .whoopPage()
+        .pageCoach(.today, bar: false)
         .sensoryFeedback(.success, trigger: logged)
         .onAppear {
             pickInsight(protein: protein)
             nightsStored = BandStore.shared.nights().count
             responses.evaluate(entries.filter { $0.kind != .water && $0.date > now.addingTimeInterval(-86400) }.map(\.date))
             if let z = insights.strain?.zoneMinutes { ZoneLog.record(z) }
-            if celebrate == nil, let m = StreakCelebration.due(streak: ach.streak) { celebrate = m }
+            if celebrate == nil, !Self.screenCheck, let m = StreakCelebration.due(streak: ach.streak) { celebrate = m }
         }
         .onChange(of: now) {
             // Night 3: with the app left open all night, sleep debt and tonight's
@@ -143,7 +158,7 @@ private struct TodayContent: View {
         }
         .onChange(of: insights.updated) { pickInsight(protein: protein); nightsStored = BandStore.shared.nights().count }
         .onChange(of: ach.streak) { _, s in
-            if celebrate == nil, let m = StreakCelebration.due(streak: s) { celebrate = m }
+            if celebrate == nil, !Self.screenCheck, let m = StreakCelebration.due(streak: s) { celebrate = m }
         }
         .sheet(isPresented: $showMeal) {
             AddFoodSheet { name, kcal, p, c, f, date in
@@ -171,6 +186,15 @@ private struct TodayContent: View {
 
     private struct Milestone: Identifiable { let id: Int }
 
+    /// The CI screen check opens Today directly; the streak pop-up would cover it.
+    private static var screenCheck: Bool {
+        #if DEBUG
+        UITestHook.screen != nil
+        #else
+        false
+        #endif
+    }
+
     // MARK: Top bar
 
     private var shownDay: Date { Fmt.calendar.date(byAdding: .day, value: dayOffset, to: Fmt.calendar.startOfDay(for: now)) ?? now }
@@ -188,32 +212,36 @@ private struct TodayContent: View {
             Button { showStreak = true } label: { StreakPill() }.buttonStyle(.plain)
             DemoBadge()
             Spacer(minLength: 4)
-            pager
-            Spacer(minLength: 4)
             batteryView
         }
         .frame(height: 44)
+        // The day pill sits in the exact centre, as on WHOOP.
+        .overlay { pager }
     }
 
     private var pager: some View {
         HStack(spacing: 2) {
             Button { withAnimation(.snappy) { dayOffset = max(-6, dayOffset - 1) } } label: {
-                Image(systemName: "chevron.backward").font(.system(size: 13, weight: .bold)).frame(width: 26, height: 32)
+                Image(systemName: "chevron.backward").font(.system(size: 12, weight: .semibold)).frame(width: 26, height: 30)
             }
             .disabled(dayOffset <= -6)
             .accessibilityLabel(tr("Previous day"))
             Text(dayOffset == 0 ? tr("Today") : dayOffset == -1 ? tr("Yesterday") : shownDay.wFormatted(.dateTime.weekday(.abbreviated).day()))
-                .trackedCaps(12)
+                .trackedCaps(11)
                 .lineLimit(1)
                 .frame(minWidth: 62)
+                // WHOOP's date pill (IMG_6380): 28 pt tall, #31383E, the day itself in a lighter #464C51 capsule.
+                .padding(.vertical, 5).padding(.horizontal, 8)
+                .background(Palette.textPrimary.opacity(0.12), in: Capsule())
             Button { withAnimation(.snappy) { dayOffset = min(0, dayOffset + 1) } } label: {
-                Image(systemName: "chevron.forward").font(.system(size: 13, weight: .bold)).frame(width: 26, height: 32)
+                Image(systemName: "chevron.forward").font(.system(size: 12, weight: .semibold)).frame(width: 26, height: 30)
             }
             .disabled(dayOffset >= 0)
             .accessibilityLabel(tr("Next day"))
         }
         .foregroundStyle(.wText)
-        .padding(.horizontal, 4)
+        .padding(.horizontal, 2)
+        .frame(height: 30)
         .background(Palette.textPrimary.opacity(0.08), in: Capsule())
     }
 
@@ -244,14 +272,148 @@ private struct TodayContent: View {
 
     private var wordmark: some View {
         HStack(spacing: 8) {
-            WateenMarkView(size: 26)
-            Text("وتين").font(.custom("ElMessiri-Bold", size: 24)).foregroundStyle(.wText)
+            // WHOOP's wordmark is small and light (≈ 12 pt tall, IMG_6525).
+            WateenMarkView(size: 20)
+            Text("وتين").font(.custom("ElMessiri-Bold", size: 19)).foregroundStyle(.wText)
         }
         .environment(\.layoutDirection, .leftToRight)
         .frame(maxWidth: .infinity)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("Wateen")
         .accessibilityAddTraits(.isHeader)
+    }
+
+    // MARK: Date (restored from build 158: Gregorian and, if switched on, Hijri)
+
+    private var dateLine: some View {
+        let day = shownDay
+        let hijriDay = dayOffset == 0 ? hijri : HijriDate(day, adjustmentDays: hijriAdjustment)
+        let gregorian = day.wFormatted(.dateTime.weekday(.wide).day().month(.wide))
+        let text = showHijri ? gregorian + " · " + (AppLanguage.isArabic ? hijriDay.arabicText : hijriDay.englishText).displayDigits : gregorian
+        return Text(verbatim: text)
+            .font(.system(size: 13, weight: .semibold)).foregroundStyle(.wText2)
+            .frame(maxWidth: .infinity)
+            .padding(.top, -6)
+            .accessibilityElement(children: .combine)
+    }
+
+    // MARK: Briefing, responses, body (restored from build 158)
+
+    private func briefingCard(today: [IntakeEntry], water: Double, kcal: Double) -> some View {
+        let model = CaffeineModel(halfLifeHours: halfLife)
+        let doses = entries.filter { $0.kind == .caffeine && $0.date > now.addingTimeInterval(-model.lookback) }.caffeineDoses
+        let caffeine = model.amount(at: now, doses: doses)
+        let clearBy = model.timeBelow(threshold, after: now, doses: doses)
+        let plan = SleepPlanner.plan(entries: entries, now: now)
+        return WCard {
+            VStack(alignment: .leading, spacing: 10) {
+                WCardHeader(title: "Today's briefing", chevron: false)
+                Text(tr(briefingLine)).font(.system(size: 15, weight: .semibold)).foregroundStyle(.wText)
+                    .fixedSize(horizontal: false, vertical: true)
+                if let r = insights.recovery {
+                    evidence(.estimate, tr("Recovery %lld%%.", r.score) + " " + tr(r.hrvZ >= 0 ? "HRV is above your baseline." : "HRV is below your baseline.") + " " + tr(r.rhrZ <= 0 ? "Resting heart rate is at or below it." : "Resting heart rate is above it."),
+                             note: tempNote(r))
+                }
+                if showCaffeine_ && caffeine >= 1 {
+                    evidence(.estimate, tr("About %lld mg of caffeine is still active.", Int(caffeine.rounded())),
+                             note: clearBy.map { $0 <= now ? tr("Already below the %lld mg sleep-safe level.", Int(threshold))
+                                   : $0.daysAfter(now) >= 2 ? tr("Stays above %lld mg for more than a day.", Int(threshold))
+                                   : tr($0.daysAfter(now) == 0 ? "Below %lld mg from about %@." : "Below %lld mg from about %@ tomorrow.", Int(threshold), $0.wTime) })
+                }
+                if water > 0 || kcal > 0 {
+                    evidence(.measured, tr("Logged so far: %@ of water, %lld kcal.", Fmt.water(water), Int(kcal)), note: nil)
+                }
+                let coffeeNote: String? = !showCaffeine_ ? nil
+                    : (plan.coffeeCutoff.map { tr("Last coffee by %@.", $0.wTime) } ?? tr("No more coffee today if you want to sleep well."))
+                evidence(.estimate, tr("Bed by %@ for your sleep need.", plan.bedtime.wTime), note: coffeeNote)
+                if (!showCaffeine_ || caffeine < 1) && water == 0 && kcal == 0 {
+                    evidence(.measured, tr("Nothing logged yet today."), note: nil)
+                }
+            }
+        }
+    }
+
+    private var briefingLine: String {
+        if insights.recovery != nil { return "Here's how your body is doing today." }
+        if insights.night != nil { return "Sleep is recorded. Recovery starts once Wateen knows your baseline." }
+        return "Your recovery, sleep and strain start after your first night with the band."
+    }
+
+    private func tempNote(_ r: RecoveryScore) -> String? {
+        guard insights.night?.liveOnly != true, let d = r.tempDelta, abs(d) >= 0.5 else { return nil }
+        return tr("Skin temperature is %@° from your normal.", Fmt.signed(d))
+    }
+
+    private func evidence(_ kind: ClaimChip.Kind, _ text: String, note: String?) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: 8) {
+            ClaimChip(kind: kind)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(verbatim: text).font(.system(size: 14)).foregroundStyle(.wText)
+                if let note { Text(verbatim: note).font(.system(size: 13)).foregroundStyle(.wText2) }
+            }
+            .fixedSize(horizontal: false, vertical: true)
+        }
+    }
+
+    /// Heart-rate change after today's caffeine and meals. Measured once each, never called a cause.
+    @ViewBuilder private func responsesCard(today: [IntakeEntry]) -> some View {
+        let reacted = today.filter { $0.kind != .water }.compactMap { e in responses.response(for: e.date).map { (e, $0) } }
+        if !reacted.isEmpty {
+            WCard {
+                VStack(alignment: .leading, spacing: 10) {
+                    WCardHeader(title: "How your body responded", chevron: false)
+                    ForEach(reacted.indices, id: \.self) { i in
+                        let pair = reacted[i]
+                        HStack(alignment: .firstTextBaseline, spacing: 8) {
+                            ClaimChip(kind: .measured)
+                            Text(verbatim: ResponseCenter.sentence(pair.1, label: pair.0.displayName))
+                                .font(.system(size: 14)).foregroundStyle(.wText)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
+                    }
+                    Text("One event is a measurement, not a pattern. Lab looks for patterns over weeks.")
+                        .font(.system(size: 12)).foregroundStyle(.wText3)
+                }
+            }
+        }
+    }
+
+    /// Live heart rate (resting HR when not live), HRV and the usual range.
+    private var bodyCard: some View {
+        let live = band.liveBPM
+        return NavigationLink(value: HealthRoute.vitals) {
+            WCard {
+                VStack(alignment: .leading, spacing: 10) {
+                    HStack(alignment: .top) {
+                        VStack(alignment: .leading, spacing: 4) {
+                            Text(tr(live == nil ? "Resting HR" : "Heart rate")).trackedCaps(11, color: .wText2)
+                            bodyValue(live.map(String.init) ?? insights.night?.restingHR.map { "\(Int($0.rounded()))" }, unit: tr("bpm"))
+                        }
+                        Spacer()
+                        VStack(alignment: .trailing, spacing: 4) {
+                            Text(tr("HRV")).trackedCaps(11, color: .wText2)
+                            bodyValue(insights.night?.rmssd.map { "\(Int($0.rounded()))" }, unit: tr("ms"))
+                        }
+                    }
+                    if let b = insights.baseline.lnRMSSD, let r = insights.baseline.restingHR {
+                        Text(tr("Your usual: HRV %lld–%lld ms, resting HR %lld–%lld bpm.", Int(exp(b.mean - b.sd)), Int(exp(b.mean + b.sd)), Int(r.mean - r.sd), Int(r.mean + r.sd)))
+                            .font(.system(size: 13)).foregroundStyle(.wText2)
+                    } else {
+                        Text(tr(band.isPaired ? "Your usual range appears after 3 nights with the band." : "Live heart rate and your usual range appear once the band is paired."))
+                            .font(.system(size: 13)).foregroundStyle(.wText2).fixedSize(horizontal: false, vertical: true)
+                    }
+                }
+            }
+        }
+        .buttonStyle(.plain)
+    }
+
+    private func bodyValue(_ value: String?, unit: String) -> some View {
+        HStack(alignment: .lastTextBaseline, spacing: 3) {
+            Text((value ?? "—").displayDigits).font(.system(size: 22, weight: .bold)).monospacedDigit()
+                .foregroundStyle(value == nil ? Palette.textTertiary : Palette.textPrimary)
+            Text(unit).font(.system(size: 12)).foregroundStyle(.wText2)
+        }
     }
 
     // MARK: Rings
@@ -273,19 +435,18 @@ private struct TodayContent: View {
         let recovery = dayOffset == 0 ? insights.recovery?.score : daySummary?.recovery
         let strain = dayOffset == 0 ? insights.strain?.strain : daySummary?.strain
         let target = recovery.map { StrainPlanner.target(recovery: $0) }
-        return HStack(alignment: .top) {
+        // WHOOP (IMG_6525): three equal columns, ring centres at 77 / 201 / 325 pt.
+        return HStack(alignment: .top, spacing: 0) {
             ringLink(.sleep, title: "Sleep") {
                 WDial(progress: sleepPct.map { Double($0) / 100 }, color: Palette.sleep) {
                     DialNumber(value: sleepPct.map(String.init), unit: "%")
                 }
             }
-            Spacer(minLength: 4)
             ringLink(.recovery, title: "Recovery") {
                 WDial(progress: recovery.map { Double($0) / 100 }, color: recovery.map { Palette.recovery(score: $0) } ?? Palette.recoveryHigh) {
                     DialNumber(value: recovery.map(String.init), unit: "%")
                 }
             }
-            Spacer(minLength: 4)
             ringLink(.strain, title: "Strain") {
                 WDial(progress: strain.map { $0 / 21 }, color: Palette.activity,
                       band: target.map { ($0.lowerBound / 21)...($0.upperBound / 21) },
@@ -294,7 +455,6 @@ private struct TodayContent: View {
                 }
             }
         }
-        .padding(.horizontal, 6)
         .padding(.top, 2)
     }
 
@@ -309,6 +469,7 @@ private struct TodayContent: View {
             }
         }
         .buttonStyle(.plain)
+        .frame(maxWidth: .infinity)
         .accessibilityHint(tr("Opens %@", tr(title)))
     }
 
@@ -333,8 +494,8 @@ private struct TodayContent: View {
     private var healthTile: some View {
         let v = vitalsInRange
         return NavigationLink(value: HealthRoute.vitals) {
-            WCard(padding: 12) {
-                VStack(alignment: .leading, spacing: 10) {
+            WCard(padding: 16) {
+                VStack(alignment: .leading, spacing: 12) {
                     WCardHeader(title: "Health monitor")
                     HStack(spacing: 8) {
                         if let v {
@@ -348,7 +509,7 @@ private struct TodayContent: View {
                             }
                         } else {
                             Image(systemName: "circle.dotted").foregroundStyle(.wText3)
-                            Text(insights.baseline.isReady ? tr("No night yet") : tr("Calibrating")).font(.system(size: 14)).foregroundStyle(.wText2)
+                            Text(insights.baseline.isReady ? tr("No night yet") : tr("Calibrating")).font(.system(size: 13)).foregroundStyle(.wText2)
                         }
                     }
                 }
@@ -360,8 +521,8 @@ private struct TodayContent: View {
     private var stressTile: some View {
         let latest = insights.stress?.latest
         return NavigationLink(value: HealthRoute.stress) {
-            WCard(padding: 12) {
-                VStack(alignment: .leading, spacing: 10) {
+            WCard(padding: 16) {
+                VStack(alignment: .leading, spacing: 12) {
                     WCardHeader(title: "Stress monitor")
                     HStack(spacing: 8) {
                         if let v = latest?.value {
@@ -374,7 +535,7 @@ private struct TodayContent: View {
                             }
                         } else {
                             Image(systemName: "circle.dotted").foregroundStyle(.wText3)
-                            Text(tr("No reading yet")).font(.system(size: 14)).foregroundStyle(.wText2)
+                            Text(tr("No reading yet")).font(.system(size: 13)).foregroundStyle(.wText2)
                         }
                     }
                 }
@@ -455,12 +616,16 @@ private struct TodayContent: View {
         Button { openCoach() } label: {
             HStack(spacing: 10) {
                 WateenMarkView(size: 22)
-                Text("Ask a question, get support…").font(.system(size: 15)).foregroundStyle(.wText)
+                // Build 158's Coach bar line ("Recovery 64% today…") once there is a score.
+                Group {
+                    if insights.recovery != nil { Text(verbatim: CoachPage.today.teaser.displayDigits) } else { Text("Ask a question, get support…") }
+                }
+                .font(.system(size: 15)).foregroundStyle(.wText).lineLimit(2)
                 Spacer()
                 Image(systemName: "chevron.forward").font(.system(size: 13, weight: .semibold)).foregroundStyle(.wText2)
             }
-            .padding(.horizontal, 14).frame(height: 50)
-            .background(WCardFill(), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+            .padding(.horizontal, 12).frame(height: 47)   // measured 47 pt (IMG_6525)
+            .background(WCardFill(), in: RoundedRectangle(cornerRadius: Radius.card, style: .continuous))
         }
         .buttonStyle(.plain)
     }

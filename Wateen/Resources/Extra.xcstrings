@@ -481,6 +481,276 @@
           }
         }
       }
+    },
+    "Body: heart rate and HRV": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الجسم: النبض وتقلّب النبض"
+          }
+        }
+      }
+    },
+    "Weekly Trends": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الاتجاهات الأسبوعية"
+          }
+        }
+      }
+    },
+    "vs. last 30 days": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مقارنة بآخر 30 يوم"
+          }
+        }
+      }
+    },
+    "No days yet this week": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ما فيه أيام هالأسبوع للحين"
+          }
+        }
+      }
+    },
+    "Hours vs. needed": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الساعات مقابل الاحتياج"
+          }
+        }
+      }
+    },
+    "High sleep stress": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "توتر عالي أثناء النوم"
+          }
+        }
+      }
+    },
+    "Last night's sleep": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "نوم البارحة"
+          }
+        }
+      }
+    },
+    "Poor": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ضعيف"
+          }
+        }
+      }
+    },
+    "Sufficient": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "كافي"
+          }
+        }
+      }
+    },
+    "Heart rate zones 1-3": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مناطق النبض 1-3"
+          }
+        }
+      }
+    },
+    "Heart rate zones 4-5": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مناطق النبض 4-5"
+          }
+        }
+      }
+    },
+    "Total day": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اليوم كامل"
+          }
+        }
+      }
+    },
+    "Trend view": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "عرض الاتجاه"
+          }
+        }
+      }
+    },
+    "Your average %@ over these %lld days was %@.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "متوسط %1$@ خلال هالـ %2$lld يوم كان %3$@."
+          }
+        }
+      }
+    },
+    "W": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أ"
+          }
+        }
+      }
+    },
+    "M": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ش"
+          }
+        }
+      }
+    },
+    "6M": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "6ش"
+          }
+        }
+      }
+    },
+    "Earlier": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "قبل"
+          }
+        }
+      }
+    },
+    "Later": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "بعد"
+          }
+        }
+      }
+    },
+    "Dismiss": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "إخفاء"
+          }
+        }
+      }
+    },
+    "BPM": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "نبضة/د"
+          }
+        }
+      }
+    },
+    "Blood oxygen (SpO₂)": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أكسجين الدم (SpO₂)"
+          }
+        }
+      }
+    },
+    "RHR": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "نبض الراحة"
+          }
+        }
+      }
+    },
+    "Skin temp (from baseline)": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "حرارة الجلد (عن معدّلك)"
+          }
+        }
+      }
+    },
+    "rpm": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "نفس/د"
+          }
+        }
+      }
+    },
+    "Calibrating range": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "نحسب معدّلك"
+          }
+        }
+      }
+    },
+    "Wear the band to sleep for %lld more nights to learn your normal ranges.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "نام بالسوار %lld ليالي زيادة عشان نعرف معدّلاتك الطبيعية."
+          }
+        }
+      }
     }
   }
 }

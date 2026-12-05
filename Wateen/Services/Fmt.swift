@@ -121,6 +121,11 @@ enum Fmt {
 
     /// Minutes alone: "12 min" / "12 دقيقة".
     static func minutes(_ value: Double) -> String { tr("%lld min", Int(value.rounded())) }
+    /// "0:16" (hours:minutes), as WHOOP shows zone time.
+    static func clockMinutes(_ value: Double) -> String {
+        let m = Int(value.rounded())
+        return "\(m / 60):\(String(format: "%02d", m % 60))".displayDigits
+    }
 
     // MARK: Units
 

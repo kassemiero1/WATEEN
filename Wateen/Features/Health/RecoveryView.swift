@@ -7,76 +7,105 @@ struct RecoveryView: View {
 
     var body: some View {
         let r = insights.recovery
-        Screen(title: "Recovery", glow: .today) {
-            HStack {
-                Text("Today").font(.footnote.weight(.semibold)).foregroundStyle(.wText2)
-                Spacer()
-                InfoButton(id: .recovery, personal: personal)
-            }
-            .padding(.top, -Spacing.xs)
+        let hrv = TodayVsUsual(.hrv), rhr = TodayVsUsual(.restingHR)
+        let resp = TodayVsUsual(.respiratoryRate), perf = TodayVsUsual(.sleepScore)
+        // Rebuilt from WHOOP's Recovery page (IMG_6534-6538): centred TODAY,
+        // hero ring, 4 contributor rows vs. the last 30 days, weekly trends.
+        ScrollView {
+            VStack(alignment: .leading, spacing: 16) {
+                HeroRing(progress: r.map { Double($0.score) / 100 },
+                         color: r.map { Palette.recovery(score: $0.score) } ?? Palette.recoveryHigh,
+                         value: r.map { "\($0.score)" }, unit: "%", label: "Recovery")
+                    .padding(.top, 8)
 
-            RingSummary(progress: r.map { Double($0.score) / 100 }, stops: CategoryGradient.recovery,
-                        headline: r.map { level($0.level) } ?? "No score yet",
-                        rows: [("HRV", insights.night?.rmssd.map { Fmt.ms($0) } ?? "—"),
-                               ("Resting HR", insights.night?.restingHR.map { Fmt.bpm($0) } ?? "—"),
-                               ("Asleep", insights.night.map { ($0.asleepMinutes / 60).hoursMinutes } ?? "—")]) {
-                RingCenter(value: r.map { "\($0.score)%" }, label: "Recovery")
-            }
+                ContributorBlock {
+                    ContributorRow(symbol: "waveform.path.ecg", label: "Heart rate variability",
+                                   value: (insights.night?.rmssd ?? hrv.today).map { Fmt.number($0) },
+                                   usual: hrv.usual.map { Fmt.number($0) }, dir: hrv.dir, good: hrv.dir.map { $0 == .up })
+                    RowDivider()
+                    ContributorRow(symbol: "heart", label: "Resting heart rate",
+                                   value: (insights.night?.restingHR ?? rhr.today).map { Fmt.number($0) },
+                                   usual: rhr.usual.map { Fmt.number($0) }, dir: rhr.dir, good: rhr.dir.map { $0 == .down })
+                    RowDivider()
+                    ContributorRow(symbol: "lungs", label: "Respiratory rate",
+                                   value: (insights.respiratoryRate ?? resp.today).map { Fmt.decimal($0) },
+                                   usual: resp.usual.map { Fmt.decimal($0) }, dir: resp.dir, good: nil)
+                    RowDivider()
+                    ContributorRow(symbol: "moon", label: "Sleep performance",
+                                   value: perf.today.map { Fmt.percent($0) },
+                                   usual: perf.usual.map { Fmt.percent($0) }, dir: perf.dir, good: perf.dir.map { $0 == .up })
+                }
 
-            CalibrationStrip(goal: 3, done: min(insights.baseline.hrvNights, insights.baseline.rhrNights),
-                             text: "Wear the band to sleep for %lld more nights to fully calibrate your recovery.")
+                CalibrationStrip(goal: 3, done: min(insights.baseline.hrvNights, insights.baseline.rhrNights),
+                                 text: "Wear the band to sleep for %lld more nights to fully calibrate your recovery.")
 
-            SectionHeader("What moved it")
-            Card {
-                if let r {
-                    VStack(alignment: .leading, spacing: Spacing.s) {
-                        ForEach(r.drivers) { d in DriverRow(driver: d) }
-                        if let t = r.tempDelta, abs(t) >= 0.5 {
-                            HStack(alignment: .top, spacing: Spacing.xs) {
-                                Image(systemName: "thermometer.medium").foregroundStyle(Palette.caution).accessibilityHidden(true)
-                                Text(tr("Skin temperature was %@° from your usual. It isn't part of the score, but a rise can come with illness.", Fmt.signed(t)))
-                                    .font(.footnote).foregroundStyle(.wText2)
-                            }
+                // Wateen's own "what moved it", in WHOOP's insight-card style.
+                WCard {
+                    VStack(alignment: .leading, spacing: 12) {
+                        HStack(spacing: 8) {
+                            Image(systemName: "lightbulb").font(.system(size: 14, weight: .light)).foregroundStyle(.wText)
+                            WCardHeader(title: "What moved it", chevron: false)
                         }
-                        Divider().overlay(.wSeparator)
-                        Text(r.isOwnMethod
-                             ? tr("A normal day for you scores about %lld. The bars show how many points each part added or took away.", RecoveryScore.neutral)
-                             : tr("The score shown comes from the method that matched Whoop best in Lab > Scores. The bars show Wateen's own method (%lld), which uses the same inputs.", r.ownScore))
-                            .font(.caption).foregroundStyle(.wText2)
-                            .fixedSize(horizontal: false, vertical: true)
+                        if let r {
+                            Text(level(r.level)).font(.system(size: 14)).foregroundStyle(.wText2)
+                            ForEach(r.drivers) { d in DriverRow(driver: d) }
+                            if let t = r.tempDelta, abs(t) >= 0.5 {
+                                HStack(alignment: .top, spacing: Spacing.xs) {
+                                    Image(systemName: "thermometer.medium").foregroundStyle(Palette.caution).accessibilityHidden(true)
+                                    Text(tr("Skin temperature was %@° from your usual. It isn't part of the score, but a rise can come with illness.", Fmt.signed(t)))
+                                        .font(.system(size: 13)).foregroundStyle(.wText2)
+                                }
+                            }
+                            Text(r.isOwnMethod
+                                 ? tr("A normal day for you scores about %lld. The bars show how many points each part added or took away.", RecoveryScore.neutral)
+                                 : tr("The score shown comes from the method that matched Whoop best in Lab > Scores. The bars show Wateen's own method (%lld), which uses the same inputs.", r.ownScore))
+                                .font(.system(size: 12)).foregroundStyle(.wText2)
+                                .fixedSize(horizontal: false, vertical: true)
+                        } else {
+                            PendingNote(text: insights.calibrationNightsLeft > 0
+                                        ? tr("Learning your baseline: %lld more nights before your first score.", insights.calibrationNightsLeft)
+                                        : "Your recovery score needs a few nights with the band to learn your baseline HRV and resting heart rate.")
+                        }
                     }
-                } else {
-                    PendingNote(text: insights.calibrationNightsLeft > 0
-                                ? tr("Learning your baseline: %lld more nights before your first score.", insights.calibrationNightsLeft)
-                                : "Your recovery score needs a few nights with the band to learn your baseline HRV and resting heart rate.")
                 }
-            }
 
-            StrainRecoveryGuideLink()
+                Text(tr("Weekly Trends")).font(.system(size: 20, weight: .semibold)).foregroundStyle(.wText)
+                    .accessibilityAddTraits(.isHeader).padding(.top, 8)
+                WeeklyTrendCard(metric: .recovery, style: .bars, color: Color(light: 0xB9BDC1, dark: 0xDCDCDC),
+                                todayColor: r.map { Palette.recovery(score: $0.score) } ?? Palette.recoveryHigh) { Fmt.percent($0) }
+                WeeklyTrendCard(metric: .hrv, title: "Heart rate variability", style: .line, color: Color(light: 0x3E79B5, dark: 0x6E9FD0)) { Fmt.number($0) }
+                WeeklyTrendCard(metric: .restingHR, title: "Resting heart rate", style: .line, color: Color(light: 0x3E79B5, dark: 0x6E9FD0)) { Fmt.number($0) }
+                WeeklyTrendCard(metric: .respiratoryRate, title: "Respiratory rate", style: .line, color: Color(light: 0x3E79B5, dark: 0x6E9FD0)) { Fmt.decimal($0) }
+                WeeklyTrendCard(metric: .sleepScore, title: "Sleep performance", style: .bars, color: Color(light: 0x5F84A6, dark: 0x7A9BBD)) { Fmt.percent($0) }
 
-            SectionHeader("Your usual")
-            HStack(spacing: Spacing.xs) {
-                StatTile(value: usualHRV, label: "HRV range")
-                StatTile(value: usualRHR, label: "Resting HR range")
-                StatTile(value: "\(insights.baseline.nights)", label: "Nights used")
-            }
-
-            SectionHeader(title: "Last 30 days") {
-                NavigationLink { TrendsView(metric: .recovery) } label: {
-                    Text("Trends").font(.footnote.weight(.semibold))
+                // Wateen's usual ranges and the Strain & Recovery guide stay, at the end.
+                WCard {
+                    VStack(alignment: .leading, spacing: 12) {
+                        WCardHeader(title: "Your usual", chevron: false)
+                        HStack(alignment: .top) {
+                            usualColumn(usualHRV, "HRV range")
+                            usualColumn(usualRHR, "Resting HR range")
+                            usualColumn("\(insights.baseline.nights)", "Nights used")
+                        }
+                    }
                 }
+                StrainRecoveryGuideLink()
             }
-            Card {
-                let points = TrendData.series(.recovery, days: 30)
-                if points.count >= 2 {
-                    TrendCardChartOnly(points: points)
-                } else {
-                    PendingNote(text: "Your daily recovery appears here after a few nights.")
-                }
-            }
+            .padding(.horizontal, 16)
+            .padding(.bottom, 96)
         }
+        .whoopPage()
+        .detailNav("Today") { InfoButton(id: .recovery, personal: personal) }
         .pageCoach(.recovery)
         .onAppear { insights.refresh() }
+    }
+
+    private func usualColumn(_ value: String?, _ label: String) -> some View {
+        VStack(alignment: .leading, spacing: 3) {
+            Text((value ?? "—").displayDigits).font(.system(size: 15, weight: .semibold)).monospacedDigit().foregroundStyle(.wText)
+            Text(tr(label)).font(.system(size: 11)).foregroundStyle(.wText2)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     private var usualHRV: String? {

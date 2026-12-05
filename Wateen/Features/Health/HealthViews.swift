@@ -255,16 +255,43 @@ struct SleepView: View {
 
     var body: some View {
         let night = insights.night
-        Screen(title: "Sleep", glow: .sleep) {
-            Text("Last night").font(.footnote.weight(.semibold)).foregroundStyle(.wText2).padding(.top, -Spacing.xs)
+        let score = night.map { n in SleepScore(night: n, previous: Array(insights.recentNights.filter { $0.outOfBed < n.inBed }.suffix(4)),
+                                                needHours: insights.sleepNeedHours ?? baseNeed) }
+        // Rebuilt from WHOOP's Sleep page (IMG_6539-6556): centred TODAY, hero
+        // ring with sleep performance, 4 rated contributors, then last night.
+        ScrollView {
+          VStack(alignment: .leading, spacing: 16) {
+            HeroRing(progress: score?.score.map { Double($0) / 100 }, color: Palette.sleep,
+                     value: score?.score.map { "\($0)" }, unit: "%", label: "Sleep performance")
+                .padding(.top, 8)
 
-            RingSummary(progress: night.map { min(1, $0.asleepMinutes / 60 / (insights.sleepNeedHours ?? baseNeed)) },
-                        stops: CategoryGradient.sleep,
-                        headline: night.map { tr("%@ asleep", ($0.asleepMinutes / 60).hoursMinutes) } ?? "No night recorded yet",
-                        rows: [("Efficiency", night.map { Fmt.percent($0.efficiency * 100) } ?? "—"),
-                               ("Fell asleep in", night.map { Fmt.minutes($0.latencyMinutes) } ?? "—"),
-                               ("Woke up", night.map { $0.outOfBed.wTime } ?? "—")]) {
-                RingCenter(value: night.map { clock($0.asleepMinutes) }, label: "asleep")
+            ContributorBlock(ratingKey: true) {
+                RatingRow(symbol: "clock", label: "Hours vs. needed", pct: score?.hours)
+                RowDivider()
+                RatingRow(symbol: "calendar", label: "Sleep consistency", pct: score?.regularity)
+                RowDivider()
+                RatingRow(symbol: "bed.double", label: "Sleep efficiency", pct: score?.efficiency)
+                RowDivider()
+                let stressPct = sleepStressPercent
+                RatingRow(symbol: "waveform.path", label: "High sleep stress", pct: stressPct,
+                          rating: stressPct.map { $0 <= 5 ? .optimal : $0 <= 15 ? .sufficient : .poor })
+            }
+
+            HStack {
+                Text(tr("Last night's sleep")).font(.system(size: 20, weight: .semibold)).foregroundStyle(.wText)
+                    .accessibilityAddTraits(.isHeader)
+                Spacer()
+                if let night {
+                    Text(tr("%@ asleep", (night.asleepMinutes / 60).hoursMinutes).displayDigits)
+                        .font(.system(size: 13)).foregroundStyle(.wText2)
+                }
+            }
+            .padding(.top, 8)
+
+            HStack(spacing: Spacing.xs) {
+                StatTile(value: night.map { Fmt.percent($0.efficiency * 100) }, label: "Efficiency")
+                StatTile(value: night.map { Fmt.minutes($0.latencyMinutes) }, label: "Fell asleep in")
+                StatTile(value: night.map { $0.outOfBed.wTime }, label: "Woke up")
             }
 
             CalibrationStrip(goal: 3, done: 3 - insights.calibrationNightsLeft,
@@ -349,9 +376,29 @@ struct SleepView: View {
                     NightBars(nights: insights.recentNights, need: insights.sleepNeedHours ?? baseNeed).frame(height: 120)
                 }
             }
+
+            Text(tr("Weekly Trends")).font(.system(size: 20, weight: .semibold)).foregroundStyle(.wText)
+                .accessibilityAddTraits(.isHeader).padding(.top, 8)
+            WeeklyTrendCard(metric: .sleepScore, title: "Sleep performance", style: .bars, color: Color(light: 0x5F84A6, dark: 0x7A9BBD)) { Fmt.percent($0) }
+            WeeklyTrendCard(metric: .sleepHours, title: "Hours of sleep", style: .bars, color: Color(light: 0x5F84A6, dark: 0x7A9BBD)) { ($0).hoursMinutes }
+            WeeklyTrendCard(metric: .efficiency, title: "Sleep efficiency", style: .line, color: Color(light: 0x3E79B5, dark: 0x6E9FD0)) { Fmt.percent($0) }
+            WeeklyTrendCard(metric: .respiratoryRate, title: "Respiratory rate", style: .line, color: Color(light: 0x3E79B5, dark: 0x6E9FD0)) { Fmt.decimal($0) }
+          }
+          .padding(.horizontal, 16)
+          .padding(.bottom, 96)
         }
+        .whoopPage()
+        .detailNav("Today") { InfoButton(id: .sleep) }
         .pageCoach(.sleep)
         .onAppear { insights.refresh() }
+    }
+
+    /// Share of last night's stress readings at 2 or above (WHOOP's "high sleep stress").
+    private var sleepStressPercent: Double? {
+        guard let n = insights.night, let pts = insights.stress?.points else { return nil }
+        let inNight = pts.filter { $0.time >= n.inBed && $0.time <= n.outOfBed }.compactMap(\.value)
+        guard inNight.count >= 6 else { return nil }
+        return Double(inNight.filter { $0 >= 2 }.count) / Double(inNight.count) * 100
     }
 
     private var debt: Double {
@@ -459,14 +506,29 @@ struct StrainView: View {
     @ViewBuilder private var bodyCore: some View {
         let strain = insights.strain
         let maxZone = max(1, strain?.zoneMinutes.max() ?? 1)
-        Screen(title: "Strain", glow: .strain) {
-            Text("Today").font(.footnote.weight(.semibold)).foregroundStyle(.wText2).padding(.top, -Spacing.xs)
+        let z13 = strain.map { $0.zoneMinutes.prefix(3).reduce(0, +) }, z45 = strain.map { $0.zoneMinutes.suffix(2).reduce(0, +) }
+        let u13 = ZoneLog.usual([0, 1, 2]), u45 = ZoneLog.usual([3, 4])
+        let steps = TodayVsUsual(.steps)
+        // Rebuilt from WHOOP's Strain page (Night 3 recording 0:47-0:56): centred
+        // TODAY, hero ring, contributor rows vs. last 30 days, activities, weekly trends.
+        ScrollView {
+          VStack(alignment: .leading, spacing: 16) {
+            HeroRing(progress: strain.map { $0.strain / 21 }, color: Palette.activity,
+                     value: strain.map { Fmt.decimal($0.strain) }, label: "Strain")
+                .padding(.top, 8)
 
-            RingSummary(progress: strain.map { $0.strain / 21 }, stops: CategoryGradient.activity,
-                        headline: strain.map { strainWord($0.strain) } ?? "No band data yet",
-                        rows: [("Target today", target ?? "—"), ("Calories burned", insights.burn.map { Fmt.kcal($0.totalKcal) } ?? "—"),
-                               ("Max HR used", strain.map { Fmt.bpm($0.maxHR) } ?? "—")]) {
-                RingCenter(value: strain.map { Fmt.decimal($0.strain) }, label: "of 21")
+            ContributorBlock {
+                ContributorRow(symbol: "heart", label: "Heart rate zones 1-3",
+                               value: z13.map { Fmt.clockMinutes($0) }, usual: u13.map { Fmt.clockMinutes($0) },
+                               dir: dir(z13, u13), good: dir(z13, u13).map { $0 == .up })
+                RowDivider()
+                ContributorRow(symbol: "heart.fill", label: "Heart rate zones 4-5",
+                               value: z45.map { Fmt.clockMinutes($0) }, usual: u45.map { Fmt.clockMinutes($0) },
+                               dir: dir(z45, u45), good: nil)
+                RowDivider()
+                ContributorRow(symbol: "figure.walk", label: "Steps",
+                               value: (insights.steps.map(Double.init) ?? steps.today).map { Fmt.number($0) },
+                               usual: steps.usual.map { Fmt.number($0) }, dir: steps.dir, good: steps.dir.map { $0 == .up })
             }
 
             CalibrationStrip(goal: 3, done: min(insights.baseline.hrvNights, insights.baseline.rhrNights),
@@ -549,7 +611,18 @@ struct StrainView: View {
                     PendingNote(text: "Daily strain bars with your recovery line, after a few days with the band.")
                 }
             }
+
+            Text(tr("Weekly Trends")).font(.system(size: 20, weight: .semibold)).foregroundStyle(.wText)
+                .accessibilityAddTraits(.isHeader).padding(.top, 8)
+            WeeklyTrendCard(metric: .strain, style: .bars, color: Color(light: 0x0A7BC4, dark: 0x1F8BE6)) { Fmt.decimal($0) }
+            WeeklyTrendCard(metric: .steps, style: .bars, color: Color(light: 0x0A7BC4, dark: 0x1F8BE6)) { Fmt.number($0) }
+            WeeklyTrendCard(metric: .calories, title: "Calories", style: .bars, color: Color(light: 0x0A7BC4, dark: 0x1F8BE6)) { Fmt.number($0) }
+          }
+          .padding(.horizontal, 16)
+          .padding(.bottom, 96)
         }
+        .whoopPage()
+        .detailNav("Today") { InfoButton(id: .strain) }
         .pageCoach(.strain)
         .onAppear { insights.refresh() }
     }
@@ -564,6 +637,11 @@ struct StrainView: View {
         guard let r = insights.recovery else { return nil }
         let t = StrainPlanner.target(recovery: r.score)
         return Fmt.decimal(t.lowerBound, 0) + "–" + Fmt.decimal(t.upperBound, 0)
+    }
+
+    private func dir(_ today: Double?, _ usual: Double?) -> TrendArrow.Dir? {
+        guard let today, let usual else { return nil }
+        return today > usual + 1 ? .up : today < usual - 1 ? .down : .flat
     }
 
     private func strainWord(_ s: Double) -> String {

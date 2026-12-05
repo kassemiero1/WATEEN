@@ -12,8 +12,9 @@ import WateenCore
 struct WDial<Center: View>: View {
     let progress: Double?
     let color: Color
-    var size: CGFloat = 96
-    var lineWidth: CGFloat = 8
+    // Measured on WHOOP Home (IMG_6380/6525): 88 pt rings, 6 pt stroke.
+    var size: CGFloat = 88
+    var lineWidth: CGFloat = 6
     var band: ClosedRange<Double>? = nil
     var tick: Double? = nil
     @ViewBuilder var center: Center
@@ -64,11 +65,11 @@ struct DialNumber: View {
     var body: some View {
         HStack(alignment: .firstTextBaseline, spacing: 1) {
             Text((value ?? "—").displayDigits)
-                .font(.system(size: size, weight: .bold))
-                .tracking(-0.02 * size)
+                // WHOOP's numerals are a condensed face (cap ≈ 18 pt in an 88 pt ring).
+                .font(.system(size: size, weight: .bold).width(.condensed))
                 .monospacedDigit()
             if let unit, value != nil {
-                Text(unit).font(.system(size: size * 0.55, weight: .bold))
+                Text(unit).font(.system(size: size * 0.55, weight: .semibold).width(.condensed))
             }
         }
         .foregroundStyle(value == nil ? Palette.textTertiary : Palette.textPrimary)
@@ -78,15 +79,15 @@ struct DialNumber: View {
     }
 }
 
-/// A charcoal gradient card with Whoop's 14 pt corners.
+/// A charcoal gradient card: 12 pt corners, 16 pt padding (measured, IMG_6380/6535).
 struct WCard<Content: View>: View {
-    var padding: CGFloat = 14
+    var padding: CGFloat = 16
     @ViewBuilder var content: Content
     var body: some View {
         content
             .padding(padding)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(WCardFill(), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+            .background(WCardFill(), in: RoundedRectangle(cornerRadius: Radius.card, style: .continuous))
     }
 }
 
@@ -101,7 +102,7 @@ struct WCardHeader: View {
             Spacer(minLength: 4)
             if let trailing { trailing }
             if chevron {
-                Image(systemName: "chevron.forward").font(.system(size: 13, weight: .semibold)).foregroundStyle(.wText2)
+                Image(systemName: "chevron.forward").font(.system(size: 12, weight: .medium)).foregroundStyle(.wText2)
             }
         }
     }
@@ -113,7 +114,7 @@ struct WSectionTitle<Trailing: View>: View {
     @ViewBuilder var trailing: Trailing
     var body: some View {
         HStack(alignment: .center) {
-            Text(tr(title)).font(.system(size: 26, weight: .semibold)).foregroundStyle(.wText)
+            Text(tr(title)).font(.system(size: 20, weight: .semibold))   // "My Day" ≈ 20 pt (IMG_6525).foregroundStyle(.wText)
                 .accessibilityAddTraits(.isHeader)
             Spacer()
             trailing
@@ -127,15 +128,17 @@ struct WellButtonStyle: ButtonStyle {
     var filled = false
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            // Whoop size: 44 pt tall (Apple's minimum touch target), 12 pt tracked caps, radius 10.
-            .font(.system(size: AppLanguage.isArabic ? 13 : 12, weight: .bold))
-            .tracking(AppLanguage.isArabic ? 0 : 1.0)
+            // Measured on WHOOP (IMG_6380): 40 pt tall, radius 6, fill #3F4143,
+            // ≈ 10.5 pt semibold tracked caps.
+            .font(.system(size: AppLanguage.isArabic ? 12 : 10.5, weight: .semibold))
+            .tracking(AppLanguage.isArabic ? 0 : 0.9)
             .textCase(.uppercase)
             .foregroundStyle(filled ? Palette.onInk : Palette.textPrimary)
-            .frame(maxWidth: .infinity, minHeight: 44)
+            .frame(maxWidth: .infinity, minHeight: 40)
             .padding(.horizontal, 12)
-            .background(filled ? AnyShapeStyle(Palette.ink) : AnyShapeStyle(Palette.textPrimary.opacity(0.08)),
-                        in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+            .background(filled ? AnyShapeStyle(Palette.ink) : AnyShapeStyle(Palette.well),
+                        in: RoundedRectangle(cornerRadius: 6, style: .continuous))
+            .contentShape(Rectangle().inset(by: -2))
             .modifier(PressSquash(isPressed: configuration.isPressed))
     }
 }
