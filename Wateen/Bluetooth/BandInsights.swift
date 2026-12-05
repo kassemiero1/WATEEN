@@ -44,6 +44,18 @@ final class BandInsights: ObservableObject {
     }
     var hasData: Bool { night != nil || strain != nil }
 
+    /// Tonight's sleep so far, while it's still going (for the smart alarm modes).
+    func tonightSoFar(now: Date = .now) -> SleepNight? {
+        let cal = Fmt.calendar
+        let midnight = cal.startOfDay(for: now)
+        let start = cal.component(.hour, from: now) < 12 ? midnight.addingTimeInterval(-6 * 3600) : midnight.addingTimeInterval(18 * 3600)
+        guard now > start else { return nil }
+        let epochs = Epoch.build(from: BandStore.shared.records(from: start, to: now))
+        guard let n = BakeoffStore.choice.night(from: epochs), n.inBed >= start,
+              now.timeIntervalSince(n.outOfBed) < 20 * 60 else { return nil }
+        return n
+    }
+
     private var running = false
     /// A refresh asked for while one was running (e.g. a sync finishing); run it after.
     private var again = false

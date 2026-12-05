@@ -3,7 +3,8 @@ import WateenCore
 
 /// What you want from sleep: how much of your need to aim for, or a steady schedule.
 enum SleepGoal: String, CaseIterable, Identifiable {
-    case peak, perform, getBy, consistency
+    // Raw values are stored; add new goals at the end and never rename these.
+    case peak, perform, getBy, consistency, improve
     var id: String { rawValue }
     static let key = "sleep.goal"
     static var current: SleepGoal { SleepGoal(rawValue: UserDefaults.standard.string(forKey: key) ?? "") ?? .perform }
@@ -14,6 +15,7 @@ enum SleepGoal: String, CaseIterable, Identifiable {
         case .perform: "Perform"
         case .getBy: "Get by"
         case .consistency: "Consistency"
+        case .improve: "Improve my sleep"
         }
     }
     var detail: String {
@@ -22,11 +24,21 @@ enum SleepGoal: String, CaseIterable, Identifiable {
         case .perform: "85% of your sleep need"
         case .getBy: "70% of your sleep need"
         case .consistency: "Same bed and wake time every day"
+        case .improve: "30 minutes more than last week, up to your need"
         }
+    }
+    /// Hours to aim for tonight. "Improve" adds 30 minutes to last week's
+    /// average, never past the full need.
+    static func targetHours(need: Double) -> Double {
+        let goal = current
+        guard goal == .improve else { return need * goal.share }
+        let week = BandStore.shared.nights().filter { !$0.lowQuality }.suffix(7).map { $0.asleepMinutes / 60 }
+        guard !week.isEmpty else { return need }
+        return min(need, week.reduce(0, +) / Double(week.count) + 0.5)
     }
     /// Share of the sleep need the plan aims for.
     var share: Double {
-        switch self { case .peak, .consistency: 1; case .perform: 0.85; case .getBy: 0.7 }
+        switch self { case .peak, .consistency, .improve: 1; case .perform: 0.85; case .getBy: 0.7 }
     }
 }
 

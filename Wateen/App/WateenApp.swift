@@ -64,6 +64,7 @@ struct RootView: View {
         .safeAreaInset(edge: .bottom, spacing: 0) {
             Dock(tab: Binding(get: { tab == .coach ? .today : tab }, set: { tab = $0 })) { coachOpen = true }
         }
+        .environment(\.openCoach, OpenCoachAction { coachOpen = true })
         .sheet(isPresented: $coachOpen) {
             NavigationStack { CoachView() }
                 .presentationDragIndicator(.visible)

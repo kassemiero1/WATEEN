@@ -20,7 +20,7 @@ enum HealthRoute: Hashable {
         case .trends: TrendsView()
         case .sleep: SleepView()
         case .strain: StrainView()
-        case .alarm: AlarmView()
+        case .alarm: SleepPlannerView()
         case .band: BandView()
         }
     }

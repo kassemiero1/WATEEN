@@ -326,7 +326,7 @@ struct CustomizeDashboardView: View {
                     dismiss()
                 } label: {
                     Text(tr("Save")).trackedCaps(13)
-                        .frame(maxWidth: .infinity, minHeight: 50)
+                        .frame(maxWidth: .infinity, minHeight: 44)
                         .overlay(Capsule().stroke(Palette.activity, lineWidth: 2))
                 }
                 .buttonStyle(.plain)

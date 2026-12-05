@@ -200,3 +200,18 @@ extension View {
     /// Whoop's page ground behind a whole screen.
     func whoopPage() -> some View { background { PageBackground() } }
 }
+
+/// Opens the Coach sheet from anywhere (Home's ask bar, insight cards).
+struct OpenCoachAction {
+    var run: () -> Void = {}
+    func callAsFunction() { run() }
+}
+
+private struct OpenCoachKey: EnvironmentKey { static let defaultValue = OpenCoachAction() }
+
+extension EnvironmentValues {
+    var openCoach: OpenCoachAction {
+        get { self[OpenCoachKey.self] }
+        set { self[OpenCoachKey.self] = newValue }
+    }
+}

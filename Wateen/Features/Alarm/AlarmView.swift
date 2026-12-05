@@ -163,6 +163,9 @@ struct AlarmView: View {
         do {
             try await BandHub.shared.send(.runHaptics(strength.pattern))
             status = "Sent to the band."
+            // Night 1: the test buzz never stopped. Always send stop (cmd 122) after a few seconds.
+            try? await Task.sleep(for: .seconds(4))
+            try? await BandHub.shared.send(.stopHaptics)
         } catch BandError.notConnected, BandError.notImplemented {
             status = "Pair the band to feel a test buzz."
         } catch {
@@ -171,8 +174,67 @@ struct AlarmView: View {
     }
 }
 
+/// Stops any buzz on the band now (alarm or test).
+enum BandBuzz {
+    @MainActor static func stop() async -> String {
+        do { try await BandHub.shared.send(.stopHaptics); return "Stopped." }
+        catch { return BandAlarmSync.message(for: error) }
+    }
+}
+
+/// How the alarm picks its moment inside the wake window.
+enum AlarmMode: String, CaseIterable, Identifiable {
+    case exact, sleepGoal, green
+    var id: String { rawValue }
+    static let key = "alarm.mode"
+    static var current: AlarmMode { AlarmMode(rawValue: UserDefaults.standard.string(forKey: key) ?? "") ?? .exact }
+    var title: String {
+        switch self {
+        case .exact: "Exact time"
+        case .sleepGoal: "Sleep goal"
+        case .green: "In the green"
+        }
+    }
+    var detail: String {
+        switch self {
+        case .exact: "Wakes you at the time you set."
+        case .sleepGoal: "Wakes you once you've slept your goal, up to 30 minutes before your wake-by time."
+        case .green: "Wakes you once your recovery is in the green, up to 30 minutes early, or at your wake-by time."
+        }
+    }
+    /// Smart modes need a few nights of your own data first.
+    var nightsNeeded: Int { self == .exact ? 0 : 2 }
+}
+
 /// Pushes the saved alarm to the band (call after edits and on every sync).
 enum BandAlarmSync {
+    /// Wake-by minutes for the next morning: the Schedule's time for that weekday, else the alarm time.
+    static func wakeBy(now: Date = .now) -> Int {
+        let d = UserDefaults.standard
+        let alarm = d.object(forKey: SettingsKey.alarmMinutes) as? Int ?? 7 * 60
+        return WakeSchedule.wake(after: now, usual: alarm, calendar: Fmt.calendar)
+    }
+
+    /// Smart modes move the buzz earlier (never later) inside a 30-minute window,
+    /// using what the band has recorded tonight. Until then it's the wake-by time.
+    @MainActor static func smartFire(base: Date, now: Date) -> Date {
+        let mode = AlarmMode.current
+        guard mode != .exact, BandStore.shared.nights().count >= mode.nightsNeeded else { return base }
+        let windowStart = base.addingTimeInterval(-30 * 60)
+        guard now >= windowStart.addingTimeInterval(-3 * 3600) else { return base }
+        let need = SleepGoal.targetHours(need: UserDefaults.standard.object(forKey: SettingsKey.sleepNeed) as? Double ?? 8)
+        // Sleep goal: in bed time tonight + need, clamped to the window.
+        let ins = BandInsights.shared
+        guard let tonight = ins.tonightSoFar(now: now) else { return base }
+        var fire = tonight.inBed.addingTimeInterval(need * 3600 + 15 * 60)
+        if mode == .green {
+            // Recovery on tonight's sleep so far; not green yet means wait for the wake-by time.
+            let green = RecoveryScore(night: tonight, baseline: ins.baseline, sleepNeedHours: need).map { $0.score >= 67 } ?? false
+            if !green { fire = base }
+        }
+        return min(base, max(windowStart, fire, now.addingTimeInterval(120)))
+    }
+
     @MainActor
     static func apply(band: BandTransport = BandHub.shared, now: Date = .now) async -> String {
         let d = UserDefaults.standard
@@ -184,10 +246,12 @@ enum BandAlarmSync {
                 try await band.send(.disableAlarm(id: 1))
                 return "Alarm cleared on the band."
             }
-            let alarm = WakeAlarm(hour: minutes / 60, minute: minutes % 60,
+            let byMinutes = WakeSchedule.minutes.isEmpty ? minutes : wakeBy(now: now)
+            let alarm = WakeAlarm(hour: byMinutes / 60, minute: byMinutes % 60,
                                   weekdays: Set((1...7).filter { mask & (1 << $0) != 0 }))
             guard let next = alarm.nextOccurrence(after: now) else { return "No upcoming time." }
-            try await band.send(.setAlarm(BandAlarmRecord(id: 1, fireAt: next, pattern: strength.pattern, duration: 60)))
+            // 60-second buzz, then the band stops on its own.
+            try await band.send(.setAlarm(BandAlarmRecord(id: 1, fireAt: smartFire(base: next, now: now), pattern: strength.pattern, duration: 60)))
             return "Saved on the band."
         } catch {
             return message(for: error)

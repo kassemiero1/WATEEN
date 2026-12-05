@@ -24,7 +24,7 @@ enum SleepPlanner {
 
     static func plan(entries: [IntakeEntry], now: Date = .now) -> SleepPlan {
         let d = UserDefaults.standard
-        let need = (d.object(forKey: SettingsKey.sleepNeed) as? Double ?? 8) * SleepGoal.current.share
+        let need = SleepGoal.targetHours(need: d.object(forKey: SettingsKey.sleepNeed) as? Double ?? 8)
         let halfLife = d.object(forKey: SettingsKey.caffeineHalfLife) as? Double ?? 5
         let threshold = d.object(forKey: SettingsKey.caffeineSleepThreshold) as? Double ?? 50
         let doses = entries.filter { $0.kind == .caffeine && $0.date > now.addingTimeInterval(-CaffeineModel(halfLifeHours: halfLife).lookback) }.caffeineDoses
@@ -38,7 +38,7 @@ enum SleepPlanner {
         center.removePendingNotificationRequests(withIdentifiers: ["wateen.winddown"])
         let d = UserDefaults.standard
         guard d.bool(forKey: SettingsKey.windDownReminder) else { return }
-        let need = (d.object(forKey: SettingsKey.sleepNeed) as? Double ?? 8) * SleepGoal.current.share
+        let need = SleepGoal.targetHours(need: d.object(forKey: SettingsKey.sleepNeed) as? Double ?? 8)
         let wake = wakeMinutes()   // the alarm when one is on, like the plan card
         var minutes = (wake - Int(need * 60) - 15 - 30) % 1440
         if minutes < 0 { minutes += 1440 }
