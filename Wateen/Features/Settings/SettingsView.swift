@@ -71,6 +71,8 @@ struct SettingsView: View {
                 Text("Connect your own Claude, ChatGPT or Gemini to switch on Coach and AI meal logging.")
             }
 
+            ClaudeSection()
+
             Section {
                 NavigationLink { WhoopImportView() } label: {
                     HStack {

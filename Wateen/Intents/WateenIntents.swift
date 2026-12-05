@@ -86,6 +86,20 @@ struct TodayRecoveryIntent: AppIntent {
     }
 }
 
+struct WateenSummaryIntent: AppIntent {
+    static let title: LocalizedStringResource = "Get Wateen summary"
+    static let description = IntentDescription("Gives your sleep, recovery, strain, food and workouts for the last days as text, ready to send to Claude or any other app.")
+
+    @Parameter(title: "Days", default: 7, inclusiveRange: (1, 90))
+    var days: Int
+
+    @MainActor
+    func perform() async throws -> some IntentResult & ReturnsValue<String> {
+        guard let container = IntentStore.container else { throw IntentError.storeUnavailable }
+        return .result(value: ClaudeExport.text(context: container.mainContext, days: days))
+    }
+}
+
 enum IntentError: Error, CustomLocalizedStringResourceConvertible {
     case storeUnavailable
     var localizedStringResource: LocalizedStringResource { LocalizedStringResource(String.LocalizationValue(tr("Wateen couldn't open its log. Open the app once and try again."))) }
@@ -101,5 +115,7 @@ struct WateenShortcuts: AppShortcutsProvider {
                     shortTitle: "Log a meal", systemImageName: "fork.knife")
         AppShortcut(intent: TodayRecoveryIntent(), phrases: ["What's my recovery in \(.applicationName)", "\(.applicationName) recovery"],
                     shortTitle: "Today's recovery", systemImageName: "heart.fill")
+        AppShortcut(intent: WateenSummaryIntent(), phrases: ["Get my \(.applicationName) summary", "\(.applicationName) summary for Claude"],
+                    shortTitle: "Wateen summary", systemImageName: "text.bubble")
     }
 }

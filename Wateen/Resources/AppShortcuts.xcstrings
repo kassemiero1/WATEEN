@@ -70,6 +70,26 @@
           }
         }
       }
+    },
+    "Get my ${applicationName} summary": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ملخصي في ${applicationName}"
+          }
+        }
+      }
+    },
+    "${applicationName} summary for Claude": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ملخص ${applicationName} لـ Claude"
+          }
+        }
+      }
     }
   },
   "version": "1.0"

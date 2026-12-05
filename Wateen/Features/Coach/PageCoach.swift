@@ -100,7 +100,13 @@ enum CoachPage: String, CaseIterable, Identifiable {
                 return nil
             }
         }()
-        return hello + (line ?? tr("Ask Coach about your %@", tr(title).lowercased()))
+        let fallback = self == .today ? tr("Ask Coach how to plan your day") : tr("Ask Coach about your %@", tr(title).lowercased())
+        var text = line ?? fallback
+        // "Sara, strain is…": lower-case the first letter after the name in English.
+        if !hello.isEmpty && !AppLanguage.isArabic, let f = text.first {
+            text = f.lowercased() + text.dropFirst()
+        }
+        return hello + text
     }
 }
 

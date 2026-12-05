@@ -19741,6 +19741,446 @@
           }
         }
       }
+    },
+    "1 day": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يوم واحد"
+          }
+        }
+      }
+    },
+    "Ask Coach how to plan your day": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اسأل المدرّب كيف ترتّب يومك"
+          }
+        }
+      }
+    },
+    "Not set up": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "غير مُعد"
+          }
+        }
+      }
+    },
+    "Synced %@": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تمت المزامنة %@"
+          }
+        }
+      }
+    },
+    "Summary length": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مدة الملخص"
+          }
+        }
+      }
+    },
+    "Last 7 days": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "آخر 7 أيام"
+          }
+        }
+      }
+    },
+    "My Wateen data": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "بياناتي في وتين"
+          }
+        }
+      }
+    },
+    "Ask Claude about my data": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اسأل Claude عن بياناتي"
+          }
+        }
+      }
+    },
+    "Copied": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تم النسخ"
+          }
+        }
+      }
+    },
+    "Copy summary": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "انسخ الملخص"
+          }
+        }
+      }
+    },
+    "Claude connector": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "موصّل Claude"
+          }
+        }
+      }
+    },
+    "Ask Claude opens the share sheet: pick the Claude app and your summary starts a new chat on your Claude subscription. The connector lets Claude read your data in any chat.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«اسأل Claude» يفتح قائمة المشاركة: اختار تطبيق Claude ويبدأ ملخصك محادثة جديدة على اشتراكك في Claude. والموصّل يخلي Claude يقرأ بياناتك في أي محادثة."
+          }
+        }
+      }
+    },
+    "Make a free Cloudflare account and create the Wateen worker. The guide walks you through it on your iPhone.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "سوّ حساب مجاني في Cloudflare وأنشئ Worker وتين. الدليل يمشيك خطوة بخطوة من الآيفون."
+          }
+        }
+      }
+    },
+    "Copy your private key below into the worker as WATEEN_KEY, then paste the worker's address here.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "انسخ مفتاحك الخاص اللي تحت وحطه في الـ Worker باسم WATEEN_KEY، وبعدين الصق عنوان الـ Worker هنا."
+          }
+        }
+      }
+    },
+    "Tap Sync now, then add the connector link in Claude.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اضغط «زامن الحين»، وبعدين أضف رابط الموصّل في Claude."
+          }
+        }
+      }
+    },
+    "Open the setup guide": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "افتح دليل الإعداد"
+          }
+        }
+      }
+    },
+    "How it works": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "طريقة العمل"
+          }
+        }
+      }
+    },
+    "Copy key": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "انسخ المفتاح"
+          }
+        }
+      }
+    },
+    "Make a new key": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "سوّ مفتاح جديد"
+          }
+        }
+      }
+    },
+    "Your private key": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مفتاحك الخاص"
+          }
+        }
+      }
+    },
+    "Anyone with this key can read your data, so keep it to yourself. It stays in this iPhone's Keychain and isn't in backups.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أي أحد معه هالمفتاح يقدر يقرأ بياناتك، فخلّه لك بس. محفوظ في سلسلة المفاتيح بهالآيفون وما يدخل في النسخ الاحتياطية."
+          }
+        }
+      }
+    },
+    "Sync automatically": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مزامنة تلقائية"
+          }
+        }
+      }
+    },
+    "Last synced %@": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "آخر مزامنة %@"
+          }
+        }
+      }
+    },
+    "Your server": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "خادمك"
+          }
+        }
+      }
+    },
+    "Wateen sends the last 90 days of sleep, recovery, strain, food, workouts and journal when you open or leave the app, at most every 30 minutes.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "وتين يرسل آخر 90 يوم من النوم والتعافي والإجهاد والأكل والتمارين واليوميات لما تفتح التطبيق أو تطلع منه، مرة كل 30 دقيقة بالكثير."
+          }
+        }
+      }
+    },
+    "Copy connector link": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "انسخ رابط الموصّل"
+          }
+        }
+      }
+    },
+    "Add to Claude": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أضفه في Claude"
+          }
+        }
+      }
+    },
+    "In Claude, open Settings, then Connectors, then Add custom connector. Name it Wateen and paste this link. The key is part of the link, so keep it private.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "في Claude، افتح الإعدادات، بعدين Connectors، بعدين Add custom connector. سمّه Wateen والصق هالرابط. المفتاح جزء من الرابط، فخلّه سري."
+          }
+        }
+      }
+    },
+    "Delete my data from the server": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "احذف بياناتي من الخادم"
+          }
+        }
+      }
+    },
+    "Make a new key?": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تسوي مفتاح جديد؟"
+          }
+        }
+      }
+    },
+    "The old key and connector link stop working.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "المفتاح القديم ورابط الموصّل القديم يوقفون عن العمل."
+          }
+        }
+      }
+    },
+    "Delete your data from the server?": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تحذف بياناتك من الخادم؟"
+          }
+        }
+      }
+    },
+    "Claude can't read your Wateen data until you sync again. Your data on this iPhone stays.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Claude ما يقدر يقرأ بياناتك في وتين لين تزامن مرة ثانية. بياناتك على هالآيفون تبقى زي ما هي."
+          }
+        }
+      }
+    },
+    "New key made. Put it in WATEEN_KEY on Cloudflare, sync again and update the link in Claude.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "سوينا مفتاح جديد. حطه في WATEEN_KEY في Cloudflare، وزامن مرة ثانية، وحدّث الرابط في Claude."
+          }
+        }
+      }
+    },
+    "Synced the last %lld days.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تمت مزامنة آخر %lld يوم."
+          }
+        }
+      }
+    },
+    "Deleted. Automatic sync is off until you turn it back on.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "انحذفت. المزامنة التلقائية متوقفة لين تشغلها مرة ثانية."
+          }
+        }
+      }
+    },
+    "Add your server address first.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أضف عنوان خادمك أول."
+          }
+        }
+      }
+    },
+    "The server didn't accept the key. Check that WATEEN_KEY on Cloudflare matches the key here.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الخادم ما قبل المفتاح. تأكد إن WATEEN_KEY في Cloudflare نفس المفتاح اللي هنا."
+          }
+        }
+      }
+    },
+    "The server answered with an error (%lld). Check the setup steps.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الخادم رد بخطأ (%lld). راجع خطوات الإعداد."
+          }
+        }
+      }
+    },
+    "Couldn't reach the server: %@": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ما قدرنا نوصل للخادم: %@"
+          }
+        }
+      }
+    },
+    "Get Wateen summary": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ملخص وتين"
+          }
+        }
+      }
+    },
+    "Gives your sleep, recovery, strain, food and workouts for the last days as text, ready to send to Claude or any other app.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يعطيك نومك وتعافيك وإجهادك وأكلك وتمارينك لآخر الأيام كنص، جاهز ترسله لـ Claude أو أي تطبيق ثاني."
+          }
+        }
+      }
+    },
+    "Days": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الأيام"
+          }
+        }
+      }
+    },
+    "Wateen summary": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ملخص وتين"
+          }
+        }
+      }
     }
   }
 }
