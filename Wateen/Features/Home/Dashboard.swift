@@ -98,6 +98,7 @@ enum ZoneLog {
     static func record(_ minutes: [Double], day: Date = .now) {
         guard minutes.count == 5 else { return }
         var all = UserDefaults.standard.dictionary(forKey: key) as? [String: [Double]] ?? [:]
+        guard all[stamp(day)] != minutes else { return }
         all[stamp(day)] = minutes
         // Keep two weeks.
         let cutoff = Fmt.calendar.startOfDay(for: .now).timeIntervalSince1970 - 14 * 86_400

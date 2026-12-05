@@ -186,9 +186,14 @@ enum DailyInsights {
             return day.timeIntervalSince1970 - last >= 6 * 86_400 || ins.priority <= 5
         }
         guard let pick = fresh.compactMap({ ins in ins.rule(c).map { (ins, $0) } }).max(by: { $0.0.priority < $1.0.priority }) else { return nil }
-        ud.set("\(stamp)|\(pick.0.id)|\(pick.1)", forKey: pickKey)
-        var h = history; h[pick.0.id] = day.timeIntervalSince1970
-        ud.set(h, forKey: historyKey)
+        // Write only on a change: a write on every render woke @AppStorage
+        // views and looped Today's body (audit, 5 Dec 2026).
+        let value = "\(stamp)|\(pick.0.id)|\(pick.1)"
+        if ud.string(forKey: pickKey) != value {
+            ud.set(value, forKey: pickKey)
+            var h = history; h[pick.0.id] = day.timeIntervalSince1970
+            ud.set(h, forKey: historyKey)
+        }
         return pick
     }
 
@@ -239,7 +244,7 @@ enum DailyInsights {
         }
         c.workoutsToday = ins.workouts.count
         c.anyDetectedEver = UserDefaults.standard.bool(forKey: "insight.sawWorkout")
-        if !ins.workouts.isEmpty { UserDefaults.standard.set(true, forKey: "insight.sawWorkout") }
+        if !ins.workouts.isEmpty && !c.anyDetectedEver { UserDefaults.standard.set(true, forKey: "insight.sawWorkout") }
         c.napMin = ins.nap?.minutes
         c.nightsMeasured = ach.nightsWorn
         c.baselineReady = ins.baseline.isReady

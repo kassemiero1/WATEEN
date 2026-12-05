@@ -54,6 +54,9 @@ private struct TodayContent: View {
     @State private var dayOffset = 0
     @State private var logged = 0
     @State private var manual = ActivityStore.manual
+    /// Today's insight, worked out outside body (it reads and writes UserDefaults).
+    @State private var insight: (DailyInsight, String)?
+    @State private var nightsStored = 0
     @ObservedObject private var insights = BandInsights.shared
     @ObservedObject private var band = BandHub.ble
     @ObservedObject private var ach = Achievements.shared
@@ -75,8 +78,7 @@ private struct TodayContent: View {
                 wordmark
                 rings
                 if dayOffset == 0 {
-                    if let pick = DailyInsights.today(DailyInsights.context(water: waterByDay(), waterGoal: waterGoal,
-                                                                            proteinToday: protein, proteinGoal: proteinGoal), now: now) {
+                    if let pick = insight {
                         InsightCard(insight: pick.0, arg: pick.1)
                     }
                     HStack(spacing: 10) {
@@ -125,6 +127,8 @@ private struct TodayContent: View {
         .whoopPage()
         .sensoryFeedback(.success, trigger: logged)
         .onAppear {
+            pickInsight(protein: protein)
+            nightsStored = BandStore.shared.nights().count
             responses.evaluate(entries.filter { $0.kind != .water && $0.date > now.addingTimeInterval(-86400) }.map(\.date))
             if let z = insights.strain?.zoneMinutes { ZoneLog.record(z) }
             if celebrate == nil, let m = StreakCelebration.due(streak: ach.streak) { celebrate = m }
@@ -133,9 +137,11 @@ private struct TodayContent: View {
             // Night 3: with the app left open all night, sleep debt and tonight's
             // need stayed on yesterday's numbers. Re-score every 10 minutes.
             if now.timeIntervalSince(insights.updated ?? .distantPast) > 600 { insights.refresh() }
+            pickInsight(protein: protein)
             responses.evaluate(entries.filter { $0.kind != .water && $0.date > now.addingTimeInterval(-86400) }.map(\.date))
             if let z = insights.strain?.zoneMinutes { ZoneLog.record(z) }
         }
+        .onChange(of: insights.updated) { pickInsight(protein: protein); nightsStored = BandStore.shared.nights().count }
         .onChange(of: ach.streak) { _, s in
             if celebrate == nil, let m = StreakCelebration.due(streak: s) { celebrate = m }
         }
@@ -401,7 +407,7 @@ private struct TodayContent: View {
     /// Paired band, morning, and no night recorded (night 2 was lost to a force-quit).
     private var missedNight: Bool {
         let h = Fmt.calendar.component(.hour, from: now)
-        return band.isPaired && insights.night == nil && h >= 5 && h < 15 && !BandStore.shared.nights().isEmpty
+        return band.isPaired && insights.night == nil && h >= 5 && h < 15 && nightsStored > 0
     }
 
     private var missedNightCard: some View {
@@ -578,6 +584,11 @@ private struct TodayContent: View {
     }
 
     // MARK: Data
+
+    private func pickInsight(protein: Double) {
+        insight = DailyInsights.today(DailyInsights.context(water: waterByDay(), waterGoal: waterGoal,
+                                                           proteinToday: protein, proteinGoal: proteinGoal), now: now)
+    }
 
     private func waterByDay() -> [Date: Double] {
         var out: [Date: Double] = [:]
