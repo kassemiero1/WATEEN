@@ -14,6 +14,7 @@ struct WateenApp: App {
         // appears: when iOS relaunches Wateen in the background overnight for
         // the band, the restored connection is lost unless it exists by then.
         BandHub.ble.resume()
+        BandAlertCenter.shared.start()
     }
 
     var body: some Scene {
@@ -249,7 +250,9 @@ enum AppDigits: String, CaseIterable, Identifiable {
 /// strings built in code. Keys are the English format strings in
 /// Localizable.xcstrings; %@ for text, %lld for whole numbers.
 func tr(_ key: String, _ args: CVarArg...) -> String {
-    let format = L10n.bundle.localizedString(forKey: key, value: key, table: nil)
+    var format = L10n.bundle.localizedString(forKey: key, value: key, table: nil)
+    // Extra.xcstrings: strings added by side branches, kept apart so they don't clash with Localizable's edits.
+    if format == key { format = L10n.bundle.localizedString(forKey: key, value: key, table: "Extra") }
     // POSIX formats numbers Western (15.2) first; ArabicCount works on those,
     // then displayDigits turns them into ١٥٫٢ if Arabic digits are chosen.
     let text = (args.isEmpty ? format : String(format: format, locale: Locale(identifier: "en_US_POSIX"), arguments: args)).latinDigits
