@@ -1,0 +1,60 @@
+    t =  1880.78s     Check for interrupting elements affecting "xmark" Button
+    t =  1880.83s     Synthesize event
+    t =  1881.15s     Wait for com.wateen.app to idle
+    t =  1881.86s Find the Target Application 'com.wateen.app'
+    t =  1881.90s Terminate com.wateen.app:59363
+    t =  1882.95s Open com.wateen.app
+    t =  1882.96s     Launch com.wateen.app
+2026-12-05 12:17:07.788 xcodebuild[3733:15271] [MT] IDELaunchParametersSnapshot: The operation couldn’t be completed. (DebuggerLLDB.DebuggerVersionStore.StoreError error 0.)
+2026-12-05 12:17:07.788 xcodebuild[3733:15271] [MT] IDELaunchParametersSnapshot: no debugger version
+    t =  1885.01s         Setting up automation session
+    t =  1887.03s         Wait for com.wateen.app to idle
+    t =  1889.01s Get number of matches for: Descendants matching type ActivityIndicator
+    t =  1890.13s Find the Target Application 'com.wateen.app'
+    t =  1890.17s Find the Window (First Match)
+    t =  1890.19s Find the Target Application 'com.wateen.app'
+    t =  1890.22s Tap Target Application 'com.wateen.app'[0.00, 0.00] -> (370.0, 84.0)
+    t =  1890.22s     Wait for com.wateen.app to idle
+    t =  1890.23s     Find the Target Application 'com.wateen.app'
+    t =  1890.25s     Check for interrupting elements affecting "وتين" Application
+    t =  1890.29s     Synthesize event
+    t =  1890.30s         Find the Target Application 'com.wateen.app'
+    t =  1890.31s         Find the Target Application 'com.wateen.app'
+    t =  1890.34s         Find the Target Application 'com.wateen.app'
+    t =  1890.65s     Wait for com.wateen.app to idle
+    t =  1891.57s Get number of matches for: Descendants matching type Alert
+    t =  1891.65s Get number of matches for: Descendants matching type Alert
+    t =  1891.67s Find the Target Application 'com.wateen.app'
+    t =  1891.70s Find the Target Application 'com.wateen.app'
+    t =  1891.73s Find the Window (First Match)
+    t =  1891.75s Find the Target Application 'com.wateen.app'
+    t =  1891.78s Swipe up Target Application 'com.wateen.app'
+    t =  1891.78s     Wait for com.wateen.app to idle
+    t =  1891.78s     Find the Target Application 'com.wateen.app'
+    t =  1891.80s     Check for interrupting elements affecting "وتين" Application
+    t =  1891.83s     Synthesize event
+    t =  1892.22s     Wait for com.wateen.app to idle
+    t =  1892.93s Find the Target Application 'com.wateen.app'
+    t =  1892.96s Terminate com.wateen.app:59794
+/Users/runner/work/WATEEN/WATEEN/WateenUITests/ButtonCrawlTests.swift:53: error: -[WateenUITests.ButtonCrawlTests testTapEveryControl] : XCTAssertEqual failed: ("137") is not equal to ("0") - Crashes or broken text found. See crawl-ar-1.md
+    t =  1898.26s Tear Down
+Test Case '-[WateenUITests.ButtonCrawlTests testTapEveryControl]' failed (1901.406 seconds).
+Test Suite 'ButtonCrawlTests' failed at 2026-12-05 12:17:26.125.
+	 Executed 1 test, with 1 failure (0 unexpected) in 1901.406 (1901.411) seconds
+Test Suite 'WateenUITests.xctest' failed at 2026-12-05 12:17:26.126.
+	 Executed 1 test, with 1 failure (0 unexpected) in 1901.406 (1901.413) seconds
+Test Suite 'Selected tests' failed at 2026-12-05 12:17:26.127.
+	 Executed 1 test, with 1 failure (0 unexpected) in 1901.406 (1901.415) seconds
+2026-12-05 12:19:27.817 xcodebuild[3733:15271] [MT] IDETestOperationsObserverDebug: 2204.341 elapsed -- Testing started completed.
+2026-12-05 12:19:27.817 xcodebuild[3733:15271] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-12-05 12:19:27.817 xcodebuild[3733:15271] [MT] IDETestOperationsObserverDebug: 2204.341 sec, +2204.341 sec -- end
+
+Test session results, code coverage, and logs:
+	/Users/runner/work/WATEEN/WATEEN/build/Logs/Test/Test-Wateen-2026.12.05_11-41-32-+0000.xcresult
+
+Failing tests:
+	ButtonCrawlTests.testTapEveryControl()
+
+** TEST FAILED **
+
+Testing started
