@@ -154,18 +154,34 @@ struct IntroView: View {
 }
 
 /// Shows a feature's intro the first time its screen opens.
+/// False for the dock tabs that are kept alive but hidden. Their pages still
+/// get onAppear at launch, so intros wait until the tab is really on screen.
+private struct TabVisibleKey: EnvironmentKey { static let defaultValue = true }
+extension EnvironmentValues {
+    var tabVisible: Bool {
+        get { self[TabVisibleKey.self] }
+        set { self[TabVisibleKey.self] = newValue }
+    }
+}
+
 struct FeatureIntro: ViewModifier {
     let set: IntroSet
     @AppStorage private var seen: Bool
     @State private var show = false
+    @Environment(\.tabVisible) private var visible
     init(set: IntroSet) {
         self.set = set
         _seen = AppStorage(wrappedValue: false, "intro.seen." + set.rawValue)
     }
     func body(content: Content) -> some View {
         content
-            .onAppear { if !seen && UserDefaults.standard.string(forKey: "wateen.ui.screen") == nil { show = true } }
+            .onAppear { showIfDue() }
+            .onChange(of: visible) { showIfDue() }
             .fullScreenCover(isPresented: $show, onDismiss: { seen = true }) { IntroView(set: set) }
+    }
+
+    private func showIfDue() {
+        if visible && !seen && UserDefaults.standard.string(forKey: "wateen.ui.screen") == nil { show = true }
     }
 }
 

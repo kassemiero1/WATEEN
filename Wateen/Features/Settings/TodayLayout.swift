@@ -6,12 +6,14 @@ enum TodaySection: String, CaseIterable, Identifiable {
     case briefing, responses, quickLog, body, fuel, timeline
     var id: String { rawValue }
     var key: String { "today.hide." + rawValue }
+    /// Sections that exist on Today now (quick log buttons live in the + menu, which always shows).
+    static let shown: [TodaySection] = [.briefing, .responses, .body, .fuel, .timeline]
     var title: String {
         switch self {
         case .briefing: "Today's briefing"
         case .responses: "How your body responded"
         case .quickLog: "Quick log buttons"
-        case .body: "Body: sleep, activity, heart"
+        case .body: "Body: heart rate and HRV"
         case .fuel: "Fuel: nutrition and water"
         case .timeline: "Today's timeline"
         }
@@ -22,7 +24,7 @@ struct TodayLayoutView: View {
     var body: some View {
         List {
             Section {
-                ForEach(TodaySection.allCases) { s in SectionToggle(section: s) }
+                ForEach(TodaySection.shown) { s in SectionToggle(section: s) }
             } footer: {
                 Text("Recovery always stays at the top. Hidden sections are still on their own pages.")
             }
