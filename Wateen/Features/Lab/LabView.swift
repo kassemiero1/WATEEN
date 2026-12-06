@@ -23,24 +23,43 @@ struct LabView: View {
     var body: some View { bodyCore.featureIntro(.lb) }
 
     @ViewBuilder private var bodyCore: some View {
-        Screen(title: "Lab") {
-            Text("Your raw data, trends and patterns")
-                .font(.footnote.weight(.semibold)).foregroundStyle(.wText2)
-                .padding(.top, -Spacing.xxs)
+        ScrollView {
+            VStack(alignment: .leading, spacing: Spacing.s) {
+                Text("Your raw data, trends and patterns")
+                    .font(.system(size: 15)).foregroundStyle(.wText2)
 
-            Picker("Section", selection: $segment) {
-                ForEach(Segment.allCases) { Text(tr($0.rawValue)).tag($0) }
-            }
-            .pickerStyle(.segmented)
+                // WHOOP-style tabs: caps labels, a white underline under the open one.
+                ScrollView(.horizontal, showsIndicators: false) {
+                    HStack(spacing: 22) {
+                        ForEach(Segment.allCases) { s in
+                            Button { withAnimation(.snappy) { segment = s } } label: {
+                                VStack(spacing: 8) {
+                                    Text(tr(s.rawValue)).homeCaps(13, color: segment == s ? Palette.textPrimary : Palette.textSecondary)
+                                    Capsule().fill(segment == s ? Palette.textPrimary : .clear).frame(height: 2.5)
+                                }
+                                .fixedSize()
+                                .frame(minHeight: 40)
+                            }
+                            .buttonStyle(.plain)
+                            .accessibilityAddTraits(segment == s ? .isSelected : [])
+                        }
+                    }
+                }
+                .padding(.bottom, 6)
 
-            switch segment {
-            case .trends: trends
-            case .patterns: PatternsSection(entries: entries)
-            case .learn: LearnSection()
-            case .scoreboard: ScoreboardSection()
-            case .data: data
+                switch segment {
+                case .trends: trends
+                case .patterns: PatternsSection(entries: entries)
+                case .learn: LearnSection()
+                case .scoreboard: ScoreboardSection()
+                case .data: data
+                }
             }
+            .padding(.horizontal, 20).padding(.top, 8).padding(.bottom, 40)
         }
+        .whoopPage()
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar { ToolbarItem(placement: .principal) { Text("Lab").homeCaps(15) } }
         .onAppear { insights.refresh() }
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
