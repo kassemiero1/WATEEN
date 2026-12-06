@@ -43,34 +43,115 @@ enum CoachMemory {
     }
 }
 
+/// My memory, laid out like WHOOP's (WHOOP-121/122): a short intro, "Share something new"
+/// by typing or talking, then what Coach remembers as cards. Long-press a card to delete it.
 struct CoachMemoryView: View {
     @State private var items = CoachMemory.items
     @State private var draft = ""
+    @State private var typing = false
+    @StateObject private var dictation = Dictation()
+    @FocusState private var focused: Bool
 
     var body: some View { bodyCore.featureIntro(.cm) }
 
     @ViewBuilder private var bodyCore: some View {
-        List {
-            Section {
-                HStack {
-                    TextField(tr("Add something Coach should know"), text: $draft)
-                    Button(tr("Add")) { CoachMemory.add(draft); draft = ""; items = CoachMemory.items }
-                        .disabled(draft.trimmingCharacters(in: .whitespaces).isEmpty)
+        ScrollView {
+            VStack(alignment: .leading, spacing: 0) {
+                Text("Shape your Wateen experience.").font(.system(size: 26, weight: .semibold)).foregroundStyle(.wText)
+                Text("Help Coach understand you better.").font(.system(size: 17)).foregroundStyle(.wText2).padding(.top, 6)
+
+                VStack(alignment: .leading, spacing: 16) {
+                    HStack(spacing: 12) {
+                        Image(systemName: "sparkles").font(.system(size: 19)).foregroundStyle(Palette.ai).accessibilityHidden(true)
+                        Text("Share something new").font(.system(size: 18, weight: .medium)).foregroundStyle(.white)
+                    }
+                    if typing || !draft.isEmpty {
+                        HStack(spacing: 10) {
+                            TextField(tr("Add something Coach should know"), text: $draft, axis: .vertical)
+                                .lineLimit(1...4).focused($focused)
+                                .padding(12)
+                                .background(.white.opacity(0.08), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                            Button { add(draft) } label: { Text("Add").homeCaps(12, color: .black).padding(.horizontal, 14).frame(minHeight: 40).background(.white, in: Capsule()) }
+                                .buttonStyle(.plain)
+                                .disabled(draft.trimmingCharacters(in: .whitespaces).isEmpty)
+                        }
+                    }
+                    if dictation.listening {
+                        Text(dictation.text.isEmpty ? tr("Listening…") : dictation.text).font(.system(size: 15)).foregroundStyle(.white.opacity(0.75))
+                    }
+                    if let f = dictation.failed { Text(f).font(.footnote).foregroundStyle(.white.opacity(0.75)) }
+                    HStack(spacing: 12) {
+                        pill(typing ? "Hide" : "Text", "keyboard", lit: false) { typing.toggle(); focused = typing }
+                        pill(dictation.listening ? "Stop" : "Talk", dictation.listening ? "stop.fill" : "mic", lit: true) {
+                            if dictation.listening { dictation.stop() } else { dictation.text = ""; dictation.start() }
+                        }
+                    }
                 }
-            } footer: {
-                Text("Coach saves your goals and lasting facts you share in chat, and uses them in every answer. It stays on this iPhone and is sent only to your own AI.")
-            }
-            Section {
+                .padding(20)
+                .background(LinearGradient(colors: [Color(hex: 0x2A2A48), Color(hex: 0x273544)], startPoint: .leading, endPoint: .trailing),
+                            in: RoundedRectangle(cornerRadius: 24, style: .continuous))
+                .overlay(RoundedRectangle(cornerRadius: 24, style: .continuous).stroke(Color(hex: 0x4A47A0).opacity(0.7), lineWidth: 1.5))
+                .padding(.top, 24)
+
+                HStack(spacing: 14) {
+                    Text("Timeline").font(.system(size: 17, weight: .medium)).foregroundStyle(.black)
+                        .padding(.horizontal, 18).frame(minHeight: 40).background(.white, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                    Spacer()
+                    Text(tr(items.count == 1 ? "%lld memory" : "%lld memories", items.count)).font(.system(size: 15)).foregroundStyle(.wText2)
+                }
+                .padding(.top, 30)
+
                 if items.isEmpty {
-                    Text("Nothing yet. Tell Coach your goals and it will remember them.").foregroundStyle(.secondary)
+                    Text("Nothing yet. Tell Coach your goals and it will remember them.")
+                        .font(.system(size: 16)).foregroundStyle(.wText2).padding(.top, 18)
                 }
-                ForEach(items, id: \.self) { Text($0) }
-                    .onDelete { idx in var all = items; all.remove(atOffsets: idx); CoachMemory.items = all; items = all }
+                VStack(spacing: 12) {
+                    ForEach(items.reversed(), id: \.self) { item in
+                        Text(item).font(.system(size: 17)).foregroundStyle(.white)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .padding(20)
+                            .background(LinearGradient(colors: [Color(hex: 0x252A4A), Color(hex: 0x1C2638)], startPoint: .topLeading, endPoint: .bottomTrailing),
+                                        in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+                            .contextMenu {
+                                Button(tr("Delete"), systemImage: "trash", role: .destructive) {
+                                    var all = items; all.removeAll { $0 == item }; CoachMemory.items = all; items = all
+                                }
+                            }
+                    }
+                }
+                .padding(.top, 16)
+
+                Text("Coach saves your goals and lasting facts you share in chat, and uses them in every answer. It stays on this iPhone and is sent only to your own AI. Long-press a memory to delete it.")
+                    .font(.footnote).foregroundStyle(.wText2).padding(.top, 20)
             }
+            .padding(.horizontal, 20).padding(.top, 16).padding(.bottom, 40)
         }
-        .navigationTitle(tr("My memory"))
+        .whoopPage()
         .navigationBarTitleDisplayMode(.inline)
-        .toolbar { if !items.isEmpty { EditButton() } }
+        .toolbar { ToolbarItem(placement: .principal) { Text("My memory").homeCaps(15) } }
+        .onChange(of: dictation.listening) { was, now in
+            if was && !now { add(dictation.text) }
+        }
+        .onDisappear { dictation.stop() }
+    }
+
+    private func add(_ text: String) {
+        CoachMemory.add(text); draft = ""; items = CoachMemory.items
+        typing = false; focused = false
+    }
+
+    private func pill(_ title: String, _ symbol: String, lit: Bool, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            HStack(spacing: 12) {
+                Image(systemName: symbol).font(.system(size: 17)).foregroundStyle(lit ? Color(hex: 0x8C9BFF) : .white)
+                Text(tr(title)).homeCaps(14, color: .white)
+            }
+            .frame(maxWidth: .infinity, minHeight: 52)
+            .background(lit ? AnyShapeStyle(LinearGradient(colors: [Color(hex: 0x3B3D6E), Color(hex: 0x34506A)], startPoint: .leading, endPoint: .trailing))
+                            : AnyShapeStyle(Color(hex: 0x3F4452)), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).stroke(lit ? Color(hex: 0x5B57C8) : .white.opacity(0.12), lineWidth: 1))
+        }
+        .buttonStyle(.plain)
     }
 }
 

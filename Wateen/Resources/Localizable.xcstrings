@@ -28831,6 +28831,66 @@
           }
         }
       }
+    },
+    "Shape your Wateen experience.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "شكّل تجربتك في وتين."
+          }
+        }
+      }
+    },
+    "Help Coach understand you better.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ساعد المدرب يفهمك أكثر."
+          }
+        }
+      }
+    },
+    "Share something new": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "شارك شيء جديد"
+          }
+        }
+      }
+    },
+    "%lld memory": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld ذكرى"
+          }
+        }
+      }
+    },
+    "%lld memories": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld ذكريات"
+          }
+        }
+      }
+    },
+    "Coach saves your goals and lasting facts you share in chat, and uses them in every answer. It stays on this iPhone and is sent only to your own AI. Long-press a memory to delete it.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يحفظ المدرب أهدافك والحقائق الدائمة اللي تشاركها في المحادثة، ويستخدمها في كل إجابة. تبقى على هذا الآيفون وتُرسل فقط للذكاء الاصطناعي حقك. اضغط مطولًا على أي ذكرى لحذفها."
+          }
+        }
+      }
     }
   }
 }
