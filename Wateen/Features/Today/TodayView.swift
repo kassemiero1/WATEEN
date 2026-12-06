@@ -329,7 +329,7 @@ private struct TodayContent: View {
         return NavigationLink(value: HealthRoute.band) {
             HStack(spacing: 5) {
                 if let b = HomePin.current?.battery ?? band.battery {
-                    Text(Fmt.percent(b)).font(.wNum(15)).monospacedDigit().foregroundStyle(.wText2)
+                    Text(Fmt.percent(b)).font(.wNum(15, .medium)).monospacedDigit().foregroundStyle(.wText2)
                 }
                 ZStack(alignment: .topTrailing) {
                     RoundedRectangle(cornerRadius: 3.5, style: .continuous).stroke(Palette.textSecondary, lineWidth: 1.6)
@@ -914,7 +914,7 @@ private struct TodayContent: View {
             }
             .padding(.leading, 16)
             Spacer(minLength: 4)
-            Text(times.displayDigits).font(.w(11.5, .semibold)).foregroundStyle(.wText2)
+            Text(times.displayDigits).font(.wNum(12, .semibold)).foregroundStyle(.wText2)
                 .multilineTextAlignment(.trailing).lineSpacing(4)
             Capsule().fill(tint).frame(width: 2, height: 27).padding(.leading, 8)
         }
@@ -1293,7 +1293,7 @@ struct HomePin {
         guard UITestHook.arg("pin") == "whoop" else { return nil }
         let cal = Fmt.calendar, day = cal.startOfDay(for: .now)
         func at(_ h: Int, _ m: Int) -> Date { day.addingTimeInterval(Double(h * 3600 + m * 60)) }
-        return HomePin(stressTime: at(-1, 24), sleepStart: at(2, 50), sleepEnd: at(6, 51), napStart: at(15, 46), napEnd: at(17, 9))
+        return HomePin(stressTime: at(0, -24), sleepStart: at(2, 50), sleepEnd: at(6, 51), napStart: at(15, 46), napEnd: at(17, 9))
         #else
         return nil
         #endif
