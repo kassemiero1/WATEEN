@@ -13,7 +13,8 @@ import Foundation
 // Strain (0-21): Banister TRIMP (1991) per minute,
 //   TRIMP = sum(minutes * HRr * a * e^(b * HRr)), HRr = (HR - rest)/(max - rest)
 //   a, b = 0.64, 1.92 for men; 0.86, 1.67 for women
-// mapped to 0-21 with strain = 21 * (1 - e^(-TRIMP / 250)). Max HR and
+// mapped to 0-21 on a log curve, strain = 4.6 * ln(1 + TRIMP / 10) (21 at
+// TRIMP ~950); see StrainScore.fromTrimp. Max HR and
 // zones come from HeartZones (Karvonen; the user's max HR, else Tanaka).
 
 public struct Baseline: Sendable, Equatable {
@@ -40,7 +41,11 @@ public struct Baseline: Sendable, Equatable {
         }
         lnRMSSD = pair(ln).map { (mean: $0.0, sd: max($0.1, 0.05)) }
         restingHR = pair(rhr).map { (mean: $0.0, sd: max($0.1, 1)) }
-        skinTemp = Stats.mean(recent.compactMap(\.skinTemp))
+        // Like HRV and resting HR, a temperature baseline needs 3 nights: with
+        // one night the change read 0.0° (5-6 Dec 2026). Live-only nights
+        // carry no band temperature, so they don't count.
+        let temps = recent.filter { $0.liveOnly != true }.compactMap(\.skinTemp)
+        skinTemp = temps.count >= 3 ? Stats.mean(temps) : nil
     }
 
     public var isReady: Bool { lnRMSSD != nil && restingHR != nil }
@@ -107,8 +112,23 @@ public struct StrainScore: Sendable, Equatable {
     public let zoneMinutes: [Double]
     public let maxHR: Double
     public let zones: HeartZones
-    /// TRIMP that gives about 13 of 21 (63 % of the way).
-    public static let scale = 110.0
+    /// Strain from Banister TRIMP: 4.6 × ln(1 + TRIMP / 10), capped at 21.
+    ///
+    /// Whoop describes strain as logarithmic: light days still reach 4-5 and
+    /// every extra point takes more load. The old saturating curve
+    /// 21 × (1 − e^(−TRIMP/k)) is nearly linear at low load, so Wateen read
+    /// about half of Whoop's morning strain on Mazen's band (Dec 2026: 1.5 vs
+    /// 4.5, 4.8 vs 9.1, 2.7 vs 4.7). This curve gives 4.2, 4.8 and 9.3 for
+    /// those same loads, an hour at 80 % of reserve about 12.5, two hours about
+    /// 15.6, and 21 only near TRIMP 950 (a very long, hard day).
+    public static func fromTrimp(_ t: Double) -> Double {
+        (min(21, 4.6 * log(1 + max(0, t) / 10)) * 10).rounded() / 10
+    }
+
+    /// TRIMP needed for a strain (inverse of fromTrimp).
+    public static func trimp(forStrain s: Double) -> Double {
+        10 * (exp(min(21, max(0, s)) / 4.6) - 1)
+    }
 
     /// - Parameter zones: the user's zones; nil uses resting HR and the age formula.
     public init(epochs: [Epoch], restingHR: Double, age: Int, female: Bool, zones: HeartZones? = nil) {
@@ -127,9 +147,7 @@ public struct StrainScore: Sendable, Equatable {
             if let i = z.zone(for: hr) { mins[i] += minutes }
         }
         trimp = t
-        // Scale recalibrated 5 Dec 2026 against Whoop on Mazen's band: with 250
-        // Wateen read about half of Whoop's day strain (1.5 vs 4.5, 4.8 vs 9.1).
-        strain = (21 * (1 - exp(-t / StrainScore.scale)) * 10).rounded() / 10
+        strain = StrainScore.fromTrimp(t)
         zoneMinutes = mins
     }
 

@@ -12,8 +12,8 @@ import Foundation
 //    more variable HR with stillness; see Herzig et al. 2017, Fonseca et al.
 //    2018 on cardiorespiratory sleep staging):
 //      wake  = movement, or HR well above the night median
-//      deep  = HR at or below the night's 30th percentile and high RMSSD, mostly
-//              in the first half of the night
+//      deep  = 5-min smoothed HR under the night's 45th percentile (30th in the
+//              last 40 % of the night), steady, and HRV not clearly low
 //      REM   = still, HR above the night median and HR swinging (5-min SD high),
 //              not in the first 60 minutes
 //      light = everything else
@@ -41,7 +41,7 @@ public struct SleepNight: Sendable, Equatable, Codable {
     public let wakeups: Int              // wake bouts >= 2 min after sleep onset
     public let minutes: [SleepStage: Double]
     public let rmssd: Double?            // over deep + light epochs
-    public let restingHR: Double?        // lowest 5-min mean HR
+    public let restingHR: Double?        // mean HR in deep sleep (see analyze)
     public let skinTemp: Double?
     /// nil for nights Wateen measured, "whoop" for nights from a Whoop export.
     public var source: String?
@@ -124,6 +124,21 @@ public enum SleepAnalyzer {
         let epochRMSSD = night.map { HRV.rmssd($0.rr) }
         let rmssdMedian = Stats.percentile(epochRMSSD.compactMap { $0 }, 50)
 
+        // Heart rate smoothed over 5 minutes (11 epochs), so deep sleep is found
+        // as calm stretches rather than single low beats.
+        let smoothHR: [Double] = night.indices.map { i in
+            let lo = max(0, i - 5), hi = min(night.count - 1, i + 5)
+            return Stats.mean(night[lo...hi].compactMap(\.bpm)) ?? nightMedian
+        }
+        // Deep (slow-wave) sleep: the calmest stretches of the night. Whoop gave
+        // 36-47 % deep on Mazen's first nights (Dec 2026) while the old rule
+        // (HR <= 30th percentile AND RMSSD above median AND first 70 % of the
+        // night) found 13-24 %, so most deep sleep was counted as light. Now:
+        // smoothed HR under the 45th percentile in the first 60 % of the night,
+        // under the 30th later (slow-wave sleep is front-loaded), steady HR,
+        // and only clearly low HRV (under 60 % of the night's median) vetoes it.
+        let deepEarly = Stats.percentile(smoothHR, 45) ?? p30
+        let deepLate = Stats.percentile(smoothHR, 30) ?? p30
         var stages: [SleepStage] = night.indices.map { i in
             let x = night[i]
             let hr = x.bpm ?? nightMedian
@@ -133,7 +148,8 @@ public enum SleepAnalyzer {
             let window = night[lo...hi].compactMap(\.bpm)
             let swing = Stats.sd(window) ?? 0
             let fraction = Double(i) / Double(night.count)
-            if hr <= p30, (epochRMSSD[i] ?? rmssdMedian ?? 0) >= (rmssdMedian ?? 0), fraction < 0.7 { return .deep }
+            let lowHRV = epochRMSSD[i].map { r in rmssdMedian.map { r < 0.6 * $0 } ?? false } ?? false
+            if smoothHR[i] < (fraction < 0.6 ? deepEarly : deepLate), swing < 4, !lowHRV { return .deep }
             if hr > nightMedian, swing >= 2.5, i > 120 { return .rem }
             return .light
         }
@@ -157,9 +173,19 @@ public enum SleepAnalyzer {
         for s in SleepStage.allCases { mins[s] = Double(stages.filter { $0 == s }.count) / epochsPerMinute }
 
         let sleepRR = zip(night, stages).filter { $0.1 == .deep || $0.1 == .light }.flatMap { $0.0.rr }
-        // Resting HR: average of the calmest third of rolling 5-min (10-epoch)
-        // means while asleep, which tracks deep sleep. The single lowest window
-        // read about 5 bpm under Whoop on nights 1 and 3 (5 Dec 2026).
+        // Resting HR, Whoop-style: mean heart rate during deep (slow-wave)
+        // sleep, with the night's last deep stretch counted twice (Whoop takes
+        // its recovery reading in the last slow-wave period). The lowest
+        // 5-minute window read 4-5 bpm under Whoop; the calmest third of
+        // windows still 2 under (Dec 2026). Falls back to that calmest third
+        // when there's no deep sleep with heart rate.
+        let deepHR: [Double] = zip(night, stages).compactMap { $0.1 == .deep ? $0.0.bpm : nil }
+        var lastDeepHR: [Double] = []
+        if let end = stages.lastIndex(of: .deep) {
+            var i = end
+            while i > 0, stages[i - 1] == .deep { i -= 1 }
+            if end - i + 1 >= 10 { lastDeepHR = night[i...end].compactMap(\.bpm) }
+        }
         let asleepHR: [Double?] = zip(night, stages).map { $0.1 == .awake ? nil : $0.0.bpm }
         var windows: [Double] = []
         if asleepHR.count >= 10 {
@@ -169,7 +195,9 @@ public enum SleepAnalyzer {
             }
         }
         let calm = windows.sorted().prefix(max(1, windows.count / 3))
-        let lowest: Double? = windows.isEmpty ? nil : Stats.mean(Array(calm))
+        let lowest: Double? = deepHR.count >= 20
+            ? Stats.mean(deepHR + lastDeepHR)
+            : (windows.isEmpty ? nil : Stats.mean(Array(calm)))
         let temps = night.compactMap(\.skinTemp)
 
         // Data quality: time with on-wrist heart rate, and sleep with R-R data.
