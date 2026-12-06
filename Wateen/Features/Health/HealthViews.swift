@@ -26,12 +26,35 @@ enum HealthRoute: Hashable {
     }
 }
 
+/// Wateen Age's orb: a grey sphere with a purple rim and specks (WHOOP's Healthspan orb).
+struct AgeOrb: View {
+    var size: CGFloat = 200
+    var body: some View {
+        ZStack {
+            Circle().fill(RadialGradient(colors: [Color(hex: 0x76777C), Color(hex: 0x3B3C41)], center: .init(x: 0.45, y: 0.4), startRadius: 4, endRadius: size * 0.6))
+            Canvas { c, sz in
+                for i in 0..<90 {
+                    let a = Double(i) * 2.399963, r = sqrt(Double(i) / 90) * Double(sz.width) * 0.48
+                    let p = CGPoint(x: sz.width / 2 + r * cos(a), y: sz.height / 2 + r * sin(a))
+                    let d = CGFloat(1.5 + Double(i % 4))
+                    c.fill(Path(ellipseIn: CGRect(x: p.x - d / 2, y: p.y - d / 2, width: d, height: d)), with: .color(Color(hex: 0xD36BEB).opacity(i % 3 == 0 ? 0.9 : 0.5)))
+                }
+            }
+            Circle().stroke(Color(hex: 0xC85BE0), lineWidth: size * 0.025).blur(radius: 1.5)
+        }
+        .frame(width: size, height: size)
+        .accessibilityHidden(true)
+    }
+}
+
 struct HealthView: View {
     @AppStorage(SettingsKey.featureCycle) private var cycle = false
     @AppStorage(SettingsKey.sex) private var sex: Sex = .unset
     @AppStorage(HiddenMetrics.ageKey) private var hideAge = false
     @ObservedObject private var insights = BandInsights.shared
     @State private var calibrationNights = 21
+    @State private var vitals: [Vital] = []
+    @ObservedObject private var age = HealthspanModel.shared
 
     private var recoveryNote: String {
         if let r = insights.recovery {
@@ -44,11 +67,157 @@ struct HealthView: View {
         return "Your recovery score needs a few nights with the band to learn your baseline HRV and resting heart rate."
     }
 
+    /// Unlock card, or Wateen Age once it's worked out (WHOOP-085).
+    private var ageHero: some View {
+        NavigationLink { WateenAgeDetailView() } label: {
+            VStack(alignment: .leading, spacing: 16) {
+                AgeOrb(size: 190).frame(maxWidth: .infinity).padding(.top, 6)
+                if let r = age.age {
+                    Text("Wateen Age").homeCaps(15)
+                    HStack(alignment: .firstTextBaseline, spacing: 6) {
+                        Text(Fmt.decimal(r.age)).font(.system(size: 40, weight: .bold)).monospacedDigit().foregroundStyle(.wText)
+                        Text(tr("years")).font(.system(size: 17)).foregroundStyle(.wText2)
+                    }
+                    Text(tr(r.gap <= 0 ? "%@ years younger than your age" : "%@ years older than your age", Fmt.decimal(abs(r.gap))))
+                        .font(.system(size: 16)).foregroundStyle(.wText2)
+                } else {
+                    Text("Unlock Wateen Age").homeCaps(15)
+                    Text(tr("%lld more days to unlock your Wateen Age.", max(0, WateenAge.minDays - age.dataDays)))
+                        .font(.system(size: 17)).foregroundStyle(.wText2).fixedSize(horizontal: false, vertical: true)
+                    GeometryReader { g in
+                        Capsule().fill(Color.wRaised).overlay(alignment: .leading) {
+                            Capsule().fill(Color(hex: 0xC85BE0)).frame(width: g.size.width * min(1, Double(age.dataDays) / Double(WateenAge.minDays)))
+                        }
+                    }
+                    .frame(height: 6)
+                }
+            }
+            .padding(22)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .overlay(RoundedRectangle(cornerRadius: 24, style: .continuous)
+                .stroke(LinearGradient(colors: [.clear, Color(hex: 0xD4876F), Color(hex: 0xA64BF0)], startPoint: .top, endPoint: .bottomTrailing), lineWidth: 2))
+            .accessibilityElement(children: .combine)
+        }
+        .buttonStyle(.plain)
+    }
+
+    private var labsCard: some View {
+        NavigationLink { LabResultsView() } label: {
+            HStack(alignment: .top, spacing: 12) {
+                VStack(alignment: .leading, spacing: 14) {
+                    Text("Lab results").homeCaps(14)
+                    Text("Add blood tests from a photo or PDF and see them with your lab's ranges, next to your band data.")
+                        .font(.system(size: 16)).foregroundStyle(.wText2).fixedSize(horizontal: false, vertical: true)
+                    HStack(spacing: 10) {
+                        Text("Get started").homeCaps(13, color: Color(hex: 0x6FA8FF))
+                        Image(systemName: "arrow.forward").font(.system(size: 15, weight: .semibold)).foregroundStyle(Color(hex: 0x6FA8FF))
+                    }
+                }
+                Spacer(minLength: 0)
+                VStack {
+                    Image(systemName: "chevron.forward").font(.system(size: 15, weight: .medium)).foregroundStyle(.wText2)
+                    Image(systemName: "testtube.2").font(.system(size: 46, weight: .light)).foregroundStyle(Color(hex: 0x5DE0A0)).padding(.top, 14)
+                        .accessibilityHidden(true)
+                }
+            }
+            .padding(22)
+            .background {
+                RoundedRectangle(cornerRadius: 20, style: .continuous).fill(WCardFill())
+                    .overlay(RoundedRectangle(cornerRadius: 20, style: .continuous)
+                        .fill(RadialGradient(colors: [Color(hex: 0x3A7A5C).opacity(0.55), .clear], center: .topTrailing, startRadius: 4, endRadius: 260)))
+            }
+            .accessibilityElement(children: .combine)
+        }
+        .buttonStyle(.plain)
+    }
+
+    /// WHOOP-085: RESP · RHR · HRV · TEMP with a status square each (no SpO₂: the band doesn't send it).
+    private var monitorCard: some View {
+        VStack(alignment: .leading, spacing: 22) {
+            HStack {
+                Text("Health monitor").homeCaps(14)
+                Spacer()
+                Image(systemName: "chevron.forward").font(.system(size: 15, weight: .medium)).foregroundStyle(.wText2)
+            }
+            HStack(spacing: 0) {
+                ForEach(Array(vitals.enumerated()), id: \.element.id) { i, v in
+                    if i > 0 { Rectangle().fill(.wSeparator).frame(width: 1, height: 96) }
+                    VStack(spacing: 12) {
+                        Image(systemName: Self.symbol(v.metric)).font(.system(size: 24, weight: .light)).foregroundStyle(.wText2)
+                        Text(tr(Self.short(v.metric))).homeCaps(12.5)
+                        Circle().fill(Self.dot(v.status)).frame(width: 9, height: 9)
+                            .frame(width: 26, height: 26)
+                            .background(Color(light: 0xE2E5E8, dark: 0x45494D), in: RoundedRectangle(cornerRadius: 6))
+                    }
+                    .frame(maxWidth: .infinity)
+                    .accessibilityElement(children: .ignore)
+                    .accessibilityLabel(tr(Self.short(v.metric)))
+                    .accessibilityValue(tr(Self.word(v.status)))
+                }
+            }
+            if !insights.baseline.isReady {
+                VStack(alignment: .leading, spacing: 14) {
+                    Text(tr(insights.calibrationNightsLeft == 1 ? "Wear the band to sleep for 1 more night to unlock." : "Wear the band to sleep for %lld more nights to unlock.", insights.calibrationNightsLeft))
+                        .font(.system(size: 16)).foregroundStyle(.wText)
+                    HStack(spacing: 6) {
+                        let total = max(1, insights.calibrationNightsLeft + insights.baseline.nights)
+                        ForEach(0..<min(total, 14), id: \.self) { i in
+                            Capsule().fill(i < insights.baseline.nights ? Color(hex: 0xC85BE0) : Color.wRaised).frame(height: 5)
+                        }
+                    }
+                }
+                .padding(18)
+                .background(Color.black.opacity(0.25), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+            }
+        }
+        .padding(22)
+        .background(WCardFill(), in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+    }
+
+    static func symbol(_ m: TrendMetric) -> String {
+        switch m {
+        case .respiratoryRate: "lungs"
+        case .restingHR: "heart"
+        case .hrv: "waveform.path.ecg"
+        case .skinTemp: "thermometer.medium"
+        default: "circle"
+        }
+    }
+    static func short(_ m: TrendMetric) -> String {
+        switch m {
+        case .respiratoryRate: "Resp"
+        case .restingHR: "RHR"
+        case .hrv: "HRV"
+        case .skinTemp: "Temp"
+        default: ""
+        }
+    }
+    static func dot(_ s: Vital.Status) -> Color {
+        switch s {
+        case .inRange: Palette.recoveryHigh
+        case .above, .below: Palette.caution
+        case .calibrating, .none: Palette.textSecondary
+        }
+    }
+    static func word(_ s: Vital.Status) -> String {
+        switch s {
+        case .inRange: "Within range"
+        case .above: "Above your range"
+        case .below: "Below your range"
+        case .calibrating: "Calibrating"
+        case .none: "No reading yet"
+        }
+    }
+
     var body: some View {
         Screen(title: "Health") {
-            Text("Recovery, sleep and strain from your band.")
-                .font(.footnote.weight(.semibold)).foregroundStyle(.wText2)
-                .padding(.top, -Spacing.xs)
+            // WHOOP-085/089: Healthspan (Wateen Age), labs, Health Monitor, Stress Monitor.
+            if !hideAge { ageHero }
+            labsCard
+            NavigationLink(value: HealthRoute.vitals) { monitorCard }.buttonStyle(.plain)
+            NavigationLink(value: HealthRoute.stress) { StressHomeCard() }.buttonStyle(.plain)
+
+            Text("More from Wateen").homeCaps(13, color: Palette.textSecondary).padding(.top, Spacing.s)
 
             NavigationLink(value: HealthRoute.recovery) {
             Card {
@@ -101,11 +270,7 @@ struct HealthView: View {
                     HealthLinkRow(title: "Trends", detail: "Every metric by week, month or 6 months", symbol: "chart.xyaxis.line",
                                   color: Palette.ai, stops: CategoryGradient.ai, value: "")
                 }
-                NavigationLink { LabResultsView() } label: {
-                    HealthLinkRow(title: "Lab results", detail: "Blood tests from a photo or PDF, with your lab's ranges", symbol: "cross.vial.fill",
-                                  color: Palette.ai, stops: CategoryGradient.ai, value: "")
-                }
-                NavigationLink(value: HealthRoute.alarm) {
+                    NavigationLink(value: HealthRoute.alarm) {
                     AlarmLinkRow()
                 }
             }
@@ -119,13 +284,21 @@ struct HealthView: View {
                 .buttonStyle(.plain)
             }
 
-            if !hideAge { WateenAgeCard() }
+            if !hideAge, age.age != nil { WateenAgeCard() }
 
             NavigationLink(value: HealthRoute.band) { BandStatusRow() }
                 .buttonStyle(.plain)
         }
         .pageCoach(.health)
-        .onAppear { insights.refresh(); calibrationNights = CalibrationPlan.nights }
+        .background(alignment: .top) {
+            RadialGradient(colors: [Color(light: 0xEBDDF5, dark: 0x4A2358), .clear], center: .topTrailing, startRadius: 10, endRadius: 520)
+                .frame(height: 560).ignoresSafeArea().allowsHitTesting(false)
+        }
+        .onAppear {
+            insights.refresh(); calibrationNights = CalibrationPlan.nights
+            vitals = [.respiratoryRate, .restingHR, .hrv, .skinTemp].map { Vital.make($0, measured: $0 != .respiratoryRate) }
+        }
+        .task { await age.refresh() }
         .navigationDestination(for: HealthRoute.self) { $0.destination }
     }
 }

@@ -28751,6 +28751,86 @@
           }
         }
       }
+    },
+    "%@ years older than your age": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أكبر من عمرك بـ %@ سنة"
+          }
+        }
+      }
+    },
+    "%@ years younger than your age": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أصغر من عمرك بـ %@ سنة"
+          }
+        }
+      }
+    },
+    "Add blood tests from a photo or PDF and see them with your lab's ranges, next to your band data.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أضف تحاليل الدم من صورة أو PDF وشوفها بنطاقات مختبرك، جنب بيانات سوارك."
+          }
+        }
+      }
+    },
+    "Resp": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "التنفس"
+          }
+        }
+      }
+    },
+    "Temp": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الحرارة"
+          }
+        }
+      }
+    },
+    "Unlock Wateen Age": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "افتح عمر وتين"
+          }
+        }
+      }
+    },
+    "Wear the band to sleep for %lld more nights to unlock.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "البس السوار وأنت نايم %lld ليالٍ إضافية ليفتح."
+          }
+        }
+      }
+    },
+    "Wear the band to sleep for 1 more night to unlock.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "البس السوار وأنت نايم ليلة وحدة بعد ليفتح."
+          }
+        }
+      }
     }
   }
 }
