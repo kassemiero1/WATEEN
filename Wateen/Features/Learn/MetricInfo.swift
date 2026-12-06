@@ -355,20 +355,57 @@ enum WhoopLinks {
     struct Item: Hashable { let title: String; let path: String; var video = false
         var url: URL { URL(string: "https://www.whoop.com/thelocker/" + path)! } }
 
+    // Titles and paths from WHOOP's Locker as search engines list them (6 Dec 2026);
+    // podcasts are the paths that start "podcast-".
     static func of(_ id: MetricID) -> [Item] {
         switch id {
-        case .recovery: [.init(title: "How does Whoop Recovery work? 101", path: "how-does-whoop-recovery-work-101/", video: true),
-                         .init(title: "Podcast: maximise your readiness", path: "podcast-40-whoop-recovery-maximize-readiness/")]
-        case .strain, .strainTarget, .zones: [.init(title: "How does Whoop Strain work? 101", path: "how-does-whoop-strain-work-101/", video: true),
-                                              .init(title: "Podcast: understanding strain", path: "podcast-26-understanding-strain/")]
-        case .sleep, .sleepScore, .sleepStages, .naps: [.init(title: "How much sleep do I need?", path: "how-much-sleep-do-i-need/"),
-                                                        .init(title: "Everything to know about sleep", path: "everything-to-know-about-sleep/")]
+        case .recovery: [.init(title: "How Does WHOOP Recovery Work?", path: "how-does-whoop-recovery-work-101/", video: true),
+                         .init(title: "Recovery score 101: how to adapt training and build resilience", path: "recovery-hrv-training-capacity/"),
+                         .init(title: "Podcast: How WHOOP Recovery works and how to use it", path: "podcast-40-whoop-recovery-maximize-readiness/"),
+                         .init(title: "Podcast: How respiratory rate improves Recovery", path: "podcast-84-recovery-update/")]
+        case .hrv: [.init(title: "Heart Rate Variability: How to Read and Improve Your HRV", path: "heart-rate-variability-how-to-read-and-improve-your-hrv/"),
+                    .init(title: "Podcast: Heart rate variability explained", path: "podcast-29-heart-rate-variability-hrv/"),
+                    .init(title: "Low HRV: 6 signs, causes and next steps", path: "low-hrv/"),
+                    .init(title: "Podcast: The top ways to boost your HRV", path: "podcast-238-the-top-ways-to-boost-your-hrv/")]
+        case .restingHR: [.init(title: "What Your Resting Heart Rate Can Tell You About Health", path: "what-your-normal-heart-rate-can-tell-you/"),
+                          .init(title: "What is a Good Resting Heart Rate?", path: "resting-heart-rate-by-age-and-gender/"),
+                          .init(title: "Resting heart rate: what a lower number says about your fitness", path: "normal-resting-heart-rate-improve-fitness/")]
+        case .respiratoryRate, .skinTemp, .vitals: [.init(title: "Health Monitor: key metrics every morning", path: "health-monitor-feature/"),
+                                                    .init(title: "Podcast: How respiratory rate improves Recovery", path: "podcast-84-recovery-update/"),
+                                                    .init(title: "5 Vital Signs and How to Track Them", path: "what-your-normal-vital-signs-mean/")]
+        case .strain, .strainTarget: [.init(title: "How Does WHOOP Strain Work?", path: "how-does-whoop-strain-work-101/", video: true),
+                                      .init(title: "How does the WHOOP Strain Target work?", path: "strain-coach/"),
+                                      .init(title: "What WHOOP Strain means for fitness and recovery", path: "grosicki-strain-explained/"),
+                                      .init(title: "Podcast: Understanding strain", path: "podcast-26-understanding-strain/")]
+        case .zones: [.init(title: "Heart Rate Zones Guide: Heart Rate Reserve Method", path: "more-personalized-heart-rate-zones-with-whoop/"),
+                      .init(title: "Why WHOOP Uses Heart Rate Reserve, Not Max Heart Rate", path: "why-whoop-uses-heart-rate-reserve-not-max-heart-rate/"),
+                      .init(title: "Zone 2 Training: Heart Rate, Benefits, and How It Works", path: "why-zone-2-training-is-the-secret-to-unlocking-peak-performance/"),
+                      .init(title: "How to Use Heart Rate Zones for Training", path: "max-heart-rate-training-zones/"),
+                      .init(title: "Podcast: Zone 2 training with Paul Laursen", path: "podcast-285-paul-laursen-how-to-improve-your-health-with-zone-2-training/")]
+        case .activities: [.init(title: "Muscular Load Explained", path: "how-whoop-measures-muscular-load/"),
+                           .init(title: "4 Types of Strength Training", path: "strength-training-types/"),
+                           .init(title: "Strength Trainer: Muscular Load and Validation", path: "the-research-and-development-behind-strength-trainer/"),
+                           .init(title: "Podcast: Behind the all-new Strength Trainer", path: "podcast-219-behind-the-development-of-the-all-new-strength-trainer/")]
+        case .steps: [.init(title: "Does WHOOP count steps?", path: "start-tracking-steps-with-whoop/"),
+                      .init(title: "More accurate step counting on WHOOP", path: "how-whoop-counts-steps/"),
+                      .init(title: "Podcast: Unlocking Steps, the newest metric that matters", path: "podcast-293-unlocking-steps-introducing-the-newest-metric-that-matters/")]
+        case .calories: [.init(title: "Calorie Tracking Guide: BMR, Active Burn, and Limits", path: "calorie-tracking-science/"),
+                         .init(title: "Podcast: Understanding the Science of Tracking Calories", path: "podcast-48-science-tracking-calories/")]
+        case .sleep, .sleepScore: [.init(title: "How much sleep do I need?", path: "how-much-sleep-do-i-need/"),
+                                   .init(title: "Everything to know about sleep", path: "everything-to-know-about-sleep/"),
+                                   .init(title: "How accurate is WHOOP sleep tracking?", path: "how-well-whoop-measures-sleep/"),
+                                   .init(title: "Podcast: How sleep stages affect performance", path: "podcast-55-sleep-impacts-performance/")]
+        case .sleepStages, .naps: [.init(title: "Average Time in Each of the 4 Sleep Stages", path: "average-sleep-stages-time/"),
+                                   .init(title: "What is Deep Sleep?", path: "what-is-deep-sleep/"),
+                                   .init(title: "What is Restorative Sleep?", path: "what-is-restorative-sleep/"),
+                                   .init(title: "Podcast: How sleep stages affect performance", path: "podcast-55-sleep-impacts-performance/")]
         case .sleepNeed, .sleepGoal, .alarm: [.init(title: "Sleep planner feature update", path: "feature-update-whoop-app-sleep-planner/", video: true),
-                                              .init(title: "The sleep debt playbook", path: "sleep-debt-optimal-playbook/")]
+                                              .init(title: "The sleep debt playbook", path: "sleep-debt-optimal-playbook/"),
+                                              .init(title: "How much sleep do I need?", path: "how-much-sleep-do-i-need/")]
         case .stress, .breathing: [.init(title: "Introducing Stress Monitor", path: "introducing-stress-monitor-a-new-way-to-monitor-manage-stress/", video: true),
+                                   .init(title: "How to use Stress Monitor for better sleep", path: "how-to-lower-stress-before-bed-for-better-sleep/"),
+                                   .init(title: "Stress Symptoms: 4 Warning Signs and How to Cope", path: "stress-symptoms/"),
                                    .init(title: "How to manage stress", path: "how-to-manage-stress/")]
-        case .vitals, .respiratoryRate, .skinTemp: [.init(title: "Health Monitor", path: "health-monitor-feature/")]
-        case .hrv, .restingHR: [.init(title: "HRV, CV and recovery", path: "hrv-cv-recovery-metric/")]
         case .longevity: [.init(title: "How Healthspan helps you optimise longevity", path: "how-healthspan-on-whoop-helps-you-optimize-longevity/")]
         case .vo2max: [.init(title: "Estimate your VO2 max", path: "estimate-your-vo-max-with-whoop-/")]
         case .journal: [.init(title: "Podcast: the Whoop Journal", path: "podcast-64-whoop-journal/")]
