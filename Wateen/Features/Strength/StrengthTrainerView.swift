@@ -588,9 +588,18 @@ struct ExercisePicker: View {
                     .accessibilityHidden(true)
                 Text(tr(name)).font(.system(size: 17, weight: .medium)).foregroundStyle(.wText)
                 Spacer()
-                Image(systemName: on ? "checkmark.circle.fill" : "circle").accessibilityHidden(true)
-                    .font(.system(size: 24)).foregroundStyle(on ? Palette.recoveryHigh : Palette.textSecondary)
-                    .padding(.trailing, 10)
+                // Drawn, not an SF Symbol, so no symbol name can reach VoiceOver.
+                ZStack {
+                    Circle().strokeBorder(on ? Palette.recoveryHigh : Palette.textSecondary, lineWidth: 2)
+                    if on {
+                        Circle().fill(Palette.recoveryHigh)
+                        PickCheck().stroke(Palette.onInk, style: StrokeStyle(lineWidth: 2.4, lineCap: .round, lineJoin: .round))
+                            .padding(6.5)
+                    }
+                }
+                .frame(width: 24, height: 24)
+                .accessibilityHidden(true)
+                .padding(.trailing, 10)
             }
             .padding(6)
             .background(WCardFill(), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
@@ -602,5 +611,16 @@ struct ExercisePicker: View {
         .accessibilityLabel(tr(name))
         .accessibilityAddTraits(.isButton)
         .accessibilityAddTraits(on ? .isSelected : [])
+    }
+}
+
+/// The tick inside a picked exercise's circle.
+private struct PickCheck: Shape {
+    func path(in r: CGRect) -> Path {
+        Path { p in
+            p.move(to: CGPoint(x: r.minX, y: r.midY))
+            p.addLine(to: CGPoint(x: r.minX + r.width * 0.38, y: r.maxY))
+            p.addLine(to: CGPoint(x: r.maxX, y: r.minY))
+        }
     }
 }
