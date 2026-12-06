@@ -30991,6 +30991,316 @@
           }
         }
       }
+    },
+    "Log every set as you lift and see your strength grow, workout by workout.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "سجّل كل مجموعة وأنت ترفع وشوف قوتك تزيد تمرين بعد تمرين."
+          }
+        }
+      }
+    },
+    "Strain stays heart-based": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الإجهاد يبقى من نبض القلب"
+          }
+        }
+      }
+    },
+    "Wateen's Strain comes from your heart rate on the band. Logging sets doesn't change it, so Strain means the same thing every day.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "إجهاد وتين يجي من نبض قلبك على السوار. تسجيل المجموعات ما يغيّره، فالإجهاد معناه نفسه كل يوم."
+          }
+        }
+      }
+    },
+    "Track every set": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تابع كل مجموعة"
+          }
+        }
+      }
+    },
+    "Weight, reps and a rest timer between sets. Wateen fills in last time's weights so you know what to beat.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الوزن والتكرارات ومؤقت راحة بين المجموعات. وتين يعبّي أوزان المرة اللي فاتت عشان تعرف وش تتخطى."
+          }
+        }
+      }
+    },
+    "Visualize your training journey": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "شوف رحلة تمرينك"
+          }
+        }
+      }
+    },
+    "Weekly volume, personal records and every workout you finish, kept on this iPhone.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الحجم الأسبوعي وأرقامك القياسية وكل تمرين تخلّصه، محفوظة على هذا الآيفون."
+          }
+        }
+      }
+    },
+    "Open Strength Trainer while you train so every set is logged.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "افتح مدرب القوة وأنت تتمرن عشان تنسجل كل مجموعة."
+          }
+        }
+      }
+    },
+    "Starting in %lld": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يبدأ بعد %lld"
+          }
+        }
+      }
+    },
+    "Start a Workout": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ابدأ تمرين"
+          }
+        }
+      }
+    },
+    "Jump right into a workout and log exercises as you go.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ادخل التمرين على طول وسجّل التمارين وأنت ماشي."
+          }
+        }
+      }
+    },
+    "Start Tracking Your Progress": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ابدأ تتابع تقدّمك"
+          }
+        }
+      }
+    },
+    "Complete a workout with Strength Trainer and you'll see your progress and trends here.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "خلّص تمرين بمدرب القوة وبتشوف تقدّمك واتجاهاتك هنا."
+          }
+        }
+      }
+    },
+    "%lld reps": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld تكرار"
+          }
+        }
+      }
+    },
+    "-- reps": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "-- تكرار"
+          }
+        }
+      }
+    },
+    "-- kg": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "-- كجم"
+          }
+        }
+      }
+    },
+    "Live session": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الجلسة المباشرة"
+          }
+        }
+      }
+    },
+    "Exercises": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "التمارين"
+          }
+        }
+      }
+    },
+    "Rest between sets": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الراحة بين المجموعات"
+          }
+        }
+      }
+    },
+    "%lld s": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld ث"
+          }
+        }
+      }
+    },
+    "Leave workout": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اطلع من التمرين"
+          }
+        }
+      }
+    },
+    "Workout options": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "خيارات التمرين"
+          }
+        }
+      }
+    },
+    "%lld of %lld sets done": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lld من %2$lld مجموعات خلصت"
+          }
+        }
+      }
+    },
+    "Start first set": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ابدأ أول مجموعة"
+          }
+        }
+      }
+    },
+    "Tick a set to finish": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "علّم مجموعة عشان تنهي"
+          }
+        }
+      }
+    },
+    "Search for an exercise…": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "دوّر على تمرين…"
+          }
+        }
+      }
+    },
+    "Add custom exercise": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أضف تمرين خاص"
+          }
+        }
+      }
+    },
+    "No exercise by that name. Add it as a custom exercise.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ما فيه تمرين بهالاسم. أضفه كتمرين خاص."
+          }
+        }
+      }
+    },
+    "Select exercises": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اختر التمارين"
+          }
+        }
+      }
+    },
+    "Add %lld": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أضف %lld"
+          }
+        }
+      }
+    },
+    "Custom exercise": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تمرين خاص"
+          }
+        }
+      }
     }
   }
 }

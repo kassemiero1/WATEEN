@@ -4,9 +4,15 @@ import WateenCore
 /// A workout in progress: the clock, live heart rate from the band, each exercise's sets
 /// (tick a set when it's done), a rest timer, and Finish. Strain isn't touched.
 struct StrengthSessionView: View {
+    enum Tab: String, CaseIterable { case live = "Live session", exercises = "Exercises" }
+
     @Environment(\.dismiss) private var dismiss
     @ObservedObject private var band = BandHub.ble
     @State var session: StrengthSession
+    /// WHOOP's 3, 2, 1 before the clock starts (REC-13).
+    var countdown = false
+    @State private var counting = false
+    @State private var tab: Tab = .live
     @State private var picking = false
     @State private var restUntil: Date?
     @State private var confirmDiscard = false
@@ -15,73 +21,187 @@ struct StrengthSessionView: View {
 
     var body: some View {
         NavigationStack {
-            ScrollView {
-                VStack(alignment: .leading, spacing: 16) {
-                    header
-                    if session.exercises.isEmpty {
-                        Text("Add your first exercise to start logging sets.")
-                            .font(.system(size: 16)).foregroundStyle(.wText2).padding(.top, 10)
+            VStack(spacing: 0) {
+                tabs
+                ScrollView {
+                    VStack(alignment: .leading, spacing: 16) {
+                        switch tab {
+                        case .live: live
+                        case .exercises: exerciseList
+                        }
                     }
-                    ForEach($session.exercises) { $e in
-                        exerciseCard($e)
-                    }
-                    darkPill("Add exercise") { picking = true }
-                    whitePill("Finish workout") { finish() }
-                        .disabled(session.doneSets.isEmpty)
-                        .opacity(session.doneSets.isEmpty ? 0.5 : 1)
-                    if session.doneSets.isEmpty {
-                        Text("Tick at least one set to finish.").font(.footnote).foregroundStyle(.wText2).frame(maxWidth: .infinity)
-                    }
+                    .padding(.horizontal, 20).padding(.top, 20).padding(.bottom, restUntil == nil ? 30 : 110)
                 }
-                .padding(.horizontal, 20).padding(.bottom, restUntil == nil ? 30 : 110)
+                .scrollDismissesKeyboard(.interactively)
             }
-            .scrollDismissesKeyboard(.interactively)
             .whoopPage()
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    Button { if session.doneSets.isEmpty { dismiss() } else { confirmDiscard = true } } label: {
-                        Image(systemName: "xmark").font(.system(size: 17, weight: .semibold))
+                ToolbarItem(placement: .topBarLeading) {
+                    Menu {
+                        Button(tr("Finish workout"), systemImage: "checkmark") { finish() }.disabled(session.doneSets.isEmpty)
+                        Picker(tr("Rest between sets"), selection: $restSeconds) {
+                            ForEach([60, 90, 120, 180], id: \.self) { Text(tr("%lld s", $0)).tag($0) }
+                        }
+                        .pickerStyle(.menu)
+                        Button(tr(session.doneSets.isEmpty ? "Leave workout" : "Discard workout"), systemImage: "xmark", role: .destructive) {
+                            if session.doneSets.isEmpty { dismiss() } else { confirmDiscard = true }
+                        }
+                    } label: {
+                        Image(systemName: "ellipsis").font(.system(size: 18, weight: .semibold)).frame(width: 44, height: 44)
                     }
-                    .accessibilityLabel(tr("Close"))
+                    .accessibilityLabel(tr("Workout options"))
                 }
-                ToolbarItem(placement: .principal) { Text(session.name).homeCaps(15).lineLimit(1) }
+                ToolbarItem(placement: .principal) { header }
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button { picking = true } label: { Image(systemName: "plus").font(.system(size: 20, weight: .regular)) }
+                        .accessibilityLabel(tr("Add exercise"))
+                }
             }
             .tint(.wText)
-            .safeAreaInset(edge: .bottom) { if let restUntil { restBar(restUntil) } }
+            .safeAreaInset(edge: .bottom) {
+                VStack(spacing: 8) {
+                    if let restUntil { restBar(restUntil) }
+                    bottomPill.padding(.horizontal, 20).padding(.bottom, 6)
+                }
+            }
             .confirmationDialog(tr("Leave without saving?"), isPresented: $confirmDiscard, titleVisibility: .visible) {
                 Button(tr("Discard workout"), role: .destructive) { dismiss() }
                 Button(tr("Keep going"), role: .cancel) {}
             }
             .sheet(isPresented: $picking) {
-                ExercisePicker { name in
-                    session.exercises.append(StrengthExercise(name: name, sets: StrengthStore.shared.last(name) ?? [StrengthSet(reps: 10)]))
+                ExercisePicker { names in
+                    for name in names {
+                        session.exercises.append(StrengthExercise(name: name, sets: StrengthStore.shared.last(name) ?? [StrengthSet(reps: 10)]))
+                    }
+                    if !names.isEmpty { tab = .live }
                 }
             }
             .sheet(isPresented: Binding(get: { summary != nil }, set: { if !$0 { summary = nil; dismiss() } })) {
                 StrengthSummarySheet(session: session, records: summary ?? [])
             }
         }
-        .onAppear { UIApplication.shared.isIdleTimerDisabled = true }
+        .overlay {
+            if counting {
+                StrengthCountdown {
+                    session.start = .now
+                    withAnimation(.easeOut(duration: 0.3)) { counting = false }
+                }
+                .transition(.opacity)
+            }
+        }
+        .onAppear {
+            UIApplication.shared.isIdleTimerDisabled = true
+            if session.exercises.isEmpty { tab = .exercises }
+            if countdown { counting = true }
+        }
         .onDisappear { UIApplication.shared.isIdleTimerDisabled = false }
     }
 
+    /// The date in caps with the running clock under it.
     private var header: some View {
-        HStack(alignment: .firstTextBaseline) {
+        VStack(spacing: 2) {
+            Text(Fmt.format(session.start, .dateTime.day().month(.abbreviated).year())).homeCaps(14).lineLimit(1)
             TimelineView(.periodic(from: session.start, by: 1)) { ctx in
-                Text(clock(ctx.date.timeIntervalSince(session.start))).font(.system(size: 44, weight: .bold)).monospacedDigit().foregroundStyle(.wText)
-            }
-            Spacer()
-            if let bpm = band.liveBPM {
-                HStack(spacing: 6) {
-                    Image(systemName: "heart.fill").foregroundStyle(Palette.recoveryLow).accessibilityHidden(true)
-                    Text(verbatim: "\(bpm)").font(.system(size: 22, weight: .bold)).monospacedDigit().foregroundStyle(.wText)
-                    Text("bpm").font(.system(size: 13)).foregroundStyle(.wText2)
-                }
-                .accessibilityElement(children: .combine)
+                Text(counting ? "0:00:00".displayDigits : clock(ctx.date.timeIntervalSince(session.start), hours: true))
+                    .font(.system(size: 15, weight: .semibold)).monospacedDigit().foregroundStyle(.wText2)
             }
         }
-        .padding(.top, 8)
+        .accessibilityElement(children: .combine)
+    }
+
+    private var tabs: some View {
+        HStack(spacing: 36) {
+            ForEach(Tab.allCases, id: \.self) { t in
+                Button { withAnimation(.easeOut(duration: 0.2)) { tab = t } } label: {
+                    VStack(spacing: 10) {
+                        Text(tr(t.rawValue)).homeCaps(13, color: tab == t ? Palette.textPrimary : Palette.textSecondary).lineLimit(1)
+                        Rectangle().fill(tab == t ? Color.wText : .clear).frame(height: 2.5)
+                    }
+                    .fixedSize(horizontal: true, vertical: false)
+                    .frame(minHeight: 44).contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityAddTraits(tab == t ? .isSelected : [])
+            }
+        }
+        .frame(maxWidth: .infinity)
+        .padding(.top, 4)
+    }
+
+    @ViewBuilder private var live: some View {
+        if let bpm = band.liveBPM {
+            HStack(spacing: 8) {
+                Image(systemName: "heart.fill").foregroundStyle(Palette.recoveryLow).accessibilityHidden(true)
+                Text(verbatim: "\(bpm)".displayDigits).font(.system(size: 28, weight: .bold)).monospacedDigit().foregroundStyle(.wText)
+                Text("bpm").font(.system(size: 14)).foregroundStyle(.wText2)
+                Spacer()
+            }
+            .accessibilityElement(children: .combine)
+        }
+        if session.exercises.isEmpty {
+            Text("Add your first exercise to start logging sets.")
+                .font(.system(size: 16)).foregroundStyle(.wText2).padding(.top, 4)
+            addExerciseCard
+        }
+        ForEach($session.exercises) { $e in
+            exerciseCard($e)
+        }
+    }
+
+    /// EXERCISES: the order of today's exercises, and the dashed ADD EXERCISE card.
+    @ViewBuilder private var exerciseList: some View {
+        ForEach(session.exercises) { e in
+            HStack(spacing: 14) {
+                Image(systemName: "dumbbell.fill").font(.system(size: 20)).foregroundStyle(.wText2)
+                    .frame(width: 56, height: 56)
+                    .background(Palette.textPrimary.opacity(0.08), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+                    .accessibilityHidden(true)
+                VStack(alignment: .leading, spacing: 3) {
+                    Text(tr(e.name)).font(.system(size: 17, weight: .medium)).foregroundStyle(.wText)
+                    Text(tr("%lld of %lld sets done", e.sets.filter(\.done).count, e.sets.count))
+                        .font(.system(size: 13)).foregroundStyle(.wText2)
+                }
+                Spacer()
+                Button { session.exercises.removeAll { $0.id == e.id } } label: {
+                    Image(systemName: "minus.circle").font(.system(size: 20)).foregroundStyle(.wText2).frame(width: 44, height: 44)
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(tr("Remove %@", tr(e.name)))
+            }
+            .padding(6).padding(.trailing, 4)
+            .background(WCardFill(), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+        }
+        addExerciseCard
+    }
+
+    private var addExerciseCard: some View {
+        Button { picking = true } label: {
+            HStack(spacing: 22) {
+                Image(systemName: "plus").font(.system(size: 26, weight: .regular)).foregroundStyle(.wText)
+                    .frame(width: 84, height: 64)
+                    .background(Palette.textPrimary.opacity(0.1), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+                Text("Add exercise").homeCaps(15)
+                Spacer()
+            }
+            .padding(6)
+            .background(Palette.recoveryHigh.opacity(0.10), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous)
+                .strokeBorder(Palette.recoveryHigh, style: StrokeStyle(lineWidth: 1.2, dash: [5, 4])))
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+    }
+
+    /// START FIRST SET (dimmed) with no exercises, FINISH WORKOUT once sets are ticked.
+    @ViewBuilder private var bottomPill: some View {
+        if session.exercises.isEmpty {
+            WPillLabel(title: "Start first set").disabled(true)
+        } else if session.doneSets.isEmpty {
+            WPillLabel(title: "Tick a set to finish").disabled(true)
+        } else {
+            whitePill("Finish workout") { finish() }
+        }
     }
 
     private func exerciseCard(_ e: Binding<StrengthExercise>) -> some View {
@@ -144,9 +264,9 @@ struct StrengthSessionView: View {
         }
     }
 
-    private func clock(_ t: TimeInterval) -> String {
-        let s = Int(t)
-        return s >= 3600 ? String(format: "%d:%02d:%02d", s / 3600, s / 60 % 60, s % 60) : String(format: "%d:%02d", s / 60, s % 60)
+    private func clock(_ t: TimeInterval, hours: Bool = false) -> String {
+        let s = max(0, Int(t))
+        return (hours || s >= 3600) ? String(format: "%d:%02d:%02d", s / 3600, s / 60 % 60, s % 60) : String(format: "%d:%02d", s / 60, s % 60)
     }
 
     private func finish() {

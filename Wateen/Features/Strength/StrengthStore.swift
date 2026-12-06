@@ -112,6 +112,20 @@ final class StrengthStore: ObservableObject {
     }
 
     /// Last finished sets of an exercise, to pre-fill the next session.
+    /// Most reps in one finished set without weight (pull-ups, push-ups), as a record with 0 kg.
+    func bestReps(_ exercise: String) -> StrengthRecord? {
+        var best: StrengthRecord?
+        for s in sessions {
+            for e in s.exercises where e.name == exercise {
+                for set in e.sets where set.done && (set.kg ?? 0) == 0 {
+                    guard let reps = set.reps, reps > (best?.reps ?? 0) else { continue }
+                    best = StrengthRecord(exercise: exercise, kg: 0, reps: reps, date: s.start)
+                }
+            }
+        }
+        return best
+    }
+
     func last(_ exercise: String) -> [StrengthSet]? {
         sessions.last { s in s.exercises.contains { $0.name == exercise } }?
             .exercises.first { $0.name == exercise }?.sets.map { StrengthSet(kg: $0.kg, reps: $0.reps) }

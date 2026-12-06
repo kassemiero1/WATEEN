@@ -50,7 +50,7 @@ struct CycleWheel: View {
                     .stroke(parts[i].0, style: StrokeStyle(lineWidth: size * 0.08, lineCap: .round))
                     .rotationEffect(.degrees(-90))
             }
-            WateenMarkView().frame(width: size * 0.3, height: size * 0.3)
+            WateenMarkView(size: size * 0.3)
         }
         .frame(width: size, height: size)
         .accessibilityHidden(true)

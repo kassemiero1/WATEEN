@@ -18,6 +18,7 @@ struct StrengthTrainerView: View {
     @State private var running: StrengthSession?
     @State private var generating = false
     @State private var info = false
+    @AppStorage("strength.introSeen") private var introSeen = false
 
     var body: some View {
         NavigationStack {
@@ -51,7 +52,13 @@ struct StrengthTrainerView: View {
             .sheet(item: $building) { t in StrengthBuilderView(template: t) }
             .sheet(isPresented: $generating) { StrengthGenerateSheet { t in DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { building = t } } }
             .sheet(isPresented: $info) { StrengthInfoSheet() }
-            .fullScreenCover(item: $running) { s in StrengthSessionView(session: s) }
+            .fullScreenCover(item: $running) { s in StrengthSessionView(session: s, countdown: true) }
+        }
+        .overlay {
+            if !introSeen {
+                StrengthIntroView { withAnimation(.easeOut(duration: 0.25)) { introSeen = true } }
+                    .transition(.opacity)
+            }
         }
     }
 
@@ -76,6 +83,13 @@ struct StrengthTrainerView: View {
 
     private var mine: some View {
         VStack(alignment: .leading, spacing: 0) {
+            if store.sessions.isEmpty {
+                // REC-13: the first-run header above QUICK START.
+                Text("Start a Workout").font(.system(size: 28, weight: .semibold)).foregroundStyle(.wText)
+                Text("Jump right into a workout and log exercises as you go.")
+                    .font(.system(size: 16)).foregroundStyle(.wText2).padding(.top, 8).padding(.bottom, 22)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
             whitePill("Quick start") { running = StrengthSession(name: tr("Workout"), start: .now, exercises: []) }
             Rectangle().fill(.wSeparator).frame(height: 1).padding(.horizontal, 24).padding(.top, 30)
             Text("My Workouts").font(.system(size: 28, weight: .semibold)).foregroundStyle(.wText).padding(.top, 28)
@@ -193,6 +207,13 @@ struct StrengthProgressTab: View {
         let weeks = store.weeklyVolume()
         let records = store.records().values.sorted { $0.date > $1.date }
         VStack(alignment: .leading, spacing: 26) {
+            if store.sessions.isEmpty {
+                VStack(alignment: .leading, spacing: 8) {
+                    Text("Start Tracking Your Progress").font(.system(size: 22, weight: .semibold)).foregroundStyle(.wText)
+                    Text("Complete a workout with Strength Trainer and you'll see your progress and trends here.")
+                        .font(.system(size: 16)).foregroundStyle(.wText2).fixedSize(horizontal: false, vertical: true)
+                }
+            }
             HStack(spacing: 10) {
                 tile(tr("%lld", week.count), "Workouts this week")
                 tile(Fmt.number(week.reduce(0) { $0 + $1.volume }), "kg lifted this week")
@@ -219,19 +240,10 @@ struct StrengthProgressTab: View {
 
             VStack(alignment: .leading, spacing: 12) {
                 Text("Personal records").homeCaps(13, color: Palette.textSecondary).accessibilityAddTraits(.isHeader)
-                if records.isEmpty {
-                    Text("Your heaviest set of each exercise shows here.").font(.system(size: 15)).foregroundStyle(.wText2)
-                }
-                ForEach(records, id: \.exercise) { r in
-                    HStack {
-                        VStack(alignment: .leading, spacing: 3) {
-                            Text(tr(r.exercise)).font(.system(size: 16, weight: .medium)).foregroundStyle(.wText)
-                            Text(Fmt.date(r.date)).font(.system(size: 13)).foregroundStyle(.wText2)
-                        }
-                        Spacer()
-                        Text(tr("%@ kg × %lld", Fmt.decimal(r.kg), r.reps)).font(.system(size: 16, weight: .semibold)).monospacedDigit().foregroundStyle(.wText)
-                    }
-                    .accessibilityElement(children: .combine)
+                // REC-13: the main lifts always show, "-- kg" until you've done them.
+                let all = store.records()
+                ForEach(Self.keyLifts + records.map(\.exercise).filter { !Self.keyLifts.contains($0) }, id: \.self) { name in
+                    recordRow(name, all[name] ?? store.bestReps(name))
                 }
             }
 
@@ -257,6 +269,31 @@ struct StrengthProgressTab: View {
                 }
             }
         }
+    }
+
+    static let keyLifts = ["Deadlift", "Overhead press", "Barbell row", "Back squat", "Front squat", "Bench press", "Pull-up"]
+
+    private func recordRow(_ name: String, _ r: StrengthRecord?) -> some View {
+        HStack(spacing: 14) {
+            VStack(alignment: .leading, spacing: 3) {
+                Text(tr(name)).font(.system(size: 17, weight: .medium)).foregroundStyle(.wText)
+                if let r { Text(Fmt.date(r.date)).font(.system(size: 13)).foregroundStyle(.wText2) }
+            }
+            Spacer(minLength: 8)
+            Group {
+                if let r, r.kg > 0 {
+                    Text(tr("%@ kg × %lld", Fmt.decimal(r.kg), r.reps)).foregroundStyle(.wText)
+                } else if let r {
+                    Text(tr("%lld reps", r.reps)).foregroundStyle(.wText)
+                } else {
+                    Text(name == "Pull-up" ? tr("-- reps") : tr("-- kg")).foregroundStyle(.wText2)
+                }
+            }
+            .font(.system(size: 16, weight: .semibold)).monospacedDigit()
+        }
+        .padding(.horizontal, 18).frame(minHeight: 64)
+        .background(WCardFill(), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+        .accessibilityElement(children: .combine)
     }
 
     private func tile(_ value: String, _ label: String) -> some View {
@@ -394,7 +431,7 @@ struct StrengthBuilderView: View {
                     .disabled(template.exercises.isEmpty)
                 }
             }
-            .sheet(isPresented: $picking) { ExercisePicker { template.exercises.append(.plain($0)) } }
+            .sheet(isPresented: $picking) { ExercisePicker { template.exercises += $0.map { .plain($0) } } }
         }
     }
 }
@@ -441,33 +478,125 @@ struct SetEditRow: View {
     }
 }
 
+/// SELECT EXERCISES (REC-13): search, a dashed "Add custom exercise" card, A to Z rows
+/// in filled boxes, tick several, then ADD.
 struct ExercisePicker: View {
-    let pick: (String) -> Void
+    let pick: ([String]) -> Void
     @Environment(\.dismiss) private var dismiss
     @State private var query = ""
+    @State private var picked: [String] = []
+    @State private var naming = false
+    @State private var custom = ""
 
     var body: some View {
         NavigationStack {
-            List {
-                let q = query.trimmingCharacters(in: .whitespaces)
-                if !q.isEmpty, !StrengthLibrary.all.contains(where: { $0.localizedCaseInsensitiveCompare(q) == .orderedSame }) {
-                    Button { pick(q); dismiss() } label: { Label(tr("Add “%@”", q), systemImage: "plus") }
-                }
-                ForEach(StrengthLibrary.groups) { g in
-                    let list = g.exercises.filter { q.isEmpty || $0.localizedCaseInsensitiveContains(q) || tr($0).localizedCaseInsensitiveContains(q) }
-                    if !list.isEmpty {
-                        Section(tr(g.id)) {
-                            ForEach(list, id: \.self) { name in
-                                Button { pick(name); dismiss() } label: { Text(tr(name)).foregroundStyle(.wText) }
-                            }
+            ScrollView {
+                VStack(alignment: .leading, spacing: 12) {
+                    HStack(spacing: 10) {
+                        Image(systemName: "magnifyingglass").foregroundStyle(.wText2)
+                        TextField(tr("Search for an exercise…"), text: $query).foregroundStyle(.wText)
+                            .submitLabel(.search)
+                    }
+                    .padding(.horizontal, 16).frame(minHeight: 50)
+                    .background(wSettingsFill, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+
+                    Button { custom = query.trimmingCharacters(in: .whitespaces); naming = true } label: {
+                        HStack(spacing: 20) {
+                            Image(systemName: "plus").font(.system(size: 22)).foregroundStyle(.wText)
+                                .frame(width: 64, height: 56)
+                                .background(Palette.textPrimary.opacity(0.08), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+                            Text("Add custom exercise").font(.system(size: 17, weight: .medium)).foregroundStyle(.wText)
+                            Spacer()
                         }
+                        .padding(6)
+                        .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous)
+                            .strokeBorder(Palette.textSecondary.opacity(0.5), style: StrokeStyle(lineWidth: 1.2, dash: [5, 4])))
+                        .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .padding(.top, 6)
+
+                    ForEach(sections, id: \.0) { letter, names in
+                        Text(verbatim: letter).font(.system(size: 15, weight: .semibold)).foregroundStyle(.wText2).padding(.top, 10)
+                        ForEach(names, id: \.self) { row($0) }
+                    }
+                    if sections.isEmpty {
+                        Text("No exercise by that name. Add it as a custom exercise.")
+                            .font(.system(size: 15)).foregroundStyle(.wText2).padding(.top, 10)
                     }
                 }
+                .padding(.horizontal, 20).padding(.top, 8).padding(.bottom, 24)
             }
-            .searchable(text: $query, prompt: tr("Search or type a new exercise"))
-            .navigationTitle(tr("Add exercise"))
+            .scrollDismissesKeyboard(.interactively)
+            .whoopPage()
             .navigationBarTitleDisplayMode(.inline)
-            .toolbar { ToolbarItem(placement: .cancellationAction) { Button(tr("Cancel")) { dismiss() } } }
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button { dismiss() } label: {
+                        Image(systemName: "chevron.backward").font(.system(size: 17, weight: .semibold))
+                            .flipsForRightToLeftLayoutDirection(true)
+                    }
+                    .accessibilityLabel(tr("Back"))
+                }
+                ToolbarItem(placement: .principal) { Text("Select exercises").homeCaps(15) }
+            }
+            .tint(.wText)
+            .safeAreaInset(edge: .bottom) {
+                Button { pick(picked); dismiss() } label: {
+                    WPillLabel(title: picked.isEmpty ? tr("Add") : tr("Add %lld", picked.count), color: Palette.recoveryHigh)
+                }
+                .buttonStyle(.plain)
+                .disabled(picked.isEmpty)
+                .padding(.horizontal, 20).padding(.top, 8).padding(.bottom, 6)
+                .background(Palette.background)
+            }
+            .alert(tr("Custom exercise"), isPresented: $naming) {
+                TextField(tr("Name"), text: $custom)
+                Button(tr("Add")) {
+                    let n = custom.trimmingCharacters(in: .whitespaces)
+                    if !n.isEmpty { pick([n]); dismiss() }
+                }
+                Button(tr("Cancel"), role: .cancel) {}
+            }
         }
+    }
+
+    /// Exercises matching the search, A to Z by their shown name, under their first letter.
+    private var sections: [(String, [String])] {
+        let q = query.trimmingCharacters(in: .whitespaces)
+        let list = StrengthLibrary.all
+            .filter { q.isEmpty || $0.localizedCaseInsensitiveContains(q) || tr($0).localizedCaseInsensitiveContains(q) }
+            .sorted { tr($0).localizedStandardCompare(tr($1)) == .orderedAscending }
+        var out: [(String, [String])] = []
+        for name in list {
+            let letter = String(tr(name).prefix(1)).uppercased()
+            if let i = out.firstIndex(where: { $0.0 == letter }) { out[i].1.append(name) } else { out.append((letter, [name])) }
+        }
+        return out
+    }
+
+    private func row(_ name: String) -> some View {
+        let on = picked.contains(name)
+        return Button {
+            if on { picked.removeAll { $0 == name } } else { picked.append(name) }
+        } label: {
+            HStack(spacing: 20) {
+                Image(systemName: "dumbbell.fill").font(.system(size: 20)).foregroundStyle(.wText2)
+                    .frame(width: 64, height: 56)
+                    .background(Palette.textPrimary.opacity(0.08), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+                    .accessibilityHidden(true)
+                Text(tr(name)).font(.system(size: 17, weight: .medium)).foregroundStyle(.wText)
+                Spacer()
+                Image(systemName: on ? "checkmark.circle.fill" : "circle")
+                    .font(.system(size: 24)).foregroundStyle(on ? Palette.recoveryHigh : Palette.textSecondary)
+                    .padding(.trailing, 10)
+            }
+            .padding(6)
+            .background(WCardFill(), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).stroke(on ? Palette.recoveryHigh : .clear, lineWidth: 1.5))
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(on ? .isSelected : [])
     }
 }
