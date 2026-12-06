@@ -28261,6 +28261,286 @@
           }
         }
       }
+    },
+    "AI settings": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "إعدادات الذكاء الاصطناعي"
+          }
+        }
+      }
+    },
+    "Account & settings": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الحساب والإعدادات"
+          }
+        }
+      }
+    },
+    "Activity settings": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "إعدادات النشاط"
+          }
+        }
+      }
+    },
+    "App settings": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "إعدادات التطبيق"
+          }
+        }
+      }
+    },
+    "App version: %@ (build %@)": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "إصدار التطبيق: %@ (بناء %@)"
+          }
+        }
+      }
+    },
+    "Appearance and Today": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "المظهر واليوم"
+          }
+        }
+      }
+    },
+    "Band alerts": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تنبيهات السوار"
+          }
+        }
+      }
+    },
+    "Customize journal": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "خصّص اليوميات"
+          }
+        }
+      }
+    },
+    "Cycle tracking adds a cycle card and calendar to Health, and lets Coach take your cycle into account. It stays on this iPhone.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تتبّع الدورة يضيف بطاقة الدورة والتقويم في الصحة، ويخلي المدرب ياخذ دورتك بعين الاعتبار. ويبقى على هذا الآيفون."
+          }
+        }
+      }
+    },
+    "Cycle tracking is for women. Set Sex to Female to turn it on.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تتبّع الدورة للنساء. اختاري الجنس أنثى لتشغيله."
+          }
+        }
+      }
+    },
+    "Data export": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تصدير البيانات"
+          }
+        }
+      }
+    },
+    "Device settings": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "إعدادات الجهاز"
+          }
+        }
+      }
+    },
+    "Hormonal insights": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "رؤى هرمونية"
+          }
+        }
+      }
+    },
+    "Integrations": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "التكاملات"
+          }
+        }
+      }
+    },
+    "Language preferences": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تفضيلات اللغة"
+          }
+        }
+      }
+    },
+    "My account": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "حسابي"
+          }
+        }
+      }
+    },
+    "Notifications": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الإشعارات"
+          }
+        }
+      }
+    },
+    "Nutrition goals": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أهداف التغذية"
+          }
+        }
+      }
+    },
+    "Privacy settings": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "إعدادات الخصوصية"
+          }
+        }
+      }
+    },
+    "Ramadan and Hijri": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "رمضان والهجري"
+          }
+        }
+      }
+    },
+    "Support": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الدعم"
+          }
+        }
+      }
+    },
+    "Track how your habits and choices affect your sleep, recovery and stress. Off hides My Journal from Today; your answers stay.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تابع كيف تأثر عاداتك واختياراتك على نومك وتعافيك وتوترك. الإيقاف يخفي يومياتي من اليوم، وإجاباتك تبقى."
+          }
+        }
+      }
+    },
+    "Tutorials": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الشروحات"
+          }
+        }
+      }
+    },
+    "Version, install and demo data": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الإصدار والتثبيت والبيانات التجريبية"
+          }
+        }
+      }
+    },
+    "WHOOP, Apple Health, Claude": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "WHOOP وApple Health وClaude"
+          }
+        }
+      }
+    },
+    "Wateen has no account and no server. Your band's data, scores, journal and workouts are worked out and stored on this iPhone. Backups and exports go only where you send them.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "وتين ما له حساب ولا خادم. بيانات سوارك ونتائجك ويومياتك وتمارينك تُحسب وتُحفظ على هذا الآيفون. والنسخ الاحتياطية والتصدير تروح بس للمكان اللي ترسلها له."
+          }
+        }
+      }
+    },
+    "When you use Coach, smart log or Generate with AI, the question goes to the AI you connected with your own key, and nothing else.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لما تستخدم المدرب أو التسجيل الذكي أو التوليد بالذكاء الاصطناعي، يروح سؤالك فقط للذكاء الاصطناعي اللي ربطته بمفتاحك."
+          }
+        }
+      }
+    },
+    "Your data stays on this iPhone": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "بياناتك تبقى على هذا الآيفون"
+          }
+        }
+      }
     }
   }
 }

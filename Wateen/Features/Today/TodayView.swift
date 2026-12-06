@@ -50,6 +50,7 @@ private struct TodayContent: View {
     @AppStorage(TodaySection.timeline.key) private var hideTimeline = true
     @AppStorage(DashStore.key) private var dashRaw = ""
     @AppStorage(HiddenMetrics.recoveryKey) private var hideRecovery = false
+    @AppStorage(TodaySection.journalKey) private var hideJournal = false
     @AppStorage(HiddenMetrics.weightKey) private var hideWeight = false
     @State private var showMeal = false
     @State private var showCaffeine = false
@@ -122,7 +123,7 @@ private struct TodayContent: View {
                     askBar.padding(.top, 17)
                     activitiesCard.padding(.top, 17)
                     tonightCard.padding(.top, 17)
-                    journalCard.padding(.top, 17)
+                    if !hideJournal { journalCard.padding(.top, 17) }
 
                     if !insights.baseline.isReady {
                         WSectionTitle(title: "Welcome to Wateen") { EmptyView() }.padding(.top, 27)
