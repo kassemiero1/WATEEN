@@ -17,6 +17,20 @@ Audit only. No app source was changed for this document. 5 Dec 2026, branch `cla
 
 Status: **Implemented** (structure and taps match) · **Partial** (exists, structure or taps differ) · **Missing** · **N/A** (WHOOP-only service; Wateen equivalent noted).
 
+
+## Progress, 6 Dec 2026 (branch `claude/brave-gauss-2pllkh`)
+Rebuilt in WHOOP's layout, Wateen's data and calculations unchanged, Arabic added for every new string:
+- **Home:** rings, insights stack, Tonight, Journal card, My Dashboard (rows now open their Trend view; HR zones and strength rows their zone trends; VO₂ max the Wateen Age page), sticky mini rings, Hide metrics.
+- **Sleep, Recovery, Strain, Stress Monitor, Health Monitor:** full pages, (i) sheets, Weekly Trends, Trend views. **Sleep debt** added as a Trend view metric (same per-night formula as Today's row).
+- **Sleep planner** (WHOOP-084), **Breathwork session details** (WHOOP-036…040, no WHOOP video or bio).
+- **Health tab** (orb, Lab results, Health and Stress Monitor cards), **Wateen Age / Healthspan** (orb, ruler, Pace of Aging gauge, Wateen's own explainers), **Calibration timeline**.
+- **Journal** (day pills, smart log Text/Talk, Behaviors, Done), **Coach chat** (WHOOP-002), **My memory**.
+- **Profile, Levels, Achievements.**
+- **Settings:** hub, App settings, Privacy, Tutorials, Journal settings, Hide metrics, Notifications (SCR-43), Data export (SCR-41), Heart rate settings (SCR-38), Device settings (Status/Advanced), Device & battery guide (SCR-30).
+- **New features (approved):** Strength Trainer (logged lifting never changes Strain), smart journal log, off-wrist reminder, Hide metrics.
+
+Still open: Nutrition and Lab restyle (Wateen-only screens), VO₂ max as a Trend metric (needs a stored history), non-activity stress excluding logged activities (a calculation change: needs Mazen's OK), Arabic VoiceOver for chart digits, and the reference gaps in section 11.
+
 ---
 
 ## 1. Home / Today (SCR-01, RSC-12, RSC-22, RSC-29, RSC-40)
