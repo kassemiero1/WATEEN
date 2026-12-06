@@ -210,16 +210,8 @@ struct SleepView: View {
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .principal) { Text("Today").homeCaps(14).accessibilityAddTraits(.isHeader) }
-            ToolbarItem(placement: .topBarTrailing) {
-                NavigationLink { SleepGuideView() } label: {
-                    Image(systemName: "info").font(.system(size: 15, weight: .semibold)).foregroundStyle(.wText2)
-                        .frame(width: 30, height: 30)
-                        .overlay(Circle().stroke(Palette.textSecondary, lineWidth: 1.5))
-                        .frame(width: 44, height: 44)
-                }
-                .accessibilityLabel(tr("About sleep"))
-            }
         }
+        .modifier(SleepGuideButton())
         .sheet(item: $info) { SleepInfoSheet(info: $0) }
         .pageCoach(.sleep)
         .onAppear { insights.refresh() }
@@ -361,6 +353,27 @@ struct SleepView: View {
                 .padding(16)
                 .background(WCardFill(), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
             }
+        }
+    }
+}
+
+/// WHOOP's plain outlined (i) at the top right, without iOS 26's glass capsule behind it.
+private struct SleepGuideButton: ViewModifier {
+    private var link: some View {
+        NavigationLink { SleepGuideView() } label: {
+            Image(systemName: "info").font(.system(size: 15, weight: .semibold)).foregroundStyle(.wText2)
+                .frame(width: 30, height: 30)
+                .overlay(Circle().stroke(Palette.textSecondary, lineWidth: 1.5))
+                .frame(width: 44, height: 44)
+        }
+        .accessibilityLabel(tr("About sleep"))
+    }
+
+    func body(content: Content) -> some View {
+        if #available(iOS 26, *) {
+            content.toolbar { ToolbarItem(placement: .topBarTrailing) { link }.sharedBackgroundVisibility(.hidden) }
+        } else {
+            content.toolbar { ToolbarItem(placement: .topBarTrailing) { link } }
         }
     }
 }
