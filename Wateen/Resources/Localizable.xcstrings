@@ -30511,6 +30511,136 @@
           }
         }
       }
+    },
+    "Looking Ahead": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "نظرة للأمام"
+          }
+        }
+      }
+    },
+    "Get Started": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ابدأ"
+          }
+        }
+      }
+    },
+    "Hide Get Started": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "إخفاء ابدأ"
+          }
+        }
+      }
+    },
+    "Pair your band": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اربط سوارك"
+          }
+        }
+      }
+    },
+    "Wear it day and night. Sleep, Recovery and Strain come from its heart rate.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "البسه ليل ونهار. النوم والتعافي والإجهاد تُحسب من نبض قلبك عليه."
+          }
+        }
+      }
+    },
+    "Pair band": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اربط السوار"
+          }
+        }
+      }
+    },
+    "Ready to get moving?": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "جاهز تتحرك؟"
+          }
+        }
+      }
+    },
+    "Start an activity and see its Strain build from your heart rate.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ابدأ نشاط وشوف إجهاده يرتفع من نبض قلبك."
+          }
+        }
+      }
+    },
+    "Unlock new potential": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "افتح إمكانيات جديدة"
+          }
+        }
+      }
+    },
+    "Bring in your Apple Health or WHOOP history so Wateen knows you sooner.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "استورد سجلك من Apple Health أو WHOOP عشان وتين يعرفك أسرع."
+          }
+        }
+      }
+    },
+    "Explore integrations": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "استكشف الربط"
+          }
+        }
+      }
+    },
+    "Personalization in progress": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "التخصيص جارٍ"
+          }
+        }
+      }
+    },
+    "As your band calibrates to your body, you'll gain more insight into your trends here.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مع تعوّد سوارك على جسمك، بتشوف هنا فهم أعمق لاتجاهاتك."
+          }
+        }
+      }
     }
   }
 }

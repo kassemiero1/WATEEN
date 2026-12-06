@@ -35,6 +35,7 @@ private struct TodayContent: View {
     @Environment(\.openCoach) private var openCoach
     @Query(sort: \IntakeEntry.date) private var entries: [IntakeEntry]
     @AppStorage(SettingsKey.waterGoal) private var waterGoal = 2500.0
+    @AppStorage("home.getStarted.hidden") private var getStartedHidden = false
     @AppStorage(SettingsKey.kcalGoal) private var kcalGoal = 2300.0
     @AppStorage(SettingsKey.proteinGoal) private var proteinGoal = 140.0
     @AppStorage(SettingsKey.featureCaffeine) private var showCaffeine_ = true
@@ -119,6 +120,10 @@ private struct TodayContent: View {
                     }
                     .padding(.top, insightStack.isEmpty ? 27 : 17)
 
+                    if !insights.baseline.isReady && !getStartedHidden {
+                        getStarted.padding(.top, 33)
+                    }
+
                     WSectionTitle(title: "My Day") { plusMenu(logger: logger) }.padding(.top, 33)
                     askBar.padding(.top, 17)
                     activitiesCard.padding(.top, 17)
@@ -126,7 +131,7 @@ private struct TodayContent: View {
                     if !hideJournal { journalCard.padding(.top, 17) }
 
                     if !insights.baseline.isReady {
-                        WSectionTitle(title: "Welcome to Wateen") { EmptyView() }.padding(.top, 27)
+                        WSectionTitle(title: "Looking Ahead") { EmptyView() }.padding(.top, 27)
                         calibrationCard.padding(.top, 8)
                     }
 
@@ -141,6 +146,15 @@ private struct TodayContent: View {
                         .buttonStyle(.plain)
                     }
                     .padding(.top, 26)
+                    if !insights.baseline.isReady {
+                        // REC-08: WHOOP's note while the band calibrates.
+                        VStack(alignment: .leading, spacing: 6) {
+                            Text("Personalization in progress").font(.system(size: 16, weight: .semibold)).foregroundStyle(.wText)
+                            Text("As your band calibrates to your body, you'll gain more insight into your trends here.")
+                                .font(.system(size: 15)).foregroundStyle(.wText2).fixedSize(horizontal: false, vertical: true)
+                        }
+                        .padding(.top, 6)
+                    }
                     VStack(spacing: 14) {
                         ForEach(DashStore.metrics.filter { !HiddenMetrics.hides($0, recoverySleep: hideRecovery, weight: hideWeight) }) { m in
                             switch m {
@@ -663,6 +677,63 @@ private struct TodayContent: View {
             }
         }
         .buttonStyle(.plain)
+    }
+
+    // MARK: Get started (REC-07, a new account's Home)
+
+    /// WHOOP's first-days cards, with Wateen's own things to do. Each card opens something real.
+    private var getStarted: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            WSectionTitle(title: "Get Started") {
+                Button { withAnimation { getStartedHidden = true } } label: {
+                    Image(systemName: "xmark").font(.system(size: 14, weight: .semibold)).foregroundStyle(.wText2)
+                        .frame(width: 36, height: 36).contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(tr("Hide Get Started"))
+            }
+            if !band.isPaired {
+                NavigationLink(value: HealthRoute.band) {
+                    startCard(title: "Pair your band", text: "Wear it day and night. Sleep, Recovery and Strain come from its heart rate.",
+                              link: "Pair band", outlined: true)
+                }
+                .buttonStyle(.plain)
+            }
+            Button { recording = true } label: {
+                startCard(title: "Ready to get moving?", text: "Start an activity and see its Strain build from your heart rate.",
+                          link: "Start activity", outlined: band.isPaired)
+            }
+            .buttonStyle(.plain)
+            NavigationLink { SettingsForm(page: .integrations) } label: {
+                startCard(title: "Unlock new potential", text: "Bring in your Apple Health or WHOOP history so Wateen knows you sooner.",
+                          link: "Explore integrations", outlined: false)
+            }
+            .buttonStyle(.plain)
+        }
+    }
+
+    private func startCard(title: String, text: String, link: String, outlined: Bool) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text(tr(title)).font(.system(size: 17, weight: .semibold)).foregroundStyle(.wText)
+            Text(tr(text)).font(.system(size: 15)).foregroundStyle(.wText2).lineSpacing(2)
+                .fixedSize(horizontal: false, vertical: true)
+            HStack(spacing: 6) {
+                Text(tr(link)).homeCaps(12, color: Palette.ai)
+                Image(systemName: "arrow.forward").font(.system(size: 12, weight: .bold)).foregroundStyle(Palette.ai)
+                    .flipsForRightToLeftLayoutDirection(true)
+            }
+            .padding(.top, 6)
+        }
+        .padding(.horizontal, 20).padding(.vertical, 20)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(WCardFill(), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+        .overlay {
+            if outlined {
+                RoundedRectangle(cornerRadius: 12, style: .continuous)
+                    .strokeBorder(LinearGradient(colors: CategoryGradient.ai, startPoint: .topLeading, endPoint: .bottomTrailing), lineWidth: 1.5)
+            }
+        }
+        .contentShape(Rectangle())
     }
 
     private var calibrationCard: some View {
