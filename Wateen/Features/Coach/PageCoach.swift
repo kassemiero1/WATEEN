@@ -171,11 +171,13 @@ struct CoachPill: View {
         Button(action: action) {
             if compact {
                 // WHOOP's round button in the corner, with Wateen's ring.
-                WateenMarkView(size: 34)
+                WateenMarkView(size: 38, gradient: true)
                     .frame(width: 64, height: 64)
-                    .modifier(GlassCapsule())
-                    .overlay(Capsule().strokeBorder(CategoryGradient.diagonal(CategoryGradient.ai).opacity(0.35), lineWidth: 1))
-                    .contentShape(Capsule())
+                    .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+                    .overlay(RoundedRectangle(cornerRadius: 22, style: .continuous)
+                        .stroke(LinearGradient(colors: [Color.white.opacity(0.28), Color(hex: 0x8C82FF).opacity(0.25)],
+                                               startPoint: .topLeading, endPoint: .bottomTrailing), lineWidth: 1))
+                    .contentShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
                     .frame(maxWidth: .infinity, alignment: .trailing)
                     .transition(.scale(scale: 0.6, anchor: .bottomTrailing).combined(with: .opacity))
             } else {

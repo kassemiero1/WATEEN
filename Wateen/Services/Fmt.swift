@@ -178,7 +178,8 @@ enum Fmt {
     static var locale: Locale { L10n.locale }
 
     static func time(_ date: Date) -> String {
-        date.formatted(Date.FormatStyle(date: .omitted, time: .shortened, locale: locale, calendar: calendar)).displayDigits
+        date.formatted(Date.FormatStyle(date: .omitted, time: .shortened, locale: locale, calendar: calendar))
+            .replacingOccurrences(of: "\u{202F}", with: " ").displayDigits
     }
     static func date(_ date: Date) -> String {
         date.formatted(Date.FormatStyle(date: .abbreviated, time: .omitted, locale: locale, calendar: calendar)).displayDigits

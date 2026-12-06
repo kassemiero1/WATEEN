@@ -52,11 +52,8 @@ struct StressHomeCard: View {
     }
 
     static func color(_ v: Double) -> Color {
-        switch StressMonitor.level(v) {
-        case .low: Palette.recoveryHigh
-        case .medium: Palette.recoveryHigh
-        case .high: Palette.caution
-        }
+        // Same as the Stress Monitor page, as on WHOOP: low blue, medium green, high orange.
+        StressColors.of(v)
     }
 }
 

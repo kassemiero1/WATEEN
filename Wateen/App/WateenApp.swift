@@ -138,7 +138,6 @@ struct Dock: View {
                         }
                         .foregroundStyle(on ? Palette.textPrimary : Palette.textSecondary)
                         .frame(maxWidth: .infinity, minHeight: 50)
-                        .background { if on { Capsule().fill(Palette.textPrimary.opacity(0.1)) } }
                         .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
@@ -151,11 +150,14 @@ struct Dock: View {
             .overlay(Capsule().stroke(Palette.separator, lineWidth: 1))
 
             Button(action: openCoach) {
-                WateenMarkView(size: 34)
+                // WHOOP's Coach key: a rounded square, the ring logo drawn in the AI gradient.
+                WateenMarkView(size: 38, gradient: true)
                     .foregroundStyle(Palette.textPrimary)
-                    .frame(width: 62, height: 62)
-                    .background(.ultraThinMaterial, in: Circle())
-                    .overlay(Circle().stroke(Color(hex: 0x8C82FF).opacity(0.35), lineWidth: 1))
+                    .frame(width: 64, height: 64)
+                    .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+                    .overlay(RoundedRectangle(cornerRadius: 22, style: .continuous)
+                        .stroke(LinearGradient(colors: [Color.white.opacity(0.28), Color(hex: 0x8C82FF).opacity(0.25)],
+                                               startPoint: .topLeading, endPoint: .bottomTrailing), lineWidth: 1))
             }
             .buttonStyle(.plain)
             .accessibilityLabel(tr("Coach"))

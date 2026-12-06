@@ -816,11 +816,9 @@ private struct TodayContent: View {
         Button { openCoach() } label: {
             HStack(spacing: 8) {
                 WateenMarkView(size: 20)
-                // Build 158's Coach bar line ("Recovery 64% today…") once there is a score.
-                Group {
-                    if insights.recovery != nil { Text(verbatim: CoachPage.today.teaser.displayDigits) } else { Text("Ask a question, get support…") }
-                }
-                .font(.system(size: 15.5)).foregroundStyle(.wText).lineLimit(2)
+                // WHOOP's one quiet line; Coach opens with today's summary.
+                Text("Ask a question, get support…")
+                    .font(.system(size: 15.5)).foregroundStyle(.wText).lineLimit(1)
                 Spacer()
                 Image(systemName: "chevron.forward").font(.system(size: 15, weight: .medium)).foregroundStyle(.wText2)
             }
@@ -838,7 +836,7 @@ private struct TodayContent: View {
                     Text("Today's activities").homeCaps(11.3)
                     Spacer()
                     NavigationLink(value: HealthRoute.strain) {
-                        Image(systemName: "arrow.up.right.and.arrow.down.left").font(.system(size: 15, weight: .regular)).foregroundStyle(.wText2)
+                        Image(systemName: "arrow.down.left.and.arrow.up.right").font(.system(size: 15, weight: .regular)).foregroundStyle(.wText2)
                             .frame(width: 30, height: 16).contentShape(Rectangle().inset(by: -8))
                     }
                     .buttonStyle(.plain)
@@ -849,6 +847,14 @@ private struct TodayContent: View {
                     NavigationLink(value: HealthRoute.sleep) {
                         activityRow(symbol: "moon.fill", tint: Palette.sleep, value: Fmt.clock(minutes: n.asleepMinutes),
                                     title: tr("Sleep"), times: "\(n.inBed.wTime)\n\(n.outOfBed.wTime)", tag: nil)
+                    }
+                    .buttonStyle(.plain)
+                }
+                // WHOOP lists a nap under the night, with its own reclining icon.
+                if let nap = insights.nap, Fmt.calendar.isDateInToday(nap.end) {
+                    NavigationLink(value: HealthRoute.sleep) {
+                        activityRow(symbol: "chair.lounge.fill", tint: Palette.sleep, value: Fmt.clock(minutes: nap.minutes),
+                                    title: tr("Nap"), times: "\(nap.start.wTime)\n\(nap.end.wTime)", tag: nil)
                     }
                     .buttonStyle(.plain)
                 }
@@ -869,7 +875,7 @@ private struct TodayContent: View {
                     }
                     .buttonStyle(.plain)
                 }
-                if insights.night == nil && insights.workouts.isEmpty && todayManual.isEmpty {
+                if insights.night == nil && insights.nap == nil && insights.workouts.isEmpty && todayManual.isEmpty {
                     PendingNote(text: "Workouts are detected from heart rate and steps, and named by type. You can also add one or start one live.")
                         .padding(.horizontal, 4)
                 }

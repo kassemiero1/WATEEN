@@ -188,7 +188,7 @@ struct Flame: View {
     var lit = true
     var body: some View {
         ZStack {
-            FlameShape().fill(LinearGradient(colors: lit ? [Color(hex: 0xFFD45A), Color(hex: 0xFF7A1A)] : [Color(hex: 0xB9BEC3), Color(hex: 0x6B7076)],
+            FlameShape().fill(LinearGradient(colors: lit ? [Color(hex: 0xF7D894), Color(hex: 0xD8932F)] : [Color(hex: 0xB9BEC3), Color(hex: 0x6B7076)],
                                              startPoint: .top, endPoint: .bottom))
             FlameShape().fill(Color.white.opacity(0.35)).scaleEffect(0.42, anchor: .bottom)
         }
