@@ -24317,7 +24317,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "إجهاد عالٍ أثناء النوم"
+            "value": "توتر عالٍ أثناء النوم"
           }
         }
       }
@@ -24487,7 +24487,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "الإجهاد أثناء النوم"
+            "value": "التوتر أثناء النوم"
           }
         }
       }
@@ -24507,7 +24507,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "الإجهاد أثناء النوم يحتاج خط الأساس لتقلب نبضك، وهذا ياخذ كم ليلة مع السوار."
+            "value": "التوتر أثناء النوم يحتاج خط الأساس لتقلب نبضك، وهذا ياخذ كم ليلة مع السوار."
           }
         }
       }
@@ -24517,7 +24517,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "الإجهاد خلال الليل"
+            "value": "التوتر خلال الليل"
           }
         }
       }
@@ -24587,7 +24587,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "وش هو الإجهاد أثناء النوم؟"
+            "value": "وش هو التوتر أثناء النوم؟"
           }
         }
       }
@@ -24697,7 +24697,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "كم من الليل قضى جسمك في إجهاد عالٍ (من 2 إلى 3 على مقياس وتين من 0 إلى 3)."
+            "value": "كم من الليل قضى جسمك في توتر عالٍ (من 2 إلى 3 على مقياس وتين من 0 إلى 3)."
           }
         }
       }
@@ -24727,7 +24727,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "رقم واحد يوضح كم جهّزك نوم البارحة، مبني على كم نمت مقابل احتياجك، وكم كانت أوقاتك منتظمة، وكم من وقتك في السرير كنت نايم. والإجهاد العالي أثناء النوم يظهر جنبه."
+            "value": "رقم واحد يوضح كم جهّزك نوم البارحة، مبني على كم نمت مقابل احتياجك، وكم كانت أوقاتك منتظمة، وكم من وقتك في السرير كنت نايم. والتوتر العالي أثناء النوم يظهر جنبه."
           }
         }
       }
@@ -24767,7 +24767,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "كم من الليل كان جسمك في إجهاد عالٍ."
+            "value": "كم من الليل كان جسمك في توتر عالٍ."
           }
         }
       }
@@ -25028,6 +25028,276 @@
           "stringUnit": {
             "state": "translated",
             "value": "بعدها %lld ملاحظات ثانية"
+          }
+        }
+      }
+    },
+    "Total day": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اليوم كامل"
+          }
+        }
+      }
+    },
+    "Non activity": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "خارج النشاط"
+          }
+        }
+      }
+    },
+    "Total day stress": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "توتر اليوم كامل"
+          }
+        }
+      }
+    },
+    "Non activity stress": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "التوتر خارج النشاط"
+          }
+        }
+      }
+    },
+    "Stress through the whole day, sleep and activities included.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "التوتر طول اليوم، مع النوم والأنشطة."
+          }
+        }
+      }
+    },
+    "Stress outside workouts and sleep.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "التوتر خارج التمارين والنوم."
+          }
+        }
+      }
+    },
+    "Stress while you slept.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "التوتر وأنت نايم."
+          }
+        }
+      }
+    },
+    "Day average": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "متوسط اليوم"
+          }
+        }
+      }
+    },
+    "Zoom in": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تكبير"
+          }
+        }
+      }
+    },
+    "Sessions": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الجلسات"
+          }
+        }
+      }
+    },
+    "Hide": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "إخفاء"
+          }
+        }
+      }
+    },
+    "Stress settings": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "إعدادات التوتر"
+          }
+        }
+      }
+    },
+    "%@ in high stress": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ في توتر عالٍ"
+          }
+        }
+      }
+    },
+    "stress": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "توتر"
+          }
+        }
+      }
+    },
+    "vs. previous 7 days": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مقارنة بالـ 7 أيام اللي قبل"
+          }
+        }
+      }
+    },
+    "See trends": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "شوف الاتجاهات"
+          }
+        }
+      }
+    },
+    "Raises alertness": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يرفع التركيز"
+          }
+        }
+      }
+    },
+    "Lowers stress": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يخفف التوتر"
+          }
+        }
+      }
+    },
+    "Show How it works": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اعرض «كيف يشتغل»"
+          }
+        }
+      }
+    },
+    "Avg. high stress": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "متوسط التوتر العالي"
+          }
+        }
+      }
+    },
+    "hr": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "س"
+          }
+        }
+      }
+    },
+    "W": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أ"
+          }
+        }
+      }
+    },
+    "M": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ش"
+          }
+        }
+      }
+    },
+    "You spent an average of %@ a day in high stress this month.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "قضيت بالمتوسط %@ باليوم في توتر عالٍ هالشهر."
+          }
+        }
+      }
+    },
+    "You spent an average of %@ a day in high stress this week.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "قضيت بالمتوسط %@ باليوم في توتر عالٍ هالأسبوع."
+          }
+        }
+      }
+    },
+    "Trend view": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "عرض الاتجاه"
+          }
+        }
+      }
+    },
+    "Time in each stress level per day": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الوقت في كل مستوى توتر لكل يوم"
           }
         }
       }
