@@ -98,6 +98,8 @@ final class ArabicAuditTests: XCTestCase {
         ("settingsNutrition", ["-wateen.ui.screen", "settingsNutrition"]),
         ("settingsAbout", ["-wateen.ui.screen", "settingsAbout"]),
         ("notificationsPage", ["-wateen.ui.screen", "notificationsPage"]),
+        ("settingsLanguage", ["-wateen.ui.screen", "settingsLanguage"]),
+        ("settingsRamadan", ["-wateen.ui.screen", "settingsRamadan"]),
         ("dataExport", ["-wateen.ui.screen", "dataExport"]),
         ("heartZones", ["-wateen.ui.screen", "heartZones"]),
         ("deviceGuide", ["-wateen.ui.screen", "deviceGuide"]),

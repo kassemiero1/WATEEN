@@ -2,13 +2,13 @@ import UserNotifications
 import SwiftUI
 import WateenCore
 
-/// The controls behind each Settings row. They use the native grouped form: a utility
-/// screen, where the system look is the most familiar and accessible.
+/// The controls behind each Settings row, laid out in WHOOP's settings style.
 struct SettingsForm: View {
     enum Page: String {
         case account = "My account", integrations = "Integrations", notifications = "Notifications", language = "Language preferences"
         case export = "Data export", personalise = "Appearance and Today", nutrition = "Nutrition goals", ramadan = "Ramadan and Hijri"
         case about = "About", hormonal = "Hormonal insights", backup = "Backup and restore"
+        case claude = "Claude", appleHealth = "Apple Health"
     }
     let page: Page
     @Environment(\.dismiss) private var dismiss
@@ -63,106 +63,254 @@ struct SettingsForm: View {
         }
     }
 
+    // WHOOP's settings style (SCR-37…45) for every page; the few that are built from
+    // iOS form sections (backup, Claude, Apple Health) keep a styled form.
     var body: some View {
+        switch page {
+        case .account: accountPage
+        case .integrations: integrationsPage
+        case .language: languagePage
+        case .personalise: personalisePage
+        case .nutrition: nutritionPage
+        case .ramadan: ramadanPage
+        case .about: aboutPage
+        case .hormonal: hormonalPage
+        case .notifications: NotificationsView()
+        case .export, .backup, .claude, .appleHealth: formPage
+        }
+    }
+
+    // MARK: My account
+
+    private var accountPage: some View {
+        WSettingsPage(title: page.rawValue) {
+            WFieldRow(title: "First name", text: $name, placeholder: "Your first name")
+            WMenuRow(title: "Sex", selection: $sex, options: [(Sex.unset, "Not set"), (Sex.man, "Male"), (Sex.woman, "Female")])
+            if sex == .woman { WToggleRow(title: "Cycle tracking", isOn: $cycle) }
+            WToggleRow(title: "Caffeine", isOn: $caffeine)
+            WToggleRow(title: "Hijri date", isOn: $hijri)
+
+            WSettingsGroup(title: "Body and calories") {
+                WStepRow(title: "Born in", int: $birthYear, range: 1930...2015) { String($0) }
+                WStepRow(title: "Height", value: $heightCm, range: 120...230) { tr("%lld cm", Int($0)) }
+                WStepRow(title: "Weight", value: $weightKg, range: 35...220) { tr("%lld kg", Int($0)) }
+                WMenuRow(title: "Activity", selection: $activity, options: ActivityLevel.allCases.map { ($0, $0.title) })
+                WMenuRow(title: "Goal", selection: $goal, options: WeightGoal.allCases.map { ($0, $0.title) })
+            }
+            VStack(alignment: .leading, spacing: 10) {
+                WOutlinedPill(title: tr("Use %lld kcal · %lld g protein", Int(target.kcal), Int(target.proteinG)), color: Palette.recoveryHigh) {
+                    // Keep within the steppers' ranges so the first tap doesn't jump.
+                    kcalGoal = min(max(target.kcal, 1200), 4500); proteinGoal = min(max(target.proteinG, 40), 300)
+                    carbsGoal = min(max(target.carbsG, 50), 500); fatGoal = min(max(target.fatG, 20), 200)
+                }
+                .disabled(sex == .unset).opacity(sex == .unset ? 0.4 : 1)
+                WSettingsNote(text: sex == .unset ? "Set Sex above for an accurate target."
+                              : tr(goal.detail) + " " + tr("Mifflin-St Jeor resting energy (%lld kcal) times your activity, then adjusted for your goal. Carbs %lld g and fat %lld g fill the rest.", Int(target.restingKcal), Int(target.carbsG), Int(target.fatG)))
+            }
+            darkPill("Run setup again") { onboarded = false; dismiss() }.padding(.top, 8)
+        }
+    }
+
+    // MARK: Integrations
+
+    private var integrationsPage: some View {
+        WSettingsPage(title: page.rawValue) {
+            VStack(spacing: 12) {
+                SettingsRow(title: "Claude", detail: "Ask Claude about your data", symbol: "sparkles") { SettingsForm(page: .claude) }
+                SettingsRow(title: "Apple Health", detail: healthSync ? "On" : "Off", symbol: "heart.text.square") { SettingsForm(page: .appleHealth) }
+                SettingsRow(title: "Import from Whoop", detail: whoopStamp >= 0 && BandStore.shared.savedImport() == nil ? nil : "Imported", symbol: "square.and.arrow.down") { WhoopImportView() }
+                SettingsRow(title: "Import from Apple Health", detail: BandStore.shared.hasAppleImport ? "Imported" : nil, symbol: "clock.arrow.circlepath") { AppleHealthImportView() }
+            }
+            WSettingsNote(text: "Moving from the Whoop app, or have years of sleep in Apple Health? Bring your history over from their data exports.")
+        }
+    }
+
+    // MARK: Language
+
+    private var languagePage: some View {
+        WSettingsPage(title: page.rawValue) {
+            Menu {
+                Picker(tr("Language"), selection: Binding(get: { AppLanguage.resolved(raw: language.rawValue) },
+                                                          set: { language = $0; AppLanguage.current = $0; languageChanged = true })) {
+                    ForEach(AppLanguage.choices) { Text(verbatim: $0.nativeName).tag($0) }
+                }
+            } label: {
+                WValueBox(title: "Language") {
+                    HStack(spacing: 6) {
+                        Text(verbatim: AppLanguage.resolved(raw: language.rawValue).nativeName).font(.system(size: 16, weight: .medium)).foregroundStyle(.wText)
+                        Image(systemName: "chevron.up.chevron.down").font(.system(size: 12, weight: .semibold)).foregroundStyle(.wText2)
+                    }
+                }
+            }
+            .buttonStyle(.plain)
+            // Arabic-Indic digits only make sense in Arabic; English always uses 123.
+            if AppLanguage.resolved(raw: language.rawValue) == .arabic {
+                WSettingsGroup(title: "Digits") {
+                    HStack(spacing: 10) {
+                        ForEach(AppDigits.allCases) { d in
+                            Button { digitsRaw = d.rawValue } label: {
+                                // The samples are verbatim so they never get converted.
+                                Text(verbatim: d.sample).font(.system(size: 17, weight: .semibold)).foregroundStyle(.wText)
+                                    .frame(maxWidth: .infinity, minHeight: 52)
+                                    .background(wSettingsFill, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                                    .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous)
+                                        .stroke(digitsRaw == d.rawValue ? Palette.recoveryHigh : .clear, lineWidth: 2))
+                            }
+                            .buttonStyle(.plain)
+                            .accessibilityLabel(tr(d == .arabic ? "Arabic digits" : "Western digits"))
+                            .accessibilityAddTraits(digitsRaw == d.rawValue ? .isSelected : [])
+                        }
+                    }
+                }
+            }
+            WSettingsNote(text: languageChanged ? "Done. A few system texts, like Siri and notifications, switch the next time you open Wateen." : "Arabic switches the whole app to right-to-left, and lets you pick how numbers look.")
+        }
+    }
+
+    // MARK: Appearance and Today
+
+    private var personalisePage: some View {
+        WSettingsPage(title: page.rawValue) {
+            VStack(spacing: 12) {
+                SettingsRow(title: "Customise Today", symbol: "rectangle.3.group") { TodayLayoutView() }
+                SettingsRow(title: "Sleep goal and wake times", symbol: "bed.double") { SleepGoalView() }
+            }
+            WOutlinedPill(title: tipsReset ? "Page tips will show again" : "Show page tips again") { CoachPage.resetTips(); tipsReset = true }
+                .disabled(tipsReset)
+            WSettingsGroup(title: "Appearance") {
+                HStack(spacing: 10) {
+                    ForEach(Appearance.allCases) { a in
+                        Button { appearance = a } label: {
+                            Text(tr(a.title)).homeCaps(12)
+                                .frame(maxWidth: .infinity, minHeight: 48)
+                                .background(wSettingsFill, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                                .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous)
+                                    .stroke(appearance == a ? Palette.recoveryHigh : .clear, lineWidth: 2))
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityAddTraits(appearance == a ? .isSelected : [])
+                    }
+                }
+            }
+            WSettingsGroup(title: "App icon", note: iconError ? "iOS didn't allow the icon change. Try again." : "Automatic follows your iPhone's light or dark icon style.") {
+                HStack(spacing: 12) {
+                    ForEach(AppIconChoice.allCases) { choice in
+                        Button {
+                            let previous = appIcon
+                            appIcon = choice
+                            Task {
+                                let ok = await AppIconChoice.apply(choice)
+                                iconError = !ok
+                                if !ok { appIcon = previous }   // don't keep a choice iOS refused
+                            }
+                        } label: {
+                            VStack(spacing: 8) {
+                                Image(decorative: choice.preview)
+                                    .resizable()
+                                    .frame(width: 60, height: 60)
+                                    .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+                                    .overlay {
+                                        RoundedRectangle(cornerRadius: 14, style: .continuous)
+                                            .strokeBorder(appIcon == choice ? Palette.recoveryHigh : Palette.separator, lineWidth: appIcon == choice ? 2.5 : 1)
+                                    }
+                                Text(tr(choice.title)).homeCaps(10.5, color: appIcon == choice ? Palette.textPrimary : Palette.textSecondary)
+                            }
+                            .frame(maxWidth: .infinity).padding(.vertical, 14)
+                            .background(wSettingsFill, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityAddTraits(appIcon == choice ? .isSelected : [])
+                    }
+                }
+            }
+        }
+    }
+
+    // MARK: Nutrition goals
+
+    private var nutritionPage: some View {
+        WSettingsPage(title: page.rawValue) {
+            WSettingsGroup(title: "Food") {
+                WStepRow(title: "Daily calories", value: $kcalGoal, range: 1200...4500, step: 50) { Fmt.kcal($0) }
+                WStepRow(title: "Protein", value: $proteinGoal, range: 40...300, step: 5) { Fmt.grams($0) }
+                WStepRow(title: "Carbs", value: $carbsGoal, range: 50...500, step: 10) { Fmt.grams($0) }
+                WStepRow(title: "Fat", value: $fatGoal, range: 20...200, step: 5) { Fmt.grams($0) }
+            }
+            WSettingsGroup(title: "Water") {
+                WStepRow(title: "Daily water goal", value: $waterGoal, range: 1000...5000, step: 250) { Fmt.water($0) }
+            }
+            WSettingsGroup(title: "Caffeine", note: "Most adults clear half their caffeine in about 5 hours, but it ranges from 3 to 7. Once the band is paired, Wateen can learn yours from sleep data.") {
+                WStepRow(title: "Caffeine half-life", value: $halfLife, range: 3...8, step: 0.5) { Fmt.duration(hours: $0) }
+                WStepRow(title: "Sleep-friendly level", value: $threshold, range: 20...150, step: 10) { Fmt.mg($0) }
+            }
+        }
+    }
+
+    // MARK: Ramadan and Hijri
+
+    private var ramadanPage: some View {
+        WSettingsPage(title: page.rawValue) {
+            WSettingsGroup(title: "Ramadan", note: "Automatic turns on with the Hijri month. Set the times from your local mosque; iftar follows Riyadh sunset until you change it.") {
+                WMenuRow(title: "Ramadan mode", selection: $ramadanMode, options: RamadanMode.allCases.map { ($0, $0.title) })
+                WValueBox(title: "Suhoor ends") { TimeField("Suhoor ends", date: timeBinding($suhoorEnd) { RamadanSchedule.suhoorEnd }, labelsHidden: true) }
+                WValueBox(title: "Iftar") { TimeField("Iftar", date: timeBinding($iftarTime) { RamadanSchedule.iftar() }, labelsHidden: true) }
+                if iftarTime >= 0 {
+                    WOutlinedPill(title: "Use sunset in Riyadh for iftar") { iftarTime = -1 }
+                }
+            }
+            WSettingsGroup(title: "Hijri date", note: "Based on the Umm al-Qura calendar. Adjust if your country follows a local moon sighting.") {
+                WStepRow(title: "Adjustment", int: $hijriAdjustment, range: -2...2) { v in
+                    v == 0 ? tr("None") : (v > 0 ? "+" : "−") + tr(abs(v) == 1 ? "%lld day" : "%lld days", abs(v))
+                }
+            }
+        }
+    }
+
+    // MARK: About
+
+    private var aboutPage: some View {
+        WSettingsPage(title: page.rawValue) {
+            WInfoRow(title: "Version", value: SettingsView.version)
+            WInfoRow(title: "Build", value: SettingsView.build)
+            if let expiry = SigningExpiry.expiry {
+                VStack(alignment: .leading, spacing: 8) {
+                    Text(tr("Reinstall with iloader-health by %@", expiry.wFormatted(.dateTime.weekday(.wide).day().month(.abbreviated).hour().minute())))
+                        .font(.system(size: 16, weight: .semibold))
+                        .foregroundStyle(expiry.timeIntervalSinceNow < 86_400 ? Palette.caution : Palette.textPrimary)
+                    WSettingsNote(text: "Free Apple ID installs stop opening after 7 days. You'll get a reminder a day before.")
+                }
+                .padding(18).frame(maxWidth: .infinity, alignment: .leading)
+                .background(wSettingsFill, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+            }
+            WSettingsNote(text: "Wateen is open source. Everything is computed and stored on this iPhone.")
+            DemoToggleRow()
+        }
+    }
+
+    // MARK: Hormonal insights (SCR-44)
+
+    private var hormonalPage: some View {
+        WSettingsPage(title: page.rawValue) {
+            WMenuRow(title: "Sex", selection: $sex, options: [(Sex.unset, "Not set"), (Sex.man, "Male"), (Sex.woman, "Female")])
+            if sex == .woman {
+                WToggleRow(title: "Hormonal insights", isOn: $cycle,
+                           note: "Cycle tracking adds a cycle card and calendar to Health, and lets Coach take your cycle into account.")
+            } else {
+                WSettingsNote(text: "Cycle tracking is for women. Set Sex to Female to turn it on.")
+            }
+            VStack(alignment: .leading, spacing: 8) {
+                Text("Privacy").font(.system(size: 19, weight: .semibold)).foregroundStyle(.wText)
+                WSettingsNote(text: "Your cycle data stays on this iPhone. Turning this off hides it; Data export and Backup include it.")
+            }
+            .padding(.top, 10)
+        }
+    }
+
+    // MARK: Pages still built from form sections
+
+    private var formPage: some View {
         Form {
             switch page {
-            case .account:
-                Section("You") {
-                    TextField("Your first name", text: $name)
-                        .textContentType(.givenName)
-                    Picker("Sex", selection: $sex) {
-                        Text("Not set").tag(Sex.unset)
-                        Text("Male").tag(Sex.man)
-                        Text("Female").tag(Sex.woman)
-                    }
-                    if sex == .woman { Toggle("Cycle tracking", isOn: $cycle) }
-                    Toggle("Caffeine", isOn: $caffeine)
-                    Toggle("Hijri date", isOn: $hijri)
-                    Button("Run setup again") { onboarded = false; dismiss() }
-                }
-
-                Section {
-                    Stepper(value: $birthYear, in: 1930...2015) { LabeledContent("Born in", value: String(birthYear).displayDigits) }
-                    Stepper(value: $heightCm, in: 120...230) { LabeledContent("Height", value: tr("%lld cm", Int(heightCm))) }
-                    Stepper(value: $weightKg, in: 35...220) { LabeledContent("Weight", value: tr("%lld kg", Int(weightKg))) }
-                    Picker("Activity", selection: $activity) {
-                        ForEach(ActivityLevel.allCases) { Text(tr($0.title)).tag($0) }
-                    }
-                    Picker("Goal", selection: $goal) {
-                        ForEach(WeightGoal.allCases) { Text(tr($0.title)).tag($0) }
-                    }
-                    Button(tr("Use %lld kcal · %lld g protein", Int(target.kcal), Int(target.proteinG))) {
-                        // Keep within the steppers' ranges so the first tap doesn't jump.
-                        kcalGoal = min(max(target.kcal, 1200), 4500); proteinGoal = min(max(target.proteinG, 40), 300)
-                        carbsGoal = min(max(target.carbsG, 50), 500); fatGoal = min(max(target.fatG, 20), 200)
-                    }
-                    .disabled(sex == .unset)
-                    if sex == .unset {
-                        Text("Set Sex above for an accurate target.").font(.caption).foregroundStyle(.wText2)
-                    }
-                } header: {
-                    Text("Body and calories")
-                } footer: {
-                    Text(tr(goal.detail) + " " + tr("Mifflin-St Jeor resting energy (%lld kcal) times your activity, then adjusted for your goal. Carbs %lld g and fat %lld g fill the rest.", Int(target.restingKcal), Int(target.carbsG), Int(target.fatG)))
-                }
-
-            case .integrations:
-                ClaudeSection()
-
-                Section {
-                    NavigationLink { WhoopImportView() } label: {
-                        HStack {
-                            Label("Import from Whoop", systemImage: "square.and.arrow.down")
-                            Spacer()
-                            Text(whoopStamp >= 0 && BandStore.shared.savedImport() == nil ? "" : tr("Imported")).foregroundStyle(.secondary)
-                        }
-                    }
-                    NavigationLink { AppleHealthImportView() } label: {
-                        HStack {
-                            Label("Import from Apple Health", systemImage: "heart.text.square")
-                            Spacer()
-                            Text(!BandStore.shared.hasAppleImport ? "" : tr("Imported")).foregroundStyle(.secondary)
-                        }
-                    }
-                } footer: {
-                    Text("Moving from the Whoop app, or have years of sleep in Apple Health? Bring your history over from their data exports.")
-                }
-
-                AppleHealthSection(note: $healthNote, weightKg: $weightKg, heightCm: $heightCm)
-
-            case .notifications:
-                Section {
-                    Toggle("Recovery ready", isOn: $recoveryReady)
-                        .onChange(of: recoveryReady) {
-                            if recoveryReady {
-                                UNUserNotificationCenter.current().requestAuthorization(options: [.alert]) { _, _ in }
-                            }
-                        }
-                } header: {
-                    Text("Morning notification")
-                } footer: {
-                    Text("One quiet notification when last night has synced and your recovery is scored.")
-                }
-
-            case .language:
-                Section {
-                    Picker("Language", selection: Binding(get: { AppLanguage.resolved(raw: language.rawValue) },
-                                                          set: { language = $0; AppLanguage.current = $0; languageChanged = true })) {
-                        ForEach(AppLanguage.choices) { Text(verbatim: $0.nativeName).tag($0) }
-                    }
-                    // Arabic-Indic digits only make sense in Arabic; English always uses 123.
-                    if AppLanguage.resolved(raw: language.rawValue) == .arabic {
-                        Picker("Digits", selection: Binding(get: { AppDigits(rawValue: digitsRaw) ?? .western }, set: { digitsRaw = $0.rawValue })) {
-                            // The samples are verbatim so they never get converted.
-                            ForEach(AppDigits.allCases) { Text(verbatim: $0.sample).accessibilityLabel(tr($0 == .arabic ? "Arabic digits" : "Western digits")).tag($0) }
-                        }
-                    }
-                } header: {
-                    Text("Language")
-                } footer: {
-                    Text(tr(languageChanged ? "Done. A few system texts, like Siri and notifications, switch the next time you open Wateen." : "Arabic switches the whole app to right-to-left, and lets you pick how numbers look."))
-                }
-
             case .export:
                 Section {
                     CSVExportRow()
@@ -172,148 +320,19 @@ struct SettingsForm: View {
                 BackupSection()
             case .backup:
                 BackupSection()
-            case .personalise:
-                Section {
-                    NavigationLink { TodayLayoutView() } label: { Label(tr("Customise Today"), systemImage: "rectangle.3.group") }
-                    NavigationLink { SleepGoalView() } label: { Label(tr("Sleep goal and wake times"), systemImage: "bed.double") }
-                    Button { CoachPage.resetTips(); tipsReset = true } label: {
-                        Label { Text(tr(tipsReset ? "Page tips will show again" : "Show page tips again")) } icon: { Image(systemName: "lightbulb").accessibilityHidden(true) }
-                    }
-                    .disabled(tipsReset)
-                } header: { Text("Personalise") }
-                Section("Appearance") {
-                    Picker("Theme", selection: $appearance) {
-                        ForEach(Appearance.allCases) { Text(tr($0.title)).tag($0) }
-                    }
-                    .pickerStyle(.segmented)
-                    .listRowBackground(Color.clear)
-                    .listRowInsets(EdgeInsets())
-                }
-
-                Section {
-                    HStack(spacing: Spacing.m) {
-                        ForEach(AppIconChoice.allCases) { choice in
-                            Button {
-                                let previous = appIcon
-                                appIcon = choice
-                                Task {
-                                    let ok = await AppIconChoice.apply(choice)
-                                    iconError = !ok
-                                    if !ok { appIcon = previous }   // don't keep a choice iOS refused
-                                }
-                            } label: {
-                                VStack(spacing: 6) {
-                                    Image(decorative: choice.preview)
-                                        .resizable()
-                                        .frame(width: 60, height: 60)
-                                        .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
-                                        .overlay {
-                                            RoundedRectangle(cornerRadius: 14, style: .continuous)
-                                                .strokeBorder(appIcon == choice ? Palette.brand : Palette.separator, lineWidth: appIcon == choice ? 2.5 : 1)
-                                        }
-                                    Text(tr(choice.title)).font(.caption.weight(.semibold))
-                                        .foregroundStyle(appIcon == choice ? Palette.brand : Palette.textSecondary)
-                                }
-                                .frame(maxWidth: .infinity)
-                            }
-                            .buttonStyle(.plain)
-                            .accessibilityAddTraits(appIcon == choice ? .isSelected : [])
-                        }
-                    }
-                    .padding(.vertical, 6)
-                } header: {
-                    Text("App icon")
-                } footer: {
-                    Text(tr(iconError ? "iOS didn't allow the icon change. Try again." : "Automatic follows your iPhone's light or dark icon style."))
-                }
-
-            case .nutrition:
-                Section {
-                    Stepper(value: $waterGoal, in: 1000...5000, step: 250) {
-                        LabeledContent("Daily water goal", value: Fmt.water(waterGoal))
-                    }
-                    Stepper(value: $halfLife, in: 3...8, step: 0.5) {
-                        LabeledContent("Caffeine half-life", value: Fmt.duration(hours: halfLife))
-                    }
-                    Stepper(value: $threshold, in: 20...150, step: 10) {
-                        LabeledContent("Sleep-friendly level", value: Fmt.mg(threshold))
-                    }
-                    Stepper(value: $kcalGoal, in: 1200...4500, step: 50) {
-                        LabeledContent("Daily calories", value: Fmt.kcal(kcalGoal))
-                    }
-                    Stepper(value: $proteinGoal, in: 40...300, step: 5) {
-                        LabeledContent("Protein", value: Fmt.grams(proteinGoal))
-                    }
-                    Stepper(value: $carbsGoal, in: 50...500, step: 10) {
-                        LabeledContent("Carbs", value: Fmt.grams(carbsGoal))
-                    }
-                    Stepper(value: $fatGoal, in: 20...200, step: 5) {
-                        LabeledContent("Fat", value: Fmt.grams(fatGoal))
-                    }
-                } header: {
-                    Text("Nutrition")
-                } footer: {
-                    Text(tr("Most adults clear half their caffeine in about 5 hours, but it ranges from 3 to 7. Once the band is paired, Wateen can learn yours from sleep data."))
-                }
-
-            case .ramadan:
-                Section {
-                    Picker("Ramadan mode", selection: $ramadanMode) {
-                        ForEach(RamadanMode.allCases) { Text(tr($0.title)).tag($0) }
-                    }
-                    TimeField("Suhoor ends", date: timeBinding($suhoorEnd) { RamadanSchedule.suhoorEnd })
-                    TimeField("Iftar", date: timeBinding($iftarTime) { RamadanSchedule.iftar() })
-                    if iftarTime >= 0 {
-                        Button("Use sunset in Riyadh for iftar") { iftarTime = -1 }
-                    }
-                } header: {
-                    Text("Ramadan")
-                } footer: {
-                    Text("Automatic turns on with the Hijri month. Set the times from your local mosque; iftar follows Riyadh sunset until you change it.")
-                }
-
-                Section {
-                    Stepper(value: $hijriAdjustment, in: -2...2) {
-                        LabeledContent("Adjustment", value: hijriAdjustment == 0 ? tr("None") : (hijriAdjustment > 0 ? "+" : "−") + tr(abs(hijriAdjustment) == 1 ? "%lld day" : "%lld days", abs(hijriAdjustment)))
-                    }
-                } header: {
-                    Text("Hijri date")
-                } footer: {
-                    Text("Based on the Umm al-Qura calendar. Adjust if your country follows a local moon sighting.")
-                }
-
-            case .about:
-                Section("About") {
-                    LabeledContent("Version", value: (Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "—").displayDigits)
-                    if let expiry = SigningExpiry.expiry {
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(tr("Reinstall with iloader-health by %@", expiry.wFormatted(.dateTime.weekday(.wide).day().month(.abbreviated).hour().minute())))
-                                .foregroundStyle(expiry.timeIntervalSinceNow < 86_400 ? Palette.caution : Palette.textPrimary)
-                            Text(tr("Free Apple ID installs stop opening after 7 days. You'll get a reminder a day before."))
-                                .font(.footnote).foregroundStyle(.secondary)
-                        }
-                    }
-                    Text("Wateen is open source. Everything is computed and stored on this iPhone.")
-                        .font(.footnote)
-                        .foregroundStyle(.secondary)
-                }
-                DemoSection()
-
-            case .hormonal:
-                Section {
-                    Picker("Sex", selection: $sex) {
-                        Text("Not set").tag(Sex.unset)
-                        Text("Male").tag(Sex.man)
-                        Text("Female").tag(Sex.woman)
-                    }
-                    if sex == .woman { Toggle("Cycle tracking", isOn: $cycle) }
-                } footer: {
-                    Text(tr(sex == .woman ? "Cycle tracking adds a cycle card and calendar to Health, and lets Coach take your cycle into account. It stays on this iPhone."
-                             : "Cycle tracking is for women. Set Sex to Female to turn it on."))
-                }
+            case .claude:
+                ClaudeSection()
+            case .appleHealth:
+                AppleHealthSection(note: $healthNote, weightKg: $weightKg, heightCm: $heightCm)
+            default:
+                EmptyView()
             }
         }
+        .scrollContentBackground(.hidden)
+        .whoopPage()
+        .tint(Palette.recoveryHigh)
         .navigationTitle(tr(page.rawValue))
         .navigationBarTitleDisplayMode(.inline)
+        .toolbar { ToolbarItem(placement: .principal) { Text(tr(page.rawValue)).homeCaps(15) } }
     }
 }

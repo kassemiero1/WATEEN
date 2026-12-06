@@ -109,3 +109,26 @@ struct DemoSection: View {
         }
     }
 }
+
+/// Demo mode as a WHOOP-style switch row (Settings > About).
+struct DemoToggleRow: View {
+    @AppStorage(DemoMode.key) private var on = false
+    @State private var busy = false
+
+    var body: some View {
+        WSettingsGroup(title: "Preview") {
+            HStack {
+                WToggleRow(title: "Demo mode", isOn: Binding(get: { on }, set: { v in
+                    busy = true
+                    Task {
+                        if v { await DemoMode.turnOn() } else { DemoMode.turnOff() }
+                        busy = false
+                    }
+                }))
+                .disabled(busy)
+                if busy { ProgressView() }
+            }
+            WSettingsNote(text: "Fills Sleep, Recovery, Strain, Lab and the Scoreboard with three weeks of made-up band data, so you can look around before the band arrives. Your real data, meals and logs are kept apart and never changed. Turning it off deletes the demo data.")
+        }
+    }
+}

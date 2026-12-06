@@ -29901,6 +29901,86 @@
           }
         }
       }
+    },
+    "Build": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "البناء"
+          }
+        }
+      }
+    },
+    "Cycle tracking adds a cycle card and calendar to Health, and lets Coach take your cycle into account.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تتبّع الدورة يضيف بطاقة وتقويم للدورة في الصحة، ويخلّي المدرّب ياخذ دورتك بعين الاعتبار."
+          }
+        }
+      }
+    },
+    "First name": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الاسم الأول"
+          }
+        }
+      }
+    },
+    "Food": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الأكل"
+          }
+        }
+      }
+    },
+    "Your cycle data stays on this iPhone. Turning this off hides it; Data export and Backup include it.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "بيانات دورتك تبقى على هذا الآيفون. إيقاف الخيار يخفيها، وتصدير البيانات والنسخ الاحتياطي يشملونها."
+          }
+        }
+      }
+    },
+    "Ask Claude about your data": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اسأل Claude عن بياناتك"
+          }
+        }
+      }
+    },
+    "Privacy": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الخصوصية"
+          }
+        }
+      }
+    },
+    "Less": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أقل"
+          }
+        }
+      }
     }
   }
 }
