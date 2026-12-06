@@ -2,39 +2,109 @@ import AVFoundation
 import Speech
 import SwiftUI
 
-/// What Coach remembers about you: short facts and goals, kept only on this iPhone.
-enum CoachMemory {
-    static let key = "coach.memory"
-
-    static var items: [String] {
-        get { UserDefaults.standard.stringArray(forKey: key) ?? [] }
-        set { UserDefaults.standard.set(Array(newValue.suffix(40)), forKey: key) }
+/// One thing Coach remembers: a goal, a supplement, or something about you.
+struct MemoryItem: Codable, Identifiable, Hashable {
+    enum Kind: String, Codable, CaseIterable, Identifiable {
+        case goal, supplement, about
+        var id: Self { self }
+        /// The chip and tab name.
+        var title: String {
+            switch self {
+            case .goal: "Goals"
+            case .supplement: "Supplements"
+            case .about: "About you"
+            }
+        }
+        /// The tag Coach writes at the end of a reply to save one.
+        var tag: String {
+            switch self {
+            case .goal: "goal"
+            case .supplement: "supplement"
+            case .about: "remember"
+            }
+        }
     }
 
-    static func add(_ fact: String) {
-        let f = fact.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !f.isEmpty, !items.contains(where: { $0.caseInsensitiveCompare(f) == .orderedSame }) else { return }
-        items.append(f)
+    var id = UUID()
+    var title: String
+    var detail: String = ""
+    var kind: Kind = .about
+    var start: Date = .now
+    var active = true
+}
+
+/// What Coach remembers about you: goals, supplements and lasting facts, kept only on this
+/// iPhone (approved by Mazen, 6 Dec 2026: each memory has a kind, a start date and Active/Past).
+enum CoachMemory {
+    /// The first version: plain lines. Read once to carry them over, never changed.
+    static let key = "coach.memory"
+    static let itemsKey = "coach.memory.v2"
+    private static let keep = 60
+
+    static var all: [MemoryItem] {
+        get {
+            if let data = UserDefaults.standard.data(forKey: itemsKey),
+               let items = try? JSONDecoder().decode([MemoryItem].self, from: data) { return items }
+            // Carry over the old lines as "About you", dated today.
+            return (UserDefaults.standard.stringArray(forKey: key) ?? []).map { MemoryItem(title: $0) }
+        }
+        set { UserDefaults.standard.set(try? JSONEncoder().encode(Array(newValue.suffix(keep))), forKey: itemsKey) }
+    }
+
+    static func add(_ text: String, detail: String = "", kind: MemoryItem.Kind = .about) {
+        let t = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        let d = detail.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !t.isEmpty, !all.contains(where: { $0.title.caseInsensitiveCompare(t) == .orderedSame }) else { return }
+        all.append(MemoryItem(title: t, detail: d, kind: kind))
+    }
+
+    static func update(_ item: MemoryItem) {
+        var a = all
+        guard let i = a.firstIndex(where: { $0.id == item.id }) else { return }
+        a[i] = item; all = a
+    }
+
+    static func delete(_ id: UUID) {
+        var a = all; a.removeAll { $0.id == id }; all = a
+    }
+
+    /// What Coach is told about you, in plain lines (also shown as My memory snapshot).
+    static var summary: String {
+        let items = all
+        guard !items.isEmpty else { return "Nothing yet." }
+        let day = Date.FormatStyle(date: .abbreviated, time: .omitted).locale(Locale(identifier: "en_US_POSIX"))
+        var out: [String] = []
+        for kind in MemoryItem.Kind.allCases {
+            let list = items.filter { $0.kind == kind }
+            guard !list.isEmpty else { continue }
+            out.append(kind.title + ":")
+            for m in list {
+                let text = m.detail.isEmpty ? m.title : m.title + " (" + m.detail + ")"
+                out.append("- " + text + (m.active ? ", since " : ", no longer, started ") + m.start.formatted(day))
+            }
+        }
+        return out.joined(separator: "\n")
     }
 
     /// Lines for the system prompt.
     static var promptLines: String {
-        let list = items
-        let memory = list.isEmpty ? "Nothing yet." : list.map { "- " + $0 }.joined(separator: "\n")
-        return """
+        """
         What you remember about this person (from earlier chats; they can edit it in Profile > My memory):
-        \(memory)
-        Memory rule: when the person tells you a lasting goal, preference or fact about themselves (not a one-off), end your reply with one line per fact in the form [remember: short fact]. Never repeat facts already listed.
+        \(summary)
+        Memory rule: when the person tells you a lasting goal, a supplement they take, or a lasting preference or fact about themselves (not a one-off), end your reply with one line per item: [goal: short title | one sentence], [supplement: short title | one sentence with the dose and timing], or [remember: short fact]. Never repeat items already listed.
         """
     }
 
-    /// Saves [remember: …] lines and returns the reply without them.
+    /// Saves [goal: …], [supplement: …] and [remember: …] lines and returns the reply without them.
     static func extract(_ reply: String) -> String {
         var kept: [String] = []
         for line in reply.components(separatedBy: "\n") {
             let t = line.trimmingCharacters(in: .whitespaces)
-            if t.lowercased().hasPrefix("[remember:"), t.hasSuffix("]") {
-                add(String(t.dropFirst("[remember:".count).dropLast()))
+            let kind = MemoryItem.Kind.allCases.first { t.lowercased().hasPrefix("[" + $0.tag + ":") }
+            if let kind, t.hasSuffix("]") {
+                let body = String(t.dropFirst(kind.tag.count + 2).dropLast())
+                let parts = body.split(separator: "|", maxSplits: 1).map { $0.trimmingCharacters(in: .whitespaces) }
+                add(parts.first ?? "", detail: parts.count > 1 ? parts[1] : "", kind: kind)
             } else {
                 kept.append(line)
             }
@@ -43,16 +113,37 @@ enum CoachMemory {
     }
 }
 
-/// My memory, laid out like WHOOP's (WHOOP-121/122): a short intro, "Share something new"
-/// by typing or talking, then what Coach remembers as cards. Long-press a card to delete it.
+/// The memory pages' colours (WHOOP-121/122): indigo-to-slate cards, a blue-violet accent.
+enum MemoryStyle {
+    static let card = LinearGradient(colors: [Color(light: 0xE6E7F5, dark: 0x262743), Color(light: 0xE3EBF0, dark: 0x1F2A36)],
+                                     startPoint: .topLeading, endPoint: .bottomTrailing)
+    static let accent = Color(light: 0x5B57C8, dark: 0x8C9BFF)
+    static let chipFill = Color(light: 0xD5D8F2, dark: 0x2E3A66)
+}
+
+/// My memory, laid out like WHOOP's (WHOOP-121/122): intro, "Share something new" by typing
+/// or talking, Chat history and My memory snapshot, then Timeline / Goals / Supplements.
 struct CoachMemoryView: View {
-    @State private var items = CoachMemory.items
+    private enum Tab: String, CaseIterable { case timeline = "Timeline", goals = "Goals", supplements = "Supplements" }
+
+    @State private var items = CoachMemory.all
+    @State private var tab = Tab.timeline
     @State private var draft = ""
+    @State private var kind = MemoryItem.Kind.about
     @State private var typing = false
     @StateObject private var dictation = Dictation()
     @FocusState private var focused: Bool
 
     var body: some View { bodyCore.featureIntro(.cm) }
+
+    private var shown: [MemoryItem] {
+        let list: [MemoryItem] = switch tab {
+        case .timeline: items
+        case .goals: items.filter { $0.kind == .goal }
+        case .supplements: items.filter { $0.kind == .supplement }
+        }
+        return list.sorted { $0.start > $1.start }
+    }
 
     @ViewBuilder private var bodyCore: some View {
         ScrollView {
@@ -60,68 +151,41 @@ struct CoachMemoryView: View {
                 Text("Shape your Wateen experience.").font(.system(size: 26, weight: .semibold)).foregroundStyle(.wText)
                 Text("Help Coach understand you better.").font(.system(size: 17)).foregroundStyle(.wText2).padding(.top, 6)
 
-                VStack(alignment: .leading, spacing: 16) {
-                    HStack(spacing: 12) {
-                        Image(systemName: "sparkles").font(.system(size: 19)).foregroundStyle(Palette.ai).accessibilityHidden(true)
-                        Text("Share something new").font(.system(size: 18, weight: .medium)).foregroundStyle(.white)
-                    }
-                    if typing || !draft.isEmpty {
-                        HStack(spacing: 10) {
-                            TextField(tr("Add something Coach should know"), text: $draft, axis: .vertical)
-                                .lineLimit(1...4).focused($focused)
-                                .padding(12)
-                                .background(.white.opacity(0.08), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
-                            Button { add(draft) } label: { Text("Add").homeCaps(12, color: .black).padding(.horizontal, 14).frame(minHeight: 40).background(.white, in: Capsule()) }
-                                .buttonStyle(.plain)
-                                .disabled(draft.trimmingCharacters(in: .whitespaces).isEmpty)
-                        }
-                    }
-                    if dictation.listening {
-                        Text(dictation.text.isEmpty ? tr("Listening…") : dictation.text).font(.system(size: 15)).foregroundStyle(.white.opacity(0.75))
-                    }
-                    if let f = dictation.failed { Text(f).font(.footnote).foregroundStyle(.white.opacity(0.75)) }
-                    HStack(spacing: 12) {
-                        pill(typing ? "Hide" : "Text", "keyboard", lit: false) { typing.toggle(); focused = typing }
-                        pill(dictation.listening ? "Stop" : "Talk", dictation.listening ? "stop.fill" : "mic", lit: true) {
-                            if dictation.listening { dictation.stop() } else { dictation.text = ""; dictation.start() }
-                        }
-                    }
+                shareCard.padding(.top, 24)
+
+                VStack(spacing: 12) {
+                    linkRow("Chat history", symbol: "clock.arrow.circlepath") { ChatHistoryView() }
+                    linkRow("My memory snapshot", symbol: "lightbulb") { MemorySnapshotView() }
                 }
-                .padding(20)
-                .background(LinearGradient(colors: [Color(hex: 0x2A2A48), Color(hex: 0x273544)], startPoint: .leading, endPoint: .trailing),
-                            in: RoundedRectangle(cornerRadius: 24, style: .continuous))
-                .overlay(RoundedRectangle(cornerRadius: 24, style: .continuous).stroke(Color(hex: 0x4A47A0).opacity(0.7), lineWidth: 1.5))
                 .padding(.top, 24)
 
-                HStack(spacing: 14) {
-                    Text("Timeline").font(.system(size: 17, weight: .medium)).foregroundStyle(.black)
-                        .padding(.horizontal, 18).frame(minHeight: 40).background(.white, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
-                    Spacer()
-                    Text(tr(items.count == 1 ? "%lld memory" : "%lld memories", items.count)).font(.system(size: 15)).foregroundStyle(.wText2)
+                HStack(spacing: 12) {
+                    ForEach(Tab.allCases, id: \.self) { t in
+                        Button { tab = t } label: {
+                            Text(tr(t.rawValue)).font(.system(size: 17, weight: .medium))
+                                .foregroundStyle(tab == t ? Color.black : Palette.textPrimary)
+                                .padding(.horizontal, 18).frame(minHeight: 44)
+                                .background(tab == t ? Color.white : Palette.textPrimary.opacity(0.10),
+                                            in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityAddTraits(tab == t ? .isSelected : [])
+                    }
                 }
                 .padding(.top, 30)
 
-                if items.isEmpty {
-                    Text("Nothing yet. Tell Coach your goals and it will remember them.")
-                        .font(.system(size: 16)).foregroundStyle(.wText2).padding(.top, 18)
+                if shown.isEmpty {
+                    Text(emptyText).font(.system(size: 16)).foregroundStyle(.wText2).padding(.top, 18)
                 }
-                VStack(spacing: 12) {
-                    ForEach(items.reversed(), id: \.self) { item in
-                        Text(item).font(.system(size: 17)).foregroundStyle(.white)
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                            .padding(20)
-                            .background(LinearGradient(colors: [Color(hex: 0x252A4A), Color(hex: 0x1C2638)], startPoint: .topLeading, endPoint: .bottomTrailing),
-                                        in: RoundedRectangle(cornerRadius: 18, style: .continuous))
-                            .contextMenu {
-                                Button(tr("Delete"), systemImage: "trash", role: .destructive) {
-                                    var all = items; all.removeAll { $0 == item }; CoachMemory.items = all; items = all
-                                }
-                            }
+                VStack(spacing: 14) {
+                    ForEach(shown) { item in
+                        NavigationLink { MemoryDetailView(item: item) { items = CoachMemory.all } } label: { card(item) }
+                            .buttonStyle(.plain)
                     }
                 }
                 .padding(.top, 16)
 
-                Text("Coach saves your goals and lasting facts you share in chat, and uses them in every answer. It stays on this iPhone and is sent only to your own AI. Long-press a memory to delete it.")
+                Text("Coach saves your goals, supplements and lasting facts you share in chat, and uses them in every answer. It stays on this iPhone and is sent only to your own AI. Tap a memory to edit it.")
                     .font(.footnote).foregroundStyle(.wText2).padding(.top, 20)
             }
             .padding(.horizontal, 20).padding(.top, 16).padding(.bottom, 40)
@@ -129,29 +193,237 @@ struct CoachMemoryView: View {
         .whoopPage()
         .navigationBarTitleDisplayMode(.inline)
         .toolbar { ToolbarItem(placement: .principal) { Text("My memory").homeCaps(15) } }
+        .onAppear { items = CoachMemory.all }
         .onChange(of: dictation.listening) { was, now in
             if was && !now { add(dictation.text) }
         }
         .onDisappear { dictation.stop() }
     }
 
+    private var emptyText: String {
+        switch tab {
+        case .timeline: tr("Nothing yet. Tell Coach your goals and it will remember them.")
+        case .goals: tr("No goals yet. Tell Coach what you're working towards.")
+        case .supplements: tr("No supplements yet. Tell Coach what you take and when.")
+        }
+    }
+
+    private var shareCard: some View {
+        VStack(alignment: .leading, spacing: 16) {
+            HStack(spacing: 12) {
+                Image(systemName: "sparkles").font(.system(size: 19)).foregroundStyle(MemoryStyle.accent).accessibilityHidden(true)
+                Text("Share something new").font(.system(size: 18, weight: .medium)).foregroundStyle(.wText)
+            }
+            if typing || !draft.isEmpty || dictation.listening {
+                // What it is: Coach files it under that tab.
+                HStack(spacing: 8) {
+                    ForEach(MemoryItem.Kind.allCases) { k in
+                        Button { kind = k } label: {
+                            Text(tr(k.title)).font(.system(size: 14, weight: .medium))
+                                .foregroundStyle(kind == k ? MemoryStyle.accent : Palette.textSecondary)
+                                .padding(.horizontal, 12).frame(minHeight: 34)
+                                .background(kind == k ? MemoryStyle.chipFill : .clear, in: Capsule())
+                                .overlay(Capsule().stroke(kind == k ? .clear : Palette.textPrimary.opacity(0.25), lineWidth: 1))
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityAddTraits(kind == k ? .isSelected : [])
+                    }
+                }
+            }
+            if typing || !draft.isEmpty {
+                HStack(spacing: 10) {
+                    TextField(tr("Add something Coach should know"), text: $draft, axis: .vertical)
+                        .lineLimit(1...4).focused($focused)
+                        .padding(12)
+                        .background(Palette.textPrimary.opacity(0.08), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                    Button { add(draft) } label: { Text("Add").homeCaps(12, color: .black).padding(.horizontal, 14).frame(minHeight: 40).background(.white, in: Capsule()) }
+                        .buttonStyle(.plain)
+                        .disabled(draft.trimmingCharacters(in: .whitespaces).isEmpty)
+                }
+            }
+            if dictation.listening {
+                Text(dictation.text.isEmpty ? tr("Listening…") : dictation.text).font(.system(size: 15)).foregroundStyle(.wText2)
+            }
+            if let f = dictation.failed { Text(f).font(.footnote).foregroundStyle(.wText2) }
+            HStack(spacing: 12) {
+                pill(typing ? "Hide" : "Text", "keyboard", lit: false) { typing.toggle(); focused = typing }
+                pill(dictation.listening ? "Stop" : "Talk", dictation.listening ? "stop.fill" : "mic", lit: true) {
+                    if dictation.listening { dictation.stop() } else { dictation.text = ""; dictation.start() }
+                }
+            }
+        }
+        .padding(20)
+        .background(MemoryStyle.card, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: 24, style: .continuous).stroke(MemoryStyle.accent.opacity(0.5), lineWidth: 1.5))
+    }
+
+    private func linkRow<D: View>(_ title: String, symbol: String, @ViewBuilder _ dest: @escaping () -> D) -> some View {
+        NavigationLink { dest() } label: {
+            HStack(spacing: 16) {
+                Image(systemName: symbol).font(.system(size: 21)).foregroundStyle(.wText).frame(width: 30).accessibilityHidden(true)
+                Text(tr(title)).font(.system(size: 18, weight: .medium)).foregroundStyle(.wText)
+                Spacer()
+                Image(systemName: "arrow.forward").font(.system(size: 17, weight: .medium)).foregroundStyle(MemoryStyle.accent)
+                    .flipsForRightToLeftLayoutDirection(true)
+            }
+            .padding(.horizontal, 20).frame(minHeight: 64)
+            .background(MemoryStyle.card, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+    }
+
+    private func card(_ m: MemoryItem) -> some View {
+        VStack(alignment: .leading, spacing: 14) {
+            HStack(alignment: .firstTextBaseline) {
+                Text(m.title).font(.system(size: 19, weight: .semibold)).foregroundStyle(.wText)
+                    .multilineTextAlignment(.leading)
+                Spacer(minLength: 8)
+                Image(systemName: "chevron.forward").font(.system(size: 15, weight: .semibold)).foregroundStyle(.wText2)
+                    .flipsForRightToLeftLayoutDirection(true)
+            }
+            if !m.detail.isEmpty {
+                Text(m.detail).font(.system(size: 17)).foregroundStyle(.wText2).lineLimit(2).multilineTextAlignment(.leading)
+            }
+            MemoryChips(item: m)
+            MemoryStartLine(date: m.start)
+        }
+        .padding(20)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(MemoryStyle.card, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+        .accessibilityElement(children: .combine)
+    }
+
     private func add(_ text: String) {
-        CoachMemory.add(text); draft = ""; items = CoachMemory.items
+        CoachMemory.add(text, kind: kind); draft = ""; items = CoachMemory.all
         typing = false; focused = false
     }
 
     private func pill(_ title: String, _ symbol: String, lit: Bool, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             HStack(spacing: 12) {
-                Image(systemName: symbol).font(.system(size: 17)).foregroundStyle(lit ? Color(hex: 0x8C9BFF) : .white)
-                Text(tr(title)).homeCaps(14, color: .white)
+                Image(systemName: symbol).font(.system(size: 17)).foregroundStyle(lit ? MemoryStyle.accent : Palette.textPrimary)
+                Text(tr(title)).homeCaps(14)
             }
             .frame(maxWidth: .infinity, minHeight: 52)
-            .background(lit ? AnyShapeStyle(LinearGradient(colors: [Color(hex: 0x3B3D6E), Color(hex: 0x34506A)], startPoint: .leading, endPoint: .trailing))
-                            : AnyShapeStyle(Color(hex: 0x3F4452)), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
-            .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).stroke(lit ? Color(hex: 0x5B57C8) : .white.opacity(0.12), lineWidth: 1))
+            .background(lit ? MemoryStyle.chipFill.opacity(0.7) : Palette.textPrimary.opacity(0.10),
+                        in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).stroke(lit ? MemoryStyle.accent.opacity(0.6) : Palette.textPrimary.opacity(0.12), lineWidth: 1))
         }
         .buttonStyle(.plain)
+    }
+}
+
+/// Active (or Past) and the memory's kind.
+struct MemoryChips: View {
+    let item: MemoryItem
+    var body: some View {
+        HStack(spacing: 10) {
+            Text(tr(item.active ? "Active" : "Past")).font(.system(size: 15, weight: .medium))
+                .foregroundStyle(item.active ? MemoryStyle.accent : Palette.textSecondary)
+                .padding(.horizontal, 14).frame(minHeight: 32)
+                .background(item.active ? MemoryStyle.chipFill : Palette.textPrimary.opacity(0.08), in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+            Text(tr(item.kind.title)).font(.system(size: 15, weight: .medium)).foregroundStyle(.wText2)
+                .padding(.horizontal, 12).frame(minHeight: 32)
+                .overlay(RoundedRectangle(cornerRadius: 8, style: .continuous).stroke(Palette.textPrimary.opacity(0.3), lineWidth: 1.5))
+        }
+    }
+}
+
+/// "● Start date: Dec 2, 2026" in the violet-to-blue accent.
+struct MemoryStartLine: View {
+    let date: Date
+    var body: some View {
+        HStack(spacing: 10) {
+            Circle().fill(MemoryStyle.accent).frame(width: 9, height: 9).accessibilityHidden(true)
+            Text(tr("Start date: %@", date.wFormatted(.dateTime.month(.abbreviated).day().year())))
+                .font(.system(size: 16, weight: .medium))
+                .foregroundStyle(LinearGradient(colors: [Color(hex: 0x9B7BFF), Color(hex: 0x6FB7F0)], startPoint: .leading, endPoint: .trailing))
+        }
+    }
+}
+
+/// One memory: edit what it says and what it is, mark it past, or delete it.
+struct MemoryDetailView: View {
+    @State var item: MemoryItem
+    var changed: () -> Void
+    @Environment(\.dismiss) private var dismiss
+    @State private var confirmDelete = false
+
+    init(item: MemoryItem, changed: @escaping () -> Void) {
+        _item = State(initialValue: item)
+        self.changed = changed
+    }
+
+    var body: some View {
+        WSettingsPage(title: "Memory") {
+            VStack(alignment: .leading, spacing: 12) {
+                MemoryChips(item: item)
+                MemoryStartLine(date: item.start)
+            }
+            WFieldRow(title: "Title", text: $item.title)
+            VStack(alignment: .leading, spacing: 8) {
+                Text("Details").homeCaps(12, color: Palette.textSecondary)
+                TextField(tr("Details"), text: $item.detail, axis: .vertical)
+                    .lineLimit(2...8)
+                    .font(.system(size: 17)).foregroundStyle(.wText)
+                    .padding(16)
+                    .background(wSettingsFill, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+            }
+            WMenuRow(title: "Kind", selection: $item.kind, options: MemoryItem.Kind.allCases.map { ($0, $0.title) })
+            WToggleRow(title: "Active", isOn: $item.active,
+                       note: "Turn off when it's no longer true, like a supplement you stopped. Coach keeps it as past.")
+            WOutlinedPill(title: "Delete memory", color: Palette.alert) { confirmDelete = true }
+        }
+        .onChange(of: item) { _, new in
+            guard !new.title.trimmingCharacters(in: .whitespaces).isEmpty else { return }
+            CoachMemory.update(new); changed()
+        }
+        .confirmationDialog(tr("Delete this memory?"), isPresented: $confirmDelete, titleVisibility: .visible) {
+            Button(tr("Delete"), role: .destructive) { CoachMemory.delete(item.id); changed(); dismiss() }
+        } message: { Text("Coach won't know it any more.") }
+    }
+}
+
+/// My memory snapshot: exactly what Coach is told about you at the start of every chat.
+struct MemorySnapshotView: View {
+    private var items: [MemoryItem] { CoachMemory.all }
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 22) {
+                Text("This is what Coach knows about you. It's added to every chat, so answers fit you.")
+                    .font(.system(size: 17)).foregroundStyle(.wText2).fixedSize(horizontal: false, vertical: true)
+                if items.isEmpty {
+                    Text("Nothing yet. Tell Coach your goals and it will remember them.").font(.system(size: 16)).foregroundStyle(.wText2)
+                }
+                ForEach(MemoryItem.Kind.allCases) { kind in
+                    let list = items.filter { $0.kind == kind }
+                    if !list.isEmpty {
+                        VStack(alignment: .leading, spacing: 12) {
+                            Text(tr(kind.title)).homeCaps(13, color: Palette.textSecondary).accessibilityAddTraits(.isHeader)
+                            ForEach(list) { m in
+                                HStack(alignment: .firstTextBaseline, spacing: 10) {
+                                    Circle().fill(m.active ? MemoryStyle.accent : Palette.textTertiary).frame(width: 7, height: 7).accessibilityHidden(true)
+                                    VStack(alignment: .leading, spacing: 3) {
+                                        Text(m.title).font(.system(size: 17, weight: .medium)).foregroundStyle(.wText)
+                                        if !m.detail.isEmpty { Text(m.detail).font(.system(size: 15)).foregroundStyle(.wText2) }
+                                        if !m.active { Text("No longer true").font(.system(size: 13)).foregroundStyle(.wText3) }
+                                    }
+                                }
+                                .accessibilityElement(children: .combine)
+                            }
+                        }
+                        .padding(20).frame(maxWidth: .infinity, alignment: .leading)
+                        .background(MemoryStyle.card, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+                    }
+                }
+            }
+            .padding(.horizontal, 20).padding(.top, 12).padding(.bottom, 40)
+        }
+        .whoopPage()
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar { ToolbarItem(placement: .principal) { Text("My memory snapshot").homeCaps(15) } }
     }
 }
 

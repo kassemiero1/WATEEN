@@ -30,7 +30,7 @@ enum Backup {
 
     /// Files outside the band folder that hold the person's own data: Journal entries and Lab results.
     /// Plain names only; restore never writes anywhere else.
-    static let extraFiles = ["journal.json", "labs.json"]
+    static let extraFiles = ["journal.json", "labs.json", "coach-chats.json"]
 
     private static var supportFolder: URL {
         let base = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
@@ -134,6 +134,7 @@ enum Backup {
             try data.write(to: supportFolder.appendingPathComponent(name), options: [.atomic, .completeFileProtection])
         }
         JournalStore.shared.load()
+        ChatStore.shared.load()
 
         let bandFiles = files.filter { $0.key.hasPrefix("band/") }
         if !bandFiles.isEmpty {

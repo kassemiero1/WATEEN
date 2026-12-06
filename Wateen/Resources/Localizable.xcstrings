@@ -30021,6 +30021,246 @@
           }
         }
       }
+    },
+    "%lld message": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld رسالة"
+          }
+        }
+      }
+    },
+    "%lld messages": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld رسائل"
+          }
+        }
+      }
+    },
+    "Active": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "فعّال"
+          }
+        }
+      }
+    },
+    "Chat history": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "سجل المحادثات"
+          }
+        }
+      }
+    },
+    "Chats stay on this iPhone and are included in backups. Long-press a chat to delete it.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "المحادثات تبقى على هذا الآيفون وتدخل في النسخ الاحتياطي. اضغط مطولاً على محادثة لحذفها."
+          }
+        }
+      }
+    },
+    "Coach saves your goals, supplements and lasting facts you share in chat, and uses them in every answer. It stays on this iPhone and is sent only to your own AI. Tap a memory to edit it.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "المدرّب يحفظ أهدافك ومكمّلاتك والأشياء الثابتة اللي تشاركها في المحادثة، ويستخدمها في كل رد. كلها تبقى على هذا الآيفون وما تنرسل إلا للذكاء الاصطناعي حقك. اضغط على أي ذكرى لتعديلها."
+          }
+        }
+      }
+    },
+    "Coach won't know it any more.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "المدرّب ما راح يعرفها بعد كذا."
+          }
+        }
+      }
+    },
+    "Delete all chats": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "احذف كل المحادثات"
+          }
+        }
+      }
+    },
+    "Delete all chats?": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تحذف كل المحادثات؟"
+          }
+        }
+      }
+    },
+    "Delete memory": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "احذف الذكرى"
+          }
+        }
+      }
+    },
+    "Delete this memory?": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تحذف هذي الذكرى؟"
+          }
+        }
+      }
+    },
+    "Details": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "التفاصيل"
+          }
+        }
+      }
+    },
+    "Goals": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الأهداف"
+          }
+        }
+      }
+    },
+    "Kind": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "النوع"
+          }
+        }
+      }
+    },
+    "My memory snapshot": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ملخص ذاكرتي"
+          }
+        }
+      }
+    },
+    "No goals yet. Tell Coach what you're working towards.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ما فيه أهداف للحين. قل للمدرّب وش تبي توصل له."
+          }
+        }
+      }
+    },
+    "No longer true": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ما عادت صحيحة"
+          }
+        }
+      }
+    },
+    "No supplements yet. Tell Coach what you take and when.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ما فيه مكمّلات للحين. قل للمدرّب وش تاخذ ومتى."
+          }
+        }
+      }
+    },
+    "Start date: %@": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تاريخ البداية: %@"
+          }
+        }
+      }
+    },
+    "This is what Coach knows about you. It's added to every chat, so answers fit you.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "هذا اللي يعرفه المدرّب عنك. ينضاف لكل محادثة عشان تناسبك الردود."
+          }
+        }
+      }
+    },
+    "Title": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "العنوان"
+          }
+        }
+      }
+    },
+    "Turn off when it's no longer true, like a supplement you stopped. Coach keeps it as past.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أوقفها إذا ما عادت صحيحة، مثل مكمّل وقّفته. المدرّب يحتفظ فيها كشيء سابق."
+          }
+        }
+      }
+    },
+    "What Coach remembers about you stays.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اللي يتذكره المدرّب عنك يبقى."
+          }
+        }
+      }
+    },
+    "Your chats with Coach will show here.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "محادثاتك مع المدرّب بتظهر هنا."
+          }
+        }
+      }
     }
   }
 }

@@ -17,6 +17,9 @@ struct CoachView: View {
     @ObservedObject private var insights = BandInsights.shared
     /// Text to start with (e.g. from a lab result).
     var prefill: String? = nil
+    /// A past chat to carry on (My memory > Chat history).
+    var resume: ChatSession? = nil
+    @State private var chatID = UUID()
 
     /// Free or busy models can hang; give up after this and say so.
     private static let timeout: UInt64 = 45
@@ -76,7 +79,7 @@ struct CoachView: View {
                             // Opening question, like a coach checking in (approved 5 Dec 2026).
                             CoachBubble(message: AIMessage(role: .assistant, text: openingQuestion))
                         }
-                        if messages.isEmpty && CoachMemory.items.isEmpty {
+                        if messages.isEmpty && CoachMemory.all.isEmpty {
                             VStack(alignment: .leading, spacing: 10) {
                                 Text("What's your main goal?").homeCaps(13)
                                 Text("Tell Coach once and it will keep it in mind in every answer.").font(.system(size: 15)).foregroundStyle(.wText2)
@@ -159,7 +162,10 @@ struct CoachView: View {
                 }
             }
             .onChange(of: messages.count) { withAnimation { proxy.scrollTo("bottom") } }
-            .onAppear { if let prefill, draft.isEmpty, messages.isEmpty { draft = prefill } }
+            .onAppear {
+                if let resume, messages.isEmpty { messages = resume.messages; chatID = resume.id }
+                if let prefill, draft.isEmpty, messages.isEmpty { draft = prefill }
+            }
             .onChange(of: dictation.text) { _, t in if dictation.listening || !t.isEmpty { draft = t } }
             .onChange(of: dictation.listening) { _, on in if !on && !dictation.text.isEmpty { draft = dictation.text } }
             // Show the "Thinking…" line as soon as a question is sent.
@@ -180,7 +186,7 @@ struct CoachView: View {
                 ToolbarItem(placement: .topBarTrailing) {
                     HStack(spacing: 4) {
                         if connected && !messages.isEmpty {
-                            Button { request?.cancel(); request = nil; messages = []; error = nil } label: { Image(systemName: "square.and.pencil") }
+                            Button { request?.cancel(); request = nil; messages = []; error = nil; chatID = UUID() } label: { Image(systemName: "square.and.pencil") }
                                 .accessibilityLabel(tr("New conversation"))
                         }
                         NavigationLink { CoachMemoryView() } label: {
@@ -285,6 +291,7 @@ struct CoachView: View {
         draft = ""
         error = nil
         messages.append(AIMessage(role: .user, text: text))
+        ChatStore.shared.save(id: chatID, messages: messages)
         thinking = true
         let history = messages
         let system = CoachContext.systemPrompt(entries: entries) + "\n\n" + CoachMemory.promptLines
@@ -302,6 +309,7 @@ struct CoachView: View {
                     return first
                 }
                 messages.append(AIMessage(role: .assistant, text: CoachMemory.extract(reply).latinDigits))
+                ChatStore.shared.save(id: chatID, messages: messages)
             } catch {
                 if Task.isCancelled { if !messages.isEmpty { self.error = tr("Stopped.") } }
                 else if error is CancellationError || (error as? URLError)?.code == .timedOut {
