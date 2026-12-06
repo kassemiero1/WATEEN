@@ -25,6 +25,11 @@ struct SettingsForm: View {
     @AppStorage(SettingsKey.onboarded) private var onboarded = false
     @AppStorage(SettingsKey.sex) private var sex: Sex = .unset
     @AppStorage(SettingsKey.featureCycle) private var cycle = false
+    @AppStorage(CycleSetup.doneKey) private var cycleSetupDone = false
+    @AppStorage(CycleSetup.contraceptionKey) private var contraception = CycleSetup.Contraception.none.rawValue
+    @AppStorage(CycleSetup.goalKey) private var cycleGoals = ""
+    @AppStorage(SettingsKey.periodLength) private var periodLength = 5
+    @State private var showCycleSetup = false
     @AppStorage(SettingsKey.featureCaffeine) private var caffeine = true
     @AppStorage(SettingsKey.featureHijri) private var hijri = true
     @State private var iconError = false
@@ -295,8 +300,17 @@ struct SettingsForm: View {
         WSettingsPage(title: page.rawValue) {
             WMenuRow(title: "Sex", selection: $sex, options: [(Sex.unset, "Not set"), (Sex.man, "Male"), (Sex.woman, "Female")])
             if sex == .woman {
-                WToggleRow(title: "Hormonal insights", isOn: $cycle,
-                           note: "Cycle tracking adds a cycle card and calendar to Health, and lets Coach take your cycle into account.")
+                WToggleRow(title: "Hormonal insights", isOn: Binding(get: { cycle }, set: { on in
+                    if on && !cycleSetupDone { showCycleSetup = true } else { cycle = on }
+                }), note: "Cycle tracking adds a cycle card and calendar to Health, and lets Coach take your cycle into account.")
+                if cycle {
+                    WInfoRow(title: "Mode", value: tr("Menstruating"))
+                    goalsMenu
+                    WMenuRow(title: "Contraception type", selection: $contraception,
+                             options: CycleSetup.Contraception.allCases.map { ($0.rawValue, $0.title) })
+                    WStepRow(title: "Period length", int: $periodLength, range: 2...10) { tr($0 == 1 ? "%lld day" : "%lld days", $0) }
+                    WOutlinedPill(title: "Run setup again") { showCycleSetup = true }
+                }
             } else {
                 WSettingsNote(text: "Cycle tracking is for women. Set Sex to Female to turn it on.")
             }
@@ -306,5 +320,32 @@ struct SettingsForm: View {
             }
             .padding(.top, 10)
         }
+        .fullScreenCover(isPresented: $showCycleSetup) { HormonalSetupView() }
+    }
+
+    /// Goals, several at once (WHOOP's chips in the setup).
+    private var goalsMenu: some View {
+        let picked = CycleGoals.decode(cycleGoals)
+        return Menu {
+            ForEach(CycleSetup.Goal.allCases) { g in
+                Button {
+                    var set = picked
+                    if set.contains(g) { set.remove(g) } else { set.insert(g) }
+                    cycleGoals = CycleGoals.encode(set)
+                } label: {
+                    if picked.contains(g) { Label(tr(g.title), systemImage: "checkmark") } else { Text(tr(g.title)) }
+                }
+            }
+        } label: {
+            WValueBox(title: "Goal") {
+                HStack(spacing: 6) {
+                    Text(picked.isEmpty ? tr("None") : CycleSetup.Goal.allCases.filter(picked.contains).map { tr($0.title) }.joined(separator: tr(", ")))
+                        .font(.system(size: 15, weight: .medium)).foregroundStyle(.wText).lineLimit(2).multilineTextAlignment(.trailing)
+                    Image(systemName: "chevron.up.chevron.down").font(.system(size: 12, weight: .semibold)).foregroundStyle(.wText2)
+                }
+            }
+        }
+        .buttonStyle(.plain)
+        .menuActionDismissBehavior(.disabled)
     }
 }

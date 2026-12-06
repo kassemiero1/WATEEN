@@ -10,31 +10,39 @@ enum CycleSetup {
     static let goalKey = "cycle.goal"
 
     enum Contraception: String, CaseIterable, Identifiable {
-        case none, pill, hormonalIUD, copperIUD, implant, other
+        case pill, hormonalIUD, copperIUD, patch, implant, ring, injection, none, other
         var id: String { rawValue }
         var title: String {
             switch self {
-            case .none: "None"
-            case .pill: "Pill"
+            case .none: "None of the above"
+            case .pill: "Birth control pills"
             case .hormonalIUD: "Hormonal IUD"
             case .copperIUD: "Copper IUD"
-            case .implant: "Implant or injection"
+            case .patch: "Patches"
+            case .implant: "Arm implant"
+            case .ring: "Vaginal ring"
+            case .injection: "Injections"
             case .other: "Other"
             }
         }
         /// Hormonal methods flatten the natural rise in temperature and resting HR after ovulation.
-        var hormonal: Bool { [.pill, .hormonalIUD, .implant].contains(self) }
+        var hormonal: Bool { [.pill, .hormonalIUD, .implant, .patch, .ring, .injection].contains(self) }
+        /// WHOOP's list in the setup (REC-10).
+        static let setupList: [Contraception] = [.pill, .hormonalIUD, .copperIUD, .patch, .implant, .ring, .injection, .none]
     }
 
     enum Goal: String, CaseIterable, Identifiable {
-        case understand, symptoms, training, conceive
+        case understand, symptoms, fertility, conceive, perimenopause, condition, training
         var id: String { rawValue }
         var title: String {
             switch self {
             case .understand: "Understand my cycle"
-            case .symptoms: "Track symptoms"
-            case .training: "Train around my cycle"
-            case .conceive: "Trying to conceive"
+            case .symptoms: "Track my symptoms"
+            case .fertility: "Understand my fertility"
+            case .conceive: "Try to conceive"
+            case .perimenopause: "Monitor perimenopause"
+            case .condition: "Manage a hormonal condition"
+            case .training: "Optimize my training"
             }
         }
     }
@@ -86,6 +94,7 @@ struct CycleDetailView: View {
     @State private var symptoms: [Symptom] = SymptomStore.on(.now)
     @State private var showLog = false
     @State private var showSetup = false
+    @AppStorage(TypicalSymptoms.key) private var typical = ""
 
     var body: some View { bodyCore.featureIntro(.hc) }
 
@@ -96,7 +105,7 @@ struct CycleDetailView: View {
                 Card {
                     VStack(alignment: .leading, spacing: Spacing.s) {
                         Text("Set up cycle tracking").font(.headline)
-                        Text("Three quick questions so Wateen reads your heart rate, HRV and temperature in the light of your cycle.")
+                        Text("A few quick questions so Wateen reads your heart rate, HRV and temperature in the light of your cycle.")
                             .font(.footnote).foregroundStyle(.wText2)
                         Button(tr("Start")) { showSetup = true }.buttonStyle(.wPrimary)
                     }
@@ -107,7 +116,7 @@ struct CycleDetailView: View {
             Card { CycleCalendar(model: model, month: $month, selected: $selected) }
             SectionHeader(title: tr("Symptoms, %@", selected.wFormatted(.dateTime.day().month()))) { EmptyView() }
             Card {
-                FlowRow(items: Symptom.allCases) { s in
+                FlowRow(items: orderedSymptoms) { s in
                     let on = symptoms.contains(s)
                     Button {
                         if on { symptoms.removeAll { $0 == s } } else { symptoms.append(s) }
@@ -141,11 +150,17 @@ struct CycleDetailView: View {
                     }
                 }
             }
-            Button { showSetup = true } label: { Label { Text(tr("Cycle settings")) } icon: { Image(systemName: "gearshape").accessibilityHidden(true) } }
+            NavigationLink { SettingsForm(page: .hormonal) } label: { Label { Text(tr("Cycle settings")) } icon: { Image(systemName: "gearshape").accessibilityHidden(true) } }
                 .buttonStyle(.wSecondary)
         }
         .onChange(of: selected) { _, d in symptoms = SymptomStore.on(d) }
-        .sheet(isPresented: $showSetup) { CycleSetupSheet() }
+        .fullScreenCover(isPresented: $showSetup) { HormonalSetupView() }
+    }
+
+    /// The symptoms you said you usually get come first.
+    private var orderedSymptoms: [Symptom] {
+        let usual = TypicalSymptoms.decode(typical)
+        return usual + Symptom.allCases.filter { !usual.contains($0) }
     }
 
     private func commonSymptoms(model: CycleModel, phase: CycleModel.Phase) -> [Symptom] {
@@ -235,54 +250,5 @@ struct CycleCalendar: View {
 
     private func legend(_ c: Color, _ t: String) -> some View {
         HStack(spacing: 4) { Circle().fill(c).frame(width: 8, height: 8); Text(tr(t)).foregroundStyle(.wText2) }
-    }
-}
-
-struct CycleSetupSheet: View {
-    @Environment(\.dismiss) private var dismiss
-    @AppStorage(CycleSetup.doneKey) private var setupDone = false
-    @AppStorage(CycleSetup.contraceptionKey) private var contraception = CycleSetup.Contraception.none.rawValue
-    @AppStorage(CycleSetup.regularKey) private var regular = true
-    @AppStorage(CycleSetup.goalKey) private var goal = CycleSetup.Goal.understand.rawValue
-    @AppStorage(SettingsKey.periodLength) private var periodLength = 5
-    @AppStorage(SettingsKey.cycleStarts) private var raw = ""
-    @State private var lastStart = Date.now.addingTimeInterval(-10 * 86_400)
-
-    var body: some View {
-        NavigationStack {
-            Form {
-                Section("Your goal") {
-                    Picker("Goal", selection: $goal) {
-                        ForEach(CycleSetup.Goal.allCases) { Text(tr($0.title)).tag($0.rawValue) }
-                    }
-                    .pickerStyle(.inline).labelsHidden()
-                }
-                Section {
-                    Picker("Contraception", selection: $contraception) {
-                        ForEach(CycleSetup.Contraception.allCases) { Text(tr($0.title)).tag($0.rawValue) }
-                    }
-                    Toggle("My cycle is usually regular", isOn: $regular).tint(Palette.sleep)
-                } footer: { Text("Hormonal methods change what the band can see, so Wateen adjusts how it reads your nights.") }
-                Section {
-                    if CycleStore.decode(raw).isEmpty {
-                        WDatePicker("Last period started", selection: $lastStart, maximum: Date.now)
-                    }
-                    Stepper(value: $periodLength, in: 2...10) {
-                        LabeledContent("Period length", value: tr("%lld days", periodLength))
-                    }
-                }
-            }
-            .navigationTitle(tr("Cycle settings"))
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .confirmationAction) {
-                    Button(tr("Save")) {
-                        if CycleStore.decode(raw).isEmpty { raw = CycleStore.encode([Fmt.calendar.startOfDay(for: lastStart)]) }
-                        setupDone = true
-                        dismiss()
-                    }
-                }
-            }
-        }
     }
 }

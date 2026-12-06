@@ -90,6 +90,7 @@ final class ArabicAuditTests: XCTestCase {
         ("chatHistory", ["-wateen.ui.screen", "chatHistory"]),
         ("addActivity", ["-wateen.ui.screen", "addActivity"]),
         ("labResults", ["-wateen.ui.screen", "labResults"]),
+        ("hormonalSetup", ["-wateen.ui.screen", "hormonalSetup"]),
         ("activityPicker", ["-wateen.ui.screen", "activityPicker"]),
         ("memorySnapshot", ["-wateen.ui.screen", "memorySnapshot"]),
         ("calibration", ["-wateen.ui.screen", "calibration"]),
@@ -115,7 +116,7 @@ final class ArabicAuditTests: XCTestCase {
         ("deviceGuide", ["-wateen.ui.screen", "deviceGuide"]),
         ("privacy", ["-wateen.ui.screen", "privacy"]),
         ("journalSettings", ["-wateen.ui.screen", "journalSettings"]),
-        ("hormonal", ["-wateen.ui.screen", "hormonal"]),
+        ("hormonal", ["-wateen.ui.screen", "hormonal", "-profile.sex", "woman", "-feature.cycle", "YES", "-cycle.setupDone", "YES"]),
         ("tutorials", ["-wateen.ui.screen", "tutorials"]),
     ]
 

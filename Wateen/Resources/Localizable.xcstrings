@@ -30641,6 +30641,356 @@
           }
         }
       }
+    },
+    "Menstrual cycle insights": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "رؤى الدورة الشهرية"
+          }
+        }
+      }
+    },
+    "Insights aligned with your cycle and its hormonal changes, so you can work with your body, not against it.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "رؤى تمشي مع دورتك وتغيّراتها الهرمونية، عشان تشتغلين مع جسمك مو ضده."
+          }
+        }
+      }
+    },
+    "Your cycle data stays on this iPhone. Wateen has no server and no account. Coach sees your cycle day and phase only while Hormonal insights is on, and you can turn it off or delete it anytime.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "بيانات دورتك تبقى على هذا الآيفون. وتين ما عنده خادم ولا حساب. المدرب يشوف يوم دورتك ومرحلتها بس لما تكون الرؤى الهرمونية مفعّلة، وتقدرين توقفينها أو تحذفينها متى ما بغيتي."
+          }
+        }
+      }
+    },
+    "Are you pregnant?": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "هل أنتِ حامل؟"
+          }
+        }
+      }
+    },
+    "I'm not sure": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ما أدري"
+          }
+        }
+      }
+    },
+    "Congratulations": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مبروك"
+          }
+        }
+      }
+    },
+    "Wateen's cycle insights don't cover pregnancy, so they stay off. Sleep, Recovery and Strain carry on as usual. Ask your doctor about your training during pregnancy.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "رؤى الدورة في وتين ما تغطي الحمل، فتبقى موقفة. النوم والتعافي والإجهاد تستمر عادي. اسألي طبيبتك عن التمرين خلال الحمل."
+          }
+        }
+      }
+    },
+    "What are your goals?": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "وش أهدافك؟"
+          }
+        }
+      }
+    },
+    "Pick any that fit.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اختاري اللي يناسبك."
+          }
+        }
+      }
+    },
+    "Each phase shifts your resting heart rate, HRV and skin temperature a little. Wateen reads your nights against the same phase in past cycles, so a normal luteal rise isn't marked as poor recovery.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "كل مرحلة تغيّر نبضك وقت الراحة وتقلّب نبضك وحرارة جلدك شوي. وتين يقارن لياليك بنفس المرحلة في الدورات اللي قبل، عشان الارتفاع الطبيعي في المرحلة الأصفرية ما ينحسب تعافي ضعيف."
+          }
+        }
+      }
+    },
+    "Do you use any of these?": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تستخدمين شي من هذي؟"
+          }
+        }
+      }
+    },
+    "Hormonal methods flatten the natural shifts the band can see, so Wateen reads your nights differently.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الوسائل الهرمونية تخفف التغيّرات الطبيعية اللي يشوفها السوار، فوتين يقرأ لياليك بشكل مختلف."
+          }
+        }
+      }
+    },
+    "When was your last period?": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "متى آخر دورة؟"
+          }
+        }
+      }
+    },
+    "The first day of bleeding.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أول يوم نزول."
+          }
+        }
+      }
+    },
+    "Which cycle symptoms do you usually get?": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "وش الأعراض اللي تجيك عادةً مع الدورة؟"
+          }
+        }
+      }
+    },
+    "Pick up to %lld. Wateen puts them first when you log a day.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اختاري لين %lld. وتين يحطها أول لما تسجلين يوم."
+          }
+        }
+      }
+    },
+    "Menstrual": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الحيض"
+          }
+        }
+      }
+    },
+    "Ovulatory": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الإباضة"
+          }
+        }
+      }
+    },
+    "Skip this": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تخطّي"
+          }
+        }
+      }
+    },
+    "Birth control pills": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "حبوب منع الحمل"
+          }
+        }
+      }
+    },
+    "Patches": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لصقات"
+          }
+        }
+      }
+    },
+    "Arm implant": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "غرسة في الذراع"
+          }
+        }
+      }
+    },
+    "Vaginal ring": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "حلقة مهبلية"
+          }
+        }
+      }
+    },
+    "Injections": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "إبر"
+          }
+        }
+      }
+    },
+    "None of the above": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ولا شي منها"
+          }
+        }
+      }
+    },
+    "Track my symptoms": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أتابع أعراضي"
+          }
+        }
+      }
+    },
+    "Understand my fertility": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أفهم خصوبتي"
+          }
+        }
+      }
+    },
+    "Try to conceive": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أحاول أحمل"
+          }
+        }
+      }
+    },
+    "Monitor perimenopause": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أتابع ما قبل انقطاع الطمث"
+          }
+        }
+      }
+    },
+    "Manage a hormonal condition": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أتعامل مع حالة هرمونية"
+          }
+        }
+      }
+    },
+    "Optimize my training": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أحسّن تمريني"
+          }
+        }
+      }
+    },
+    "A few quick questions so Wateen reads your heart rate, HRV and temperature in the light of your cycle.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "كم سؤال سريع عشان وتين يقرأ نبضك وتقلّب نبضك وحرارتك على ضوء دورتك."
+          }
+        }
+      }
+    },
+    "Mode": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الوضع"
+          }
+        }
+      }
+    },
+    "Menstruating": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "دورة شهرية"
+          }
+        }
+      }
+    },
+    "Contraception type": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "نوع منع الحمل"
+          }
+        }
+      }
     }
   }
 }
