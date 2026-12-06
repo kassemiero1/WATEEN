@@ -169,7 +169,7 @@ struct SettingsRow<Destination: View>: View {
     var body: some View {
         NavigationLink { destination() } label: {
             HStack(spacing: 18) {
-                Image(systemName: symbol).font(.system(size: 22, weight: .light)).foregroundStyle(.wText2)
+                Image(systemName: symbol).font(.system(size: 22, weight: .light)).foregroundStyle(.wText2).accessibilityHidden(true)
                     .frame(width: 32).accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 4) {
                     Text(tr(title)).homeCaps(14)

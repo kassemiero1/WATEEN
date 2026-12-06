@@ -587,7 +587,7 @@ struct ExercisePicker: View {
                     .accessibilityHidden(true)
                 Text(tr(name)).font(.system(size: 17, weight: .medium)).foregroundStyle(.wText)
                 Spacer()
-                Image(systemName: on ? "checkmark.circle.fill" : "circle")
+                Image(systemName: on ? "checkmark.circle.fill" : "circle").accessibilityHidden(true)
                     .font(.system(size: 24)).foregroundStyle(on ? Palette.recoveryHigh : Palette.textSecondary)
                     .padding(.trailing, 10)
             }

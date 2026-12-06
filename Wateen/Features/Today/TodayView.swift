@@ -1199,7 +1199,8 @@ extension View {
     func homeCaps(_ size: CGFloat, color: Color = Palette.textPrimary) -> some View {
         font(.system(size: AppLanguage.isArabic ? size + 1.5 : size, weight: .bold))
             .tracking(AppLanguage.isArabic ? 0 : size * 0.1)
-            .textCase(.uppercase)
+            // Arabic has no capitals; leave brand names inside it (Apple Health) as written.
+            .textCase(AppLanguage.isArabic ? nil : .uppercase)
             .foregroundStyle(color)
     }
 }

@@ -607,7 +607,7 @@ private struct MethodRow: View {
     let detail: String
     var body: some View {
         HStack(alignment: .top, spacing: Spacing.xs) {
-            Image(systemName: done ? "checkmark.circle.fill" : "circle").foregroundStyle(done ? Palette.strain : Palette.textTertiary)
+            Image(systemName: done ? "checkmark.circle.fill" : "circle").accessibilityHidden(true).foregroundStyle(done ? Palette.strain : Palette.textTertiary)
             VStack(alignment: .leading, spacing: 1) {
                 Text(title).font(.subheadline)
                 Text(detail).font(.caption).foregroundStyle(.wText3)

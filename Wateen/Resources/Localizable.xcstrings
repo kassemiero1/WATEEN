@@ -31351,6 +31351,26 @@
           }
         }
       }
+    },
+    "4s | 6s": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "4ث | 6ث"
+          }
+        }
+      }
+    },
+    "2s+1s | 6s": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "2ث+1ث | 6ث"
+          }
+        }
+      }
     }
   }
 }

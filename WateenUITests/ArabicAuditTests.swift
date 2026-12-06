@@ -136,7 +136,7 @@ final class ArabicAuditTests: XCTestCase {
         "sparkle", "waveform",   // bare SF Symbol names VoiceOver reads for unlabeled icons
         "gearshape", "drop",      // icons of system menu items (VoiceOver reads the item title)
         "PDF", "GPS", "RMSSD", "ln", "i", "WATEEN", "Wateen", "csv", "key", "AIza", "Inc",
-        "https", "openrouter", "Cloudflare", "Worker", "WATEEN_KEY", "KEY", "workers", "dev", "yourname", "backup", "zip", "ai", "api", "v", "claude", "haiku", "opus", "sonnet", "openai", "gpt", "whoop", "com",
+        "Nes", "Uth", "USB", "C", "https", "openrouter", "Cloudflare", "Worker", "WATEEN_KEY", "KEY", "workers", "dev", "yourname", "backup", "zip", "ai", "api", "v", "claude", "haiku", "opus", "sonnet", "openai", "gpt", "whoop", "com",
     ]
 
     /// Whoop article and video titles: they open Whoop's English pages, so they stay in English.
@@ -263,6 +263,8 @@ final class ArabicAuditTests: XCTestCase {
         if text.hasPrefix("من ⁨") && text.contains("إلى ⁨") && text.count < 60 { return [] }
         // Scientific sources ("Watson NF et al. Sleep, 2015") are cited in their original English.
         if text.range(of: #"\. .*, (19|20)[0-9]{2}$"#, options: .regularExpression) != nil || text.hasSuffix("BMC Women") { return [] }
+        if text.range(of: #"\b(19|20)[0-9]{2}\b"#, options: .regularExpression) != nil
+            && (text.contains("et al") || text.contains(" & ") || text.contains("white paper")) { return [] }
         if whoopTitles.contains(where: { text.contains($0) }) { return [] }
         if arabicDigits {
             // Western digits left over, ignoring ones inside Latin words

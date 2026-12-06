@@ -50,7 +50,8 @@ struct CapsLabel: ViewModifier {
         content
             .font(.caption.weight(.bold))
             .tracking(1.1)
-            .textCase(.uppercase)
+            // Arabic has no capitals; leave brand names inside it (Apple Health) as written.
+            .textCase(AppLanguage.isArabic ? nil : .uppercase)
             .foregroundStyle(color)
     }
 }
@@ -80,7 +81,8 @@ struct TrackedCaps: ViewModifier {
         content
             .font(.system(size: AppLanguage.isArabic ? size + 1.5 : size, weight: .bold))
             .tracking(AppLanguage.isArabic ? 0 : size * 0.12)
-            .textCase(.uppercase)
+            // Arabic has no capitals; leave brand names inside it (Apple Health) as written.
+            .textCase(AppLanguage.isArabic ? nil : .uppercase)
             .foregroundStyle(color)
             .lineLimit(1)
             .minimumScaleFactor(0.7)

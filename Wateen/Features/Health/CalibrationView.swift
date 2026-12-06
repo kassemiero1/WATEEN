@@ -98,7 +98,7 @@ struct CalibrationView: View {
     @ViewBuilder private func milestone(_ m: CalibrationPlan.Milestone) -> some View {
         let done = nights >= m.nights
         HStack(alignment: .top, spacing: 16) {
-            Image(systemName: m.symbol).font(.system(size: 26)).foregroundStyle(done ? Color(hex: 0xC060E0) : Palette.textSecondary)
+            Image(systemName: m.symbol).accessibilityHidden(true).font(.system(size: 26)).foregroundStyle(done ? Color(hex: 0xC060E0) : Palette.textSecondary)
                 .frame(width: 52, height: 52)
                 .background(Color(light: 0xF1E6F7, dark: 0x2E2438), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
                 .accessibilityHidden(true)

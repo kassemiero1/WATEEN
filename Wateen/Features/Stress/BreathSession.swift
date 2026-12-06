@@ -50,8 +50,8 @@ enum BreathKind: String, CaseIterable, Identifiable {
     /// The settings rows on its details page: (label, value, symbol).
     var rows: [(String, String, String)] {
         switch self {
-        case .calm: [("Breathing rate", "4s | 6s", "lungs"), ("Duration", tr("%lld min", 3), "stopwatch")]
-        case .sigh: [("Breathing rate", "2s+1s | 6s", "lungs"), ("Duration", tr("%lld min", 5), "stopwatch")]
+        case .calm: [("Breathing rate", tr("4s | 6s"), "lungs"), ("Duration", tr("%lld min", 3), "stopwatch")]
+        case .sigh: [("Breathing rate", tr("2s+1s | 6s"), "lungs"), ("Duration", tr("%lld min", 5), "stopwatch")]
         case .energise: [("Breathing reps", "30", "lungs"), ("Rounds", "3", "arrow.triangle.2.circlepath")]
         }
     }
