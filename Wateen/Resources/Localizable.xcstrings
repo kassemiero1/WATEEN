@@ -31301,6 +31301,16 @@
           }
         }
       }
+    },
+    "Week of %@": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أسبوع %@"
+          }
+        }
+      }
     }
   }
 }

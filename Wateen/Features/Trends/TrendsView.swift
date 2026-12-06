@@ -14,6 +14,7 @@ struct TrendsView: View {
     @State private var back = 0
     @State private var points: [TrendPoint] = []
     @State private var typical: ClosedRange<Double>?
+    @State private var picked: TrendPick?
     @ObservedObject private var insights = BandInsights.shared
 
     enum Period: Int, CaseIterable, Identifiable {
@@ -51,11 +52,15 @@ struct TrendsView: View {
                 metricMenu
                 HStack(alignment: .top) {
                     VStack(alignment: .leading, spacing: 6) {
-                        Text("Average").homeCaps(12.5, color: Palette.textSecondary)
+                        // A tapped bar shows its own day and value in place of the average (REC-08).
+                        let shown = picked?.value ?? avg
+                        Text(picked.map { p in p.week ? tr("Week of %@", Fmt.format(p.day, .dateTime.month(.abbreviated).day()))
+                                                      : Fmt.format(p.day, .dateTime.weekday(.abbreviated).month(.abbreviated).day()) } ?? tr("Average"))
+                            .homeCaps(12.5, color: Palette.textSecondary)
                         HStack(alignment: .firstTextBaseline, spacing: 6) {
-                            Text(avg.map(number) ?? "—").font(.system(size: 46, weight: .bold)).monospacedDigit()
-                                .foregroundStyle(avg == nil ? Palette.textTertiary : Palette.textPrimary)
-                            if avg != nil, let u = unit { Text(tr(u)).font(.system(size: 22, weight: .medium)).foregroundStyle(.wText) }
+                            Text(shown.map(number) ?? "—").font(.system(size: 46, weight: .bold)).monospacedDigit()
+                                .foregroundStyle(shown == nil ? Palette.textTertiary : Palette.textPrimary)
+                            if shown != nil, let u = unit { Text(tr(u)).font(.system(size: 22, weight: .medium)).foregroundStyle(.wText) }
                         }
                         .environment(\.layoutDirection, .leftToRight)
                     }
@@ -81,7 +86,7 @@ struct TrendsView: View {
                     .padding(.top, 24)
                 }
 
-                TrendChart(metric: metric, period: period, window: window, points: points, typical: typical, format: number)
+                TrendChart(metric: metric, period: period, window: window, points: points, typical: typical, format: number, picked: $picked)
                     .padding(.top, typical == nil ? 30 : 16)
 
                 if avgPoints.count < points.count {
@@ -116,7 +121,7 @@ struct TrendsView: View {
         .navigationBarTitleDisplayMode(.inline)
         .toolbar { ToolbarItem(placement: .principal) { Text("Trend view").homeCaps(14).accessibilityAddTraits(.isHeader) } }
         .pageCoach(.trends)
-        .task(id: "\(metric.rawValue)-\(period.rawValue)-\(back)") { load() }
+        .task(id: "\(metric.rawValue)-\(period.rawValue)-\(back)") { picked = nil; load() }
         .onChange(of: metric) { _, _ in back = 0 }
     }
 
@@ -295,6 +300,13 @@ extension TrendMetric {
 
 // MARK: - The chart: y labels on the left, grid, bars or a line, your usual range
 
+/// A tapped bar or point: its day (first day of the week on 6M) and value.
+struct TrendPick: Equatable {
+    let day: Date
+    let value: Double
+    let week: Bool
+}
+
 private struct TrendChart: View {
     let metric: TrendMetric
     let period: TrendsView.Period
@@ -302,6 +314,8 @@ private struct TrendChart: View {
     let points: [TrendPoint]
     let typical: ClosedRange<Double>?
     let format: (Double) -> String
+    /// The day (or week) you tapped, WHOOP's dashed selector (REC-08).
+    @Binding var picked: TrendPick?
 
     /// One slot per day (week, month) or per week (6 months): (first day, value, any imported).
     typealias Slot = (day: Date, value: Double?, imported: Bool)
@@ -422,6 +436,12 @@ private struct TrendChart: View {
                         }
                     }
                 }
+                if let pk = picked, let i = s.firstIndex(where: { $0.day == pk.day }) {
+                    let cx = axisW + colW * (CGFloat(i) + 0.5)
+                    Path { p in p.move(to: CGPoint(x: cx, y: 0)); p.addLine(to: CGPoint(x: cx, y: plotH)) }
+                        .stroke(Palette.textPrimary.opacity(0.7), style: StrokeStyle(lineWidth: 1.2, dash: [4, 4]))
+                        .allowsHitTesting(false)
+                }
                 ForEach(Array(s.indices), id: \.self) { i in
                     if let l = xLabel(s, i) {
                         VStack(spacing: 4) {
@@ -432,6 +452,13 @@ private struct TrendChart: View {
                         .position(x: axisW + colW * (CGFloat(i) + 0.5) + (period == .week ? 0 : colW * 1.5), y: plotH + 30)
                     }
                 }
+            }
+            .contentShape(Rectangle())
+            .onTapGesture { loc in
+                let i = Int(((loc.x - axisW) / colW).rounded(.down))
+                guard s.indices.contains(i), let v = s[i].value else { picked = nil; return }
+                let pk = TrendPick(day: s[i].day, value: v, week: period == .sixMonths)
+                picked = picked == pk ? nil : pk
             }
         }
         .frame(height: 330 + 56)
