@@ -119,9 +119,10 @@ enum StageColor {
     static let awake = Palette.textTertiary
 }
 
-/// Heart-rate zones 1-5, light gold to red (approved Strain screen).
+/// Heart-rate zones 1-5: grey-blue, blue, green, orange, red-orange, as on WHOOP
+/// (sampled from Mazen's recording, 6 Dec 2026).
 enum ZoneColor {
-    static let all = [Color(hex: 0x8FD3FF), Color(hex: 0x33AAF0), Color(hex: 0x16EC06), Color(hex: 0xFF8A00), Color(hex: 0xFF0026)]
+    static let all = [Color(hex: 0xA3B9C7), Color(hex: 0x3F8EBB), Color(hex: 0x4FB08C), Color(hex: 0xFCA152), Color(hex: 0xFF581F)]
 }
 
 enum GlowStyle {

@@ -5,7 +5,8 @@ import WateenCore
 //
 // Top to bottom: TODAY bar with (i) to the strain guide, the big ring with today's
 // target band and tick, four rows (zones 1-3, zones 4-5, strength activity time,
-// steps) with today over the last 30 days, then Weekly Trends. Wateen's own cards
+// steps) with today over the last 30 days, then Weekly Trends (strain, zones 1-3,
+// zones 4-5, steps, calories, strength time; each opens its Trend View). Wateen's own cards
 // (target and workout planner, activities, movement, zones) follow under "More from
 // Wateen". Every number comes from Wateen's existing methods (StrainScore,
 // WorkoutDetector, StrainPlanner); this file only lays them out. Explainer text is
@@ -75,6 +76,7 @@ struct StrainView: View {
     @State private var history: [StrainDay] = []
     @State private var strainSeries: [TrendPoint] = []
     @State private var stepSeries: [TrendPoint] = []
+    @State private var calSeries: [TrendPoint] = []
 
     var body: some View { bodyCore.featureIntro(.sv) }
 
@@ -110,6 +112,7 @@ struct StrainView: View {
     private func load() async {
         strainSeries = TrendData.series(.strain, days: 31)
         stepSeries = TrendData.series(.steps, days: 31)
+        calSeries = TrendData.series(.calories, days: 31)
         let x = StrainLoader.inputs()
         history = await Task.detached(priority: .userInitiated) { StrainLoader.days(30, now: .now, x) }.value
     }
@@ -204,16 +207,18 @@ struct StrainView: View {
         let stepsBy = Dictionary(stepSeries.map { ($0.day, $0.value) }, uniquingKeysWith: { _, b in b })
         let strain: [Double?] = days.map { Fmt.calendar.isDateInToday($0) ? insights.strain?.strain ?? strainBy[$0] : strainBy[$0] }
         let steps: [Double?] = days.map { Fmt.calendar.isDateInToday($0) ? insights.steps.map(Double.init) ?? stepsBy[$0] : stepsBy[$0] }
+        let calBy = Dictionary(calSeries.map { ($0.day, $0.value) }, uniquingKeysWith: { _, b in b })
+        let cals: [Double?] = days.map { Fmt.calendar.isDateInToday($0) ? insights.burn?.totalKcal ?? calBy[$0] : calBy[$0] }
         let zones = days.map(zonesOn)
         let strength: [Double?] = days.map { d in
             if Fmt.calendar.isDateInToday(d) { return insights.strain == nil ? nil : todayStrength }
             return history.first { $0.day == d }.flatMap { $0.zones == nil ? nil : StrainLoader.strengthMinutes($0.workouts, on: d) }
         }
         return VStack(spacing: 16) {
-            card("Strain", .strain) {
+            card("Strain", .trend(.strain)) {
                 WeekBars(days: days, max: 21, values: strain, label: { Fmt.decimal($0) }, tint: { _, _ in Palette.activity })
             }
-            card("HR zones 1-3", nil) {
+            card("HR zones 1-3", .zones(.low)) {
                 VStack(alignment: .trailing, spacing: 10) {
                     HStack(spacing: 14) { key(ZoneColor.all[0], "Zone 1"); key(ZoneColor.all[1], "Zone 2"); key(ZoneColor.all[2], "Zone 3") }
                     WeekStacks(days: days, stacks: zones.map { z in
@@ -221,7 +226,7 @@ struct StrainView: View {
                     }, label: { s in Fmt.clock(minutes: s.reduce(0) { $0 + $1.0 }) }, fill: false)
                 }
             }
-            card("HR zones 4-5", nil) {
+            card("HR zones 4-5", .zones(.high)) {
                 VStack(alignment: .trailing, spacing: 10) {
                     HStack(spacing: 14) { key(ZoneColor.all[3], "Zone 4"); key(ZoneColor.all[4], "Zone 5") }
                     WeekStacks(days: days, stacks: zones.map { z in
@@ -229,36 +234,40 @@ struct StrainView: View {
                     }, label: { s in Fmt.clock(minutes: s.reduce(0) { $0 + $1.0 }) }, fill: false)
                 }
             }
-            if strength.contains(where: { ($0 ?? 0) > 0 }) {
-                card("Strength activity time", nil) {
-                    WeekBars(days: days, max: nil, values: strength, label: { Fmt.clock(minutes: $0) }, tint: { _, _ in Palette.activity })
+            card("Steps", .trend(.steps)) {
+                WeekBars(days: days, max: nil, values: steps, label: { Fmt.number($0) }, tint: { _, _ in Palette.activity })
+            }
+            if cals.contains(where: { $0 != nil }) {
+                card("Calories", .trend(.calories)) {
+                    WeekBars(days: days, max: nil, values: cals, label: { Fmt.number($0) }, tint: { _, _ in Palette.activity })
                 }
             }
-            card("Steps", .steps) {
-                WeekBars(days: days, max: nil, values: steps, label: { Fmt.number($0) }, tint: { _, _ in Palette.activity })
+            card("Strength activity time", .zones(.strength)) {
+                WeekBars(days: days, max: nil, values: strength, label: { Fmt.clock(minutes: $0) }, tint: { _, _ in Palette.activity })
             }
         }
     }
 
-    @ViewBuilder private func card<C: View>(_ title: String, _ metric: TrendMetric?, @ViewBuilder content: () -> C) -> some View {
+    enum Target { case trend(TrendMetric), zones(ZoneTrendView.Kind) }
+
+    @ViewBuilder private func card<C: View>(_ title: String, _ target: Target, @ViewBuilder content: () -> C) -> some View {
         let box = VStack(alignment: .leading, spacing: 16) {
             HStack {
                 Text(tr(title)).homeCaps(12)
                 Spacer()
-                if metric != nil {
-                    Image(systemName: "chevron.forward").font(.system(size: 15, weight: .medium)).foregroundStyle(.wText2)
-                }
+                Image(systemName: "chevron.forward").font(.system(size: 15, weight: .medium)).foregroundStyle(.wText2)
             }
             content()
         }
         .padding(.horizontal, 16).padding(.top, 20).padding(.bottom, 16)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(WCardFill(), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
-        if let metric {
-            NavigationLink { TrendsView(metric: metric) } label: { box }.buttonStyle(.plain)
-        } else {
-            box
-        }
+        NavigationLink {
+            switch target {
+            case .trend(let m): TrendsView(metric: m)
+            case .zones(let k): ZoneTrendView(kind: k)
+            }
+        } label: { box }.buttonStyle(.plain)
     }
 
     private func key(_ color: Color, _ title: String) -> some View {

@@ -43,8 +43,8 @@ struct TrendsView: View {
     }
 
     var body: some View {
-        // Strain, like WHOOP: the average leaves out today, which isn't finished yet.
-        let avgPoints = metric == .strain ? points.filter { !Fmt.calendar.isDateInToday($0.day) } : points
+        // Strain, steps and calories, like WHOOP: the average leaves out today, which isn't finished yet.
+        let avgPoints = [.strain, .steps, .calories].contains(metric) ? points.filter { !Fmt.calendar.isDateInToday($0.day) } : points
         let avg = Stats.mean(avgPoints.map(\.value))
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
@@ -84,7 +84,7 @@ struct TrendsView: View {
                 TrendChart(metric: metric, period: period, window: window, points: points, typical: typical, format: number)
                     .padding(.top, typical == nil ? 30 : 16)
 
-                if metric == .strain, avgPoints.count < points.count {
+                if avgPoints.count < points.count {
                     HStack(spacing: 10) {
                         Image(systemName: "info").font(.system(size: 15, weight: .bold)).foregroundStyle(.wText2).accessibilityHidden(true)
                         Text(tr("Average doesn't include today (%@)", Fmt.format(.now, .dateTime.month(.abbreviated).day())))
