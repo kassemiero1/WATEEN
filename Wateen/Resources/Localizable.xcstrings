@@ -27111,6 +27111,96 @@
           }
         }
       }
+    },
+    "Behaviors": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "السلوكيات"
+          }
+        }
+      }
+    },
+    "Smart log with AI": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تسجيل ذكي بالذكاء الاصطناعي"
+          }
+        }
+      }
+    },
+    "Text": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "كتابة"
+          }
+        }
+      }
+    },
+    "Listening…": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أسمعك…"
+          }
+        }
+      }
+    },
+    "Say or type what happened, in English or Arabic. Your connected AI fills in the answers below for you to check.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "قل أو اكتب وش صار، بالعربي أو الإنجليزي. الذكاء الاصطناعي المتصل يعبّي الإجابات تحت وأنت تراجعها."
+          }
+        }
+      }
+    },
+    "Connect your AI in Settings to use smart log.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اربط الذكاء الاصطناعي من الإعدادات لتستخدم التسجيل الذكي."
+          }
+        }
+      }
+    },
+    "What's happening today, %@?": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "وش يصير اليوم، %@؟"
+          }
+        }
+      }
+    },
+    "What happened on %@?": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "وش صار يوم %@؟"
+          }
+        }
+      }
+    },
+    "Partly done": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مكتمل جزئيًا"
+          }
+        }
+      }
     }
   }
 }

@@ -1,71 +1,96 @@
 import SwiftUI
 import WateenCore
 
-/// The daily journal: a week strip, AI quick log, yes/no cards with follow-ups, and notes.
+/// The daily journal, laid out like WHOOP's (WHOOP-082/083): a day pager and day pills,
+/// "What's happening today?", Smart log (type or talk; your own AI fills in the answers),
+/// Behaviors as rows with ✕ and ✓, notes, and a sticky Done.
 struct JournalView: View {
     @Environment(\.dismiss) private var dismiss
     @ObservedObject private var store = JournalStore.shared
+    @StateObject private var dictation = Dictation()
     @AppStorage(SettingsKey.sex) private var sex: Sex = .unset
     @State private var date = Fmt.calendar.startOfDay(for: .now)
     @State private var day = JournalDay(day: .now)
     @State private var quick = ""
+    @State private var typing = false
     @State private var thinking = false
     @State private var aiNote: String?
     @State private var editing = false
     @State private var saved = false
+    @FocusState private var fieldFocused: Bool
 
     var body: some View { bodyCore.featureIntro(.jr) }
+
+    private var habits: [Habit] { store.active.filter { !$0.womenOnly || sex == .woman } }
 
     @ViewBuilder private var bodyCore: some View {
         NavigationStack {
             ScrollView {
-                VStack(alignment: .leading, spacing: Spacing.l) {
-                    WeekStrip(selected: $date, filled: { !store.day($0).answers.isEmpty })
+                VStack(alignment: .leading, spacing: 0) {
+                    pager.padding(.top, 6)
+                    JournalDayPills(selected: $date, status: status).padding(.top, 22)
 
-                    Text(tr("How was %@?", Fmt.calendar.isDateInToday(date) ? tr("today") : Fmt.date(date)))
-                        .font(.title2.bold()).foregroundStyle(.wText)
+                    Text(question).font(.system(size: 30, weight: .semibold)).foregroundStyle(.wText)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .padding(.top, 34)
 
-                    quickLog
+                    smartLog.padding(.top, 26)
 
-                    ForEach(store.active.filter { !$0.womenOnly || sex == .woman }) { h in
-                        HabitCard(habit: h, answer: Binding(
-                            get: { day.answers[h.id] },
-                            set: { day.answers[h.id] = $0 }), date: date)
+                    HStack(spacing: 12) {
+                        Text("Behaviors").homeCaps(13, color: Palette.textSecondary).accessibilityAddTraits(.isHeader)
+                        Rectangle().fill(.wSeparator).frame(height: 1)
                     }
+                    .padding(.top, 36)
 
-                    Button { editing = true } label: {
-                        Label(tr("Choose habits"), systemImage: "slider.horizontal.3")
+                    VStack(spacing: 12) {
+                        ForEach(habits) { h in
+                            BehaviorRow(habit: h, answer: Binding(
+                                get: { day.answers[h.id] },
+                                set: { day.answers[h.id] = $0 }), date: date)
+                        }
                     }
-                    .buttonStyle(SecondaryButtonStyle())
+                    .padding(.top, 14)
 
-                    VStack(alignment: .leading, spacing: Spacing.xs) {
-                        Text("Notes").sectionTitle()
+                    VStack(alignment: .leading, spacing: 10) {
+                        Text("Notes").homeCaps(13, color: Palette.textSecondary).accessibilityAddTraits(.isHeader)
                         TextField(tr("Anything else about today?"), text: $day.notes, axis: .vertical)
                             .lineLimit(3...8)
-                            .padding(Spacing.s)
-                            .background(.wSurface, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                            .padding(16)
+                            .background(WCardFill(), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
                     }
+                    .padding(.top, 30)
 
                     Text("After about 2 weeks of answers, Lab > Patterns shows which habits go with better or worse nights for you.")
-                        .font(.caption).foregroundStyle(.wText2)
+                        .font(.footnote).foregroundStyle(.wText2).padding(.top, 14)
                 }
-                .padding(Spacing.gutter)
+                .padding(.horizontal, 20)
+                .padding(.bottom, 110)
             }
-            .background(.wBackground)
+            .scrollDismissesKeyboard(.interactively)
+            .background { JournalBackground() }
             .navigationTitle(tr("Journal"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button(tr("Cancel")) { dismiss() } }
-                ToolbarItem(placement: .confirmationAction) {
-                    Button(tr("Save")) {
-                        store.save(day)
-                        UINotificationFeedbackGenerator().notificationOccurred(.success)
-                        withAnimation(.spring(response: 0.4)) { saved = true }
-                        Task { try? await Task.sleep(nanoseconds: 1_100_000_000); dismiss() }
-                    }
-                    .fontWeight(.semibold)
+                ToolbarItem(placement: .cancellationAction) {
+                    Button { dictation.stop(); keep(); dismiss() } label: { Image(systemName: "xmark").font(.system(size: 17, weight: .semibold)) }
+                        .accessibilityLabel(tr("Close"))
                 }
-                ToolbarItem(placement: .topBarTrailing) { InfoButton(id: .journal) }
+                ToolbarItem(placement: .principal) { Text("Journal").homeCaps(15) }
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button { editing = true } label: { Image(systemName: "pencil").font(.system(size: 18, weight: .regular)) }
+                        .accessibilityLabel(tr("Choose habits"))
+                }
+            }
+            .tint(.wText)
+            .safeAreaInset(edge: .bottom) {
+                Button { done() } label: {
+                    Text("Done").homeCaps(15, color: .black)
+                        .frame(maxWidth: .infinity, minHeight: 56)
+                        .background(.white, in: Capsule())
+                        .overlay(Capsule().stroke(Color.black.opacity(0.08)))
+                }
+                .buttonStyle(.plain)
+                .padding(.horizontal, 22).padding(.bottom, 6)
             }
             .overlay {
                 if saved {
@@ -81,69 +106,177 @@ struct JournalView: View {
             }
             .sheet(isPresented: $editing) { HabitPicker() }
             .onAppear { day = store.day(date) }
-            .onChange(of: date) { _, d in day = store.day(d) }
-        }
-    }
-
-    private var quickLog: some View {
-        AICard(title: "Quick log with AI") {
-            VStack(alignment: .leading, spacing: Spacing.xs) {
-                Text("Describe your day in a sentence, in English or Arabic. Wateen fills in the answers for you to check.")
-                    .font(.footnote).foregroundStyle(.wText2)
-                TextField(tr("e.g. two coffees, dinner at 11, phone in bed"), text: $quick, axis: .vertical)
-                    .lineLimit(1...4)
-                    .padding(Spacing.s)
-                    .background(.wRaised, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
-                HStack {
-                    Button {
-                        Task { await runAI() }
-                    } label: {
-                        if thinking { WateenSpinner(size: 18) } else { Text("Fill in") }
-                    }
-                    .buttonStyle(SecondaryButtonStyle())
-                    .disabled(quick.trimmingCharacters(in: .whitespaces).isEmpty || thinking)
-                    if let aiNote { Text(aiNote).font(.caption).foregroundStyle(.wText2) }
+            .onChange(of: date) { _, d in
+                keep()
+                day = store.day(d)
+            }
+            .onChange(of: dictation.listening) { was, now in
+                if was && !now, !dictation.text.trimmingCharacters(in: .whitespaces).isEmpty {
+                    quick = dictation.text
+                    Task { await runAI() }
                 }
             }
         }
     }
 
+    private var question: String {
+        let when = Fmt.format(date, .dateTime.month(.wide).day())
+        return Fmt.calendar.isDateInToday(date) ? tr("What's happening today, %@?", when) : tr("What happened on %@?", when)
+    }
+
+    /// Answered all, some, or none of the day's behaviors.
+    private func status(_ d: Date) -> JournalDayPills.Status {
+        let n = store.day(d).answers.keys.filter { id in habits.contains { $0.id == id } }.count
+        if n == 0 { return .none }
+        return n >= habits.count ? .done : .partial(Double(n) / Double(max(1, habits.count)))
+    }
+
+    private var pager: some View {
+        let cal = Fmt.calendar
+        let today = cal.startOfDay(for: .now)
+        let first = cal.date(byAdding: .day, value: -6, to: today)!
+        let title = cal.isDateInToday(date) ? tr("Today") : cal.isDateInYesterday(date) ? tr("Yesterday") : Fmt.format(date, .dateTime.weekday(.wide))
+        return HStack(spacing: 40) {
+            Button { date = cal.date(byAdding: .day, value: -1, to: date)! } label: {
+                Image(systemName: "chevron.backward").font(.system(size: 18, weight: .bold)).frame(width: 44, height: 44)
+            }
+            .disabled(date <= first)
+            .accessibilityLabel(tr("Previous day"))
+            Text(title).homeCaps(15).frame(minWidth: 110)
+            Button { date = cal.date(byAdding: .day, value: 1, to: date)! } label: {
+                Image(systemName: "chevron.forward").font(.system(size: 18, weight: .bold)).frame(width: 44, height: 44)
+            }
+            .disabled(date >= today)
+            .accessibilityLabel(tr("Next day"))
+        }
+        .buttonStyle(.plain)
+        .foregroundStyle(.wText)
+        .frame(maxWidth: .infinity)
+    }
+
+    private var smartLog: some View {
+        VStack(alignment: .leading, spacing: 18) {
+            HStack(spacing: 12) {
+                Image(systemName: "sparkles").font(.system(size: 20)).foregroundStyle(Palette.ai).accessibilityHidden(true)
+                Text("Smart log with AI").font(.system(size: 18, weight: .medium)).foregroundStyle(.wText)
+                Spacer()
+                if thinking { WateenSpinner(size: 18) }
+            }
+            if typing || !quick.isEmpty {
+                VStack(alignment: .trailing, spacing: 10) {
+                    TextField(tr("e.g. two coffees, dinner at 11, phone in bed"), text: $quick, axis: .vertical)
+                        .lineLimit(1...4).focused($fieldFocused)
+                        .padding(12)
+                        .background(.white.opacity(0.08), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                    Button { Task { await runAI() } } label: { Text("Fill in").homeCaps(12).padding(.horizontal, 16).frame(minHeight: 36) }
+                        .buttonStyle(.plain)
+                        .background(.white.opacity(0.12), in: Capsule())
+                        .disabled(quick.trimmingCharacters(in: .whitespaces).isEmpty || thinking)
+                }
+            }
+            if dictation.listening {
+                Text(dictation.text.isEmpty ? tr("Listening…") : dictation.text)
+                    .font(.system(size: 15)).foregroundStyle(.wText2).fixedSize(horizontal: false, vertical: true)
+            }
+            HStack(spacing: 12) {
+                logButton(typing ? "Hide" : "Text", symbol: "keyboard", lit: false) {
+                    typing.toggle(); fieldFocused = typing
+                }
+                logButton(dictation.listening ? "Stop" : "Talk", symbol: dictation.listening ? "stop.fill" : "mic", lit: true) {
+                    if dictation.listening { dictation.stop() } else { dictation.text = ""; dictation.start() }
+                }
+            }
+            if let note = aiNote ?? dictation.failed {
+                Text(note).font(.footnote).foregroundStyle(.wText2).fixedSize(horizontal: false, vertical: true)
+            } else {
+                Text("Say or type what happened, in English or Arabic. Your connected AI fills in the answers below for you to check.")
+                    .font(.footnote).foregroundStyle(.wText2).fixedSize(horizontal: false, vertical: true)
+            }
+        }
+        .padding(20)
+        .background(
+            LinearGradient(colors: [Color(hex: 0x2A2A48), Color(hex: 0x273544)], startPoint: .leading, endPoint: .trailing),
+            in: RoundedRectangle(cornerRadius: 26, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: 26, style: .continuous).stroke(Color(hex: 0x4A47A0).opacity(0.7), lineWidth: 1.5))
+        .environment(\.colorScheme, .dark)
+    }
+
+    private func logButton(_ title: String, symbol: String, lit: Bool, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            HStack(spacing: 12) {
+                Image(systemName: symbol).font(.system(size: 17)).foregroundStyle(lit ? Color(hex: 0x8C9BFF) : .white)
+                Text(tr(title)).homeCaps(14)
+            }
+            .frame(maxWidth: .infinity, minHeight: 52)
+            .background(lit ? AnyShapeStyle(LinearGradient(colors: [Color(hex: 0x3B3D6E), Color(hex: 0x34506A)], startPoint: .leading, endPoint: .trailing))
+                            : AnyShapeStyle(Color(hex: 0x3F4452)), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).stroke(lit ? Color(hex: 0x5B57C8) : .white.opacity(0.12), lineWidth: 1))
+        }
+        .buttonStyle(.plain)
+        .disabled(thinking)
+    }
+
+    /// Answers save as you go, like WHOOP's; an untouched day isn't written.
+    private func keep() {
+        guard !day.answers.isEmpty || !day.notes.isEmpty || store.days[Fmt.calendar.startOfDay(for: day.day)] != nil else { return }
+        store.save(day)
+    }
+
+    private func done() {
+        dictation.stop()
+        store.save(day)
+        UINotificationFeedbackGenerator().notificationOccurred(.success)
+        withAnimation(.spring(response: 0.4)) { saved = true }
+        Task { try? await Task.sleep(nanoseconds: 1_100_000_000); dismiss() }
+    }
+
     private func runAI() async {
-        guard let client = AIStore.client else { aiNote = tr("Connect your AI in Settings to use quick log."); return }
+        guard let client = AIStore.client else { aiNote = tr("Connect your AI in Settings to use smart log."); return }
         thinking = true; defer { thinking = false }
         do {
             let reply = try await client.complete(system: store.aiInstructions(), messages: [AIMessage(role: .user, text: quick)], maxTokens: 800, effort: "low")
             let n = JournalStore.apply(reply: reply, to: &day)
             aiNote = n == 0 ? tr("Nothing matched your habits.") : tr("Filled in %lld answers. Check them below.", n)
-            if n > 0 { quick = "" }
+            if n > 0 { quick = ""; typing = false; fieldFocused = false }
         } catch {
             aiNote = aiErrorText(error)
         }
     }
 }
 
-/// Seven days ending today; tap to answer for an earlier day.
-struct WeekStrip: View {
+/// WHOOP's journal backdrop: warm sand at the top fading into the page.
+private struct JournalBackground: View {
+    var body: some View {
+        LinearGradient(stops: [.init(color: Color(hex: 0xC9AE8C), location: 0),
+                               .init(color: Color(light: 0xD9D2C8, dark: 0x6D6E6E), location: 0.22),
+                               .init(color: Palette.pageBottom, location: 0.52)],
+                       startPoint: .top, endPoint: .bottom)
+            .ignoresSafeArea()
+    }
+}
+
+/// Seven day pills ending today: ✓ when every behavior is answered, a partial ring when some are.
+struct JournalDayPills: View {
+    enum Status { case none, partial(Double), done }
     @Binding var selected: Date
-    let filled: (Date) -> Bool
+    let status: (Date) -> Status
 
     var body: some View {
         let cal = Fmt.calendar
         let today = cal.startOfDay(for: .now)
-        HStack(spacing: 6) {
+        HStack(spacing: 8) {
             ForEach((0..<7).reversed(), id: \.self) { i in
                 let d = cal.date(byAdding: .day, value: -i, to: today)!
                 let on = cal.isDate(d, inSameDayAs: selected)
                 Button { selected = d } label: {
-                    VStack(spacing: 4) {
-                        Text(Fmt.format(d, .dateTime.weekday(.narrow))).font(.caption2).foregroundStyle(.wText2)
-                        Text(Fmt.format(d, .dateTime.day())).font(.subheadline.weight(.semibold))
-                            .foregroundStyle(on ? Palette.onInk : Palette.textPrimary)
-                            .frame(width: 34, height: 34)
-                            .background(on ? AnyShapeStyle(Palette.ink) : AnyShapeStyle(.clear), in: Circle())
-                        Circle().fill(filled(d) ? Palette.ai : .clear).frame(width: 5, height: 5)
+                    VStack(spacing: 10) {
+                        Text(Fmt.format(d, .dateTime.weekday(.abbreviated))).font(.system(size: 15)).foregroundStyle(.wText2)
+                        Text(Fmt.format(d, .dateTime.day())).font(.system(size: 19, weight: .semibold)).foregroundStyle(.wText)
+                        mark(status(d))
                     }
-                    .frame(maxWidth: .infinity, minHeight: 44)
+                    .frame(maxWidth: .infinity).padding(.vertical, 12)
+                    .background(.white.opacity(0.12), in: Capsule())
+                    .overlay(Capsule().stroke(.white, lineWidth: on ? 2.5 : 0))
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel(Fmt.date(d))
@@ -151,21 +284,35 @@ struct WeekStrip: View {
             }
         }
     }
+
+    @ViewBuilder private func mark(_ s: Status) -> some View {
+        switch s {
+        case .done:
+            Image(systemName: "checkmark").font(.system(size: 10, weight: .heavy)).foregroundStyle(.black)
+                .frame(width: 22, height: 22).background(Palette.recoveryHigh, in: Circle())
+                .accessibilityLabel(tr("Done"))
+        case .partial(let f):
+            Circle().fill(.white.opacity(0.25)).frame(width: 22, height: 22)
+                .overlay(Circle().trim(from: 0, to: f).stroke(Palette.recoveryHigh, style: StrokeStyle(lineWidth: 2.5, lineCap: .round)).rotationEffect(.degrees(-90)))
+                .accessibilityLabel(tr("Partly done"))
+        case .none:
+            Circle().fill(.white.opacity(0.25)).frame(width: 22, height: 22).accessibilityHidden(true)
+        }
+    }
 }
 
-struct HabitCard: View {
+/// One behavior: the question, then square ✕ and ✓ (WHOOP-082). Follow-ups open under a yes.
+struct BehaviorRow: View {
     let habit: Habit
     @Binding var answer: JournalDay.Answer?
     let date: Date
 
     var body: some View {
-        VStack(alignment: .leading, spacing: Spacing.s) {
-            HStack(alignment: .center, spacing: Spacing.s) {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(tr(habit.title)).font(.subheadline.weight(.semibold)).foregroundStyle(.wText)
-                    Text(tr(habit.question)).font(.caption).foregroundStyle(.wText2)
-                }
-                Spacer()
+        VStack(alignment: .leading, spacing: 14) {
+            HStack(spacing: 12) {
+                Text(tr(habit.question)).font(.system(size: 17, weight: .medium)).foregroundStyle(.wText)
+                    .fixedSize(horizontal: false, vertical: true)
+                Spacer(minLength: 8)
                 choice(false, "xmark")
                 choice(true, "checkmark")
             }
@@ -187,8 +334,8 @@ struct HabitCard: View {
                 }
             }
         }
-        .padding(Spacing.m)
-        .background(.wSurface, in: RoundedRectangle(cornerRadius: Radius.card, style: .continuous))
+        .padding(.horizontal, 22).padding(.vertical, 18)
+        .background(WCardFill(), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
     }
 
     private func choice(_ yes: Bool, _ symbol: String) -> some View {
@@ -198,10 +345,11 @@ struct HabitCard: View {
             answer = on ? nil : JournalDay.Answer(yes: yes, time: answer?.time, count: answer?.count)
         } label: {
             Image(systemName: symbol)
-                .font(.body.weight(.bold))
-                .foregroundStyle(on ? Palette.onInk : Palette.textSecondary)
-                .frame(width: 44, height: 44)
-                .background(on ? AnyShapeStyle(yes ? Palette.recovery : Palette.textSecondary) : AnyShapeStyle(Palette.raised), in: Circle())
+                .font(.system(size: 16, weight: .bold))
+                .foregroundStyle(on ? .black : Palette.textPrimary)
+                .frame(width: 46, height: 46)
+                .background(on ? AnyShapeStyle(yes ? Palette.recoveryHigh : Color.white) : AnyShapeStyle(Color.wRaised),
+                            in: RoundedRectangle(cornerRadius: 10, style: .continuous))
         }
         .buttonStyle(.plain)
         .accessibilityLabel(tr(yes ? "Yes" : "No"))
