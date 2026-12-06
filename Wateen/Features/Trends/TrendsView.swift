@@ -43,7 +43,9 @@ struct TrendsView: View {
     }
 
     var body: some View {
-        let avg = Stats.mean(points.map(\.value))
+        // Strain, like WHOOP: the average leaves out today, which isn't finished yet.
+        let avgPoints = metric == .strain ? points.filter { !Fmt.calendar.isDateInToday($0.day) } : points
+        let avg = Stats.mean(avgPoints.map(\.value))
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
                 metricMenu
@@ -82,8 +84,17 @@ struct TrendsView: View {
                 TrendChart(metric: metric, period: period, window: window, points: points, typical: typical, format: number)
                     .padding(.top, typical == nil ? 30 : 16)
 
-                if metric == .recovery || metric == .sleepScore {
-                    TrendBreakdown(metric: metric, values: points.map(\.value)).padding(.top, 30).padding(.horizontal, 4)
+                if metric == .strain, avgPoints.count < points.count {
+                    HStack(spacing: 10) {
+                        Image(systemName: "info").font(.system(size: 15, weight: .bold)).foregroundStyle(.wText2).accessibilityHidden(true)
+                        Text(tr("Average doesn't include today (%@)", Fmt.format(.now, .dateTime.month(.abbreviated).day())))
+                            .font(.system(size: 15)).foregroundStyle(.wText2)
+                    }
+                    .padding(.top, 8).padding(.horizontal, 4)
+                }
+
+                if metric == .recovery || metric == .sleepScore || metric == .strain {
+                    TrendBreakdown(metric: metric, values: avgPoints.map(\.value)).padding(.top, 30).padding(.horizontal, 4)
                 }
 
                 WhatIsCard(id: metric.info).padding(.top, 34)
@@ -234,6 +245,8 @@ struct TrendsView: View {
             return tr("Your average %@ in this period was inside your usual range (%@).", tr(metric.title), range)
         }
         switch metric {
+        case .strain:
+            return tr("Your strain averaged %@ (%@) in this period.", tr(StrainLevel.word(avg)).lowercased(), Fmt.decimal(avg))
         case .recovery:
             if avg >= 67 { return tr("Your recovery averaged green in this period. Your body has been coping well with what you asked of it.") }
             if avg >= 34 { return tr("Your recovery averaged yellow in this period. Your body has been holding steady.") }
@@ -304,6 +317,7 @@ private struct TrendChart: View {
         switch metric {
         case .recovery: return [0, 33, 66, 100]
         case .sleepScore, .efficiency: return [0, 25, 50, 75, 100]
+        case .strain: return [0, 5, 10, 15, 21]
         default: break
         }
         var vals = slots.compactMap(\.value)
@@ -444,6 +458,12 @@ private struct TrendBreakdown: View {
                     (values.filter { $0 >= 34 && $0 < 67 }.count, Palette.recoveryMid, "Yellow (34–66%)"),
                     (values.filter { $0 < 34 }.count, Palette.recoveryLow, "Red (1–33%)")]
         }
+        if metric == .strain {
+            return [(values.filter { $0 >= 18 }.count, Palette.activity, "All out (18 and up)"),
+                    (values.filter { $0 >= 14 && $0 < 18 }.count, Palette.activity.opacity(0.85), "Strenuous (14–17.9)"),
+                    (values.filter { $0 >= 10 && $0 < 14 }.count, Palette.activity.opacity(0.7), "Moderate (10–13.9)"),
+                    (values.filter { $0 < 10 }.count, Palette.activity.opacity(0.55), "Light (under 10)")]
+        }
         return [(values.filter { $0 >= 85 }.count, SleepColors.optimal, "Optimal (85%+)"),
                 (values.filter { $0 >= 70 && $0 < 85 }.count, SleepColors.sufficient, "Sufficient (70–85%)"),
                 (values.filter { $0 < 70 }.count, SleepColors.poor, "Poor (under 70%)")]
@@ -454,7 +474,7 @@ private struct TrendBreakdown: View {
         let total = max(1, b.reduce(0) { $0 + $1.count })
         VStack(alignment: .leading, spacing: 14) {
             HStack(spacing: 10) {
-                Text(tr(metric == .recovery ? "Recovery breakdown" : "Sleep breakdown")).homeCaps(12.5)
+                Text(tr(metric == .recovery ? "Recovery breakdown" : metric == .strain ? "Strain breakdown" : "Sleep breakdown")).homeCaps(12.5)
                 Text("(Days)").homeCaps(12.5, color: Palette.textSecondary)
             }
             GeometryReader { g in

@@ -25851,6 +25851,326 @@
           }
         }
       }
+    },
+    "%@ of 21": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ من 21"
+          }
+        }
+      }
+    },
+    "A very big day. Good for occasional peaks; too many in a row raise the risk of injury and illness.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يوم كبير جداً. مناسب أحياناً للذروة، لكن تكراره أيام متتالية يرفع خطر الإصابة والمرض."
+          }
+        }
+      }
+    },
+    "About strain": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "عن الإجهاد"
+          }
+        }
+      }
+    },
+    "All out (18 and up)": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أقصى جهد (18 وأعلى)"
+          }
+        }
+      }
+    },
+    "All out (18–21)": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أقصى جهد (18–21)"
+          }
+        }
+      }
+    },
+    "Average doesn't include today (%@)": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "المتوسط ما يشمل اليوم (%@)"
+          }
+        }
+      }
+    },
+    "Builds fitness, but your body will need more time to recover tomorrow.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يبني اللياقة، لكن جسمك بيحتاج وقت أطول يتعافى بكرة."
+          }
+        }
+      }
+    },
+    "Day strain and workouts": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "إجهاد اليوم والتمارين"
+          }
+        }
+      }
+    },
+    "Day strain is everything from the start of your day until now, sleep included. That's why it isn't zero when you wake up.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "إجهاد اليوم هو كل شيء من بداية يومك إلى الآن، والنوم منه. عشان كذا ما يكون صفر لما تصحى."
+          }
+        }
+      }
+    },
+    "Each morning Wateen turns your recovery into a strain range for the day. A higher recovery gives a higher range. Staying inside it lets you train without digging a hole you can't sleep off.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "كل صباح يحوّل وتين تعافيك إلى نطاق إجهاد ليومك. كل ما زاد التعافي ارتفع النطاق. إذا بقيت داخله تتمرن بدون ما تحمّل جسمك فوق ما يقدر النوم يعوّضه."
+          }
+        }
+      }
+    },
+    "Easy on the body. Days like this help you recover.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "خفيف على الجسم. أيام مثل هذي تساعدك تتعافى."
+          }
+        }
+      }
+    },
+    "Enough to build fitness without making recovery hard.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يكفي لبناء اللياقة بدون ما يصعّب التعافي."
+          }
+        }
+      }
+    },
+    "HR zones 1-3": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مناطق النبض 1-3"
+          }
+        }
+      }
+    },
+    "HR zones 4-5": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مناطق النبض 4-5"
+          }
+        }
+      }
+    },
+    "Heart rate zones 1-3": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مناطق النبض 1-3"
+          }
+        }
+      }
+    },
+    "Heart rate zones 4-5": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مناطق النبض 4-5"
+          }
+        }
+      }
+    },
+    "How do I use today's target?": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "كيف أستخدم هدف اليوم؟"
+          }
+        }
+      }
+    },
+    "How much work your heart did today, on a scale from 0 to 21. Wateen adds up every minute your heart rate sits above resting, from the moment the day starts, so walking to the mosque, a busy day at work and a workout all count.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "كم اشتغل قلبك اليوم، على مقياس من 0 إلى 21. يجمع وتين كل دقيقة يكون فيها نبضك فوق نبض الراحة من بداية اليوم، فالمشي للمسجد ويوم الشغل المزدحم والتمرين كلها تنحسب."
+          }
+        }
+      }
+    },
+    "Light (0–9.9)": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "خفيف (0–9.9)"
+          }
+        }
+      }
+    },
+    "Light (under 10)": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "خفيف (أقل من 10)"
+          }
+        }
+      }
+    },
+    "Moderate": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "متوسط"
+          }
+        }
+      }
+    },
+    "Moderate (10–13.9)": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "متوسط (10–13.9)"
+          }
+        }
+      }
+    },
+    "Plan a workout on the Strain page to see how long and how hard to go to land in your range.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "خطط لتمرين من صفحة الإجهاد عشان تعرف كم مدته وشدته لتوصل لنطاقك."
+          }
+        }
+      }
+    },
+    "Strain breakdown": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "توزيع الإجهاد"
+          }
+        }
+      }
+    },
+    "Strain is personal: it uses your own resting and maximum heart rate. The same run can be light for one person and hard for another.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الإجهاد شخصي: يعتمد على نبض راحتك وأقصى نبض لك. نفس الجري ممكن يكون خفيف لشخص وصعب على غيره."
+          }
+        }
+      }
+    },
+    "Strenuous": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "شاق"
+          }
+        }
+      }
+    },
+    "Strenuous (14–17.9)": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "شاق (14–17.9)"
+          }
+        }
+      }
+    },
+    "The scale gets harder to climb the higher you go. Going from 4 to 8 takes far less than going from 16 to 20.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "كل ما ارتفعت في المقياس صار الصعود أصعب. الانتقال من 4 إلى 8 أسهل بكثير من 16 إلى 20."
+          }
+        }
+      }
+    },
+    "Wateen reads heart rate only. Lifting weights counts as far as it raises your heart rate; the load on your muscles and joints isn't measured.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "وتين يقرأ النبض فقط. رفع الأثقال ينحسب بقدر ما يرفع نبضك، أما الحمل على العضلات والمفاصل فما ينقاس."
+          }
+        }
+      }
+    },
+    "What do the numbers mean?": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "وش معنى الأرقام؟"
+          }
+        }
+      }
+    },
+    "When the band sees a workout, it gets its own strain number, worked out the same way over just that stretch. A workout's strain and the day's don't simply add up, because the scale curves.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لما يلقط السوار تمرين، ياخذ رقم إجهاد خاص فيه محسوب بنفس الطريقة على مدته فقط. إجهاد التمرين وإجهاد اليوم ما ينجمعون ببساطة لأن المقياس منحني."
+          }
+        }
+      }
+    },
+    "Your strain averaged %@ (%@) in this period.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "متوسط إجهادك في هالفترة كان %@ (%@)."
+          }
+        }
+      }
     }
   }
 }

@@ -451,6 +451,8 @@ struct VersusValue: View {
                     Image(systemName: higher ? "arrowtriangle.up.fill" : "arrowtriangle.down.fill")
                         .font(.system(size: 10)).foregroundStyle(better ? SleepColors.optimal : SleepColors.poor)
                         .accessibilityHidden(true)
+                } else if average != nil {
+                    Circle().fill(Palette.textSecondary).frame(width: 8, height: 8).accessibilityHidden(true)
                 }
             }
             if let average {
@@ -1037,7 +1039,7 @@ private struct SleepWeeklyTrends: View {
             card("Restorative sleep (hours)", nil) {
                 VStack(alignment: .trailing, spacing: 10) {
                     HStack(spacing: 18) { key(StageColor.deep, "Deep sleep"); key(StageColor.rem, "REM sleep") }
-                    WeekStacks(week: week, stacks: week.map { d in
+                    WeekStacks(days: week.map(\.day), stacks: week.map { d in
                         d.night.map { [((($0.minutes[.rem] ?? 0)), StageColor.rem), ((($0.minutes[.deep] ?? 0)), StageColor.deep)] }
                     }, label: { s in Fmt.clock(minutes: s.reduce(0) { $0 + $1.0 }) }, fill: false)
                 }
@@ -1057,7 +1059,7 @@ private struct SleepWeeklyTrends: View {
                     HStack(spacing: 14) {
                         key(SleepColors.stressHigh, "High"); key(SleepColors.stressMedium, "Medium"); key(SleepColors.stressLow, "Low")
                     }
-                    WeekStacks(week: week, stacks: week.map { d in
+                    WeekStacks(days: week.map(\.day), stacks: week.map { d in
                         d.stress.map { [($0.low, SleepColors.stressLow), ($0.medium, SleepColors.stressMedium), ($0.high, SleepColors.stressHigh)] }
                     }, label: { s in Fmt.clock(minutes: s.last?.0 ?? 0) }, fill: true, labelColor: SleepColors.stressHigh)
                 }
@@ -1192,8 +1194,8 @@ struct WeekLines: View {
 }
 
 /// Stacked bars; `fill` stretches every bar to full height (shares), else heights are amounts.
-private struct WeekStacks: View {
-    let week: [SleepWeekDay]
+struct WeekStacks: View {
+    let days: [Date]
     let stacks: [[(Double, Color)]?]
     let label: ([(Double, Color)]) -> String
     let fill: Bool
@@ -1201,7 +1203,7 @@ private struct WeekStacks: View {
 
     var body: some View {
         let top = Swift.max(60, (stacks.compactMap { $0?.reduce(0) { $0 + $1.0 } }.max() ?? 60) * 1.2)
-        WeekFrame(days: week.map(\.day)) { size in
+        WeekFrame(days: days) { size in
             let colW = size.width / 7
             ForEach(Array(stacks.enumerated()), id: \.offset) { i, stack in
                 if let stack {
@@ -1220,7 +1222,7 @@ private struct WeekStacks: View {
             }
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(stacks.enumerated().compactMap { i, s in s.map { Fmt.format(week[i].day, .dateTime.weekday(.wide)) + " " + label($0) } }.joined(separator: ", "))
+        .accessibilityLabel(stacks.enumerated().compactMap { i, s in s.map { Fmt.format(days[i], .dateTime.weekday(.wide)) + " " + label($0) } }.joined(separator: ", "))
     }
 }
 
