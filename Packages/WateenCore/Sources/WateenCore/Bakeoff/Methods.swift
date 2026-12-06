@@ -213,7 +213,7 @@ public enum RHRMethods {
 
     public static let core: [(MethodInfo, Fn)] = [
         (MethodInfo(id: "rhr.wateen.1", name: "Wateen / NOOP", version: "1",
-                    note: "Lowest 5-minute mean while asleep. NOOP ships the same five-minute floor."),
+                    note: "Mean HR in deep sleep, last deep stretch counted twice (Dec 2026; was the lowest 5-minute mean, which NOOP ships)."),
          { n, _ in n.restingHR }),
         (MethodInfo(id: "rhr.noop.mean", name: "NOOP session mean", version: "1",
                     note: "Mean of all valid HR (30-220) over the sleep session; NOOP's shadow metric, which tracked Whoop more closely in its own test."),
@@ -491,7 +491,7 @@ public enum StrainMethods {
 
     public static let core: [(MethodInfo, Fn)] = [
         (MethodInfo(id: "strain.wateen.1", name: "Wateen", version: "1",
-                    note: "Banister TRIMP per minute; 21 x (1 - e^(-TRIMP/250))."),
+                    note: "Banister TRIMP per minute; 4.6 x ln(1 + TRIMP/10), capped at 21 (log curve, Dec 2026)."),
          { e, r, a, f in e.compactMap(\.bpm).count >= 20 ? StrainScore(epochs: e, restingHR: r, age: a, female: f).strain : nil }),
         (MethodInfo(id: "strain.noop.1", name: "NOOP", version: "1",
                     note: "Edwards-style zones on % heart-rate reserve (50/60/70/80/90 % weigh 1-5) x minutes; 21 x ln(TRIMP+1) / ln 7201."),

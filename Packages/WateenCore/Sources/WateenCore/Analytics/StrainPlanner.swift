@@ -21,12 +21,12 @@ public enum StrainPlanner {
     /// Minutes in `zone` needed to reach `goal` strain (nil if already there or out of reach in 4 h).
     public static func minutesToReach(_ goal: Double, currentTrimp: Double, zone: Int, female: Bool) -> Double? {
         guard goal < 21, strain(trimp: currentTrimp) < goal else { return nil }
-        let targetTrimp = -250 * log(1 - goal / 21)
+        let targetTrimp = StrainScore.trimp(forStrain: goal)
         let mid = [0.55, 0.65, 0.75, 0.85, 0.95][min(4, max(0, zone))]
         let a = female ? 0.86 : 0.64, b = female ? 1.67 : 1.92
         let m = (targetTrimp - currentTrimp) / (mid * a * exp(b * mid))
         return m <= 240 ? m : nil
     }
 
-    public static func strain(trimp: Double) -> Double { (21 * (1 - exp(-trimp / 250)) * 10).rounded() / 10 }
+    public static func strain(trimp: Double) -> Double { StrainScore.fromTrimp(trimp) }
 }

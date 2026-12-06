@@ -433,7 +433,14 @@ final class SleepScoreTests: XCTestCase {
         XCTAssertLessThan(try XCTUnwrap(late.score), try XCTUnwrap(same.score))
         XCTAssertEqual(late.band, .low)
         XCTAssertNil(SleepScore(night: night(3, bedHour: 23, hours: 8), previous: [], needHours: 8).regularity)
-        XCTAssertEqual(SleepDebt.hours(nights: [night(1, bedHour: 23, hours: 6), night(2, bedHour: 23, hours: 7)], needHours: 8), 3, accuracy: 0.01)
+        // Decaying debt: half of last night's 1 h short + a quarter of the 2 h before.
+        XCTAssertEqual(SleepDebt.hours(nights: [night(1, bedHour: 23, hours: 6), night(2, bedHour: 23, hours: 7)], needHours: 8), 1, accuracy: 0.01)
+        // 5-6 Dec 2026: 3:56 asleep against an 8:01 need, Whoop showed 2:02.
+        XCTAssertEqual(SleepDebt.hours(nights: [night(5, bedHour: 3, hours: 3 + 56.0 / 60)], needHours: 8 + 1.0 / 60) * 60, 122, accuracy: 1)
+        // Regularity is overlap / union of the sleep windows: 2 of 6 shared hours -> 33 %.
+        let early = night(1, bedHour: 22, hours: 4, eff: 1)   // 22:00-02:00
+        let later = night(2, bedHour: 0, hours: 4, eff: 1)    // 00:00-04:00
+        XCTAssertEqual(try XCTUnwrap(SleepScore(night: later, previous: [early], needHours: 8).regularity), 100.0 / 3, accuracy: 1)
         XCTAssertEqual(SleepDebt.nightsToRepay(3), 3)
     }
 }
