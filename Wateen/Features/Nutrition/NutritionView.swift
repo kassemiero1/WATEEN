@@ -41,31 +41,39 @@ private struct NutritionContent: View {
         let water = today.filter { $0.kind == .water }.reduce(0) { $0 + $1.amount }
         let logger = IntakeLogger(context: context)
 
-        Screen(title: "Nutrition", glow: .nutrition) {
+        ScrollView {
+          VStack(alignment: .leading, spacing: 0) {
             Text(now.wFormatted(.dateTime.weekday(.wide).day().month(.wide)))
-                .font(.footnote.weight(.semibold)).foregroundStyle(.wText2)
-                .padding(.top, -Spacing.xxs)
+                .homeCaps(12, color: Palette.textSecondary).frame(maxWidth: .infinity)
 
             let over = kcal.rounded() > kcalGoal.rounded()   // no red "+0" at 2,300.4 of 2,300
-            RingSummary(progress: kcal / max(kcalGoal, 1), stops: over ? CategoryGradient.heartRate : CategoryGradient.nutrition,
-                        headline: tr("%@ of %@ kcal", Fmt.number(kcal), Fmt.number(kcalGoal)),
-                        rows: [("Protein", tr("%lld / %lld g", Int(protein.rounded()), Int(proteinGoal.rounded()))),
-                               ("Carbs", tr("%lld / %lld g", Int(carbs.rounded()), Int(carbsGoal.rounded()))),
-                               ("Fat", tr("%lld / %lld g", Int(fat.rounded()), Int(fatGoal.rounded())))]) {
-                // Over the goal shows the real overage ("+15 سعرة زيادة"), never 0.
-                RingCenter(value: (over ? "+" : "") + Fmt.number(abs(kcalGoal - kcal).rounded()),
-                           label: over ? "kcal over" : "kcal left")
+            WDial(progress: min(1, kcal / max(kcalGoal, 1)), color: over ? Palette.recoveryLow : Palette.nutrition, size: 220, lineWidth: 14) {
+                VStack(spacing: 2) {
+                    // Over the goal shows the real overage ("+15 سعرة زيادة"), never 0.
+                    DialNumber(value: (over ? "+" : "") + Fmt.number(abs(kcalGoal - kcal).rounded()), size: 54)
+                    Text(tr(over ? "kcal over" : "kcal left")).homeCaps(12)
+                    Text(tr("%@ of %@ kcal", Fmt.number(kcal), Fmt.number(kcalGoal)).displayDigits)
+                        .font(.system(size: 13)).foregroundStyle(.wText2).padding(.top, 4)
+                }
             }
+            .frame(maxWidth: .infinity).padding(.top, 18)
+            .accessibilityElement(children: .combine)
 
-            HStack(spacing: Spacing.s) {
-                Button { showMeal = true } label: {
-                    Label("Log a meal", systemImage: "plus").frame(maxWidth: .infinity)
-                }
-                .buttonStyle(.wPrimary)
+            HStack(spacing: 12) {
+                macro("Protein", protein, proteinGoal)
+                macro("Carbs", carbs, carbsGoal)
+                macro("Fat", fat, fatGoal)
+            }
+            .padding(.top, 26)
+
+            HStack(spacing: 10) {
+                whitePill("Log a meal") { showMeal = true }
                 Button { logger.logWater(250); logged += 1 } label: {
-                    Label(tr("250 ml"), systemImage: "drop.fill")
+                    Label(tr("250 ml"), systemImage: "drop.fill").homeCaps(13)
+                        .padding(.horizontal, 18).frame(minHeight: 56)
+                        .background(Color(light: 0xE4E6E9, dark: 0x2B2F34), in: Capsule())
                 }
-                .buttonStyle(.wSecondary)
+                .buttonStyle(.plain)
                 .accessibilityLabel(tr("Log 250 millilitres of water"))
                 if caffeineOn { Menu {
                     ForEach(CaffeinePreset.all) { preset in
@@ -77,50 +85,56 @@ private struct NutritionContent: View {
                     Button("Custom amount or time…") { showCaffeine = true }
                 } label: {
                     Image(systemName: "cup.and.saucer.fill")
-                        .font(.subheadline.weight(.semibold))
-                        .foregroundStyle(.wText)
-                        .frame(width: 44, height: 44)
-                        .modifier(GlassCapsule())
+                        .font(.system(size: 18, weight: .semibold)).foregroundStyle(.wText)
+                        .frame(width: 56, height: 56)
+                        .background(Color(light: 0xE4E6E9, dark: 0x2B2F34), in: Circle())
                 }
                 .accessibilityLabel(tr("Log caffeine"))
                 }
             }
+            .padding(.top, 24)
 
             if caffeineOn {
-                SectionHeader("Caffeine")
+                WSectionTitle(title: "Caffeine") { EmptyView() }.padding(.top, 30).padding(.bottom, 8)
                 CaffeineCard(clock: now, entries: entries)
             }
 
-            SectionHeader("Water")
-            Card {
-                HStack(alignment: .center) {
-                    VStack(alignment: .leading, spacing: 6) {
-                        HStack(alignment: .lastTextBaseline, spacing: 4) {
-                            let parts = Fmt.water(water).split(separator: " ")
-                            Text(String(parts.first ?? "0"))
-                                .metric(MetricSize.card).foregroundStyle(.wText)
-                            Text(tr("%@ of %@", String(parts.last ?? ""), Fmt.water(waterGoal)))
-                                .font(.caption).foregroundStyle(.wText2)
-                        }
-                        Drops(filled: Int((water / max(waterGoal, 1) * 10).rounded(.down)))
+            WSectionTitle(title: "Water") { EmptyView() }.padding(.top, 30).padding(.bottom, 8)
+            HStack(alignment: .center) {
+                VStack(alignment: .leading, spacing: 8) {
+                    HStack(alignment: .lastTextBaseline, spacing: 6) {
+                        let parts = Fmt.water(water).split(separator: " ")
+                        Text(String(parts.first ?? "0").displayDigits)
+                            .font(.system(size: 30, weight: .bold)).monospacedDigit().foregroundStyle(.wText)
+                        Text(tr("%@ of %@", String(parts.last ?? ""), Fmt.water(waterGoal)))
+                            .font(.system(size: 14)).foregroundStyle(.wText2)
                     }
-                    Spacer()
-                    Button { logger.logWater(250); logged += 1 } label: {
-                        Label(Fmt.ml(250), systemImage: "plus")
-                    }
-                    .buttonStyle(.wSecondary)
+                    Drops(filled: Int((water / max(waterGoal, 1) * 10).rounded(.down)))
                 }
-                .contextMenu {
-                    if let last = today.last(where: { $0.kind == .water }) {
-                        Button(tr("Undo last %lld ml", Int(last.amount)), role: .destructive) { logger.delete(last) }
-                    }
+                Spacer()
+                Button { logger.logWater(250); logged += 1 } label: {
+                    Label(Fmt.ml(250), systemImage: "plus").homeCaps(12)
+                        .padding(.horizontal, 14).frame(minHeight: 40)
+                        .overlay(Capsule().stroke(Palette.textPrimary.opacity(0.4), lineWidth: 1))
+                }
+                .buttonStyle(.plain)
+            }
+            .padding(18)
+            .background(WCardFill(), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+            .contextMenu {
+                if let last = today.last(where: { $0.kind == .water }) {
+                    Button(tr("Undo last %lld ml", Int(last.amount)), role: .destructive) { logger.delete(last) }
                 }
             }
 
-            SectionHeader("Meals")
+            WSectionTitle(title: "Meals") { EmptyView() }.padding(.top, 30).padding(.bottom, 8)
             let log = today.filter { $0.kind != .water }
             if log.isEmpty {
-                Card { PendingNote(text: "Nothing logged today. Meals and caffeine you log show up here.") }
+                Text("Nothing logged today. Meals and caffeine you log show up here.")
+                    .font(.system(size: 15)).foregroundStyle(.wText2)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(18)
+                    .background(WCardFill(), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
             } else {
                 VStack(spacing: 0) {
                     ForEach(log) { entry in
@@ -131,12 +145,17 @@ private struct NutritionContent: View {
                         if entry.id != log.last?.id { Divider().overlay(.wSeparator) }
                     }
                 }
-                .padding(.horizontal, Spacing.m)
+                .padding(.horizontal, 18)
                 .padding(.vertical, 4)
-                .background(.wSurface, in: RoundedRectangle(cornerRadius: Radius.card, style: .continuous))
-                Text("Touch and hold an entry to delete it.").font(.caption).foregroundStyle(.wText3)
+                .background(WCardFill(), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+                Text("Touch and hold an entry to delete it.").font(.caption).foregroundStyle(.wText3).padding(.top, 8)
             }
+          }
+          .padding(.horizontal, 20).padding(.top, 8).padding(.bottom, 40)
         }
+        .whoopPage()
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar { ToolbarItem(placement: .principal) { Text("Nutrition").homeCaps(15) } }
         .pageCoach(.nutrition)
         .sensoryFeedback(.success, trigger: logged)
         .sheet(isPresented: $showMeal) {
@@ -150,6 +169,29 @@ private struct NutritionContent: View {
             }
             .presentationDetents([.medium])
         }
+    }
+}
+
+extension NutritionContent {
+    /// One macro: caps name, grams of goal, a thin bar.
+    func macro(_ name: String, _ value: Double, _ goal: Double) -> some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Text(tr(name)).homeCaps(11, color: Palette.textSecondary)
+            Text(tr("%lld / %lld g", Int(value.rounded()), Int(goal.rounded())).displayDigits)
+                .font(.system(size: 15, weight: .semibold)).monospacedDigit().foregroundStyle(.wText)
+                .lineLimit(1).minimumScaleFactor(0.7)
+            GeometryReader { g in
+                ZStack(alignment: .leading) {
+                    Capsule().fill(Palette.track)
+                    Capsule().fill(Palette.nutrition).frame(width: g.size.width * min(1, value / max(goal, 1)))
+                }
+            }
+            .frame(height: 4)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(14)
+        .background(WCardFill(), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+        .accessibilityElement(children: .combine)
     }
 }
 
