@@ -378,7 +378,7 @@ private struct SleepGuideButton: ViewModifier {
     }
 }
 
-private struct Triangle: Shape {
+struct Triangle: Shape {
     func path(in r: CGRect) -> Path {
         var p = Path()
         p.move(to: CGPoint(x: r.midX, y: r.minY)); p.addLine(to: CGPoint(x: r.maxX, y: r.maxY)); p.addLine(to: CGPoint(x: r.minX, y: r.maxY))
@@ -437,7 +437,7 @@ private struct SleepCardHeader: View {
 }
 
 /// "3:56 ▼" over "5:57": tonight against the prior 30 days.
-private struct VersusValue: View {
+struct VersusValue: View {
     let value: String
     let average: String?
     /// true: better than usual, false: worse, nil: no arrow.
@@ -461,8 +461,8 @@ private struct VersusValue: View {
         .environment(\.layoutDirection, .leftToRight)
     }
 
-    static func make(_ v: Double, _ avg: Double?, higherIsBetter: Bool = true, fmt: (Double) -> String) -> VersusValue {
-        let higher: Bool? = avg.flatMap { a -> Bool? in v > a + 0.5 ? true : v < a - 0.5 ? false : nil }
+    static func make(_ v: Double, _ avg: Double?, higherIsBetter: Bool = true, step: Double = 0.5, fmt: (Double) -> String) -> VersusValue {
+        let higher: Bool? = avg.flatMap { a -> Bool? in v > a + step ? true : v < a - step ? false : nil }
         return VersusValue(value: fmt(v), average: avg.map(fmt), better: higher.map { $0 == higherIsBetter }, higher: higher)
     }
 }
@@ -1017,7 +1017,7 @@ private struct SleepWeeklyTrends: View {
     var body: some View {
         VStack(spacing: 16) {
             card("Sleep performance", .sleepScore) {
-                WeekBars(week: week, max: 100, values: week.map { $0.score.map(Double.init) }, label: { Fmt.percent($0) })
+                WeekBars(days: week.map(\.day), max: 100, values: week.map { $0.score.map(Double.init) }, label: { Fmt.percent($0) })
             }
             card("Hours vs. needed (hours)", .sleepHours) {
                 VStack(alignment: .trailing, spacing: 10) {
@@ -1025,14 +1025,14 @@ private struct SleepWeeklyTrends: View {
                         key(Palette.sleep, "Hours of sleep", ring: true)
                         key(SleepColors.optimal, "Sleep needed", ring: true)
                     }
-                    WeekLines(week: week, series: [
+                    WeekLines(days: week.map(\.day), series: [
                         (week.map { $0.night.map { $0.asleepMinutes } }, Palette.sleep),
                         (week.map { $0.need.map { $0 * 60 } }, SleepColors.optimal),
                     ], label: { Fmt.clock(minutes: $0) })
                 }
             }
             card("Hours vs. needed (%)", nil) {
-                WeekBars(week: week, max: 100, values: week.map(\.hoursPct), label: { Fmt.percent($0) })
+                WeekBars(days: week.map(\.day), max: 100, values: week.map(\.hoursPct), label: { Fmt.percent($0) })
             }
             card("Restorative sleep (hours)", nil) {
                 VStack(alignment: .trailing, spacing: 10) {
@@ -1043,14 +1043,14 @@ private struct SleepWeeklyTrends: View {
                 }
             }
             card("Sleep consistency", nil) {
-                WeekBars(week: week, max: 100, values: week.map(\.consistency), label: { Fmt.percent($0) })
+                WeekBars(days: week.map(\.day), max: 100, values: week.map(\.consistency), label: { Fmt.percent($0) })
             }
             card("Time in bed", nil) { WeekFloat(week: week) }
             card("Sleep efficiency", .efficiency) {
-                WeekLines(week: week, series: [(week.map { $0.night.map { $0.efficiency * 100 } }, Palette.sleep)], label: { Fmt.percent($0) })
+                WeekLines(days: week.map(\.day), series: [(week.map { $0.night.map { $0.efficiency * 100 } }, Palette.sleep)], label: { Fmt.percent($0) })
             }
             card("Sleep debt", nil) {
-                WeekBars(week: week, max: nil, values: week.map { $0.debt.map { $0 * 60 } }, label: { Fmt.clock(minutes: $0) })
+                WeekBars(days: week.map(\.day), max: nil, values: week.map { $0.debt.map { $0 * 60 } }, label: { Fmt.clock(minutes: $0) })
             }
             card("Sleep stress", nil) {
                 VStack(alignment: .trailing, spacing: 10) {
@@ -1096,8 +1096,8 @@ private struct SleepWeeklyTrends: View {
 }
 
 /// Grid, day labels and today's highlighted column; `plot` draws inside.
-private struct WeekFrame<Plot: View>: View {
-    let week: [SleepWeekDay]
+struct WeekFrame<Plot: View>: View {
+    let days: [Date]
     var height: CGFloat = 200
     @ViewBuilder let plot: (CGSize) -> Plot
 
@@ -1113,10 +1113,10 @@ private struct WeekFrame<Plot: View>: View {
                         .stroke(Palette.textPrimary.opacity(0.1), lineWidth: 1)
                 }
                 plot(CGSize(width: g.size.width, height: height))
-                ForEach(Array(week.enumerated()), id: \.offset) { i, d in
+                ForEach(Array(days.enumerated()), id: \.offset) { i, d in
                     VStack(spacing: 4) {
-                        Text(Fmt.format(d.day, .dateTime.weekday(.abbreviated))).font(.system(size: 13))
-                        Text(Fmt.format(d.day, .dateTime.day())).font(.system(size: 12, weight: .semibold))
+                        Text(Fmt.format(d, .dateTime.weekday(.abbreviated))).font(.system(size: 13))
+                        Text(Fmt.format(d, .dateTime.day())).font(.system(size: 12, weight: .semibold))
                     }
                     .foregroundStyle(i == 6 ? Palette.textPrimary : Palette.textSecondary)
                     .position(x: colW * (CGFloat(i) + 0.5), y: height + 26)
@@ -1128,55 +1128,66 @@ private struct WeekFrame<Plot: View>: View {
     }
 }
 
-private struct WeekBars: View {
-    let week: [SleepWeekDay]
+struct WeekBars: View {
+    let days: [Date]
     let max: Double?
     let values: [Double?]
     let label: (Double) -> String
+    /// Bar and label colour for day i with value v.
+    var tint: (Int, Double) -> Color = { _, _ in Palette.sleep }
 
     var body: some View {
         let top = max ?? Swift.max(60, (values.compactMap { $0 }.max() ?? 60) * 1.25)
-        WeekFrame(week: week) { size in
+        WeekFrame(days: days) { size in
             let colW = size.width / 7
             ForEach(Array(values.enumerated()), id: \.offset) { i, v in
                 if let v {
                     let h = size.height * CGFloat(Swift.min(v, top) / top)
                     let cx = colW * (CGFloat(i) + 0.5)
-                    RoundedRectangle(cornerRadius: 2).fill(Palette.sleep).frame(width: 15, height: Swift.max(1, h))
+                    RoundedRectangle(cornerRadius: 2).fill(tint(i, v)).frame(width: 15, height: Swift.max(1, h))
                         .position(x: cx, y: size.height - h / 2)
-                    Text(label(v)).font(.system(size: 13, weight: .semibold)).monospacedDigit().foregroundStyle(Palette.sleep)
+                    Text(label(v)).font(.system(size: 13, weight: .semibold)).monospacedDigit().foregroundStyle(tint(i, v))
                         .fixedSize().position(x: cx, y: size.height - h - 12)
                 }
             }
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(values.enumerated().compactMap { i, v in v.map { Fmt.format(week[i].day, .dateTime.weekday(.wide)) + " " + label($0) } }.joined(separator: ", "))
+        .accessibilityLabel(values.enumerated().compactMap { i, v in v.map { Fmt.format(days[i], .dateTime.weekday(.wide)) + " " + label($0) } }.joined(separator: ", "))
     }
 }
 
-private struct WeekLines: View {
-    let week: [SleepWeekDay]
+struct WeekLines: View {
+    let days: [Date]
     let series: [([Double?], Color)]
     let label: (Double) -> String
+    /// WHOOP's Recovery-page lines: labels over the points and a soft fill under the first line.
+    var above = false
 
     var body: some View {
         let all = series.flatMap { $0.0.compactMap { $0 } }
         let lo = (all.min() ?? 0) * 0.85, hi = (all.max() ?? 1) * 1.08
-        WeekFrame(week: week) { size in
+        WeekFrame(days: days) { size in
             let colW = size.width / 7
             let y = { (v: Double) -> CGFloat in size.height * CGFloat(1 - (v - lo) / Swift.max(1, hi - lo)) }
             ForEach(Array(series.enumerated()), id: \.offset) { s, line in
                 let pts = line.0.enumerated().compactMap { i, v in v.map { (CGPoint(x: colW * (CGFloat(i) + 0.5), y: y($0)), $0) } }
+                if above, s == 0, let first = pts.first, let last = pts.last {
+                    Path { p in
+                        p.move(to: CGPoint(x: first.0.x, y: size.height)); p.addLines(pts.map(\.0))
+                        p.addLine(to: CGPoint(x: last.0.x, y: size.height)); p.closeSubpath()
+                    }
+                    .fill(LinearGradient(colors: [line.1.opacity(0.16), line.1.opacity(0.02)], startPoint: .top, endPoint: .bottom))
+                }
                 Path { p in p.addLines(pts.map(\.0)) }.stroke(line.1.opacity(0.7), lineWidth: 2)
                 ForEach(Array(pts.enumerated()), id: \.offset) { _, pt in
                     Circle().fill(Palette.cardBottom).overlay(Circle().stroke(line.1, lineWidth: 2.5)).frame(width: 11, height: 11).position(pt.0)
                     Text(label(pt.1)).font(.system(size: 13, weight: .semibold)).monospacedDigit().foregroundStyle(line.1)
-                        .fixedSize().position(x: pt.0.x, y: pt.0.y + (s == 0 ? 18 : -18))
+                        .fixedSize().position(x: pt.0.x, y: pt.0.y + (s == 0 && !above ? 18 : -18))
                 }
             }
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(series.first.map { line in line.0.enumerated().compactMap { i, v in v.map { Fmt.format(week[i].day, .dateTime.weekday(.wide)) + " " + label($0) } }.joined(separator: ", ") } ?? "")
+        .accessibilityLabel(series.first.map { line in line.0.enumerated().compactMap { i, v in v.map { Fmt.format(days[i], .dateTime.weekday(.wide)) + " " + label($0) } }.joined(separator: ", ") } ?? "")
     }
 }
 
@@ -1190,7 +1201,7 @@ private struct WeekStacks: View {
 
     var body: some View {
         let top = Swift.max(60, (stacks.compactMap { $0?.reduce(0) { $0 + $1.0 } }.max() ?? 60) * 1.2)
-        WeekFrame(week: week) { size in
+        WeekFrame(days: week.map(\.day)) { size in
             let colW = size.width / 7
             ForEach(Array(stacks.enumerated()), id: \.offset) { i, stack in
                 if let stack {
@@ -1227,7 +1238,7 @@ private struct WeekFloat: View {
         let nights = week.compactMap(\.night)
         let lo = (nights.map { minutes($0.inBed) }.min() ?? 240) - 60
         let hi = (nights.map { minutes($0.outOfBed) }.max() ?? 780) + 60
-        WeekFrame(week: week) { size in
+        WeekFrame(days: week.map(\.day)) { size in
             let colW = size.width / 7
             let y = { (m: Double) -> CGFloat in size.height * CGFloat((m - lo) / Swift.max(1, hi - lo)) }
             ForEach(Array(week.enumerated()), id: \.offset) { i, d in

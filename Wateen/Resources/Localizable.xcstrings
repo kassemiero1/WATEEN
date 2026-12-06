@@ -25301,6 +25301,556 @@
           }
         }
       }
+    },
+    "%": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%"
+          }
+        }
+      }
+    },
+    "%@+ strain": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "إجهاد %@+"
+          }
+        }
+      }
+    },
+    "%@–%@": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@–%@"
+          }
+        }
+      }
+    },
+    "%lldx": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld×"
+          }
+        }
+      }
+    },
+    "(Days)": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "(أيام)"
+          }
+        }
+      }
+    },
+    "6M": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "6 أشهر"
+          }
+        }
+      }
+    },
+    "A morning reading of how ready your body is for the day. Wateen compares last night with your own usual, never with other people.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "قراءة صباحية لمدى جاهزية جسمك ليومك. يقارن وتين ليلتك الماضية بمعدلك المعتاد أنت، ولا يقارنك بغيرك أبداً."
+          }
+        }
+      }
+    },
+    "About recovery": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "عن التعافي"
+          }
+        }
+      }
+    },
+    "Drink enough water through the day, keep dinner light and at least three hours before bed, and leave shisha, cigarettes and late caffeine out of the evening.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اشرب ماء كافي خلال اليوم، وخلّ عشاك خفيف وقبل النوم بثلاث ساعات على الأقل، وابعد عن الشيشة والدخان والكافيين في آخر اليوم."
+          }
+        }
+      }
+    },
+    "Earlier": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الأقدم"
+          }
+        }
+      }
+    },
+    "Green (67% and up)": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أخضر (67% وأعلى)"
+          }
+        }
+      }
+    },
+    "Green (67–99%)": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أخضر (67–99%)"
+          }
+        }
+      }
+    },
+    "How do I raise my recovery?": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "كيف أرفع تعافيي؟"
+          }
+        }
+      }
+    },
+    "How does Wateen work it out?": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "كيف يحسبه وتين؟"
+          }
+        }
+      }
+    },
+    "How much of tonight's sleep need you got. Short nights pull the score down.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "كم أخذت من احتياجك للنوم الليلة. الليالي القصيرة تنزّل النتيجة."
+          }
+        }
+      }
+    },
+    "It doesn't tell you how much to train. It shows how well your body is coping with everything that loads it: training, work, worry, illness and short nights.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ما يحدد لك كم تتمرن. يبيّن كيف يتعامل جسمك مع كل ما يحمّله: التمرين والشغل والهم والمرض وقلة النوم."
+          }
+        }
+      }
+    },
+    "Later": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الأحدث"
+          }
+        }
+      }
+    },
+    "Log your evenings in the Journal. After a few weeks, Wateen can show which habits move your recovery most.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "سجّل أمسياتك في اليوميات. بعد كم أسبوع يقدر وتين يبيّن لك أي العادات تأثر على تعافيك أكثر."
+          }
+        }
+      }
+    },
+    "No days with this yet in this period.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ما فيه أيام مسجلة لهذا في هالفترة."
+          }
+        }
+      }
+    },
+    "Once the band has a few nights of your sleep, Wateen knows your usual numbers. Each morning it checks how far last night sat from them:": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "بعد كم ليلة من نومك بالسوار، يعرف وتين أرقامك المعتادة. وكل صباح يشوف كم ابتعدت ليلتك الماضية عنها:"
+          }
+        }
+      }
+    },
+    "One day with this so far in this period.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يوم واحد مسجل لهذا في هالفترة حتى الآن."
+          }
+        }
+      }
+    },
+    "Optimal (85%+)": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مثالي (85%+)"
+          }
+        }
+      }
+    },
+    "Poor (under 70%)": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ضعيف (أقل من 70%)"
+          }
+        }
+      }
+    },
+    "Recovery breakdown": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "توزيع التعافي"
+          }
+        }
+      }
+    },
+    "Recovery runs from 1 to 99%:": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "التعافي من 1 إلى 99%:"
+          }
+        }
+      }
+    },
+    "Red (1–33%)": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أحمر (1–33%)"
+          }
+        }
+      }
+    },
+    "Red (33% and under)": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أحمر (33% وأقل)"
+          }
+        }
+      }
+    },
+    "Respiratory rate and skin temperature are shown beside the score but don't change it. A sudden change in either can be an early sign of illness.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "معدل التنفس وحرارة الجلد يظهرون جنب النتيجة لكن ما يغيرونها. التغير المفاجئ في أي منهم ممكن يكون علامة مبكرة لمرض."
+          }
+        }
+      }
+    },
+    "Sleep against your need": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "النوم مقابل احتياجك"
+          }
+        }
+      }
+    },
+    "Sleep breakdown": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "توزيع النوم"
+          }
+        }
+      }
+    },
+    "Sleep is the biggest lever: go to bed at a steady time and give yourself enough hours for your need.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "النوم هو أكبر عامل: نم في وقت ثابت وأعط نفسك ساعات تكفي احتياجك."
+          }
+        }
+      }
+    },
+    "Sleep matters a lot, but it isn't everything. Food, water, a late meal, travel or a stressful day can all show up here, so a good night can still bring a low score, and the other way round.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "النوم مهم جداً لكنه مو كل شيء. الأكل والماء والعشاء المتأخر والسفر واليوم المتعب كلها تبان هنا، فممكن تنام زين ويطلع تعافيك منخفض، والعكس."
+          }
+        }
+      }
+    },
+    "Some of what you did yesterday may have moved today's recovery.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "بعض اللي سويته أمس ممكن أثّر على تعافيك اليوم."
+          }
+        }
+      }
+    },
+    "Sufficient (70–85%)": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "كافٍ (70–85%)"
+          }
+        }
+      }
+    },
+    "The small changes in time between heartbeats while you sleep. Higher than your usual is a good sign. It counts the most.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الفروق الصغيرة في الوقت بين نبضات قلبك وأنت نايم. إذا كان أعلى من معتادك فهي علامة زينة. وهو أكثر شيء يأثر في النتيجة."
+          }
+        }
+      }
+    },
+    "Usual range": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "نطاقك المعتاد"
+          }
+        }
+      }
+    },
+    "Wear the band to sleep so Wateen can measure your nights for this.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "البس السوار وأنت نايم عشان يقيس وتين لياليك لهذا."
+          }
+        }
+      }
+    },
+    "What do the colours mean?": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "وش معنى الألوان؟"
+          }
+        }
+      }
+    },
+    "What is recovery?": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "وش هو التعافي؟"
+          }
+        }
+      }
+    },
+    "Yellow (34–66%)": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أصفر (34–66%)"
+          }
+        }
+      }
+    },
+    "Your average %@ in this period was above your usual range (%@).": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "متوسط %@ في هالفترة كان فوق نطاقك المعتاد (%@)."
+          }
+        }
+      }
+    },
+    "Your average %@ in this period was below your usual range (%@).": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "متوسط %@ في هالفترة كان تحت نطاقك المعتاد (%@)."
+          }
+        }
+      }
+    },
+    "Your average %@ in this period was inside your usual range (%@).": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "متوسط %@ في هالفترة كان ضمن نطاقك المعتاد (%@)."
+          }
+        }
+      }
+    },
+    "Your body is holding steady. A normal day is fine; listen to how you feel before going all out.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "جسمك ثابت. يوم عادي ما فيه مشكلة، واسمع لجسمك قبل ما تعطي كل جهدك."
+          }
+        }
+      }
+    },
+    "Your body is well recovered. A hard day is a reasonable choice.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "جسمك متعافي زين. يوم قوي خيار مناسب."
+          }
+        }
+      }
+    },
+    "Your body is working to recover. A lighter day, more water and an early night will help.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "جسمك يحاول يتعافى. يوم أخف وماء أكثر ونوم بدري بيساعدونك."
+          }
+        }
+      }
+    },
+    "Your highest was %@ on %@ and your lowest %@ on %@.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أعلى قيمة كانت %@ يوم %@، وأقل قيمة %@ يوم %@."
+          }
+        }
+      }
+    },
+    "Your lowest steady heart rate during sleep. Lower than your usual is a good sign.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أقل نبض ثابت لك وأنت نايم. إذا كان أقل من معتادك فهي علامة زينة."
+          }
+        }
+      }
+    },
+    "Your recovery averaged green in this period. Your body has been coping well with what you asked of it.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "متوسط تعافيك في هالفترة أخضر. جسمك متعامل زين مع اللي طلبته منه."
+          }
+        }
+      }
+    },
+    "Your recovery averaged red in this period. Lighter days and earlier nights give your body room to catch up.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "متوسط تعافيك في هالفترة أحمر. أيام أخف ونوم أبدر يعطون جسمك فرصة يلحق."
+          }
+        }
+      }
+    },
+    "Your recovery averaged yellow in this period. Your body has been holding steady.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "متوسط تعافيك في هالفترة أصفر. جسمك كان ثابت."
+          }
+        }
+      }
+    },
+    "Your sleep performance has been optimal in this period.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أداء نومك كان مثالي في هالفترة."
+          }
+        }
+      }
+    },
+    "Your sleep performance has been poor in this period. Nights well short of your need leave your body less time to recover.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أداء نومك كان ضعيف في هالفترة. الليالي اللي تنام فيها أقل بكثير من احتياجك تعطي جسمك وقت أقل للتعافي."
+          }
+        }
+      }
+    },
+    "Your sleep performance has been sufficient in this period.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أداء نومك كان كافي في هالفترة."
+          }
+        }
+      }
+    },
+    "vs. last 30 days": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مقابل آخر 30 يوم"
+          }
+        }
+      }
     }
   }
 }
