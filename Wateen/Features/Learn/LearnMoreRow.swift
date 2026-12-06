@@ -11,7 +11,7 @@ import UniformTypeIdentifiers
 // no connection the card shows a plain tile instead.
 
 extension WhoopLinks {
-    static let locker = URL(string: "https://www.whoop.com/thelocker/")!
+    static let locker = URL(string: "https://www.whoop.com/sa/en/thelocker/")!
 }
 
 extension WhoopLinks.Item {
