@@ -123,21 +123,21 @@ struct VitalsView: View {
                 Text("Heart rate").homeCaps(12.5)
                 Image(systemName: "heart.fill").font(.system(size: 19)).foregroundStyle(Color(hex: 0x3D8FE0))
                     .symbolEffect(.pulse, isActive: band.liveBPM != nil)
-                    .padding(.top, 10).accessibilityHidden(true)
+                    .padding(.top, 8).accessibilityHidden(true)
                 Text((band.liveBPM.map { "\($0)" } ?? "—").displayDigits)
                     .font(.system(size: 34, weight: .bold)).monospacedDigit()
                     .foregroundStyle(band.liveBPM == nil ? Palette.textTertiary : Palette.textPrimary)
                     .padding(.top, 2)
                 Text("bpm").homeCaps(11)
                 Text(tr("Zone %lld", zone.map { $0 + 1 } ?? 0)).font(.system(size: 15)).foregroundStyle(.wText2)
-                    .padding(.top, 14)
+                    .padding(.top, 8)
                 HStack(spacing: 2) {
                     ForEach(0..<5, id: \.self) { i in
                         Capsule().fill(zone.map { i <= $0 } == true ? ZoneColor.all[i] : Palette.track)
                             .frame(width: 20, height: 2)
                     }
                 }
-                .padding(.top, 10)
+                .padding(.top, 7)
             }
             .accessibilityElement(children: .combine)
             Spacer(minLength: 12)
@@ -146,7 +146,7 @@ struct VitalsView: View {
                 .padding(.top, 8)
                 .accessibilityHidden(true)
         }
-        .padding(.horizontal, 24).padding(.top, 20).padding(.bottom, 16)
+        .padding(.horizontal, 24).padding(.top, 10).padding(.bottom, 16)
         .background { GridBackdrop() }
     }
 
@@ -195,10 +195,10 @@ struct MonitorTile: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             HStack(alignment: .top, spacing: 12) {
-                Image(systemName: tile.symbol).font(.system(size: 17)).foregroundStyle(.wText2).frame(width: 22)
-                Text(tr(tile.metric)).homeCaps(11.3).fixedSize(horizontal: false, vertical: true)
+                Image(systemName: tile.symbol).font(.system(size: 15)).foregroundStyle(.wText2).frame(width: 20)
+                Text(tr(tile.metric)).homeCaps(10.3).fixedSize(horizontal: false, vertical: true)
             }
-            Spacer(minLength: 14)
+            Spacer(minLength: 10)
             HStack(alignment: .firstTextBaseline, spacing: 6) {
                 Text(tile.number ?? "--").font(.system(size: 34, weight: .bold)).monospacedDigit()
                     .foregroundStyle(.wText)
@@ -207,16 +207,16 @@ struct MonitorTile: View {
             }
             .lineLimit(1).minimumScaleFactor(0.6)
             .environment(\.layoutDirection, .leftToRight)
-            Spacer(minLength: 14)
+            Spacer(minLength: 8)
             HStack(spacing: 8) {
                 Circle().fill(dot).frame(width: 7, height: 7)
-                Text(tr(chip)).font(.system(size: 14, weight: .semibold)).foregroundStyle(.wText)
+                Text(tr(chip)).font(.system(size: 12, weight: .semibold)).foregroundStyle(.wText)
             }
-            .padding(.horizontal, 10).frame(height: 28)
-            .background(Palette.textPrimary.opacity(0.08), in: RoundedRectangle(cornerRadius: 6, style: .continuous))
+            .padding(.horizontal, 8).frame(height: 22)
+            .background(Palette.textPrimary.opacity(0.08), in: RoundedRectangle(cornerRadius: 5, style: .continuous))
         }
-        .padding(.horizontal, 12).padding(.top, 18).padding(.bottom, 12)
-        .frame(maxWidth: .infinity, minHeight: 128, alignment: .topLeading)
+        .padding(.horizontal, 12).padding(.top, 16).padding(.bottom, 12)
+        .frame(maxWidth: .infinity, minHeight: 127, alignment: .topLeading)
         .background(WCardFill(), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
         .accessibilityElement(children: .combine)
         .accessibilityValue(range)
