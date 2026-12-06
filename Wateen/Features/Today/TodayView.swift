@@ -957,8 +957,12 @@ private struct TodayContent: View {
     // MARK: Data
 
     private func pickInsight(protein: Double) {
-        insightStack = DailyInsights.stack(DailyInsights.context(water: waterByDay(), waterGoal: waterGoal,
-                                                           proteinToday: protein, proteinGoal: proteinGoal), now: now)
+        let next = DailyInsights.stack(DailyInsights.context(water: waterByDay(), waterGoal: waterGoal,
+                                                             proteinToday: protein, proteinGoal: proteinGoal), now: now)
+        // Set only on a real change. `now` reads the clock, so onChange(of: now) runs after
+        // every render; a fresh array each time re-rendered Today forever (CI hang, 6 Dec 2026).
+        let key = { (cards: [(DailyInsight, String)]) in cards.map { $0.0.id + "|" + $0.1 } }
+        if key(next) != key(insightStack) { insightStack = next }
     }
 
     private func waterByDay() -> [Date: Double] {
