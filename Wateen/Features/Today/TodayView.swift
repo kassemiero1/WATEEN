@@ -556,8 +556,8 @@ private struct TodayContent: View {
             VStack(spacing: 13) {
                 dial()
                 HStack(spacing: 4) {
-                    Text(tr(title)).homeCaps(10)
-                    Image(systemName: "chevron.forward").font(.w(9, .heavy)).foregroundStyle(.wText)
+                    Text(tr(title)).homeCaps(11.4)
+                    Image(systemName: "chevron.forward").font(.w(10, .heavy)).foregroundStyle(.wText2)
                 }
             }
             .frame(maxWidth: .infinity)
@@ -629,12 +629,12 @@ private struct TodayContent: View {
                         .frame(width: 24, height: 24)
                         .background(Color(light: 0xE2E5E8, dark: 0x45494D), in: RoundedRectangle(cornerRadius: 6))
                     Text(v.inRange == v.total ? tr("Within range") : tr("%lld outside range", v.total - v.inRange))
-                        .font(.w(15)).foregroundStyle(.wText2).lineLimit(1).minimumScaleFactor(0.8)
+                        .font(.w(12.5)).foregroundStyle(.wText2).lineLimit(1).minimumScaleFactor(0.8)
                 } else {
                     Circle().fill(Palette.textSecondary).frame(width: 7, height: 7)
                         .frame(width: 24, height: 24)
                         .background(Color(light: 0xE2E5E8, dark: 0x45494D), in: RoundedRectangle(cornerRadius: 6))
-                    Text(insights.baseline.isReady ? tr("No night yet") : tr("Calibrating")).font(.w(15)).foregroundStyle(.wText2)
+                    Text(insights.baseline.isReady ? tr("No night yet") : tr("Calibrating")).font(.w(12.5)).foregroundStyle(.wText2)
                 }
             }
         }
@@ -667,13 +667,13 @@ private struct TodayContent: View {
                         .background(StressHomeCard.color(v).opacity(0.18), in: RoundedRectangle(cornerRadius: 6))
                     VStack(alignment: .leading, spacing: 0) {
                         Text(tr(StressGauge.word(StressMonitor.level(v)))).homeCaps(10.5, color: StressHomeCard.color(v))
-                        if let t = latest?.time { Text(t.wTime).font(.w(15)).foregroundStyle(.wText) }
+                        if let t = latest?.time { Text(t.wTime).font(.w(12.5)).foregroundStyle(.wText) }
                     }
                 } else {
                     Circle().fill(Palette.textSecondary).frame(width: 7, height: 7)
                         .frame(width: 24, height: 24)
                         .background(Color(light: 0xE2E5E8, dark: 0x45494D), in: RoundedRectangle(cornerRadius: 6))
-                    Text(tr("No reading yet")).font(.w(15)).foregroundStyle(.wText2)
+                    Text(tr("No reading yet")).font(.w(12.5)).foregroundStyle(.wText2)
                 }
             }
         }

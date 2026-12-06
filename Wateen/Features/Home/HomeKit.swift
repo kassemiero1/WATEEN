@@ -64,10 +64,10 @@ struct DialNumber: View {
     var body: some View {
         HStack(alignment: .firstTextBaseline, spacing: 1) {
             Text((value ?? "—").displayDigits)
-                .font(.wNum(size * 1.12, .bold))
+                .font(.wNum(size, .bold))
                 .monospacedDigit()
             if let unit, value != nil {
-                Text(unit).font(.wNum(size * 0.68, .bold))
+                Text(unit).font(.wNum(size * 0.62, .bold))
             }
         }
         .foregroundStyle(value == nil ? Palette.textTertiary : Palette.textPrimary)
