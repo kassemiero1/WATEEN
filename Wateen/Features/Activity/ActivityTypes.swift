@@ -108,34 +108,89 @@ enum WearLocation: String, CaseIterable, Identifiable, Codable {
     }
 }
 
-/// Searchable type picker, grouped.
+/// Select activity, laid out like WHOOP's (REC-07): a search field, caps tabs with an
+/// underline (All, then Wateen's groups), and caps rows in filled boxes.
 struct ActivityTypePicker: View {
     @Binding var selection: String?
     @Environment(\.dismiss) private var dismiss
     @State private var query = ""
+    @State private var group: ActivityType.Group?
+
+    private var items: [ActivityType] {
+        let q = query.trimmingCharacters(in: .whitespaces)
+        let found = ActivityType.all.filter { t in
+            (group == nil || t.group == group) && (q.isEmpty || tr(t.name).localizedCaseInsensitiveContains(q) || t.name.localizedCaseInsensitiveContains(q))
+        }
+        return group == nil ? found.sorted { tr($0.name).localizedCompare(tr($1.name)) == .orderedAscending } : found
+    }
 
     var body: some View {
-        List {
-            ForEach(ActivityType.Group.allCases, id: \.self) { group in
-                let items = ActivityType.all.filter { $0.group == group && (query.isEmpty || tr($0.name).localizedCaseInsensitiveContains(query) || $0.name.localizedCaseInsensitiveContains(query)) }
-                if !items.isEmpty {
-                    Section(tr(group.rawValue)) {
-                        ForEach(items) { t in
-                            Button { selection = t.id; dismiss() } label: {
-                                HStack {
-                                    Image(systemName: t.symbol).foregroundStyle(Palette.activity).frame(width: 28)
-                                    Text(tr(t.name)).foregroundStyle(.wText)
-                                    Spacer()
-                                    if selection == t.id { Image(systemName: "checkmark").foregroundStyle(Palette.activity) }
+        ScrollView {
+            VStack(alignment: .leading, spacing: 18) {
+                HStack(spacing: 12) {
+                    Image(systemName: "magnifyingglass").font(.system(size: 18)).foregroundStyle(.wText2).accessibilityHidden(true)
+                    TextField(tr("Search for activities"), text: $query)
+                        .font(.system(size: 17)).foregroundStyle(.wText)
+                        .autocorrectionDisabled()
+                }
+                .padding(.horizontal, 18).frame(minHeight: 54)
+                .background(Color.black.opacity(0.25), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).stroke(Palette.textPrimary.opacity(0.12), lineWidth: 1))
+
+                ScrollView(.horizontal, showsIndicators: false) {
+                    HStack(spacing: 26) {
+                        tab(nil, "All")
+                        ForEach(ActivityType.Group.allCases, id: \.self) { g in tab(g, g.rawValue) }
+                    }
+                    .padding(.horizontal, 2)
+                }
+
+                HStack(spacing: 14) {
+                    Text(group == nil ? tr("All A-Z") : tr(group!.rawValue)).homeCaps(12, color: Palette.textSecondary)
+                    Rectangle().fill(Palette.separator).frame(height: 1)
+                }
+
+                if items.isEmpty {
+                    Text("No activity by that name.").font(.system(size: 16)).foregroundStyle(.wText2)
+                }
+                LazyVStack(spacing: 12) {
+                    ForEach(items) { t in
+                        Button { selection = t.id; dismiss() } label: {
+                            HStack(spacing: 18) {
+                                Image(systemName: t.symbol).font(.system(size: 24)).foregroundStyle(.wText2).frame(width: 34)
+                                    .accessibilityHidden(true)
+                                Text(tr(t.name)).homeCaps(14).multilineTextAlignment(.leading)
+                                Spacer()
+                                if selection == t.id {
+                                    Image(systemName: "checkmark").font(.system(size: 15, weight: .bold)).foregroundStyle(Palette.recoveryHigh)
                                 }
                             }
+                            .padding(.horizontal, 20).frame(minHeight: 64)
+                            .background(wSettingsFill, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                            .contentShape(Rectangle())
                         }
+                        .buttonStyle(.plain)
+                        .accessibilityAddTraits(selection == t.id ? .isSelected : [])
                     }
                 }
             }
+            .padding(.horizontal, 20).padding(.top, 12).padding(.bottom, 30)
         }
-        .searchable(text: $query, prompt: Text("Search activities"))
-        .navigationTitle(tr("Activity"))
+        .scrollDismissesKeyboard(.interactively)
+        .whoopPage()
         .navigationBarTitleDisplayMode(.inline)
+        .toolbar { ToolbarItem(placement: .principal) { Text("Select activity").homeCaps(15) } }
+    }
+
+    private func tab(_ g: ActivityType.Group?, _ title: String) -> some View {
+        Button { group = g } label: {
+            VStack(spacing: 8) {
+                Text(tr(title)).homeCaps(13, color: group == g ? Palette.textPrimary : Palette.textSecondary)
+                Rectangle().fill(group == g ? Palette.textPrimary : .clear).frame(height: 3)
+            }
+            .fixedSize()
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(group == g ? .isSelected : [])
     }
 }

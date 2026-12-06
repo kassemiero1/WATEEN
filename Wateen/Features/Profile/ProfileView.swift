@@ -72,7 +72,7 @@ struct ProfileView: View {
                 .buttonStyle(.plain)
                 .padding(.top, 34)
 
-                NavigationLink { StreakView() } label: {
+                NavigationLink { StreakInfoView() } label: {
                     HStack {
                         Text("Day streak").homeCaps(14)
                         Spacer()
@@ -401,55 +401,6 @@ struct LevelsView: View {
         }
         .alert(tr("Levels"), isPresented: $info) { Button(tr("OK")) {} } message: {
             Text("Levels go up with every night you sleep with the band. They reward wearing it, not hard training.")
-        }
-    }
-}
-
-struct StreakView: View {
-    @ObservedObject private var a = Achievements.shared
-
-    var body: some View {
-        let cal = Fmt.calendar
-        let today = cal.startOfDay(for: .now)
-        let next = Achievements.streakMilestones.first { $0 > a.streak } ?? (a.streak + 100)
-        Screen(title: "Day streak") {
-            VStack(spacing: 4) {
-                Image(systemName: "flame.fill").font(.system(size: 54)).foregroundStyle(CategoryGradient.diagonal(CategoryGradient.heartRate))
-                Text(Fmt.number(a.streak)).font(.system(size: 56, weight: .bold)).foregroundStyle(.wText)
-                Text(tr("days in a row wearing the band")).font(.footnote).foregroundStyle(.wText2)
-            }
-            .frame(maxWidth: .infinity)
-            .accessibilityElement(children: .combine)
-
-            HStack(spacing: 6) {
-                ForEach((0..<7).reversed(), id: \.self) { i in
-                    let d = cal.date(byAdding: .day, value: -i, to: today)!
-                    VStack(spacing: 4) {
-                        Image(systemName: a.wornDays.contains(d) ? "flame.fill" : "circle.dotted")
-                            .foregroundStyle(a.wornDays.contains(d) ? Palette.heartRate : Palette.textTertiary)
-                        Text(Fmt.format(d, .dateTime.weekday(.narrow))).font(.caption2).foregroundStyle(.wText2)
-                    }
-                    .frame(maxWidth: .infinity)
-                }
-            }
-            .padding(Spacing.m)
-            .background(.wSurface, in: RoundedRectangle(cornerRadius: Radius.card, style: .continuous))
-
-            Card {
-                VStack(alignment: .leading, spacing: Spacing.xs) {
-                    Text(tr("Next milestone: %lld days", next)).font(.subheadline.weight(.semibold))
-                    Meter(value: Double(a.streak) / Double(next), stops: CategoryGradient.heartRate)
-                    Text(tr("Best so far: %lld days", a.bestStreak)).font(.caption).foregroundStyle(.wText2)
-                }
-            }
-
-            Text("A day counts when the band recorded your night or your day. Charge it while you shower so you don't break the run.")
-                .font(.footnote).foregroundStyle(.wText2)
-
-            ShareLink(item: tr("I've worn my band %lld days in a row with Wateen.", a.streak)) {
-                Label(tr("Share streak"), systemImage: "square.and.arrow.up")
-            }
-            .buttonStyle(SecondaryButtonStyle())
         }
     }
 }

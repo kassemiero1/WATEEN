@@ -140,6 +140,8 @@ struct ActivitiesCard: View {
     }
 }
 
+/// Add activity, laid out like WHOOP's (REC-07): a note, SELECT ACTIVITY, Start and End
+/// time, where the band was worn, and SAVE at the bottom.
 struct AddActivitySheet: View {
     var onAdd: (ActivityStore.Manual) -> Void
     @Environment(\.dismiss) private var dismiss
@@ -147,42 +149,114 @@ struct AddActivitySheet: View {
     @State private var type: String?
     @State private var wear = WearLocation.wrist
     @State private var start = Date.now.addingTimeInterval(-3600)
-    @State private var minutes = 45.0
+    @State private var minutes = 60.0
+
+    private var canSave: Bool { type != nil || !name.trimmingCharacters(in: .whitespaces).isEmpty }
+
+    /// End time, kept 5 minutes to 5 hours after the start.
+    private var end: Binding<Date> {
+        Binding(get: { start.addingTimeInterval(minutes * 60) },
+                set: { minutes = min(300, max(5, ($0.timeIntervalSince(start) / 60).rounded())) })
+    }
 
     var body: some View {
         NavigationStack {
-            Form {
-                NavigationLink {
-                    ActivityTypePicker(selection: $type)
-                } label: {
-                    LabeledContent(tr("Activity"), value: ActivityType.find(type).map { tr($0.name) } ?? tr("Choose"))
-                }
-                TextField("Name (optional)", text: $name)
-                WDatePicker("Started", selection: $start, maximum: Date.now, mode: .dateAndTime)
-                Stepper(Fmt.duration(minutes: minutes), value: $minutes, in: 5...300, step: 5)
-                Section {
-                    Picker("Band worn on", selection: $wear) {
-                        ForEach(WearLocation.allCases) { Text(tr($0.title)).tag($0) }
+            ScrollView {
+                VStack(alignment: .leading, spacing: 22) {
+                    HStack(alignment: .top, spacing: 14) {
+                        Image(systemName: "waveform.path.ecg.rectangle").font(.system(size: 20)).foregroundStyle(Color(hex: 0x6FA8DC))
+                            .accessibilityHidden(true)
+                        Text("Wateen works out this activity's Strain from your band's heart rate for that time.")
+                            .font(.system(size: 15)).foregroundStyle(Color(hex: 0x6FA8DC)).fixedSize(horizontal: false, vertical: true)
                     }
-                } footer: { Text(tr(wear.note)) }
+                    .padding(18).frame(maxWidth: .infinity, alignment: .leading)
+                    .background(Color(hex: 0x6FA8DC).opacity(0.14), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+
+                    NavigationLink { ActivityTypePicker(selection: $type) } label: {
+                        HStack(spacing: 18) {
+                            Image(systemName: ActivityType.find(type)?.symbol ?? "figure.stand").font(.system(size: 24))
+                                .foregroundStyle(.wText2).frame(width: 34).accessibilityHidden(true)
+                            Text(ActivityType.find(type).map { tr($0.name) } ?? tr("Select activity")).homeCaps(14)
+                            Spacer()
+                            Image(systemName: "chevron.forward").font(.system(size: 15, weight: .semibold)).foregroundStyle(.wText)
+                                .flipsForRightToLeftLayoutDirection(true)
+                        }
+                        .padding(.horizontal, 20).frame(minHeight: 64)
+                        .background(wSettingsFill, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                        .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+
+                    WFieldRow(title: "Name (optional)", text: $name)
+
+                    section("Time")
+                    VStack(spacing: 14) {
+                        WDatePicker("Start time", selection: $start, maximum: Date.now, mode: .dateAndTime)
+                        WDatePicker("End time", selection: end, mode: .dateAndTime)
+                        Text(Fmt.duration(minutes: minutes)).font(.system(size: 14)).foregroundStyle(.wText2)
+                            .frame(maxWidth: .infinity, alignment: .trailing)
+                    }
+                    .font(.system(size: 17)).foregroundStyle(.wText)
+                    .padding(.horizontal, 4)
+
+                    section("Location")
+                    VStack(alignment: .leading, spacing: 12) {
+                        Text("Where did you wear your band?").font(.system(size: 17)).foregroundStyle(.wText)
+                        Menu {
+                            Picker(tr("Band worn on"), selection: $wear) {
+                                ForEach(WearLocation.allCases) { Text(tr($0.title)).tag($0) }
+                            }
+                        } label: {
+                            Text(tr(wear.title)).homeCaps(14)
+                                .frame(maxWidth: .infinity, minHeight: 56)
+                                .background(wSettingsFill, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                        }
+                        .buttonStyle(.plain)
+                        WSettingsNote(text: wear.note)
+                    }
+                    .padding(.horizontal, 4)
+                }
+                .padding(.horizontal, 20).padding(.top, 12).padding(.bottom, 24)
             }
-            .navigationTitle("Add activity")
+            .safeAreaInset(edge: .bottom) {
+                Button { save() } label: {
+                    Text("Save").homeCaps(15, color: canSave ? .black : Palette.textTertiary)
+                        .frame(maxWidth: .infinity, minHeight: 58)
+                        .background(canSave ? Color.white : wSettingsFill, in: Capsule())
+                }
+                .buttonStyle(.plain)
+                .disabled(!canSave)
+                .padding(.horizontal, 24).padding(.bottom, 8)
+            }
+            .whoopPage()
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
-                ToolbarItem(placement: .confirmationAction) {
-                    Button("Add") {
-                        let typed = name.trimmingCharacters(in: .whitespaces)
-                        var m = ActivityStore.Manual(name: typed.isEmpty ? (ActivityType.find(type).map { tr($0.name) } ?? "") : typed,
-                                                     start: start, minutes: minutes)
-                        m.type = type; m.wear = wear
-                        m.strain = WorkoutRecorder.strainFromBand(start: start, minutes: minutes)
-                        onAdd(m)
-                        dismiss()
-                    }
-                    .disabled(type == nil && name.trimmingCharacters(in: .whitespaces).isEmpty)
+                ToolbarItem(placement: .cancellationAction) {
+                    Button { dismiss() } label: { Image(systemName: "xmark").font(.system(size: 17, weight: .semibold)) }
+                        .accessibilityLabel(tr("Close"))
                 }
+                ToolbarItem(placement: .principal) { Text("Add activity").homeCaps(15) }
             }
+            .tint(.wText)
         }
+    }
+
+    /// WHOOP's section label: caps, then a thin line to the edge.
+    private func section(_ title: String) -> some View {
+        HStack(spacing: 14) {
+            Text(tr(title)).homeCaps(13, color: Palette.textSecondary).accessibilityAddTraits(.isHeader)
+            Rectangle().fill(Palette.separator).frame(height: 1)
+        }
+        .padding(.top, 6)
+    }
+
+    private func save() {
+        let typed = name.trimmingCharacters(in: .whitespaces)
+        var m = ActivityStore.Manual(name: typed.isEmpty ? (ActivityType.find(type).map { tr($0.name) } ?? "") : typed,
+                                     start: start, minutes: minutes)
+        m.type = type; m.wear = wear
+        m.strain = WorkoutRecorder.strainFromBand(start: start, minutes: minutes)
+        onAdd(m)
+        dismiss()
     }
 }

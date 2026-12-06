@@ -152,8 +152,16 @@ struct StreakInfoView: View {
             .padding(.horizontal, 16).padding(.bottom, 30)
         }
         .whoopPage()
-        .navigationTitle(tr("Day streak"))
         .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            ToolbarItem(placement: .principal) { Text("Day streak").homeCaps(15) }
+            ToolbarItem(placement: .topBarTrailing) {
+                ShareLink(item: tr("I'm on a %lld day streak with Wateen.", ach.streak)) {
+                    Image(systemName: "square.and.arrow.up").font(.system(size: 17, weight: .medium)).foregroundStyle(.wText)
+                }
+                .accessibilityLabel(tr("Share day streak"))
+            }
+        }
     }
 
     private func stat(_ value: String, _ label: String) -> some View {

@@ -86,6 +86,8 @@ struct UITestScreen: View {
                 case "settings": SettingsView()
                 case "memory": CoachMemoryView()
                 case "chatHistory": ChatHistoryView()
+                case "addActivity": AddActivitySheet { _ in }
+                case "activityPicker": NavigationStack { ActivityTypePicker(selection: .constant("padel")) }
                 case "memorySnapshot": MemorySnapshotView()
                 case "calibration": CalibrationView()
                 case "profile": ProfileView()

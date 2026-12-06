@@ -88,6 +88,8 @@ final class ArabicAuditTests: XCTestCase {
         ("journal", ["-wateen.ui.screen", "journal"]),
         ("memory", ["-wateen.ui.screen", "memory"]),
         ("chatHistory", ["-wateen.ui.screen", "chatHistory"]),
+        ("addActivity", ["-wateen.ui.screen", "addActivity"]),
+        ("activityPicker", ["-wateen.ui.screen", "activityPicker"]),
         ("memorySnapshot", ["-wateen.ui.screen", "memorySnapshot"]),
         ("calibration", ["-wateen.ui.screen", "calibration"]),
         ("profile", ["-wateen.ui.screen", "profile"]),

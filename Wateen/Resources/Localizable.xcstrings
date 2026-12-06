@@ -30261,6 +30261,96 @@
           }
         }
       }
+    },
+    "Wateen works out this activity's Strain from your band's heart rate for that time.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "وتين يحسب الإجهاد لهذا النشاط من نبض السوار في ذاك الوقت."
+          }
+        }
+      }
+    },
+    "Select activity": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اختر النشاط"
+          }
+        }
+      }
+    },
+    "Start time": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "وقت البداية"
+          }
+        }
+      }
+    },
+    "End time": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "وقت النهاية"
+          }
+        }
+      }
+    },
+    "Location": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "المكان"
+          }
+        }
+      }
+    },
+    "Where did you wear your band?": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "وين لبست السوار؟"
+          }
+        }
+      }
+    },
+    "Search for activities": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ابحث عن نشاط"
+          }
+        }
+      }
+    },
+    "All A-Z": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الكل من أ إلى ي"
+          }
+        }
+      }
+    },
+    "No activity by that name.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ما فيه نشاط بهذا الاسم."
+          }
+        }
+      }
     }
   }
 }
