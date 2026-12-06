@@ -28891,6 +28891,126 @@
           }
         }
       }
+    },
+    "Unlock key milestones": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "افتح المراحل الرئيسية"
+          }
+        }
+      }
+    },
+    "Every night counts. Wear the band to sleep: Wateen compares you only with yourself, so it needs a few nights to learn your normal.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "كل ليلة تفرق. البس السوار وأنت نايم: وتين يقارنك بنفسك فقط، فيحتاج كم ليلة يتعلم فيها طبيعتك."
+          }
+        }
+      }
+    },
+    "Your key milestones": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مراحلك الرئيسية"
+          }
+        }
+      }
+    },
+    "Beyond the first 7 days": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "بعد أول 7 أيام"
+          }
+        }
+      }
+    },
+    "1 more night to unlock": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ليلة وحدة بعد وتفتح"
+          }
+        }
+      }
+    },
+    "%lld more nights to unlock": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "باقي %lld ليالٍ وتفتح"
+          }
+        }
+      }
+    },
+    "View sleep": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "عرض النوم"
+          }
+        }
+      }
+    },
+    "View recovery": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "عرض التعافي"
+          }
+        }
+      }
+    },
+    "View health monitor": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "عرض مراقب الصحة"
+          }
+        }
+      }
+    },
+    "View Wateen Age": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "عرض عمر وتين"
+          }
+        }
+      }
+    },
+    "Nights logged": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ليالٍ مسجلة"
+          }
+        }
+      }
+    },
+    "%lld of %lld nights logged": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld من %lld ليالٍ مسجلة"
+          }
+        }
+      }
     }
   }
 }

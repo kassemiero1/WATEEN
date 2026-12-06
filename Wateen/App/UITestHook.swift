@@ -83,6 +83,7 @@ struct UITestScreen: View {
                 case "alarm": AlarmView()
                 case "settings": SettingsView()
                 case "memory": CoachMemoryView()
+                case "calibration": CalibrationView()
                 case "profile": ProfileView()
                 case "levels": LevelsView()
                 case "achievements": AchievementsView()

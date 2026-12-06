@@ -52,54 +52,138 @@ struct CalibrationCard: View {
     }
 }
 
+/// Calibration timeline, laid out like WHOOP's (WHOOP-077…080): a purple header with the
+/// first week as a 7-part ring, "Your key milestones" (filled with a link once unlocked,
+/// outlined with progress while locked), then "Beyond the first 7 days".
 struct CalibrationView: View {
     @State private var nights = 0
 
     var body: some View {
-        Screen(title: "Getting to know you", glow: .coach) {
-            Text("Wateen compares you only with yourself, so it needs a few nights to learn your normal. Wear the band to sleep: every night counts.")
-                .font(.subheadline).foregroundStyle(.wText2)
-                .fixedSize(horizontal: false, vertical: true)
-
-            HStack {
-                Spacer()
-                GradientRing(progress: min(1, Double(nights) / 60), stops: CategoryGradient.ai, size: 140, lineWidth: 12) {
-                    VStack(spacing: 0) {
-                        Text("\(nights)".displayDigits).font(.system(size: 40, weight: .bold))
-                        Text("nights").font(.caption).foregroundStyle(.wText2)
+        let week = CalibrationPlan.milestones.filter { $0.nights <= 7 }
+        let later = CalibrationPlan.milestones.filter { $0.nights > 7 }
+        ScrollView {
+            VStack(alignment: .leading, spacing: 0) {
+                HStack(alignment: .center, spacing: 16) {
+                    VStack(alignment: .leading, spacing: 12) {
+                        Text("Unlock key milestones").font(.system(size: 28, weight: .semibold)).foregroundStyle(.wText)
+                            .fixedSize(horizontal: false, vertical: true)
+                        Text("Every night counts. Wear the band to sleep: Wateen compares you only with yourself, so it needs a few nights to learn your normal.")
+                            .font(.system(size: 16)).foregroundStyle(.wText2).fixedSize(horizontal: false, vertical: true)
                     }
+                    SegmentRing(done: min(nights, 7), total: 7)
                 }
-                Spacer()
-            }
+                .padding(.top, 10)
 
-            VStack(spacing: 0) {
-                ForEach(CalibrationPlan.milestones) { m in
-                    let done = nights >= m.nights
-                    HStack(alignment: .top, spacing: Spacing.m) {
-                        Image(systemName: done ? "checkmark.circle.fill" : m.symbol)
-                            .font(.title3)
-                            .foregroundStyle(done ? Palette.recovery : Palette.textTertiary)
-                            .frame(width: 30)
-                            .accessibilityHidden(true)
-                        VStack(alignment: .leading, spacing: 4) {
-                            Text(tr(m.title)).font(.subheadline.weight(.semibold)).foregroundStyle(.wText)
-                            Text(tr(m.detail)).font(.caption).foregroundStyle(.wText2)
-                            Meter(value: min(1, Double(nights) / Double(m.nights)), stops: done ? CategoryGradient.recovery : CategoryGradient.ai, height: 5)
-                        }
-                        Text(done ? tr("Ready") : tr("%lld nights", m.nights - nights))
-                            .font(.caption.weight(.semibold)).foregroundStyle(done ? Palette.recovery : Palette.textSecondary)
-                    }
-                    .padding(Spacing.m)
-                    .accessibilityElement(children: .combine)
-                    Divider().overlay(.wSeparator)
-                }
-            }
-            .background(.wSurface, in: RoundedRectangle(cornerRadius: Radius.card, style: .continuous))
+                Text("Your key milestones").font(.system(size: 24, weight: .semibold)).foregroundStyle(.wText).padding(.top, 44)
+                VStack(spacing: 14) { ForEach(week) { m in milestone(m) } }.padding(.top, 18)
 
-            Text("Nights imported from Whoop don't count here: they help baselines, but Wateen learns your band's signals from its own nights.")
-                .font(.caption).foregroundStyle(.wText3)
+                Text("Beyond the first 7 days").font(.system(size: 24, weight: .semibold)).foregroundStyle(.wText).padding(.top, 44)
+                VStack(spacing: 14) { ForEach(later) { m in milestone(m) } }.padding(.top, 18)
+
+                Text("Nights imported from Whoop don't count here: they help baselines, but Wateen learns your band's signals from its own nights.")
+                    .font(.footnote).foregroundStyle(.wText2).padding(.top, 24)
+            }
+            .padding(.horizontal, 20).padding(.bottom, 40)
         }
+        .background(alignment: .top) {
+            LinearGradient(colors: [Color(light: 0xEADCF2, dark: 0x4A2A5E), .clear], startPoint: .top, endPoint: .bottom)
+                .frame(height: 420).ignoresSafeArea().allowsHitTesting(false)
+        }
+        .whoopPage()
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar { ToolbarItem(placement: .principal) { Text("Calibration timeline").homeCaps(15) } }
         .task { nights = CalibrationPlan.nights }
+    }
+
+    @ViewBuilder private func milestone(_ m: CalibrationPlan.Milestone) -> some View {
+        let done = nights >= m.nights
+        HStack(alignment: .top, spacing: 16) {
+            Image(systemName: m.symbol).font(.system(size: 26)).foregroundStyle(done ? Color(hex: 0xC060E0) : Palette.textSecondary)
+                .frame(width: 52, height: 52)
+                .background(Color(light: 0xF1E6F7, dark: 0x2E2438), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 8) {
+                Text(tr(m.title)).font(.system(size: 17, weight: .semibold)).foregroundStyle(.wText)
+                if done {
+                    Text(tr(m.detail)).font(.system(size: 15)).foregroundStyle(.wText2).fixedSize(horizontal: false, vertical: true)
+                    if let link = link(m) {
+                        link.padding(.top, 4)
+                    }
+                } else {
+                    let left = m.nights - nights
+                    Text(tr(left == 1 ? "1 more night to unlock" : "%lld more nights to unlock", left)).font(.system(size: 15)).foregroundStyle(.wText2)
+                    if m.nights <= 7 {
+                        HStack(spacing: 5) {
+                            ForEach(0..<m.nights, id: \.self) { i in
+                                Capsule().fill(i < nights ? Color(hex: 0xC060E0) : Color.wRaised).frame(height: 5)
+                            }
+                        }
+                        .padding(.top, 4)
+                    } else {
+                        GeometryReader { g in
+                            Capsule().fill(Color.wRaised).overlay(alignment: .leading) {
+                                Capsule().fill(Color(hex: 0xC060E0)).frame(width: g.size.width * min(1, Double(nights) / Double(m.nights)))
+                            }
+                        }
+                        .frame(height: 5).padding(.top, 4)
+                    }
+                }
+            }
+            Spacer(minLength: 0)
+        }
+        .padding(18)
+        .background {
+            if done { RoundedRectangle(cornerRadius: 18, style: .continuous).fill(WCardFill()) }
+            else { RoundedRectangle(cornerRadius: 18, style: .continuous).stroke(.white.opacity(0.18), lineWidth: 1) }
+        }
+        .accessibilityElement(children: .combine)
+    }
+
+    /// Where an unlocked milestone takes you.
+    private func link(_ m: CalibrationPlan.Milestone) -> AnyView? {
+        func go(_ title: String, _ route: HealthRoute) -> AnyView {
+            AnyView(NavigationLink(value: route) { cta(title) }.buttonStyle(.plain))
+        }
+        switch m.symbol {
+        case "moon.fill", "clock.fill": return go("View sleep", .sleep)
+        case "heart.fill": return go("View recovery", .recovery)
+        case "lungs.fill", "waveform.path.ecg": return go("View health monitor", .vitals)
+        case "infinity", "speedometer": return AnyView(NavigationLink { WateenAgeDetailView() } label: { cta("View Wateen Age") }.buttonStyle(.plain))
+        default: return nil
+        }
+    }
+
+    private func cta(_ title: String) -> some View {
+        HStack(spacing: 8) {
+            Text(tr(title)).homeCaps(12.5, color: Color(hex: 0xC060E0))
+            Image(systemName: "arrow.forward").font(.system(size: 13, weight: .semibold)).foregroundStyle(Color(hex: 0xC060E0))
+        }
+        .frame(minHeight: 36)
+    }
+}
+
+/// The first week as a ring of seven parts, with "n/7 nights logged" inside.
+struct SegmentRing: View {
+    let done: Int
+    let total: Int
+    var size: CGFloat = 118
+
+    var body: some View {
+        ZStack {
+            ForEach(0..<total, id: \.self) { i in
+                let gap = 0.018
+                Circle().trim(from: Double(i) / Double(total) + gap, to: Double(i + 1) / Double(total) - gap)
+                    .stroke(i < done ? Color(hex: 0xC060E0) : Color.white.opacity(0.18), style: StrokeStyle(lineWidth: 8, lineCap: .round))
+                    .rotationEffect(.degrees(-90))
+            }
+            VStack(spacing: 2) {
+                Text(verbatim: "\(done)/\(total)").font(.system(size: 26, weight: .bold)).foregroundStyle(.wText)
+                Text("Nights logged").homeCaps(9.5, color: Palette.textSecondary).multilineTextAlignment(.center)
+            }
+        }
+        .frame(width: size, height: size)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(tr("%lld of %lld nights logged", done, total))
     }
 }
 
