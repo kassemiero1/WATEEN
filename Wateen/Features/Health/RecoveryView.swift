@@ -118,9 +118,9 @@ struct RecoveryView: View {
             .padding(.top, 8)
         }
         .padding(.horizontal, 16).padding(.top, 8).padding(.bottom, 16)
-        .background(WCardFill(), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+        .background { SpotlitCard().clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous)) }
         .overlay(alignment: .top) {
-            Triangle().fill(Palette.cardTop).frame(width: 22, height: 11).offset(y: -10).accessibilityHidden(true)
+            Triangle().fill(SpotlitCard.notch).frame(width: 22, height: 11).offset(y: -10).accessibilityHidden(true)
         }
     }
 

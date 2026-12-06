@@ -23,6 +23,35 @@ struct WCardFill: ShapeStyle {
     }
 }
 
+/// The card under a big ring (Recovery, Strain, Sleep), as on WHOOP: lit from the
+/// top centre, under the notch, fading to near black at the sides and bottom.
+/// Colours measured from Mazen's WHOOP screenshot (6 Dec 2026). Light mode stays plain.
+struct SpotlitCard: View {
+    static let notch = Color(light: 0xFFFFFF, dark: 0x2F3337)
+    @Environment(\.colorScheme) private var scheme
+
+    var body: some View {
+        if scheme == .dark {
+            GeometryReader { g in
+                // Falls off faster downwards than sideways, so the glow is a wide ellipse.
+                RadialGradient(stops: [
+                    .init(color: Color(hex: 0x2D3135), location: 0),
+                    .init(color: Color(hex: 0x282C2F), location: 0.22),
+                    .init(color: Color(hex: 0x23272B), location: 0.44),
+                    .init(color: Color(hex: 0x1D2124), location: 0.65),
+                    .init(color: Color(hex: 0x171B1E), location: 0.82),
+                    .init(color: Color(hex: 0x14181B), location: 1),
+                ], center: .top, startRadius: 0, endRadius: max(1, g.size.width * 0.72))
+                .frame(width: g.size.width, height: g.size.height / 0.78)
+                .scaleEffect(x: 1, y: 0.78, anchor: .top)
+                .frame(width: g.size.width, height: g.size.height, alignment: .top)
+            }
+        } else {
+            Rectangle().fill(WCardFill())
+        }
+    }
+}
+
 /// The page ground: Whoop's charcoal gradient, top to bottom.
 struct PageBackground: View {
     var body: some View {
