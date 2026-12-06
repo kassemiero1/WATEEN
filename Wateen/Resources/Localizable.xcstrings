@@ -25011,6 +25011,26 @@
           }
         }
       }
+    },
+    "Dismiss": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "إخفاء"
+          }
+        }
+      }
+    },
+    "%lld more insights after this one": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "بعدها %lld ملاحظات ثانية"
+          }
+        }
+      }
     }
   }
 }

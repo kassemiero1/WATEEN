@@ -164,37 +164,54 @@ enum DailyInsights {
         .init(id: "plan-tonight", title: "Plan tonight's sleep", body: "Open the Sleep planner to see when to go to bed for tomorrow's goal.", priority: 2) { _ in "" },
     ]
 
-    private static let pickKey = "insight.pick"      // "yyyy-MM-dd|id|arg"
     private static let historyKey = "insight.history" // [id: lastShownDay]
     static let readKey = "insight.readCount"
     static let readTodayKey = "insight.readDay"
 
-    /// Today's card. Fixed for the day once chosen.
+    static let dismissedKey = "insight.dismissed"   // "dayStamp|id,id": removed today with the check or a swipe
+
+    /// Today's cards, most important first. Every card whose rule fires and that wasn't shown
+    /// in the last week (or was shown today) is in the stack; a fallback card only appears when
+    /// nothing else has anything to say. Cards removed today stay removed.
     @MainActor
-    static func today(_ c: InsightContext, now: Date = .now) -> (DailyInsight, String)? {
-        let day = Fmt.calendar.startOfDay(for: now)
-        let stamp = String(Int(day.timeIntervalSince1970))
+    static func stack(_ c: InsightContext, now: Date = .now) -> [(DailyInsight, String)] {
+        let day = Fmt.calendar.startOfDay(for: now).timeIntervalSince1970
         let ud = UserDefaults.standard
-        if let saved = ud.string(forKey: pickKey)?.split(separator: "|", omittingEmptySubsequences: false), saved.count == 3,
-           saved[0] == stamp, let ins = all.first(where: { $0.id == saved[1] }) {
-            // A better card can still replace a fallback later in the day (data arrives after a sync).
-            if ins.priority > 5 { return (ins, String(saved[2])) }
-        }
         let history = ud.dictionary(forKey: historyKey) as? [String: Double] ?? [:]
-        let fresh = all.filter { ins in
+        let gone = dismissed(on: now)
+        let firing = all.compactMap { ins in ins.rule(c).map { (ins, $0) } }
+        let fresh = firing.filter { ins, _ in
             guard let last = history[ins.id] else { return true }
-            return day.timeIntervalSince1970 - last >= 6 * 86_400 || ins.priority <= 5
+            return last == day || day - last >= 6 * 86_400
         }
-        guard let pick = fresh.compactMap({ ins in ins.rule(c).map { (ins, $0) } }).max(by: { $0.0.priority < $1.0.priority }) else { return nil }
-        // Write only on a change: a write on every render woke @AppStorage
-        // views and looped Today's body (audit, 5 Dec 2026).
-        let value = "\(stamp)|\(pick.0.id)|\(pick.1)"
-        if ud.string(forKey: pickKey) != value {
-            ud.set(value, forKey: pickKey)
-            var h = history; h[pick.0.id] = day.timeIntervalSince1970
+        var cards = fresh.filter { $0.0.priority > 5 }.sorted { $0.0.priority > $1.0.priority }
+        if cards.isEmpty, gone.isEmpty, let fallback = firing.filter({ $0.0.priority <= 5 }).max(by: { $0.0.priority < $1.0.priority }) {
+            cards = [fallback]
+        }
+        cards.removeAll { gone.contains($0.0.id) }
+        cards = Array(cards.prefix(5))
+        // The card on top counts as shown today. Write only on a change: a write on every
+        // render woke @AppStorage views and looped Today's body (audit, 5 Dec 2026).
+        if let top = cards.first, history[top.0.id] != day {
+            var h = history; h[top.0.id] = day
             ud.set(h, forKey: historyKey)
         }
-        return pick
+        return cards
+    }
+
+    static func dismissed(on now: Date = .now) -> Set<String> {
+        let stamp = String(Int(Fmt.calendar.startOfDay(for: now).timeIntervalSince1970))
+        guard let saved = UserDefaults.standard.string(forKey: dismissedKey), let bar = saved.firstIndex(of: "|"),
+              saved[..<bar] == stamp else { return [] }
+        return Set(saved[saved.index(after: bar)...].split(separator: ",").map(String.init))
+    }
+
+    /// Removes a card for the rest of today.
+    static func dismiss(_ id: String, now: Date = .now) {
+        let stamp = String(Int(Fmt.calendar.startOfDay(for: now).timeIntervalSince1970))
+        var gone = dismissed(on: now)
+        gone.insert(id)
+        UserDefaults.standard.set(stamp + "|" + gone.sorted().joined(separator: ","), forKey: dismissedKey)
     }
 
     /// Reads the app's state into a context.
@@ -274,16 +291,73 @@ enum StreakMilestones {
     static let celebratedKey = "streak.celebrated"
 }
 
-/// The card under the rings: title, body and a read check with a count.
+/// The cards under the rings: today's insights stacked, the next ones peeking out below.
+/// The check or a sideways swipe removes the top card; when the last one goes, the tiles
+/// under it move up into its place.
+struct InsightStack: View {
+    let cards: [(DailyInsight, String)]
+    let dismiss: (String) -> Void
+    @State private var dx: CGFloat = 0
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    var body: some View {
+        if let top = cards.first {
+            VStack(spacing: 0) {
+                InsightCard(insight: top.0, arg: top.1) { fly(top.0.id, direction: 1) }
+                    .id(top.0.id)
+                    .offset(x: dx)
+                    .rotationEffect(.degrees(reduceMotion ? 0 : Double(dx / 45)), anchor: .bottom)
+                    .opacity(1 - min(0.6, abs(dx) / 500))
+                    .simultaneousGesture(
+                        DragGesture(minimumDistance: 18)
+                            .onChanged { v in
+                                guard abs(v.translation.width) > abs(v.translation.height) else { return }
+                                dx = v.translation.width
+                            }
+                            .onEnded { v in
+                                let far = abs(v.translation.width) > 100 || abs(v.predictedEndTranslation.width) > 260
+                                if far && abs(v.translation.width) > abs(v.translation.height) {
+                                    fly(top.0.id, direction: v.translation.width > 0 ? 1 : -1)
+                                } else {
+                                    withAnimation(.spring(duration: 0.3)) { dx = 0 }
+                                }
+                            }
+                    )
+                    .zIndex(1)
+                    .accessibilityAction(named: Text("Dismiss")) { fly(top.0.id, direction: 1) }
+                // The next cards' edges, like a stack of notifications.
+                ForEach(1..<min(cards.count, 3), id: \.self) { i in
+                    UnevenRoundedRectangle(bottomLeadingRadius: 12, bottomTrailingRadius: 12, style: .continuous)
+                        .fill(Palette.cardBottom.opacity(i == 1 ? 0.75 : 0.45))
+                        .frame(height: 7)
+                        .padding(.horizontal, CGFloat(i) * 12)
+                        .accessibilityHidden(true)
+                }
+            }
+            .accessibilityElement(children: .contain)
+            .accessibilityHint(cards.count > 1 ? tr("%lld more insights after this one", cards.count - 1) : "")
+        }
+    }
+
+    /// Slides the top card off, then removes it; the next card (or the tiles) move up.
+    private func fly(_ id: String, direction: CGFloat) {
+        withAnimation(.easeIn(duration: reduceMotion ? 0.01 : 0.2)) { dx = direction * 520 } completion: {
+            dismiss(id)
+            var t = Transaction(); t.disablesAnimations = true
+            withTransaction(t) { dx = 0 }
+        }
+    }
+}
+
+/// One insight: title, body and a check that marks it read and removes it.
 struct InsightCard: View {
     let insight: DailyInsight
     let arg: String
+    let done: () -> Void
     @AppStorage(DailyInsights.readKey) private var readCount = 0
-    @AppStorage(DailyInsights.readTodayKey) private var readDay = 0.0
 
     var body: some View {
         let (title, body) = insight.text(arg)
-        let readToday = readDay == Fmt.calendar.startOfDay(for: .now).timeIntervalSince1970
         HStack(alignment: .top, spacing: 12) {
             VStack(alignment: .leading, spacing: 4) {
                 Text(title).font(.system(size: 17, weight: .semibold)).foregroundStyle(.wText)
@@ -291,20 +365,19 @@ struct InsightCard: View {
             }
             Spacer(minLength: 0)
             Button {
-                guard !readToday else { return }
-                readDay = Fmt.calendar.startOfDay(for: .now).timeIntervalSince1970
                 readCount += 1
+                done()
             } label: {
                 VStack(spacing: 6) {
                     Image(systemName: "checkmark").font(.system(size: 16, weight: .bold))
                     Text("\(max(readCount, 1))".displayDigits).font(.system(size: 13, weight: .semibold))
                 }
-                .foregroundStyle(readToday ? Palette.recoveryHigh : Palette.textPrimary)
+                .foregroundStyle(Palette.textPrimary)
                 .frame(width: 38, height: 58)
                 .background(Palette.textPrimary.opacity(0.08), in: RoundedRectangle(cornerRadius: 8, style: .continuous))
             }
             .buttonStyle(.plain)
-            .accessibilityLabel(tr(readToday ? "Read" : "Mark as read"))
+            .accessibilityLabel(tr("Mark as read"))
             .sensoryFeedback(.success, trigger: readCount)
         }
         .padding(16)

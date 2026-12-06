@@ -62,7 +62,7 @@ private struct TodayContent: View {
     @State private var logged = 0
     @State private var manual = ActivityStore.manual
     /// Today's insight, worked out outside body (it reads and writes UserDefaults).
-    @State private var insight: (DailyInsight, String)?
+    @State private var insightStack: [(DailyInsight, String)] = []
     @State private var nightsStored = 0
     @ObservedObject private var insights = BandInsights.shared
     @ObservedObject private var band = BandHub.ble
@@ -101,14 +101,19 @@ private struct TodayContent: View {
                         }
                     }
                 if dayOffset == 0 {
-                    if let pick = insight {
-                        InsightCard(insight: pick.0, arg: pick.1).padding(.top, 27)
+                    if !insightStack.isEmpty {
+                        InsightStack(cards: insightStack) { id in
+                            DailyInsights.dismiss(id)
+                            withAnimation(.spring(duration: 0.4)) { insightStack.removeAll { $0.0.id == id } }
+                        }
+                        .padding(.top, 27)
+                        .transition(.opacity)
                     }
                     HStack(spacing: 12) {
                         healthTile
                         stressTile
                     }
-                    .padding(.top, insight == nil ? 27 : 17)
+                    .padding(.top, insightStack.isEmpty ? 27 : 17)
 
                     WSectionTitle(title: "My Day") { plusMenu(logger: logger) }.padding(.top, 33)
                     askBar.padding(.top, 17)
@@ -952,7 +957,7 @@ private struct TodayContent: View {
     // MARK: Data
 
     private func pickInsight(protein: Double) {
-        insight = DailyInsights.today(DailyInsights.context(water: waterByDay(), waterGoal: waterGoal,
+        insightStack = DailyInsights.stack(DailyInsights.context(water: waterByDay(), waterGoal: waterGoal,
                                                            proteinToday: protein, proteinGoal: proteinGoal), now: now)
     }
 
