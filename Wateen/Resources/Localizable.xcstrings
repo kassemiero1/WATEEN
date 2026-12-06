@@ -30421,6 +30421,96 @@
           }
         }
       }
+    },
+    "Biomarkers": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "المؤشرات الحيوية"
+          }
+        }
+      }
+    },
+    "Add lab results": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أضف نتائج التحاليل"
+          }
+        }
+      }
+    },
+    "Upload a blood test as a photo or PDF to follow slow, meaningful change in your biomarkers over time. Your AI reads the values and the lab's own ranges.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ارفع تحليل دم كصورة أو PDF عشان تتابع التغيّر البطيء والمهم في مؤشراتك مع الوقت. الذكاء الاصطناعي حقك يقرأ القيم ونطاقات المختبر نفسه."
+          }
+        }
+      }
+    },
+    "Upload results": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ارفع النتائج"
+          }
+        }
+      }
+    },
+    "Your privacy comes first": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "خصوصيتك أولاً"
+          }
+        }
+      }
+    },
+    "Reports stay on this iPhone. Only the photo or PDF you add goes to your own AI to be read. Values are the lab's, read by AI, so check them against the report and talk to your doctor about anything flagged.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "التقارير تبقى على هذا الآيفون. بس الصورة أو ملف PDF اللي تضيفه يروح للذكاء الاصطناعي حقك عشان يقرأه. القيم من المختبر ويقرأها الذكاء الاصطناعي، فراجعها مع التقرير وكلّم طبيبك عن أي شي خارج النطاق."
+          }
+        }
+      }
+    },
+    "Upload a lab report and its biomarkers show here.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ارفع تقرير تحليل وبتظهر مؤشراته هنا."
+          }
+        }
+      }
+    },
+    "%lld biomarker": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld مؤشر"
+          }
+        }
+      }
+    },
+    "%lld biomarkers": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld مؤشرات"
+          }
+        }
+      }
     }
   }
 }

@@ -78,51 +78,155 @@ enum LabStore {
     }
 }
 
+/// Lab results, laid out like WHOOP's Advanced Labs (WHOOP-086…088): a ring of ticks with
+/// the mark and BIOMARKERS, the Add Lab Results card with a white UPLOAD RESULTS button, your
+/// reports, then privacy. Wateen sells no tests, so there's no waitlist card.
 struct LabResultsView: View {
     @State private var reports = LabStore.reports
     @State private var showAdd = false
 
     var body: some View {
-        Screen(title: "Lab results", glow: .coach) {
-            Text("Upload a blood test as a photo or PDF. Your AI reads the values and the lab's own ranges; nothing leaves your iPhone except to your AI.")
-                .font(.footnote).foregroundStyle(.wText2)
-            Button { showAdd = true } label: { Label(tr("Add a lab report"), systemImage: "doc.viewfinder").frame(maxWidth: .infinity) }
-                .buttonStyle(.wPrimary)
-            if reports.isEmpty {
-                PendingNote(text: "Your reports and how each marker changes over time appear here.")
+        ScrollView {
+            VStack(alignment: .leading, spacing: 26) {
+                hero
+                addCard
+                ForEach(reports) { r in report(r) }
+                privacyCard
             }
-            ForEach(reports) { r in
-                SectionHeader(title: r.date.wLongDate + (r.lab.isEmpty ? "" : " · " + r.lab)) {
-                    Menu {
-                        Button(tr("Delete"), role: .destructive) {
-                            reports.removeAll { $0.id == r.id }; LabStore.reports = reports
-                        }
-                    } label: { Image(systemName: "ellipsis.circle") }
-                }
-                Card {
-                    VStack(spacing: Spacing.xs) {
-                        let flagged = r.markers.filter { $0.flag == .low || $0.flag == .high }
-                        if !flagged.isEmpty {
-                            Text(tr("%lld outside the lab's range", flagged.count)).font(.footnote.weight(.semibold))
-                                .foregroundStyle(Palette.caution).frame(maxWidth: .infinity, alignment: .leading)
-                        }
-                        ForEach(r.markers.sorted { rank($0) < rank($1) }) { m in
-                            NavigationLink { LabMarkerView(marker: m) } label: { MarkerRow(marker: m) }
-                                .buttonStyle(.plain)
-                        }
-                    }
-                }
-            }
-            HStack(alignment: .firstTextBaseline, spacing: Spacing.xs) {
-                ClaimChip(kind: .measured)
-                Text("Values are the lab's. Read by AI, so check them against the report. Talk to your doctor about anything flagged.")
-                    .font(.caption).foregroundStyle(.wText3)
-            }
+            .padding(.horizontal, 20).padding(.bottom, 40)
         }
+        .background(alignment: .top) {
+            LinearGradient(colors: [Color(hex: 0x2E6B52).opacity(0.75), .clear], startPoint: .top, endPoint: .bottom)
+                .frame(height: 420).ignoresSafeArea()
+        }
+        .whoopPage()
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar { ToolbarItem(placement: .principal) { Text("Lab results").homeCaps(15) } }
         .sheet(isPresented: $showAdd, onDismiss: { reports = LabStore.reports }) { AddLabSheet() }
     }
 
+    private var hero: some View {
+        ZStack {
+            // 72 ticks around the circle, like WHOOP's dial.
+            ForEach(0..<72, id: \.self) { i in
+                Capsule().fill(Palette.textPrimary.opacity(0.16)).frame(width: 7, height: 24)
+                    .offset(y: -128)
+                    .rotationEffect(.degrees(Double(i) * 5))
+            }
+            VStack(spacing: 14) {
+                WateenMarkView(size: 54).foregroundStyle(.wText)
+                Text("Lab results").homeCaps(17)
+                NavigationLink { BiomarkersView() } label: {
+                    HStack(spacing: 10) {
+                        Text("Biomarkers").homeCaps(13)
+                        Image(systemName: "chevron.forward").font(.system(size: 14, weight: .semibold)).foregroundStyle(.wText2)
+                            .flipsForRightToLeftLayoutDirection(true)
+                    }
+                    .padding(.horizontal, 22).frame(minHeight: 48)
+                    .background(Palette.textPrimary.opacity(0.12), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                }
+                .buttonStyle(.plain)
+                .padding(.top, 10)
+            }
+        }
+        .frame(height: 300).frame(maxWidth: .infinity)
+        .padding(.top, 8)
+    }
+
+    private var addCard: some View {
+        VStack(alignment: .leading, spacing: 20) {
+            HStack(alignment: .top, spacing: 12) {
+                VStack(alignment: .leading, spacing: 8) {
+                    Text("Add lab results").font(.system(size: 20, weight: .semibold)).foregroundStyle(.wText)
+                    Text("Upload a blood test as a photo or PDF to follow slow, meaningful change in your biomarkers over time. Your AI reads the values and the lab's own ranges.")
+                        .font(.system(size: 16)).foregroundStyle(.wText2).fixedSize(horizontal: false, vertical: true)
+                }
+                Spacer(minLength: 0)
+                Image(systemName: "list.clipboard").font(.system(size: 54, weight: .light)).foregroundStyle(Color(hex: 0x5DE0A0))
+                    .padding(.top, 6).accessibilityHidden(true)
+            }
+            whitePill("Upload results") { showAdd = true }
+        }
+        .padding(22)
+        .background(WCardFill(), in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: 20, style: .continuous).stroke(Palette.textPrimary.opacity(0.08), lineWidth: 1))
+    }
+
+    private func report(_ r: LabReport) -> some View {
+        VStack(alignment: .leading, spacing: 12) {
+            HStack {
+                Text(r.date.wLongDate + (r.lab.isEmpty ? "" : " · " + r.lab)).homeCaps(12.5, color: Palette.textSecondary)
+                Spacer()
+                Menu {
+                    Button(tr("Delete"), role: .destructive) {
+                        reports.removeAll { $0.id == r.id }; LabStore.reports = reports
+                    }
+                } label: { Image(systemName: "ellipsis").font(.system(size: 17, weight: .semibold)).frame(width: 44, height: 32) }
+                .tint(.wText)
+                .accessibilityLabel(tr("More"))
+            }
+            VStack(spacing: 6) {
+                let flagged = r.markers.filter { $0.flag == .low || $0.flag == .high }
+                if !flagged.isEmpty {
+                    Text(tr("%lld outside the lab's range", flagged.count)).font(.system(size: 14, weight: .semibold))
+                        .foregroundStyle(Palette.caution).frame(maxWidth: .infinity, alignment: .leading)
+                }
+                ForEach(r.markers.sorted { rank($0) < rank($1) }) { m in
+                    NavigationLink { LabMarkerView(marker: m) } label: { MarkerRow(marker: m) }
+                        .buttonStyle(.plain)
+                }
+            }
+            .padding(18)
+            .background(WCardFill(), in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+        }
+    }
+
+    private var privacyCard: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Text("Your privacy comes first").font(.system(size: 20, weight: .semibold)).foregroundStyle(.wText)
+            Text("Reports stay on this iPhone. Only the photo or PDF you add goes to your own AI to be read. Values are the lab's, read by AI, so check them against the report and talk to your doctor about anything flagged.")
+                .font(.system(size: 16)).foregroundStyle(.wText2).fixedSize(horizontal: false, vertical: true)
+        }
+        .padding(22).frame(maxWidth: .infinity, alignment: .leading)
+        .background(WCardFill(), in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+    }
+
     private func rank(_ m: LabMarker) -> Int { m.flag == .high || m.flag == .low ? 0 : 1 }
+}
+
+/// Every marker you've had tested, with its latest value; tap one for its history.
+struct BiomarkersView: View {
+    private var latest: [LabMarker] {
+        var seen: [String: LabMarker] = [:]
+        for r in LabStore.reports.sorted(by: { $0.date > $1.date }) {
+            for m in r.markers where seen[m.name.lowercased()] == nil { seen[m.name.lowercased()] = m }
+        }
+        return seen.values.sorted { $0.name.localizedCaseInsensitiveCompare($1.name) == .orderedAscending }
+    }
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 10) {
+                let list = latest
+                if list.isEmpty {
+                    Text("Upload a lab report and its biomarkers show here.").font(.system(size: 16)).foregroundStyle(.wText2)
+                } else {
+                    Text(tr(list.count == 1 ? "%lld biomarker" : "%lld biomarkers", list.count)).homeCaps(12.5, color: Palette.textSecondary)
+                    VStack(spacing: 6) {
+                        ForEach(list) { m in
+                            NavigationLink { LabMarkerView(marker: m) } label: { MarkerRow(marker: m) }.buttonStyle(.plain)
+                        }
+                    }
+                    .padding(18)
+                    .background(WCardFill(), in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+                }
+            }
+            .padding(20)
+        }
+        .whoopPage()
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar { ToolbarItem(placement: .principal) { Text("Biomarkers").homeCaps(15) } }
+    }
 }
 
 struct MarkerRow: View {
