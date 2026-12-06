@@ -146,7 +146,7 @@ struct HormonalSetupView: View {
             Image(systemName: "lock.shield").font(.system(size: 64, weight: .light)).foregroundStyle(CyclePhaseColor.picked)
                 .frame(maxWidth: .infinity).padding(.vertical, 40)
             title("You control your data")
-            para("Your cycle data stays on this iPhone. Wateen has no server and no account. Coach sees your cycle day and phase only while Hormonal insights is on, and you can turn it off or delete it anytime.")
+            para("Your cycle data stays on this iPhone and in your own backups. Coach, through the AI you connected, sees only your cycle day and phase, and only while Hormonal insights is on. You can turn it off or delete what you logged anytime.")
         case .pregnant:
             title("Are you pregnant?")
             VStack(spacing: 12) {

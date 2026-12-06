@@ -31551,6 +31551,16 @@
           }
         }
       }
+    },
+    "Your cycle data stays on this iPhone and in your own backups. Coach, through the AI you connected, sees only your cycle day and phase, and only while Hormonal insights is on. You can turn it off or delete what you logged anytime.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "بيانات دورتك تبقى على هذا الآيفون وفي نسخك الاحتياطية. المدرب، عن طريق الذكاء الاصطناعي اللي ربطتيه، يشوف بس يوم دورتك ومرحلتها، وبس لما تكون الرؤى الهرمونية مفعّلة. تقدرين توقفينها أو تحذفين اللي سجلتيه متى ما بغيتي."
+          }
+        }
+      }
     }
   }
 }
