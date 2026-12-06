@@ -31561,6 +31561,26 @@
           }
         }
       }
+    },
+    "Opens the list of metrics": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يفتح قائمة المقاييس"
+          }
+        }
+      }
+    },
+    "Closes the list of metrics": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يغلق قائمة المقاييس"
+          }
+        }
+      }
     }
   }
 }

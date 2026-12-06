@@ -179,7 +179,7 @@ final class BandAlertCenter: ObservableObject {
             windDownMinutes: windDown,
             stress: ins.stress?.points ?? [],
             strain: ins.strain?.strain,
-            strainTarget: ins.recovery.map { StrainPlanner.target(recovery: $0.score) },
+            strainTarget: StrainTarget.range(recovery: ins.recovery?.score),  // off when the Strain target is switched off
             workouts: ins.workouts,
             battery: BandHub.ble.battery,
             charging: BandHub.ble.charging,

@@ -15,6 +15,7 @@ struct TrendsView: View {
     @State private var points: [TrendPoint] = []
     @State private var typical: ClosedRange<Double>?
     @State private var picked: TrendPick?
+    @State private var listOpen = false
     @ObservedObject private var insights = BandInsights.shared
 
     enum Period: Int, CaseIterable, Identifiable {
@@ -127,23 +128,64 @@ struct TrendsView: View {
 
     // MARK: Header controls
 
+    /// WHOOP's metric list (REC 20:34): the header card opens a list right under it,
+    /// grouped STRAIN, RECOVERY, SLEEP, with the chosen metric highlighted.
     private var metricMenu: some View {
-        Menu {
-            Picker(tr("Metric"), selection: $metric) {
-                ForEach(TrendMetric.allCases) { Label(tr($0.title), systemImage: $0.symbol).tag($0) }
+        VStack(spacing: 0) {
+            Button { withAnimation(.easeInOut(duration: 0.2)) { listOpen.toggle() } } label: {
+                HStack(spacing: 18) {
+                    Image(systemName: metric.symbol).font(.system(size: 20)).foregroundStyle(.wText2).frame(width: 30)
+                        .accessibilityHidden(true)
+                    Text(tr(metric.title)).homeCaps(13.5).lineLimit(1).minimumScaleFactor(0.7)
+                    Spacer()
+                    Image(systemName: listOpen ? "chevron.up" : "chevron.down").font(.system(size: 17, weight: .bold)).foregroundStyle(.wText)
+                        .accessibilityHidden(true)
+                }
+                .padding(.horizontal, 18).frame(height: 64)
+                .background(Palette.textPrimary.opacity(0.08), in: UnevenRoundedRectangle(
+                    topLeadingRadius: 16, bottomLeadingRadius: listOpen ? 0 : 16, bottomTrailingRadius: listOpen ? 0 : 16, topTrailingRadius: 16, style: .continuous))
+                .contentShape(Rectangle())
             }
-        } label: {
-            HStack(spacing: 18) {
-                Image(systemName: metric.symbol).font(.system(size: 20)).foregroundStyle(.wText2).frame(width: 30)
-                Text(tr(metric.title)).homeCaps(13.5).lineLimit(1).minimumScaleFactor(0.7)
-                Spacer()
-                Image(systemName: "chevron.down").font(.system(size: 17, weight: .bold)).foregroundStyle(.wText)
+            .buttonStyle(.plain)
+            .accessibilityLabel(tr("Metric: %@", tr(metric.title)))
+            .accessibilityHint(tr(listOpen ? "Closes the list of metrics" : "Opens the list of metrics"))
+
+            if listOpen {
+                ScrollView {
+                    VStack(alignment: .leading, spacing: 0) {
+                        ForEach(TrendMetric.ListGroup.allCases, id: \.self) { g in
+                            Text(tr(g.rawValue)).homeCaps(11, color: Palette.textSecondary)
+                                .padding(.horizontal, 18).padding(.top, 16).padding(.bottom, 6)
+                                .accessibilityAddTraits(.isHeader)
+                            ForEach(TrendMetric.allCases.filter { $0.group == g }) { m in
+                                Button {
+                                    metric = m
+                                    withAnimation(.easeInOut(duration: 0.2)) { listOpen = false }
+                                } label: {
+                                    HStack(spacing: 18) {
+                                        Image(systemName: m.symbol).font(.system(size: 17)).foregroundStyle(.wText2).frame(width: 30)
+                                            .accessibilityHidden(true)
+                                        Text(tr(m.title)).homeCaps(12.5).lineLimit(1).minimumScaleFactor(0.7)
+                                        Spacer(minLength: 0)
+                                    }
+                                    .padding(.horizontal, 12).frame(height: 50)
+                                    .background(m == metric ? Palette.textPrimary.opacity(0.10) : .clear, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+                                    .contentShape(Rectangle())
+                                }
+                                .buttonStyle(.plain)
+                                .padding(.horizontal, 6)
+                                .accessibilityAddTraits(m == metric ? .isSelected : [])
+                            }
+                        }
+                    }
+                    .padding(.bottom, 10)
+                }
+                .frame(maxHeight: 300)
+                .background(Color(light: 0xFFFFFF, dark: 0x0B0C0D), in: UnevenRoundedRectangle(
+                    topLeadingRadius: 0, bottomLeadingRadius: 16, bottomTrailingRadius: 16, topTrailingRadius: 0, style: .continuous))
+                .transition(.opacity)
             }
-            .padding(.horizontal, 18).frame(height: 64)
-            .background(Palette.textPrimary.opacity(0.08), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
-            .contentShape(Rectangle())
         }
-        .accessibilityLabel(tr("Metric: %@", tr(metric.title)))
         .padding(.top, 12)
     }
 
@@ -276,6 +318,17 @@ struct TrendsView: View {
 }
 
 extension TrendMetric {
+    /// WHOOP's sections in the Trend View list.
+    enum ListGroup: String, CaseIterable { case strain = "Strain", recovery = "Recovery", sleep = "Sleep" }
+
+    var group: ListGroup {
+        switch self {
+        case .strain, .steps, .calories, .vo2max: .strain
+        case .recovery, .hrv, .restingHR, .respiratoryRate, .skinTemp: .recovery
+        case .sleepScore, .sleepHours, .efficiency, .sleepDebt: .sleep
+        }
+    }
+
     var symbol: String {
         switch self {
         case .recovery: "figure.mind.and.body"
