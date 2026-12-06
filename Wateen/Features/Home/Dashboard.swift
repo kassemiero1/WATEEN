@@ -241,6 +241,7 @@ extension DashMetric {
         case .sleepEfficiency: .efficiency
         case .sleepPerformance: .sleepScore
         case .skinTemp: .skinTemp
+        case .vo2max: .vo2max
         default: nil
         }
     }

@@ -11,7 +11,7 @@ struct TrendPoint: Identifiable, Hashable {
 }
 
 enum TrendMetric: String, CaseIterable, Identifiable {
-    case recovery, hrv, restingHR, sleepHours, sleepScore, efficiency, strain, steps, calories, respiratoryRate, skinTemp, sleepDebt
+    case recovery, hrv, restingHR, sleepHours, sleepScore, efficiency, strain, steps, calories, respiratoryRate, skinTemp, sleepDebt, vo2max
     var id: Self { self }
 
     var title: String {
@@ -28,6 +28,7 @@ enum TrendMetric: String, CaseIterable, Identifiable {
         case .respiratoryRate: "Breathing rate"
         case .skinTemp: "Skin temperature"
         case .sleepDebt: "Sleep debt"
+        case .vo2max: "VO₂ max"
         }
     }
 
@@ -44,6 +45,7 @@ enum TrendMetric: String, CaseIterable, Identifiable {
         case .respiratoryRate: .respiratoryRate
         case .skinTemp: .skinTemp
         case .sleepDebt: .sleepNeed
+        case .vo2max: .vo2max
         }
     }
 
@@ -62,6 +64,7 @@ enum TrendMetric: String, CaseIterable, Identifiable {
         case .respiratoryRate: tr("%@ /min", Fmt.decimal(v))
         case .skinTemp: Fmt.signed(v) + "°"
         case .sleepDebt: Fmt.duration(hours: v)
+        case .vo2max: tr("%@ ml/kg/min", Fmt.decimal(v, 0))
         }
     }
 }
@@ -91,7 +94,7 @@ enum TrendData {
                 case .calories: d.kcal
                 case .respiratoryRate: d.respiratoryRate
                 case .sleepDebt: d.asleepMin.map { max(0, need - $0 / 60) }
-                case .skinTemp, .steps: nil
+                case .skinTemp, .steps, .vo2max: nil
                 }
                 if let v { out[day] = TrendPoint(day: day, value: v, imported: true) }
             }
@@ -130,6 +133,9 @@ enum TrendData {
                 }
                 if let v { out[day] = TrendPoint(day: day, value: v, imported: false) }
             }
+        }
+        if metric == .vo2max {
+            for p in VO2History.all() where p.day >= from { out[p.day] = TrendPoint(day: p.day, value: p.value, imported: false) }
         }
         if metric == .respiratoryRate {
             for (day, v) in RespStore.all() where day >= from { out[day] = TrendPoint(day: day, value: v, imported: false) }

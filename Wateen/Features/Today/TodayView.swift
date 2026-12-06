@@ -151,8 +151,6 @@ private struct TodayContent: View {
                                     NavigationLink { TrendsView(metric: t) } label: { DashRow(metric: m, value: DashValues.value(m, entries: entries)) }.buttonStyle(.plain)
                                 } else if let k = m.zoneKind {
                                     NavigationLink { ZoneTrendView(kind: k) } label: { DashRow(metric: m, value: DashValues.value(m, entries: entries)) }.buttonStyle(.plain)
-                                } else if m == .vo2max {
-                                    NavigationLink { WateenAgeDetailView() } label: { DashRow(metric: m, value: DashValues.value(m, entries: entries)) }.buttonStyle(.plain)
                                 } else {
                                     DashRow(metric: m, value: DashValues.value(m, entries: entries))
                                 }

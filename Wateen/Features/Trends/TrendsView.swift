@@ -216,6 +216,7 @@ struct TrendsView: View {
         case .respiratoryRate: "/min"
         case .calories: "kcal"
         case .skinTemp: "°"
+        case .vo2max: "ml/kg/min"
         case .sleepHours, .strain, .steps, .sleepDebt: nil
         }
     }
@@ -223,7 +224,7 @@ struct TrendsView: View {
     /// The number without its unit (the unit sits beside it in smaller type).
     private func number(_ v: Double) -> String {
         switch metric {
-        case .recovery, .sleepScore, .efficiency, .hrv, .restingHR: Fmt.decimal(v, 0)
+        case .recovery, .sleepScore, .efficiency, .hrv, .restingHR, .vo2max: Fmt.decimal(v, 0)
         case .respiratoryRate, .strain: Fmt.decimal(v, 1)
         case .sleepHours, .sleepDebt: Fmt.clock(minutes: v * 60)
         case .steps, .calories: Fmt.number(v)
@@ -236,6 +237,8 @@ struct TrendsView: View {
             switch metric {
             case .recovery, .hrv, .restingHR, .respiratoryRate, .sleepHours, .sleepScore, .efficiency, .skinTemp, .sleepDebt:
                 return tr("Wear the band to sleep so Wateen can measure your nights for this.")
+            case .vo2max:
+                return tr("Wateen keeps one VO₂ max estimate a day, starting from when you updated. Wateen Age shows today's.")
             default:
                 return tr("No days with this yet in this period.")
             }
@@ -282,6 +285,7 @@ extension TrendMetric {
         case .respiratoryRate: "lungs"
         case .skinTemp: "thermometer.medium"
         case .sleepDebt: "moon.zzz"
+        case .vo2max: "lungs"
         }
     }
 

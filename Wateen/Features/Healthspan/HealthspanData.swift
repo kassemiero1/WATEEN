@@ -31,6 +31,37 @@ enum HealthspanSettings {
     }
 }
 
+/// VO₂ max estimates, one per day (the latest of the day wins), for the Trend view.
+enum VO2History {
+    private static let key = "vo2.history"
+    private static let keepDays = 400
+
+    private static var dayFormat: DateFormatter {
+        let f = DateFormatter()
+        f.locale = Locale(identifier: "en_US_POSIX"); f.calendar = Calendar(identifier: .gregorian); f.dateFormat = "yyyy-MM-dd"
+        return f
+    }
+
+    static func record(_ value: Double, on day: Date = .now) {
+        guard value.isFinite, value > 0 else { return }
+        var all = (UserDefaults.standard.dictionary(forKey: key) as? [String: Double]) ?? [:]
+        let f = dayFormat
+        all[f.string(from: day)] = (value * 10).rounded() / 10
+        if all.count > keepDays {
+            for k in all.keys.sorted().prefix(all.count - keepDays) { all[k] = nil }
+        }
+        UserDefaults.standard.set(all, forKey: key)
+    }
+
+    /// Every kept day, oldest first, at the start of that day in the app's calendar.
+    static func all() -> [(day: Date, value: Double)] {
+        let all = (UserDefaults.standard.dictionary(forKey: key) as? [String: Double]) ?? [:]
+        let f = dayFormat
+        return all.compactMap { k, v in f.date(from: k).map { (day: Fmt.calendar.startOfDay(for: $0), value: v) } }
+        .sorted { $0.day < $1.day }
+    }
+}
+
 /// Words that mark a workout as strength training (Whoop activity names and Wateen's own).
 private let strengthWords = ["weightlifting", "powerlifting", "strength", "functional fitness", "crossfit", "calisthenics",
                              "resistance", "gym", "rowing machine", "olympic", "kettlebell", "bodybuilding",
@@ -68,6 +99,8 @@ final class HealthspanModel: ObservableObject {
             return (d, r.age, r.vo2, a)
         }.value
         days = out.0; age = out.1; vo2 = out.2; averages = out.3
+        // Keep today's estimate so VO₂ max has a trend (demo numbers aren't kept).
+        if let v = out.2?.value, !DemoMode.isOn { VO2History.record(v) }
         loading = false; lastRun = .now
     }
 }

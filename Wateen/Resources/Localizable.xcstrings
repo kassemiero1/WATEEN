@@ -29991,6 +29991,36 @@
           }
         }
       }
+    },
+    "%@ ml/kg/min": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ مل/كغ/دقيقة"
+          }
+        }
+      }
+    },
+    "ml/kg/min": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مل/كغ/دقيقة"
+          }
+        }
+      }
+    },
+    "Wateen keeps one VO₂ max estimate a day, starting from when you updated. Wateen Age shows today's.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "وتين يحفظ تقدير واحد لـ VO₂ max كل يوم، من وقت ما حدّثت التطبيق. عمر وتين يعرض تقدير اليوم."
+          }
+        }
+      }
     }
   }
 }
