@@ -493,7 +493,7 @@ struct ExercisePicker: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 12) {
                     HStack(spacing: 10) {
-                        Image(systemName: "magnifyingglass").foregroundStyle(.wText2)
+                        Image(systemName: "magnifyingglass").foregroundStyle(.wText2).accessibilityHidden(true)
                         TextField(tr("Search for an exercise…"), text: $query).foregroundStyle(.wText)
                             .submitLabel(.search)
                     }
@@ -503,6 +503,7 @@ struct ExercisePicker: View {
                     Button { custom = query.trimmingCharacters(in: .whitespaces); naming = true } label: {
                         HStack(spacing: 20) {
                             Image(systemName: "plus").font(.system(size: 22)).foregroundStyle(.wText)
+                                .accessibilityHidden(true)
                                 .frame(width: 64, height: 56)
                                 .background(Palette.textPrimary.opacity(0.08), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
                             Text("Add custom exercise").font(.system(size: 17, weight: .medium)).foregroundStyle(.wText)
@@ -597,6 +598,9 @@ struct ExercisePicker: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(tr(name))
+        .accessibilityAddTraits(.isButton)
         .accessibilityAddTraits(on ? .isSelected : [])
     }
 }

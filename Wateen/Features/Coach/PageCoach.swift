@@ -120,13 +120,16 @@ private struct PageCoachModifier: ViewModifier {
     var bar = true
     @State private var open = false
     @State private var showTip = false
+    /// WHOOP's Coach bar shrinks to the round button once you scroll down, and grows back at the top.
+    @State private var compact = false
     @ObservedObject private var insights = BandInsights.shared
 
     func body(content: Content) -> some View {
         content
+            .modifier(CompactOnScroll(compact: $compact))
             .safeAreaInset(edge: .bottom) {
                 if bar {
-                    CoachPill(text: page.teaser) { open = true }
+                    CoachPill(text: page.teaser, compact: compact) { open = true }
                         .padding(.horizontal, Spacing.gutter)
                         .padding(.bottom, Spacing.xs)
                 }
@@ -161,32 +164,64 @@ private struct PageCoachModifier: ViewModifier {
 /// Floating glass bar with a page-aware line. Opens the Coach sheet.
 struct CoachPill: View {
     let text: String
+    var compact = false
     let action: () -> Void
 
     var body: some View {
         Button(action: action) {
-            HStack(spacing: Spacing.s) {
-                WateenMarkView(size: 22)
-                Text(verbatim: text.displayDigits)
-                    .font(.footnote.weight(.semibold))
-                    .foregroundStyle(.wText)
-                    .lineLimit(2)
-                    .multilineTextAlignment(.leading)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                Image(systemName: "chevron.up")
-                    .font(.caption.weight(.bold))
-                    .foregroundStyle(.wText3)
+            if compact {
+                // WHOOP's round button in the corner, with Wateen's ring.
+                WateenMarkView(size: 34)
+                    .frame(width: 64, height: 64)
+                    .modifier(GlassCapsule())
+                    .overlay(Capsule().strokeBorder(CategoryGradient.diagonal(CategoryGradient.ai).opacity(0.35), lineWidth: 1))
+                    .contentShape(Capsule())
+                    .frame(maxWidth: .infinity, alignment: .trailing)
+                    .transition(.scale(scale: 0.6, anchor: .bottomTrailing).combined(with: .opacity))
+            } else {
+                HStack(spacing: Spacing.s) {
+                    WateenMarkView(size: 22)
+                    Text(verbatim: text.displayDigits)
+                        .font(.footnote.weight(.semibold))
+                        .foregroundStyle(.wText)
+                        .lineLimit(2)
+                        .multilineTextAlignment(.leading)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                    Image(systemName: "chevron.up")
+                        .font(.caption.weight(.bold))
+                        .foregroundStyle(.wText3)
+                        .accessibilityHidden(true)
+                }
+                .padding(.horizontal, Spacing.m)
+                .padding(.vertical, 10)
+                .frame(minHeight: 48)
+                .modifier(GlassCapsule())
+                .overlay(Capsule().strokeBorder(CategoryGradient.diagonal(CategoryGradient.ai).opacity(0.35), lineWidth: 1))
+                .contentShape(Capsule())
+                .transition(.opacity)
             }
-            .padding(.horizontal, Spacing.m)
-            .padding(.vertical, 10)
-            .frame(minHeight: 48)
-            .modifier(GlassCapsule())
-            .overlay(Capsule().strokeBorder(CategoryGradient.diagonal(CategoryGradient.ai).opacity(0.35), lineWidth: 1))
-            .contentShape(Capsule())
         }
         .buttonStyle(.plain)
+        .animation(.spring(response: 0.35, dampingFraction: 0.85), value: compact)
         .accessibilityLabel(tr("Ask Coach"))
         .accessibilityValue(text)
+    }
+}
+
+/// Reports whether the page's scroll view has moved down from the top (iOS 18 and later;
+/// on iOS 17 the bar simply stays full).
+private struct CompactOnScroll: ViewModifier {
+    @Binding var compact: Bool
+    func body(content: Content) -> some View {
+        if #available(iOS 18, *) {
+            content.onScrollGeometryChange(for: Bool.self) { g in
+                g.contentOffset.y + g.contentInsets.top > 60
+            } action: { _, down in
+                if down != compact { compact = down }
+            }
+        } else {
+            content
+        }
     }
 }
 
