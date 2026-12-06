@@ -214,22 +214,19 @@ struct AICard<Content: View>: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: Spacing.xs) {
-            HStack(spacing: Spacing.xs) {
-                WateenMarkView(size: 18)
-                Text(tr(title)).font(.footnote.weight(.semibold)).foregroundStyle(Palette.ai)
+            // WHOOP's AI card: the round mark, a caps title, plain text on the card fill.
+            HStack(spacing: 10) {
+                WateenMarkView(size: 22)
+                Text(tr(title)).trackedCaps(12)
             }
             content
-                .font(.subheadline)
+                .font(.system(size: 16))
                 .foregroundStyle(.wText)
                 .fixedSize(horizontal: false, vertical: true)
         }
-        .padding(Spacing.m)
+        .padding(.horizontal, 20).padding(.vertical, 18)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(.wSurface)
-        .overlay(alignment: .top) {
-            CategoryGradient.horizontal(CategoryGradient.ai).frame(height: 3)
-        }
-        .clipShape(RoundedRectangle(cornerRadius: Radius.card, style: .continuous))
+        .background(WCardFill(), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
     }
 }
 
@@ -255,7 +252,7 @@ struct SectionHeader<Trailing: View>: View {
     @ViewBuilder var trailing: Trailing
     var body: some View {
         HStack(alignment: .firstTextBaseline) {
-            Text(tr(title)).sectionTitle()
+            Text(tr(title)).font(.system(size: 21, weight: .semibold)).foregroundStyle(.wText).accessibilityAddTraits(.isHeader)
             Spacer()
             trailing
         }
@@ -287,12 +284,12 @@ struct StatTile: View {
         VStack(alignment: .leading, spacing: 2) {
             Text(value?.displayDigits ?? "—").font(.system(size: 19, weight: .bold)).monospacedDigit()
                 .foregroundStyle(value == nil ? Palette.textTertiary : Palette.textPrimary)
-            Text(tr(label)).font(.caption).foregroundStyle(.wText2)
+            Text(tr(label)).trackedCaps(10.5, color: Palette.textSecondary)
         }
-        .padding(.horizontal, 12)
-        .padding(.vertical, 10)
+        .padding(.horizontal, 14)
+        .padding(.vertical, 12)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(.wSurface, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+        .background(WCardFill(), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
         .accessibilityElement(children: .combine)
     }
 }

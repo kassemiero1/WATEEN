@@ -99,32 +99,39 @@ struct Meter: View {
 
 // MARK: - Buttons (never gradients)
 
-/// Solid ink with an inverted label. At most one per section.
+/// WHOOP's solid pill: caps label, white in dark mode (ink in light). At most one per section.
 struct PrimaryButtonStyle: ButtonStyle {
     @Environment(\.isEnabled) private var isEnabled
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .font(.subheadline.weight(.semibold))
+            .font(.system(size: AppLanguage.isArabic ? 15.5 : 14, weight: .bold))
+            .tracking(AppLanguage.isArabic ? 0 : 1.4)
+            .textCase(AppLanguage.isArabic ? nil : .uppercase)
             .foregroundStyle(.wOnInk)
             .padding(.vertical, 12)
-            .padding(.horizontal, Spacing.m)
-            .frame(minHeight: 44)
+            .padding(.horizontal, 22)
+            .frame(minHeight: 52)
             .background(.wInk, in: Capsule())
             .opacity(isEnabled ? 1 : 0.4)
             .modifier(PressSquash(isPressed: configuration.isPressed))
     }
 }
 
-/// Neutral glass capsule: Liquid Glass on iOS 26, material with a top highlight before that.
+/// WHOOP's outlined pill: caps label inside a thin capsule line.
 struct SecondaryButtonStyle: ButtonStyle {
+    @Environment(\.isEnabled) private var isEnabled
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .font(.subheadline.weight(.semibold))
+            .font(.system(size: AppLanguage.isArabic ? 14.5 : 13, weight: .bold))
+            .tracking(AppLanguage.isArabic ? 0 : 1.3)
+            .textCase(AppLanguage.isArabic ? nil : .uppercase)
             .foregroundStyle(.wText)
             .padding(.vertical, 10)
-            .padding(.horizontal, Spacing.m)
-            .frame(minHeight: 44)
-            .modifier(GlassCapsule())
+            .padding(.horizontal, 20)
+            .frame(minHeight: 48)
+            .overlay(Capsule().stroke(Palette.textPrimary.opacity(0.7), lineWidth: 1.5))
+            .contentShape(Capsule())
+            .opacity(isEnabled ? 1 : 0.4)
             .modifier(PressSquash(isPressed: configuration.isPressed))
     }
 }
@@ -172,9 +179,13 @@ struct Screen<Content: View>: View {
         ScrollView {
             VStack(alignment: .leading, spacing: Spacing.l) { content }
                 .padding(.horizontal, Spacing.gutter)
+                .padding(.top, Spacing.m)
                 .padding(.bottom, Spacing.xxl)
         }
         .background { PageBackground() }
+        // WHOOP: a small caps title in the bar, never a large title.
         .navigationTitle(tr(title))
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar { ToolbarItem(placement: .principal) { Text(tr(title)).trackedCaps(15).accessibilityAddTraits(.isHeader) } }
     }
 }

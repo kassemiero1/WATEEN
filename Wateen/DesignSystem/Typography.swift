@@ -19,8 +19,8 @@ enum Spacing {
 }
 
 enum Radius {
-    static let hero: CGFloat = 16
-    static let card: CGFloat = 14
+    static let hero: CGFloat = 12
+    static let card: CGFloat = 12
     static let control: CGFloat = 10
 }
 
