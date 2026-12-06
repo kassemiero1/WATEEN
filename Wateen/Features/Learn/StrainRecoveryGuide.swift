@@ -237,7 +237,7 @@ struct StrainRecoveryGuide: View {
     private func goalRow(_ goal: String, _ text: String) -> some View {
         VStack(alignment: .leading, spacing: 2) {
             Text(tr(goal)).font(.w(.subheadline, .semibold)).foregroundStyle(.wText)
-            Text(tr(text)).font(.w(.caption)).foregroundStyle(.wText2).fixedSize(horizontal: false, vertical: true)
+            Text(tr(text)).font(.w(.caption)).foregroundStyle(.wBody).fixedSize(horizontal: false, vertical: true)
         }
     }
 }

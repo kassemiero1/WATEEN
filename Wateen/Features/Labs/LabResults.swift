@@ -139,7 +139,7 @@ struct LabResultsView: View {
                 VStack(alignment: .leading, spacing: 8) {
                     Text("Add lab results").font(.w(20, .semibold)).foregroundStyle(.wText)
                     Text("Upload a blood test as a photo or PDF to follow slow, meaningful change in your biomarkers over time. Your AI reads the values and the lab's own ranges.")
-                        .font(.w(16)).foregroundStyle(.wText2).fixedSize(horizontal: false, vertical: true)
+                        .font(.w(15)).foregroundStyle(.wBody).fixedSize(horizontal: false, vertical: true)
                 }
                 Spacer(minLength: 0)
                 Image(systemName: "list.clipboard").font(.w(54, .light)).foregroundStyle(Color(hex: 0x5DE0A0))
@@ -185,7 +185,7 @@ struct LabResultsView: View {
         VStack(alignment: .leading, spacing: 10) {
             Text("Your privacy comes first").font(.w(20, .semibold)).foregroundStyle(.wText)
             Text("Reports stay on this iPhone. Only the photo or PDF you add goes to your own AI to be read. Values are the lab's, read by AI, so check them against the report and talk to your doctor about anything flagged.")
-                .font(.w(16)).foregroundStyle(.wText2).fixedSize(horizontal: false, vertical: true)
+                .font(.w(15)).foregroundStyle(.wBody).fixedSize(horizontal: false, vertical: true)
         }
         .padding(22).frame(maxWidth: .infinity, alignment: .leading)
         .background(WCardFill(), in: RoundedRectangle(cornerRadius: 20, style: .continuous))

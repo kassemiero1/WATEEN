@@ -16,7 +16,7 @@ struct DataExportView: View {
                 Text("Export Wateen data").homeCaps(17)
                     .accessibilityAddTraits(.isHeader)
                 Text("Export your Sleep, Recovery, Strain, activities, journal and lab results as CSV files you can open in a spreadsheet. This is your data: it goes only where you send it.")
-                    .font(.w(17)).foregroundStyle(.wText2).fixedSize(horizontal: false, vertical: true)
+                    .font(.w(15)).foregroundStyle(.wBody).fixedSize(horizontal: false, vertical: true)
                 Button {
                     do {
                         let dir = try DataExportCSV.make()

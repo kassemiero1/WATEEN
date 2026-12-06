@@ -1312,7 +1312,7 @@ private struct SleepInfoSheet: View {
             VStack(alignment: .leading, spacing: 16) {
                 Text(tr(info.title)).font(.w(24, .semibold)).foregroundStyle(.wText)
                 ForEach(info.paragraphs, id: \.self) { p in
-                    Text(tr(p)).font(.w(17)).foregroundStyle(.wText2).fixedSize(horizontal: false, vertical: true)
+                    Text(tr(p)).font(.w(15)).foregroundStyle(.wBody).fixedSize(horizontal: false, vertical: true)
                 }
             }
             .padding(.horizontal, 20).padding(.top, 36).padding(.bottom, 24)
@@ -1380,7 +1380,7 @@ struct SleepGuideView: View {
         Text(tr(s)).font(.w(26, .semibold)).foregroundStyle(.wText).accessibilityAddTraits(.isHeader)
     }
     private func para(_ s: String) -> some View {
-        Text(tr(s)).font(.w(17)).foregroundStyle(.wText2).fixedSize(horizontal: false, vertical: true)
+        Text(tr(s)).font(.w(15)).foregroundStyle(.wBody).fixedSize(horizontal: false, vertical: true)
     }
     private func sub(_ title: String, _ text: String) -> some View {
         VStack(alignment: .leading, spacing: 6) {

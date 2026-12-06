@@ -635,7 +635,7 @@ private struct HowCard: View {
             }
             Text(tr(card.title)).homeCaps(12.5).padding(.top, 14).padding(.horizontal, 14)
             if let body = card.body {
-                Text(tr(body)).font(.w(14)).foregroundStyle(.wText2).fixedSize(horizontal: false, vertical: true)
+                Text(tr(body)).font(.w(14)).foregroundStyle(.wBody).fixedSize(horizontal: false, vertical: true)
                     .padding(.top, 8).padding(.horizontal, 14)
             }
             Spacer(minLength: 14)

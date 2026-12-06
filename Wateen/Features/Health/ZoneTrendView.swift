@@ -112,7 +112,7 @@ struct ZoneTrendView: View {
                     Text(kind == .strength
                          ? tr("Strength time comes from strength workouts Wateen found and ones you added")
                          : tr("Zone time comes from your band's heart rate across the whole day"))
-                        .font(.w(15)).foregroundStyle(.wText2).fixedSize(horizontal: false, vertical: true)
+                        .font(.w(15)).foregroundStyle(.wBody).fixedSize(horizontal: false, vertical: true)
                 }
                 .padding(.top, 8).padding(.horizontal, 4)
 
@@ -367,7 +367,7 @@ private struct InfoCard<Content: View>: View {
 }
 
 private func para(_ s: String) -> some View {
-    Text(tr(s)).font(.w(17)).foregroundStyle(.wText2).fixedSize(horizontal: false, vertical: true)
+    Text(tr(s)).font(.w(15)).foregroundStyle(.wBody).fixedSize(horizontal: false, vertical: true)
 }
 
 private struct ZoneInfo: View {

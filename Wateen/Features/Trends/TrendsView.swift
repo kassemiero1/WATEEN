@@ -599,8 +599,8 @@ private struct WhatIsCard: View {
             Text(tr("What is %@?", tr(info.title))).font(.w(21, .semibold)).foregroundStyle(.wText)
                 .fixedSize(horizontal: false, vertical: true)
                 .accessibilityAddTraits(.isHeader)
-            Text(tr(info.line)).font(.w(17)).foregroundStyle(.wText2).fixedSize(horizontal: false, vertical: true)
-            Text(tr(info.science)).font(.w(17)).foregroundStyle(.wText2).fixedSize(horizontal: false, vertical: true)
+            Text(tr(info.line)).font(.w(15)).foregroundStyle(.wBody).fixedSize(horizontal: false, vertical: true)
+            Text(tr(info.science)).font(.w(15)).foregroundStyle(.wBody).fixedSize(horizontal: false, vertical: true)
         }
         .padding(.horizontal, 18).padding(.vertical, 22)
         .frame(maxWidth: .infinity, alignment: .leading)

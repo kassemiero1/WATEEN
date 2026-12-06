@@ -424,7 +424,7 @@ struct MetricInfoSheet: View {
                     Text(tr("%@ 101", tr(info.title))).trackedCaps(11, color: Palette.textSecondary).padding(.top, 4)
                     Text(tr("What is %@?", tr(info.title))).font(.w(28, .semibold)).foregroundStyle(.wText)
                         .fixedSize(horizontal: false, vertical: true)
-                    Text(tr(info.line)).font(.w(16)).foregroundStyle(.wText2).fixedSize(horizontal: false, vertical: true)
+                    Text(tr(info.line)).font(.w(15)).foregroundStyle(.wBody).fixedSize(horizontal: false, vertical: true)
 
                     if let v = links.first(where: \.video) {
                         Button { openURL(v.url) } label: { videoRow(v) }.buttonStyle(.plain)
@@ -485,7 +485,7 @@ struct MetricInfoSheet: View {
     }
 
     private func paragraph(_ t: String) -> some View {
-        Text(tr(t)).font(.w(15)).lineSpacing(3).foregroundStyle(.wText2).fixedSize(horizontal: false, vertical: true)
+        Text(tr(t)).font(.w(15)).lineSpacing(3).foregroundStyle(.wBody).fixedSize(horizontal: false, vertical: true)
     }
 
     private func scaleBand(_ c: Color, _ name: String, _ range: String, _ text: String) -> some View {
@@ -496,7 +496,7 @@ struct MetricInfoSheet: View {
                     Text(tr(name)).font(.w(15, .bold)).foregroundStyle(c)
                     Text(range.displayDigits).font(.w(13, .semibold)).foregroundStyle(.wText2)
                 }
-                Text(tr(text)).font(.w(14)).foregroundStyle(.wText2).fixedSize(horizontal: false, vertical: true)
+                Text(tr(text)).font(.w(14)).foregroundStyle(.wBody).fixedSize(horizontal: false, vertical: true)
             }
         }
         .padding(.vertical, 8)

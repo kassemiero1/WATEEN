@@ -176,7 +176,7 @@ struct JournalView: View {
             }
             if dictation.listening {
                 Text(dictation.text.isEmpty ? tr("Listening…") : dictation.text)
-                    .font(.w(15)).foregroundStyle(.wText2).fixedSize(horizontal: false, vertical: true)
+                    .font(.w(15)).foregroundStyle(.wBody).fixedSize(horizontal: false, vertical: true)
             }
             HStack(spacing: 12) {
                 logButton(typing ? "Hide" : "Text", symbol: "keyboard", lit: false) {
@@ -187,10 +187,10 @@ struct JournalView: View {
                 }
             }
             if let note = aiNote ?? dictation.failed {
-                Text(note).font(.w(.footnote)).foregroundStyle(.wText2).fixedSize(horizontal: false, vertical: true)
+                Text(note).font(.w(.footnote)).foregroundStyle(.wBody).fixedSize(horizontal: false, vertical: true)
             } else {
                 Text("Say or type what happened, in English or Arabic. Your connected AI fills in the answers below for you to check.")
-                    .font(.w(.footnote)).foregroundStyle(.wText2).fixedSize(horizontal: false, vertical: true)
+                    .font(.w(.footnote)).foregroundStyle(.wBody).fixedSize(horizontal: false, vertical: true)
             }
         }
         .padding(20)

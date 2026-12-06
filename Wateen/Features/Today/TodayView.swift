@@ -151,7 +151,7 @@ private struct TodayContent: View {
                         VStack(alignment: .leading, spacing: 6) {
                             Text("Personalization in progress").font(.w(16, .semibold)).foregroundStyle(.wText)
                             Text("As your band calibrates to your body, you'll gain more insight into your trends here.")
-                                .font(.w(15)).foregroundStyle(.wText2).fixedSize(horizontal: false, vertical: true)
+                                .font(.w(15)).foregroundStyle(.wBody).fixedSize(horizontal: false, vertical: true)
                         }
                         .padding(.top, 6)
                     }
@@ -477,7 +477,7 @@ private struct TodayContent: View {
                             .font(.w(13)).foregroundStyle(.wText2)
                     } else {
                         Text(tr(band.isPaired ? "Your usual range appears after 3 nights with the band." : "Live heart rate and your usual range appear once the band is paired."))
-                            .font(.w(13)).foregroundStyle(.wText2).fixedSize(horizontal: false, vertical: true)
+                            .font(.w(13)).foregroundStyle(.wBody).fixedSize(horizontal: false, vertical: true)
                     }
                 }
             }
@@ -777,7 +777,7 @@ private struct TodayContent: View {
                 VStack(alignment: .leading, spacing: 4) {
                     Text("No sleep recorded last night").font(.w(16, .semibold)).foregroundStyle(.wText)
                     Text("Was Wateen swiped closed, or the band off? iPhone can't wake a closed app for Bluetooth, so leave Wateen in the background at night.")
-                        .font(.w(14)).foregroundStyle(.wText2).fixedSize(horizontal: false, vertical: true)
+                        .font(.w(14)).foregroundStyle(.wBody).fixedSize(horizontal: false, vertical: true)
                 }
             }
         }

@@ -122,7 +122,7 @@ struct StreakInfoView: View {
                 WCard(padding: 18) {
                     VStack(alignment: .leading, spacing: 6) {
                         Text(tr(title)).font(.w(18, .semibold)).foregroundStyle(.wText)
-                        Text(tr(body)).font(.w(16)).foregroundStyle(.wText2).fixedSize(horizontal: false, vertical: true)
+                        Text(tr(body)).font(.w(15)).foregroundStyle(.wBody).fixedSize(horizontal: false, vertical: true)
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
                 }
@@ -139,7 +139,7 @@ struct StreakInfoView: View {
                         VStack(alignment: .leading, spacing: 6) {
                             Text("How streaks work").font(.w(18, .semibold)).foregroundStyle(.wText)
                             Text("A day counts when the band records you that day or night. Miss a whole day and the streak starts again. Milestones: 5, 10, 25, 50, 100, 200 and 365 days.")
-                                .font(.w(15)).foregroundStyle(.wText2).fixedSize(horizontal: false, vertical: true)
+                                .font(.w(15)).foregroundStyle(.wBody).fixedSize(horizontal: false, vertical: true)
                             Button { openURL(streakArticle) } label: {
                                 HStack(spacing: 6) { Text("Learn more").trackedCaps(12, color: Palette.brand); Image(systemName: "arrow.forward").foregroundStyle(Palette.brand) }
                             }

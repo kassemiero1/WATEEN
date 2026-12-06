@@ -83,7 +83,7 @@ struct HealthView: View {
                 } else {
                     Text("Unlock Wateen Age").homeCaps(15)
                     Text(tr("%lld more days to unlock your Wateen Age.", max(0, WateenAge.minDays - age.dataDays)))
-                        .font(.w(17)).foregroundStyle(.wText2).fixedSize(horizontal: false, vertical: true)
+                        .font(.w(15)).foregroundStyle(.wBody).fixedSize(horizontal: false, vertical: true)
                     GeometryReader { g in
                         Capsule().fill(Color.wRaised).overlay(alignment: .leading) {
                             Capsule().fill(Color(hex: 0xC85BE0)).frame(width: g.size.width * min(1, Double(age.dataDays) / Double(WateenAge.minDays)))
@@ -107,7 +107,7 @@ struct HealthView: View {
                 VStack(alignment: .leading, spacing: 14) {
                     Text("Lab results").homeCaps(14)
                     Text("Add blood tests from a photo or PDF and see them with your lab's ranges, next to your band data.")
-                        .font(.w(16)).foregroundStyle(.wText2).fixedSize(horizontal: false, vertical: true)
+                        .font(.w(15)).foregroundStyle(.wBody).fixedSize(horizontal: false, vertical: true)
                     HStack(spacing: 10) {
                         Text("Get started").homeCaps(13, color: Color(hex: 0x6FA8FF))
                         Image(systemName: "arrow.forward").font(.w(15, .semibold)).foregroundStyle(Color(hex: 0x6FA8FF))

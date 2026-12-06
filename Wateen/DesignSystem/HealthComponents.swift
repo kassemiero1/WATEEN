@@ -270,7 +270,7 @@ struct PendingNote: View {
     var body: some View {
         HStack(alignment: .top, spacing: Spacing.xs) {
             Image(systemName: "dot.radiowaves.left.and.right").foregroundStyle(.wText3).accessibilityHidden(true)
-            Text(tr(text)).font(.w(.footnote)).foregroundStyle(.wText2).fixedSize(horizontal: false, vertical: true)
+            Text(tr(text)).font(.w(.footnote)).foregroundStyle(.wBody).fixedSize(horizontal: false, vertical: true)
         }
         .padding(.top, Spacing.xs)
     }

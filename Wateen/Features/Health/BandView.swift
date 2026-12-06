@@ -123,7 +123,7 @@ struct BandView: View {
                 .background(Color(light: 0xF0F1F3, dark: 0x2E3237), in: RoundedRectangle(cornerRadius: 6, style: .continuous))
             }
             .buttonStyle(.plain)
-            Text(tr(helper)).font(.w(14)).foregroundStyle(.wText2).fixedSize(horizontal: false, vertical: true)
+            Text(tr(helper)).font(.w(14)).foregroundStyle(.wBody).fixedSize(horizontal: false, vertical: true)
         }
     }
 

@@ -169,8 +169,8 @@ struct StrainView: View {
                     Image(systemName: "arrowtriangle.down.fill").foregroundStyle(SleepColors.poor)
                 }
                 .font(.w(9)).accessibilityHidden(true)
-                (Text("Today").foregroundColor(Palette.textPrimary) + Text(verbatim: " ") + Text("vs. last 30 days").foregroundColor(Palette.textSecondary))
-                    .font(.w(14))
+                (Text("Today").foregroundColor(Palette.textPrimary) + Text(verbatim: " ") + Text("vs. last 30 days").foregroundColor(Palette.textBody))
+                    .font(.w(13))
                 Spacer(minLength: 0)
             }
             .padding(.horizontal, 14).frame(height: 36)
@@ -490,7 +490,7 @@ struct StrainGuideView: View {
         Text(tr(s)).font(.w(26, .semibold)).foregroundStyle(.wText).accessibilityAddTraits(.isHeader)
     }
     private func para(_ s: String) -> some View {
-        Text(tr(s)).font(.w(17)).foregroundStyle(.wText2).fixedSize(horizontal: false, vertical: true)
+        Text(tr(s)).font(.w(15)).foregroundStyle(.wBody).fixedSize(horizontal: false, vertical: true)
     }
     private func level(_ title: String, _ text: String) -> some View {
         VStack(alignment: .leading, spacing: 6) {

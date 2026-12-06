@@ -25,7 +25,7 @@ struct HeartZonesView: View {
                 Text(manualRaw.isEmpty
                      ? tr("Karvonen method: each zone is a share of your heart-rate reserve (max minus resting), from 50 % for zone 1 to 90 % for zone 5. Zones follow your resting heart rate as it changes.")
                      : tr("Manual zones stay as you set them. Each zone starts at the bpm shown."))
-                    .font(.w(16)).foregroundStyle(.wText2).fixedSize(horizontal: false, vertical: true).padding(.top, 12)
+                    .font(.w(15)).foregroundStyle(.wBody).fixedSize(horizontal: false, vertical: true).padding(.top, 12)
 
                 HStack(alignment: .top, spacing: 14) {
                     VStack(alignment: .leading, spacing: 8) {
@@ -56,7 +56,7 @@ struct HeartZonesView: View {
                      : highestSeen > formulaMax
                         ? tr("Automatic: the highest heart rate your band has seen (%@), because it's above the age formula (%@).", Fmt.bpm(highestSeen), Fmt.bpm(formulaMax))
                         : tr("Automatic: the age formula 208 − 0.7 × age (%@), until the band sees a higher heart rate. A max from a hard test is more accurate.", Fmt.bpm(formulaMax)))
-                    .font(.w(14)).foregroundStyle(.wText2).fixedSize(horizontal: false, vertical: true).padding(.top, 8)
+                    .font(.w(14)).foregroundStyle(.wBody).fixedSize(horizontal: false, vertical: true).padding(.top, 8)
 
                 Toggle(isOn: Binding(
                     get: { !manualRaw.isEmpty },

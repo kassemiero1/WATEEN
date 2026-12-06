@@ -211,7 +211,7 @@ struct StrengthProgressTab: View {
                 VStack(alignment: .leading, spacing: 8) {
                     Text("Start Tracking Your Progress").font(.w(22, .semibold)).foregroundStyle(.wText)
                     Text("Complete a workout with Strength Trainer and you'll see your progress and trends here.")
-                        .font(.w(16)).foregroundStyle(.wText2).fixedSize(horizontal: false, vertical: true)
+                        .font(.w(15)).foregroundStyle(.wBody).fixedSize(horizontal: false, vertical: true)
                 }
             }
             HStack(spacing: 10) {
@@ -300,7 +300,7 @@ struct StrengthProgressTab: View {
         VStack(alignment: .leading, spacing: 6) {
             Text(value.displayDigits).font(.wNum(22, .bold)).monospacedDigit().foregroundStyle(.wText)
                 .lineLimit(1).minimumScaleFactor(0.6)
-            Text(tr(label)).font(.w(12)).foregroundStyle(.wText2).fixedSize(horizontal: false, vertical: true)
+            Text(tr(label)).font(.w(12)).foregroundStyle(.wBody).fixedSize(horizontal: false, vertical: true)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(14)

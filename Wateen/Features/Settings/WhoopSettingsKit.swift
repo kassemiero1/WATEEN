@@ -45,7 +45,7 @@ struct WSettingsGroup<Content: View>: View {
 struct WSettingsNote: View {
     let text: String
     var body: some View {
-        Text(tr(text)).font(.w(15)).foregroundStyle(.wText2).fixedSize(horizontal: false, vertical: true)
+        Text(tr(text)).font(.w(15)).foregroundStyle(.wBody).fixedSize(horizontal: false, vertical: true)
     }
 }
 

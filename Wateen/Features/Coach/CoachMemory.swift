@@ -393,7 +393,7 @@ struct MemorySnapshotView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 22) {
                 Text("This is what Coach knows about you. It's added to every chat, so answers fit you.")
-                    .font(.w(17)).foregroundStyle(.wText2).fixedSize(horizontal: false, vertical: true)
+                    .font(.w(15)).foregroundStyle(.wBody).fixedSize(horizontal: false, vertical: true)
                 if items.isEmpty {
                     Text("Nothing yet. Tell Coach your goals and it will remember them.").font(.w(16)).foregroundStyle(.wText2)
                 }

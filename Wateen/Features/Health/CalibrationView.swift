@@ -68,7 +68,7 @@ struct CalibrationView: View {
                         Text("Unlock key milestones").font(.w(28, .semibold)).foregroundStyle(.wText)
                             .fixedSize(horizontal: false, vertical: true)
                         Text("Every night counts. Wear the band to sleep: Wateen compares you only with yourself, so it needs a few nights to learn your normal.")
-                            .font(.w(16)).foregroundStyle(.wText2).fixedSize(horizontal: false, vertical: true)
+                            .font(.w(15)).foregroundStyle(.wBody).fixedSize(horizontal: false, vertical: true)
                     }
                     SegmentRing(done: min(nights, 7), total: 7)
                 }
@@ -105,7 +105,7 @@ struct CalibrationView: View {
             VStack(alignment: .leading, spacing: 8) {
                 Text(tr(m.title)).font(.w(17, .semibold)).foregroundStyle(.wText)
                 if done {
-                    Text(tr(m.detail)).font(.w(15)).foregroundStyle(.wText2).fixedSize(horizontal: false, vertical: true)
+                    Text(tr(m.detail)).font(.w(15)).foregroundStyle(.wBody).fixedSize(horizontal: false, vertical: true)
                     if let link = link(m) {
                         link.padding(.top, 4)
                     }

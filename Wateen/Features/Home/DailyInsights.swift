@@ -361,7 +361,7 @@ struct InsightCard: View {
         HStack(alignment: .top, spacing: 12) {
             VStack(alignment: .leading, spacing: 4) {
                 Text(title).font(.w(17, .semibold)).foregroundStyle(.wText)
-                Text(body).font(.w(15)).foregroundStyle(.wText2).fixedSize(horizontal: false, vertical: true)
+                Text(body).font(.w(15)).foregroundStyle(.wBody).fixedSize(horizontal: false, vertical: true)
             }
             Spacer(minLength: 0)
             Button {

@@ -386,7 +386,7 @@ struct WateenAgeDetailView: View {
         VStack(alignment: .leading, spacing: 14) {
             Text(tr(title)).font(.w(26, .medium)).foregroundStyle(.wText)
                 .accessibilityAddTraits(.isHeader)
-            ForEach(paragraphs, id: \.self) { Text(tr($0)).font(.w(17)).foregroundStyle(.wText2).fixedSize(horizontal: false, vertical: true) }
+            ForEach(paragraphs, id: \.self) { Text(tr($0)).font(.w(15)).foregroundStyle(.wBody).fixedSize(horizontal: false, vertical: true) }
         }
         .padding(.top, 40)
     }

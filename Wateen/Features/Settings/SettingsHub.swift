@@ -88,7 +88,7 @@ struct JournalSettingsView: View {
                 Toggle(isOn: Binding(get: { !hidden }, set: { hidden = !$0 })) { Text("Journal").homeCaps(14) }
                     .tint(Palette.recoveryHigh)
                 Text("Track how your habits and choices affect your sleep, recovery and stress. Off hides My Journal from Today; your answers stay.")
-                    .font(.w(15)).foregroundStyle(.wText2).fixedSize(horizontal: false, vertical: true)
+                    .font(.w(15)).foregroundStyle(.wBody).fixedSize(horizontal: false, vertical: true)
                 darkPill("Customize journal") { editing = true }.padding(.top, 12)
             }
             .padding(20)
@@ -107,9 +107,9 @@ struct PrivacySettingsView: View {
                 Text("Your data stays on this iPhone")
                     .font(.w(22, .semibold)).foregroundStyle(.wText)
                 Text("Wateen has no account and no server. Your band's data, scores, journal and workouts are worked out and stored on this iPhone. Backups and exports go only where you send them.")
-                    .font(.w(15)).foregroundStyle(.wText2).fixedSize(horizontal: false, vertical: true)
+                    .font(.w(15)).foregroundStyle(.wBody).fixedSize(horizontal: false, vertical: true)
                 Text("When you use Coach, smart log or Generate with AI, the question goes to the AI you connected with your own key, and nothing else.")
-                    .font(.w(15)).foregroundStyle(.wText2).fixedSize(horizontal: false, vertical: true)
+                    .font(.w(15)).foregroundStyle(.wBody).fixedSize(horizontal: false, vertical: true)
                 SettingsRow(title: "What Coach remembers", symbol: "brain") { CoachMemoryView() }.padding(.top, 8)
                 SettingsRow(title: "AI settings", symbol: "sparkles") { AISettingsView() }
                 SettingsRow(title: "Data export", symbol: "square.and.arrow.up") { DataExportView() }

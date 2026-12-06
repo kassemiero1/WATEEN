@@ -41,6 +41,8 @@ enum Palette {
     static let textPrimary = Color(light: 0x121315, dark: 0xFFFFFF)
     static let textSecondary = Color(light: 0x5B6168, dark: 0xA4A9AE)
     static let textTertiary = Color(light: 0x8B9197, dark: 0x6C7278)
+    /// Paragraph text in cards, as WHOOP sets it: lighter than labels.
+    static let textBody = Color(light: 0x34393E, dark: 0xD2D4D5)
 
     /// Neutral primary action: ink fill with an inverted label.
     static let ink = textPrimary
@@ -180,6 +182,7 @@ extension ShapeStyle where Self == Color {
     static var wTrack: Color { Palette.track }
     static var wText: Color { Palette.textPrimary }
     static var wText2: Color { Palette.textSecondary }
+    static var wBody: Color { Palette.textBody }
     static var wText3: Color { Palette.textTertiary }
     static var wBrand: Color { Palette.brand }
     static var wInk: Color { Palette.ink }

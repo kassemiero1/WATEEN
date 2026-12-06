@@ -57,7 +57,7 @@ struct DeviceGuideView: View {
     }
 
     private func para(_ text: String) -> some View {
-        Text(tr(text)).font(.w(17)).foregroundStyle(.wText2).fixedSize(horizontal: false, vertical: true)
+        Text(tr(text)).font(.w(15)).foregroundStyle(.wBody).fixedSize(horizontal: false, vertical: true)
     }
 
     private func swatches(_ rows: [(Color, String)]) -> some View {
@@ -76,7 +76,7 @@ struct DeviceGuideView: View {
             Image(systemName: symbol).font(.w(22, .light)).foregroundStyle(Self.blue).frame(width: 30).accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 4) {
                 Text(tr(title)).font(.w(17, .semibold)).foregroundStyle(.wText)
-                Text(tr(body)).font(.w(15)).foregroundStyle(.wText2).fixedSize(horizontal: false, vertical: true)
+                Text(tr(body)).font(.w(15)).foregroundStyle(.wBody).fixedSize(horizontal: false, vertical: true)
             }
         }
         .accessibilityElement(children: .combine)
