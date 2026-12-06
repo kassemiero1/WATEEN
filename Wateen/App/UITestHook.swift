@@ -52,6 +52,9 @@ struct UITestScreen: View {
         case "screenshotImport": ScreenshotImportView()
         case "coachSheet": CoachSheet(page: .strain)
         case "infoSheet": MetricInfoSheet(id: .sleepStages)
+        case "stressInfo": MetricInfoSheet(id: .stress)
+        case "stressSettings": StressSettingsSheet()
+        case "intro-sm": IntroView(set: .sm)
         default:
             NavigationStack {
                 switch name {
@@ -82,6 +85,7 @@ struct UITestScreen: View {
                 case "replay": ReplayView()
                 case "recovery": RecoveryView()
                 case "stress": StressView()
+                case "stressTrends": StressTrendsView(part: .total)
                 case "vitals": VitalsView()
                 case "trends": TrendsView()
                 case "zones": ZoneTrendView(kind: .low)

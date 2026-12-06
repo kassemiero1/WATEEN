@@ -644,7 +644,7 @@ private struct HowCard: View {
 
 // MARK: - Settings (the gear)
 
-private struct StressSettingsSheet: View {
+struct StressSettingsSheet: View {
     @ObservedObject private var insights = BandInsights.shared
     @AppStorage(StressSummary.key) private var eveningSummary = false
     @AppStorage("stress.howItWorksHidden") private var howHidden = false

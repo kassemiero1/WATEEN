@@ -58,6 +58,10 @@ final class ArabicAuditTests: XCTestCase {
         ("tabs", ["-wateen.ui.screen", "tabs"]),
         ("recovery", ["-wateen.ui.screen", "recovery"]),
         ("stress", ["-wateen.ui.screen", "stress"]),
+        ("stressInfo", ["-wateen.ui.screen", "stressInfo"]),
+        ("stressSettings", ["-wateen.ui.screen", "stressSettings"]),
+        ("stressTrends", ["-wateen.ui.screen", "stressTrends"]),
+        ("intro-sm", ["-wateen.ui.screen", "intro-sm"]),
         ("vitals", ["-wateen.ui.screen", "vitals"]),
         ("trends", ["-wateen.ui.screen", "trends"]),
         ("zones", ["-wateen.ui.screen", "zones"]),
@@ -77,6 +81,9 @@ final class ArabicAuditTests: XCTestCase {
         ("tip-strain", ["-wateen.ui.screen", "strain", "-wateen.ui.tips", "1"]),
         ("bandAlerts", ["-wateen.ui.screen", "bandAlerts"]),
     ]
+
+    /// Screens shot all the way down in dark too (WHOOP is dark; these get side-by-sides).
+    static let darkAll: Set<String> = ["stress", "stressInfo", "stressSettings", "stressTrends", "intro-sm"]
 
     /// Latin words that may stay in Arabic UI: brands, product names, codes.
     static let allowed: Set<String> = [
@@ -140,7 +147,7 @@ final class ArabicAuditTests: XCTestCase {
                     let tree = app.debugDescription
                     if !dark { labels.formUnion(Self.texts(in: tree)) }
                     shot(app, "\(name)-\(dark ? "dark" : "light")-\(page)")
-                    if dark || tree == lastTree { break }   // dark: first page only, to save CI time
+                    if (dark && !Self.darkAll.contains(name)) || tree == lastTree { break }   // dark: first page only, to save CI time
                     lastTree = tree
                     app.swipeUp(velocity: .fast)
                     usleep(600_000)
