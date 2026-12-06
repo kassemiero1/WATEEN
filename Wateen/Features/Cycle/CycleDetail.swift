@@ -99,7 +99,7 @@ struct CycleDetailView: View {
     var body: some View { bodyCore.featureIntro(.hc) }
 
     @ViewBuilder private var bodyCore: some View {
-        let model = CycleModel(periodStarts: CycleStore.decode(raw), periodLength: periodLength)
+        let model = CycleModel(periodStarts: CycleStore.decode(raw), periodLength: periodLength, typicalLength: CycleStore.typicalLength)
         Screen(title: "Cycle", glow: .sleep) {
             if !setupDone {
                 Card {

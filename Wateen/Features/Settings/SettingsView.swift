@@ -29,6 +29,7 @@ struct SettingsForm: View {
     @AppStorage(CycleSetup.contraceptionKey) private var contraception = CycleSetup.Contraception.none.rawValue
     @AppStorage(CycleSetup.goalKey) private var cycleGoals = ""
     @AppStorage(SettingsKey.periodLength) private var periodLength = 5
+    @AppStorage(CycleStore.typicalKey) private var cycleLength = 28
     @State private var showCycleSetup = false
     @AppStorage(SettingsKey.featureCaffeine) private var caffeine = true
     @AppStorage(SettingsKey.featureHijri) private var hijri = true
@@ -309,6 +310,7 @@ struct SettingsForm: View {
                     WMenuRow(title: "Contraception type", selection: $contraception,
                              options: CycleSetup.Contraception.allCases.map { ($0.rawValue, $0.title) })
                     WStepRow(title: "Period length", int: $periodLength, range: 2...10) { tr($0 == 1 ? "%lld day" : "%lld days", $0) }
+                    WStepRow(title: "Typical cycle length", int: $cycleLength, range: 21...45) { tr("%lld days", $0) }
                     WOutlinedPill(title: "Run setup again") { showCycleSetup = true }
                 }
             } else {

@@ -72,7 +72,7 @@ final class BandInsights: ObservableObject {
         let baseNeed = UserDefaults.standard.object(forKey: SettingsKey.sleepNeed) as? Double ?? 8
         let cycleOn = female && UserDefaults.standard.bool(forKey: SettingsKey.featureCycle)
         let starts = CycleStore.decode(UserDefaults.standard.string(forKey: SettingsKey.cycleStarts) ?? "")
-        let cycle: CycleModel? = cycleOn && !starts.isEmpty ? CycleModel(periodStarts: starts) : nil
+        let cycle: CycleModel? = cycleOn && !starts.isEmpty ? CycleModel(periodStarts: starts, typicalLength: CycleStore.typicalLength) : nil
         let body = (weight: UserDefaults.standard.object(forKey: SettingsKey.weightKg) as? Double ?? 75,
                     height: UserDefaults.standard.object(forKey: SettingsKey.heightCm) as? Double ?? 175)
         Task.detached(priority: .utility) {

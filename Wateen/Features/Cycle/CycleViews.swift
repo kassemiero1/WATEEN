@@ -14,6 +14,12 @@ enum CycleStore {
     static func encode(_ dates: [Date]) -> String {
         dates.map { String(Int($0.timeIntervalSince1970)) }.joined(separator: ",")
     }
+    /// The typical cycle length from setup (REC-10), used until two periods are logged.
+    static let typicalKey = "cycle.typicalLength"
+    static var typicalLength: Int {
+        let v = UserDefaults.standard.integer(forKey: typicalKey)
+        return v == 0 ? 28 : v
+    }
 }
 
 struct CycleCard: View {
@@ -22,7 +28,7 @@ struct CycleCard: View {
     @State private var showLog = false
 
     var body: some View {
-        let model = CycleModel(periodStarts: CycleStore.decode(raw), periodLength: periodLength)
+        let model = CycleModel(periodStarts: CycleStore.decode(raw), periodLength: periodLength, typicalLength: CycleStore.typicalLength)
         let now = Date.now
         Card {
             VStack(alignment: .leading, spacing: Spacing.s) {

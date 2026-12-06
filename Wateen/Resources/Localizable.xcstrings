@@ -31311,6 +31311,46 @@
           }
         }
       }
+    },
+    "What's your typical cycle length?": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "كم مدة دورتك عادةً؟"
+          }
+        }
+      }
+    },
+    "From the first day of one period to the day before the next. Wateen uses it until you've logged two periods.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "من أول يوم في الدورة لليوم اللي قبل الدورة الجاية. وتين يستخدمها لين تسجلين دورتين."
+          }
+        }
+      }
+    },
+    "Cycle length": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مدة الدورة"
+          }
+        }
+      }
+    },
+    "Typical cycle length": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مدة الدورة المعتادة"
+          }
+        }
+      }
     }
   }
 }

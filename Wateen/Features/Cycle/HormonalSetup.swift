@@ -5,8 +5,8 @@ import WateenCore
 //
 // WHOOP's flow: two intro pages, "Are you pregnant?", then numbered steps with a
 // NEXT arrow inside a ring that fills step by step, SKIP THIS on the optional ones.
-// Wateen asks only what it uses: goals, contraception, the last period and the
-// symptoms you usually get. Everything stays on this iPhone.
+// Wateen asks only what it uses: goals, contraception, the last period, the
+// typical cycle length (used until two periods are logged) and usual symptoms. Everything stays on this iPhone.
 
 /// WHOOP's phase colours: menstrual red, follicular lavender, ovulatory blue, luteal purple.
 enum CyclePhaseColor {
@@ -64,10 +64,13 @@ struct HormonalSetupView: View {
     @AppStorage(CycleSetup.goalKey) private var savedGoals = ""
     @AppStorage(TypicalSymptoms.key) private var savedSymptoms = ""
     @AppStorage(SettingsKey.cycleStarts) private var raw = ""
+    @AppStorage(CycleStore.typicalKey) private var savedLength = 0
+    @State private var length = 28
+    @State private var skippedLength = false
     @AppStorage(SettingsKey.featureCycle) private var cycleOn = false
 
-    private enum Page: Int, CaseIterable { case intro, privacy, pregnant, goals, story, contraception, lastPeriod, symptoms, pregnantStop }
-    private static let steps: [Page] = [.goals, .story, .contraception, .lastPeriod, .symptoms]
+    private enum Page: Int, CaseIterable { case intro, privacy, pregnant, goals, story, contraception, lastPeriod, length, symptoms, pregnantStop }
+    private static let steps: [Page] = [.goals, .story, .contraception, .lastPeriod, .length, .symptoms]
 
     @State private var page = Page.intro
     @State private var pregnant: Int?
@@ -92,6 +95,7 @@ struct HormonalSetupView: View {
             goals = CycleGoals.decode(savedGoals)
             contraception = CycleSetup.Contraception(rawValue: savedContraception)
             symptoms = TypicalSymptoms.decode(savedSymptoms)
+            if savedLength > 0 { length = savedLength }
             if let last = CycleStore.decode(raw).max() { lastStart = last }
         }
     }
@@ -182,6 +186,14 @@ struct HormonalSetupView: View {
                 .environment(\.calendar, Fmt.calendar)
                 .padding(8)
                 .background(wSettingsFill, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+        case .length:
+            title("What's your typical cycle length?")
+            para("From the first day of one period to the day before the next. Wateen uses it until you've logged two periods.")
+            Picker(tr("Cycle length"), selection: $length) {
+                ForEach(21...45, id: \.self) { d in Text(tr("%lld days", d)).tag(d) }
+            }
+            .pickerStyle(.wheel).labelsHidden()
+            .frame(maxWidth: .infinity)
         case .symptoms:
             title("Which cycle symptoms do you usually get?")
             para(tr("Pick up to %lld. Wateen puts them first when you log a day.", TypicalSymptoms.most))
@@ -221,7 +233,7 @@ struct HormonalSetupView: View {
         default:
             let i = stepIndex ?? 0
             HStack {
-                if page == .lastPeriod || page == .symptoms {
+                if page == .lastPeriod || page == .length || page == .symptoms {
                     Button { advance(skip: true) } label: { Text("Skip this").homeCaps(13, color: Palette.textSecondary) }
                         .buttonStyle(.plain).frame(minHeight: 44)
                 }
@@ -250,6 +262,7 @@ struct HormonalSetupView: View {
 
     private func advance(skip: Bool) {
         if page == .lastPeriod { skippedPeriod = skip }
+        if page == .length { skippedLength = skip }
         if page == .symptoms {
             if skip { symptoms = TypicalSymptoms.decode(savedSymptoms) }
             finish()
@@ -262,6 +275,7 @@ struct HormonalSetupView: View {
         savedGoals = CycleGoals.encode(goals)
         if let contraception { savedContraception = contraception.rawValue }
         savedSymptoms = TypicalSymptoms.encode(symptoms)
+        if !skippedLength { savedLength = length }
         if !skippedPeriod {
             var all = CycleStore.decode(raw)
             all.append(Fmt.calendar.startOfDay(for: lastStart))

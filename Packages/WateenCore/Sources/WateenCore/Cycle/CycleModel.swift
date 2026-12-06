@@ -4,7 +4,7 @@ import Foundation
 //
 // Calendar-based until the band adds skin temperature. Average cycle length
 // from the last up-to-6 cycles (21-45 days kept, outside that is ignored),
-// default 28. Ovulation estimated 14 days before the next period. Phases:
+// default 28, or the length you gave in setup. Ovulation estimated 14 days before the next period. Phases:
 // menstrual (days 1-5 or the logged length), follicular, ovulation window
 // (ovulation day -2...+1), luteal.
 
@@ -23,9 +23,12 @@ public struct CycleModel: Sendable {
     public let starts: [Date]
     public let periodLength: Int
     public let calendar: Calendar
+    /// Used until two periods are logged: the length you gave in setup, else 28.
+    public let typicalLength: Int
 
-    public init(periodStarts: [Date], periodLength: Int = 5, calendar: Calendar = .current) {
+    public init(periodStarts: [Date], periodLength: Int = 5, typicalLength: Int = 28, calendar: Calendar = .current) {
         self.calendar = calendar
+        self.typicalLength = min(45, max(21, typicalLength))
         starts = Array(Set(periodStarts.map { calendar.startOfDay(for: $0) })).sorted()
         self.periodLength = periodLength
     }
@@ -35,7 +38,7 @@ public struct CycleModel: Sendable {
             let d = calendar.dateComponents([.day], from: a, to: b).day ?? 0
             return (21...45).contains(d) ? d : nil
         }.suffix(6)
-        guard !gaps.isEmpty else { return 28 }
+        guard !gaps.isEmpty else { return typicalLength }
         return Int((Double(gaps.reduce(0, +)) / Double(gaps.count)).rounded())
     }
 

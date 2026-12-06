@@ -278,6 +278,11 @@ final class CycleRamadanTests: XCTestCase {
         XCTAssertEqual(model.phase(on: d(11, 15)), .luteal)
         XCTAssertEqual(cal.component(.day, from: model.nextPeriod(after: d(11, 15))!), 24)
         XCTAssertNil(CycleModel(periodStarts: [], calendar: cal).day(on: d(11, 1)))
+        // One logged period: the typical length from setup stands in for the average.
+        XCTAssertEqual(CycleModel(periodStarts: [d(10, 27)], typicalLength: 32, calendar: cal).averageLength, 32)
+        XCTAssertEqual(CycleModel(periodStarts: [d(10, 27)], typicalLength: 60, calendar: cal).averageLength, 45)
+        // Two or more logged periods win over it.
+        XCTAssertEqual(CycleModel(periodStarts: [d(9, 1), d(9, 29), d(10, 27)], typicalLength: 32, calendar: cal).averageLength, 28)
     }
 
     func testFastingDay() {

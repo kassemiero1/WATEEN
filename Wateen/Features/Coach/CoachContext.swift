@@ -89,7 +89,7 @@ enum CoachContext {
         lines.append("Estimated caffeine active now: \(Int(active)) mg (half-life \(halfLife) h, a model estimate).")
 
         if sex == .woman && d.bool(forKey: SettingsKey.featureCycle) {
-            let model = CycleModel(periodStarts: CycleStore.decode(d.string(forKey: SettingsKey.cycleStarts) ?? ""))
+            let model = CycleModel(periodStarts: CycleStore.decode(d.string(forKey: SettingsKey.cycleStarts) ?? ""), typicalLength: CycleStore.typicalLength)
             if let day = model.day(on: now), let phase = model.phase(on: now) {
                 lines.append("Cycle: day \(day), \(phase.title.lowercased()) phase (calendar estimate, average cycle \(model.averageLength) days).")
             }
