@@ -103,6 +103,8 @@ final class ArabicAuditTests: XCTestCase {
         ("settingsBackup", ["-wateen.ui.screen", "settingsBackup"]),
         ("settingsClaude", ["-wateen.ui.screen", "settingsClaude"]),
         ("settingsAppleHealth", ["-wateen.ui.screen", "settingsAppleHealth"]),
+        ("sleepGoal", ["-wateen.ui.screen", "sleepGoal"]),
+        ("claudeConnector", ["-wateen.ui.screen", "claudeConnector"]),
         ("dataExport", ["-wateen.ui.screen", "dataExport"]),
         ("heartZones", ["-wateen.ui.screen", "heartZones"]),
         ("deviceGuide", ["-wateen.ui.screen", "deviceGuide"]),

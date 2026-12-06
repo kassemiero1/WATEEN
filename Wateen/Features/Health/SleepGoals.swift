@@ -67,43 +67,52 @@ struct SleepGoalView: View {
     @State private var schedule = WakeSchedule.minutes
 
     var body: some View {
-        List {
-            Section {
+        WSettingsPage(title: "Sleep goal") {
+            WSettingsGroup(title: "Sleep goal",
+                           note: "Your bedtime in Tonight's plan aims for this. Most adults do best on all of their need; less is fine for a busy stretch.") {
                 ForEach(SleepGoal.allCases) { g in
                     Button {
                         goal = g.rawValue
                         SleepPlanner.syncReminder()
                     } label: {
-                        HStack {
-                            VStack(alignment: .leading, spacing: 2) {
-                                Text(tr(g.title)).font(.body.weight(.semibold)).foregroundStyle(.wText)
-                                Text(tr(g.detail)).font(.footnote).foregroundStyle(.wText2)
+                        HStack(spacing: 12) {
+                            VStack(alignment: .leading, spacing: 4) {
+                                Text(tr(g.title)).homeCaps(13)
+                                Text(tr(g.detail)).font(.system(size: 14)).foregroundStyle(.wText2)
+                                    .fixedSize(horizontal: false, vertical: true)
                             }
                             Spacer()
-                            if goal == g.rawValue { Image(systemName: "checkmark").foregroundStyle(Palette.sleep).fontWeight(.bold) }
+                            if goal == g.rawValue {
+                                Image(systemName: "checkmark").font(.system(size: 15, weight: .bold)).foregroundStyle(Palette.sleep)
+                            }
                         }
+                        .padding(.horizontal, 18).padding(.vertical, 14).frame(minHeight: 64)
+                        .background(wSettingsFill, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                        .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous)
+                            .stroke(goal == g.rawValue ? Palette.sleep : .clear, lineWidth: 2))
+                        .contentShape(Rectangle())
                     }
+                    .buttonStyle(.plain)
+                    .accessibilityAddTraits(goal == g.rawValue ? .isSelected : [])
                 }
-            } header: { Text("Sleep goal") } footer: {
-                Text("Your bedtime in Tonight's plan aims for this. Most adults do best on all of their need; less is fine for a busy stretch.")
             }
-            Section {
+            WSettingsGroup(title: "Wake time by day",
+                           note: "For days off or early shifts. Days that are off use your usual wake time. An alarm that's on still comes first.") {
                 ForEach(Self.weekdays, id: \.self) { day in
                     let on = Binding(get: { schedule[day] != nil },
                                      set: { schedule[day] = $0 ? usualWake : nil; save() })
                     let time = Binding(get: { schedule[day] ?? usualWake },
                                        set: { schedule[day] = $0; save() })
-                    VStack(alignment: .leading) {
-                        Toggle(Calendar.current.weekdaySymbols[day - 1], isOn: on).tint(Palette.sleep)
+                    VStack(alignment: .leading, spacing: 10) {
+                        Toggle(isOn: on) { Text(verbatim: Fmt.calendar.weekdaySymbols[day - 1]).homeCaps(13) }
+                            .tint(Palette.sleep)
                         if on.wrappedValue { TimeField("Wake at", minutes: time) }
                     }
+                    .padding(.horizontal, 18).padding(.vertical, 12)
+                    .background(wSettingsFill, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
                 }
-            } header: { Text("Wake time by day") } footer: {
-                Text("For days off or early shifts. Days that are off use your usual wake time. An alarm that's on still comes first.")
             }
         }
-        .navigationTitle(tr("Sleep goal"))
-        .navigationBarTitleDisplayMode(.inline)
     }
 
     private func save() { WakeSchedule.minutes = schedule; SleepPlanner.syncReminder() }

@@ -28,44 +28,36 @@ struct AppleHealthImportView: View {
     @State private var confirmRemove = false
 
     var body: some View {
-        List {
-            Section {
+        WSettingsPage(title: "Import from Apple Health") {
+            VStack(alignment: .leading, spacing: 14) {
                 step(1, "Open the Health app, tap your picture, then Export All Health Data.")
                 step(2, "Save the ZIP to Files. For a very large export, unzip it in Files first and choose export.xml.")
                 step(3, "Choose it here. Wateen reads it on this iPhone; nothing is sent anywhere.")
             }
-            Section {
-                Button {
-                    error = nil; picking = true
-                } label: {
-                    HStack(spacing: Spacing.xs) {
-                        if working { ProgressView() }
-                        Text(tr(working ? "Reading your export… this can take a minute" : result == nil ? "Choose the Health export" : "Import a newer export"))
-                    }
-                }
-                .disabled(working || DemoMode.isOn)
-                if DemoMode.isOn {
-                    Text("Turn off Demo mode in Settings to import your own.").font(.footnote).foregroundStyle(.wText2)
-                }
+            VStack(alignment: .leading, spacing: 12) {
+                WOutlinedPill(title: working ? "Reading your export… this can take a minute" : result == nil ? "Choose the Health export" : "Import a newer export",
+                              color: Palette.recoveryHigh) { error = nil; picking = true }
+                    .disabled(working || DemoMode.isOn)
+                if working { ProgressView().frame(maxWidth: .infinity) }
+                if DemoMode.isOn { WSettingsNote(text: "Turn off Demo mode in Settings to import your own.") }
                 if let error {
                     Label(tr(error), systemImage: "exclamationmark.triangle.fill")
-                        .font(.footnote.weight(.semibold)).foregroundStyle(Palette.alert)
+                        .font(.system(size: 15, weight: .semibold)).foregroundStyle(Palette.alert)
                 }
             }
             if let r = result {
-                Section("Imported") {
+                WSettingsGroup(title: "Imported") {
                     if let a = r.first, let b = r.last {
                         Text(tr("%lld days from %@ to %@, %lld nights of sleep.", r.days.count, a.wDate, b.wDate, r.nights.count))
-                            .font(.footnote)
+                            .font(.system(size: 16, weight: .medium)).foregroundStyle(.wText)
+                            .fixedSize(horizontal: false, vertical: true)
                     }
-                    Text("Sleep nights fill your history where the band and Whoop have none. Apple's HRV is a different measure (SDNN), so it's kept apart and doesn't set your recovery baseline.")
-                        .font(.footnote).foregroundStyle(.wText2)
-                    Button("Remove imported Health data", role: .destructive) { confirmRemove = true }
+                    WSettingsNote(text: "Sleep nights fill your history where the band and Whoop have none. Apple's HRV is a different measure (SDNN), so it's kept apart and doesn't set your recovery baseline.")
+                    WOutlinedPill(title: "Remove imported Health data", color: Palette.alert) { confirmRemove = true }
+                        .padding(.top, 6)
                 }
             }
         }
-        .navigationTitle("Import from Apple Health")
-        .navigationBarTitleDisplayMode(.inline)
         .fileImporter(isPresented: $picking, allowedContentTypes: [.zip, .xml]) { r in
             guard case .success(let url) = r else { return }
             working = true
@@ -95,9 +87,8 @@ struct AppleHealthImportView: View {
 
     private func step(_ n: Int, _ text: String) -> some View {
         HStack(alignment: .firstTextBaseline, spacing: Spacing.s) {
-            Text(verbatim: String(n).displayDigits).font(.footnote.bold()).foregroundStyle(Palette.onInk)
-                .frame(width: 22, height: 22).background(Palette.ink, in: Circle())
-            Text(tr(text)).font(.subheadline).fixedSize(horizontal: false, vertical: true)
+            Text(verbatim: String(n).displayDigits).font(.system(size: 15, weight: .bold)).foregroundStyle(Palette.recoveryHigh)
+            Text(tr(text)).font(.system(size: 15)).foregroundStyle(.wText).fixedSize(horizontal: false, vertical: true)
         }
     }
 }

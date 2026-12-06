@@ -24,15 +24,10 @@ enum TodaySection: String, CaseIterable, Identifiable {
 
 struct TodayLayoutView: View {
     var body: some View {
-        List {
-            Section {
-                ForEach(TodaySection.shown) { s in SectionToggle(section: s) }
-            } footer: {
-                Text("Recovery always stays at the top. Hidden sections are still on their own pages.")
-            }
+        WSettingsPage(title: "Customise Today") {
+            ForEach(TodaySection.shown) { s in SectionToggle(section: s) }
+            WSettingsNote(text: "Recovery always stays at the top. Hidden sections are still on their own pages.")
         }
-        .navigationTitle(tr("Customise Today"))
-        .navigationBarTitleDisplayMode(.inline)
     }
 
     private struct SectionToggle: View {
@@ -40,7 +35,7 @@ struct TodayLayoutView: View {
         @AppStorage private var hidden: Bool
         init(section: TodaySection) { self.section = section; _hidden = AppStorage(wrappedValue: false, section.key) }
         var body: some View {
-            Toggle(tr(section.title), isOn: Binding(get: { !hidden }, set: { hidden = !$0 })).tint(Palette.ai)
+            WToggleRow(title: section.title, isOn: Binding(get: { !hidden }, set: { hidden = !$0 }))
         }
     }
 }

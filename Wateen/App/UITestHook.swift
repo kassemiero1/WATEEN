@@ -100,6 +100,8 @@ struct UITestScreen: View {
                 case "settingsBackup": SettingsForm(page: .backup)
                 case "settingsClaude": SettingsForm(page: .claude)
                 case "settingsAppleHealth": SettingsForm(page: .appleHealth)
+                case "sleepGoal": SleepGoalView()
+                case "claudeConnector": ClaudeConnectorView()
                 case "notificationsPage": NotificationsView()
                 case "dataExport": DataExportView()
                 case "heartZones": HeartZonesView()
