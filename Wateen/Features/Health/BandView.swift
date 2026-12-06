@@ -11,6 +11,7 @@ struct BandView: View {
     @State private var storage = ""
     @AppStorage("band.membershipAsked") private var membershipAsked = false
     @State private var membershipStart = UnlockWindow.membershipStart ?? .now
+    @State private var advanced = false
 
     /// Why live heart rate is blank, instead of a bare dash (night 3).
     private var liveBlankReason: String? {
@@ -24,7 +25,9 @@ struct BandView: View {
     }
 
     var body: some View {
-        Screen(title: "Band", glow: .strain) {
+        ScrollView {
+            VStack(alignment: .leading, spacing: Spacing.m) {
+            if band.isPaired { deviceHeader }
             if let problem = band.problem {
                 Card {
                     Label { Text(tr(problem)).font(.subheadline) } icon: {
@@ -37,9 +40,85 @@ struct BandView: View {
                 Card { Text(tr(why)).font(.subheadline).foregroundStyle(.wText) }
             }
 
-            if band.isPaired { pairedCards } else { pairCard }
+            if band.isPaired {
+                if advanced { advancedTab } else { statusTab }
+            } else { pairCard }
+            }
+            .padding(.horizontal, Spacing.gutter).padding(.bottom, 40)
         }
+        .whoopPage()
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar { ToolbarItem(placement: .principal) { Text("Device settings").homeCaps(15) } }
         .onAppear { refreshStorage() }
+    }
+
+    // MARK: WHOOP-096: connected to, last sync, Status | Advanced
+
+    private var deviceHeader: some View {
+        VStack(alignment: .leading, spacing: 18) {
+            VStack(alignment: .leading, spacing: 6) {
+                Text(tr(band.phase == .connected ? "Connected to" : "Paired with"))
+                    .homeCaps(12, color: band.phase == .connected ? Palette.recoveryHigh : Palette.textSecondary)
+                Text(verbatim: "WHOOP 5.0").font(.system(size: 22, weight: .semibold)).foregroundStyle(.wText)
+                Text(tr("Last sync: %@", band.lastSync?.wDateTime ?? "—")).font(.system(size: 14)).foregroundStyle(.wText2)
+            }
+            HStack(spacing: 0) {
+                tabButton("Status", on: !advanced) { advanced = false }
+                tabButton("Advanced", on: advanced) { advanced = true }
+            }
+            if !advanced {
+                HStack(alignment: .bottom, spacing: 18) {
+                    Image(systemName: "applewatch.side.right").font(.system(size: 92, weight: .ultraLight)).foregroundStyle(.wText2)
+                        .accessibilityHidden(true)
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text(band.battery.map { Fmt.percent($0) } ?? "—").font(.system(size: 40, weight: .bold)).monospacedDigit().foregroundStyle(.wText)
+                        Text(tr(band.charging ? "Charging" : "Battery")).homeCaps(12, color: Palette.textSecondary)
+                    }
+                    Spacer()
+                    GeometryReader { g in
+                        Capsule().fill(Color.wRaised)
+                            .overlay(alignment: .bottom) {
+                                Capsule().fill((band.battery ?? 0) < 25 ? Palette.recoveryLow : Palette.recoveryHigh)
+                                    .frame(height: g.size.height * min(1, max(0, (band.battery ?? 0) / 100)))
+                            }
+                    }
+                    .frame(width: 6, height: 110)
+                    .accessibilityHidden(true)
+                }
+                .accessibilityElement(children: .combine)
+            }
+        }
+        .padding(.top, 8)
+    }
+
+    private func tabButton(_ title: String, on: Bool, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            VStack(spacing: 10) {
+                Text(tr(title)).homeCaps(13, color: on ? Palette.textPrimary : Palette.textSecondary)
+                Rectangle().fill(on ? Color.wText : .clear).frame(height: 2.5)
+            }
+            .frame(maxWidth: .infinity, minHeight: 44).contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(on ? .isSelected : [])
+    }
+
+    /// WHOOP-097: a squarer action row with a helper line under it.
+    private func actionRow(_ title: String, _ symbol: String, _ helper: String, role: ButtonRole? = nil, action: @escaping () -> Void) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Button(role: role, action: action) {
+                HStack(spacing: 16) {
+                    Image(systemName: symbol).font(.system(size: 18)).frame(width: 26).accessibilityHidden(true)
+                    Text(tr(title)).homeCaps(13.5, color: role == .destructive ? Palette.recoveryLow : Palette.textPrimary)
+                    Spacer()
+                }
+                .foregroundStyle(role == .destructive ? Palette.recoveryLow : Palette.textPrimary)
+                .padding(.horizontal, 18).frame(minHeight: 54)
+                .background(Color(light: 0xF0F1F3, dark: 0x2E3237), in: RoundedRectangle(cornerRadius: 6, style: .continuous))
+            }
+            .buttonStyle(.plain)
+            Text(tr(helper)).font(.system(size: 14)).foregroundStyle(.wText2).fixedSize(horizontal: false, vertical: true)
+        }
     }
 
     // MARK: Not paired
@@ -60,7 +139,7 @@ struct BandView: View {
 
     // MARK: Paired
 
-    @ViewBuilder private var pairedCards: some View {
+    @ViewBuilder private var advancedTab: some View {
         Card {
             VStack(alignment: .leading, spacing: Spacing.s) {
                 HStack {
@@ -79,7 +158,41 @@ struct BandView: View {
                 }
             }
         }
+        actionRow(band.phase == .connected ? "Disconnect" : "Connect", "dot.radiowaves.left.and.right",
+                  band.phase == .connected ? "Stop talking to the band until you connect again. Nothing is deleted." : "Connect to your band again.") {
+            band.phase == .connected ? band.disconnect() : band.resume()
+        }
+        actionRow("Sync now", "arrow.triangle.2.circlepath", band.benchmark ? "Off in Benchmark mode: Wateen only listens." : "Download what the band has stored since the last sync.") {
+            band.syncNow()
+        }
+        .disabled(band.phase != .connected || band.benchmark)
+        NavigationLink { BandAlertsView() } label: {
+            HStack(spacing: 16) {
+                Image(systemName: "waveform").font(.system(size: 18)).frame(width: 26).accessibilityHidden(true)
+                Text("Band alerts").homeCaps(13.5)
+                Spacer()
+                Image(systemName: "chevron.forward").font(.system(size: 14, weight: .semibold)).foregroundStyle(.wText2)
+            }
+            .padding(.horizontal, 18).frame(minHeight: 54)
+            .background(Color(light: 0xF0F1F3, dark: 0x2E3237), in: RoundedRectangle(cornerRadius: 6, style: .continuous))
+        }
+        .buttonStyle(.plain)
+        rawDataCard
+        actionRow("Unpair device", "minus.circle", "Forget the band on this iPhone. Your data stays. To pair again, also forget it in Settings > Bluetooth.", role: .destructive) {
+            confirmForget = true
+        }
+        .confirmationDialog("Forget this band?", isPresented: $confirmForget, titleVisibility: .visible) {
+            Button("Forget", role: .destructive) { band.forget() }
+        } message: { Text("Your data stays on this iPhone. To pair again, also forget it in Settings > Bluetooth.") }
+        actionRow("Erase band data", "trash", "Delete the nights, baselines and raw files on this iPhone. This can't be undone.", role: .destructive) {
+            confirmErase = true
+        }
+        .confirmationDialog("Erase all band data on this iPhone?", isPresented: $confirmErase, titleVisibility: .visible) {
+            Button("Erase", role: .destructive) { BandStore.shared.eraseAll(); refreshStorage(); insights.refresh() }
+        } message: { Text("Nights, baselines and raw files are deleted. This can't be undone.") }
+    }
 
+    @ViewBuilder private var statusTab: some View {
         if !membershipAsked {
             AICard(title: "Whoop membership") {
                 VStack(alignment: .leading, spacing: Spacing.s) {
@@ -176,6 +289,9 @@ struct BandView: View {
             }
         }
 
+    }
+
+    private var rawDataCard: some View {
         Card {
             VStack(alignment: .leading, spacing: Spacing.s) {
                 CardTitle(title: "Raw data", symbol: "doc.zipper", color: Palette.ai)
@@ -189,26 +305,8 @@ struct BandView: View {
                     Label("Replay a log", systemImage: "play.rectangle").frame(maxWidth: .infinity)
                 }
                 .buttonStyle(.wSecondary)
-                Button("Erase band data", role: .destructive) { confirmErase = true }
-                    .font(.footnote.weight(.semibold))
             }
         }
-        .confirmationDialog("Erase all band data on this iPhone?", isPresented: $confirmErase, titleVisibility: .visible) {
-            Button("Erase", role: .destructive) { BandStore.shared.eraseAll(); refreshStorage(); insights.refresh() }
-        } message: { Text("Nights, baselines and raw files are deleted. This can't be undone.") }
-
-        HStack {
-            Button(tr(band.phase == .connected ? "Disconnect" : "Connect")) {
-                band.phase == .connected ? band.disconnect() : band.resume()
-            }
-            .buttonStyle(.wSecondary)
-            Spacer()
-            Button("Forget band", role: .destructive) { confirmForget = true }
-                .font(.subheadline.weight(.semibold))
-        }
-        .confirmationDialog("Forget this band?", isPresented: $confirmForget, titleVisibility: .visible) {
-            Button("Forget", role: .destructive) { band.forget() }
-        } message: { Text("Your data stays on this iPhone. To pair again, also forget it in Settings > Bluetooth.") }
     }
 
     private var connectionText: String {

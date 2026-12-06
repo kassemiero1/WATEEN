@@ -28631,6 +28631,126 @@
           }
         }
       }
+    },
+    "Connect to your band again.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اتصل بسوارك مرة ثانية."
+          }
+        }
+      }
+    },
+    "Connected to": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "متصل بـ"
+          }
+        }
+      }
+    },
+    "Delete the nights, baselines and raw files on this iPhone. This can't be undone.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "احذف الليالي والخطوط الأساسية والملفات الخام على هذا الآيفون. ما يمكن التراجع عن هذا."
+          }
+        }
+      }
+    },
+    "Download what the band has stored since the last sync.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "نزّل اللي خزّنه السوار من آخر مزامنة."
+          }
+        }
+      }
+    },
+    "Forget the band on this iPhone. Your data stays. To pair again, also forget it in Settings > Bluetooth.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "انسَ السوار على هذا الآيفون. بياناتك تبقى. عشان تقرنه مرة ثانية، انسه كمان من الإعدادات > البلوتوث."
+          }
+        }
+      }
+    },
+    "Last sync: %@": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "آخر مزامنة: %@"
+          }
+        }
+      }
+    },
+    "Off in Benchmark mode: Wateen only listens.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "متوقف في وضع المقارنة: وتين يستمع فقط."
+          }
+        }
+      }
+    },
+    "Paired with": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مقترن بـ"
+          }
+        }
+      }
+    },
+    "Stop talking to the band until you connect again. Nothing is deleted.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يوقف التواصل مع السوار لين تتصل مرة ثانية. ما ينحذف شيء."
+          }
+        }
+      }
+    },
+    "Unpair device": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "إلغاء اقتران الجهاز"
+          }
+        }
+      }
+    },
+    "Advanced": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "متقدم"
+          }
+        }
+      }
+    },
+    "Charging": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يشحن"
+          }
+        }
+      }
     }
   }
 }
