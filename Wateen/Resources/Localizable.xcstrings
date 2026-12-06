@@ -29221,6 +29221,216 @@
           }
         }
       }
+    },
+    "Slow": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "بطيء"
+          }
+        }
+      }
+    },
+    "Fast": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "سريع"
+          }
+        }
+      }
+    },
+    "%@x": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@x"
+          }
+        }
+      }
+    },
+    "What is Wateen Age?": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "وش هو عمر وتين؟"
+          }
+        }
+      }
+    },
+    "Wateen Age explained": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "شرح عمر وتين"
+          }
+        }
+      }
+    },
+    "Track progress": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تابع تقدمك"
+          }
+        }
+      }
+    },
+    "What is Pace of Aging?": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "وش هي سرعة التقدم في العمر؟"
+          }
+        }
+      }
+    },
+    "Pace of Aging explained": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "شرح سرعة التقدم في العمر"
+          }
+        }
+      }
+    },
+    "Wateen Age shows how your body is aging, from your sleep, activity and fitness over the last six months. Because it looks at six months, it moves slowly: you'll usually see a change after a few weeks of new habits.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "عمر وتين يوضح كيف يتقدم جسمك في العمر، من نومك ونشاطك ولياقتك خلال آخر ست شهور. ولأنه يشوف ست شهور، يتحرك ببطء: عادةً تشوف تغيير بعد كم أسبوع من العادات الجديدة."
+          }
+        }
+      }
+    },
+    "A Wateen Age equal to your real age means you're meeting the guidelines for good long-term health.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "إذا عمر وتين نفس عمرك الحقيقي، معناه إنك ماشي على التوصيات لصحة جيدة على المدى الطويل."
+          }
+        }
+      }
+    },
+    "Younger (lower than your real age): you're doing better than the guidelines for good long-term health.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أصغر (أقل من عمرك الحقيقي): أنت أفضل من التوصيات لصحة جيدة على المدى الطويل."
+          }
+        }
+      }
+    },
+    "On track (the same as your real age): you're meeting the guidelines for good long-term health.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "على المسار (نفس عمرك الحقيقي): أنت ماشي على التوصيات لصحة جيدة على المدى الطويل."
+          }
+        }
+      }
+    },
+    "Older (higher than your real age): you're not meeting the guidelines yet. Work on the habits that add the most years in What changes your age.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أكبر (أعلى من عمرك الحقيقي): للحين ما وصلت للتوصيات. اشتغل على العادات اللي تضيف أكثر سنين في «وش يغيّر عمرك»."
+          }
+        }
+      }
+    },
+    "The biggest changes come from keeping healthy habits for several weeks, not a few days.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أكبر التغييرات تجي من الاستمرار على العادات الصحية كم أسبوع، مو كم يوم."
+          }
+        }
+      }
+    },
+    "Your Wateen Age rises with your real age. Watch the gap between the two to see your habits working.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "عمر وتين يزيد مع عمرك الحقيقي. راقب الفرق بينهم عشان تشوف أثر عاداتك."
+          }
+        }
+      }
+    },
+    "Pace of Aging is how fast your Wateen Age is changing, on a scale from -1.0x to 3.0x, like a speedometer for your Wateen Age.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "سرعة التقدم في العمر هي قد إيش عمر وتين يتغير بسرعة، على مقياس من -1.0x إلى 3.0x، مثل عداد السرعة لعمر وتين."
+          }
+        }
+      }
+    },
+    "It uses your last 30 days, so it reacts to new habits sooner than Wateen Age does.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تعتمد على آخر 30 يوم، فتتأثر بالعادات الجديدة أسرع من عمر وتين."
+          }
+        }
+      }
+    },
+    "Faster (more than 1.1x): your Wateen Age is rising faster than your real age.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أسرع (أكثر من 1.1x): عمر وتين يزيد أسرع من عمرك الحقيقي."
+          }
+        }
+      }
+    },
+    "Steady (0.9x to 1.1x): your Wateen Age is rising at the same speed as your real age.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ثابت (من 0.9x إلى 1.1x): عمر وتين يزيد بنفس سرعة عمرك الحقيقي."
+          }
+        }
+      }
+    },
+    "Slowing (0x to 0.9x): your Wateen Age is rising slower than your real age.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أبطأ (من 0x إلى 0.9x): عمر وتين يزيد أبطأ من عمرك الحقيقي."
+          }
+        }
+      }
+    },
+    "Reversing (less than 0x): your Wateen Age is going down even as your real age goes up.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يرجع (أقل من 0x): عمر وتين ينزل مع إن عمرك الحقيقي يزيد."
+          }
+        }
+      }
     }
   }
 }
