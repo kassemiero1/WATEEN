@@ -91,9 +91,9 @@ private struct TodayContent: View {
             // under "More from Wateen" (Mazen: same order and buttons as WHOOP).
             VStack(alignment: .leading, spacing: 0) {
                 topBar
-                wordmark.padding(.top, 28)
+                wordmark.overlay(alignment: .trailing) { DemoBadge() }.padding(.top, 26)
                 rings
-                    .padding(.top, 24)
+                    .padding(.top, 22)
                     .background {
                         GeometryReader { g in
                             Color.clear
@@ -102,13 +102,13 @@ private struct TodayContent: View {
                     }
                 if dayOffset == 0 {
                     if let pick = insight {
-                        InsightCard(insight: pick.0, arg: pick.1).padding(.top, 30)
+                        InsightCard(insight: pick.0, arg: pick.1).padding(.top, 27)
                     }
                     HStack(spacing: 12) {
                         healthTile
                         stressTile
                     }
-                    .padding(.top, insight == nil ? 30 : 17)
+                    .padding(.top, insight == nil ? 27 : 17)
 
                     WSectionTitle(title: "My Day") { plusMenu(logger: logger) }.padding(.top, 33)
                     askBar.padding(.top, 17)
@@ -244,6 +244,7 @@ private struct TodayContent: View {
     private var shownDay: Date { Fmt.calendar.date(byAdding: .day, value: dayOffset, to: Fmt.calendar.startOfDay(for: now)) ?? now }
 
     private var topBar: some View {
+        ZStack {
         HStack(spacing: 8) {
             Menu {
                 Button(tr("Profile"), systemImage: "person.crop.circle") { showProfile = true }
@@ -254,11 +255,10 @@ private struct TodayContent: View {
             }
             .accessibilityLabel(tr("Profile and settings"))
             Button { showStreak = true } label: { StreakPill() }.buttonStyle(.plain)
-            DemoBadge()
-            Spacer(minLength: 4)
-            pager
             Spacer(minLength: 4)
             batteryView
+        }
+        pager
         }
         .frame(height: 32)
     }
@@ -313,8 +313,8 @@ private struct TodayContent: View {
 
     private var wordmark: some View {
         HStack(spacing: 8) {
-            WateenMarkView(size: 17)
-            Text("وتين").font(.custom("ElMessiri-Bold", size: 17)).foregroundStyle(.wText)
+            WateenMarkView(size: 14)
+            Text("وتين").font(.custom("ElMessiri-Bold", size: 14)).foregroundStyle(.wText)
         }
         .environment(\.layoutDirection, .leftToRight)
         .frame(maxWidth: .infinity)
@@ -476,18 +476,18 @@ private struct TodayContent: View {
         let target = recovery.map { StrainPlanner.target(recovery: $0) }
         return HStack(alignment: .top, spacing: 0) {
             ringLink(.sleep, title: "Sleep") {
-                WDial(progress: sleepPct.map { Double($0) / 100 }, color: Palette.sleep, size: 88, lineWidth: 6) {
+                WDial(progress: sleepPct.map { Double($0) / 100 }, color: Palette.sleep, size: 82, lineWidth: 6) {
                     DialNumber(value: sleepPct.map(String.init), unit: "%", size: 27)
                 }
             }
             ringLink(.recovery, title: "Recovery") {
                 WDial(progress: recovery.map { Double($0) / 100 }, color: recovery.map { Palette.recovery(score: $0) } ?? Palette.recoveryHigh,
-                      size: 88, lineWidth: 6) {
+                      size: 82, lineWidth: 6) {
                     DialNumber(value: recovery.map(String.init), unit: "%", size: 27)
                 }
             }
             ringLink(.strain, title: "Strain") {
-                WDial(progress: strain.map { $0 / 21 }, color: Palette.activity, size: 88, lineWidth: 6,
+                WDial(progress: strain.map { $0 / 21 }, color: Palette.activity, size: 82, lineWidth: 6,
                       band: target.map { ($0.lowerBound / 21)...($0.upperBound / 21) },
                       tick: target.map { ($0.lowerBound + $0.upperBound) / 2 / 21 }) {
                     DialNumber(value: strain.map { Fmt.decimal($0) }, size: 27)
@@ -498,10 +498,10 @@ private struct TodayContent: View {
 
     private func ringLink<D: View>(_ route: HealthRoute, title: String, @ViewBuilder dial: () -> D) -> some View {
         NavigationLink(value: route) {
-            VStack(spacing: 10) {
+            VStack(spacing: 13) {
                 dial()
                 HStack(spacing: 4) {
-                    Text(tr(title)).homeCaps(10.5)
+                    Text(tr(title)).homeCaps(10)
                     Image(systemName: "chevron.forward").font(.system(size: 9, weight: .heavy)).foregroundStyle(.wText)
                 }
             }
@@ -538,9 +538,12 @@ private struct TodayContent: View {
             stickyItem(.strain, "Strain", strain.map { $0 / 21 }, Palette.activity)
         }
         .padding(.leading, 16).padding(.trailing, 40)
-        .padding(.bottom, 8)
+        .padding(.bottom, 28)
         .background {
-            LinearGradient(colors: [Palette.pageTop, Palette.pageTop, Palette.pageTop.opacity(0)], startPoint: .top, endPoint: .bottom)
+            LinearGradient(stops: [.init(color: Palette.pageTop, location: 0),
+                                   .init(color: Palette.pageTop, location: 0.62),
+                                   .init(color: Palette.pageTop.opacity(0), location: 1)],
+                           startPoint: .top, endPoint: .bottom)
                 .ignoresSafeArea(edges: .top)
         }
     }
