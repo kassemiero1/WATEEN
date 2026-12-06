@@ -27012,16 +27012,6 @@
         }
       }
     },
-    "A silent phone notification when the band is connected but hasn't felt your pulse for 30 minutes. Once, until you put it back on. Not while it charges.": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "إشعار صامت على الجوال إذا كان السوار متصلًا ولم يحس بنبضك 30 دقيقة. مرة واحدة حتى ترجع تلبسه. وليس أثناء الشحن."
-          }
-        }
-      }
-    },
     "Hide metrics": {
       "localizations": {
         "ar": {
@@ -29442,16 +29432,6 @@
         }
       }
     },
-    "A silent notification when the band is connected but hasn't felt your pulse for 30 minutes.": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "إشعار صامت لما يكون السوار متصل بس ما حسّ بنبضك 30 دقيقة."
-          }
-        }
-      }
-    },
     "Export Wateen data": {
       "localizations": {
         "ar": {
@@ -31578,6 +31558,36 @@
           "stringUnit": {
             "state": "translated",
             "value": "يغلق قائمة المقاييس"
+          }
+        }
+      }
+    },
+    "A silent phone notification when the band is connected but hasn't felt your pulse for 10 minutes. Once, until you put it back on. Not while it charges.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "إشعار صامت على الجوال إذا كان السوار متصلًا ولم يحس بنبضك 10 دقائق. مرة واحدة حتى ترجع تلبسه. وليس أثناء الشحن."
+          }
+        }
+      }
+    },
+    "A silent notification when the band is connected but off your body for over 10 minutes.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "إشعار صامت إذا كان السوار متصلًا لكنه خارج جسمك لأكثر من 10 دقائق."
+          }
+        }
+      }
+    },
+    "Device off-body": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "السوار خارج الجسم"
           }
         }
       }

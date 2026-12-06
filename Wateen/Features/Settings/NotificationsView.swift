@@ -32,8 +32,8 @@ struct NotificationsView<Extra: View>: View {
                     "One quiet notification when last night has synced and your recovery is scored.")
                 row("Time to wind down", $windDown,
                     "A reminder 30 minutes before the bedtime in your Sleep planner.")
-                row("Band off your wrist", $offWrist,
-                    "A silent notification when the band is connected but hasn't felt your pulse for 30 minutes.")
+                row("Device off-body", $offWrist,
+                    "A silent notification when the band is connected but off your body for over 10 minutes.")
                 extra()
             }
             .padding(.horizontal, 20).padding(.top, 26).padding(.bottom, 40)

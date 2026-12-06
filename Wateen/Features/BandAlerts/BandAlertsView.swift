@@ -287,7 +287,7 @@ private struct OffWristCard: View {
                     Image(systemName: "applewatch.slash").foregroundStyle(Palette.alert).frame(width: 26).accessibilityHidden(true)
                     VStack(alignment: .leading, spacing: 2) {
                         Text(tr("Band off your wrist")).font(.subheadline.weight(.semibold))
-                        Text(tr("A silent phone notification when the band is connected but hasn't felt your pulse for 30 minutes. Once, until you put it back on. Not while it charges."))
+                        Text(tr("A silent phone notification when the band is connected but hasn't felt your pulse for 10 minutes. Once, until you put it back on. Not while it charges."))
                             .font(.caption).foregroundStyle(.wText2)
                     }
                 }
