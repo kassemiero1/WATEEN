@@ -18,8 +18,11 @@ struct Card<Content: View>: View {
 
 /// Whoop-style card fill: a soft top-to-bottom charcoal gradient in dark mode, white in light.
 struct WCardFill: ShapeStyle {
-    func resolve(in environment: EnvironmentValues) -> LinearGradient {
-        LinearGradient(colors: [Palette.cardTop, Palette.cardBottom], startPoint: .top, endPoint: .bottom)
+    /// Dark: WHOOP's cards are a 9.5% white layer over the page, so each card takes the
+    /// page's tone where it sits (measured on Mazen's Home screenshot, 6 Dec 2026).
+    /// Light mode stays a plain white card.
+    func resolve(in environment: EnvironmentValues) -> Color {
+        environment.colorScheme == .dark ? Color.white.opacity(0.095) : Color(hex: 0xFFFFFF)
     }
 }
 
@@ -54,9 +57,26 @@ struct SpotlitCard: View {
 
 /// The page ground: Whoop's charcoal gradient, top to bottom.
 struct PageBackground: View {
+    @Environment(\.colorScheme) private var scheme
     var body: some View {
-        LinearGradient(colors: [Palette.pageTop, Palette.pageBottom], startPoint: .top, endPoint: .init(x: 0.5, y: 0.6))
+        if scheme == .dark {
+            // WHOOP's page, measured down the left edge of Mazen's Home screenshot:
+            // blue-grey at the top, falling quickly, near black by the bottom.
+            LinearGradient(stops: [
+                .init(color: Color(hex: 0x2B3237), location: 0),
+                .init(color: Color(hex: 0x262E33), location: 0.1),
+                .init(color: Color(hex: 0x21282E), location: 0.2),
+                .init(color: Color(hex: 0x1D2226), location: 0.32),
+                .init(color: Color(hex: 0x161A1E), location: 0.47),
+                .init(color: Color(hex: 0x131719), location: 0.61),
+                .init(color: Color(hex: 0x101416), location: 0.82),
+                .init(color: Color(hex: 0x0E1214), location: 1),
+            ], startPoint: .top, endPoint: .bottom)
             .ignoresSafeArea()
+        } else {
+            LinearGradient(colors: [Palette.pageTop, Palette.pageBottom], startPoint: .top, endPoint: .init(x: 0.5, y: 0.6))
+                .ignoresSafeArea()
+        }
     }
 }
 

@@ -68,8 +68,8 @@ enum Palette {
     static let recoveryLow = Color(light: 0xE0001F, dark: 0xFF0026)
     static func recovery(score: Int) -> Color { score >= 67 ? recoveryHigh : score >= 34 ? recoveryMid : recoveryLow }
     /// Page gradient, top and bottom (Whoop's charcoal).
-    static let pageTop = Color(light: 0xEEF0F2, dark: 0x232C30)
-    static let pageBottom = Color(light: 0xF9FAFB, dark: 0x101113)
+    static let pageTop = Color(light: 0xEEF0F2, dark: 0x2B3237)
+    static let pageBottom = Color(light: 0xF9FAFB, dark: 0x0E1214)
     /// Card fill gradient, top and bottom.
     static let cardTop = Color(light: 0xFFFFFF, dark: 0x2E3338)
     static let cardBottom = Color(light: 0xFFFFFF, dark: 0x222529)
