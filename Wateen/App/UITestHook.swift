@@ -65,6 +65,7 @@ struct UITestScreen: View {
                 switch name {
                 case "today": TodayView()
                 case "sleepPlanner": SleepPlannerView()
+                case "breathSession": BreathSessionView(kind: .sigh)
                 case "sleepSchedule": SleepScheduleView()
                 case "streak": StreakInfoView()
                 case "streakPopup": StreakCelebration(milestone: 5)

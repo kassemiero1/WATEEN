@@ -29021,6 +29021,206 @@
           }
         }
       }
+    },
+    "Session details": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تفاصيل الجلسة"
+          }
+        }
+      }
+    },
+    "Start exercise": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ابدأ التمرين"
+          }
+        }
+      }
+    },
+    "Breathing reps": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "عدد الأنفاس"
+          }
+        }
+      }
+    },
+    "Rounds": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الجولات"
+          }
+        }
+      }
+    },
+    "How to do it": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "طريقة التمرين"
+          }
+        }
+      }
+    },
+    "Benefits": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الفوائد"
+          }
+        }
+      }
+    },
+    "Sit or lie down. Never do it in water, while driving or standing.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اجلس أو استلقِ. لا تسويه أبداً في الماء أو وأنت تسوق أو واقف."
+          }
+        }
+      }
+    },
+    "Wear your band to see your heart rate before and after.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "البس السوار عشان تشوف نبضك قبل وبعد."
+          }
+        }
+      }
+    },
+    "Sit or lie comfortably and relax your shoulders.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اجلس أو استلقِ براحتك وارخِ كتوفك."
+          }
+        }
+      }
+    },
+    "Breathe in through your nose as the circle grows, for 4 seconds.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "خذ نفس من أنفك والدائرة تكبر، لمدة 4 ثواني."
+          }
+        }
+      }
+    },
+    "Breathe out slowly as it shrinks, for 6 seconds.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "طلّع النفس بهدوء وهي تصغر، لمدة 6 ثواني."
+          }
+        }
+      }
+    },
+    "Breathe in fully through your nose.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "خذ نفس كامل من أنفك."
+          }
+        }
+      }
+    },
+    "Top up with a short second breath in.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "كمّله بنفس قصير ثاني."
+          }
+        }
+      }
+    },
+    "Let it all out slowly through your mouth.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "طلّعه كله بهدوء من فمك."
+          }
+        }
+      }
+    },
+    "Take 30 quick, full breaths with the circle.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "خذ 30 نفس سريع وكامل مع الدائرة."
+          }
+        }
+      }
+    },
+    "Breathe out and hold for 15 seconds.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "طلّع النفس واحبسه 15 ثانية."
+          }
+        }
+      }
+    },
+    "Repeat for 3 rounds, then breathe normally.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "كرر 3 جولات، وبعدها تنفس عادي."
+          }
+        }
+      }
+    },
+    "Slow breathing with longer exhales lowers your heart rate and raises HRV, which helps your body switch from stress to rest.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "التنفس البطيء مع زفير أطول ينزّل نبضك ويرفع تقلب النبض، وهذا يساعد جسمك ينتقل من التوتر للراحة."
+          }
+        }
+      }
+    },
+    "A few minutes of cyclic sighing a day has been shown to improve mood and lower breathing rate at rest more than meditation alone.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "دقائق قليلة من التنهد الدوري كل يوم ثبت إنها تحسّن المزاج وتنزّل معدل التنفس وقت الراحة أكثر من التأمل لحاله."
+          }
+        }
+      }
+    },
+    "Fast breathing with holds raises your heart rate and adrenaline for a short time, which can make you feel more alert and focused.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "التنفس السريع مع حبس النفس يرفع نبضك والأدرينالين لفترة قصيرة، وهذا ممكن يخليك أنشط وأكثر تركيز."
+          }
+        }
+      }
     }
   }
 }

@@ -47,6 +47,31 @@ enum BreathKind: String, CaseIterable, Identifiable {
         }
     }
 
+    /// The settings rows on its details page: (label, value, symbol).
+    var rows: [(String, String, String)] {
+        switch self {
+        case .calm: [("Breathing rate", "4s | 6s", "lungs"), ("Duration", tr("%lld min", 3), "stopwatch")]
+        case .sigh: [("Breathing rate", "2s+1s | 6s", "lungs"), ("Duration", tr("%lld min", 5), "stopwatch")]
+        case .energise: [("Breathing reps", "30", "lungs"), ("Rounds", "3", "arrow.triangle.2.circlepath")]
+        }
+    }
+
+    var steps: [String] {
+        switch self {
+        case .calm: ["Sit or lie comfortably and relax your shoulders.", "Breathe in through your nose as the circle grows, for 4 seconds.", "Breathe out slowly as it shrinks, for 6 seconds."]
+        case .sigh: ["Breathe in fully through your nose.", "Top up with a short second breath in.", "Let it all out slowly through your mouth."]
+        case .energise: ["Take 30 quick, full breaths with the circle.", "Breathe out and hold for 15 seconds.", "Repeat for 3 rounds, then breathe normally."]
+        }
+    }
+
+    var benefits: String {
+        switch self {
+        case .calm: "Slow breathing with longer exhales lowers your heart rate and raises HRV, which helps your body switch from stress to rest."
+        case .sigh: "A few minutes of cyclic sighing a day has been shown to improve mood and lower breathing rate at rest more than meditation alone."
+        case .energise: "Fast breathing with holds raises your heart rate and adrenaline for a short time, which can make you feel more alert and focused."
+        }
+    }
+
     /// Total seconds for the session.
     var seconds: Double {
         switch self {
@@ -80,6 +105,9 @@ struct BreathRow: View {
     }
 }
 
+/// WHOOP-036…040: SESSION DETAILS. A hero in the session's colour, the big caps title,
+/// what it does, its breathing and length rows, how to do it, benefits, and a sticky
+/// outlined START EXERCISE. Starting runs the guided breathing on the same page.
 struct BreathSessionView: View {
     let kind: BreathKind
     @ObservedObject private var band = BandHub.ble
@@ -91,49 +119,136 @@ struct BreathSessionView: View {
     @State private var startHR: Int?
     @State private var endHR: Int?
     @State private var finished = false
+    @State private var started = false
     @State private var task: Task<Void, Never>?
 
+    private static let blue = Color(hex: 0x5AA9E6)
+
     var body: some View {
-        Screen(title: kind.title) {
-            Text(tr(kind.about)).font(.subheadline).foregroundStyle(.wText)
-                .fixedSize(horizontal: false, vertical: true)
-
-            ZStack {
-                Circle().fill(CategoryGradient.diagonal(CategoryGradient.ai)).opacity(0.18)
-                Circle().fill(CategoryGradient.diagonal(CategoryGradient.ai))
-                    .scaleEffect(reduceMotion ? 0.7 : scale)
-                    .opacity(0.85)
-                VStack(spacing: 4) {
-                    Text(running ? tr(label) : tr(finished ? "Done" : "Ready"))
-                        .font(.title2.weight(.semibold)).foregroundStyle(.white)
-                    if running {
-                        Text(Fmt.duration(minutes: max(0, kind.seconds - elapsed) / 60 + 0.99))
-                            .font(.footnote).foregroundStyle(.white.opacity(0.85))
-                    }
-                }
+        ZStack(alignment: .top) {
+            hero.ignoresSafeArea()
+            ScrollView {
+                if started { runner } else { details }
             }
-            .frame(width: 240, height: 240)
-            .frame(maxWidth: .infinity)
-            .accessibilityElement(children: .combine)
-
-            if let s = startHR {
-                HStack(spacing: Spacing.xs) {
-                    StatTile(value: Fmt.bpm(s), label: "Heart rate before")
-                    StatTile(value: endHR.map { Fmt.bpm($0) }, label: "Heart rate after")
-                }
-            }
-
-            Button {
-                running ? stop() : start()
-            } label: {
-                Text(tr(running ? "Stop" : finished ? "Start again" : "Start"))
-            }
-            .buttonStyle(PrimaryButtonStyle())
+            .scrollIndicators(.hidden)
         }
+        .background(Color(light: 0xF2F3F5, dark: 0x101418).ignoresSafeArea())
+        .safeAreaInset(edge: .bottom) {
+            Button { running ? stop() : start() } label: {
+                Text(tr(running ? "Stop" : finished ? "Start again" : "Start exercise"))
+                    .homeCaps(15, color: Self.blue)
+                    .frame(maxWidth: .infinity, minHeight: 58)
+                    .background(Color(light: 0xF2F3F5, dark: 0x101418), in: Capsule())
+                    .overlay(Capsule().stroke(Self.blue, lineWidth: 2.5))
+            }
+            .buttonStyle(.plain)
+            .padding(.horizontal, 40).padding(.bottom, 8)
+        }
+        .toolbarBackground(.hidden, for: .navigationBar)
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar { ToolbarItem(placement: .principal) { Text("Session details").homeCaps(15) } }
         .onDisappear { stop() }
     }
 
+    private var hero: some View {
+        let tint: [Color] = switch kind {
+        case .calm: [Color(hex: 0x4E6A82), Color(hex: 0x2C3E4E)]
+        case .sigh: [Color(hex: 0x5D6F7E), Color(hex: 0x33424F)]
+        case .energise: [Color(hex: 0xB8323A), Color(hex: 0x5A1A22)]
+        }
+        return LinearGradient(colors: tint + [Color(light: 0xF2F3F5, dark: 0x101418)], startPoint: .top, endPoint: .bottom)
+            .frame(height: 520)
+            .opacity(0.9)
+            .accessibilityHidden(true)
+    }
+
+    private var details: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Text(tr(kind.title)).font(.system(size: 30, weight: .bold)).tracking(2.4).textCase(.uppercase)
+                .foregroundStyle(.white).padding(.top, 70)
+                .accessibilityAddTraits(.isHeader)
+            Text(tr(kind.about)).font(.system(size: 17)).foregroundStyle(.white.opacity(0.72))
+                .fixedSize(horizontal: false, vertical: true).padding(.top, 22)
+            VStack(spacing: 12) {
+                ForEach(kind.rows, id: \.0) { r in
+                    HStack(spacing: 18) {
+                        Image(systemName: r.2).font(.system(size: 22, weight: .light)).foregroundStyle(.white.opacity(0.7))
+                            .frame(width: 34).accessibilityHidden(true)
+                        Text(tr(r.0)).homeCaps(14, color: .white)
+                        Spacer()
+                        Text(r.1.displayDigits).font(.system(size: 22, weight: .bold)).monospacedDigit().foregroundStyle(.white)
+                    }
+                    .padding(.horizontal, 22).frame(minHeight: 70)
+                    .background(Color.white.opacity(0.08), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                    .accessibilityElement(children: .combine)
+                }
+            }
+            .padding(.top, 34)
+            Text("How to do it").font(.system(size: 21, weight: .medium)).foregroundStyle(.wText).padding(.top, 40)
+            ForEach(Array(kind.steps.enumerated()), id: \.offset) { i, step in
+                HStack(alignment: .firstTextBaseline, spacing: 12) {
+                    Text(verbatim: "\(i + 1)".displayDigits).font(.system(size: 15, weight: .bold)).foregroundStyle(.wText2).frame(width: 18)
+                    Text(tr(step)).font(.system(size: 17)).foregroundStyle(.wText2).fixedSize(horizontal: false, vertical: true)
+                }
+                .padding(.top, 12)
+            }
+            Text("Benefits").font(.system(size: 21, weight: .medium)).foregroundStyle(.wText).padding(.top, 34)
+            Text(tr(kind.benefits)).font(.system(size: 17)).foregroundStyle(.wText2)
+                .fixedSize(horizontal: false, vertical: true).padding(.top, 12)
+            if kind == .energise {
+                Label { Text("Sit or lie down. Never do it in water, while driving or standing.") } icon: { Image(systemName: "exclamationmark.triangle").foregroundStyle(Palette.caution) }
+                    .font(.system(size: 15)).foregroundStyle(.wText).padding(.top, 20)
+            }
+        }
+        .padding(.horizontal, 24).padding(.bottom, 30)
+    }
+
+    private var runner: some View {
+        VStack(spacing: 30) {
+            Text(tr(kind.title)).homeCaps(18, color: .white).padding(.top, 40)
+            ZStack {
+                Circle().fill(Color.white.opacity(0.10))
+                Circle().stroke(Color.white.opacity(0.35), lineWidth: 1.5)
+                Circle().fill(Self.blue.opacity(0.75))
+                    .scaleEffect(reduceMotion ? 0.7 : scale)
+                VStack(spacing: 6) {
+                    Text(running ? tr(label) : tr(finished ? "Done" : "Ready"))
+                        .font(.system(size: 24, weight: .semibold)).foregroundStyle(.white)
+                    if running {
+                        Text(Fmt.duration(minutes: max(0, kind.seconds - elapsed) / 60 + 0.99).displayDigits)
+                            .font(.system(size: 15)).foregroundStyle(.white.opacity(0.85))
+                    }
+                }
+            }
+            .frame(width: 260, height: 260)
+            .accessibilityElement(children: .combine)
+
+            if let s = startHR {
+                HStack(spacing: 12) {
+                    hrTile(Fmt.bpm(s), "Heart rate before")
+                    hrTile(endHR.map { Fmt.bpm($0) } ?? "—", "Heart rate after")
+                }
+            } else if running {
+                Text("Wear your band to see your heart rate before and after.").font(.footnote).foregroundStyle(.wText2)
+                    .multilineTextAlignment(.center)
+            }
+        }
+        .frame(maxWidth: .infinity)
+        .padding(.horizontal, 24).padding(.bottom, 30)
+    }
+
+    private func hrTile(_ value: String, _ label: String) -> some View {
+        VStack(spacing: 6) {
+            Text(value.displayDigits).font(.system(size: 24, weight: .bold)).monospacedDigit().foregroundStyle(.wText)
+            Text(tr(label)).homeCaps(11, color: Palette.textSecondary)
+        }
+        .frame(maxWidth: .infinity).padding(.vertical, 16)
+        .background(WCardFill(), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+        .accessibilityElement(children: .combine)
+    }
+
     private func start() {
+        started = true
         finished = false; endHR = nil; elapsed = 0
         startHR = band.liveBPM
         running = true
