@@ -26,10 +26,11 @@ Rebuilt in WHOOP's layout, Wateen's data and calculations unchanged, Arabic adde
 - **Health tab** (orb, Lab results, Health and Stress Monitor cards), **Wateen Age / Healthspan** (orb, ruler, Pace of Aging gauge, Wateen's own explainers), **Calibration timeline**.
 - **Journal** (day pills, smart log Text/Talk, Behaviors, Done), **Coach chat** (WHOOP-002), **My memory**.
 - **Profile, Levels, Achievements.**
-- **Settings:** hub, App settings, Privacy, Tutorials, Journal settings, Hide metrics, Notifications (SCR-43), Data export (SCR-41), Heart rate settings (SCR-38), Device settings (Status/Advanced), Device & battery guide (SCR-30).
+- **Settings:** hub, App settings, Privacy, Tutorials, Journal settings, Hide metrics, Notifications (SCR-43), Data export (SCR-41), Heart rate settings (SCR-38), Device settings (Status/Advanced), Device & battery guide (SCR-30). Every sub-page (My account, Integrations, Claude and its connector, Apple Health and its import, Language, Appearance and Today, Customise Today, Sleep goal, Nutrition goals, Ramadan and Hijri, Backup, About, Hormonal insights SCR-44) now uses WHOOP's settings pieces: caps switch rows, filled value boxes, −/+ steppers, menus, choice chips and outlined pills (`WhoopSettingsKit.swift`).
+- **Nutrition and Lab:** restyled in the WHOOP look (Wateen-only, no WHOOP reference).
 - **New features (approved):** Strength Trainer (logged lifting never changes Strain), smart journal log, off-wrist reminder, Hide metrics.
 
-Still open: Nutrition and Lab restyle (Wateen-only screens), VO₂ max as a Trend metric (needs a stored history), non-activity stress excluding logged activities (a calculation change: needs Mazen's OK), Arabic VoiceOver for chart digits, and the reference gaps in section 11.
+Still open: VO₂ max as a Trend metric (needs a stored history), non-activity stress excluding logged activities (a calculation change: needs Mazen's OK), Arabic VoiceOver for chart digits, and the reference gaps in section 11.
 
 ---
 
