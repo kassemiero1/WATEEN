@@ -12,9 +12,10 @@ struct StreakPill: View {
     /// Without its own capsule, for Home where it shares one with the profile picture.
     var bare = false
     var body: some View {
+        let streak = HomePin.current?.streak ?? ach.streak
         HStack(spacing: 4) {
-            Flame(size: 15, lit: ach.streak > 0)
-            Text("\(ach.streak)".displayDigits).font(.wNum(15, .bold)).monospacedDigit().foregroundStyle(.wText)
+            Flame(size: 15, lit: streak > 0)
+            Text("\(streak)".displayDigits).font(.wNum(15, .bold)).monospacedDigit().foregroundStyle(.wText)
         }
         .padding(.horizontal, bare ? 0 : 10).frame(height: 32)
         .background(bare ? Color.clear : Palette.textPrimary.opacity(0.08), in: Capsule())

@@ -27,6 +27,7 @@ final class ArabicAuditTests: XCTestCase {
         ("pairing-3", ["-wateen.ui.screen", "pairing", "-wateen.ui.page", "3"]),
         ("pairing-4", ["-wateen.ui.screen", "pairing", "-wateen.ui.page", "4"]),
         ("today", ["-wateen.ui.screen", "today"]),
+        ("todayWhoop", ["-wateen.ui.screen", "today", "-wateen.ui.pin", "whoop"]),
         ("today-ramadan-woman", ["-wateen.ui.screen", "today", "-ramadan.mode", "on", "-profile.sex", "woman", "-feature.cycle", "YES"]),
         ("sleep", ["-wateen.ui.screen", "sleep"]),
         ("strain", ["-wateen.ui.screen", "strain"]),

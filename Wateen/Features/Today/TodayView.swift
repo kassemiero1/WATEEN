@@ -106,7 +106,7 @@ private struct TodayContent: View {
                         }
                     }
                 if dayOffset == 0 {
-                    if !insightStack.isEmpty {
+                    if !insightStack.isEmpty && HomePin.current == nil {
                         InsightStack(cards: insightStack) { id in
                             DailyInsights.dismiss(id)
                             withAnimation(.spring(duration: 0.4)) { insightStack.removeAll { $0.0.id == id } }
@@ -118,9 +118,9 @@ private struct TodayContent: View {
                         healthTile
                         stressTile
                     }
-                    .padding(.top, insightStack.isEmpty ? 27 : 17)
+                    .padding(.top, insightStack.isEmpty || HomePin.current != nil ? 27 : 17)
 
-                    if !insights.baseline.isReady && !getStartedHidden {
+                    if !insights.baseline.isReady && !getStartedHidden && HomePin.current == nil {
                         getStarted.padding(.top, 33)
                     }
 
@@ -325,10 +325,10 @@ private struct TodayContent: View {
     }
 
     private var batteryView: some View {
-        let connected = band.phase == .connected
+        let connected = band.phase == .connected || HomePin.current != nil
         return NavigationLink(value: HealthRoute.band) {
             HStack(spacing: 5) {
-                if let b = band.battery {
+                if let b = HomePin.current?.battery ?? band.battery {
                     Text(Fmt.percent(b)).font(.wNum(15)).monospacedDigit().foregroundStyle(.wText2)
                 }
                 ZStack(alignment: .topTrailing) {
@@ -509,12 +509,13 @@ private struct TodayContent: View {
         let night = dayNight
         // The ring shows the sleep score, the same number as the Sleep page. An earlier day
         // is scored as the Trends view scores it: against the four nights before it.
-        let sleepPct: Int? = dayOffset == 0 ? SleepNumbers.percent(insights) : night.flatMap { n in
+        let pin = dayOffset == 0 ? HomePin.current : nil
+        let sleepPct: Int? = pin?.sleep ?? (dayOffset == 0 ? SleepNumbers.percent(insights) : night.flatMap { n in
             let before = BandStore.shared.nights().filter { $0.outOfBed < n.outOfBed && !$0.isImported && !$0.lowQuality }
             return SleepScore(night: n, previous: Array(before.suffix(4)), needHours: sleepNeed).score.map { min(100, max(0, $0)) }
-        }
-        let recovery = dayOffset == 0 ? insights.recovery?.score : daySummary?.recovery
-        let strain = dayOffset == 0 ? insights.strain?.strain : daySummary?.strain
+        })
+        let recovery = pin?.recovery ?? (dayOffset == 0 ? insights.recovery?.score : daySummary?.recovery)
+        let strain = pin?.strain ?? (dayOffset == 0 ? insights.strain?.strain : daySummary?.strain)
         let target = dayOffset == 0 ? StrainTarget.range(recovery: recovery)
             : (StrainTarget.isOn ? recovery.map { StrainPlanner.target(recovery: $0) } : nil)
         return HStack(alignment: .top, spacing: 0) {
@@ -620,7 +621,7 @@ private struct TodayContent: View {
     }
 
     private var healthTile: some View {
-        let v = vitalsInRange
+        let v = HomePin.current == nil ? vitalsInRange : nil
         return NavigationLink(value: HealthRoute.vitals) {
             halfCard(title: "Health monitor") {
                 if let v {
@@ -634,7 +635,7 @@ private struct TodayContent: View {
                     Circle().fill(Palette.textSecondary).frame(width: 7, height: 7)
                         .frame(width: 24, height: 24)
                         .background(Color(light: 0xE2E5E8, dark: 0x45494D), in: RoundedRectangle(cornerRadius: 6))
-                    Text(insights.baseline.isReady ? tr("No night yet") : tr("Calibrating")).font(.w(12.5)).foregroundStyle(.wText2)
+                    Text(insights.baseline.isReady && HomePin.current == nil ? tr("No night yet") : tr("Calibrating")).font(.w(12.5)).foregroundStyle(.wText2)
                 }
             }
         }
@@ -659,15 +660,16 @@ private struct TodayContent: View {
 
     private var stressTile: some View {
         let latest = insights.stress?.latest
+        let pin = HomePin.current
         return NavigationLink(value: HealthRoute.stress) {
             halfCard(title: "Stress monitor") {
-                if let v = latest?.value {
+                if let v = pin?.stress ?? latest?.value {
                     Text(Fmt.decimal(v)).font(.wNum(14, .bold)).monospacedDigit().foregroundStyle(StressHomeCard.color(v))
                         .frame(width: 24, height: 24)
                         .background(StressHomeCard.color(v).opacity(0.18), in: RoundedRectangle(cornerRadius: 6))
                     VStack(alignment: .leading, spacing: 0) {
                         Text(tr(StressGauge.word(StressMonitor.level(v)))).homeCaps(10.5, color: StressHomeCard.color(v))
-                        if let t = latest?.time { Text(t.wTime).font(.w(12.5)).foregroundStyle(.wText) }
+                        if let t = pin?.stressTime ?? latest?.time { Text(t.wTime).font(.w(12.5)).foregroundStyle(.wText) }
                     }
                 } else {
                     Circle().fill(Palette.textSecondary).frame(width: 7, height: 7)
@@ -843,6 +845,12 @@ private struct TodayContent: View {
                     .accessibilityLabel(tr("Strain"))
                 }
                 .padding(.horizontal, 4).padding(.top, 2)
+                if let p = HomePin.current {
+                    activityRow(symbol: "moon.fill", tint: Palette.sleep, value: Fmt.clock(minutes: p.sleepMinutes),
+                                title: tr("Sleep"), times: "\(p.sleepStart.wTime)\n\(p.sleepEnd.wTime)", tag: nil)
+                    activityRow(symbol: "chair.lounge.fill", tint: Palette.sleep, value: Fmt.clock(minutes: p.napMinutes),
+                                title: tr("Nap"), times: "\(p.napStart.wTime)\n\(p.napEnd.wTime)", tag: nil)
+                } else {
                 if let n = insights.night {
                     NavigationLink(value: HealthRoute.sleep) {
                         activityRow(symbol: "moon.fill", tint: Palette.sleep, value: Fmt.clock(minutes: n.asleepMinutes),
@@ -875,7 +883,8 @@ private struct TodayContent: View {
                     }
                     .buttonStyle(.plain)
                 }
-                if insights.night == nil && insights.nap == nil && insights.workouts.isEmpty && todayManual.isEmpty {
+                }
+                if HomePin.current == nil && insights.night == nil && insights.nap == nil && insights.workouts.isEmpty && todayManual.isEmpty {
                     PendingNote(text: "Workouts are detected from heart rate and steps, and named by type. You can also add one or start one live.")
                         .padding(.horizontal, 4)
                 }
@@ -1268,5 +1277,25 @@ private struct Line: Shape {
         p.move(to: CGPoint(x: rect.minX, y: rect.midY))
         p.addLine(to: CGPoint(x: rect.maxX, y: rect.midY))
         return p
+    }
+}
+
+/// Fixed Home numbers for side-by-side screenshots against a WHOOP screenshot
+/// (CI only: `-wateen.ui.pin whoop`). Always nil in the release app.
+struct HomePin {
+    var sleep = 53, recovery = 45, strain = 8.0, stress = 0.6, streak = 6, battery = 95.0
+    var stressTime: Date, sleepStart: Date, sleepEnd: Date, napStart: Date, napEnd: Date
+    var sleepMinutes: Double { 236 }
+    var napMinutes: Double { 77 }
+
+    static var current: HomePin? {
+        #if DEBUG
+        guard UITestHook.arg("pin") == "whoop" else { return nil }
+        let cal = Fmt.calendar, day = cal.startOfDay(for: .now)
+        func at(_ h: Int, _ m: Int) -> Date { day.addingTimeInterval(Double(h * 3600 + m * 60)) }
+        return HomePin(stressTime: at(-1, 24), sleepStart: at(2, 50), sleepEnd: at(6, 51), napStart: at(15, 46), napEnd: at(17, 9))
+        #else
+        return nil
+        #endif
     }
 }
