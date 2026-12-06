@@ -55,6 +55,7 @@ private struct TodayContent: View {
     @State private var showCaffeine = false
     @State private var showJournal = false
     @State private var showAddActivity = false
+    @State private var showStrength = false
     @State private var recording = false
     @State private var customizing = false
     @State private var showStreak = false
@@ -233,6 +234,7 @@ private struct TodayContent: View {
                 .onDisappear { StreakCelebration.markShown(m.id) }
         }
         .fullScreenCover(isPresented: $recording, onDismiss: { manual = ActivityStore.manual }) { LiveWorkoutView() }
+        .fullScreenCover(isPresented: $showStrength, onDismiss: { manual = ActivityStore.manual }) { StrengthTrainerView() }
     }
 
     private struct Milestone: Identifiable { let id: Int }
@@ -721,6 +723,7 @@ private struct TodayContent: View {
             }
             Button(tr("Add activity"), systemImage: "plus.circle") { showAddActivity = true }
             Button(tr("Start activity"), systemImage: "stopwatch") { recording = true }
+            Button(tr("Strength Trainer"), systemImage: "dumbbell") { showStrength = true }
         } label: {
             Image(systemName: "plus").font(.system(size: 16, weight: .bold)).foregroundStyle(Palette.onInk)
                 .frame(width: 32, height: 32)

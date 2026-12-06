@@ -27201,6 +27201,1066 @@
           }
         }
       }
+    },
+    "%@ kg": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ كجم"
+          }
+        }
+      }
+    },
+    "%@ kg × %lld": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ كجم × %lld"
+          }
+        }
+      }
+    },
+    "%lld": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld"
+          }
+        }
+      }
+    },
+    "%lld exercises · %lld sets": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld تمارين · %lld مجموعات"
+          }
+        }
+      }
+    },
+    "A finished workout is saved as a Weightlifting activity, so it counts towards Strength activity time. It doesn't change Strain: Strain stays based on your heart rate from the band.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "التمرين اللي تخلصه يُحفظ كنشاط رفع أثقال، فيُحسب ضمن وقت تمارين القوة. ولا يغيّر الإجهاد: الإجهاد يبقى مبنيًا على نبضك من السوار."
+          }
+        }
+      }
+    },
+    "About Strength Trainer": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "عن مدرّب القوة"
+          }
+        }
+      }
+    },
+    "Add 30 seconds": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أضف 30 ثانية"
+          }
+        }
+      }
+    },
+    "Add exercise": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أضف تمرين"
+          }
+        }
+      }
+    },
+    "Add set": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أضف مجموعة"
+          }
+        }
+      }
+    },
+    "Add your first exercise to start logging sets.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أضف أول تمرين عشان تبدأ تسجّل مجموعاتك."
+          }
+        }
+      }
+    },
+    "Add “%@”": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أضف «%@»"
+          }
+        }
+      }
+    },
+    "Arms": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الذراعين"
+          }
+        }
+      }
+    },
+    "Back squat": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "سكوات خلفي"
+          }
+        }
+      }
+    },
+    "Barbell curl": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تبايسبس بالبار"
+          }
+        }
+      }
+    },
+    "Barbell row": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تجديف بالبار"
+          }
+        }
+      }
+    },
+    "Bench press": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ضغط بنش"
+          }
+        }
+      }
+    },
+    "Build a workout in seconds with your AI. Type what you want to train and Wateen does the rest.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ابنِ تمرينك في ثوانٍ بالذكاء الاصطناعي. اكتب وش تبي تمرّن ووتين يكمّل الباقي."
+          }
+        }
+      }
+    },
+    "Build manually": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ابنِه بنفسك"
+          }
+        }
+      }
+    },
+    "Building…": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "جاري البناء…"
+          }
+        }
+      }
+    },
+    "Cable crunch": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "كرنش بالكيبل"
+          }
+        }
+      }
+    },
+    "Calf raise": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "رفع السمانة"
+          }
+        }
+      }
+    },
+    "Chest": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الصدر"
+          }
+        }
+      }
+    },
+    "Chest fly": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تفتيح صدر"
+          }
+        }
+      }
+    },
+    "Connect your AI in Settings to generate workouts.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اربط الذكاء الاصطناعي من الإعدادات عشان تولّد تمارين."
+          }
+        }
+      }
+    },
+    "Core": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "البطن والجذع"
+          }
+        }
+      }
+    },
+    "Create your first workout": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أنشئ أول تمرين لك"
+          }
+        }
+      }
+    },
+    "Deadlift": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "رفعة ميتة"
+          }
+        }
+      }
+    },
+    "Dips": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "متوازي"
+          }
+        }
+      }
+    },
+    "Discard workout": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تجاهل التمرين"
+          }
+        }
+      }
+    },
+    "Dumbbell bench press": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ضغط بنش بالدمبل"
+          }
+        }
+      }
+    },
+    "Dumbbell curl": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تبايسبس بالدمبل"
+          }
+        }
+      }
+    },
+    "Dumbbell row": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تجديف بالدمبل"
+          }
+        }
+      }
+    },
+    "Dumbbell shoulder press": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ضغط أكتاف بالدمبل"
+          }
+        }
+      }
+    },
+    "Face pull": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "سحب للوجه"
+          }
+        }
+      }
+    },
+    "Finish a workout with weights and reps to see your weekly volume (weight × reps).": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "خلّص تمرين فيه أوزان وتكرارات عشان تشوف حجمك الأسبوعي (الوزن × التكرارات)."
+          }
+        }
+      }
+    },
+    "Finish workout": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "إنهاء التمرين"
+          }
+        }
+      }
+    },
+    "Front squat": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "سكوات أمامي"
+          }
+        }
+      }
+    },
+    "Full body": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الجسم كامل"
+          }
+        }
+      }
+    },
+    "Generate with AI": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ولّد بالذكاء الاصطناعي"
+          }
+        }
+      }
+    },
+    "Generate with AI uses the AI you connected in Settings. Only your request is sent, nothing else.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "التوليد يستخدم الذكاء الاصطناعي اللي ربطته في الإعدادات. يُرسل طلبك فقط، ولا شيء غيره."
+          }
+        }
+      }
+    },
+    "Hammer curl": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تبايسبس هامر"
+          }
+        }
+      }
+    },
+    "Hanging leg raise": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "رفع الرجلين معلّق"
+          }
+        }
+      }
+    },
+    "Hip thrust": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "دفع الورك"
+          }
+        }
+      }
+    },
+    "Incline bench press": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ضغط بنش مائل"
+          }
+        }
+      }
+    },
+    "Lat pulldown": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "سحب أمامي"
+          }
+        }
+      }
+    },
+    "Lateral raise": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "رفرفة جانبي"
+          }
+        }
+      }
+    },
+    "Leave without saving?": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تطلع بدون حفظ؟"
+          }
+        }
+      }
+    },
+    "Leg curl": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ثني الرجل"
+          }
+        }
+      }
+    },
+    "Leg day": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يوم الأرجل"
+          }
+        }
+      }
+    },
+    "Leg extension": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مد الرجل"
+          }
+        }
+      }
+    },
+    "Leg press": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ضغط أرجل"
+          }
+        }
+      }
+    },
+    "Legs": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الأرجل"
+          }
+        }
+      }
+    },
+    "Log your sets as you lift: weight, reps and a rest timer between sets. Wateen fills in last time's weights so you can see if you're getting stronger.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "سجّل مجموعاتك وأنت ترفع: الوزن والتكرارات ومؤقت راحة بين المجموعات. وتين يعبّي أوزان آخر مرة عشان تشوف إذا قاعد تقوى."
+          }
+        }
+      }
+    },
+    "Lower body": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الجزء السفلي"
+          }
+        }
+      }
+    },
+    "Lunge": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "طعن"
+          }
+        }
+      }
+    },
+    "More for %@": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "المزيد لـ %@"
+          }
+        }
+      }
+    },
+    "My Workouts": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تماريني"
+          }
+        }
+      }
+    },
+    "My workouts": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تماريني"
+          }
+        }
+      }
+    },
+    "New personal records": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أرقام شخصية جديدة"
+          }
+        }
+      }
+    },
+    "Overhead press": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ضغط فوق الرأس"
+          }
+        }
+      }
+    },
+    "Personal records": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الأرقام الشخصية"
+          }
+        }
+      }
+    },
+    "Plank": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "بلانك"
+          }
+        }
+      }
+    },
+    "Progress": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "التقدّم"
+          }
+        }
+      }
+    },
+    "Progress shows your weekly volume (weight × reps added up) and the heaviest set of each exercise.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "التقدّم يعرض حجمك الأسبوعي (مجموع الوزن × التكرارات) وأثقل مجموعة في كل تمرين."
+          }
+        }
+      }
+    },
+    "Pull day": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يوم السحب"
+          }
+        }
+      }
+    },
+    "Pull-up": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "عقلة"
+          }
+        }
+      }
+    },
+    "Push day": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يوم الدفع"
+          }
+        }
+      }
+    },
+    "Push-up": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ضغط"
+          }
+        }
+      }
+    },
+    "Quick start": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "بدء سريع"
+          }
+        }
+      }
+    },
+    "Ready-made plans. Start one as it is, or save a copy to My Workouts and change it.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "خطط جاهزة. ابدأ وحدة مثل ما هي، أو احفظ نسخة في تماريني وعدّلها."
+          }
+        }
+      }
+    },
+    "Rear delt fly": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "رفرفة كتف خلفي"
+          }
+        }
+      }
+    },
+    "Recent workouts": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "آخر التمارين"
+          }
+        }
+      }
+    },
+    "Remove exercise": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "احذف التمرين"
+          }
+        }
+      }
+    },
+    "Remove set": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "احذف مجموعة"
+          }
+        }
+      }
+    },
+    "Rest %@": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "راحة %@"
+          }
+        }
+      }
+    },
+    "Rest over. Next set.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "خلصت الراحة. المجموعة الجاية."
+          }
+        }
+      }
+    },
+    "Romanian deadlift": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "رفعة ميتة رومانية"
+          }
+        }
+      }
+    },
+    "Save a copy": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "احفظ نسخة"
+          }
+        }
+      }
+    },
+    "Saved as a Weightlifting activity: it counts towards Strength activity time. Strain stays based on your heart rate.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "انحفظ كنشاط رفع أثقال: يُحسب ضمن وقت تمارين القوة. والإجهاد يبقى مبنيًا على نبضك."
+          }
+        }
+      }
+    },
+    "Search or type a new exercise": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ابحث أو اكتب تمرين جديد"
+          }
+        }
+      }
+    },
+    "Seated cable row": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تجديف كيبل جالس"
+          }
+        }
+      }
+    },
+    "Set %lld": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مجموعة %lld"
+          }
+        }
+      }
+    },
+    "Set %lld done": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "المجموعة %lld تمت"
+          }
+        }
+      }
+    },
+    "Sets": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "المجموعات"
+          }
+        }
+      }
+    },
+    "Shoulders": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الأكتاف"
+          }
+        }
+      }
+    },
+    "Skull crusher": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ترايسبس مستلقي"
+          }
+        }
+      }
+    },
+    "Strength Trainer": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مدرّب القوة"
+          }
+        }
+      }
+    },
+    "The AI's answer couldn't be read. Try again.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ما قدرنا نقرأ رد الذكاء الاصطناعي. جرّب مرة ثانية."
+          }
+        }
+      }
+    },
+    "Tick at least one set to finish.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "علّم مجموعة وحدة على الأقل عشان تنهي."
+          }
+        }
+      }
+    },
+    "Time this week": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الوقت هذا الأسبوع"
+          }
+        }
+      }
+    },
+    "Triceps pushdown": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ترايسبس بالكيبل"
+          }
+        }
+      }
+    },
+    "Upper body": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الجزء العلوي"
+          }
+        }
+      }
+    },
+    "Uses the AI you connected in Settings. You can change everything before saving.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يستخدم الذكاء الاصطناعي اللي ربطته في الإعدادات. تقدر تغيّر كل شيء قبل الحفظ."
+          }
+        }
+      }
+    },
+    "Wateen workouts": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تمارين وتين"
+          }
+        }
+      }
+    },
+    "What do you want to train?": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "وش تبي تمرّن؟"
+          }
+        }
+      }
+    },
+    "Workout name": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اسم التمرين"
+          }
+        }
+      }
+    },
+    "Workout saved": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "انحفظ التمرين"
+          }
+        }
+      }
+    },
+    "Workouts this week": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تمارين هذا الأسبوع"
+          }
+        }
+      }
+    },
+    "Workouts you finish show here. They count towards Strength activity time; Strain stays based on your heart rate.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "التمارين اللي تخلصها تظهر هنا. تُحسب ضمن وقت تمارين القوة، والإجهاد يبقى مبنيًا على نبضك."
+          }
+        }
+      }
+    },
+    "Your heaviest set of each exercise shows here.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أثقل مجموعة في كل تمرين تظهر هنا."
+          }
+        }
+      }
+    },
+    "e.g. 45 minutes, chest and triceps, dumbbells only": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مثلاً: 45 دقيقة، صدر وترايسبس، دمبل فقط"
+          }
+        }
+      }
+    },
+    "kg": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "كجم"
+          }
+        }
+      }
+    },
+    "kg lifted": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "كجم مرفوعة"
+          }
+        }
+      }
+    },
+    "kg lifted this week": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "كجم مرفوعة هذا الأسبوع"
+          }
+        }
+      }
+    },
+    "reps": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تكرار"
+          }
+        }
+      }
+    },
+    "Weekly volume": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الحجم الأسبوعي"
+          }
+        }
+      }
     }
   }
 }
