@@ -137,8 +137,8 @@ struct AddFoodSheet: View {
     private func tile(_ title: String, _ symbol: String, _ color: Color, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             VStack(spacing: 6) {
-                Image(systemName: symbol).font(.title3.weight(.semibold)).foregroundStyle(color)
-                Text(tr(title)).font(.caption.weight(.semibold)).foregroundStyle(.wText)
+                Image(systemName: symbol).font(.w(.title3, .semibold)).foregroundStyle(color)
+                Text(tr(title)).font(.w(.caption, .semibold)).foregroundStyle(.wText)
             }
             .frame(maxWidth: .infinity, minHeight: 72)
             .background(.wSurface, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
@@ -231,18 +231,18 @@ struct FoodRow: View {
                 VStack(alignment: .leading, spacing: 2) {
                     HStack(spacing: 6) {
                         if AppLanguage.isArabic, let ar = item.arabicName {
-                            Text(ar.displayDigits).font(.subheadline.weight(.semibold)).foregroundStyle(.wText)
+                            Text(ar.displayDigits).font(.w(.subheadline, .semibold)).foregroundStyle(.wText)
                         } else {
-                            Text(item.name).font(.subheadline.weight(.semibold)).foregroundStyle(.wText)
-                            if let ar = item.arabicName { Text(ar.displayDigits).font(.subheadline).foregroundStyle(.wText2) }
+                            Text(item.name).font(.w(.subheadline, .semibold)).foregroundStyle(.wText)
+                            if let ar = item.arabicName { Text(ar.displayDigits).font(.w(.subheadline)).foregroundStyle(.wText2) }
                         }
                     }
                     Text([item.brand, item.shownServing].compactMap { $0 }.joined(separator: " · "))
-                        .font(.caption).foregroundStyle(.wText2)
+                        .font(.w(.caption)).foregroundStyle(.wText2)
                 }
                 Spacer()
-                Text(Fmt.number(item.kcal)).font(.subheadline.weight(.bold)).monospacedDigit().foregroundStyle(.wText)
-                Text("kcal").font(.caption).foregroundStyle(.wText3)
+                Text(Fmt.number(item.kcal)).font(.w(.subheadline, .bold)).monospacedDigit().foregroundStyle(.wText)
+                Text("kcal").font(.w(.caption)).foregroundStyle(.wText3)
             }
         }
         .accessibilityElement(children: .combine)
@@ -374,7 +374,7 @@ struct BarcodeLookupSheet: View {
                         .disabled(code.count < 6 || looking)
                 }
                 if looking { ProgressView(tr("Looking up %@…", code)) }
-                if let message { Text(tr(message)).font(.footnote).foregroundStyle(.wText2).multilineTextAlignment(.center) }
+                if let message { Text(tr(message)).font(.w(.footnote)).foregroundStyle(.wText2).multilineTextAlignment(.center) }
                 if let missing = notFound {
                     Button("Enter it by hand") {
                         onFound(FoodItem(name: "", serving: "1 serving", kcal: 0, protein: 0, carbs: 0, fat: 0, barcode: missing))
@@ -508,7 +508,7 @@ struct PhotoMealSheet: View {
                             Image(uiImage: image).resizable().scaledToFill()
                                 .clipShape(RoundedRectangle(cornerRadius: Radius.card, style: .continuous))
                         } else {
-                            Image(systemName: "fork.knife.circle").font(.system(size: 54)).foregroundStyle(.wText3)
+                            Image(systemName: "fork.knife.circle").font(.w(54)).foregroundStyle(.wText3)
                         }
                     }
                     .frame(height: 260)
@@ -536,9 +536,9 @@ struct PhotoMealSheet: View {
                     }
                     .buttonStyle(.wPrimary)
                     .disabled(image == nil || working)
-                    if let error { Text(tr(error)).font(.footnote).foregroundStyle(Palette.alert) }
+                    if let error { Text(tr(error)).font(.w(.footnote)).foregroundStyle(Palette.alert) }
                     Text("The photo goes to your AI provider for this estimate and isn't stored by Wateen.")
-                        .font(.caption).foregroundStyle(.wText3).multilineTextAlignment(.center)
+                        .font(.w(.caption)).foregroundStyle(.wText3).multilineTextAlignment(.center)
                 }
                 .padding(Spacing.gutter)
             }

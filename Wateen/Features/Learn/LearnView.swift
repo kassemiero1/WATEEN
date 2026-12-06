@@ -34,7 +34,7 @@ struct LearnSection: View {
             .background(.wSurface, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
 
             Text("Short explanations of every number in Wateen, the science behind it with sources, and how sure that science is.")
-                .font(.footnote).foregroundStyle(.wText2)
+                .font(.w(.footnote)).foregroundStyle(.wText2)
 
             if query.isEmpty || tr("Strain and recovery").lowercased().contains(query.lowercased()) || "strain and recovery".contains(query.lowercased()) {
                 StrainRecoveryGuideLink()
@@ -72,11 +72,11 @@ struct LearnRow: View {
         Button { open = true } label: {
             HStack(spacing: Spacing.s) {
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(tr(info.title)).font(.subheadline.weight(.semibold)).foregroundStyle(.wText)
-                    Text(tr(info.line)).font(.caption).foregroundStyle(.wText2).lineLimit(2)
+                    Text(tr(info.title)).font(.w(.subheadline, .semibold)).foregroundStyle(.wText)
+                    Text(tr(info.line)).font(.w(.caption)).foregroundStyle(.wText2).lineLimit(2)
                 }
                 Spacer()
-                Image(systemName: "chevron.forward").font(.footnote.weight(.semibold)).foregroundStyle(.wText3)
+                Image(systemName: "chevron.forward").font(.w(.footnote, .semibold)).foregroundStyle(.wText3)
             }
             .padding(Spacing.m)
             .contentShape(Rectangle())

@@ -75,7 +75,7 @@ struct ZoneTrendView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
                 HStack(spacing: 18) {
-                    Image(systemName: kind.symbol).font(.system(size: 20)).foregroundStyle(.wText2).frame(width: 30)
+                    Image(systemName: kind.symbol).font(.w(20)).foregroundStyle(.wText2).frame(width: 30)
                     Text(tr(kind.title)).homeCaps(13.5).lineLimit(1).minimumScaleFactor(0.7)
                     Spacer()
                 }
@@ -88,7 +88,7 @@ struct ZoneTrendView: View {
                 HStack(alignment: .top) {
                     VStack(alignment: .leading, spacing: 6) {
                         Text("Total").homeCaps(12.5, color: Palette.textSecondary)
-                        Text(total.map { Fmt.clock(minutes: $0) } ?? "—").font(.system(size: 46, weight: .bold)).monospacedDigit()
+                        Text(total.map { Fmt.clock(minutes: $0) } ?? "—").font(.wNum(46, .bold)).monospacedDigit()
                             .foregroundStyle(total == nil ? Palette.textTertiary : Palette.textPrimary)
                             .environment(\.layoutDirection, .leftToRight)
                     }
@@ -101,18 +101,18 @@ struct ZoneTrendView: View {
                 }
                 .padding(.top, 28).padding(.horizontal, 4)
 
-                Text(summary(total: total)).font(.system(size: 17)).foregroundStyle(.wText)
+                Text(summary(total: total)).font(.w(17)).foregroundStyle(.wText)
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(.top, 30).padding(.horizontal, 8)
 
                 MinutesChart(period: period, days: days, colors: colors).padding(.top, 30)
 
                 HStack(alignment: .top, spacing: 10) {
-                    Image(systemName: "info").font(.system(size: 15, weight: .bold)).foregroundStyle(.wText2).accessibilityHidden(true)
+                    Image(systemName: "info").font(.w(15, .bold)).foregroundStyle(.wText2).accessibilityHidden(true)
                     Text(kind == .strength
                          ? tr("Strength time comes from strength workouts Wateen found and ones you added")
                          : tr("Zone time comes from your band's heart rate across the whole day"))
-                        .font(.system(size: 15)).foregroundStyle(.wText2).fixedSize(horizontal: false, vertical: true)
+                        .font(.w(15)).foregroundStyle(.wText2).fixedSize(horizontal: false, vertical: true)
                 }
                 .padding(.top, 8).padding(.horizontal, 4)
 
@@ -120,10 +120,10 @@ struct ZoneTrendView: View {
 
                 Button { adding = true } label: {
                     HStack(spacing: 18) {
-                        Image(systemName: "plus").font(.system(size: 20, weight: .light)).foregroundStyle(.wText2)
+                        Image(systemName: "plus").font(.w(20, .light)).foregroundStyle(.wText2)
                         Text("Add activity").homeCaps(13.5)
                         Spacer()
-                        Image(systemName: "chevron.forward").font(.system(size: 17, weight: .semibold)).foregroundStyle(.wText)
+                        Image(systemName: "chevron.forward").font(.w(17, .semibold)).foregroundStyle(.wText)
                     }
                     .padding(.horizontal, 18).frame(height: 58)
                     .background(Palette.textPrimary.opacity(0.08), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
@@ -184,12 +184,12 @@ struct ZoneTrendView: View {
         let to = Fmt.format(w.end, .dateTime.month(.abbreviated).day().year(.twoDigits))
         return HStack(spacing: 14) {
             Button { back += 1 } label: {
-                Image(systemName: "chevron.backward").font(.system(size: 18, weight: .bold)).frame(width: 32, height: 40)
+                Image(systemName: "chevron.backward").font(.w(18, .bold)).frame(width: 32, height: 40)
             }
             .accessibilityLabel(tr("Earlier"))
             Text(from + " - " + to).homeCaps(11.5).lineLimit(1).fixedSize()
             Button { back -= 1 } label: {
-                Image(systemName: "chevron.forward").font(.system(size: 18, weight: .bold)).frame(width: 32, height: 40)
+                Image(systemName: "chevron.forward").font(.w(18, .bold)).frame(width: 32, height: 40)
             }
             .disabled(back == 0)
             .accessibilityLabel(tr("Later"))
@@ -254,7 +254,7 @@ struct ZoneTrendView: View {
         return VStack(alignment: .leading, spacing: 14) {
             (Text("HR zones breakdown").foregroundColor(Palette.textPrimary) + Text(verbatim: "  ")
              + Text(tr(period == .week ? "(Weekly total)" : "(30-day total)")).foregroundColor(Palette.textSecondary))
-                .font(.system(size: 12.5, weight: .bold)).textCase(.uppercase).kerning(0.6)
+                .font(.w(12.5, .bold)).textCase(.uppercase).kerning(0.6)
             GeometryReader { g in
                 HStack(spacing: 2) {
                     ForEach(Array(totals.enumerated()), id: \.offset) { i, t in
@@ -269,8 +269,8 @@ struct ZoneTrendView: View {
             ForEach(Array(totals.enumerated()), id: \.offset) { i, t in
                 HStack(spacing: 12) {
                     Rectangle().fill(colors[i]).frame(width: 10, height: 10)
-                    Text(Fmt.clock(minutes: t)).font(.system(size: 16, weight: .bold)).monospacedDigit().foregroundStyle(.wText)
-                    Text(tr("Zone %lld", kind.zones[i] + 1)).font(.system(size: 16)).foregroundStyle(.wText)
+                    Text(Fmt.clock(minutes: t)).font(.wNum(16, .bold)).monospacedDigit().foregroundStyle(.wText)
+                    Text(tr("Zone %lld", kind.zones[i] + 1)).font(.w(16)).foregroundStyle(.wText)
                 }
                 .accessibilityElement(children: .combine)
             }
@@ -303,7 +303,7 @@ private struct MinutesChart: View {
                     let t = hi * Double(i) / 4
                     Path { p in p.move(to: CGPoint(x: axisW, y: y(t))); p.addLine(to: CGPoint(x: g.size.width, y: y(t))) }
                         .stroke(Palette.textPrimary.opacity(0.1), lineWidth: 1)
-                    Text(Fmt.clock(minutes: floor(t))).font(.system(size: 12.5, weight: .semibold)).monospacedDigit().foregroundStyle(.wText2)
+                    Text(Fmt.clock(minutes: floor(t))).font(.wNum(12.5, .semibold)).monospacedDigit().foregroundStyle(.wText2)
                         .fixedSize().position(x: axisW / 2 - 4, y: y(t))
                 }
                 ForEach(Array(days.enumerated()), id: \.offset) { i, d in
@@ -319,7 +319,7 @@ private struct MinutesChart: View {
                         }
                         .position(x: cx, y: plotH - h / 2)
                         if period == .week {
-                            Text(Fmt.clock(minutes: sum)).font(.system(size: 13.5, weight: .semibold)).monospacedDigit().foregroundStyle(.wText)
+                            Text(Fmt.clock(minutes: sum)).font(.wNum(13.5, .semibold)).monospacedDigit().foregroundStyle(.wText)
                                 .fixedSize().position(x: cx, y: plotH - h - 12)
                         }
                     }
@@ -329,8 +329,8 @@ private struct MinutesChart: View {
                     if period == .week || i % 7 == 0 {
                         VStack(spacing: 4) {
                             Text(period == .week ? Fmt.format(d, .dateTime.weekday(.abbreviated)) : Fmt.format(d, .dateTime.month(.abbreviated)))
-                                .font(.system(size: 13))
-                            Text(Fmt.format(d, .dateTime.day())).font(.system(size: 12, weight: .semibold))
+                                .font(.w(13))
+                            Text(Fmt.format(d, .dateTime.day())).font(.w(12, .semibold))
                         }
                         .foregroundStyle(.wText2)
                         .fixedSize()
@@ -355,7 +355,7 @@ private struct InfoCard<Content: View>: View {
     @ViewBuilder let content: Content
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
-            Text(tr(title)).font(.system(size: 21, weight: .semibold)).foregroundStyle(.wText)
+            Text(tr(title)).font(.w(21, .semibold)).foregroundStyle(.wText)
                 .fixedSize(horizontal: false, vertical: true)
                 .accessibilityAddTraits(.isHeader)
             content
@@ -367,7 +367,7 @@ private struct InfoCard<Content: View>: View {
 }
 
 private func para(_ s: String) -> some View {
-    Text(tr(s)).font(.system(size: 17)).foregroundStyle(.wText2).fixedSize(horizontal: false, vertical: true)
+    Text(tr(s)).font(.w(17)).foregroundStyle(.wText2).fixedSize(horizontal: false, vertical: true)
 }
 
 private struct ZoneInfo: View {
@@ -382,7 +382,7 @@ private struct ZoneInfo: View {
                 para("As your fitness changes, your resting heart rate moves, so your zones move with it.")
                 VStack(alignment: .leading, spacing: 6) {
                     ForEach((0..<5).reversed(), id: \.self) { i in
-                        Text(verbatim: "• " + line(i)).font(.system(size: 17)).foregroundStyle(.wText2)
+                        Text(verbatim: "• " + line(i)).font(.w(17)).foregroundStyle(.wText2)
                     }
                 }
                 ZonePyramid().frame(height: 170).frame(maxWidth: .infinity).padding(.top, 8)
@@ -427,7 +427,7 @@ private struct ZonePyramid: View {
                         p.closeSubpath()
                     }
                     .fill(i == 0 ? Palette.textPrimary.opacity(0.12) : ZoneColor.all[i].opacity(0.35))
-                    Text(Fmt.number(Double(i + 1))).font(.system(size: 15, weight: .bold))
+                    Text(Fmt.number(Double(i + 1))).font(.w(15, .bold))
                         .foregroundStyle(i == 0 ? Palette.textPrimary : ZoneColor.all[i])
                         .position(x: x0 + w / 2, y: (yBottom + yTop) / 2 + 2)
                 }
@@ -455,7 +455,7 @@ private struct StrengthInfo: View {
             InfoCard(title: "Which activities count towards strength activity time?") {
                 VStack(alignment: .leading, spacing: 6) {
                     ForEach(types) { t in
-                        Text(verbatim: "• " + tr(t.name)).font(.system(size: 17)).foregroundStyle(.wText2)
+                        Text(verbatim: "• " + tr(t.name)).font(.w(17)).foregroundStyle(.wText2)
                     }
                 }
             }

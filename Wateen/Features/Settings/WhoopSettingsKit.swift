@@ -45,7 +45,7 @@ struct WSettingsGroup<Content: View>: View {
 struct WSettingsNote: View {
     let text: String
     var body: some View {
-        Text(tr(text)).font(.system(size: 15)).foregroundStyle(.wText2).fixedSize(horizontal: false, vertical: true)
+        Text(tr(text)).font(.w(15)).foregroundStyle(.wText2).fixedSize(horizontal: false, vertical: true)
     }
 }
 
@@ -93,8 +93,8 @@ struct WMenuRow<V: Hashable>: View {
         } label: {
             WValueBox(title: title) {
                 HStack(spacing: 6) {
-                    Text(tr(options.first { $0.0 == selection }?.1 ?? "")).font(.system(size: 16, weight: .medium)).foregroundStyle(.wText)
-                    Image(systemName: "chevron.up.chevron.down").font(.system(size: 12, weight: .semibold)).foregroundStyle(.wText2)
+                    Text(tr(options.first { $0.0 == selection }?.1 ?? "")).font(.w(16, .medium)).foregroundStyle(.wText)
+                    Image(systemName: "chevron.up.chevron.down").font(.w(12, .semibold)).foregroundStyle(.wText2)
                 }
             }
         }
@@ -114,7 +114,7 @@ struct WStepRow: View {
         WValueBox(title: title) {
             HStack(spacing: 4) {
                 button("minus", tr("Less")) { value = max(range.lowerBound, value - step) }.disabled(value <= range.lowerBound)
-                Text(format(value).displayDigits).font(.system(size: 16, weight: .semibold)).monospacedDigit().foregroundStyle(.wText)
+                Text(format(value).displayDigits).font(.wNum(16, .semibold)).monospacedDigit().foregroundStyle(.wText)
                     .lineLimit(1).minimumScaleFactor(0.7)
                     .frame(minWidth: 70)
                 button("plus", tr("More")) { value = min(range.upperBound, value + step) }.disabled(value >= range.upperBound)
@@ -134,7 +134,7 @@ struct WStepRow: View {
 
     private func button(_ symbol: String, _ label: String, _ action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            Image(systemName: symbol).font(.system(size: 13, weight: .bold)).foregroundStyle(.wText)
+            Image(systemName: symbol).font(.w(13, .bold)).foregroundStyle(.wText)
                 .frame(width: 34, height: 34)
                 .background(Palette.textPrimary.opacity(0.10), in: Circle())
         }
@@ -163,7 +163,7 @@ struct WFieldRow: View {
         VStack(alignment: .leading, spacing: 8) {
             Text(tr(title)).homeCaps(12, color: Palette.textSecondary)
             TextField(tr(placeholder), text: $text)
-                .font(.system(size: 17)).foregroundStyle(.wText)
+                .font(.w(17)).foregroundStyle(.wText)
                 .padding(.horizontal, 16).frame(minHeight: 52)
                 .background(wSettingsFill, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
         }
@@ -176,7 +176,7 @@ struct WInfoRow: View {
     let value: String
     var body: some View {
         WValueBox(title: title) {
-            Text(value.displayDigits).font(.system(size: 16, weight: .medium)).monospacedDigit().foregroundStyle(.wText2)
+            Text(value.displayDigits).font(.wNum(16, .medium)).monospacedDigit().foregroundStyle(.wText2)
         }
         .accessibilityElement(children: .combine)
     }

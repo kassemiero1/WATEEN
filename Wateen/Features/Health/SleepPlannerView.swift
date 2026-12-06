@@ -38,7 +38,7 @@ struct SleepPlannerView: View {
                     Spacer()
                     VStack(spacing: 8) {
                         Button { showSchedule = true } label: {
-                            Image(systemName: "calendar.badge.clock").font(.system(size: 22, weight: .light))
+                            Image(systemName: "calendar.badge.clock").font(.w(22, .light))
                                 .frame(width: 54, height: 54)
                                 .overlay(Circle().stroke(Palette.textPrimary, lineWidth: 2))
                         }
@@ -51,7 +51,7 @@ struct SleepPlannerView: View {
                 }
                 WateenMarkView(size: 48).padding(.top, 4)
                 Text(headline(plan))
-                    .font(.system(size: 23, weight: .regular)).foregroundStyle(.wText)
+                    .font(.w(23, .regular)).foregroundStyle(.wText)
                     .multilineTextAlignment(.center).padding(.horizontal, 20).padding(.top, 22)
 
                 VStack(spacing: 12) {
@@ -79,14 +79,14 @@ struct SleepPlannerView: View {
                 bedBar(inBed, plan).padding(.top, 4)
 
                 alarmCard(plan).padding(.top, 40).padding(.horizontal, -16)
-                if let status { Text(tr(status)).font(.footnote).foregroundStyle(.wText2).padding(.top, 10) }
+                if let status { Text(tr(status)).font(.w(.footnote)).foregroundStyle(.wText2).padding(.top, 10) }
 
                 NavigationLink { AlarmView() } label: {
                     HStack {
                         Text("Alarm settings").homeCaps(12.5)
                         Spacer()
-                        Text("Strength, repeat, iPhone alarm").font(.system(size: 13)).foregroundStyle(.wText2)
-                        Image(systemName: "chevron.forward").font(.system(size: 12, weight: .semibold)).foregroundStyle(.wText3)
+                        Text("Strength, repeat, iPhone alarm").font(.w(13)).foregroundStyle(.wText2)
+                        Image(systemName: "chevron.forward").font(.w(12, .semibold)).foregroundStyle(.wText3)
                     }
                     .padding(16)
                     .background(WCardFill(), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
@@ -115,7 +115,7 @@ struct SleepPlannerView: View {
             NavigationStack {
                 VStack(spacing: 16) {
                     TimeWheelPicker(minutes: $alarmMinutes).frame(maxWidth: .infinity)
-                    Text("The latest the alarm goes off. Days on your Schedule use their own time.").font(.footnote).foregroundStyle(.wText2)
+                    Text("The latest the alarm goes off. Days on your Schedule use their own time.").font(.w(.footnote)).foregroundStyle(.wText2)
                         .multilineTextAlignment(.center)
                     Spacer()
                 }
@@ -147,7 +147,7 @@ struct SleepPlannerView: View {
 
     private func bigTime(_ d: Date, _ label: String) -> some View {
         VStack(spacing: 6) {
-            Text(d.wTime.displayDigits).font(.system(size: 38, weight: .bold)).monospacedDigit().foregroundStyle(.wText)
+            Text(d.wTime.displayDigits).font(.wNum(38, .bold)).monospacedDigit().foregroundStyle(.wText)
                 .lineLimit(1).minimumScaleFactor(0.7)
             Text(tr(label)).homeCaps(12, color: Palette.textSecondary).multilineTextAlignment(.center)
                 .frame(maxWidth: 150)
@@ -169,7 +169,7 @@ struct SleepPlannerView: View {
             }
             ZStack {
                 HatchBar().frame(height: 30).padding(.horizontal, 34)
-                Text(Fmt.duration(hours: inBed).displayDigits).font(.system(size: 20, weight: .bold)).monospacedDigit().foregroundStyle(.wText)
+                Text(Fmt.duration(hours: inBed).displayDigits).font(.wNum(20, .bold)).monospacedDigit().foregroundStyle(.wText)
                     .padding(.horizontal, 22).frame(height: 44)
                     .background(Color(light: 0xE8ECEF, dark: 0x14181C), in: Capsule())
                     .overlay(Capsule().stroke(Palette.textPrimary, lineWidth: 2.5))
@@ -182,7 +182,7 @@ struct SleepPlannerView: View {
                     .offset(y: 8)
             }
             Text("\(plan.bedtime.wTime) – \(plan.wake.wTime)".displayDigits)
-                .font(.system(size: 15, weight: .semibold)).monospacedDigit().foregroundStyle(Palette.sleep).padding(.top, 16)
+                .font(.wNum(15, .semibold)).monospacedDigit().foregroundStyle(Palette.sleep).padding(.top, 16)
         }
         .accessibilityElement(children: .combine)
     }
@@ -193,7 +193,7 @@ struct SleepPlannerView: View {
         let early = Fmt.time(minutesOfDay: (wakeBy - 30 + 1440) % 1440)
         return VStack(spacing: 22) {
             HStack {
-                Image(systemName: "applewatch.radiowaves.left.and.right").font(.system(size: 26, weight: .light)).foregroundStyle(.wText)
+                Image(systemName: "applewatch.radiowaves.left.and.right").font(.w(26, .light)).foregroundStyle(.wText)
                     .frame(width: 60, alignment: .leading).accessibilityHidden(true)
                 Spacer()
                 Text("Alarm").homeCaps(15)
@@ -208,7 +208,7 @@ struct SleepPlannerView: View {
             Text(mode == .exact ? tr("Wakes you at %@.", wakeByText)
                  : mode == .sleepGoal ? tr("Wakes you between %@ and %@ once you've slept your goal, or at %@ at the latest.", early, wakeByText, wakeByText)
                  : tr("Wakes you between %@ and %@ once your recovery is in the green, or at %@ at the latest.", early, wakeByText, wakeByText))
-                .font(.system(size: 14)).foregroundStyle(.wText2).multilineTextAlignment(.center)
+                .font(.w(14)).foregroundStyle(.wText2).multilineTextAlignment(.center)
             HStack(spacing: 10) {
                 Button { Task { buzzing = true; status = await testBuzz(); buzzing = false } } label: { Label { Text("Test buzz") } icon: { Image(systemName: "waveform").accessibilityHidden(true) } }
                     .buttonStyle(.wWell).disabled(buzzing)
@@ -242,8 +242,8 @@ struct SleepPlannerView: View {
                     Button { goalRaw = g.rawValue; pickGoal = false } label: {
                         HStack {
                             VStack(alignment: .leading, spacing: 2) {
-                                Text(tr(g.title)).font(.body.weight(.semibold)).foregroundStyle(.wText)
-                                Text(tr(g.detail)).font(.footnote).foregroundStyle(.wText2)
+                                Text(tr(g.title)).font(.w(.body, .semibold)).foregroundStyle(.wText)
+                                Text(tr(g.detail)).font(.w(.footnote)).foregroundStyle(.wText2)
                             }
                             Spacer()
                             if g == goal { Image(systemName: "checkmark").foregroundStyle(Palette.brand) }
@@ -265,9 +265,9 @@ struct SleepPlannerView: View {
                     Button { if !locked { modeRaw = m.rawValue; pickMode = false } } label: {
                         HStack {
                             VStack(alignment: .leading, spacing: 2) {
-                                Text(tr(m.title)).font(.body.weight(.semibold)).foregroundStyle(locked ? Palette.textTertiary : Palette.textPrimary)
+                                Text(tr(m.title)).font(.w(.body, .semibold)).foregroundStyle(locked ? Palette.textTertiary : Palette.textPrimary)
                                 Text(locked ? tr("Unlocks after %lld nights with the band.", m.nightsNeeded) : tr(m.detail))
-                                    .font(.footnote).foregroundStyle(.wText2)
+                                    .font(.w(.footnote)).foregroundStyle(.wText2)
                             }
                             Spacer()
                             if locked { Image(systemName: "lock.fill").foregroundStyle(.wText3) }
@@ -278,7 +278,7 @@ struct SleepPlannerView: View {
                 }
                 Section {
                     Text("Smart modes move the buzz earlier, never later, using what the band records tonight. The band must stay connected overnight; if it can't sync, it wakes you at your wake-by time.")
-                        .font(.footnote).foregroundStyle(.wText2)
+                        .font(.w(.footnote)).foregroundStyle(.wText2)
                 }
             }
             .navigationTitle(tr("Alarm set to")).navigationBarTitleDisplayMode(.inline)
@@ -364,7 +364,7 @@ struct SleepScheduleView: View {
                         Spacer()
                         if on {
                             Button(Fmt.time(minutesOfDay: schedule[day] ?? usualWake)) { editing = day }
-                                .font(.body.weight(.semibold)).monospacedDigit()
+                                .font(.w(.body, .semibold)).monospacedDigit()
                         }
                         Toggle(tr("Use a wake time"), isOn: Binding(get: { on }, set: { schedule[day] = $0 ? usualWake : nil }))
                             .labelsHidden().tint(Palette.recoveryHigh)

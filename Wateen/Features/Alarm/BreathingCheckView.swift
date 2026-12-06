@@ -40,8 +40,8 @@ struct BreathingCheckView: View {
     private var breathing: some View {
         VStack(spacing: Spacing.xl) {
             VStack(spacing: Spacing.xs) {
-                Text("Wake-up check").font(.largeTitle.bold()).foregroundStyle(.wText)
-                Text("Three slow breaths to stop the alarm").font(.subheadline).foregroundStyle(.wText2)
+                Text("Wake-up check").font(.w(.largeTitle, .bold)).foregroundStyle(.wText)
+                Text("Three slow breaths to stop the alarm").font(.w(.subheadline)).foregroundStyle(.wText2)
             }
             .padding(.top, Spacing.xxl)
             Spacer()
@@ -52,7 +52,7 @@ struct BreathingCheckView: View {
                     .frame(width: 280, height: 280)
                     .scaleEffect(scale)
                     .shadow(color: CategoryGradient.ai[1].opacity(0.45), radius: 30)
-                Text(tr(label)).font(.title3.weight(.semibold)).foregroundStyle(.white)
+                Text(tr(label)).font(.w(.title3, .semibold)).foregroundStyle(.white)
             }
             .contentShape(Circle())
             .gesture(DragGesture(minimumDistance: 0)
@@ -69,7 +69,7 @@ struct BreathingCheckView: View {
                         .frame(width: 12, height: 12)
                 }
             }
-            Text(tr(hint)).font(.subheadline).foregroundStyle(.wText2).multilineTextAlignment(.center)
+            Text(tr(hint)).font(.w(.subheadline)).foregroundStyle(.wText2).multilineTextAlignment(.center)
                 .contentTransition(.opacity)
             Spacer()
         }
@@ -134,9 +134,9 @@ struct BreathingCheckView: View {
         let lastCaffeine = yesterday.filter { $0.kind == .caffeine }.map(\.date).max()
         return VStack(alignment: .leading, spacing: Spacing.l) {
             Spacer()
-            Image(systemName: "sun.max.fill").font(.system(size: 48)).foregroundStyle(CategoryGradient.diagonal(CategoryGradient.heartRate))
+            Image(systemName: "sun.max.fill").font(.w(48)).foregroundStyle(CategoryGradient.diagonal(CategoryGradient.heartRate))
                 .accessibilityHidden(true)
-            Text("Good morning").font(.largeTitle.bold()).foregroundStyle(.wText)
+            Text("Good morning").font(.w(.largeTitle, .bold)).foregroundStyle(.wText)
             VStack(alignment: .leading, spacing: Spacing.s) {
                 if let lastCaffeine {
                     Text(tr("Your last caffeine yesterday was at %@.", lastCaffeine.wTime))
@@ -145,7 +145,7 @@ struct BreathingCheckView: View {
                 Text("Once the band is on, this is where your recovery score shows up.")
                     .foregroundStyle(.wText3)
             }
-            .font(.headline).foregroundStyle(.wText2)
+            .font(.w(.headline)).foregroundStyle(.wText2)
             Spacer()
             Button { onDone() } label: { Text("Start the day").frame(maxWidth: .infinity) }
                 .buttonStyle(.wPrimary)

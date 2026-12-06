@@ -68,20 +68,20 @@ struct ConfirmWorkoutSheet: View {
         NavigationStack {
             VStack(alignment: .leading, spacing: 18) {
                 HStack(spacing: 14) {
-                    Image(systemName: guess.symbol).font(.system(size: 26, weight: .semibold)).foregroundStyle(Palette.activity)
+                    Image(systemName: guess.symbol).font(.w(26, .semibold)).foregroundStyle(Palette.activity)
                         .frame(width: 52, height: 52)
                         .background(Palette.activity.opacity(0.15), in: Circle())
                     VStack(alignment: .leading, spacing: 3) {
                         Text("AUTO-DETECTED").trackedCaps(11, color: Palette.textSecondary)
-                        Text(tr("Was this %@?", tr(guess.name))).font(.title3.weight(.semibold)).foregroundStyle(.wText)
+                        Text(tr("Was this %@?", tr(guess.name))).font(.w(.title3, .semibold)).foregroundStyle(.wText)
                     }
                 }
                 Text(tr("%@ to %@ · %@ · avg %@ · strain %@",
                         workout.start.wTime, workout.end.wTime, Fmt.duration(minutes: workout.minutes),
                         Fmt.bpm(workout.avgHR), Fmt.decimal(workout.strain)))
-                    .font(.subheadline).foregroundStyle(.wText2)
+                    .font(.w(.subheadline)).foregroundStyle(.wText2)
                 Text("Wateen guesses the type from your steps per minute and how your heart rate moved. Confirming teaches it nothing yet, but keeps the right name on your history.")
-                    .font(.footnote).foregroundStyle(.wText3)
+                    .font(.w(.footnote)).foregroundStyle(.wText3)
                 Spacer()
                 Button {
                     WorkoutTypeGuess.confirm(guess.id, for: workout); onDone(); dismiss()

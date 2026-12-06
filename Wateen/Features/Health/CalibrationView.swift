@@ -35,15 +35,15 @@ struct CalibrationCard: View {
         let goal = next?.nights ?? 60
         HStack(spacing: Spacing.m) {
             GradientRing(progress: min(1, Double(nights) / Double(goal)), stops: CategoryGradient.ai, size: 54, lineWidth: 6) {
-                Text("\(min(nights, goal))".displayDigits).font(.subheadline.bold())
+                Text("\(min(nights, goal))".displayDigits).font(.w(.subheadline, .bold))
             }
             VStack(alignment: .leading, spacing: 2) {
-                Text("Getting to know you").font(.body.weight(.semibold)).foregroundStyle(.wText)
+                Text("Getting to know you").font(.w(.body, .semibold)).foregroundStyle(.wText)
                 Text(next.map { tr("%lld of %lld nights to %@.", min(nights, goal), goal, tr($0.title)) } ?? tr("Fully calibrated."))
-                    .font(.caption).foregroundStyle(.wText2)
+                    .font(.w(.caption)).foregroundStyle(.wText2)
             }
             Spacer()
-            Image(systemName: "chevron.forward").font(.footnote.weight(.semibold)).foregroundStyle(.wText3)
+            Image(systemName: "chevron.forward").font(.w(.footnote, .semibold)).foregroundStyle(.wText3)
         }
         .padding(Spacing.m)
         .background(.wSurface, in: RoundedRectangle(cornerRadius: Radius.card, style: .continuous))
@@ -65,23 +65,23 @@ struct CalibrationView: View {
             VStack(alignment: .leading, spacing: 0) {
                 HStack(alignment: .center, spacing: 16) {
                     VStack(alignment: .leading, spacing: 12) {
-                        Text("Unlock key milestones").font(.system(size: 28, weight: .semibold)).foregroundStyle(.wText)
+                        Text("Unlock key milestones").font(.w(28, .semibold)).foregroundStyle(.wText)
                             .fixedSize(horizontal: false, vertical: true)
                         Text("Every night counts. Wear the band to sleep: Wateen compares you only with yourself, so it needs a few nights to learn your normal.")
-                            .font(.system(size: 16)).foregroundStyle(.wText2).fixedSize(horizontal: false, vertical: true)
+                            .font(.w(16)).foregroundStyle(.wText2).fixedSize(horizontal: false, vertical: true)
                     }
                     SegmentRing(done: min(nights, 7), total: 7)
                 }
                 .padding(.top, 10)
 
-                Text("Your key milestones").font(.system(size: 24, weight: .semibold)).foregroundStyle(.wText).padding(.top, 44)
+                Text("Your key milestones").font(.w(24, .semibold)).foregroundStyle(.wText).padding(.top, 44)
                 VStack(spacing: 14) { ForEach(week) { m in milestone(m) } }.padding(.top, 18)
 
-                Text("Beyond the first 7 days").font(.system(size: 24, weight: .semibold)).foregroundStyle(.wText).padding(.top, 44)
+                Text("Beyond the first 7 days").font(.w(24, .semibold)).foregroundStyle(.wText).padding(.top, 44)
                 VStack(spacing: 14) { ForEach(later) { m in milestone(m) } }.padding(.top, 18)
 
                 Text("Nights imported from Whoop don't count here: they help baselines, but Wateen learns your band's signals from its own nights.")
-                    .font(.footnote).foregroundStyle(.wText2).padding(.top, 24)
+                    .font(.w(.footnote)).foregroundStyle(.wText2).padding(.top, 24)
             }
             .padding(.horizontal, 20).padding(.bottom, 40)
         }
@@ -98,20 +98,20 @@ struct CalibrationView: View {
     @ViewBuilder private func milestone(_ m: CalibrationPlan.Milestone) -> some View {
         let done = nights >= m.nights
         HStack(alignment: .top, spacing: 16) {
-            Image(systemName: m.symbol).accessibilityHidden(true).font(.system(size: 26)).foregroundStyle(done ? Color(hex: 0xC060E0) : Palette.textSecondary)
+            Image(systemName: m.symbol).accessibilityHidden(true).font(.w(26)).foregroundStyle(done ? Color(hex: 0xC060E0) : Palette.textSecondary)
                 .frame(width: 52, height: 52)
                 .background(Color(light: 0xF1E6F7, dark: 0x2E2438), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 8) {
-                Text(tr(m.title)).font(.system(size: 17, weight: .semibold)).foregroundStyle(.wText)
+                Text(tr(m.title)).font(.w(17, .semibold)).foregroundStyle(.wText)
                 if done {
-                    Text(tr(m.detail)).font(.system(size: 15)).foregroundStyle(.wText2).fixedSize(horizontal: false, vertical: true)
+                    Text(tr(m.detail)).font(.w(15)).foregroundStyle(.wText2).fixedSize(horizontal: false, vertical: true)
                     if let link = link(m) {
                         link.padding(.top, 4)
                     }
                 } else {
                     let left = m.nights - nights
-                    Text(tr(left == 1 ? "1 more night to unlock" : "%lld more nights to unlock", left)).font(.system(size: 15)).foregroundStyle(.wText2)
+                    Text(tr(left == 1 ? "1 more night to unlock" : "%lld more nights to unlock", left)).font(.w(15)).foregroundStyle(.wText2)
                     if m.nights <= 7 {
                         HStack(spacing: 5) {
                             ForEach(0..<m.nights, id: \.self) { i in
@@ -156,7 +156,7 @@ struct CalibrationView: View {
     private func cta(_ title: String) -> some View {
         HStack(spacing: 8) {
             Text(tr(title)).homeCaps(12.5, color: Color(hex: 0xC060E0))
-            Image(systemName: "arrow.forward").font(.system(size: 13, weight: .semibold)).foregroundStyle(Color(hex: 0xC060E0))
+            Image(systemName: "arrow.forward").font(.w(13, .semibold)).foregroundStyle(Color(hex: 0xC060E0))
         }
         .frame(minHeight: 36)
     }
@@ -177,7 +177,7 @@ struct SegmentRing: View {
                     .rotationEffect(.degrees(-90))
             }
             VStack(spacing: 2) {
-                Text(verbatim: "\(done)/\(total)").font(.system(size: 26, weight: .bold)).foregroundStyle(.wText)
+                Text(verbatim: "\(done)/\(total)").font(.w(26, .bold)).foregroundStyle(.wText)
                 Text("Nights logged").homeCaps(9.5, color: Palette.textSecondary).multilineTextAlignment(.center)
             }
         }
@@ -201,7 +201,7 @@ struct CalibrationStrip: View {
                 HStack(alignment: .top, spacing: Spacing.s) {
                     Image(systemName: "moon.stars.fill").foregroundStyle(Palette.ai).accessibilityHidden(true)
                     Text(tr(text, left))
-                        .font(.footnote.weight(.semibold)).foregroundStyle(.wText)
+                        .font(.w(.footnote, .semibold)).foregroundStyle(.wText)
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 HStack(spacing: 4) {

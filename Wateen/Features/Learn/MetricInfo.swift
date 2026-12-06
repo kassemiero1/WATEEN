@@ -334,7 +334,7 @@ struct InfoButton: View {
     var body: some View {
         Button { open = true } label: {
             Image(systemName: "info.circle")
-                .font(.body)
+                .font(.w(.body))
                 .foregroundStyle(.wText2)
                 .frame(minWidth: 44, minHeight: 44)
                 .contentShape(Rectangle())
@@ -422,9 +422,9 @@ struct MetricInfoSheet: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 12) {
                     Text(tr("%@ 101", tr(info.title))).trackedCaps(11, color: Palette.textSecondary).padding(.top, 4)
-                    Text(tr("What is %@?", tr(info.title))).font(.system(size: 28, weight: .semibold)).foregroundStyle(.wText)
+                    Text(tr("What is %@?", tr(info.title))).font(.w(28, .semibold)).foregroundStyle(.wText)
                         .fixedSize(horizontal: false, vertical: true)
-                    Text(tr(info.line)).font(.system(size: 16)).foregroundStyle(.wText2).fixedSize(horizontal: false, vertical: true)
+                    Text(tr(info.line)).font(.w(16)).foregroundStyle(.wText2).fixedSize(horizontal: false, vertical: true)
 
                     if let v = links.first(where: \.video) {
                         Button { openURL(v.url) } label: { videoRow(v) }.buttonStyle(.plain)
@@ -433,7 +433,7 @@ struct MetricInfoSheet: View {
                         WCard {
                             VStack(alignment: .leading, spacing: 6) {
                                 Text("For you today").trackedCaps(11, color: Palette.ai)
-                                Text(personal).font(.system(size: 15)).foregroundStyle(.wText)
+                                Text(personal).font(.w(15)).foregroundStyle(.wText)
                             }
                         }
                     }
@@ -441,7 +441,7 @@ struct MetricInfoSheet: View {
                     heading(id == .recovery ? "How is Recovery measured?" : "How it works")
                     if id == .recovery {
                         RecoveryScaleGauge().frame(width: 270, height: 270).frame(maxWidth: .infinity)
-                        Text("Recovery is reported on a 0–100% scale:").font(.system(size: 16)).foregroundStyle(.wText2)
+                        Text("Recovery is reported on a 0–100% scale:").font(.w(16)).foregroundStyle(.wText2)
                         scaleBand(Palette.recoveryHigh, "Green", "67–100%", "Your body is well recovered and ready to perform. A good day for a hard session.")
                         scaleBand(Palette.recoveryMid, "Yellow", "34–66%", "Your body is holding steady. Moderate effort is fine.")
                         scaleBand(Palette.recoveryLow, "Red", "0–33%", "Your body is working hard to recover. Favour rest and easy movement.")
@@ -464,7 +464,7 @@ struct MetricInfoSheet: View {
                     .background(WCardFill(), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
 
                     Text("Wateen is not a medical device. Talk to a doctor about anything that worries you.")
-                        .font(.caption).foregroundStyle(.wText3).padding(.top, 8)
+                        .font(.w(.caption)).foregroundStyle(.wText3).padding(.top, 8)
                 }
                 .padding(.horizontal, 18).padding(.bottom, 30)
             }
@@ -480,12 +480,12 @@ struct MetricInfoSheet: View {
     }
 
     private func heading(_ t: String) -> some View {
-        Text(tr(t)).font(.system(size: 24, weight: .semibold)).foregroundStyle(.wText).padding(.top, 20)
+        Text(tr(t)).font(.w(24, .semibold)).foregroundStyle(.wText).padding(.top, 20)
             .accessibilityAddTraits(.isHeader)
     }
 
     private func paragraph(_ t: String) -> some View {
-        Text(tr(t)).font(.system(size: 15)).lineSpacing(3).foregroundStyle(.wText2).fixedSize(horizontal: false, vertical: true)
+        Text(tr(t)).font(.w(15)).lineSpacing(3).foregroundStyle(.wText2).fixedSize(horizontal: false, vertical: true)
     }
 
     private func scaleBand(_ c: Color, _ name: String, _ range: String, _ text: String) -> some View {
@@ -493,10 +493,10 @@ struct MetricInfoSheet: View {
             Capsule().fill(c).frame(width: 4)
             VStack(alignment: .leading, spacing: 3) {
                 HStack(spacing: 8) {
-                    Text(tr(name)).font(.system(size: 15, weight: .bold)).foregroundStyle(c)
-                    Text(range.displayDigits).font(.system(size: 13, weight: .semibold)).foregroundStyle(.wText2)
+                    Text(tr(name)).font(.w(15, .bold)).foregroundStyle(c)
+                    Text(range.displayDigits).font(.w(13, .semibold)).foregroundStyle(.wText2)
                 }
-                Text(tr(text)).font(.system(size: 14)).foregroundStyle(.wText2).fixedSize(horizontal: false, vertical: true)
+                Text(tr(text)).font(.w(14)).foregroundStyle(.wText2).fixedSize(horizontal: false, vertical: true)
             }
         }
         .padding(.vertical, 8)
@@ -507,15 +507,15 @@ struct MetricInfoSheet: View {
             ZStack {
                 RoundedRectangle(cornerRadius: 9, style: .continuous)
                     .fill(RadialGradient(colors: [Color(hex: 0x3A4047), Color(hex: 0x121417)], center: .topLeading, startRadius: 4, endRadius: 120))
-                Image(systemName: "play.fill").font(.system(size: 12)).foregroundStyle(.black)
+                Image(systemName: "play.fill").font(.w(12)).foregroundStyle(.black)
                     .frame(width: 30, height: 30).background(.white.opacity(0.9), in: Circle())
             }
             .frame(width: 112, height: 70)
             VStack(alignment: .leading, spacing: 3) {
                 Text("Video · Whoop").trackedCaps(10, color: Palette.textSecondary)
-                Text(tr(v.title)).font(.system(size: 15, weight: .semibold)).foregroundStyle(.wText).lineLimit(2)
+                Text(tr(v.title)).font(.w(15, .semibold)).foregroundStyle(.wText).lineLimit(2)
                 HStack(spacing: 4) { Text("Opens on whoop.com"); Image(systemName: "arrow.up.forward") }
-                    .font(.system(size: 12)).foregroundStyle(Palette.brand)
+                    .font(.w(12)).foregroundStyle(Palette.brand)
             }
             Spacer(minLength: 0)
         }
@@ -528,7 +528,7 @@ struct MetricInfoSheet: View {
             ForEach(items.indices, id: \.self) { i in
                 Button { openURL(items[i].1) } label: {
                     HStack {
-                        Text(items[i].0).font(.system(size: 15, weight: .medium)).foregroundStyle(.wText).multilineTextAlignment(.leading)
+                        Text(items[i].0).font(.w(15, .medium)).foregroundStyle(.wText).multilineTextAlignment(.leading)
                         Spacer()
                         Image(systemName: "arrow.up.forward.square").foregroundStyle(.wText2)
                     }
@@ -570,7 +570,7 @@ struct RecoveryScaleGauge: View {
                          with: .color(white ? Palette.textPrimary : Color(hex: 0x5B6168)))
             }
             func label(_ t: String, _ col: Color, _ x: CGFloat, _ y: CGFloat) {
-                ctx.draw(Text(t.displayDigits).font(.system(size: 19 * s, weight: .bold)).foregroundColor(col),
+                ctx.draw(Text(t.displayDigits).font(.w(19 * s, .bold)).foregroundColor(col),
                          at: CGPoint(x: c.x + x * s, y: c.y + y * s))
             }
             label("100%", Color(hex: 0x4DEA3B), 0, -56)
@@ -594,8 +594,8 @@ struct EvidenceRow: View {
             }
             .padding(.top, 6)
             VStack(alignment: .leading, spacing: 2) {
-                Text(tr(evidence.rawValue)).font(.footnote.weight(.semibold)).foregroundStyle(.wText)
-                Text(tr(evidence.note)).font(.caption).foregroundStyle(.wText2)
+                Text(tr(evidence.rawValue)).font(.w(.footnote, .semibold)).foregroundStyle(.wText)
+                Text(tr(evidence.note)).font(.w(.caption)).foregroundStyle(.wText2)
             }
         }
         .accessibilityElement(children: .combine)
@@ -618,10 +618,10 @@ struct SourceLink: View {
         if let url {
             Link(destination: url) {
                 HStack(alignment: .firstTextBaseline, spacing: 6) {
-                    Image(systemName: "book.pages").font(.caption).accessibilityHidden(true)
-                    Text(verbatim: citation).font(.footnote).multilineTextAlignment(.leading)
+                    Image(systemName: "book.pages").font(.w(.caption)).accessibilityHidden(true)
+                    Text(verbatim: citation).font(.w(.footnote)).multilineTextAlignment(.leading)
                     Spacer(minLength: 0)
-                    Image(systemName: "arrow.up.forward").font(.caption2.weight(.bold)).accessibilityHidden(true)
+                    Image(systemName: "arrow.up.forward").font(.w(.caption2, .bold)).accessibilityHidden(true)
                 }
                 .foregroundStyle(Palette.ai)
                 .environment(\.layoutDirection, .leftToRight)

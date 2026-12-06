@@ -60,7 +60,7 @@ struct StrainRecoveryGuide: View {
     var body: some View {
         Screen(title: "Strain and recovery", glow: .strain) {
             Text("Two numbers, one day. Recovery tells you how ready your body is this morning. Strain tells you how much load you put on it since. Used together, they help you push on the right days and ease off on the others.")
-                .font(.subheadline).foregroundStyle(.wText2)
+                .font(.w(.subheadline)).foregroundStyle(.wText2)
                 .fixedSize(horizontal: false, vertical: true)
 
             HStack(spacing: Spacing.xs) {
@@ -74,7 +74,7 @@ struct StrainRecoveryGuide: View {
             Card {
                 VStack(alignment: .leading, spacing: Spacing.s) {
                     Text("Strain adds up the time your heart spends above resting, giving more weight to higher zones. The scale gets harder to climb as it goes up: moving from 5 to 10 takes far less than moving from 15 to 20.")
-                        .font(.footnote).foregroundStyle(.wText2)
+                        .font(.w(.footnote)).foregroundStyle(.wText2)
                         .fixedSize(horizontal: false, vertical: true)
                     ForEach(levels) { l in
                         HStack(alignment: .top, spacing: Spacing.s) {
@@ -83,11 +83,11 @@ struct StrainRecoveryGuide: View {
                                 .accessibilityHidden(true)
                             VStack(alignment: .leading, spacing: 2) {
                                 HStack {
-                                    Text(tr(l.name)).font(.subheadline.weight(.semibold)).foregroundStyle(.wText)
+                                    Text(tr(l.name)).font(.w(.subheadline, .semibold)).foregroundStyle(.wText)
                                     Spacer()
-                                    Text(l.range.displayDigits).font(.footnote.weight(.semibold)).monospacedDigit().foregroundStyle(.wText2)
+                                    Text(l.range.displayDigits).font(.w(.footnote, .semibold)).monospacedDigit().foregroundStyle(.wText2)
                                 }
-                                Text(tr(l.detail)).font(.caption).foregroundStyle(.wText2)
+                                Text(tr(l.detail)).font(.w(.caption)).foregroundStyle(.wText2)
                                     .fixedSize(horizontal: false, vertical: true)
                             }
                         }
@@ -100,7 +100,7 @@ struct StrainRecoveryGuide: View {
             Card {
                 VStack(alignment: .leading, spacing: Spacing.s) {
                     Text("Each morning, Wateen turns your recovery into a strain range for the day. The more ready you are, the higher it goes.")
-                        .font(.footnote).foregroundStyle(.wText2)
+                        .font(.w(.footnote)).foregroundStyle(.wText2)
                         .fixedSize(horizontal: false, vertical: true)
                     HStack(spacing: Spacing.xs) {
                         targetTile(label: "Low recovery", range: "1 – 33%", recovery: 17, color: Palette.alert)
@@ -109,7 +109,7 @@ struct StrainRecoveryGuide: View {
                     }
                     HStack(alignment: .firstTextBaseline, spacing: Spacing.xs) {
                         ClaimChip(kind: .estimate)
-                        Text("Targets are Wateen's own rule of thumb, not a medical limit.").font(.caption).foregroundStyle(.wText2)
+                        Text("Targets are Wateen's own rule of thumb, not a medical limit.").font(.w(.caption)).foregroundStyle(.wText2)
                     }
                 }
             }
@@ -118,7 +118,7 @@ struct StrainRecoveryGuide: View {
             Card {
                 VStack(alignment: .leading, spacing: Spacing.s) {
                     Text("Every day lands in one of three zones, depending on where strain ended up against that day's target.")
-                        .font(.footnote).foregroundStyle(.wText2)
+                        .font(.w(.footnote)).foregroundStyle(.wText2)
                         .fixedSize(horizontal: false, vertical: true)
                     zoneChart
                     ForEach(Zone.allCases, id: \.self) { z in
@@ -127,13 +127,13 @@ struct StrainRecoveryGuide: View {
                             Circle().fill(z.color).frame(width: 10, height: 10).padding(.top, 5).accessibilityHidden(true)
                             VStack(alignment: .leading, spacing: 2) {
                                 HStack {
-                                    Text(tr(z.rawValue)).font(.subheadline.weight(.semibold)).foregroundStyle(.wText)
+                                    Text(tr(z.rawValue)).font(.w(.subheadline, .semibold)).foregroundStyle(.wText)
                                     Spacer()
                                     if !paired.isEmpty {
-                                        Text(count == 1 ? tr("1 day") : tr("%lld days", count)).font(.footnote.weight(.semibold)).foregroundStyle(.wText2)
+                                        Text(count == 1 ? tr("1 day") : tr("%lld days", count)).font(.w(.footnote, .semibold)).foregroundStyle(.wText2)
                                     }
                                 }
-                                Text(tr(z.detail)).font(.caption).foregroundStyle(.wText2)
+                                Text(tr(z.detail)).font(.w(.caption)).foregroundStyle(.wText2)
                                     .fixedSize(horizontal: false, vertical: true)
                             }
                         }
@@ -150,7 +150,7 @@ struct StrainRecoveryGuide: View {
                     goalRow("Before a race or big day", "Taper: a week or so of mostly restorative days, keeping a little intensity.")
                     goalRow("Unwell or very tired", "Restorative until recovery comes back to your usual.")
                     Text("No zone is right or wrong by itself. What matters is the mix across weeks, and that hard blocks are followed by real rest.")
-                        .font(.footnote.weight(.semibold)).foregroundStyle(.wText)
+                        .font(.w(.footnote, .semibold)).foregroundStyle(.wText)
                         .fixedSize(horizontal: false, vertical: true)
                         .padding(.top, Spacing.xxs)
                 }
@@ -198,7 +198,7 @@ struct StrainRecoveryGuide: View {
         .overlay {
             if paired.isEmpty {
                 Text("Your days will show here once the band has a few.")
-                    .font(.caption).foregroundStyle(.wText3)
+                    .font(.w(.caption)).foregroundStyle(.wText3)
             }
         }
         .accessibilityElement(children: .ignore)
@@ -208,10 +208,10 @@ struct StrainRecoveryGuide: View {
     private func scoreTile(title: String, value: String?, stops: [Color], progress: Double?, note: String) -> some View {
         VStack(spacing: Spacing.xs) {
             GradientRing(progress: progress, stops: stops, size: 76, lineWidth: 8) {
-                Text((value ?? "—").displayDigits).font(.headline.bold())
+                Text((value ?? "—").displayDigits).font(.w(.headline, .bold))
             }
-            Text(tr(title)).font(.subheadline.weight(.semibold)).foregroundStyle(.wText)
-            Text(tr(note)).font(.caption2).foregroundStyle(.wText2).multilineTextAlignment(.center)
+            Text(tr(title)).font(.w(.subheadline, .semibold)).foregroundStyle(.wText)
+            Text(tr(note)).font(.w(.caption2)).foregroundStyle(.wText2).multilineTextAlignment(.center)
         }
         .frame(maxWidth: .infinity)
         .padding(Spacing.m)
@@ -223,10 +223,10 @@ struct StrainRecoveryGuide: View {
         let t = StrainPlanner.target(recovery: recovery)
         return VStack(spacing: 4) {
             Circle().strokeBorder(color, lineWidth: 5).frame(width: 34, height: 34).accessibilityHidden(true)
-            Text(tr(label)).font(.caption.weight(.semibold)).foregroundStyle(.wText)
-            Text(range.displayDigits).font(.caption2).foregroundStyle(.wText2)
+            Text(tr(label)).font(.w(.caption, .semibold)).foregroundStyle(.wText)
+            Text(range.displayDigits).font(.w(.caption2)).foregroundStyle(.wText2)
             Text(tr("Strain %@", "\(Fmt.decimal(t.lowerBound))–\(Fmt.decimal(t.upperBound))"))
-                .font(.caption2.weight(.semibold)).foregroundStyle(.wText)
+                .font(.w(.caption2, .semibold)).foregroundStyle(.wText)
         }
         .frame(maxWidth: .infinity)
         .padding(.vertical, Spacing.s)
@@ -236,8 +236,8 @@ struct StrainRecoveryGuide: View {
 
     private func goalRow(_ goal: String, _ text: String) -> some View {
         VStack(alignment: .leading, spacing: 2) {
-            Text(tr(goal)).font(.subheadline.weight(.semibold)).foregroundStyle(.wText)
-            Text(tr(text)).font(.caption).foregroundStyle(.wText2).fixedSize(horizontal: false, vertical: true)
+            Text(tr(goal)).font(.w(.subheadline, .semibold)).foregroundStyle(.wText)
+            Text(tr(text)).font(.w(.caption)).foregroundStyle(.wText2).fixedSize(horizontal: false, vertical: true)
         }
     }
 }

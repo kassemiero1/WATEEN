@@ -58,7 +58,7 @@ targets:
         NSHealthUpdateUsageDescription: Wateen saves the water, caffeine and meals you log to Apple Health.
         NSAlarmKitUsageDescription: Wateen sets your wake-up alarm so it rings even in Silent mode.
         NSSupportsLiveActivities: true
-        UIAppFonts: [ElMessiri-Bold.ttf]
+        UIAppFonts: [ElMessiri-Bold.ttf, Figtree-Regular.ttf, Figtree-Medium.ttf, Figtree-SemiBold.ttf, Figtree-Bold.ttf, Figtree-ExtraBold.ttf, Barlow-Regular.ttf, Barlow-Medium.ttf, Barlow-SemiBold.ttf, Barlow-Bold.ttf]
         UIBackgroundModes: [bluetooth-central]
         NSCameraUsageDescription: Wateen uses the camera to scan food barcodes and take photos of meals for your AI to estimate.
         NSPhotoLibraryUsageDescription: Wateen lets you pick a meal photo for your AI to estimate.

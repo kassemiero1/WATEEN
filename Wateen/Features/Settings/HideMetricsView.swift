@@ -54,7 +54,7 @@ struct HideMetricsView: View {
         VStack(alignment: .leading, spacing: 16) {
             Toggle(isOn: isOn) { Text(tr(title)).homeCaps(14) }
                 .tint(Palette.recoveryHigh)
-            Text(tr(note)).font(.system(size: 15)).foregroundStyle(.wText2)
+            Text(tr(note)).font(.w(15)).foregroundStyle(.wText2)
                 .fixedSize(horizontal: false, vertical: true)
         }
     }

@@ -78,12 +78,12 @@ struct SleepGoalView: View {
                         HStack(spacing: 12) {
                             VStack(alignment: .leading, spacing: 4) {
                                 Text(tr(g.title)).homeCaps(13)
-                                Text(tr(g.detail)).font(.system(size: 14)).foregroundStyle(.wText2)
+                                Text(tr(g.detail)).font(.w(14)).foregroundStyle(.wText2)
                                     .fixedSize(horizontal: false, vertical: true)
                             }
                             Spacer()
                             if goal == g.rawValue {
-                                Image(systemName: "checkmark").font(.system(size: 15, weight: .bold)).foregroundStyle(Palette.sleep)
+                                Image(systemName: "checkmark").font(.w(15, .bold)).foregroundStyle(Palette.sleep)
                             }
                         }
                         .padding(.horizontal, 18).padding(.vertical, 14).frame(minHeight: 64)
@@ -144,7 +144,7 @@ struct SleepScoreCard: View {
                 }
                 HStack(alignment: .lastTextBaseline, spacing: 6) {
                     Text(score?.score.map { "\($0)".displayDigits } ?? "—").metric(MetricSize.card).foregroundStyle(.wText)
-                    Text("/ 100").font(.subheadline).foregroundStyle(.wText2)
+                    Text("/ 100").font(.w(.subheadline)).foregroundStyle(.wText2)
                     Spacer()
                     ClaimChip(kind: .estimate)
                 }
@@ -153,29 +153,29 @@ struct SleepScoreCard: View {
                 part("Efficiency", score.map { $0.efficiency }, weight: "25%")
                 Divider().overlay(.wSeparator)
                 HStack {
-                    Label(tr("Sleep debt, 3 nights"), systemImage: "hourglass").font(.subheadline).foregroundStyle(.wText)
+                    Label(tr("Sleep debt, 3 nights"), systemImage: "hourglass").font(.w(.subheadline)).foregroundStyle(.wText)
                     Spacer()
-                    Text(nights.isEmpty ? "—" : debt.hoursMinutes.displayDigits).font(.subheadline.weight(.semibold)).monospacedDigit()
+                    Text(nights.isEmpty ? "—" : debt.hoursMinutes.displayDigits).font(.w(.subheadline, .semibold)).monospacedDigit()
                 }
                 if debt >= 1 {
                     Text(tr("About %lld nights of an extra hour pays it back.", SleepDebt.nightsToRepay(debt)))
-                        .font(.caption).foregroundStyle(.wText2)
+                        .font(.w(.caption)).foregroundStyle(.wText2)
                 }
                 if let nap = insights.nap {
                     HStack {
-                        Label(tr("Nap today"), systemImage: "powersleep").font(.subheadline).foregroundStyle(.wText)
+                        Label(tr("Nap today"), systemImage: "powersleep").font(.w(.subheadline)).foregroundStyle(.wText)
                         Spacer()
-                        Text("\(nap.start.wTime) · \(Fmt.minutes(nap.minutes))".displayDigits).font(.subheadline.weight(.semibold)).monospacedDigit()
+                        Text("\(nap.start.wTime) · \(Fmt.minutes(nap.minutes))".displayDigits).font(.w(.subheadline, .semibold)).monospacedDigit()
                     }
-                    Text("Tonight's need is lowered by your nap.").font(.caption).foregroundStyle(.wText2)
+                    Text("Tonight's need is lowered by your nap.").font(.w(.caption)).foregroundStyle(.wText2)
                 }
                 NavigationLink {
                     SleepGoalView()
                 } label: {
                     HStack {
-                        Label { Text(tr("Goal: %@", tr(SleepGoal.current.title))) } icon: { Image(systemName: "target").accessibilityHidden(true) }.font(.subheadline)
+                        Label { Text(tr("Goal: %@", tr(SleepGoal.current.title))) } icon: { Image(systemName: "target").accessibilityHidden(true) }.font(.w(.subheadline))
                         Spacer()
-                        Image(systemName: "chevron.forward").font(.caption.weight(.bold)).foregroundStyle(.wText3)
+                        Image(systemName: "chevron.forward").font(.w(.caption, .bold)).foregroundStyle(.wText3)
                     }
                     .foregroundStyle(Palette.sleep)
                 }
@@ -188,10 +188,10 @@ struct SleepScoreCard: View {
     private func part(_ title: String, _ value: Double?, weight: String) -> some View {
         VStack(alignment: .leading, spacing: 4) {
             HStack {
-                Text(tr(title)).font(.footnote).foregroundStyle(.wText)
-                Text(weight.displayDigits).font(.caption2).foregroundStyle(.wText3)
+                Text(tr(title)).font(.w(.footnote)).foregroundStyle(.wText)
+                Text(weight.displayDigits).font(.w(.caption2)).foregroundStyle(.wText3)
                 Spacer()
-                Text(value.map { Fmt.percent(min(100, $0)) } ?? "—").font(.footnote.weight(.semibold)).monospacedDigit()
+                Text(value.map { Fmt.percent(min(100, $0)) } ?? "—").font(.w(.footnote, .semibold)).monospacedDigit()
             }
             Meter(value: min(1, max(0, (value ?? 0) / 100)), stops: CategoryGradient.sleep, height: 6)
                 .environment(\.layoutDirection, .leftToRight)

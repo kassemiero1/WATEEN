@@ -16,12 +16,12 @@ struct DeviceGuideView: View {
                     swatches([(Palette.recoveryHigh, "High battery: 50% to 100%"), (Palette.caution, "Medium battery: 20% to 50%"), (Palette.recoveryLow, "Low battery: less than 20%")])
                 }
                 section("Confirm your charger type", symbol: "battery.100.bolt") {
-                    Text("Wireless battery pack").font(.system(size: 17, weight: .semibold)).foregroundStyle(.wText)
+                    Text("Wireless battery pack").font(.w(17, .semibold)).foregroundStyle(.wText)
                     para("A charger you fill up separately, then slide onto the band to charge it on your wrist.")
                     para("Double tap the top of the pack to show its battery level.")
                     swatches([(Palette.recoveryHigh, "High battery: 90% to 100%"), (Palette.caution, "Medium battery: 25% to 90%"), (Palette.recoveryLow, "Low battery: less than 25%")])
                     Divider().overlay(.wSeparator).padding(.vertical, 8)
-                    Text("Basic charger").font(.system(size: 17, weight: .semibold)).foregroundStyle(.wText)
+                    Text("Basic charger").font(.w(17, .semibold)).foregroundStyle(.wText)
                     para("A wired charger with a USB-C cable. It stays plugged in while it charges the band.")
                 }
                 section("Charge your band", symbol: "bolt.fill") {
@@ -45,11 +45,11 @@ struct DeviceGuideView: View {
 
     private func section<C: View>(_ title: String, symbol: String, @ViewBuilder _ content: () -> C) -> some View {
         VStack(alignment: .leading, spacing: 14) {
-            Image(systemName: symbol).font(.system(size: 40, weight: .light)).foregroundStyle(Self.blue)
+            Image(systemName: symbol).font(.w(40, .light)).foregroundStyle(Self.blue)
                 .frame(maxWidth: .infinity).padding(.vertical, 18)
                 .background(WCardFill(), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
                 .accessibilityHidden(true)
-            Text(tr(title)).font(.system(size: 26, weight: .medium)).foregroundStyle(.wText)
+            Text(tr(title)).font(.w(26, .medium)).foregroundStyle(.wText)
                 .accessibilityAddTraits(.isHeader)
             content()
         }
@@ -57,7 +57,7 @@ struct DeviceGuideView: View {
     }
 
     private func para(_ text: String) -> some View {
-        Text(tr(text)).font(.system(size: 17)).foregroundStyle(.wText2).fixedSize(horizontal: false, vertical: true)
+        Text(tr(text)).font(.w(17)).foregroundStyle(.wText2).fixedSize(horizontal: false, vertical: true)
     }
 
     private func swatches(_ rows: [(Color, String)]) -> some View {
@@ -65,7 +65,7 @@ struct DeviceGuideView: View {
             ForEach(rows.indices, id: \.self) { i in
                 HStack(spacing: 12) {
                     RoundedRectangle(cornerRadius: 3).fill(rows[i].0).frame(width: 16, height: 10).accessibilityHidden(true)
-                    Text(tr(rows[i].1)).font(.system(size: 16)).foregroundStyle(.wText)
+                    Text(tr(rows[i].1)).font(.w(16)).foregroundStyle(.wText)
                 }
             }
         }
@@ -73,10 +73,10 @@ struct DeviceGuideView: View {
 
     private func tip(_ symbol: String, _ title: String, _ body: String) -> some View {
         HStack(alignment: .top, spacing: 16) {
-            Image(systemName: symbol).font(.system(size: 22, weight: .light)).foregroundStyle(Self.blue).frame(width: 30).accessibilityHidden(true)
+            Image(systemName: symbol).font(.w(22, .light)).foregroundStyle(Self.blue).frame(width: 30).accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 4) {
-                Text(tr(title)).font(.system(size: 17, weight: .semibold)).foregroundStyle(.wText)
-                Text(tr(body)).font(.system(size: 15)).foregroundStyle(.wText2).fixedSize(horizontal: false, vertical: true)
+                Text(tr(title)).font(.w(17, .semibold)).foregroundStyle(.wText)
+                Text(tr(body)).font(.w(15)).foregroundStyle(.wText2).fixedSize(horizontal: false, vertical: true)
             }
         }
         .accessibilityElement(children: .combine)

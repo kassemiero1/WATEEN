@@ -17,7 +17,7 @@ struct ReplayView: View {
         List {
             Section {
                 Text("Plays a recorded log through the same decoders the app uses, to check them. Nothing is sent to the band, and nothing is saved.")
-                    .font(.footnote).foregroundStyle(.wText2)
+                    .font(.w(.footnote)).foregroundStyle(.wText2)
                 Button { picking = true } label: { Label("Choose a log file", systemImage: "doc.badge.plus") }
             }
             if !ownLogs.isEmpty {
@@ -30,10 +30,10 @@ struct ReplayView: View {
             if busy { Section { ProgressView("Replaying…") } }
             if let r = result {
                 Section(name) {
-                    ForEach(r.summary, id: \.self) { Text($0).font(.footnote).monospacedDigit() }
+                    ForEach(r.summary, id: \.self) { Text($0).font(.w(.footnote)).monospacedDigit() }
                     if let f = r.first, let l = r.last {
                         Text(tr("%@ to %@", f.wDateTime, l.wTime))
-                            .font(.footnote).foregroundStyle(.wText2)
+                            .font(.w(.footnote)).foregroundStyle(.wText2)
                     }
                 }
             }

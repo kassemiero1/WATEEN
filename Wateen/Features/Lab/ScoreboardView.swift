@@ -14,7 +14,7 @@ struct ScoreboardSection: View {
     var body: some View {
         VStack(alignment: .leading, spacing: Spacing.m) {
             Text(tr("Each metric is worked out many ways (Wateen's own, NOOP's, OpenStrap's, published methods and their variations) on the same recorded nights, then checked against Whoop's numbers from your exports. After %lld nights with both, the closest one is used.", MetricBoard.autoPickNights))
-                .font(.footnote).foregroundStyle(.wText2)
+                .font(.w(.footnote)).foregroundStyle(.wText2)
                 .fixedSize(horizontal: false, vertical: true)
 
             HStack(spacing: Spacing.s) {
@@ -57,7 +57,7 @@ struct ScoreboardSection: View {
             }
             if let lastRun {
                 Text(tr("Scored %@. Whoop's numbers come from its data export, Apple Health and your screenshots.", lastRun.wTime))
-                    .font(.caption).foregroundStyle(.wText3)
+                    .font(.w(.caption)).foregroundStyle(.wText3)
             }
         }
         .task { if boards.isEmpty { run() } }
@@ -159,30 +159,30 @@ struct BoardCard: View {
                 HStack {
                     CardTitle(title: board.metric.title, symbol: board.metric.symbol, color: board.metric.tint)
                     Spacer()
-                    Text(tr("%lld with Whoop", board.whoopNights)).font(.caption).foregroundStyle(.wText2)
-                    Image(systemName: "chevron.forward").font(.caption).foregroundStyle(.wText3)
+                    Text(tr("%lld with Whoop", board.whoopNights)).font(.w(.caption)).foregroundStyle(.wText2)
+                    Image(systemName: "chevron.forward").font(.w(.caption)).foregroundStyle(.wText3)
                 }
                 if board.versions.isEmpty {
                     Text("Wateen doesn't measure this yet; Whoop's numbers are kept for later.")
-                        .font(.caption).foregroundStyle(.wText2)
+                        .font(.w(.caption)).foregroundStyle(.wText2)
                 }
                 ForEach(board.top(3, manual: BakeoffStore.manual(board.metric))) { v in
                     HStack(spacing: 6) {
                         Image(systemName: v.info.id == inUse?.id ? "checkmark.circle.fill" : "circle")
                             .foregroundStyle(v.info.id == inUse?.id ? board.metric.tint : Palette.textTertiary)
-                            .font(.caption)
-                        Text(MethodNames.display(v.info.name)).font(.caption.weight(.semibold)).foregroundStyle(.wText)
+                            .font(.w(.caption))
+                        Text(MethodNames.display(v.info.name)).font(.w(.caption, .semibold)).foregroundStyle(.wText)
                         Spacer()
-                        Text(BoardFormat.miss(v, board.metric)).font(.caption).monospacedDigit().foregroundStyle(.wText2)
+                        Text(BoardFormat.miss(v, board.metric)).font(.w(.caption)).monospacedDigit().foregroundStyle(.wText2)
                     }
                     .accessibilityElement(children: .combine)
                     .accessibilityLabel(versionA11y(v.info.name, inUse: v.info.id == inUse?.id, miss: BoardFormat.miss(v, board.metric), pairs: v.pairs))
                 }
                 if let v = board.versions.first(where: { $0.info.id == inUse?.id }), let t = BoardFormat.test(v, board.metric) {
-                    Text(t).font(.caption2).foregroundStyle(.wText2)
+                    Text(t).font(.w(.caption2)).foregroundStyle(.wText2)
                 }
                 if board.versions.count > 3 {
-                    Text(tr("%lld versions tested", board.versions.count)).font(.caption2).foregroundStyle(.wText3)
+                    Text(tr("%lld versions tested", board.versions.count)).font(.w(.caption2)).foregroundStyle(.wText3)
                 }
             }
         }
@@ -223,14 +223,14 @@ struct MetricBoardView: View {
                 ForEach(board.ranked) { v in
                     VStack(alignment: .leading, spacing: 2) {
                         HStack {
-                            Text(MethodNames.versioned(v.info.name, v.info.version)).font(.subheadline.weight(.semibold))
+                            Text(MethodNames.versioned(v.info.name, v.info.version)).font(.w(.subheadline, .semibold))
                             Spacer()
-                            Text(BoardFormat.miss(v, board.metric)).font(.caption).monospacedDigit()
+                            Text(BoardFormat.miss(v, board.metric)).font(.w(.caption)).monospacedDigit()
                         }
-                        Text(tr(v.info.note)).font(.caption).foregroundStyle(.wText2)
-                        Text(tr(v.pairs == 1 ? "%lld night compared" : "%lld nights compared", v.pairs)).font(.caption2).foregroundStyle(.wText3)
+                        Text(tr(v.info.note)).font(.w(.caption)).foregroundStyle(.wText2)
+                        Text(tr(v.pairs == 1 ? "%lld night compared" : "%lld nights compared", v.pairs)).font(.w(.caption2)).foregroundStyle(.wText3)
                         if let t = BoardFormat.test(v, board.metric) {
-                            Text(t).font(.caption2.weight(.semibold)).foregroundStyle(.wText2)
+                            Text(t).font(.w(.caption2, .semibold)).foregroundStyle(.wText2)
                         }
                     }
                 }
@@ -252,7 +252,7 @@ struct MetricBoardView: View {
                                     .foregroundStyle(.wText2)
                             }
                         }
-                        .font(.caption.weight(.semibold))
+                        .font(.w(.caption, .semibold))
                         ForEach(shown) { v in
                             if let x = n.values[v.info.id] {
                                 HStack {
@@ -260,7 +260,7 @@ struct MetricBoardView: View {
                                     Spacer()
                                     Text(BoardFormat.value(x, board.metric)).monospacedDigit()
                                 }
-                                .font(.caption)
+                                .font(.w(.caption))
                             }
                         }
                     }
@@ -446,7 +446,7 @@ struct LockRow: View {
                           symbol: lockedOn == nil ? "lock.open" : "lock.fill", color: Palette.ai)
                 Text(lockedOn.map { tr("Locked on %@. With no new Whoop numbers to check against, the versions in use stay as they were. Your own picks still apply.", $0.wDate) }
                      ?? tr("They lock in by themselves 3 days after your Whoop membership ends, so they don't drift once there's nothing to check against."))
-                    .font(.caption).foregroundStyle(.wText2)
+                    .font(.w(.caption)).foregroundStyle(.wText2)
                     .fixedSize(horizontal: false, vertical: true)
                 Button(tr(lockedOn == nil ? "Lock in now" : "Unlock")) {
                     if lockedOn == nil { BakeoffStore.lock(BakeoffStore.choice) } else { BakeoffStore.unlock() }

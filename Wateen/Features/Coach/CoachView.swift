@@ -82,10 +82,10 @@ struct CoachView: View {
                         if messages.isEmpty && CoachMemory.all.isEmpty {
                             VStack(alignment: .leading, spacing: 10) {
                                 Text("What's your main goal?").homeCaps(13)
-                                Text("Tell Coach once and it will keep it in mind in every answer.").font(.system(size: 15)).foregroundStyle(.wText2)
+                                Text("Tell Coach once and it will keep it in mind in every answer.").font(.w(15)).foregroundStyle(.wText2)
                                 FlowRow(items: goals) { text in
                                     Button { send(tr("My main goal is: %@. Remember it, and ask me one short question about what's driving it.", tr(text))) } label: {
-                                        Text(tr(text)).font(.system(size: 15, weight: .medium)).foregroundStyle(.wText)
+                                        Text(tr(text)).font(.w(15, .medium)).foregroundStyle(.wText)
                                             .padding(.horizontal, 14).padding(.vertical, 9)
                                             .overlay(Capsule().stroke(Palette.textPrimary.opacity(0.35), lineWidth: 1))
                                     }
@@ -98,7 +98,7 @@ struct CoachView: View {
                                 Text("Try asking").homeCaps(13)
                                 FlowRow(items: contextual + suggestions) { text in
                                     Button { send(tr(text)) } label: {
-                                        Text(tr(text)).font(.system(size: 15, weight: .medium)).foregroundStyle(.wText)
+                                        Text(tr(text)).font(.w(15, .medium)).foregroundStyle(.wText)
                                             .padding(.horizontal, 14).padding(.vertical, 9)
                                             .background(Palette.textPrimary.opacity(0.10), in: Capsule())
                                     }
@@ -113,24 +113,24 @@ struct CoachView: View {
                             ThinkingRow().id("thinking")
                         }
                         if let error {
-                            Text(error).font(.footnote).foregroundStyle(Palette.alert)
+                            Text(error).font(.w(.footnote)).foregroundStyle(Palette.alert)
                         }
                         Color.clear.frame(height: 1).id("bottom")
                     } else {
                         VStack(alignment: .leading, spacing: 14) {
                             Text("How Coach answers").homeCaps(13)
                             Text("Every answer is built from numbers Wateen computed on your iPhone, and each claim carries a tag:")
-                                .font(.system(size: 16)).foregroundStyle(.wText)
+                                .font(.w(16)).foregroundStyle(.wText)
                             claim(.measured, "straight from the band or your logs.")
                             claim(.estimate, "a model's best guess, like caffeine in your body.")
                             claim(.pattern, "something that repeated in your data. Likely related, not proven.")
                         }
-                        .font(.system(size: 15)).foregroundStyle(.wText2)
+                        .font(.w(15)).foregroundStyle(.wText2)
                         .padding(20).background(WCardFill(), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
                         VStack(alignment: .leading, spacing: 12) {
-                            Text("Connect your AI to switch Coach on").font(.system(size: 19, weight: .semibold)).foregroundStyle(.wText)
+                            Text("Connect your AI to switch Coach on").font(.w(19, .semibold)).foregroundStyle(.wText)
                             Text("Use your own Claude, ChatGPT or Gemini key. It stays on this iPhone.")
-                                .font(.system(size: 15)).foregroundStyle(.wText2)
+                                .font(.w(15)).foregroundStyle(.wText2)
                                 .fixedSize(horizontal: false, vertical: true)
                             NavigationLink { AISettingsView() } label: {
                                 Text("Connect AI").homeCaps(14, color: .black)
@@ -177,7 +177,7 @@ struct CoachView: View {
                     HStack(spacing: 8) {
                         WateenMarkView(size: 26)
                         Text(verbatim: connected ? assistantName : tr("Coach"))
-                            .font(.system(size: 13, weight: .semibold)).foregroundStyle(.wText)
+                            .font(.w(13, .semibold)).foregroundStyle(.wText)
                             .padding(.horizontal, 10).frame(height: 28)
                             .background(Palette.textPrimary.opacity(0.12), in: Capsule())
                     }
@@ -191,7 +191,7 @@ struct CoachView: View {
                         }
                         NavigationLink { CoachMemoryView() } label: {
                             HStack(spacing: 6) {
-                                Text("Memory").font(.system(size: 15, weight: .medium))
+                                Text("Memory").font(.w(15, .medium))
                                 Image(systemName: "lightbulb")
                             }
                         }
@@ -208,7 +208,7 @@ struct CoachView: View {
             HStack(spacing: 8) {
                 ForEach(openingChips, id: \.self) { chip in
                     Button { send(tr(openingSentence, tr(chip).lowercased())) } label: {
-                        Text(tr(chip)).font(.system(size: 15, weight: .medium)).foregroundStyle(.black)
+                        Text(tr(chip)).font(.w(15, .medium)).foregroundStyle(.black)
                             .padding(.horizontal, 16).frame(height: 40)
                             .background(Color.white, in: Capsule())
                     }
@@ -224,13 +224,13 @@ struct CoachView: View {
             TextField("Ask Wateen anything", text: $draft, axis: .vertical)
                 .lineLimit(1...4)
                 .focused($focused)
-                .font(.system(size: 16))
+                .font(.w(16))
             if !thinking && draft.isEmpty {
                 Button {
                     if dictation.listening { dictation.stop() } else { dictation.text = ""; dictation.start() }
                 } label: {
                     Image(systemName: dictation.listening ? "waveform" : "mic")
-                        .font(.system(size: 18, weight: .medium))
+                        .font(.w(18, .medium))
                         .foregroundStyle(dictation.listening ? Palette.ai : Palette.textPrimary)
                         .frame(width: 40, height: 40)
                         .symbolEffect(.variableColor, isActive: dictation.listening)
@@ -239,13 +239,13 @@ struct CoachView: View {
             }
             if thinking {
                 Button { request?.cancel() } label: {
-                    Image(systemName: "stop.fill").font(.system(size: 15, weight: .bold)).foregroundStyle(.black)
+                    Image(systemName: "stop.fill").font(.w(15, .bold)).foregroundStyle(.black)
                         .frame(width: 36, height: 36).background(Color.white, in: Circle())
                 }
                 .accessibilityLabel(tr("Stop"))
             } else if !draft.isEmpty {
                 Button { send(draft) } label: {
-                    Image(systemName: "arrow.up").font(.system(size: 15, weight: .bold))
+                    Image(systemName: "arrow.up").font(.w(15, .bold))
                         .foregroundStyle(canSend ? .black : Palette.textTertiary)
                         .frame(width: 36, height: 36).background(canSend ? Color.white : Palette.raised, in: Circle())
                 }
@@ -336,13 +336,13 @@ struct CoachBubble: View {
             VStack(alignment: .leading, spacing: 10) {
                 if mine {
                     Text(verbatim: message.text.displayDigits)
-                        .font(.system(size: 16)).foregroundStyle(.wText)
+                        .font(.w(16)).foregroundStyle(.wText)
                         .textSelection(.enabled)
                         .padding(.horizontal, 16).padding(.vertical, 11)
                         .background(Palette.textPrimary.opacity(0.12), in: RoundedRectangle(cornerRadius: 20, style: .continuous))
                 } else {
                     Text(verbatim: message.text.displayDigits)
-                        .font(.system(size: 17)).lineSpacing(5).foregroundStyle(.wText)
+                        .font(.w(17)).lineSpacing(5).foregroundStyle(.wText)
                         .textSelection(.enabled)
                         .fixedSize(horizontal: false, vertical: true)
                     HStack(spacing: 20) {
@@ -353,12 +353,12 @@ struct CoachBubble: View {
                         Button { CoachFeedback.rate(message, good: false) } label: { Image(systemName: "hand.thumbsdown") }
                             .accessibilityLabel(tr("Bad answer"))
                     }
-                    .font(.system(size: 15))
+                    .font(.w(15))
                     .foregroundStyle(.wText2)
                     .buttonStyle(.plain)
                     if message.text.hasForeignScript {
                         Label("This model mixed in another language. For better Arabic, pick another model in Settings > AI.", systemImage: "character.bubble")
-                            .font(.caption).foregroundStyle(Palette.caution)
+                            .font(.w(.caption)).foregroundStyle(Palette.caution)
                     }
                 }
             }
@@ -405,7 +405,7 @@ struct WeeklySummaryCard: View {
                         StatTile(value: Fmt.water(water), label: "water / day")
                     }
                     Text(summary(kcal: kcal, protein: protein, water: water, caffeine: caffeine, days: loggedDays))
-                        .font(.footnote).foregroundStyle(.wText2)
+                        .font(.w(.footnote)).foregroundStyle(.wText2)
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 if connected && !week.isEmpty {
@@ -512,12 +512,12 @@ struct ThinkingRow: View {
             VStack(alignment: .leading, spacing: 4) {
                 HStack(spacing: Spacing.xs) {
                     WateenSpinner(size: 22)
-                    Text(secs < 3 ? tr("Thinking…") : tr("Thinking… %lld s", secs)).font(.footnote).foregroundStyle(.wText2)
+                    Text(secs < 3 ? tr("Thinking…") : tr("Thinking… %lld s", secs)).font(.w(.footnote)).foregroundStyle(.wText2)
                         .monospacedDigit()
                 }
                 if secs >= 15 {
                     Text("The model is slow right now. It stops by itself after 45 seconds, or tap stop and try a faster model in Settings > AI.")
-                        .font(.caption).foregroundStyle(.wText3).fixedSize(horizontal: false, vertical: true)
+                        .font(.w(.caption)).foregroundStyle(.wText3).fixedSize(horizontal: false, vertical: true)
                 }
             }
         }

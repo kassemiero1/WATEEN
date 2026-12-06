@@ -90,7 +90,7 @@ struct ChatHistoryView: View {
             VStack(alignment: .leading, spacing: 12) {
                 if store.sessions.isEmpty {
                     Text("Your chats with Coach will show here.")
-                        .font(.system(size: 16)).foregroundStyle(.wText2).padding(.top, 8)
+                        .font(.w(16)).foregroundStyle(.wText2).padding(.top, 8)
                 }
                 ForEach(groups, id: \.0) { title, items in
                     Text(title).homeCaps(12, color: Palette.textSecondary).padding(.top, 14)
@@ -104,7 +104,7 @@ struct ChatHistoryView: View {
                 }
                 if !store.sessions.isEmpty {
                     Text("Chats stay on this iPhone and are included in backups. Long-press a chat to delete it.")
-                        .font(.footnote).foregroundStyle(.wText2).padding(.top, 16)
+                        .font(.w(.footnote)).foregroundStyle(.wText2).padding(.top, 16)
                     WOutlinedPill(title: "Delete all chats", color: Palette.alert) { confirmClear = true }
                         .padding(.top, 6)
                 }
@@ -137,13 +137,13 @@ struct ChatHistoryView: View {
     private func row(_ s: ChatSession) -> some View {
         HStack(spacing: 14) {
             VStack(alignment: .leading, spacing: 5) {
-                Text(s.title).font(.system(size: 17, weight: .medium)).foregroundStyle(.wText).lineLimit(2)
+                Text(s.title).font(.w(17, .medium)).foregroundStyle(.wText).lineLimit(2)
                     .multilineTextAlignment(.leading)
                 Text(tr(s.messages.count == 1 ? "%lld message" : "%lld messages", s.messages.count) + " · " + Fmt.time(s.updated))
-                    .font(.system(size: 14)).foregroundStyle(.wText2)
+                    .font(.w(14)).foregroundStyle(.wText2)
             }
             Spacer(minLength: 8)
-            Image(systemName: "chevron.forward").font(.system(size: 14, weight: .semibold)).foregroundStyle(.wText2)
+            Image(systemName: "chevron.forward").font(.w(14, .semibold)).foregroundStyle(.wText2)
                 .flipsForRightToLeftLayoutDirection(true)
         }
         .padding(.horizontal, 20).padding(.vertical, 16)

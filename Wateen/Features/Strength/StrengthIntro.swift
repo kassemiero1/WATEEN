@@ -29,7 +29,7 @@ struct StrengthIntroView: View {
             LinearGradient(colors: [Color(hex: 0x23303A), Color(hex: 0x0B0D10)], startPoint: .top, endPoint: .bottom)
                 .ignoresSafeArea()
             Image(systemName: p.symbol)
-                .font(.system(size: 150, weight: .light))
+                .font(.w(150, .light))
                 .foregroundStyle(LinearGradient(colors: [Color(hex: 0x8C9BFF), Color(hex: 0x3A3F4A)], startPoint: .top, endPoint: .bottom))
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
                 .padding(.bottom, 200)
@@ -38,16 +38,16 @@ struct StrengthIntroView: View {
                 .accessibilityHidden(true)
 
             VStack(alignment: .leading, spacing: 14) {
-                Text(tr(p.title)).font(.system(size: 30, weight: .semibold)).foregroundStyle(.white)
+                Text(tr(p.title)).font(.w(30, .semibold)).foregroundStyle(.white)
                     .fixedSize(horizontal: false, vertical: true)
-                Text(tr(p.text)).font(.system(size: 17)).foregroundStyle(.white.opacity(0.72)).lineSpacing(3)
+                Text(tr(p.text)).font(.w(17)).foregroundStyle(.white.opacity(0.72)).lineSpacing(3)
                     .fixedSize(horizontal: false, vertical: true)
                 HStack(spacing: 22) {
                     Spacer()
                     Text(tr(page == 0 ? "Get started" : page == pages.count - 1 ? "Done" : "Next")).homeCaps(14, color: .white)
                     Button(action: next) {
                         Image(systemName: page == pages.count - 1 ? "checkmark" : "arrow.forward")
-                            .font(.system(size: 24, weight: .semibold)).foregroundStyle(.white)
+                            .font(.w(24, .semibold)).foregroundStyle(.white)
                             .flipsForRightToLeftLayoutDirection(page != pages.count - 1)
                             .frame(width: 80, height: 80)
                             .background(LinearGradient(colors: CategoryGradient.ai, startPoint: .topLeading, endPoint: .bottomTrailing), in: Circle())
@@ -61,7 +61,7 @@ struct StrengthIntroView: View {
         }
         .overlay(alignment: .topLeading) {
             Button(action: done) {
-                Image(systemName: "xmark").font(.system(size: 20, weight: .semibold)).foregroundStyle(.white)
+                Image(systemName: "xmark").font(.w(20, .semibold)).foregroundStyle(.white)
                     .frame(width: 44, height: 44)
             }
             .buttonStyle(.plain)
@@ -85,7 +85,7 @@ struct StrengthCountdown: View {
         ZStack {
             LinearGradient(colors: [Color(hex: 0x62A6E6), Color(hex: 0x0088E6), Color(hex: 0x12285C)], startPoint: .top, endPoint: .bottom)
                 .ignoresSafeArea()
-            Text(verbatim: "\(n)".displayDigits).font(.system(size: 120, weight: .bold)).foregroundStyle(.white)
+            Text(verbatim: "\(n)".displayDigits).font(.w(120, .bold)).foregroundStyle(.white)
                 .contentTransition(.numericText(countsDown: true))
         }
         .accessibilityElement(children: .combine)

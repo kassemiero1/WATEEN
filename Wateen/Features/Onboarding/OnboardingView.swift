@@ -178,7 +178,7 @@ struct OnboardingView: View {
             LanguageChoice()
             DigitChoice()
             Text("Everything Wateen measures and works out stays on this iPhone.")
-                .font(.footnote).foregroundStyle(.wText3)
+                .font(.w(.footnote)).foregroundStyle(.wText3)
                 .multilineTextAlignment(.center)
         }
         // Room between the privacy line and the Get started button.
@@ -190,7 +190,7 @@ struct OnboardingView: View {
             TextField("Your first name", text: $name)
                 .textContentType(.givenName)
                 .submitLabel(.done)
-                .font(.headline)
+                .font(.w(.headline))
                 .padding(.horizontal, Spacing.m)
                 .frame(minHeight: 52)
                 .background(.wSurface, in: RoundedRectangle(cornerRadius: Radius.card, style: .continuous))
@@ -211,10 +211,10 @@ struct OnboardingView: View {
         } label: {
             VStack(spacing: Spacing.s) {
                 Image(systemName: symbol)
-                    .font(.system(size: 44, weight: .semibold))
+                    .font(.w(44, .semibold))
                     .foregroundStyle(selected ? AnyShapeStyle(CategoryGradient.diagonal(CategoryGradient.ai)) : AnyShapeStyle(Palette.textSecondary))
                     .symbolEffect(.bounce, value: selected)
-                Text(tr(title)).font(.headline).foregroundStyle(.wText)
+                Text(tr(title)).font(.w(.headline)).foregroundStyle(.wText)
             }
             .frame(maxWidth: .infinity)
             .padding(.vertical, Spacing.xl)
@@ -257,8 +257,8 @@ struct OnboardingView: View {
             HStack(spacing: Spacing.s) {
                 Image(systemName: symbol).foregroundStyle(color).frame(width: 28).accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(tr(title)).font(.subheadline.weight(.semibold)).foregroundStyle(.wText)
-                    Text(tr(detail)).font(.caption).foregroundStyle(.wText2)
+                    Text(tr(title)).font(.w(.subheadline, .semibold)).foregroundStyle(.wText)
+                    Text(tr(detail)).font(.w(.caption)).foregroundStyle(.wText2)
                 }
             }
         }
@@ -298,7 +298,7 @@ struct OnboardingView: View {
             VStack(spacing: Spacing.s) {
                 VStack(spacing: 0) {
                     HStack {
-                        Text("Activity").font(.subheadline).foregroundStyle(.wText)
+                        Text("Activity").font(.w(.subheadline)).foregroundStyle(.wText)
                         Spacer()
                         Picker("Activity", selection: $activity) {
                             ForEach(ActivityLevel.allCases) { Text(tr($0.title)).tag($0) }
@@ -308,7 +308,7 @@ struct OnboardingView: View {
                     .padding(.vertical, 4)
                     Divider().overlay(.wSeparator)
                     HStack {
-                        Text("Goal").font(.subheadline).foregroundStyle(.wText)
+                        Text("Goal").font(.w(.subheadline)).foregroundStyle(.wText)
                         Spacer()
                         Picker("Goal", selection: $weightGoal) {
                             ForEach(WeightGoal.allCases) { Text(tr($0.title)).tag($0) }
@@ -317,7 +317,7 @@ struct OnboardingView: View {
                     }
                     .padding(.vertical, 4)
                     Text(tr(weightGoal.detail))
-                        .font(.footnote).foregroundStyle(.secondary)
+                        .font(.w(.footnote)).foregroundStyle(.secondary)
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .padding(.bottom, 8)
                 }
@@ -334,7 +334,7 @@ struct OnboardingView: View {
                 .padding(.horizontal, Spacing.m)
                 .background(.wSurface, in: RoundedRectangle(cornerRadius: Radius.card, style: .continuous))
                 Text("Resting energy \(Int(target.restingKcal)) kcal (Mifflin-St Jeor), maintenance \(Int(target.maintenanceKcal)) kcal.")
-                    .font(.caption).foregroundStyle(.wText3)
+                    .font(.w(.caption)).foregroundStyle(.wText3)
             }
         }
         .onAppear {
@@ -351,7 +351,7 @@ struct OnboardingView: View {
             VStack(spacing: Spacing.m) {
                 ZStack {
                     Circle().fill(CategoryGradient.diagonal(CategoryGradient.sleep)).frame(width: 96, height: 96)
-                    Image(systemName: "heart.fill").font(.system(size: 42, weight: .semibold)).foregroundStyle(.white)
+                    Image(systemName: "heart.fill").font(.w(42, .semibold)).foregroundStyle(.white)
                         .symbolEffect(.bounce, value: healthSync)
                 }
                 .frame(maxWidth: .infinity)
@@ -385,10 +385,10 @@ struct OnboardingView: View {
                 .buttonStyle(.wSecondary)
                 .disabled(healthSync || healthBusy)
                 if let healthNote {
-                    Text(tr(healthNote)).font(.footnote).foregroundStyle(.wText2).multilineTextAlignment(.center)
+                    Text(tr(healthNote)).font(.w(.footnote)).foregroundStyle(.wText2).multilineTextAlignment(.center)
                 }
                 Text("Water, caffeine and meal calories and macros go to Health as you log them.")
-                    .font(.caption).foregroundStyle(.wText3).multilineTextAlignment(.center)
+                    .font(.w(.caption)).foregroundStyle(.wText3).multilineTextAlignment(.center)
             }
         }
     }
@@ -407,9 +407,9 @@ struct OnboardingView: View {
 
     private func stepperRow<S: View>(_ title: String, _ value: String, @ViewBuilder stepper: () -> S) -> some View {
         HStack {
-            Text(tr(title)).font(.subheadline).foregroundStyle(.wText)
+            Text(tr(title)).font(.w(.subheadline)).foregroundStyle(.wText)
             Spacer()
-            Text(value.displayDigits).font(.subheadline.weight(.semibold)).monospacedDigit().foregroundStyle(.wText)
+            Text(value.displayDigits).font(.w(.subheadline, .semibold)).monospacedDigit().foregroundStyle(.wText)
                 .contentTransition(.numericText())
             stepper()
         }
@@ -432,13 +432,13 @@ struct OnboardingView: View {
             Spacer()
             ZStack {
                 Circle().fill(CategoryGradient.diagonal(CategoryGradient.recovery)).frame(width: 96, height: 96)
-                Image(systemName: "checkmark").font(.system(size: 40, weight: .bold)).foregroundStyle(.white)
+                Image(systemName: "checkmark").font(.w(40, .bold)).foregroundStyle(.white)
                     .symbolEffect(.bounce, value: step == .done)
             }
             .accessibilityHidden(true)
-            Text("You're set").font(.largeTitle.bold()).foregroundStyle(.wText)
+            Text("You're set").font(.w(.largeTitle, .bold)).foregroundStyle(.wText)
             Text("Wear the band tonight. Your first recovery score comes tomorrow morning.")
-                .font(.headline).foregroundStyle(.wText2)
+                .font(.w(.headline)).foregroundStyle(.wText2)
                 .multilineTextAlignment(.center)
             Spacer()
         }
@@ -448,8 +448,8 @@ struct OnboardingView: View {
     private func stepLayout<C: View>(title: String, subtitle: String, @ViewBuilder content: () -> C) -> some View {
         VStack(alignment: .leading, spacing: Spacing.l) {
             VStack(alignment: .leading, spacing: Spacing.xs) {
-                Text(tr(title)).font(.largeTitle.bold()).foregroundStyle(.wText).accessibilityAddTraits(.isHeader)
-                Text(tr(subtitle)).font(.subheadline).foregroundStyle(.wText2).fixedSize(horizontal: false, vertical: true)
+                Text(tr(title)).font(.w(.largeTitle, .bold)).foregroundStyle(.wText).accessibilityAddTraits(.isHeader)
+                Text(tr(subtitle)).font(.w(.subheadline)).foregroundStyle(.wText2).fixedSize(horizontal: false, vertical: true)
             }
             .padding(.top, Spacing.xl)
             content()
@@ -488,14 +488,14 @@ struct WelcomeLockup: View {
                     .mask { InkWipe(progress: ink) }
                     .accessibilityLabel(tr("Wateen"))
                 Text("WATEEN")
-                    .font(.system(size: 13, weight: .semibold))
+                    .font(.w(13, .semibold))
                     .tracking(13 * 0.32)
                     .foregroundStyle(.wText2)
                     .opacity(latin ? 1 : 0)
                     .offset(y: latin ? 0 : 8)
                     .accessibilityHidden(true)
                 Text("Understand your body. Own your day.")
-                    .font(.headline).foregroundStyle(.wText2)
+                    .font(.w(.headline)).foregroundStyle(.wText2)
                     .multilineTextAlignment(.center)
                     .opacity(tagline ? 1 : 0)
                     .offset(y: tagline ? 0 : 8)
@@ -607,7 +607,7 @@ struct DigitChoice: View {
         if AppLanguage.resolved(raw: languageRaw) == .arabic {
             let current = AppDigits(rawValue: raw) ?? .western
             VStack(spacing: Spacing.xs) {
-                Text(tr("Numbers")).font(.footnote.weight(.semibold)).foregroundStyle(.wText2)
+                Text(tr("Numbers")).font(.w(.footnote, .semibold)).foregroundStyle(.wText2)
                 HStack(spacing: 4) {
                     ForEach(AppDigits.allCases) { d in
                         Button {
@@ -615,7 +615,7 @@ struct DigitChoice: View {
                         } label: {
                             // Verbatim: the sample shows its own digits whatever is chosen.
                             Text(verbatim: d.sample)
-                                .font(.subheadline.weight(.semibold)).monospacedDigit()
+                                .font(.w(.subheadline, .semibold)).monospacedDigit()
                                 .foregroundStyle(current == d ? Palette.onInk : Palette.textSecondary)
                                 .frame(minWidth: 72, minHeight: 36)
                                 .background(current == d ? Palette.ink : .clear, in: Capsule())
@@ -646,7 +646,7 @@ struct LanguageChoice: View {
                     withAnimation(.spring(response: 0.35, dampingFraction: 0.8)) { AppLanguage.current = lang }
                 } label: {
                     Text(verbatim: lang.nativeName)
-                        .font(.subheadline.weight(.semibold))
+                        .font(.w(.subheadline, .semibold))
                         .foregroundStyle(current == lang ? Palette.onInk : Palette.textSecondary)
                         .frame(minWidth: 96, minHeight: 40)
                         .background(current == lang ? Palette.ink : .clear, in: Capsule())

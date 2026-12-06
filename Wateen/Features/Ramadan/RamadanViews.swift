@@ -66,18 +66,18 @@ struct RamadanCard: View {
                     Text(Fmt.duration(minutes: Double(h * 60 + m))).metric(MetricSize.card).foregroundStyle(.wText)
                         .contentTransition(.numericText())
                     Text(tr(day.state == .fasting ? "to iftar" : "until suhoor ends"))
-                        .font(.subheadline).foregroundStyle(.wText2)
+                        .font(.w(.subheadline)).foregroundStyle(.wText2)
                 }
                 if let p = day.progress {
                     Meter(value: p, stops: CategoryGradient.ai, height: 8)
                     Text(tr("Iftar at %@.", day.iftar.wTime))
-                        .font(.footnote).foregroundStyle(.wText2)
+                        .font(.w(.footnote)).foregroundStyle(.wText2)
                 } else {
                     let need = max(0, waterGoal - waterToday)
                     Text(need > 0
                          ? tr("Suhoor ends at %@. About %@ of water to go, spread across the evening.", day.fastStart.wTime, Fmt.water(need))
                          : tr("Suhoor ends at %@. Water goal reached.", day.fastStart.wTime))
-                        .font(.footnote).foregroundStyle(.wText2)
+                        .font(.w(.footnote)).foregroundStyle(.wText2)
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 Button {
@@ -94,7 +94,7 @@ struct RamadanCard: View {
                 .disabled(!onLockScreen && !LiveActivities.enabled)
                 if !LiveActivities.enabled {
                     Text("Turn on Live Activities for Wateen in the iPhone's Settings to show this on the Lock Screen.")
-                        .font(.caption).foregroundStyle(.wText3)
+                        .font(.w(.caption)).foregroundStyle(.wText3)
                 }
             }
         }

@@ -28,7 +28,7 @@ struct AlarmView: View {
     var body: some View {
         Screen(title: "Alarm", glow: .sleep) {
             Text("A silent alarm on your wrist. Only you feel it.")
-                .font(.footnote.weight(.semibold)).foregroundStyle(.wText2)
+                .font(.w(.footnote, .semibold)).foregroundStyle(.wText2)
                 .padding(.top, -Spacing.xxs)
 
             Card {
@@ -42,7 +42,7 @@ struct AlarmView: View {
                         .frame(maxWidth: .infinity)
                         .accessibilityLabel(tr("Time"))
                         .opacity(isOn || phoneOn ? 1 : 0.45)
-                    Text(tr(nextLine)).font(.footnote).foregroundStyle(.wText2).contentTransition(.opacity)
+                    Text(tr(nextLine)).font(.w(.footnote)).foregroundStyle(.wText2).contentTransition(.opacity)
                 }
             }
 
@@ -54,7 +54,7 @@ struct AlarmView: View {
                         withAnimation(.snappy) { dayMask ^= (1 << day) }
                     } label: {
                         Text(Fmt.calendar.veryShortWeekdaySymbols[day - 1])
-                            .font(.subheadline.weight(.semibold))
+                            .font(.w(.subheadline, .semibold))
                             .frame(maxWidth: .infinity, minHeight: 40)
                             .foregroundStyle(on ? Palette.onInk : Palette.textPrimary)
                             .background(on ? Palette.sleep : Palette.raised, in: Circle())
@@ -66,7 +66,7 @@ struct AlarmView: View {
             }
             .sensoryFeedback(.selection, trigger: dayMask)
             Text(tr(dayMask == 0 ? "No days picked: it rings once." : "Wateen re-arms the band for each picked day."))
-                .font(.caption).foregroundStyle(.wText3)
+                .font(.w(.caption)).foregroundStyle(.wText3)
 
             SectionHeader("Vibration")
             Card {
@@ -84,7 +84,7 @@ struct AlarmView: View {
                     .buttonStyle(SecondaryButtonStyle())
                     .disabled(testing)
                     if let status {
-                        Text(tr(status)).font(.footnote).foregroundStyle(.wText2)
+                        Text(tr(status)).font(.w(.footnote)).foregroundStyle(.wText2)
                             .transition(.opacity)
                     }
                 }
@@ -95,25 +95,25 @@ struct AlarmView: View {
                 VStack(alignment: .leading, spacing: Spacing.s) {
                     Toggle(isOn: $phoneOn.animation(.snappy)) {
                         Label("Also ring the iPhone", systemImage: "iphone.radiowaves.left.and.right")
-                            .font(.subheadline.weight(.semibold))
+                            .font(.w(.subheadline, .semibold))
                     }
                     .tint(Palette.sleep)
                     Toggle(isOn: $breathCheck) {
                         VStack(alignment: .leading, spacing: 2) {
-                            Text("Breathing check to stop").font(.subheadline.weight(.semibold))
+                            Text("Breathing check to stop").font(.w(.subheadline, .semibold))
                             Text(tr("Three slow breaths in Wateen. Until then it rings again every 3 minutes."))
-                                .font(.caption).foregroundStyle(.wText2)
+                                .font(.w(.caption)).foregroundStyle(.wText2)
                         }
                     }
                     .tint(Palette.sleep)
                     .disabled(!phoneOn)
                     if let phoneStatus {
-                        Text(tr(phoneStatus)).font(.footnote).foregroundStyle(.wText2)
+                        Text(tr(phoneStatus)).font(.w(.footnote)).foregroundStyle(.wText2)
                     }
                     Button("Try the breathing check") {
                         UserDefaults.standard.set(true, forKey: SettingsKey.pendingBreathCheck)
                     }
-                    .font(.footnote.weight(.semibold))
+                    .font(.w(.footnote, .semibold))
                 }
             }
 

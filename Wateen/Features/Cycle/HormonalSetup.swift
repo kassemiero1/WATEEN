@@ -107,7 +107,7 @@ struct HormonalSetupView: View {
     private var topBar: some View {
         HStack {
             Button { back() } label: {
-                Image(systemName: page == .intro ? "xmark" : "chevron.backward").font(.system(size: 18, weight: .semibold))
+                Image(systemName: page == .intro ? "xmark" : "chevron.backward").font(.w(18, .semibold))
                     .foregroundStyle(.wText).frame(width: 44, height: 44)
                     .flipsForRightToLeftLayoutDirection(page != .intro)
             }
@@ -143,7 +143,7 @@ struct HormonalSetupView: View {
             title("Feel in tune with your body")
             para("Insights aligned with your cycle and its hormonal changes, so you can work with your body, not against it.")
         case .privacy:
-            Image(systemName: "lock.shield").font(.system(size: 64, weight: .light)).foregroundStyle(CyclePhaseColor.picked)
+            Image(systemName: "lock.shield").font(.w(64, .light)).foregroundStyle(CyclePhaseColor.picked)
                 .frame(maxWidth: .infinity).padding(.vertical, 40)
             title("You control your data")
             para("Your cycle data stays on this iPhone and in your own backups. Coach, through the AI you connected, sees only your cycle day and phase, and only while Hormonal insights is on. You can turn it off or delete what you logged anytime.")
@@ -213,7 +213,7 @@ struct HormonalSetupView: View {
                      ("Ovulatory", CyclePhaseColor.ovulatory), ("Luteal", CyclePhaseColor.luteal)], id: \.0) { name, color in
                 HStack(spacing: 10) {
                     Circle().fill(color).frame(width: 10, height: 10)
-                    Text(tr(name)).font(.system(size: 15)).foregroundStyle(.wText)
+                    Text(tr(name)).font(.w(15)).foregroundStyle(.wText)
                 }
             }
         }
@@ -245,7 +245,7 @@ struct HormonalSetupView: View {
                             .stroke(CyclePhaseColor.picked, style: StrokeStyle(lineWidth: 3, lineCap: .round))
                             .rotationEffect(.degrees(-90))
                         Image(systemName: page == .symptoms ? "checkmark" : "arrow.forward")
-                            .font(.system(size: 20, weight: .semibold)).foregroundStyle(.wText)
+                            .font(.w(20, .semibold)).foregroundStyle(.wText)
                             .flipsForRightToLeftLayoutDirection(page != .symptoms)
                     }
                     .frame(width: 64, height: 64).contentShape(Circle())
@@ -289,12 +289,12 @@ struct HormonalSetupView: View {
     // MARK: Pieces
 
     private func title(_ t: String) -> some View {
-        Text(tr(t)).font(.system(size: 28, weight: .semibold)).foregroundStyle(.wText)
+        Text(tr(t)).font(.w(28, .semibold)).foregroundStyle(.wText)
             .fixedSize(horizontal: false, vertical: true)
     }
 
     private func para(_ t: String) -> some View {
-        Text(tr(t)).font(.system(size: 16)).foregroundStyle(.wText2).lineSpacing(3)
+        Text(tr(t)).font(.w(16)).foregroundStyle(.wText2).lineSpacing(3)
             .fixedSize(horizontal: false, vertical: true)
     }
 
@@ -314,7 +314,7 @@ struct HormonalSetupView: View {
 
     private func chip(_ t: String, on: Bool, action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            Text(t).font(.system(size: 15, weight: .medium))
+            Text(t).font(.w(15, .medium))
                 .foregroundStyle(on ? .black : Palette.textPrimary)
                 .padding(.horizontal, 16).padding(.vertical, 11)
                 .background(on ? CyclePhaseColor.picked : wSettingsFill, in: Capsule())

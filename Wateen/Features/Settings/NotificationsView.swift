@@ -45,7 +45,7 @@ struct NotificationsView<Extra: View>: View {
             ToolbarItem(placement: .principal) { Text("Notifications").homeCaps(15) }
             if modal {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button { dismiss() } label: { Image(systemName: "xmark").font(.system(size: 17, weight: .semibold)) }
+                    Button { dismiss() } label: { Image(systemName: "xmark").font(.w(17, .semibold)) }
                         .accessibilityLabel(tr("Close"))
                 }
             }
@@ -74,7 +74,7 @@ struct NotificationsView<Extra: View>: View {
         VStack(alignment: .leading, spacing: 14) {
             Toggle(isOn: isOn) { Text(tr(title)).homeCaps(14) }
                 .tint(Palette.recoveryHigh)
-            Text(tr(note)).font(.system(size: 15)).foregroundStyle(.wText2)
+            Text(tr(note)).font(.w(15)).foregroundStyle(.wText2)
                 .fixedSize(horizontal: false, vertical: true)
         }
     }
@@ -94,7 +94,7 @@ private struct SmartRow: View {
         VStack(alignment: .leading, spacing: 14) {
             Toggle(isOn: $on) { Text(tr(kind.title)).homeCaps(14) }
                 .tint(Palette.recoveryHigh)
-            Text(tr(kind.note)).font(.system(size: 15)).foregroundStyle(.wText2)
+            Text(tr(kind.note)).font(.w(15)).foregroundStyle(.wText2)
                 .fixedSize(horizontal: false, vertical: true)
         }
         .onChange(of: on) { _, isOn in

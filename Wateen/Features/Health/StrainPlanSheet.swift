@@ -24,14 +24,14 @@ struct StrainPlanSheet: View {
                         VStack(spacing: Spacing.s) {
                             HStack(alignment: .lastTextBaseline) {
                                 VStack(alignment: .leading) {
-                                    Text("Now").font(.caption).foregroundStyle(.wText2)
+                                    Text("Now").font(.w(.caption)).foregroundStyle(.wText2)
                                     Text(Fmt.decimal(now)).metric(MetricSize.card).foregroundStyle(.wText2)
                                 }
                                 Spacer()
                                 Image(systemName: "arrow.forward").foregroundStyle(.wText3)
                                 Spacer()
                                 VStack(alignment: .trailing) {
-                                    Text("After this workout").font(.caption).foregroundStyle(.wText2)
+                                    Text("After this workout").font(.w(.caption)).foregroundStyle(.wText2)
                                     Text(Fmt.decimal(after)).metric(MetricSize.hero).foregroundStyle(Palette.activity)
                                         .contentTransition(.numericText(value: after))
                                         .animation(.snappy, value: after)
@@ -39,7 +39,7 @@ struct StrainPlanSheet: View {
                             }
                             if let target {
                                 Text(verdict(after, target))
-                                    .font(.footnote).foregroundStyle(.wText2)
+                                    .font(.w(.footnote)).foregroundStyle(.wText2)
                                     .frame(maxWidth: .infinity, alignment: .leading)
                             }
                         }
@@ -48,22 +48,22 @@ struct StrainPlanSheet: View {
                         VStack(alignment: .leading, spacing: Spacing.s) {
                             LabeledContent(tr("Length"), value: Fmt.minutes(minutes))
                             Slider(value: $minutes, in: 10...180, step: 5).tint(Palette.activity)
-                            Text("Effort").font(.subheadline)
+                            Text("Effort").font(.w(.subheadline))
                             Picker("Effort", selection: $zone) {
                                 ForEach(0..<5) { Text(tr("Zone %lld", $0 + 1)).tag($0) }
                             }
                             .pickerStyle(.segmented)
-                            Text(tr(zoneHint(zone))).font(.caption).foregroundStyle(.wText2)
+                            Text(tr(zoneHint(zone))).font(.w(.caption)).foregroundStyle(.wText2)
                         }
                     }
                     if let target, let need = StrainPlanner.minutesToReach(target.lowerBound, currentTrimp: trimp, zone: zone, female: female) {
                         Text(tr("To reach today's target you need about %@ in zone %lld.", Fmt.minutes(need), zone + 1))
-                            .font(.footnote).foregroundStyle(.wText2)
+                            .font(.w(.footnote)).foregroundStyle(.wText2)
                     }
                     HStack(alignment: .firstTextBaseline, spacing: Spacing.xs) {
                         ClaimChip(kind: .estimate)
                         Text("Assumes steady effort in the middle of the zone. Real strain comes from your heart rate during the workout.")
-                            .font(.caption).foregroundStyle(.wText3)
+                            .font(.w(.caption)).foregroundStyle(.wText3)
                     }
                 }
                 .padding(Spacing.l)

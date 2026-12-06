@@ -29,8 +29,8 @@ struct AIConnectPanel: View {
                 ForEach(AIProvider.allCases) { p in
                     Button { select(p) } label: {
                         VStack(spacing: 4) {
-                            Image(systemName: icon(p)).font(.title3.weight(.semibold))
-                            Text(tr(p.title)).font(.caption.weight(.semibold)).lineLimit(1).minimumScaleFactor(0.8)
+                            Image(systemName: icon(p)).font(.w(.title3, .semibold))
+                            Text(tr(p.title)).font(.w(.caption, .semibold)).lineLimit(1).minimumScaleFactor(0.8)
                         }
                         .frame(maxWidth: .infinity, minHeight: 64)
                         .foregroundStyle(provider == p ? Palette.onInk : Palette.textPrimary)
@@ -83,7 +83,7 @@ struct AIConnectPanel: View {
             if provider == .compatible {
                 Button { showModels = true } label: {
                     Label("Browse models", systemImage: "list.bullet.rectangle")
-                        .font(.footnote.weight(.semibold))
+                        .font(.w(.footnote, .semibold))
                 }
                 .buttonStyle(.plain)
                 .foregroundStyle(.wBrand)
@@ -99,7 +99,7 @@ struct AIConnectPanel: View {
             if let url = provider.keyURL {
                 Button { openURL(url) } label: {
                     Label(tr("Get an API key from %@", provider.company), systemImage: "arrow.up.right.square")
-                        .font(.footnote.weight(.semibold))
+                        .font(.w(.footnote, .semibold))
                 }
                 .buttonStyle(.plain)
                 .foregroundStyle(.wBrand)
@@ -129,7 +129,7 @@ struct AIConnectPanel: View {
                     }
                 }
             }
-            .font(.footnote.weight(.semibold))
+            .font(.w(.footnote, .semibold))
             .transition(.opacity)
 
             if connected {
@@ -140,11 +140,11 @@ struct AIConnectPanel: View {
                     connected = false
                     status = nil
                 }
-                .font(.footnote.weight(.semibold))
+                .font(.w(.footnote, .semibold))
             }
 
             Text(tr("Your key is stored in this iPhone's Keychain and only sent to %@. Coach sends your logged numbers with each question; you pay the provider for what you use.", provider == .compatible ? tr("the address above") : provider.company))
-                .font(.caption).foregroundStyle(.wText3)
+                .font(.w(.caption)).foregroundStyle(.wText3)
                 .fixedSize(horizontal: false, vertical: true)
         }
         .animation(.snappy, value: status)
@@ -265,9 +265,9 @@ struct ModelBrowser: View {
                         } label: {
                             VStack(alignment: .leading, spacing: 2) {
                                 HStack(spacing: 6) {
-                                    Text(m.name).font(.subheadline.weight(.semibold)).foregroundStyle(.wText)
+                                    Text(m.name).font(.w(.subheadline, .semibold)).foregroundStyle(.wText)
                                     if Self.goodAtArabic(m.id) {
-                                        Text("Good at Arabic").font(.caption2.weight(.semibold)).foregroundStyle(Palette.recovery)
+                                        Text("Good at Arabic").font(.w(.caption2, .semibold)).foregroundStyle(Palette.recovery)
                                             .padding(.horizontal, 6).padding(.vertical, 2)
                                             .background(Palette.recovery.opacity(0.15), in: Capsule())
                                     }
@@ -302,7 +302,7 @@ struct AISettingsView: View {
     var body: some View {
         Screen(title: "AI", glow: .coach) {
             Text("Bring your own AI. Wateen works with Claude, ChatGPT, Gemini, or any OpenAI-compatible service.")
-                .font(.footnote.weight(.semibold)).foregroundStyle(.wText2)
+                .font(.w(.footnote, .semibold)).foregroundStyle(.wText2)
                 .padding(.top, -Spacing.xs)
             Card { AIConnectPanel() }
         }

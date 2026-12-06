@@ -1,8 +1,74 @@
 import SwiftUI
 
-// MARK: - Type scale (Atmosphere)
+// MARK: - WHOOP's type (6 Dec 2026)
 //
-// SF Pro throughout, tabular numbers on every value, Dynamic Type everywhere.
+// WHOOP sets labels and text in Proxima Nova and numbers in DIN. Both are paid
+// fonts, so Wateen ships the closest free ones (SIL Open Font License, files in
+// Resources/Fonts): Figtree for labels and text, Barlow for numbers and times.
+// Arabic keeps the system Arabic font: neither has Arabic letters.
+
+extension Font {
+    /// Labels and text (WHOOP's Proxima Nova). Same size as `.system(size:)`: no Dynamic Type scaling.
+    static func w(_ size: CGFloat, _ weight: Font.Weight = .regular) -> Font {
+        if AppLanguage.isArabic { return .system(size: size, weight: weight) }
+        let face: String
+        switch weight {
+        case .heavy, .black: face = "Figtree-ExtraBold"
+        case .bold: face = "Figtree-Bold"
+        case .semibold: face = "Figtree-SemiBold"
+        case .medium: face = "Figtree-Medium"
+        default: face = "Figtree-Regular"
+        }
+        return .custom(face, fixedSize: size)
+    }
+
+    /// A Dynamic Type text style (.footnote, .headline…) in WHOOP's text face; scales like the system style.
+    static func w(_ style: Font.TextStyle, _ weight: Font.Weight? = nil) -> Font {
+        let size: CGFloat
+        var base: Font.Weight = .regular
+        switch style {
+        case .largeTitle: size = 34
+        case .title: size = 28
+        case .title2: size = 22
+        case .title3: size = 20
+        case .headline: size = 17; base = .semibold
+        case .callout: size = 16
+        case .subheadline: size = 15
+        case .footnote: size = 13
+        case .caption: size = 12
+        case .caption2: size = 11
+        default: size = 17
+        }
+        let wt = weight ?? base
+        if AppLanguage.isArabic { return .system(style, weight: wt) }
+        let face: String
+        switch wt {
+        case .heavy, .black: face = "Figtree-ExtraBold"
+        case .bold: face = "Figtree-Bold"
+        case .semibold: face = "Figtree-SemiBold"
+        case .medium: face = "Figtree-Medium"
+        default: face = "Figtree-Regular"
+        }
+        return .custom(face, size: size, relativeTo: style)
+    }
+
+    /// Numbers and times (WHOOP's DIN): scores, values, clock times.
+    static func wNum(_ size: CGFloat, _ weight: Font.Weight = .regular) -> Font {
+        if AppLanguage.isArabic { return .system(size: size, weight: weight) }
+        let face: String
+        switch weight {
+        case .bold, .heavy, .black: face = "Barlow-Bold"
+        case .semibold: face = "Barlow-SemiBold"
+        case .medium: face = "Barlow-Medium"
+        default: face = "Barlow-Regular"
+        }
+        return .custom(face, fixedSize: size)
+    }
+}
+
+// MARK: - Type scale
+//
+// Tabular numbers on every value.
 // Hero metric: Display 46 bold, -3% tracking. Card metric: 28 bold.
 // Section: 20 bold. Label: 13 semibold. Color comes from the data, not the type.
 
@@ -35,8 +101,8 @@ struct MetricText: ViewModifier {
     init(size: CGFloat) { _size = ScaledMetric(wrappedValue: size, relativeTo: .largeTitle) }
     func body(content: Content) -> some View {
         content
-            .font(.system(size: size, weight: .bold))
-            .tracking(-0.03 * size)
+            .font(.wNum(size, .bold))
+            .tracking(-0.01 * size)
             .monospacedDigit()
             .lineLimit(1)
             .minimumScaleFactor(0.6)
@@ -48,7 +114,7 @@ struct CapsLabel: ViewModifier {
     var color: Color = Palette.textSecondary
     func body(content: Content) -> some View {
         content
-            .font(.caption.weight(.bold))
+            .font(.w(12, .bold))
             .tracking(1.1)
             // Arabic has no capitals; leave brand names inside it (Apple Health) as written.
             .textCase(AppLanguage.isArabic ? nil : .uppercase)
@@ -60,7 +126,7 @@ struct CapsLabel: ViewModifier {
 struct SectionTitle: ViewModifier {
     func body(content: Content) -> some View {
         content
-            .font(.system(size: 22, weight: .semibold))
+            .font(.w(22, .semibold))
             .foregroundStyle(.wText)
             .accessibilityAddTraits(.isHeader)
     }
@@ -79,7 +145,7 @@ struct TrackedCaps: ViewModifier {
     var color: Color = Palette.textPrimary
     func body(content: Content) -> some View {
         content
-            .font(.system(size: AppLanguage.isArabic ? size + 1.5 : size, weight: .bold))
+            .font(.w(AppLanguage.isArabic ? size + 1.5 : size, .bold))
             .tracking(AppLanguage.isArabic ? 0 : size * 0.12)
             // Arabic has no capitals; leave brand names inside it (Apple Health) as written.
             .textCase(AppLanguage.isArabic ? nil : .uppercase)

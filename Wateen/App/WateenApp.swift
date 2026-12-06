@@ -27,6 +27,8 @@ struct WateenApp: App {
                 RootView()
                 #endif
             }
+                // WHOOP's text face for any text that doesn't set its own (Typography.swift).
+                .font(.w(.body))
                 .tint(.wBrand)
                 // Live switch: SwiftUI text, layout direction and formats follow the
                 // in-app choice right away; iOS-level strings follow on next launch.
@@ -133,8 +135,8 @@ struct Dock: View {
                         if reduceMotion { tab = item.0 } else { withAnimation(.snappy(duration: 0.25)) { tab = item.0 } }
                     } label: {
                         VStack(spacing: 3) {
-                            Image(systemName: item.2).font(.system(size: 19, weight: on ? .semibold : .regular))
-                            Text(tr(item.1)).font(.system(size: 10, weight: .medium)).lineLimit(1).minimumScaleFactor(0.7)
+                            Image(systemName: item.2).font(.w(19, on ? .semibold : .regular))
+                            Text(tr(item.1)).font(.w(10, .medium)).lineLimit(1).minimumScaleFactor(0.7)
                         }
                         .foregroundStyle(on ? Palette.textPrimary : Palette.textSecondary)
                         .frame(maxWidth: .infinity, minHeight: 50)

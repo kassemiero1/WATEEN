@@ -45,7 +45,7 @@ struct StrainTargetView: View {
         VStack(spacing: 0) {
             HStack {
                 Button { info = true } label: {
-                    Image(systemName: "questionmark.circle").font(.system(size: 24, weight: .light)).foregroundStyle(.wText2)
+                    Image(systemName: "questionmark.circle").font(.w(24, .light)).foregroundStyle(.wText2)
                         .frame(width: 44, height: 44)
                 }
                 .buttonStyle(.plain)
@@ -64,7 +64,7 @@ struct StrainTargetView: View {
                           tick: target.map { ($0.lowerBound + $0.upperBound) / 2 / 21 }) {
                         VStack(spacing: 10) {
                             Text("Activity strain").homeCaps(14)
-                            Text(strain.map { Fmt.decimal($0) } ?? "– – –").font(.system(size: 54, weight: .bold)).monospacedDigit()
+                            Text(strain.map { Fmt.decimal($0) } ?? "– – –").font(.wNum(54, .bold)).monospacedDigit()
                                 .foregroundStyle(.wText)
                             Text(tr(target.map { StrainTarget.state(strain: strain ?? 0, target: $0).rawValue } ?? "No target"))
                                 .homeCaps(14, color: Palette.textSecondary)
@@ -76,7 +76,7 @@ struct StrainTargetView: View {
                     HStack(alignment: .top, spacing: 16) {
                         WateenMarkView(size: 38)
                         Text(message(recovery: recovery, target: target))
-                            .font(.system(size: 18, weight: .medium)).foregroundStyle(.wText)
+                            .font(.w(18, .medium)).foregroundStyle(.wText)
                             .fixedSize(horizontal: false, vertical: true)
                         Spacer(minLength: 0)
                     }

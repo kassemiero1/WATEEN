@@ -117,20 +117,20 @@ struct ActivitiesCard: View {
     private func row(title: String, detail: String, trailing: String?, symbol: String) -> some View {
         HStack(spacing: Spacing.s) {
             Image(systemName: symbol)
-                .font(.body.weight(.semibold))
+                .font(.w(.body, .semibold))
                 .foregroundStyle(Palette.activity)
                 .frame(width: 40, height: 40)
                 .background(Palette.raised, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 2) {
-                Text(tr(title)).font(.subheadline.weight(.semibold)).foregroundStyle(.wText)
-                Text(detail).font(.caption).foregroundStyle(.wText2)
+                Text(tr(title)).font(.w(.subheadline, .semibold)).foregroundStyle(.wText)
+                Text(detail).font(.w(.caption)).foregroundStyle(.wText2)
             }
             Spacer()
             if let trailing {
                 VStack(alignment: .trailing, spacing: 0) {
                     Text(trailing).font(.system(.title3, design: .rounded).weight(.bold)).monospacedDigit().foregroundStyle(.wText)
-                    Text(tr("strain")).font(.caption2).foregroundStyle(.wText2)
+                    Text(tr("strain")).font(.w(.caption2)).foregroundStyle(.wText2)
                 }
             }
         }
@@ -164,21 +164,21 @@ struct AddActivitySheet: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 22) {
                     HStack(alignment: .top, spacing: 14) {
-                        Image(systemName: "waveform.path.ecg.rectangle").font(.system(size: 20)).foregroundStyle(Color(hex: 0x6FA8DC))
+                        Image(systemName: "waveform.path.ecg.rectangle").font(.w(20)).foregroundStyle(Color(hex: 0x6FA8DC))
                             .accessibilityHidden(true)
                         Text("Wateen works out this activity's Strain from your band's heart rate for that time.")
-                            .font(.system(size: 15)).foregroundStyle(Color(hex: 0x6FA8DC)).fixedSize(horizontal: false, vertical: true)
+                            .font(.w(15)).foregroundStyle(Color(hex: 0x6FA8DC)).fixedSize(horizontal: false, vertical: true)
                     }
                     .padding(18).frame(maxWidth: .infinity, alignment: .leading)
                     .background(Color(hex: 0x6FA8DC).opacity(0.14), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
 
                     NavigationLink { ActivityTypePicker(selection: $type) } label: {
                         HStack(spacing: 18) {
-                            Image(systemName: ActivityType.find(type)?.symbol ?? "figure.stand").font(.system(size: 24))
+                            Image(systemName: ActivityType.find(type)?.symbol ?? "figure.stand").font(.w(24))
                                 .foregroundStyle(.wText2).frame(width: 34).accessibilityHidden(true)
                             Text(ActivityType.find(type).map { tr($0.name) } ?? tr("Select activity")).homeCaps(14)
                             Spacer()
-                            Image(systemName: "chevron.forward").font(.system(size: 15, weight: .semibold)).foregroundStyle(.wText)
+                            Image(systemName: "chevron.forward").font(.w(15, .semibold)).foregroundStyle(.wText)
                                 .flipsForRightToLeftLayoutDirection(true)
                         }
                         .padding(.horizontal, 20).frame(minHeight: 64)
@@ -193,15 +193,15 @@ struct AddActivitySheet: View {
                     VStack(spacing: 14) {
                         WDatePicker("Start time", selection: $start, maximum: Date.now, mode: .dateAndTime)
                         WDatePicker("End time", selection: end, mode: .dateAndTime)
-                        Text(Fmt.duration(minutes: minutes)).font(.system(size: 14)).foregroundStyle(.wText2)
+                        Text(Fmt.duration(minutes: minutes)).font(.w(14)).foregroundStyle(.wText2)
                             .frame(maxWidth: .infinity, alignment: .trailing)
                     }
-                    .font(.system(size: 17)).foregroundStyle(.wText)
+                    .font(.w(17)).foregroundStyle(.wText)
                     .padding(.horizontal, 4)
 
                     section("Location")
                     VStack(alignment: .leading, spacing: 12) {
-                        Text("Where did you wear your band?").font(.system(size: 17)).foregroundStyle(.wText)
+                        Text("Where did you wear your band?").font(.w(17)).foregroundStyle(.wText)
                         Menu {
                             Picker(tr("Band worn on"), selection: $wear) {
                                 ForEach(WearLocation.allCases) { Text(tr($0.title)).tag($0) }
@@ -232,7 +232,7 @@ struct AddActivitySheet: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button { dismiss() } label: { Image(systemName: "xmark").font(.system(size: 17, weight: .semibold)) }
+                    Button { dismiss() } label: { Image(systemName: "xmark").font(.w(17, .semibold)) }
                         .accessibilityLabel(tr("Close"))
                 }
                 ToolbarItem(placement: .principal) { Text("Add activity").homeCaps(15) }

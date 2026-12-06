@@ -108,9 +108,9 @@ struct RecoveryView: View {
                     Image(systemName: "arrowtriangle.up.fill").foregroundStyle(SleepColors.optimal)
                     Image(systemName: "arrowtriangle.down.fill").foregroundStyle(SleepColors.poor)
                 }
-                .font(.system(size: 9)).accessibilityHidden(true)
+                .font(.w(9)).accessibilityHidden(true)
                 (Text("Today").foregroundColor(Palette.textPrimary) + Text(verbatim: " ") + Text("vs. last 30 days").foregroundColor(Palette.textSecondary))
-                    .font(.system(size: 14))
+                    .font(.w(14))
                 Spacer(minLength: 0)
             }
             .padding(.horizontal, 14).frame(height: 36)
@@ -127,14 +127,14 @@ struct RecoveryView: View {
     private func row(_ title: String, symbol: String, value: Double?, avg: Double?, higherIsBetter: Bool, step: Double,
                      fmt: @escaping (Double) -> String) -> some View {
         HStack(spacing: 12) {
-            Image(systemName: symbol).font(.system(size: 16)).foregroundStyle(.wText2).frame(width: 24)
+            Image(systemName: symbol).font(.w(16)).foregroundStyle(.wText2).frame(width: 24)
             Text(tr(title)).homeCaps(11.3).lineLimit(1).minimumScaleFactor(0.75)
             Spacer(minLength: 8)
             if let value {
                 VersusValue.make(value, avg, higherIsBetter: higherIsBetter, step: step, fmt: fmt)
                     .scaleEffect(0.8, anchor: .trailing)
             } else {
-                Text("—").font(.system(size: 24, weight: .bold)).foregroundStyle(.wText3)
+                Text("—").font(.w(24, .bold)).foregroundStyle(.wText3)
             }
         }
         .frame(height: 76)
@@ -194,7 +194,7 @@ struct RecoveryView: View {
                 HStack {
                     Text(tr(title)).homeCaps(12)
                     Spacer()
-                    Image(systemName: "chevron.forward").font(.system(size: 15, weight: .medium)).foregroundStyle(.wText2)
+                    Image(systemName: "chevron.forward").font(.w(15, .medium)).foregroundStyle(.wText2)
                 }
                 content()
             }
@@ -223,14 +223,14 @@ struct RecoveryView: View {
                         HStack(alignment: .top, spacing: Spacing.xs) {
                             Image(systemName: "thermometer.medium").foregroundStyle(Palette.caution).accessibilityHidden(true)
                             Text(tr("Skin temperature was %@° from your usual. It isn't part of the score, but a rise can come with illness.", Fmt.signed(t)))
-                                .font(.footnote).foregroundStyle(.wText2)
+                                .font(.w(.footnote)).foregroundStyle(.wText2)
                         }
                     }
                     Divider().overlay(.wSeparator)
                     Text(r.isOwnMethod
                          ? tr("A normal day for you scores about %lld. The bars show how many points each part added or took away.", RecoveryScore.neutral)
                          : tr("The score shown comes from the method that matched Whoop best in Lab > Scores. The bars show Wateen's own method (%lld), which uses the same inputs.", r.ownScore))
-                        .font(.caption).foregroundStyle(.wText2)
+                        .font(.w(.caption)).foregroundStyle(.wText2)
                         .fixedSize(horizontal: false, vertical: true)
                 } else {
                     PendingNote(text: insights.calibrationNightsLeft > 0
@@ -291,13 +291,13 @@ private struct BehaviorInsightsCard: View {
         Button { journal = true } label: {
             VStack(alignment: .leading, spacing: 14) {
                 HStack(spacing: 10) {
-                    Image(systemName: "lightbulb").font(.system(size: 18)).foregroundStyle(.wText2).accessibilityHidden(true)
+                    Image(systemName: "lightbulb").font(.w(18)).foregroundStyle(.wText2).accessibilityHidden(true)
                     Text("Behavior insights").homeCaps(12)
                     Spacer()
-                    Image(systemName: "chevron.forward").font(.system(size: 15, weight: .medium)).foregroundStyle(.wText2)
+                    Image(systemName: "chevron.forward").font(.w(15, .medium)).foregroundStyle(.wText2)
                 }
                 Text("Some of what you did yesterday may have moved today's recovery.")
-                    .font(.system(size: 16)).foregroundStyle(.wText2).fixedSize(horizontal: false, vertical: true)
+                    .font(.w(16)).foregroundStyle(.wText2).fixedSize(horizontal: false, vertical: true)
                 FlowChips(chips: chips)
             }
             .padding(.horizontal, 16).padding(.vertical, 18)
@@ -316,8 +316,8 @@ private struct FlowChips: View {
         FlowLayout(spacing: 10) {
             ForEach(chips, id: \.self) { c in
                 HStack(spacing: 8) {
-                    Image(systemName: "hourglass").font(.system(size: 12, weight: .semibold)).accessibilityHidden(true)
-                    Text(c).font(.system(size: 15, weight: .medium)).lineLimit(1)
+                    Image(systemName: "hourglass").font(.w(12, .semibold)).accessibilityHidden(true)
+                    Text(c).font(.w(15, .medium)).lineLimit(1)
                 }
                 .foregroundStyle(.wText)
                 .padding(.horizontal, 14).frame(height: 38)
@@ -334,7 +334,7 @@ struct PageGuideButton<Destination: View>: ViewModifier {
 
     private var link: some View {
         NavigationLink { destination() } label: {
-            Image(systemName: "info").font(.system(size: 15, weight: .semibold)).foregroundStyle(.wText2)
+            Image(systemName: "info").font(.w(15, .semibold)).foregroundStyle(.wText2)
                 .frame(width: 30, height: 30)
                 .overlay(Circle().stroke(Palette.textSecondary, lineWidth: 1.5))
                 .frame(width: 44, height: 44)
@@ -404,20 +404,20 @@ struct RecoveryGuideView: View {
     }
 
     private func heading(_ s: String) -> some View {
-        Text(tr(s)).font(.system(size: 26, weight: .semibold)).foregroundStyle(.wText).accessibilityAddTraits(.isHeader)
+        Text(tr(s)).font(.w(26, .semibold)).foregroundStyle(.wText).accessibilityAddTraits(.isHeader)
     }
     private func para(_ s: String) -> some View {
-        Text(tr(s)).font(.system(size: 17)).foregroundStyle(.wText2).fixedSize(horizontal: false, vertical: true)
+        Text(tr(s)).font(.w(17)).foregroundStyle(.wText2).fixedSize(horizontal: false, vertical: true)
     }
     private func sub(_ title: String, _ text: String) -> some View {
         VStack(alignment: .leading, spacing: 6) {
-            Text(tr(title)).font(.system(size: 17, weight: .medium)).foregroundStyle(.wText)
+            Text(tr(title)).font(.w(17, .medium)).foregroundStyle(.wText)
             para(text)
         }
     }
     private func range(_ title: String, _ text: String, _ color: Color) -> some View {
         VStack(alignment: .leading, spacing: 6) {
-            Text(tr(title).displayDigits).font(.system(size: 17, weight: .medium)).foregroundStyle(color)
+            Text(tr(title).displayDigits).font(.w(17, .medium)).foregroundStyle(color)
             para(text)
         }
     }
@@ -429,10 +429,10 @@ private struct InputsGraphic: View {
         VStack(spacing: 14) {
             HStack(spacing: 34) {
                 ForEach(["waveform.path.ecg", "heart", "moon"], id: \.self) {
-                    Image(systemName: $0).font(.system(size: 30, weight: .light)).foregroundStyle(.wText)
+                    Image(systemName: $0).font(.w(30, .light)).foregroundStyle(.wText)
                 }
             }
-            Image(systemName: "chevron.compact.down").font(.system(size: 22)).foregroundStyle(.wText3)
+            Image(systemName: "chevron.compact.down").font(.w(22)).foregroundStyle(.wText3)
             WDial(progress: 0.78, color: Palette.recoveryHigh, size: 96, lineWidth: 8) { WateenMarkView(size: 26) }
         }
         .accessibilityHidden(true)
@@ -449,11 +449,11 @@ private struct HabitsGrid: View {
     var body: some View {
         LazyVGrid(columns: Array(repeating: GridItem(.fixed(84), spacing: 26), count: 3), spacing: 24) {
             ForEach(Array(items.enumerated()), id: \.offset) { _, it in
-                Image(systemName: it.0).font(.system(size: 40, weight: .light)).foregroundStyle(.wText3)
+                Image(systemName: it.0).font(.w(40, .light)).foregroundStyle(.wText3)
                     .frame(width: 64, height: 64)
                     .overlay(alignment: .bottomTrailing) {
                         Image(systemName: it.1 ? "arrowtriangle.up.fill" : "arrowtriangle.down.fill")
-                            .font(.system(size: 11)).foregroundStyle(.white)
+                            .font(.w(11)).foregroundStyle(.white)
                             .frame(width: 26, height: 26)
                             .background(it.1 ? RecoveryColors.up : RecoveryColors.down, in: RoundedRectangle(cornerRadius: 3))
                             .offset(x: 10, y: 4)
@@ -490,10 +490,10 @@ struct DriverRow: View {
         let pts = driver.points
         VStack(alignment: .leading, spacing: 4) {
             HStack(alignment: .firstTextBaseline) {
-                Text(tr(Self.title(driver.kind))).font(.subheadline.weight(.semibold)).foregroundStyle(.wText)
-                Text(tr(detail)).font(.caption).foregroundStyle(.wText2)
+                Text(tr(Self.title(driver.kind))).font(.w(.subheadline, .semibold)).foregroundStyle(.wText)
+                Text(tr(detail)).font(.w(.caption)).foregroundStyle(.wText2)
                 Spacer()
-                Text(Fmt.signed(pts, 0)).font(.subheadline.weight(.semibold)).monospacedDigit()
+                Text(Fmt.signed(pts, 0)).font(.w(.subheadline, .semibold)).monospacedDigit()
                     .foregroundStyle(pts >= 0 ? Palette.recovery : Palette.alert)
             }
             GeometryReader { g in

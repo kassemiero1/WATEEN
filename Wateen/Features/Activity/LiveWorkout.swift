@@ -194,7 +194,7 @@ struct LiveWorkoutView: View {
         ScrollView {
             VStack(spacing: Spacing.m) {
                 Text(Duration.seconds(rec.elapsed).formatted(.time(pattern: .hourMinuteSecond)).displayDigits)
-                    .font(.system(size: 56, weight: .bold, design: .rounded)).monospacedDigit()
+                    .font(.wNum(56, .bold, design: .rounded)).monospacedDigit()
                     .foregroundStyle(.wText)
                     .contentTransition(.numericText())
                 HStack(spacing: Spacing.xs) {
@@ -205,10 +205,10 @@ struct LiveWorkoutView: View {
                 if let z = rec.zone {
                     HStack {
                         Circle().fill(ZoneColor.all[z]).frame(width: 10, height: 10)
-                        Text(tr("Zone %lld", z + 1)).font(.headline)
+                        Text(tr("Zone %lld", z + 1)).font(.w(.headline))
                         Spacer()
                         Text(tr("%lld–%lld bpm", Int(rec.zones.lowerBounds[z]), Int(rec.zones.upperBounds[z])))
-                            .font(.subheadline).foregroundStyle(.wText2).monospacedDigit()
+                            .font(.w(.subheadline)).foregroundStyle(.wText2).monospacedDigit()
                     }
                     .padding(Spacing.m)
                     .background(ZoneColor.all[z].opacity(0.15), in: RoundedRectangle(cornerRadius: Radius.card, style: .continuous))
@@ -276,7 +276,7 @@ struct WorkoutDetailView: View {
         let zones = manual?.zoneMinutes ?? detectedZones
         Screen(title: title, glow: .strain) {
             Text(tr("%@ · %@", start.formatted(date: .abbreviated, time: .shortened), Fmt.duration(minutes: minutes)).displayDigits)
-                .font(.footnote.weight(.semibold)).foregroundStyle(.wText2).padding(.top, -Spacing.xs)
+                .font(.w(.footnote, .semibold)).foregroundStyle(.wText2).padding(.top, -Spacing.xs)
             HStack(spacing: Spacing.xs) {
                 StatTile(value: strain.map { Fmt.decimal($0) }, label: "Strain")
                 StatTile(value: avg.map { Fmt.bpm($0) }, label: "Avg HR")
@@ -306,9 +306,9 @@ struct WorkoutDetailView: View {
                         ForEach(0..<5) { i in
                             HStack {
                                 Circle().fill(ZoneColor.all[i]).frame(width: 8, height: 8)
-                                Text(tr("Zone %lld", i + 1)).font(.subheadline)
+                                Text(tr("Zone %lld", i + 1)).font(.w(.subheadline))
                                 Spacer()
-                                Text(Fmt.minutes(zones[i])).font(.subheadline.weight(.semibold)).monospacedDigit()
+                                Text(Fmt.minutes(zones[i])).font(.w(.subheadline, .semibold)).monospacedDigit()
                             }
                         }
                     }
@@ -322,7 +322,7 @@ struct WorkoutDetailView: View {
             HStack(alignment: .firstTextBaseline, spacing: Spacing.xs) {
                 ClaimChip(kind: .estimate)
                 Text("Strain and calories are estimated from heart rate (Banister TRIMP and Keytel 2005).")
-                    .font(.caption).foregroundStyle(.wText3)
+                    .font(.w(.caption)).foregroundStyle(.wText3)
             }
         }
     }

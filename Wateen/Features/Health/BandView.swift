@@ -30,14 +30,14 @@ struct BandView: View {
             if band.isPaired { deviceHeader }
             if let problem = band.problem {
                 Card {
-                    Label { Text(tr(problem)).font(.subheadline) } icon: {
+                    Label { Text(tr(problem)).font(.w(.subheadline)) } icon: {
                         Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(Palette.caution)
                     }
                     .foregroundStyle(.wText)
                 }
             }
             if case .unavailable(let why) = band.phase {
-                Card { Text(tr(why)).font(.subheadline).foregroundStyle(.wText) }
+                Card { Text(tr(why)).font(.w(.subheadline)).foregroundStyle(.wText) }
             }
 
             if band.isPaired {
@@ -65,8 +65,8 @@ struct BandView: View {
             VStack(alignment: .leading, spacing: 6) {
                 Text(tr(band.phase == .connected ? "Connected to" : "Paired with"))
                     .homeCaps(12, color: band.phase == .connected ? Palette.recoveryHigh : Palette.textSecondary)
-                Text(verbatim: "WHOOP 5.0").font(.system(size: 22, weight: .semibold)).foregroundStyle(.wText)
-                Text(tr("Last sync: %@", band.lastSync?.wDateTime ?? "—")).font(.system(size: 14)).foregroundStyle(.wText2)
+                Text(verbatim: "WHOOP 5.0").font(.w(22, .semibold)).foregroundStyle(.wText)
+                Text(tr("Last sync: %@", band.lastSync?.wDateTime ?? "—")).font(.w(14)).foregroundStyle(.wText2)
             }
             HStack(spacing: 0) {
                 tabButton("Status", on: !advanced) { advanced = false }
@@ -74,10 +74,10 @@ struct BandView: View {
             }
             if !advanced {
                 HStack(alignment: .bottom, spacing: 18) {
-                    Image(systemName: "applewatch.side.right").font(.system(size: 92, weight: .ultraLight)).foregroundStyle(.wText2)
+                    Image(systemName: "applewatch.side.right").font(.w(92, .ultraLight)).foregroundStyle(.wText2)
                         .accessibilityHidden(true)
                     VStack(alignment: .leading, spacing: 4) {
-                        Text(band.battery.map { Fmt.percent($0) } ?? "—").font(.system(size: 40, weight: .bold)).monospacedDigit().foregroundStyle(.wText)
+                        Text(band.battery.map { Fmt.percent($0) } ?? "—").font(.wNum(40, .bold)).monospacedDigit().foregroundStyle(.wText)
                         Text(tr(band.charging ? "Charging" : "Battery")).homeCaps(12, color: Palette.textSecondary)
                     }
                     Spacer()
@@ -114,7 +114,7 @@ struct BandView: View {
         VStack(alignment: .leading, spacing: 8) {
             Button(role: role, action: action) {
                 HStack(spacing: 16) {
-                    Image(systemName: symbol).font(.system(size: 18)).frame(width: 26).accessibilityHidden(true)
+                    Image(systemName: symbol).font(.w(18)).frame(width: 26).accessibilityHidden(true)
                     Text(tr(title)).homeCaps(13.5, color: role == .destructive ? Palette.recoveryLow : Palette.textPrimary)
                     Spacer()
                 }
@@ -123,7 +123,7 @@ struct BandView: View {
                 .background(Color(light: 0xF0F1F3, dark: 0x2E3237), in: RoundedRectangle(cornerRadius: 6, style: .continuous))
             }
             .buttonStyle(.plain)
-            Text(tr(helper)).font(.system(size: 14)).foregroundStyle(.wText2).fixedSize(horizontal: false, vertical: true)
+            Text(tr(helper)).font(.w(14)).foregroundStyle(.wText2).fixedSize(horizontal: false, vertical: true)
         }
     }
 
@@ -134,7 +134,7 @@ struct BandView: View {
             VStack(alignment: .leading, spacing: Spacing.s) {
                 CardTitle(title: "Pair your Whoop 5.0", symbol: "dot.radiowaves.left.and.right", color: Palette.activity)
                 Text("Put the band in pairing mode (blinking blue light) and keep it close to this iPhone.")
-                    .font(.footnote).foregroundStyle(.wText2)
+                    .font(.w(.footnote)).foregroundStyle(.wText2)
                 FoundBands(band: band)
                 Button(tr(band.phase == .scanning ? "Searching…" : "Search for bands")) { band.startScanning() }
                     .buttonStyle(.wSecondary)
@@ -160,7 +160,7 @@ struct BandView: View {
                 row("Data", lockText)
                 if band.firmware.flatMap(FirmwareVersion.init)?.mayNeedToken == true {
                     Text(tr("Firmware 50.43 and later may hold back history until the official app has set the band up. Wateen never forges or copies that token. Live heart rate keeps working either way."))
-                        .font(.caption).foregroundStyle(.wText3)
+                        .font(.w(.caption)).foregroundStyle(.wText3)
                 }
             }
         }
@@ -174,10 +174,10 @@ struct BandView: View {
         .disabled(band.phase != .connected || band.benchmark)
         NavigationLink { BandAlertsView() } label: {
             HStack(spacing: 16) {
-                Image(systemName: "waveform").font(.system(size: 18)).frame(width: 26).accessibilityHidden(true)
+                Image(systemName: "waveform").font(.w(18)).frame(width: 26).accessibilityHidden(true)
                 Text("Band alerts").homeCaps(13.5)
                 Spacer()
-                Image(systemName: "chevron.forward").font(.system(size: 14, weight: .semibold)).foregroundStyle(.wText2)
+                Image(systemName: "chevron.forward").font(.w(14, .semibold)).foregroundStyle(.wText2)
             }
             .padding(.horizontal, 18).frame(minHeight: 54)
             .background(Color(light: 0xF0F1F3, dark: 0x2E3237), in: RoundedRectangle(cornerRadius: 6, style: .continuous))
@@ -202,9 +202,9 @@ struct BandView: View {
         if !membershipAsked {
             AICard(title: "Whoop membership") {
                 VStack(alignment: .leading, spacing: Spacing.s) {
-                    Text("Did you activate the Whoop membership?").font(.subheadline.weight(.semibold))
+                    Text("Did you activate the Whoop membership?").font(.w(.subheadline, .semibold))
                     Text("While it's active, Wateen should only listen, so the Whoop app scores every night.")
-                        .font(.footnote).foregroundStyle(.wText2)
+                        .font(.w(.footnote)).foregroundStyle(.wText2)
                     HStack {
                         Button("Yes, keep listening") {
                             band.benchmark = true; membershipAsked = true
@@ -223,15 +223,15 @@ struct BandView: View {
             VStack(alignment: .leading, spacing: Spacing.s) {
                 Toggle(isOn: $band.benchmark) {
                     VStack(alignment: .leading, spacing: 2) {
-                        Text("Benchmark mode").font(.subheadline.weight(.semibold)).foregroundStyle(.wText)
-                        Text("For the Whoop membership month").font(.caption).foregroundStyle(.wText2)
+                        Text("Benchmark mode").font(.w(.subheadline, .semibold)).foregroundStyle(.wText)
+                        Text("For the Whoop membership month").font(.w(.caption)).foregroundStyle(.wText2)
                     }
                 }
                 .tint(Palette.brand)
                 Text(tr(band.benchmark
                      ? "Wateen only listens: it records live heart rate next to the Whoop app and sends nothing to the band. It never downloads or clears history, so Whoop scores every night and you can compare. Turn on \"Broadcast Heart Rate\" in the Whoop app so the live stream is available."
                      : "Wateen talks to the band itself and downloads history, which removes it from the band. Don't use this while the Whoop app is scoring your nights."))
-                    .font(.caption).foregroundStyle(.wText2)
+                    .font(.w(.caption)).foregroundStyle(.wText2)
                     .fixedSize(horizontal: false, vertical: true)
             }
         }
@@ -244,7 +244,7 @@ struct BandView: View {
                         WDatePicker("Membership started", selection: Binding(get: { membershipStart }, set: {
                             membershipStart = $0; UnlockWindow.membershipStart = Fmt.calendar.startOfDay(for: $0)
                         }))
-                        .font(.subheadline)
+                        .font(.w(.subheadline))
                         if let end = UnlockWindow.membershipEnd, let left = UnlockWindow.daysLeft(until: end) {
                             row("Membership ends", tr(left == 1 ? "%@ · %lld day left" : "%@ · %lld days left", end.wDate, left))
                         }
@@ -254,7 +254,7 @@ struct BandView: View {
                         row("Last seen unlocked", UnlockWindow.lastUnlocked?.wDateTime)
                     }
                     Text(tr("You'll get a reminder the day before and on the last day to sync the Whoop app and export your data. The unlock window is an estimate (about 45 days from when the band first unlocked)."))
-                        .font(.caption).foregroundStyle(.wText3)
+                        .font(.w(.caption)).foregroundStyle(.wText3)
                         .fixedSize(horizontal: false, vertical: true)
                 }
             }
@@ -262,16 +262,16 @@ struct BandView: View {
 
         Card {
             HStack(spacing: Spacing.m) {
-                Image(systemName: "heart.fill").font(.title2).foregroundStyle(Palette.heartRate)
+                Image(systemName: "heart.fill").font(.w(.title2)).foregroundStyle(Palette.heartRate)
                     .accessibilityHidden(true)
                     .symbolEffect(.pulse, options: .repeating, isActive: band.liveBPM != nil)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(band.liveBPM.map { Fmt.bpm($0) } ?? "—")
-                        .font(.title2.bold()).monospacedDigit().foregroundStyle(.wText)
+                        .font(.w(.title2, .bold)).monospacedDigit().foregroundStyle(.wText)
                         .contentTransition(.numericText())
-                    Text("Live heart rate").font(.caption).foregroundStyle(.wText2)
+                    Text("Live heart rate").font(.w(.caption)).foregroundStyle(.wText2)
                     if band.liveBPM == nil, let why = liveBlankReason {
-                        Text(tr(why)).font(.caption).foregroundStyle(.wText3).fixedSize(horizontal: false, vertical: true)
+                        Text(tr(why)).font(.w(.caption)).foregroundStyle(.wText3).fixedSize(horizontal: false, vertical: true)
                     }
                 }
                 Spacer()
@@ -302,7 +302,7 @@ struct BandView: View {
             VStack(alignment: .leading, spacing: Spacing.s) {
                 CardTitle(title: "Raw data", symbol: "doc.zipper", color: Palette.ai)
                 Text("Every frame from the band is kept on this iPhone so the algorithms can be checked and improved. Hello replies and console text are never saved, because they hold the serial and session token. \(storage)")
-                    .font(.footnote).foregroundStyle(.wText2)
+                    .font(.w(.footnote)).foregroundStyle(.wText2)
                 ShareLink(items: BandStore.shared.files) {
                     Label("Export files", systemImage: "square.and.arrow.up").frame(maxWidth: .infinity)
                 }
@@ -349,9 +349,9 @@ struct BandView: View {
 
     private func row(_ label: String, _ value: String?) -> some View {
         HStack(alignment: .firstTextBaseline) {
-            Text(tr(label)).font(.subheadline).foregroundStyle(.wText2)
+            Text(tr(label)).font(.w(.subheadline)).foregroundStyle(.wText2)
             Spacer()
-            Text(value.map { tr($0) } ?? "—").font(.subheadline.weight(.semibold)).foregroundStyle(value == nil ? Palette.textTertiary : Palette.textPrimary)
+            Text(value.map { tr($0) } ?? "—").font(.w(.subheadline, .semibold)).foregroundStyle(value == nil ? Palette.textTertiary : Palette.textPrimary)
                 .multilineTextAlignment(.trailing)
         }
     }
@@ -370,10 +370,10 @@ struct FoundBands: View {
             } label: {
                 HStack(spacing: Spacing.s) {
                     Image(systemName: "dot.radiowaves.right").foregroundStyle(Palette.activity)
-                    Text(f.name).font(.subheadline.weight(.semibold)).foregroundStyle(.wText)
+                    Text(f.name).font(.w(.subheadline, .semibold)).foregroundStyle(.wText)
                     Spacer()
                     Text(tr(band.savedID == f.id && band.phase == .connecting ? "Connecting…" : "Pair"))
-                        .font(.footnote.weight(.semibold)).foregroundStyle(Palette.activity)
+                        .font(.w(.footnote, .semibold)).foregroundStyle(Palette.activity)
                 }
                 .padding(.vertical, 8)
             }

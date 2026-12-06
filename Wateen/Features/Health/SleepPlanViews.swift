@@ -84,10 +84,10 @@ struct SleepPlanCard: View {
                 }
                 HStack(alignment: .lastTextBaseline, spacing: 6) {
                     Text(plan.bedtime.wTime).metric(MetricSize.card).foregroundStyle(.wText)
-                    Text("in bed").font(.subheadline).foregroundStyle(.wText2)
+                    Text("in bed").font(.w(.subheadline)).foregroundStyle(.wText2)
                 }
                 Text(tr("For %@ of sleep before %@.", Fmt.duration(hours: need * SleepGoal.current.share), plan.wake.wTime))
-                    .font(.footnote).foregroundStyle(.wText2)
+                    .font(.w(.footnote)).foregroundStyle(.wText2)
                 Divider().overlay(.wSeparator)
                 row("moon.zzz.fill", "Wind down", plan.windDown.wTime)
                 row("fork.knife", "Last big meal", plan.lastMeal.wTime)
@@ -98,7 +98,7 @@ struct SleepPlanCard: View {
                         Text(plan.caffeineAtBedtime > threshold
                          ? tr("About %lld mg of caffeine will still be active at bedtime, above your %lld mg sleep-safe level.", Int(plan.caffeineAtBedtime), Int(threshold))
                          : tr("About %lld mg of caffeine will still be active at bedtime.", Int(plan.caffeineAtBedtime)))
-                            .font(.caption).foregroundStyle(plan.caffeineAtBedtime > threshold ? Palette.caution : Palette.textSecondary)
+                            .font(.w(.caption)).foregroundStyle(plan.caffeineAtBedtime > threshold ? Palette.caution : Palette.textSecondary)
                     }
                 }
                 if showControls {
@@ -106,12 +106,12 @@ struct SleepPlanCard: View {
                     Stepper(value: $need, in: 6...10, step: 0.25) {
                         LabeledContent("Sleep need", value: Fmt.duration(hours: need))
                     }
-                    .font(.subheadline)
+                    .font(.w(.subheadline))
                     TimeField("Usual wake time", minutes: $usualWake)
-                    .font(.subheadline)
-                    Toggle("Wind-down reminder", isOn: $reminder).font(.subheadline).tint(Palette.sleep)
+                    .font(.w(.subheadline))
+                    Toggle("Wind-down reminder", isOn: $reminder).font(.w(.subheadline)).tint(Palette.sleep)
                     Text("Uses your alarm time when an alarm is on. Once the band is paired, your need adapts to last night's sleep and today's strain.")
-                        .font(.caption).foregroundStyle(.wText3)
+                        .font(.w(.caption)).foregroundStyle(.wText3)
                         .fixedSize(horizontal: false, vertical: true)
                 }
             }
@@ -131,9 +131,9 @@ struct SleepPlanCard: View {
 
     private func row(_ symbol: String, _ title: String, _ value: String) -> some View {
         HStack {
-            Label(tr(title), systemImage: symbol).font(.subheadline).foregroundStyle(.wText)
+            Label(tr(title), systemImage: symbol).font(.w(.subheadline)).foregroundStyle(.wText)
             Spacer()
-            Text(value.displayDigits).font(.subheadline.weight(.semibold)).monospacedDigit().foregroundStyle(.wText)
+            Text(value.displayDigits).font(.w(.subheadline, .semibold)).monospacedDigit().foregroundStyle(.wText)
         }
     }
 }

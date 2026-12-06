@@ -172,9 +172,9 @@ struct SleepView: View {
                 contributors(score: score, night: night).padding(.top, 30)
 
                 VStack(alignment: .leading, spacing: 2) {
-                    Text("Last Night's Sleep").font(.system(size: 26, weight: .semibold)).foregroundStyle(.wText)
+                    Text("Last Night's Sleep").font(.w(26, .semibold)).foregroundStyle(.wText)
                         .accessibilityAddTraits(.isHeader)
-                    Text("Today vs. prior 30 days").font(.system(size: 15)).foregroundStyle(.wText)
+                    Text("Today vs. prior 30 days").font(.w(15)).foregroundStyle(.wText)
                 }
                 .padding(.top, 34).padding(.horizontal, 8)
 
@@ -278,11 +278,11 @@ struct SleepView: View {
 
     private func contributorRow(_ title: String, symbol: String, value: Double?, level: SleepLevel?) -> some View {
         HStack(spacing: 10) {
-            Image(systemName: symbol).font(.system(size: 16)).foregroundStyle(.wText2).frame(width: 24)
+            Image(systemName: symbol).font(.w(16)).foregroundStyle(.wText2).frame(width: 24)
             Text(tr(title)).homeCaps(11.3).lineLimit(1).minimumScaleFactor(0.75)
             Spacer(minLength: 8)
             LevelBars(level: level)
-            Text(value.map { Fmt.percent($0) } ?? "—").font(.system(size: 22, weight: .bold)).monospacedDigit()
+            Text(value.map { Fmt.percent($0) } ?? "—").font(.wNum(22, .bold)).monospacedDigit()
                 .foregroundStyle(.wText).frame(minWidth: 58, alignment: .trailing)
         }
         .frame(height: 66)
@@ -292,7 +292,7 @@ struct SleepView: View {
     private func legend(_ level: SleepLevel, _ title: String) -> some View {
         HStack(spacing: 8) {
             Capsule().fill(level.color).frame(width: 12, height: 4)
-            Text(tr(title)).font(.system(size: 13)).foregroundStyle(.wText2)
+            Text(tr(title)).font(.w(13)).foregroundStyle(.wText2)
         }
     }
 
@@ -322,7 +322,7 @@ struct SleepView: View {
                         Spacer()
                         Text(night.outOfBed.wTime)
                     }
-                    .font(.caption2.weight(.medium)).monospacedDigit().foregroundStyle(.wText3)
+                    .font(.w(.caption2, .medium)).monospacedDigit().foregroundStyle(.wText3)
                 }
                 .padding(16)
                 .background(WCardFill(), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
@@ -336,9 +336,9 @@ struct SleepView: View {
             NavigationLink { SleepGoalView() } label: {
                 HStack {
                     Label { Text(tr("Goal: %@", tr(SleepGoal.current.title))) } icon: { Image(systemName: "target").accessibilityHidden(true) }
-                        .font(.system(size: 15)).foregroundStyle(.wText)
+                        .font(.w(15)).foregroundStyle(.wText)
                     Spacer()
-                    Image(systemName: "chevron.forward").font(.system(size: 13, weight: .semibold)).foregroundStyle(.wText2)
+                    Image(systemName: "chevron.forward").font(.w(13, .semibold)).foregroundStyle(.wText2)
                 }
                 .padding(16).frame(minHeight: 54)
                 .background(WCardFill(), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
@@ -346,9 +346,9 @@ struct SleepView: View {
             .buttonStyle(.plain)
             if let nap = insights.nap {
                 HStack {
-                    Label(tr("Nap today"), systemImage: "powersleep").font(.system(size: 15)).foregroundStyle(.wText)
+                    Label(tr("Nap today"), systemImage: "powersleep").font(.w(15)).foregroundStyle(.wText)
                     Spacer()
-                    Text("\(nap.start.wTime) · \(Fmt.minutes(nap.minutes))".displayDigits).font(.system(size: 15, weight: .semibold)).monospacedDigit()
+                    Text("\(nap.start.wTime) · \(Fmt.minutes(nap.minutes))".displayDigits).font(.wNum(15, .semibold)).monospacedDigit()
                 }
                 .padding(16)
                 .background(WCardFill(), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
@@ -361,7 +361,7 @@ struct SleepView: View {
 private struct SleepGuideButton: ViewModifier {
     private var link: some View {
         NavigationLink { SleepGuideView() } label: {
-            Image(systemName: "info").font(.system(size: 15, weight: .semibold)).foregroundStyle(.wText2)
+            Image(systemName: "info").font(.w(15, .semibold)).foregroundStyle(.wText2)
                 .frame(width: 30, height: 30)
                 .overlay(Circle().stroke(Palette.textSecondary, lineWidth: 1.5))
                 .frame(width: 44, height: 44)
@@ -426,7 +426,7 @@ private struct SleepCardHeader: View {
             Spacer()
             if let info {
                 Button { open = info } label: {
-                    Image(systemName: "info.circle").font(.system(size: 17)).foregroundStyle(.wText2)
+                    Image(systemName: "info.circle").font(.w(17)).foregroundStyle(.wText2)
                         .frame(width: 44, height: 32)
                 }
                 .buttonStyle(.plain)
@@ -446,17 +446,17 @@ struct VersusValue: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 2) {
             HStack(alignment: .center, spacing: 8) {
-                Text(value).font(.system(size: 30, weight: .bold)).monospacedDigit().foregroundStyle(.wText)
+                Text(value).font(.wNum(30, .bold)).monospacedDigit().foregroundStyle(.wText)
                 if let higher, let better {
                     Image(systemName: higher ? "arrowtriangle.up.fill" : "arrowtriangle.down.fill")
-                        .font(.system(size: 10)).foregroundStyle(better ? SleepColors.optimal : SleepColors.poor)
+                        .font(.w(10)).foregroundStyle(better ? SleepColors.optimal : SleepColors.poor)
                         .accessibilityHidden(true)
                 } else if average != nil {
                     Circle().fill(Palette.textSecondary).frame(width: 8, height: 8).accessibilityHidden(true)
                 }
             }
             if let average {
-                Text(average).font(.system(size: 14, weight: .semibold)).monospacedDigit().foregroundStyle(.wText2)
+                Text(average).font(.wNum(14, .semibold)).monospacedDigit().foregroundStyle(.wText2)
                     .accessibilityLabel(tr("Usual: %@", average))
             }
         }
@@ -518,7 +518,7 @@ private struct HoursOfSleepCard: View {
                 Text("Typical range").homeCaps(11.3, color: Palette.textSecondary)
                 Spacer()
                 Text("Duration").homeCaps(11.3, color: Palette.textSecondary)
-                Text(Fmt.clock(minutes: total)).font(.system(size: 17, weight: .bold)).monospacedDigit().foregroundStyle(.wText)
+                Text(Fmt.clock(minutes: total)).font(.wNum(17, .bold)).monospacedDigit().foregroundStyle(.wText)
             }
             .padding(.top, 22)
             ForEach(order, id: \.self) { stage in
@@ -533,13 +533,13 @@ private struct HoursOfSleepCard: View {
                 Spacer()
                 VStack(alignment: .trailing, spacing: 2) {
                     HStack(spacing: 6) {
-                        Text(Fmt.clock(minutes: restorative)).font(.system(size: 20, weight: .bold)).monospacedDigit().foregroundStyle(.wText)
+                        Text(Fmt.clock(minutes: restorative)).font(.wNum(20, .bold)).monospacedDigit().foregroundStyle(.wText)
                         if let avgRest, abs(restorative - avgRest) >= 1 {
                             Image(systemName: restorative > avgRest ? "arrowtriangle.up.fill" : "arrowtriangle.down.fill")
-                                .font(.system(size: 9)).foregroundStyle(restorative > avgRest ? SleepColors.optimal : SleepColors.poor)
+                                .font(.w(9)).foregroundStyle(restorative > avgRest ? SleepColors.optimal : SleepColors.poor)
                         }
                     }
-                    if let avgRest { Text(Fmt.clock(minutes: avgRest)).font(.system(size: 13, weight: .semibold)).foregroundStyle(.wText2) }
+                    if let avgRest { Text(Fmt.clock(minutes: avgRest)).font(.w(13, .semibold)).foregroundStyle(.wText2) }
                 }
                 .environment(\.layoutDirection, .leftToRight)
             }
@@ -589,9 +589,9 @@ private struct StageRow: View {
             HStack(spacing: 12) {
                 Circle().stroke(Palette.textPrimary, lineWidth: 2).frame(width: 24, height: 24).accessibilityHidden(true)
                 Text(tr(name)).homeCaps(11.3)
-                Text(Fmt.percent(share * 100)).font(.system(size: 13, weight: .semibold)).foregroundStyle(stage == .awake ? Palette.textSecondary : color)
+                Text(Fmt.percent(share * 100)).font(.w(13, .semibold)).foregroundStyle(stage == .awake ? Palette.textSecondary : color)
                 Spacer()
-                Text(Fmt.clock(minutes: minutes)).font(.system(size: 17, weight: .bold)).monospacedDigit().foregroundStyle(.wText)
+                Text(Fmt.clock(minutes: minutes)).font(.wNum(17, .bold)).monospacedDigit().foregroundStyle(.wText)
             }
             GeometryReader { g in
                 let w = g.size.width
@@ -632,7 +632,7 @@ private struct NightHRChart: View {
                 let y = { (v: Double) -> CGFloat in h * CGFloat(1 - (v - 30) / (top - 30)) }
                 ZStack(alignment: .topLeading) {
                     ForEach(ticks, id: \.self) { t in
-                        Text("\(Int(t))".displayDigits).font(.system(size: 11, weight: .semibold)).foregroundStyle(.wText2)
+                        Text("\(Int(t))".displayDigits).font(.w(11, .semibold)).foregroundStyle(.wText2)
                             .position(x: 10, y: y(t))
                     }
                     if points.count > 1 {
@@ -659,12 +659,12 @@ private struct NightHRChart: View {
                     Text(inBed.wTime).position(x: min(max(x(inBed), 40), g.size.width - 40), y: 8)
                     Text(outOfBed.wTime).position(x: min(max(x(outOfBed), 40), g.size.width - 40), y: 8)
                 }
-                .font(.system(size: 12, weight: .semibold)).monospacedDigit().foregroundStyle(.wText)
+                .font(.wNum(12, .semibold)).monospacedDigit().foregroundStyle(.wText)
             }
             .frame(height: 16)
             if points.count < 2 {
                 Text("The night's heart rate shows here when the band's history for the night is stored.")
-                    .font(.system(size: 12)).foregroundStyle(.wText3)
+                    .font(.w(12)).foregroundStyle(.wText3)
             }
         }
         .environment(\.layoutDirection, .leftToRight)
@@ -703,7 +703,7 @@ private struct HoursNeededCard: View {
             VStack(alignment: .leading, spacing: 10) {
                 HStack(spacing: 18) {
                     Text("Hours of sleep").homeCaps(11.3, color: Palette.textSecondary)
-                    Text(Fmt.clock(minutes: hours * 60)).font(.system(size: 17, weight: .bold)).monospacedDigit().foregroundStyle(.wText)
+                    Text(Fmt.clock(minutes: hours * 60)).font(.wNum(17, .bold)).monospacedDigit().foregroundStyle(.wText)
                 }
                 GeometryReader { g in
                     LinearGradient(colors: [Palette.sleep.opacity(0.05), Palette.sleep], startPoint: .leading, endPoint: .trailing)
@@ -725,7 +725,7 @@ private struct HoursNeededCard: View {
                 HStack {
                     Text("Sleep needed").homeCaps(11.3, color: Palette.textSecondary)
                     Spacer()
-                    Text(Fmt.clock(minutes: need * 60)).font(.system(size: 17, weight: .bold)).monospacedDigit().foregroundStyle(.wText)
+                    Text(Fmt.clock(minutes: need * 60)).font(.wNum(17, .bold)).monospacedDigit().foregroundStyle(.wText)
                 }
             }
             .environment(\.layoutDirection, .leftToRight)
@@ -746,9 +746,9 @@ private struct HoursNeededCard: View {
     private func needRow(_ color: Color, _ title: String, _ value: String) -> some View {
         HStack(spacing: 12) {
             RoundedRectangle(cornerRadius: 3).fill(color).frame(width: 14, height: 14).accessibilityHidden(true)
-            Text(tr(title)).font(.system(size: 15)).foregroundStyle(.wText)
+            Text(tr(title)).font(.w(15)).foregroundStyle(.wText)
             Spacer()
-            Text(value.displayDigits).font(.system(size: 15, weight: .semibold)).monospacedDigit().foregroundStyle(.wText)
+            Text(value.displayDigits).font(.wNum(15, .semibold)).monospacedDigit().foregroundStyle(.wText)
                 .environment(\.layoutDirection, .leftToRight)
         }
         .accessibilityElement(children: .combine)
@@ -779,7 +779,7 @@ private struct ConsistencyCard: View {
             SleepCardHeader(title: "Sleep consistency", info: .consistency, open: $info)
             HStack(alignment: .bottom) {
                 if let value { VersusValue.make(value, avg, fmt: { Fmt.percent($0) }) } else {
-                    Text("Needs two earlier nights").font(.system(size: 15)).foregroundStyle(.wText2)
+                    Text("Needs two earlier nights").font(.w(15)).foregroundStyle(.wText2)
                 }
                 Spacer()
                 HStack(spacing: 8) {
@@ -801,7 +801,7 @@ private struct ConsistencyCard: View {
                             .stroke(Palette.textPrimary.opacity(0.1), lineWidth: 1)
                         Text(Fmt.format(Fmt.calendar.date(bySettingHour: (21 + i * 4) % 24, minute: 0, second: 0, of: .now) ?? .now,
                                         .dateTime.hour()))
-                            .font(.system(size: 11, weight: .semibold)).foregroundStyle(.wText2).position(x: 18, y: yy)
+                            .font(.w(11, .semibold)).foregroundStyle(.wText2).position(x: 18, y: yy)
                     }
                     ForEach(Array([usualBed, usualWake].compactMap { $0 }.enumerated()), id: \.offset) { _, m in
                         Path { p in p.move(to: CGPoint(x: left, y: y(m))); p.addLine(to: CGPoint(x: g.size.width, y: y(m))) }
@@ -820,7 +820,7 @@ private struct ConsistencyCard: View {
                             }
                         }
                         Text(Fmt.format(d.day, .dateTime.weekday(.abbreviated)))
-                            .font(.system(size: 13)).foregroundStyle(today ? Palette.textPrimary : Palette.textSecondary)
+                            .font(.w(13)).foregroundStyle(today ? Palette.textPrimary : Palette.textSecondary)
                             .position(x: cx, y: h + 16)
                     }
                 }
@@ -833,7 +833,7 @@ private struct ConsistencyCard: View {
     }
 
     private func timeChip(_ s: String) -> some View {
-        Text(s).font(.system(size: 13, weight: .bold)).monospacedDigit().foregroundStyle(Palette.sleep)
+        Text(s).font(.wNum(13, .bold)).monospacedDigit().foregroundStyle(Palette.sleep)
             .padding(.horizontal, 4).background(Palette.cardTop, in: RoundedRectangle(cornerRadius: 4))
     }
 }
@@ -874,7 +874,7 @@ private struct EfficiencyCard: View {
                 HStack {
                     Text("Asleep").homeCaps(11.3, color: Palette.textSecondary)
                     Spacer()
-                    Text(Fmt.clock(minutes: night.asleepMinutes)).font(.system(size: 17, weight: .bold)).monospacedDigit().foregroundStyle(.wText)
+                    Text(Fmt.clock(minutes: night.asleepMinutes)).font(.wNum(17, .bold)).monospacedDigit().foregroundStyle(.wText)
                 }
                 GeometryReader { g in
                     ZStack(alignment: .leading) {
@@ -893,7 +893,7 @@ private struct EfficiencyCard: View {
                 HStack {
                     Text("Awake").homeCaps(11.3, color: Palette.textSecondary)
                     Spacer()
-                    Text(Fmt.clock(minutes: night.minutes[.awake] ?? 0)).font(.system(size: 17, weight: .bold)).monospacedDigit().foregroundStyle(.wText)
+                    Text(Fmt.clock(minutes: night.minutes[.awake] ?? 0)).font(.wNum(17, .bold)).monospacedDigit().foregroundStyle(.wText)
                 }
             }
             .environment(\.layoutDirection, .leftToRight)
@@ -903,7 +903,7 @@ private struct EfficiencyCard: View {
                 RoundedRectangle(cornerRadius: 3).fill(Palette.textSecondary).frame(width: 14, height: 14).accessibilityHidden(true)
                 Text("Wake events").homeCaps(11.3)
                 Spacer()
-                Text("\(night.wakeups)".displayDigits).font(.system(size: 20, weight: .bold)).monospacedDigit().foregroundStyle(.wText)
+                Text("\(night.wakeups)".displayDigits).font(.wNum(20, .bold)).monospacedDigit().foregroundStyle(.wText)
             }
             .padding(.top, 20)
             .accessibilityElement(children: .combine)
@@ -944,9 +944,9 @@ private struct SleepStressCard: View {
         return VStack(alignment: .leading, spacing: 10) {
             HStack(spacing: 12) {
                 Text(tr(title)).homeCaps(11.3)
-                Text(Fmt.percent(share * 100)).font(.system(size: 13, weight: .semibold)).foregroundStyle(color)
+                Text(Fmt.percent(share * 100)).font(.w(13, .semibold)).foregroundStyle(color)
                 Spacer()
-                Text(Fmt.clock(minutes: minutes)).font(.system(size: 17, weight: .bold)).monospacedDigit().foregroundStyle(.wText)
+                Text(Fmt.clock(minutes: minutes)).font(.wNum(17, .bold)).monospacedDigit().foregroundStyle(.wText)
             }
             GeometryReader { g in
                 ZStack(alignment: .leading) {
@@ -979,11 +979,11 @@ private struct StressNightChart: View {
                         .frame(width: max(0, x(outOfBed) - x(inBed)), height: h).position(x: (x(inBed) + x(outOfBed)) / 2, y: 30 + h / 2)
                     Path { p in p.move(to: CGPoint(x: x(inBed), y: 30)); p.addLine(to: CGPoint(x: x(outOfBed), y: 30)) }
                         .stroke(Palette.sleep, lineWidth: 2.5)
-                    Image(systemName: "moon.fill").font(.system(size: 16)).foregroundStyle(.wText).position(x: (x(inBed) + x(outOfBed)) / 2, y: 10)
+                    Image(systemName: "moon.fill").font(.w(16)).foregroundStyle(.wText).position(x: (x(inBed) + x(outOfBed)) / 2, y: 10)
                     ForEach(0..<4, id: \.self) { i in
                         Path { p in p.move(to: CGPoint(x: left, y: y(Double(i)))); p.addLine(to: CGPoint(x: g.size.width, y: y(Double(i)))) }
                             .stroke(Palette.textPrimary.opacity(0.1), lineWidth: 1)
-                        Text("\(i)".displayDigits).font(.system(size: 11, weight: .semibold)).foregroundStyle(.wText2).position(x: 12, y: y(Double(i)))
+                        Text("\(i)".displayDigits).font(.w(11, .semibold)).foregroundStyle(.wText2).position(x: 12, y: y(Double(i)))
                     }
                     Path { p in
                         var drawing = false
@@ -1002,7 +1002,7 @@ private struct StressNightChart: View {
                 Spacer()
                 Text(end.wTime).fontWeight(.bold).foregroundStyle(.wText)
             }
-            .font(.system(size: 12, weight: .semibold)).monospacedDigit().foregroundStyle(.wText2)
+            .font(.wNum(12, .semibold)).monospacedDigit().foregroundStyle(.wText2)
             .padding(.leading, 34)
         }
         .environment(\.layoutDirection, .leftToRight)
@@ -1073,7 +1073,7 @@ private struct SleepWeeklyTrends: View {
                 Text(tr(title)).homeCaps(12)
                 Spacer()
                 if metric != nil {
-                    Image(systemName: "chevron.forward").font(.system(size: 15, weight: .medium)).foregroundStyle(.wText2)
+                    Image(systemName: "chevron.forward").font(.w(15, .medium)).foregroundStyle(.wText2)
                 }
             }
             content()
@@ -1117,8 +1117,8 @@ struct WeekFrame<Plot: View>: View {
                 plot(CGSize(width: g.size.width, height: height))
                 ForEach(Array(days.enumerated()), id: \.offset) { i, d in
                     VStack(spacing: 4) {
-                        Text(Fmt.format(d, .dateTime.weekday(.abbreviated))).font(.system(size: 13))
-                        Text(Fmt.format(d, .dateTime.day())).font(.system(size: 12, weight: .semibold))
+                        Text(Fmt.format(d, .dateTime.weekday(.abbreviated))).font(.w(13))
+                        Text(Fmt.format(d, .dateTime.day())).font(.w(12, .semibold))
                     }
                     .foregroundStyle(i == 6 ? Palette.textPrimary : Palette.textSecondary)
                     .position(x: colW * (CGFloat(i) + 0.5), y: height + 26)
@@ -1148,7 +1148,7 @@ struct WeekBars: View {
                     let cx = colW * (CGFloat(i) + 0.5)
                     RoundedRectangle(cornerRadius: 2).fill(tint(i, v)).frame(width: 15, height: Swift.max(1, h))
                         .position(x: cx, y: size.height - h / 2)
-                    Text(label(v)).font(.system(size: 13, weight: .semibold)).monospacedDigit().foregroundStyle(tint(i, v))
+                    Text(label(v)).font(.wNum(13, .semibold)).monospacedDigit().foregroundStyle(tint(i, v))
                         .fixedSize().position(x: cx, y: size.height - h - 12)
                 }
             }
@@ -1183,7 +1183,7 @@ struct WeekLines: View {
                 Path { p in p.addLines(pts.map(\.0)) }.stroke(line.1.opacity(0.7), lineWidth: 2)
                 ForEach(Array(pts.enumerated()), id: \.offset) { _, pt in
                     Circle().fill(Palette.cardBottom).overlay(Circle().stroke(line.1, lineWidth: 2.5)).frame(width: 11, height: 11).position(pt.0)
-                    Text(label(pt.1)).font(.system(size: 13, weight: .semibold)).monospacedDigit().foregroundStyle(line.1)
+                    Text(label(pt.1)).font(.wNum(13, .semibold)).monospacedDigit().foregroundStyle(line.1)
                         .fixedSize().position(x: pt.0.x, y: pt.0.y + (s == 0 && !above ? 18 : -18))
                 }
             }
@@ -1216,7 +1216,7 @@ struct WeekStacks: View {
                         }
                     }
                     .position(x: cx, y: size.height - total / 2)
-                    Text(label(stack)).font(.system(size: 13, weight: .bold)).monospacedDigit().foregroundStyle(labelColor)
+                    Text(label(stack)).font(.wNum(13, .bold)).monospacedDigit().foregroundStyle(labelColor)
                         .fixedSize().position(x: cx, y: size.height - total - 12)
                 }
             }
@@ -1249,9 +1249,9 @@ private struct WeekFloat: View {
                     let cx = colW * (CGFloat(i) + 0.5)
                     RoundedRectangle(cornerRadius: 2).fill(Palette.sleep).frame(width: 15, height: Swift.max(2, bottom - top))
                         .position(x: cx, y: (top + bottom) / 2)
-                    Text(Fmt.shortTime(n.inBed)).font(.system(size: 12.5, weight: .semibold)).foregroundStyle(Palette.sleep).fixedSize()
+                    Text(Fmt.shortTime(n.inBed)).font(.w(12.5, .semibold)).foregroundStyle(Palette.sleep).fixedSize()
                         .position(x: cx, y: top - 12)
-                    Text(Fmt.shortTime(n.outOfBed)).font(.system(size: 12.5, weight: .semibold)).foregroundStyle(Palette.sleep).fixedSize()
+                    Text(Fmt.shortTime(n.outOfBed)).font(.w(12.5, .semibold)).foregroundStyle(Palette.sleep).fixedSize()
                         .position(x: cx, y: bottom + 12)
                 }
             }
@@ -1310,9 +1310,9 @@ private struct SleepInfoSheet: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
-                Text(tr(info.title)).font(.system(size: 24, weight: .semibold)).foregroundStyle(.wText)
+                Text(tr(info.title)).font(.w(24, .semibold)).foregroundStyle(.wText)
                 ForEach(info.paragraphs, id: \.self) { p in
-                    Text(tr(p)).font(.system(size: 17)).foregroundStyle(.wText2).fixedSize(horizontal: false, vertical: true)
+                    Text(tr(p)).font(.w(17)).foregroundStyle(.wText2).fixedSize(horizontal: false, vertical: true)
                 }
             }
             .padding(.horizontal, 20).padding(.top, 36).padding(.bottom, 24)
@@ -1377,29 +1377,29 @@ struct SleepGuideView: View {
     }
 
     private func heading(_ s: String) -> some View {
-        Text(tr(s)).font(.system(size: 26, weight: .semibold)).foregroundStyle(.wText).accessibilityAddTraits(.isHeader)
+        Text(tr(s)).font(.w(26, .semibold)).foregroundStyle(.wText).accessibilityAddTraits(.isHeader)
     }
     private func para(_ s: String) -> some View {
-        Text(tr(s)).font(.system(size: 17)).foregroundStyle(.wText2).fixedSize(horizontal: false, vertical: true)
+        Text(tr(s)).font(.w(17)).foregroundStyle(.wText2).fixedSize(horizontal: false, vertical: true)
     }
     private func sub(_ title: String, _ text: String) -> some View {
         VStack(alignment: .leading, spacing: 6) {
-            Text(tr(title)).font(.system(size: 17, weight: .medium)).foregroundStyle(.wText)
+            Text(tr(title)).font(.w(17, .medium)).foregroundStyle(.wText)
             para(text)
         }
     }
     private func ranges(_ title: String, _ optimal: String, _ sufficient: String, _ poor: String) -> some View {
         VStack(alignment: .leading, spacing: 4) {
-            Text(tr(title)).font(.system(size: 17, weight: .medium)).foregroundStyle(.wText)
+            Text(tr(title)).font(.w(17, .medium)).foregroundStyle(.wText)
             Text(tr("Optimal: %@", tr(optimal).displayDigits)).foregroundStyle(SleepColors.optimal)
             Text(tr("Sufficient: %@", tr(sufficient).displayDigits)).foregroundStyle(.wText2)
             Text(tr("Poor: %@", tr(poor).displayDigits)).foregroundStyle(SleepColors.poor)
         }
-        .font(.system(size: 16))
+        .font(.w(16))
     }
     private func stage(_ title: String, _ text: String, _ color: Color) -> some View {
         VStack(alignment: .leading, spacing: 4) {
-            Text(tr(title)).font(.system(size: 17, weight: .medium)).foregroundStyle(color)
+            Text(tr(title)).font(.w(17, .medium)).foregroundStyle(color)
             para(text)
         }
     }

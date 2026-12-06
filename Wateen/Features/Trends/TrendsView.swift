@@ -59,9 +59,9 @@ struct TrendsView: View {
                                                       : Fmt.format(p.day, .dateTime.weekday(.abbreviated).month(.abbreviated).day()) } ?? tr("Average"))
                             .homeCaps(12.5, color: Palette.textSecondary)
                         HStack(alignment: .firstTextBaseline, spacing: 6) {
-                            Text(shown.map(number) ?? "—").font(.system(size: 46, weight: .bold)).monospacedDigit()
+                            Text(shown.map(number) ?? "—").font(.wNum(46, .bold)).monospacedDigit()
                                 .foregroundStyle(shown == nil ? Palette.textTertiary : Palette.textPrimary)
-                            if shown != nil, let u = unit { Text(tr(u)).font(.system(size: 22, weight: .medium)).foregroundStyle(.wText) }
+                            if shown != nil, let u = unit { Text(tr(u)).font(.w(22, .medium)).foregroundStyle(.wText) }
                         }
                         .environment(\.layoutDirection, .leftToRight)
                     }
@@ -74,7 +74,7 @@ struct TrendsView: View {
                 }
                 .padding(.top, 28).padding(.horizontal, 4)
 
-                Text(summary(avg: avg)).font(.system(size: 17)).foregroundStyle(.wText)
+                Text(summary(avg: avg)).font(.w(17)).foregroundStyle(.wText)
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(.top, 30).padding(.horizontal, 8)
 
@@ -92,9 +92,9 @@ struct TrendsView: View {
 
                 if avgPoints.count < points.count {
                     HStack(spacing: 10) {
-                        Image(systemName: "info").font(.system(size: 15, weight: .bold)).foregroundStyle(.wText2).accessibilityHidden(true)
+                        Image(systemName: "info").font(.w(15, .bold)).foregroundStyle(.wText2).accessibilityHidden(true)
                         Text(tr("Average doesn't include today (%@)", Fmt.format(.now, .dateTime.month(.abbreviated).day())))
-                            .font(.system(size: 15)).foregroundStyle(.wText2)
+                            .font(.w(15)).foregroundStyle(.wText2)
                     }
                     .padding(.top, 8).padding(.horizontal, 4)
                 }
@@ -110,7 +110,7 @@ struct TrendsView: View {
                 VStack(alignment: .leading, spacing: 12) {
                     WSectionTitle(title: "More from Wateen") { EmptyView() }
                     if points.contains(where: \.imported) {
-                        Text("Faded points are from your Whoop export.").font(.caption).foregroundStyle(.wText3)
+                        Text("Faded points are from your Whoop export.").font(.w(.caption)).foregroundStyle(.wText3)
                     }
                     HighlightsSection()
                 }
@@ -134,11 +134,11 @@ struct TrendsView: View {
         VStack(spacing: 0) {
             Button { withAnimation(.easeInOut(duration: 0.2)) { listOpen.toggle() } } label: {
                 HStack(spacing: 18) {
-                    Image(systemName: metric.symbol).font(.system(size: 20)).foregroundStyle(.wText2).frame(width: 30)
+                    Image(systemName: metric.symbol).font(.w(20)).foregroundStyle(.wText2).frame(width: 30)
                         .accessibilityHidden(true)
                     Text(tr(metric.title)).homeCaps(13.5).lineLimit(1).minimumScaleFactor(0.7)
                     Spacer()
-                    Image(systemName: listOpen ? "chevron.up" : "chevron.down").font(.system(size: 17, weight: .bold)).foregroundStyle(.wText)
+                    Image(systemName: listOpen ? "chevron.up" : "chevron.down").font(.w(17, .bold)).foregroundStyle(.wText)
                         .accessibilityHidden(true)
                 }
                 .padding(.horizontal, 18).frame(height: 64)
@@ -163,7 +163,7 @@ struct TrendsView: View {
                                     withAnimation(.easeInOut(duration: 0.2)) { listOpen = false }
                                 } label: {
                                     HStack(spacing: 18) {
-                                        Image(systemName: m.symbol).font(.system(size: 17)).foregroundStyle(.wText2).frame(width: 30)
+                                        Image(systemName: m.symbol).font(.w(17)).foregroundStyle(.wText2).frame(width: 30)
                                             .accessibilityHidden(true)
                                         Text(tr(m.title)).homeCaps(12.5).lineLimit(1).minimumScaleFactor(0.7)
                                         Spacer(minLength: 0)
@@ -215,12 +215,12 @@ struct TrendsView: View {
         let to = Fmt.format(w.end, .dateTime.month(.abbreviated).day().year(.twoDigits))
         return HStack(spacing: 14) {
             Button { back += 1 } label: {
-                Image(systemName: "chevron.backward").font(.system(size: 18, weight: .bold)).frame(width: 32, height: 40)
+                Image(systemName: "chevron.backward").font(.w(18, .bold)).frame(width: 32, height: 40)
             }
             .accessibilityLabel(tr("Earlier"))
             Text(from + " - " + to).homeCaps(11.5).lineLimit(1).fixedSize()
             Button { back -= 1 } label: {
-                Image(systemName: "chevron.forward").font(.system(size: 18, weight: .bold)).frame(width: 32, height: 40)
+                Image(systemName: "chevron.forward").font(.w(18, .bold)).frame(width: 32, height: 40)
             }
             .disabled(back == 0)
             .accessibilityLabel(tr("Later"))
@@ -452,7 +452,7 @@ private struct TrendChart: View {
                 ForEach(Array(tk.enumerated()), id: \.offset) { _, t in
                     Path { p in p.move(to: CGPoint(x: axisW, y: y(t))); p.addLine(to: CGPoint(x: g.size.width, y: y(t))) }
                         .stroke(Palette.textPrimary.opacity(0.1), lineWidth: 1)
-                    Text(tickText(t)).font(.system(size: 12.5, weight: .semibold)).monospacedDigit().foregroundStyle(tickColor(t))
+                    Text(tickText(t)).font(.wNum(12.5, .semibold)).monospacedDigit().foregroundStyle(tickColor(t))
                         .fixedSize().position(x: axisW / 2 - 4, y: y(t))
                 }
                 let showValues = period == .week
@@ -465,7 +465,7 @@ private struct TrendChart: View {
                                 .frame(width: min(36, max(3, colW * 0.42)), height: h)
                                 .position(x: cx, y: plotH - h / 2)
                             if showValues {
-                                Text(format(v)).font(.system(size: 14, weight: .semibold)).monospacedDigit().foregroundStyle(color(s, i, v))
+                                Text(format(v)).font(.wNum(14, .semibold)).monospacedDigit().foregroundStyle(color(s, i, v))
                                     .fixedSize().position(x: cx, y: plotH - h - 13)
                             }
                         }
@@ -484,7 +484,7 @@ private struct TrendChart: View {
                         Circle().fill(Palette.cardBottom).overlay(Circle().stroke(RecoveryColors.line, lineWidth: 2.5))
                             .frame(width: showValues ? 13 : 7, height: showValues ? 13 : 7).position(pt.0)
                         if showValues {
-                            Text(format(pt.1)).font(.system(size: 15, weight: .semibold)).monospacedDigit().foregroundStyle(RecoveryColors.line)
+                            Text(format(pt.1)).font(.wNum(15, .semibold)).monospacedDigit().foregroundStyle(RecoveryColors.line)
                                 .fixedSize().position(x: pt.0.x, y: pt.0.y - 19)
                         }
                     }
@@ -498,8 +498,8 @@ private struct TrendChart: View {
                 ForEach(Array(s.indices), id: \.self) { i in
                     if let l = xLabel(s, i) {
                         VStack(spacing: 4) {
-                            Text(l.0).font(.system(size: 13.5))
-                            if !l.1.isEmpty { Text(l.1).font(.system(size: 13, weight: .semibold)) }
+                            Text(l.0).font(.w(13.5))
+                            if !l.1.isEmpty { Text(l.1).font(.w(13, .semibold)) }
                         }
                         .foregroundStyle(Palette.textSecondary).fixedSize()
                         .position(x: axisW + colW * (CGFloat(i) + 0.5) + (period == .week ? 0 : colW * 1.5), y: plotH + 30)
@@ -579,9 +579,9 @@ private struct TrendBreakdown: View {
             ForEach(Array(b.enumerated()), id: \.offset) { _, band in
                 HStack(spacing: 16) {
                     Rectangle().fill(band.color).frame(width: 14, height: 14)
-                    Text(tr("%lldx", band.count)).font(.system(size: 21, weight: .bold)).monospacedDigit().foregroundStyle(.wText)
+                    Text(tr("%lldx", band.count)).font(.wNum(21, .bold)).monospacedDigit().foregroundStyle(.wText)
                         .frame(minWidth: 38, alignment: .leading)
-                    Text(tr(band.title).displayDigits).font(.system(size: 19)).foregroundStyle(.wText2)
+                    Text(tr(band.title).displayDigits).font(.w(19)).foregroundStyle(.wText2)
                 }
                 .accessibilityElement(children: .combine)
             }
@@ -596,11 +596,11 @@ private struct WhatIsCard: View {
     var body: some View {
         let info = MetricInfo.of(id)
         VStack(alignment: .leading, spacing: 16) {
-            Text(tr("What is %@?", tr(info.title))).font(.system(size: 21, weight: .semibold)).foregroundStyle(.wText)
+            Text(tr("What is %@?", tr(info.title))).font(.w(21, .semibold)).foregroundStyle(.wText)
                 .fixedSize(horizontal: false, vertical: true)
                 .accessibilityAddTraits(.isHeader)
-            Text(tr(info.line)).font(.system(size: 17)).foregroundStyle(.wText2).fixedSize(horizontal: false, vertical: true)
-            Text(tr(info.science)).font(.system(size: 17)).foregroundStyle(.wText2).fixedSize(horizontal: false, vertical: true)
+            Text(tr(info.line)).font(.w(17)).foregroundStyle(.wText2).fixedSize(horizontal: false, vertical: true)
+            Text(tr(info.science)).font(.w(17)).foregroundStyle(.wText2).fixedSize(horizontal: false, vertical: true)
         }
         .padding(.horizontal, 18).padding(.vertical, 22)
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -648,11 +648,11 @@ struct HighlightsSection: View {
 
     private func row(_ label: String, _ p: TrendPoint?, _ m: TrendMetric) -> some View {
         HStack(alignment: .firstTextBaseline) {
-            Text(tr(label)).font(.footnote).foregroundStyle(.wText2)
+            Text(tr(label)).font(.w(.footnote)).foregroundStyle(.wText2)
             Spacer()
             if let p {
-                Text(Fmt.date(p.day)).font(.caption).foregroundStyle(.wText3)
-                Text(m.format(p.value)).font(.subheadline.weight(.semibold)).foregroundStyle(.wText)
+                Text(Fmt.date(p.day)).font(.w(.caption)).foregroundStyle(.wText3)
+                Text(m.format(p.value)).font(.w(.subheadline, .semibold)).foregroundStyle(.wText)
             } else {
                 Text("—").foregroundStyle(.wText3)
             }
@@ -662,9 +662,9 @@ struct HighlightsSection: View {
 
     private func count(_ label: String, _ n: Int) -> some View {
         HStack {
-            Text(tr(label)).font(.footnote).foregroundStyle(.wText2)
+            Text(tr(label)).font(.w(.footnote)).foregroundStyle(.wText2)
             Spacer()
-            Text(Fmt.number(n)).font(.subheadline.weight(.semibold)).foregroundStyle(.wText)
+            Text(Fmt.number(n)).font(.w(.subheadline, .semibold)).foregroundStyle(.wText)
         }
         .accessibilityElement(children: .combine)
     }

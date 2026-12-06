@@ -75,15 +75,15 @@ struct HealthView: View {
                 if let r = age.age {
                     Text("Wateen Age").homeCaps(15)
                     HStack(alignment: .firstTextBaseline, spacing: 6) {
-                        Text(Fmt.decimal(r.age)).font(.system(size: 40, weight: .bold)).monospacedDigit().foregroundStyle(.wText)
-                        Text(tr("years")).font(.system(size: 17)).foregroundStyle(.wText2)
+                        Text(Fmt.decimal(r.age)).font(.wNum(40, .bold)).monospacedDigit().foregroundStyle(.wText)
+                        Text(tr("years")).font(.w(17)).foregroundStyle(.wText2)
                     }
                     Text(tr(r.gap <= 0 ? "%@ years younger than your age" : "%@ years older than your age", Fmt.decimal(abs(r.gap))))
-                        .font(.system(size: 16)).foregroundStyle(.wText2)
+                        .font(.w(16)).foregroundStyle(.wText2)
                 } else {
                     Text("Unlock Wateen Age").homeCaps(15)
                     Text(tr("%lld more days to unlock your Wateen Age.", max(0, WateenAge.minDays - age.dataDays)))
-                        .font(.system(size: 17)).foregroundStyle(.wText2).fixedSize(horizontal: false, vertical: true)
+                        .font(.w(17)).foregroundStyle(.wText2).fixedSize(horizontal: false, vertical: true)
                     GeometryReader { g in
                         Capsule().fill(Color.wRaised).overlay(alignment: .leading) {
                             Capsule().fill(Color(hex: 0xC85BE0)).frame(width: g.size.width * min(1, Double(age.dataDays) / Double(WateenAge.minDays)))
@@ -107,16 +107,16 @@ struct HealthView: View {
                 VStack(alignment: .leading, spacing: 14) {
                     Text("Lab results").homeCaps(14)
                     Text("Add blood tests from a photo or PDF and see them with your lab's ranges, next to your band data.")
-                        .font(.system(size: 16)).foregroundStyle(.wText2).fixedSize(horizontal: false, vertical: true)
+                        .font(.w(16)).foregroundStyle(.wText2).fixedSize(horizontal: false, vertical: true)
                     HStack(spacing: 10) {
                         Text("Get started").homeCaps(13, color: Color(hex: 0x6FA8FF))
-                        Image(systemName: "arrow.forward").font(.system(size: 15, weight: .semibold)).foregroundStyle(Color(hex: 0x6FA8FF))
+                        Image(systemName: "arrow.forward").font(.w(15, .semibold)).foregroundStyle(Color(hex: 0x6FA8FF))
                     }
                 }
                 Spacer(minLength: 0)
                 VStack {
-                    Image(systemName: "chevron.forward").font(.system(size: 15, weight: .medium)).foregroundStyle(.wText2)
-                    Image(systemName: "testtube.2").font(.system(size: 46, weight: .light)).foregroundStyle(Color(hex: 0x5DE0A0)).padding(.top, 14)
+                    Image(systemName: "chevron.forward").font(.w(15, .medium)).foregroundStyle(.wText2)
+                    Image(systemName: "testtube.2").font(.w(46, .light)).foregroundStyle(Color(hex: 0x5DE0A0)).padding(.top, 14)
                         .accessibilityHidden(true)
                 }
             }
@@ -137,13 +137,13 @@ struct HealthView: View {
             HStack {
                 Text("Health monitor").homeCaps(14)
                 Spacer()
-                Image(systemName: "chevron.forward").font(.system(size: 15, weight: .medium)).foregroundStyle(.wText2)
+                Image(systemName: "chevron.forward").font(.w(15, .medium)).foregroundStyle(.wText2)
             }
             HStack(spacing: 0) {
                 ForEach(Array(vitals.enumerated()), id: \.element.id) { i, v in
                     if i > 0 { Rectangle().fill(.wSeparator).frame(width: 1, height: 96) }
                     VStack(spacing: 12) {
-                        Image(systemName: Self.symbol(v.metric)).font(.system(size: 24, weight: .light)).foregroundStyle(.wText2)
+                        Image(systemName: Self.symbol(v.metric)).font(.w(24, .light)).foregroundStyle(.wText2)
                         Text(tr(Self.short(v.metric))).homeCaps(12.5)
                         Circle().fill(Self.dot(v.status)).frame(width: 9, height: 9)
                             .frame(width: 26, height: 26)
@@ -158,7 +158,7 @@ struct HealthView: View {
             if !insights.baseline.isReady {
                 VStack(alignment: .leading, spacing: 14) {
                     Text(tr(insights.calibrationNightsLeft == 1 ? "Wear the band to sleep for 1 more night to unlock." : "Wear the band to sleep for %lld more nights to unlock.", insights.calibrationNightsLeft))
-                        .font(.system(size: 16)).foregroundStyle(.wText)
+                        .font(.w(16)).foregroundStyle(.wText)
                     HStack(spacing: 6) {
                         let total = max(1, insights.calibrationNightsLeft + insights.baseline.nights)
                         ForEach(0..<min(total, 14), id: \.self) { i in
@@ -225,17 +225,17 @@ struct HealthView: View {
                     HStack {
                         CardTitle(title: "Recovery", symbol: "heart.fill", color: Palette.recovery)
                         Spacer()
-                        Image(systemName: "chevron.forward").font(.footnote.weight(.semibold)).foregroundStyle(.wText3)
+                        Image(systemName: "chevron.forward").font(.w(.footnote, .semibold)).foregroundStyle(.wText3)
                     }
                     HStack(spacing: Spacing.m) {
                         GradientRing(progress: insights.recovery.map { Double($0.score) / 100 }, stops: CategoryGradient.recovery, size: 72, lineWidth: 8) {
-                            Text(insights.recovery.map { "\($0.score)".displayDigits } ?? "—").font(.title2.bold())
+                            Text(insights.recovery.map { "\($0.score)".displayDigits } ?? "—").font(.w(.title2, .bold))
                                 .foregroundStyle(insights.recovery == nil ? Palette.textTertiary : Palette.textPrimary)
                         }
                         VStack(alignment: .leading, spacing: 4) {
                             if insights.recovery != nil { ClaimChip(kind: .estimate) }
                             Text(tr(recoveryNote))
-                                .font(.footnote).foregroundStyle(.wText2)
+                                .font(.w(.footnote)).foregroundStyle(.wText2)
                                 .fixedSize(horizontal: false, vertical: true)
                         }
                     }
@@ -314,19 +314,19 @@ struct HealthLinkRow: View {
     var body: some View {
         HStack(spacing: Spacing.m) {
             Image(systemName: symbol)
-                .font(.body.weight(.semibold))
+                .font(.w(.body, .semibold))
                 .foregroundStyle(color)
                 .frame(width: 40, height: 40)
                 .background(.wRaised, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 2) {
-                Text(tr(title)).font(.body.weight(.semibold)).foregroundStyle(.wText)
-                Text(tr(detail)).font(.caption).foregroundStyle(.wText2)
+                Text(tr(title)).font(.w(.body, .semibold)).foregroundStyle(.wText)
+                Text(tr(detail)).font(.w(.caption)).foregroundStyle(.wText2)
             }
             Spacer()
             Text(value?.displayDigits ?? tr("No data yet")).font(value == nil ? .caption : .subheadline.weight(.semibold)).monospacedDigit()
                 .foregroundStyle(value == nil ? Palette.textTertiary : Palette.textPrimary)
-            Image(systemName: "chevron.forward").font(.footnote.weight(.semibold)).foregroundStyle(.wText3)
+            Image(systemName: "chevron.forward").font(.w(.footnote, .semibold)).foregroundStyle(.wText3)
         }
         .padding(Spacing.m)
         .background(.wSurface, in: RoundedRectangle(cornerRadius: Radius.card, style: .continuous))
@@ -346,20 +346,20 @@ struct AlarmLinkRow: View {
     var body: some View {
         HStack(spacing: Spacing.m) {
             Image(systemName: "alarm.fill")
-                .font(.body.weight(.semibold))
+                .font(.w(.body, .semibold))
                 .foregroundStyle(Palette.sleep)
                 .frame(width: 40, height: 40)
                 .background(.wRaised, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 2) {
-                Text("Alarm").font(.body.weight(.semibold)).foregroundStyle(.wText)
-                Text("Band vibration, iPhone alarm, breathing check").font(.caption).foregroundStyle(.wText2)
+                Text("Alarm").font(.w(.body, .semibold)).foregroundStyle(.wText)
+                Text("Band vibration, iPhone alarm, breathing check").font(.w(.caption)).foregroundStyle(.wText2)
             }
             Spacer()
             Text(isOn ? Fmt.time(minutesOfDay: minutesOfDay) : tr("Off"))
-                .font(.subheadline.weight(.semibold)).monospacedDigit()
+                .font(.w(.subheadline, .semibold)).monospacedDigit()
                 .foregroundStyle(isOn ? Palette.textPrimary : Palette.textTertiary)
-            Image(systemName: "chevron.forward").font(.footnote.weight(.semibold)).foregroundStyle(.wText3)
+            Image(systemName: "chevron.forward").font(.w(.footnote, .semibold)).foregroundStyle(.wText3)
         }
         .padding(Spacing.m)
         .background(.wSurface, in: RoundedRectangle(cornerRadius: Radius.card, style: .continuous))
@@ -377,11 +377,11 @@ struct BandStatusRow: View {
         HStack(spacing: Spacing.s) {
             StatusDot(phase: band.phase)
             VStack(alignment: .leading, spacing: 2) {
-                Text(tr(title)).font(.subheadline.weight(.semibold)).foregroundStyle(.wText)
-                Text(tr(detail)).font(.footnote).foregroundStyle(.wText2)
+                Text(tr(title)).font(.w(.subheadline, .semibold)).foregroundStyle(.wText)
+                Text(tr(detail)).font(.w(.footnote)).foregroundStyle(.wText2)
             }
             Spacer()
-            Image(systemName: "chevron.forward").font(.footnote.weight(.semibold)).foregroundStyle(.wText3)
+            Image(systemName: "chevron.forward").font(.w(.footnote, .semibold)).foregroundStyle(.wText3)
         }
         .padding(Spacing.m)
         .background(.wRaised, in: RoundedRectangle(cornerRadius: Radius.card, style: .continuous))
@@ -467,7 +467,7 @@ struct NightBars: View {
                                 .fill(CategoryGradient.diagonal(CategoryGradient.sleep))
                                 .frame(width: barW, height: geo.size.height * 0.82 * h / top)
                             Text(nights[i].outOfBed.wFormatted(.dateTime.weekday(.narrow)))
-                                .font(.caption2).foregroundStyle(.wText3)
+                                .font(.w(.caption2)).foregroundStyle(.wText3)
                         }
                         .frame(maxWidth: .infinity)
                         .accessibilityElement()

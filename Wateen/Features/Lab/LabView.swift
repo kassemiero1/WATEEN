@@ -26,7 +26,7 @@ struct LabView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: Spacing.s) {
                 Text("Your raw data, trends and patterns")
-                    .font(.system(size: 15)).foregroundStyle(.wText2)
+                    .font(.w(15)).foregroundStyle(.wText2)
 
                 // WHOOP-style tabs: caps labels, a white underline under the open one.
                 ScrollView(.horizontal, showsIndicators: false) {
@@ -89,15 +89,15 @@ struct LabView: View {
                 HStack(alignment: .lastTextBaseline, spacing: 4) {
                     Text(hrvs.last.map { "\(Int($0.rounded()))".displayDigits } ?? "—").metric(MetricSize.card)
                         .foregroundStyle(hrvs.isEmpty ? Palette.textTertiary : Palette.textPrimary)
-                    Text(tr("ms")).font(.caption).foregroundStyle(.wText2)
+                    Text(tr("ms")).font(.w(.caption)).foregroundStyle(.wText2)
                     if let b = insights.baseline.lnRMSSD {
-                        Text(tr("usual %lld–%lld", Int(exp(b.mean - b.sd)), Int(exp(b.mean + b.sd)))).font(.caption).foregroundStyle(.wText2)
+                        Text(tr("usual %lld–%lld", Int(exp(b.mean - b.sd)), Int(exp(b.mean + b.sd)))).font(.w(.caption)).foregroundStyle(.wText2)
                     }
                 }
                 if hrvs.count >= 2 {
                     HRVMonthChart(nights: nights, baseline: insights.baseline).frame(height: 140)
                     if nights.contains(where: \.isImported) {
-                        Text("Grey dots are nights imported from Whoop.").font(.caption2).foregroundStyle(.wText3)
+                        Text("Grey dots are nights imported from Whoop.").font(.w(.caption2)).foregroundStyle(.wText3)
                     }
                 } else {
                     PendingNote(text: "Your HRV line, baseline and normal range appear after the first nights with the band.")
@@ -111,7 +111,7 @@ struct LabView: View {
                     Text(rhrs.last.map { "\(Int($0.rounded()))".displayDigits } ?? "—").metric(MetricSize.card)
                         .foregroundStyle(rhrs.isEmpty ? Palette.textTertiary : Palette.textPrimary)
                     Text(rhrs.count >= 2 ? tr("bpm · 30-day avg %lld", Int((rhrs.reduce(0, +) / Double(rhrs.count)).rounded())) : tr("bpm"))
-                        .font(.caption).foregroundStyle(.wText2)
+                        .font(.w(.caption)).foregroundStyle(.wText2)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
@@ -120,7 +120,7 @@ struct LabView: View {
                     CardTitle(title: "Recovery", symbol: "circle.dashed", color: Palette.recovery)
                     Text(recs.isEmpty ? "—" : Fmt.percent(Double(recs.reduce(0, +)) / Double(recs.count))).metric(MetricSize.card)
                         .foregroundStyle(recs.isEmpty ? Palette.textTertiary : Palette.textPrimary)
-                    Text(recs.isEmpty ? tr("30-day average") : tr("30-day average, %lld days", recs.count)).font(.caption).foregroundStyle(.wText2)
+                    Text(recs.isEmpty ? tr("30-day average") : tr("30-day average, %lld days", recs.count)).font(.w(.caption)).foregroundStyle(.wText2)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
@@ -151,7 +151,7 @@ struct LabView: View {
         }
         .padding(.horizontal, Spacing.m)
         .background(.wSurface, in: RoundedRectangle(cornerRadius: Radius.card, style: .continuous))
-        Text("Everything stays on this iPhone unless you export it.").font(.caption).foregroundStyle(.wText3)
+        Text("Everything stays on this iPhone unless you export it.").font(.w(.caption)).foregroundStyle(.wText3)
     }
 
     private var rawSize: String {
@@ -166,9 +166,9 @@ struct LabView: View {
 
     private func dataRow(_ title: String, _ value: String, symbol: String?) -> some View {
         HStack {
-            Text(tr(title)).font(.subheadline).foregroundStyle(.wText)
+            Text(tr(title)).font(.w(.subheadline)).foregroundStyle(.wText)
             Spacer()
-            Text(tr(value)).font(.footnote).foregroundStyle(.wText2).multilineTextAlignment(.trailing)
+            Text(tr(value)).font(.w(.footnote)).foregroundStyle(.wText2).multilineTextAlignment(.trailing)
             if let symbol { Image(systemName: symbol).foregroundStyle(.wText2).accessibilityHidden(true) }
         }
         .padding(.vertical, 14)

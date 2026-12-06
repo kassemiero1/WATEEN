@@ -34,7 +34,7 @@ struct SettingsView: View {
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .cancellationAction) {
-                Button { dismiss() } label: { Image(systemName: "xmark").font(.system(size: 17, weight: .semibold)) }
+                Button { dismiss() } label: { Image(systemName: "xmark").font(.w(17, .semibold)) }
                     .accessibilityLabel(tr("Close"))
             }
             ToolbarItem(placement: .principal) { Text("Settings").homeCaps(15) }
@@ -88,7 +88,7 @@ struct JournalSettingsView: View {
                 Toggle(isOn: Binding(get: { !hidden }, set: { hidden = !$0 })) { Text("Journal").homeCaps(14) }
                     .tint(Palette.recoveryHigh)
                 Text("Track how your habits and choices affect your sleep, recovery and stress. Off hides My Journal from Today; your answers stay.")
-                    .font(.system(size: 15)).foregroundStyle(.wText2).fixedSize(horizontal: false, vertical: true)
+                    .font(.w(15)).foregroundStyle(.wText2).fixedSize(horizontal: false, vertical: true)
                 darkPill("Customize journal") { editing = true }.padding(.top, 12)
             }
             .padding(20)
@@ -105,11 +105,11 @@ struct PrivacySettingsView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 18) {
                 Text("Your data stays on this iPhone")
-                    .font(.system(size: 22, weight: .semibold)).foregroundStyle(.wText)
+                    .font(.w(22, .semibold)).foregroundStyle(.wText)
                 Text("Wateen has no account and no server. Your band's data, scores, journal and workouts are worked out and stored on this iPhone. Backups and exports go only where you send them.")
-                    .font(.system(size: 15)).foregroundStyle(.wText2).fixedSize(horizontal: false, vertical: true)
+                    .font(.w(15)).foregroundStyle(.wText2).fixedSize(horizontal: false, vertical: true)
                 Text("When you use Coach, smart log or Generate with AI, the question goes to the AI you connected with your own key, and nothing else.")
-                    .font(.system(size: 15)).foregroundStyle(.wText2).fixedSize(horizontal: false, vertical: true)
+                    .font(.w(15)).foregroundStyle(.wText2).fixedSize(horizontal: false, vertical: true)
                 SettingsRow(title: "What Coach remembers", symbol: "brain") { CoachMemoryView() }.padding(.top, 8)
                 SettingsRow(title: "AI settings", symbol: "sparkles") { AISettingsView() }
                 SettingsRow(title: "Data export", symbol: "square.and.arrow.up") { DataExportView() }
@@ -131,7 +131,7 @@ struct TutorialsView: View {
             VStack(alignment: .leading, spacing: 18) {
                 Button { CoachPage.resetTips(); tipsReset = true } label: {
                     HStack(spacing: 14) {
-                        Image(systemName: "lightbulb").font(.system(size: 20)).foregroundStyle(.wText2).frame(width: 28).accessibilityHidden(true)
+                        Image(systemName: "lightbulb").font(.w(20)).foregroundStyle(.wText2).frame(width: 28).accessibilityHidden(true)
                         Text(tr(tipsReset ? "Page tips will show again" : "Show page tips again")).homeCaps(13.5)
                         Spacer()
                     }
@@ -169,11 +169,11 @@ struct SettingsRow<Destination: View>: View {
     var body: some View {
         NavigationLink { destination() } label: {
             HStack(spacing: 18) {
-                Image(systemName: symbol).font(.system(size: 22, weight: .light)).foregroundStyle(.wText2).accessibilityHidden(true)
+                Image(systemName: symbol).font(.w(22, .light)).foregroundStyle(.wText2).accessibilityHidden(true)
                     .frame(width: 32).accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 4) {
                     Text(tr(title)).homeCaps(14)
-                    if let detail { Text(tr(detail)).font(.system(size: 15)).foregroundStyle(.wText2) }
+                    if let detail { Text(tr(detail)).font(.w(15)).foregroundStyle(.wText2) }
                 }
                 Spacer()
             }

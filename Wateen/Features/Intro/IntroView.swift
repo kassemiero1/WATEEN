@@ -34,10 +34,10 @@ struct IntroView: View {
                     Spacer(minLength: 16)
                     VStack(alignment: .leading, spacing: 10) {
                         if let tag = card.tag { Text(tr(tag)).trackedCaps(11, color: Color(hex: 0xC98CFF)) }
-                        Text(tr(card.title)).font(.system(size: 28, weight: .semibold)).foregroundStyle(.white)
+                        Text(tr(card.title)).font(.w(28, .semibold)).foregroundStyle(.white)
                             .fixedSize(horizontal: false, vertical: true)
                         if let body = card.body {
-                            Text(tr(body)).font(.system(size: 17)).foregroundStyle(.white.opacity(0.72))
+                            Text(tr(body)).font(.w(17)).foregroundStyle(.white.opacity(0.72))
                                 .fixedSize(horizontal: false, vertical: true)
                         }
                     }
@@ -53,7 +53,7 @@ struct IntroView: View {
                 HStack {
                     Button { dismiss() } label: {
                         Image(systemName: "xmark")
-                            .font(.system(size: 17, weight: .semibold)).foregroundStyle(.white)
+                            .font(.w(17, .semibold)).foregroundStyle(.white)
                             .frame(width: 44, height: 44)
                     }
                     .accessibilityLabel(tr("Close"))
@@ -77,7 +77,7 @@ struct IntroView: View {
     /// Round Back button beside Next, from the second card on.
     private var backButton: some View {
         Button(action: back) {
-            Image(systemName: "chevron.backward").font(.system(size: 17, weight: .bold)).foregroundStyle(.white)
+            Image(systemName: "chevron.backward").font(.w(17, .bold)).foregroundStyle(.white)
                 .flipsForRightToLeftLayoutDirection(true)
                 .frame(width: 48, height: 48)
                 .background(Circle().stroke(.white.opacity(0.3), lineWidth: 1.5))
@@ -99,10 +99,10 @@ struct IntroView: View {
                 ZStack {
                     if last {
                         Circle().fill(Color(hex: 0x16EC06))
-                        Image(systemName: "checkmark").font(.system(size: 22, weight: .bold)).foregroundStyle(.black)
+                        Image(systemName: "checkmark").font(.w(22, .bold)).foregroundStyle(.black)
                     } else if index == 0 {
                         Circle().fill(.white)
-                        Image(systemName: "chevron.forward").font(.system(size: 20, weight: .bold)).foregroundStyle(.black)
+                        Image(systemName: "chevron.forward").font(.w(20, .bold)).foregroundStyle(.black)
                             .flipsForRightToLeftLayoutDirection(true)
                     } else {
                         Circle().stroke(.white.opacity(0.18), lineWidth: 3)
@@ -110,7 +110,7 @@ struct IntroView: View {
                             .stroke(LinearGradient(colors: [Color(hex: 0xFF5ED9), Color(hex: 0x8A5CFF)], startPoint: .topLeading, endPoint: .bottomTrailing),
                                     style: StrokeStyle(lineWidth: 3, lineCap: .round))
                             .rotationEffect(.degrees(-90))
-                        Image(systemName: "chevron.forward").font(.system(size: 20, weight: .bold)).foregroundStyle(.white)
+                        Image(systemName: "chevron.forward").font(.w(20, .bold)).foregroundStyle(.white)
                             .flipsForRightToLeftLayoutDirection(true)
                     }
                 }
@@ -125,17 +125,17 @@ struct IntroView: View {
         VStack(alignment: .leading, spacing: 16) {
             Spacer()
             WateenMarkView(size: 34).foregroundStyle(.white)
-            Text(tr(card.title)).font(.system(size: 22)).foregroundStyle(.white).fixedSize(horizontal: false, vertical: true)
+            Text(tr(card.title)).font(.w(22)).foregroundStyle(.white).fixedSize(horizontal: false, vertical: true)
                 .id(index).transition(.opacity)
             Button { advance(last: last) } label: {
-                Text(tr(label)).font(.system(size: 15, weight: .semibold)).foregroundStyle(.white)
+                Text(tr(label)).font(.w(15, .semibold)).foregroundStyle(.white)
                     .padding(.horizontal, 18).frame(height: 40)
                     .overlay(Capsule().stroke(.white.opacity(0.4)))
             }
             .buttonStyle(.plain)
             if index > 0 {
                 Button(action: back) {
-                    Text(tr("Back")).font(.system(size: 15, weight: .semibold)).foregroundStyle(.white.opacity(0.7))
+                    Text(tr("Back")).font(.w(15, .semibold)).foregroundStyle(.white.opacity(0.7))
                         .padding(.horizontal, 18).frame(height: 40)
                 }
                 .buttonStyle(.plain)

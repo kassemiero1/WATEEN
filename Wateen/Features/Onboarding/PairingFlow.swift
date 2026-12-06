@@ -135,18 +135,18 @@ struct PairingFlow: View {
     private func copy(k: CGFloat) -> some View {
         VStack(alignment: .leading, spacing: 10) {
             Text(tr(current.title))
-                .font(.system(size: 28, weight: .bold))
+                .font(.w(28, .bold))
                 .tracking(-0.56)
                 .foregroundStyle(.wText)
                 .accessibilityAddTraits(.isHeader)
             Text(tr(current.body))
-                .font(.system(size: 16))
+                .font(.w(16))
                 .lineSpacing(16 * 0.45 - 4)
                 .foregroundStyle(.wText2)
                 .fixedSize(horizontal: false, vertical: true)
             if let link = current.link {
                 Button(tr(link)) { help = page == 1 ? .fit : .light }
-                    .font(.system(size: 14, weight: .semibold))
+                    .font(.w(14, .semibold))
                     .foregroundStyle(Color(hex: 0x6FB4FF))
                     .frame(minHeight: 44)
             }
@@ -190,14 +190,14 @@ struct PairingFlow: View {
             RoundedRectangle(cornerRadius: 11, style: .continuous)
                 .fill(Color(red: 74 / 255, green: 168 / 255, blue: 1).opacity(0.14))
                 .frame(width: 40, height: 40)
-                .overlay { Image(systemName: "dot.radiowaves.right").font(.system(size: 17, weight: .semibold)).foregroundStyle(Color(hex: 0x4AA8FF)) }
+                .overlay { Image(systemName: "dot.radiowaves.right").font(.w(17, .semibold)).foregroundStyle(Color(hex: 0x4AA8FF)) }
             VStack(alignment: .leading, spacing: 2) {
-                Text(tr(title)).font(.system(size: 15, weight: .semibold)).foregroundStyle(.wText)
-                Text(tr(detail)).font(.system(size: 13)).foregroundStyle(.wText2)
+                Text(tr(title)).font(.w(15, .semibold)).foregroundStyle(.wText)
+                Text(tr(detail)).font(.w(13)).foregroundStyle(.wText2)
             }
             Spacer(minLength: 0)
             if let trailing {
-                Text(tr(trailing)).font(.system(size: 13, weight: .semibold)).foregroundStyle(Color(hex: 0x6FB4FF))
+                Text(tr(trailing)).font(.w(13, .semibold)).foregroundStyle(Color(hex: 0x6FB4FF))
             } else {
                 ProgressView().tint(.wText2)
             }
@@ -219,7 +219,7 @@ struct PairingFlow: View {
         HStack {
             Button { back() } label: {
                 Image(systemName: "chevron.backward")
-                    .font(.system(size: 17, weight: .semibold))
+                    .font(.w(17, .semibold))
                     .foregroundStyle(.wText)
                     .frame(width: 44, height: 44)
                     .modifier(GlassCircle())
@@ -228,7 +228,7 @@ struct PairingFlow: View {
             .accessibilityLabel("Back")
             Spacer()
             Button("Pair later") { band.stopScanning(); onSkip() }
-                .font(.system(size: 15, weight: .semibold))
+                .font(.w(15, .semibold))
                 .foregroundStyle(.wText2)
                 .frame(minHeight: 44)
         }
@@ -250,7 +250,7 @@ struct PairingFlow: View {
             .accessibilityLabel("Page \(page + 1) of \(Self.pages.count)")
             Spacer()
             Text(tr(current.button).uppercased())
-                .font(.system(size: 13, weight: .bold))
+                .font(.w(13, .bold))
                 .tracking(1.04)
                 .foregroundStyle(.wText)
                 .opacity(ready ? 1 : 0.45)
@@ -332,7 +332,7 @@ private struct NextRing: View {
                     .shadow(color: Color(red: 47 / 255, green: 107 / 255, blue: 239 / 255).opacity(ready ? 0.35 : 0), radius: 10, y: 8)
                 Circle().strokeBorder(Color.white.opacity(ready ? 0 : 0.28), lineWidth: 1.5).frame(width: 52, height: 52)
                 Image(systemName: "arrow.forward")
-                    .font(.system(size: 18, weight: .semibold))
+                    .font(.w(18, .semibold))
                     .foregroundStyle(ready ? Color.white : Color.wText.opacity(0.6))
             }
             .frame(width: 64, height: 64)
@@ -405,7 +405,7 @@ private struct StandIn: View {
             PairingPulse().frame(height: 220)
                 .opacity(symbol == "dot.radiowaves.left.and.right" || symbol == "light.beacon.max.fill" ? 1 : 0)
             Image(systemName: symbol)
-                .font(.system(size: 88, weight: .light))
+                .font(.w(88, .light))
                 .foregroundStyle(LinearGradient(colors: [Color(hex: 0x9EDCFF), Color(hex: 0x4AA8FF)], startPoint: .top, endPoint: .bottom))
                 .symbolEffect(.pulse, options: .repeating)
         }
@@ -450,11 +450,11 @@ private struct HelpSheet: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             Text(tr(kind == .fit ? "Getting the fit right" : "No blue light?"))
-                .font(.title3.bold()).foregroundStyle(.wText)
+                .font(.w(.title3, .bold)).foregroundStyle(.wText)
             Text(tr(kind == .fit
                  ? "Wear the sensor on top of your wrist, about a finger's width above the wrist bone. It should not slide around when you move your arm, and you should still be able to fit a finger under the strap."
                  : "Charge the sensor for at least 10 minutes, then slide the charger on again. If the band was paired with another phone, remove it from that phone's Bluetooth settings first, and keep it close to this iPhone."))
-                .font(.body).foregroundStyle(.wText2)
+                .font(.w(.body)).foregroundStyle(.wText2)
                 .fixedSize(horizontal: false, vertical: true)
             Spacer(minLength: 0)
         }

@@ -23,15 +23,15 @@ struct AppleHealthSection: View {
         VStack(alignment: .leading, spacing: 18) {
             HStack(spacing: 14) {
                 Image(systemName: "heart.fill")
-                    .font(.title3.weight(.semibold)).foregroundStyle(.white)
+                    .font(.w(.title3, .semibold)).foregroundStyle(.white)
                     .frame(width: 40, height: 40)
                     .background(LinearGradient(colors: [Color(red: 1, green: 0.39, blue: 0.51), Color(red: 1, green: 0.18, blue: 0.33)],
                                                startPoint: .top, endPoint: .bottom),
                                 in: RoundedRectangle(cornerRadius: 10, style: .continuous))
                     .accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 3) {
-                    Text(verbatim: "Apple Health").font(.system(size: 17, weight: .semibold)).foregroundStyle(.wText)
-                    Text(statusDetail).font(.system(size: 14)).foregroundStyle(.wText2)
+                    Text(verbatim: "Apple Health").font(.w(17, .semibold)).foregroundStyle(.wText)
+                    Text(statusDetail).font(.w(14)).foregroundStyle(.wText2)
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 Spacer(minLength: 8)
@@ -64,10 +64,10 @@ struct AppleHealthSection: View {
                 HStack(spacing: 12) {
                     VStack(alignment: .leading, spacing: 4) {
                         Text("Manage in Apple Health").homeCaps(13)
-                        Text("See or remove Wateen's access").font(.system(size: 14)).foregroundStyle(.wText2)
+                        Text("See or remove Wateen's access").font(.w(14)).foregroundStyle(.wText2)
                     }
                     Spacer()
-                    Image(systemName: "chevron.forward").font(.system(size: 13, weight: .semibold)).foregroundStyle(.wText2)
+                    Image(systemName: "chevron.forward").font(.w(13, .semibold)).foregroundStyle(.wText2)
                         .flipsForRightToLeftLayoutDirection(true)
                 }
                 .padding(.horizontal, 18).frame(minHeight: 64)
@@ -121,7 +121,7 @@ struct AppleHealthSection: View {
             }
             HStack(spacing: 5) {
                 Circle().fill(color).frame(width: 7, height: 7)
-                Text(text).font(.caption.weight(.semibold))
+                Text(text).font(.w(.caption, .semibold))
             }
             .foregroundStyle(state == .off ? Palette.textSecondary : color)
             .padding(.horizontal, 9).padding(.vertical, 5)

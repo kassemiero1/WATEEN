@@ -360,8 +360,8 @@ struct InsightCard: View {
         let (title, body) = insight.text(arg)
         HStack(alignment: .top, spacing: 12) {
             VStack(alignment: .leading, spacing: 4) {
-                Text(title).font(.system(size: 17, weight: .semibold)).foregroundStyle(.wText)
-                Text(body).font(.system(size: 15)).foregroundStyle(.wText2).fixedSize(horizontal: false, vertical: true)
+                Text(title).font(.w(17, .semibold)).foregroundStyle(.wText)
+                Text(body).font(.w(15)).foregroundStyle(.wText2).fixedSize(horizontal: false, vertical: true)
             }
             Spacer(minLength: 0)
             Button {
@@ -369,8 +369,8 @@ struct InsightCard: View {
                 done()
             } label: {
                 VStack(spacing: 6) {
-                    Image(systemName: "checkmark").font(.system(size: 16, weight: .bold))
-                    Text("\(max(readCount, 1))".displayDigits).font(.system(size: 13, weight: .semibold))
+                    Image(systemName: "checkmark").font(.w(16, .bold))
+                    Text("\(max(readCount, 1))".displayDigits).font(.w(13, .semibold))
                 }
                 .foregroundStyle(Palette.textPrimary)
                 .frame(width: 38, height: 58)

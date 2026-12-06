@@ -168,9 +168,9 @@ struct StrainView: View {
                     Image(systemName: "arrowtriangle.up.fill").foregroundStyle(SleepColors.optimal)
                     Image(systemName: "arrowtriangle.down.fill").foregroundStyle(SleepColors.poor)
                 }
-                .font(.system(size: 9)).accessibilityHidden(true)
+                .font(.w(9)).accessibilityHidden(true)
                 (Text("Today").foregroundColor(Palette.textPrimary) + Text(verbatim: " ") + Text("vs. last 30 days").foregroundColor(Palette.textSecondary))
-                    .font(.system(size: 14))
+                    .font(.w(14))
                 Spacer(minLength: 0)
             }
             .padding(.horizontal, 14).frame(height: 36)
@@ -187,7 +187,7 @@ struct StrainView: View {
     private func row(_ title: String, symbol: String, value: Double?, avg: Double?, step: Double,
                      fmt: @escaping (Double) -> String) -> some View {
         HStack(spacing: 12) {
-            Image(systemName: symbol).font(.system(size: 16)).foregroundStyle(.wText2).frame(width: 24)
+            Image(systemName: symbol).font(.w(16)).foregroundStyle(.wText2).frame(width: 24)
             Text(tr(title)).homeCaps(11.3).lineLimit(1).minimumScaleFactor(0.7)
             Spacer(minLength: 8)
             if let value {
@@ -195,7 +195,7 @@ struct StrainView: View {
                 VersusValue.make(value, avg, higherIsBetter: true, step: step, fmt: fmt)
                     .scaleEffect(0.8, anchor: .trailing)
             } else {
-                Text("—").font(.system(size: 24, weight: .bold)).foregroundStyle(.wText3)
+                Text("—").font(.w(24, .bold)).foregroundStyle(.wText3)
             }
         }
         .frame(height: 76)
@@ -271,7 +271,7 @@ struct StrainView: View {
             HStack {
                 Text(tr(title)).homeCaps(12)
                 Spacer()
-                Image(systemName: "chevron.forward").font(.system(size: 15, weight: .medium)).foregroundStyle(.wText2)
+                Image(systemName: "chevron.forward").font(.w(15, .medium)).foregroundStyle(.wText2)
             }
             content()
         }
@@ -399,7 +399,7 @@ private struct ZonesCard: View {
         let maxZone = max(1, strain?.zoneMinutes.max() ?? 1)
         VStack(alignment: .leading, spacing: Spacing.xs) {
             SectionHeader(title: "Heart rate zones") {
-                NavigationLink { HeartZonesView() } label: { Text("Edit").font(.footnote.weight(.semibold)) }
+                NavigationLink { HeartZonesView() } label: { Text("Edit").font(.w(.footnote, .semibold)) }
             }
             Card {
                 VStack(alignment: .leading, spacing: Spacing.xs) {
@@ -407,8 +407,8 @@ private struct ZonesCard: View {
                         let minutes = strain?.zoneMinutes[i]
                         HStack(spacing: Spacing.s) {
                             VStack(alignment: .leading, spacing: 0) {
-                                Text(tr(names[i])).font(.footnote).foregroundStyle(.wText)
-                                Text(range(i)).font(.caption2).foregroundStyle(.wText2)
+                                Text(tr(names[i])).font(.w(.footnote)).foregroundStyle(.wText)
+                                Text(range(i)).font(.w(.caption2)).foregroundStyle(.wText2)
                             }
                             .frame(width: labelWidth, alignment: .leading)
                             GeometryReader { g in
@@ -418,7 +418,7 @@ private struct ZonesCard: View {
                                     }
                             }
                             .frame(height: 8)
-                            Text(minutes.map { Fmt.minutes($0) } ?? "—").font(.footnote.weight(.semibold)).monospacedDigit()
+                            Text(minutes.map { Fmt.minutes($0) } ?? "—").font(.w(.footnote, .semibold)).monospacedDigit()
                                 .foregroundStyle(minutes == nil ? Palette.textTertiary : Palette.textPrimary).frame(width: valueWidth, alignment: .trailing)
                         }
                         .accessibilityElement(children: .ignore)
@@ -487,14 +487,14 @@ struct StrainGuideView: View {
     }
 
     private func heading(_ s: String) -> some View {
-        Text(tr(s)).font(.system(size: 26, weight: .semibold)).foregroundStyle(.wText).accessibilityAddTraits(.isHeader)
+        Text(tr(s)).font(.w(26, .semibold)).foregroundStyle(.wText).accessibilityAddTraits(.isHeader)
     }
     private func para(_ s: String) -> some View {
-        Text(tr(s)).font(.system(size: 17)).foregroundStyle(.wText2).fixedSize(horizontal: false, vertical: true)
+        Text(tr(s)).font(.w(17)).foregroundStyle(.wText2).fixedSize(horizontal: false, vertical: true)
     }
     private func level(_ title: String, _ text: String) -> some View {
         VStack(alignment: .leading, spacing: 6) {
-            Text(tr(title).displayDigits).font(.system(size: 17, weight: .medium)).foregroundStyle(.wText)
+            Text(tr(title).displayDigits).font(.w(17, .medium)).foregroundStyle(.wText)
             para(text)
         }
     }
@@ -511,14 +511,14 @@ private struct StrainScaleBar: View {
             ZStack(alignment: .topLeading) {
                 ForEach(Array(parts.enumerated()), id: \.offset) { _, p in
                     let x0 = w * p.from / 21, x1 = w * p.to / 21
-                    Image(systemName: p.symbol).font(.system(size: 22)).foregroundStyle(.wText)
+                    Image(systemName: p.symbol).font(.w(22)).foregroundStyle(.wText)
                         .position(x: (x0 + x1) / 2, y: 14)
                     Capsule().fill(Palette.activity.opacity(p.opacity)).frame(width: max(4, x1 - x0 - 3), height: 9)
                         .position(x: (x0 + x1) / 2, y: 44)
-                    Text(Fmt.decimal(p.from, 0)).font(.system(size: 12.5, weight: .semibold)).foregroundStyle(.wText2)
+                    Text(Fmt.decimal(p.from, 0)).font(.w(12.5, .semibold)).foregroundStyle(.wText2)
                         .fixedSize().position(x: max(8, x0 + 8), y: 66)
                 }
-                Text(Fmt.decimal(21, 0)).font(.system(size: 12.5, weight: .semibold)).foregroundStyle(.wText2)
+                Text(Fmt.decimal(21, 0)).font(.w(12.5, .semibold)).foregroundStyle(.wText2)
                     .fixedSize().position(x: w - 8, y: 66)
             }
         }
@@ -536,14 +536,14 @@ private struct TargetExamples: View {
             ForEach(rows, id: \.0) { r, t in
                 VStack(spacing: 8) {
                     Text(Fmt.decimal(t.lowerBound, 0) + "–" + Fmt.decimal(t.upperBound, 0))
-                        .font(.system(size: 18, weight: .bold)).monospacedDigit().foregroundStyle(Palette.activity)
+                        .font(.wNum(18, .bold)).monospacedDigit().foregroundStyle(Palette.activity)
                     ZStack(alignment: .bottom) {
                         RoundedRectangle(cornerRadius: 3).fill(Palette.activity.opacity(0.22)).frame(width: 30, height: 150 * t.upperBound / 21)
                         RoundedRectangle(cornerRadius: 3).fill(Palette.activity).frame(width: 30, height: 150 * t.lowerBound / 21)
                     }
                     .frame(height: 150, alignment: .bottom)
                     Rectangle().fill(Palette.recovery(score: r)).frame(height: 3)
-                    Text(Fmt.percent(Double(r))).font(.system(size: 15, weight: .bold)).foregroundStyle(Palette.recovery(score: r))
+                    Text(Fmt.percent(Double(r))).font(.w(15, .bold)).foregroundStyle(Palette.recovery(score: r))
                 }
                 .frame(maxWidth: .infinity)
             }

@@ -30,11 +30,11 @@ struct PatternsSection: View {
         if results.isEmpty {
             Card {
                 VStack(alignment: .leading, spacing: Spacing.xs) {
-                    Text("No patterns yet").font(.subheadline.weight(.semibold)).foregroundStyle(.wText)
+                    Text("No patterns yet").font(.w(.subheadline, .semibold)).foregroundStyle(.wText)
                     HStack(spacing: Spacing.xs) {
                         StrengthDots(value: 0)
                         Text(tr("Needs at least 4 nights with and 4 without each habit, from band data plus your logs."))
-                            .font(.caption).foregroundStyle(.wText2)
+                            .font(.w(.caption)).foregroundStyle(.wText2)
                     }
                 }
             }
@@ -43,12 +43,12 @@ struct PatternsSection: View {
         }
 
         SectionHeader(title: "Experiments") {
-            Button("Start") { showNew = true }.font(.subheadline.weight(.semibold))
+            Button("Start") { showNew = true }.font(.w(.subheadline, .semibold))
         }
         if experiments.isEmpty {
             Card {
                 Text(tr("Try one change for two weeks, like no caffeine after 2 PM, and Wateen compares those nights with the two weeks before."))
-                    .font(.footnote).foregroundStyle(.wText2)
+                    .font(.w(.footnote)).foregroundStyle(.wText2)
                     .fixedSize(horizontal: false, vertical: true)
             }
         }
@@ -112,20 +112,20 @@ struct PatternCard: View {
         Card {
             VStack(alignment: .leading, spacing: Spacing.s) {
                 HStack(alignment: .firstTextBaseline) {
-                    Text(tr(result.title) + " " + Fmt.arrow + " " + tr(result.outcome)).font(.subheadline.weight(.semibold)).foregroundStyle(.wText)
+                    Text(tr(result.title) + " " + Fmt.arrow + " " + tr(result.outcome)).font(.w(.subheadline, .semibold)).foregroundStyle(.wText)
                     Spacer()
                     ClaimChip(kind: .pattern)
                 }
                 Text(tr("On those nights: %@, on average.", effect))
-                    .font(.footnote).foregroundStyle(.wText)
+                    .font(.w(.footnote)).foregroundStyle(.wText)
                 DotStrip(points: result.points).frame(height: 54).environment(\.layoutDirection, .leftToRight)
                 HStack(spacing: Spacing.s) {
                     StrengthDots(value: result.strength)
                     Text(tr("Held on %lld%% of %lld nights · %lld without", Int((result.hitRate * 100).rounded()), result.exposedCount, result.controlCount))
-                        .font(.caption).foregroundStyle(.wText2)
+                        .font(.w(.caption)).foregroundStyle(.wText2)
                 }
                 Text("Likely related, not proven. Other things you did may explain it.")
-                    .font(.caption).foregroundStyle(.wText3)
+                    .font(.w(.caption)).foregroundStyle(.wText3)
             }
         }
         .accessibilityElement(children: .combine)
@@ -158,7 +158,7 @@ struct DotStrip: View {
                 Label(tr("with"), systemImage: "circle.fill").foregroundStyle(Palette.ai)
                 Label(tr("without"), systemImage: "circle").foregroundStyle(.wText3)
             }
-            .font(.caption2)
+            .font(.w(.caption2))
             .offset(y: 14)
         }
         .padding(.bottom, 10)
@@ -178,10 +178,10 @@ struct ExperimentCard: View {
         Card {
             VStack(alignment: .leading, spacing: Spacing.s) {
                 HStack {
-                    Text(experiment.name).font(.subheadline.weight(.semibold)).foregroundStyle(.wText)
+                    Text(experiment.name).font(.w(.subheadline, .semibold)).foregroundStyle(.wText)
                     Spacer()
                     Text(day >= experiment.days ? tr("Finished") : tr("Day %lld of %lld", day + 1, experiment.days))
-                        .font(.caption.weight(.semibold)).foregroundStyle(.wText2)
+                        .font(.w(.caption, .semibold)).foregroundStyle(.wText2)
                 }
                 Meter(value: Double(day) / Double(experiment.days), stops: CategoryGradient.ai)
                 if let r = result {
@@ -189,17 +189,17 @@ struct ExperimentCard: View {
                     HStack(alignment: .firstTextBaseline, spacing: Spacing.xs) {
                         ClaimChip(kind: .pattern)
                         Text([tr(experiment.metric.title) + ":", Fmt.amount(r.meanControl, unit: r.unit), Fmt.arrow, Fmt.amount(r.meanExposed, unit: r.unit), tr(better ? "(better)" : "(worse)")].joined(separator: " "))
-                            .font(.footnote).foregroundStyle(.wText)
+                            .font(.w(.footnote)).foregroundStyle(.wText)
                     }
                     HStack(spacing: Spacing.s) {
                         StrengthDots(value: r.strength)
-                        Text(tr("%lld nights during vs %lld before. Not proven.", r.exposedCount, r.controlCount)).font(.caption).foregroundStyle(.wText2)
+                        Text(tr("%lld nights during vs %lld before. Not proven.", r.exposedCount, r.controlCount)).font(.w(.caption)).foregroundStyle(.wText2)
                     }
                 } else {
                     Text(tr("Compares %@ during the experiment with the %lld days before. Needs 4+ nights on each side.", AppLanguage.isArabic ? tr(experiment.metric.title) : (experiment.metric == .hrv ? "HRV" : experiment.metric.title.lowercased()), experiment.days))
-                        .font(.caption).foregroundStyle(.wText2)
+                        .font(.w(.caption)).foregroundStyle(.wText2)
                 }
-                Button("Remove", role: .destructive) { confirm = true }.font(.caption.weight(.semibold))
+                Button("Remove", role: .destructive) { confirm = true }.font(.w(.caption, .semibold))
             }
         }
         .confirmationDialog("Remove this experiment?", isPresented: $confirm) {

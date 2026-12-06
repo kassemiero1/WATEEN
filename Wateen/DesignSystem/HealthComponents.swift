@@ -77,11 +77,11 @@ struct ScreenHeader<Trailing: View>: View {
         HStack(alignment: .top) {
             VStack(alignment: .leading, spacing: 2) {
                 Text(tr(title))
-                    .font(.largeTitle.bold())
+                    .font(.w(.largeTitle, .bold))
                     .foregroundStyle(.wText)
                     .accessibilityAddTraits(.isHeader)
                 if let subtitle {
-                    Text(tr(subtitle)).font(.footnote.weight(.semibold)).foregroundStyle(.wText2)
+                    Text(tr(subtitle)).font(.w(.footnote, .semibold)).foregroundStyle(.wText2)
                 }
             }
             Spacer()
@@ -143,14 +143,14 @@ struct RingSummary<Center: View>: View {
         VStack(spacing: 16) {
             WDial(progress: progress, color: stops.last ?? Palette.brand, size: 196, lineWidth: 11) { center }
                 .padding(.top, 6)
-            Text(tr(headline)).font(.system(size: 17, weight: .semibold)).foregroundStyle(.wText)
+            Text(tr(headline)).font(.w(17, .semibold)).foregroundStyle(.wText)
                 .multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
             if !rows.isEmpty {
                 HStack(spacing: 0) {
                     ForEach(rows.indices, id: \.self) { i in
                         if i > 0 { Rectangle().fill(Palette.separator).frame(width: 1, height: 34) }
                         VStack(spacing: 4) {
-                            Text(rows[i].value.displayDigits).font(.system(size: 19, weight: .bold)).monospacedDigit().foregroundStyle(.wText)
+                            Text(rows[i].value.displayDigits).font(.wNum(19, .bold)).monospacedDigit().foregroundStyle(.wText)
                                 .lineLimit(1).minimumScaleFactor(0.7)
                             Text(tr(rows[i].label)).trackedCaps(10, color: Palette.textSecondary).lineLimit(1).minimumScaleFactor(0.7)
                         }
@@ -173,7 +173,7 @@ struct RingCenter: View {
     var body: some View {
         VStack(spacing: 3) {
             Text(value?.displayDigits ?? "—")
-                .font(.system(size: (value?.count ?? 1) > 5 ? 25 : (value?.count ?? 1) > 3 ? 36 : 46, weight: .bold))
+                .font(.wNum((value?.count ?? 1) > 5 ? 25 : (value?.count ?? 1) > 3 ? 36 : 46, .bold))
                 .tracking(-1)
                 .monospacedDigit()
                 .foregroundStyle(value == nil ? Palette.textTertiary : Palette.textPrimary)
@@ -192,7 +192,7 @@ struct ClaimChip: View {
 
     var body: some View {
         Text(tr(kind.rawValue))
-            .font(.caption2.weight(.bold))
+            .font(.w(.caption2, .bold))
             .foregroundStyle(kind == .pattern ? Palette.ai : kind == .estimate ? Palette.textSecondary : Palette.textPrimary)
             .padding(.horizontal, 6)
             .padding(.vertical, 2)
@@ -220,7 +220,7 @@ struct AICard<Content: View>: View {
                 Text(tr(title)).trackedCaps(12)
             }
             content
-                .font(.system(size: 16))
+                .font(.w(16))
                 .foregroundStyle(.wText)
                 .fixedSize(horizontal: false, vertical: true)
         }
@@ -238,7 +238,7 @@ struct CardTitle: View {
     var body: some View {
         // Whoop-style card header: small coloured icon, tracked capitals.
         HStack(spacing: 6) {
-            Image(systemName: symbol).font(.system(size: 12, weight: .semibold)).foregroundStyle(color)
+            Image(systemName: symbol).font(.w(12, .semibold)).foregroundStyle(color)
                 .accessibilityHidden(true)
             Text(tr(title)).trackedCaps(12)
         }
@@ -252,7 +252,7 @@ struct SectionHeader<Trailing: View>: View {
     @ViewBuilder var trailing: Trailing
     var body: some View {
         HStack(alignment: .firstTextBaseline) {
-            Text(tr(title)).font(.system(size: 21, weight: .semibold)).foregroundStyle(.wText).accessibilityAddTraits(.isHeader)
+            Text(tr(title)).font(.w(21, .semibold)).foregroundStyle(.wText).accessibilityAddTraits(.isHeader)
             Spacer()
             trailing
         }
@@ -270,7 +270,7 @@ struct PendingNote: View {
     var body: some View {
         HStack(alignment: .top, spacing: Spacing.xs) {
             Image(systemName: "dot.radiowaves.left.and.right").foregroundStyle(.wText3).accessibilityHidden(true)
-            Text(tr(text)).font(.footnote).foregroundStyle(.wText2).fixedSize(horizontal: false, vertical: true)
+            Text(tr(text)).font(.w(.footnote)).foregroundStyle(.wText2).fixedSize(horizontal: false, vertical: true)
         }
         .padding(.top, Spacing.xs)
     }
@@ -282,7 +282,7 @@ struct StatTile: View {
     let label: String
     var body: some View {
         VStack(alignment: .leading, spacing: 2) {
-            Text(value?.displayDigits ?? "—").font(.system(size: 19, weight: .bold)).monospacedDigit()
+            Text(value?.displayDigits ?? "—").font(.wNum(19, .bold)).monospacedDigit()
                 .foregroundStyle(value == nil ? Palette.textTertiary : Palette.textPrimary)
             Text(tr(label)).trackedCaps(10.5, color: Palette.textSecondary)
         }

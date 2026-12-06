@@ -48,13 +48,13 @@ struct StrengthSessionView: View {
                             if session.doneSets.isEmpty { dismiss() } else { confirmDiscard = true }
                         }
                     } label: {
-                        Image(systemName: "ellipsis").font(.system(size: 18, weight: .semibold)).frame(width: 44, height: 44)
+                        Image(systemName: "ellipsis").font(.w(18, .semibold)).frame(width: 44, height: 44)
                     }
                     .accessibilityLabel(tr("Workout options"))
                 }
                 ToolbarItem(placement: .principal) { header }
                 ToolbarItem(placement: .topBarTrailing) {
-                    Button { picking = true } label: { Image(systemName: "plus").font(.system(size: 20, weight: .regular)) }
+                    Button { picking = true } label: { Image(systemName: "plus").font(.w(20, .regular)) }
                         .accessibilityLabel(tr("Add exercise"))
                 }
             }
@@ -104,7 +104,7 @@ struct StrengthSessionView: View {
             Text(Fmt.format(session.start, .dateTime.day().month(.abbreviated).year())).homeCaps(14).lineLimit(1)
             TimelineView(.periodic(from: session.start, by: 1)) { ctx in
                 Text(counting ? "0:00:00".displayDigits : clock(ctx.date.timeIntervalSince(session.start), hours: true))
-                    .font(.system(size: 15, weight: .semibold)).monospacedDigit().foregroundStyle(.wText2)
+                    .font(.wNum(15, .semibold)).monospacedDigit().foregroundStyle(.wText2)
             }
         }
         .accessibilityElement(children: .combine)
@@ -133,15 +133,15 @@ struct StrengthSessionView: View {
         if let bpm = band.liveBPM {
             HStack(spacing: 8) {
                 Image(systemName: "heart.fill").foregroundStyle(Palette.recoveryLow).accessibilityHidden(true)
-                Text(verbatim: "\(bpm)".displayDigits).font(.system(size: 28, weight: .bold)).monospacedDigit().foregroundStyle(.wText)
-                Text("bpm").font(.system(size: 14)).foregroundStyle(.wText2)
+                Text(verbatim: "\(bpm)".displayDigits).font(.wNum(28, .bold)).monospacedDigit().foregroundStyle(.wText)
+                Text("bpm").font(.w(14)).foregroundStyle(.wText2)
                 Spacer()
             }
             .accessibilityElement(children: .combine)
         }
         if session.exercises.isEmpty {
             Text("Add your first exercise to start logging sets.")
-                .font(.system(size: 16)).foregroundStyle(.wText2).padding(.top, 4)
+                .font(.w(16)).foregroundStyle(.wText2).padding(.top, 4)
             addExerciseCard
         }
         ForEach($session.exercises) { $e in
@@ -153,18 +153,18 @@ struct StrengthSessionView: View {
     @ViewBuilder private var exerciseList: some View {
         ForEach(session.exercises) { e in
             HStack(spacing: 14) {
-                Image(systemName: "dumbbell.fill").font(.system(size: 20)).foregroundStyle(.wText2)
+                Image(systemName: "dumbbell.fill").font(.w(20)).foregroundStyle(.wText2)
                     .frame(width: 56, height: 56)
                     .background(Palette.textPrimary.opacity(0.08), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
                     .accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 3) {
-                    Text(tr(e.name)).font(.system(size: 17, weight: .medium)).foregroundStyle(.wText)
+                    Text(tr(e.name)).font(.w(17, .medium)).foregroundStyle(.wText)
                     Text(tr("%lld of %lld sets done", e.sets.filter(\.done).count, e.sets.count))
-                        .font(.system(size: 13)).foregroundStyle(.wText2)
+                        .font(.w(13)).foregroundStyle(.wText2)
                 }
                 Spacer()
                 Button { session.exercises.removeAll { $0.id == e.id } } label: {
-                    Image(systemName: "minus.circle").font(.system(size: 20)).foregroundStyle(.wText2).frame(width: 44, height: 44)
+                    Image(systemName: "minus.circle").font(.w(20)).foregroundStyle(.wText2).frame(width: 44, height: 44)
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel(tr("Remove %@", tr(e.name)))
@@ -178,7 +178,7 @@ struct StrengthSessionView: View {
     private var addExerciseCard: some View {
         Button { picking = true } label: {
             HStack(spacing: 22) {
-                Image(systemName: "plus").font(.system(size: 26, weight: .regular)).foregroundStyle(.wText)
+                Image(systemName: "plus").font(.w(26, .regular)).foregroundStyle(.wText)
                     .frame(width: 84, height: 64)
                     .background(Palette.textPrimary.opacity(0.1), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
                 Text("Add exercise").homeCaps(15)
@@ -207,14 +207,14 @@ struct StrengthSessionView: View {
     private func exerciseCard(_ e: Binding<StrengthExercise>) -> some View {
         VStack(alignment: .leading, spacing: 12) {
             HStack {
-                Text(tr(e.wrappedValue.name)).font(.system(size: 19, weight: .semibold)).foregroundStyle(.wText)
+                Text(tr(e.wrappedValue.name)).font(.w(19, .semibold)).foregroundStyle(.wText)
                 Spacer()
                 Menu {
                     Button(tr("Remove exercise"), systemImage: "trash", role: .destructive) {
                         session.exercises.removeAll { $0.id == e.wrappedValue.id }
                     }
                 } label: {
-                    Image(systemName: "ellipsis").font(.system(size: 17, weight: .semibold)).frame(width: 44, height: 36)
+                    Image(systemName: "ellipsis").font(.w(17, .semibold)).frame(width: 44, height: 36)
                 }
                 .accessibilityLabel(tr("More for %@", tr(e.wrappedValue.name)))
             }
@@ -228,13 +228,13 @@ struct StrengthSessionView: View {
                     let last = e.wrappedValue.sets.last
                     e.wrappedValue.sets.append(StrengthSet(kg: last?.kg, reps: last?.reps))
                 } label: {
-                    Label(tr("Add set"), systemImage: "plus").font(.system(size: 15, weight: .medium)).frame(minHeight: 40)
+                    Label(tr("Add set"), systemImage: "plus").font(.w(15, .medium)).frame(minHeight: 40)
                 }
                 .buttonStyle(.plain).foregroundStyle(.wText)
                 Spacer()
                 if e.wrappedValue.sets.count > 1 {
                     Button { e.wrappedValue.sets.removeLast() } label: {
-                        Label(tr("Remove set"), systemImage: "minus").font(.system(size: 15)).frame(minHeight: 40)
+                        Label(tr("Remove set"), systemImage: "minus").font(.w(15)).frame(minHeight: 40)
                     }
                     .buttonStyle(.plain).foregroundStyle(.wText2)
                 }
@@ -248,10 +248,10 @@ struct StrengthSessionView: View {
         TimelineView(.periodic(from: .now, by: 1)) { ctx in
             let left = max(0, until.timeIntervalSince(ctx.date))
             HStack(spacing: 14) {
-                Image(systemName: "timer").font(.system(size: 18)).accessibilityHidden(true)
-                Text(left > 0 ? tr("Rest %@", clock(left)) : tr("Rest over. Next set.")).font(.system(size: 17, weight: .semibold)).monospacedDigit()
+                Image(systemName: "timer").font(.w(18)).accessibilityHidden(true)
+                Text(left > 0 ? tr("Rest %@", clock(left)) : tr("Rest over. Next set.")).font(.wNum(17, .semibold)).monospacedDigit()
                 Spacer()
-                Button { restUntil = until.addingTimeInterval(30) } label: { Text(verbatim: "+30s").font(.system(size: 15, weight: .semibold)).frame(minWidth: 44, minHeight: 40) }
+                Button { restUntil = until.addingTimeInterval(30) } label: { Text(verbatim: "+30s").font(.w(15, .semibold)).frame(minWidth: 44, minHeight: 40) }
                     .accessibilityLabel(tr("Add 30 seconds"))
                 Button { restUntil = nil } label: { Text("Skip").homeCaps(12).frame(minWidth: 44, minHeight: 40) }
             }
@@ -285,9 +285,9 @@ struct StrengthSummarySheet: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 22) {
-                    Image(systemName: "checkmark.circle.fill").font(.system(size: 54)).foregroundStyle(Palette.recoveryHigh)
+                    Image(systemName: "checkmark.circle.fill").font(.w(54)).foregroundStyle(Palette.recoveryHigh)
                         .frame(maxWidth: .infinity).accessibilityHidden(true)
-                    Text("Workout saved").font(.system(size: 26, weight: .semibold)).foregroundStyle(.wText).frame(maxWidth: .infinity)
+                    Text("Workout saved").font(.w(26, .semibold)).foregroundStyle(.wText).frame(maxWidth: .infinity)
                     HStack(spacing: 10) {
                         stat(Fmt.clock(minutes: session.minutes), "Time")
                         stat("\(session.doneSets.count)", "Sets")
@@ -310,7 +310,7 @@ struct StrengthSummarySheet: View {
                         .background(WCardFill(), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
                     }
                     Text("Saved as a Weightlifting activity: it counts towards Strength activity time. Strain stays based on your heart rate.")
-                        .font(.footnote).foregroundStyle(.wText2)
+                        .font(.w(.footnote)).foregroundStyle(.wText2)
                     whitePill("Done") { dismiss() }
                 }
                 .padding(20)
@@ -322,8 +322,8 @@ struct StrengthSummarySheet: View {
 
     private func stat(_ value: String, _ label: String) -> some View {
         VStack(spacing: 6) {
-            Text(value.displayDigits).font(.system(size: 22, weight: .bold)).monospacedDigit().foregroundStyle(.wText).lineLimit(1).minimumScaleFactor(0.6)
-            Text(tr(label)).font(.system(size: 12)).foregroundStyle(.wText2)
+            Text(value.displayDigits).font(.wNum(22, .bold)).monospacedDigit().foregroundStyle(.wText).lineLimit(1).minimumScaleFactor(0.6)
+            Text(tr(label)).font(.w(12)).foregroundStyle(.wText2)
         }
         .frame(maxWidth: .infinity)
         .padding(14)

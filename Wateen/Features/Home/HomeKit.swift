@@ -64,11 +64,10 @@ struct DialNumber: View {
     var body: some View {
         HStack(alignment: .firstTextBaseline, spacing: 1) {
             Text((value ?? "—").displayDigits)
-                .font(.system(size: size, weight: .bold))
-                .tracking(-0.02 * size)
+                .font(.wNum(size * 1.12, .bold))
                 .monospacedDigit()
             if let unit, value != nil {
-                Text(unit).font(.system(size: size * 0.55, weight: .bold))
+                Text(unit).font(.wNum(size * 0.68, .bold))
             }
         }
         .foregroundStyle(value == nil ? Palette.textTertiary : Palette.textPrimary)
@@ -101,7 +100,7 @@ struct WCardHeader: View {
             Spacer(minLength: 4)
             if let trailing { trailing }
             if chevron {
-                Image(systemName: "chevron.forward").font(.system(size: 13, weight: .semibold)).foregroundStyle(.wText2)
+                Image(systemName: "chevron.forward").font(.w(13, .semibold)).foregroundStyle(.wText2)
             }
         }
     }
@@ -114,7 +113,7 @@ struct WSectionTitle<Trailing: View>: View {
     var body: some View {
         // WHOOP "My Day" / "My Dashboard": about 21 pt semibold on a 36 pt row (IMG_6380, 6383).
         HStack(alignment: .center) {
-            Text(tr(title)).font(.system(size: 21, weight: .semibold)).foregroundStyle(.wText)
+            Text(tr(title)).font(.w(21, .semibold)).foregroundStyle(.wText)
                 .accessibilityAddTraits(.isHeader)
             Spacer()
             trailing
@@ -129,7 +128,7 @@ struct WellButtonStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             // Whoop size: 44 pt tall (Apple's minimum touch target), 12 pt tracked caps, radius 10.
-            .font(.system(size: AppLanguage.isArabic ? 13 : 12, weight: .bold))
+            .font(.w(AppLanguage.isArabic ? 13 : 12, .bold))
             .tracking(AppLanguage.isArabic ? 0 : 1.0)
             .textCase(.uppercase)
             .foregroundStyle(filled ? Palette.onInk : Palette.textPrimary)
@@ -156,10 +155,10 @@ struct TrendArrow: View {
             switch dir {
             case .up: Image(systemName: "arrowtriangle.up.fill")
             case .down: Image(systemName: "arrowtriangle.down.fill")
-            case .flat: Image(systemName: "circle.fill").font(.system(size: 5))
+            case .flat: Image(systemName: "circle.fill").font(.w(5))
             }
         }
-        .font(.system(size: 9))
+        .font(.w(9))
         .foregroundStyle(dir == .flat || good == nil ? Palette.textTertiary : (good! ? Palette.recoveryHigh : Palette.heartRate))
         .accessibilityHidden(true)
     }

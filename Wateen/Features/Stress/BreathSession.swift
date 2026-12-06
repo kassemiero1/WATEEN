@@ -87,16 +87,16 @@ struct BreathRow: View {
     var body: some View {
         HStack(spacing: Spacing.m) {
             Image(systemName: kind.symbol)
-                .font(.body.weight(.semibold)).foregroundStyle(Palette.ai)
+                .font(.w(.body, .semibold)).foregroundStyle(Palette.ai)
                 .frame(width: 40, height: 40)
                 .background(.wRaised, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 2) {
-                Text(tr(kind.title)).font(.body.weight(.semibold)).foregroundStyle(.wText)
-                Text(tr(kind.subtitle)).font(.caption).foregroundStyle(.wText2)
+                Text(tr(kind.title)).font(.w(.body, .semibold)).foregroundStyle(.wText)
+                Text(tr(kind.subtitle)).font(.w(.caption)).foregroundStyle(.wText2)
             }
             Spacer()
-            Image(systemName: "chevron.forward").font(.footnote.weight(.semibold)).foregroundStyle(.wText3)
+            Image(systemName: "chevron.forward").font(.w(.footnote, .semibold)).foregroundStyle(.wText3)
         }
         .padding(Spacing.m)
         .background(.wSurface, in: RoundedRectangle(cornerRadius: Radius.card, style: .continuous))
@@ -164,19 +164,19 @@ struct BreathSessionView: View {
 
     private var details: some View {
         VStack(alignment: .leading, spacing: 0) {
-            Text(tr(kind.title)).font(.system(size: 30, weight: .bold)).tracking(2.4).textCase(.uppercase)
+            Text(tr(kind.title)).font(.w(30, .bold)).tracking(2.4).textCase(.uppercase)
                 .foregroundStyle(.white).padding(.top, 70)
                 .accessibilityAddTraits(.isHeader)
-            Text(tr(kind.about)).font(.system(size: 17)).foregroundStyle(.white.opacity(0.72))
+            Text(tr(kind.about)).font(.w(17)).foregroundStyle(.white.opacity(0.72))
                 .fixedSize(horizontal: false, vertical: true).padding(.top, 22)
             VStack(spacing: 12) {
                 ForEach(kind.rows, id: \.0) { r in
                     HStack(spacing: 18) {
-                        Image(systemName: r.2).font(.system(size: 22, weight: .light)).foregroundStyle(.white.opacity(0.7))
+                        Image(systemName: r.2).font(.w(22, .light)).foregroundStyle(.white.opacity(0.7))
                             .frame(width: 34).accessibilityHidden(true)
                         Text(tr(r.0)).homeCaps(14, color: .white)
                         Spacer()
-                        Text(r.1.displayDigits).font(.system(size: 22, weight: .bold)).monospacedDigit().foregroundStyle(.white)
+                        Text(r.1.displayDigits).font(.wNum(22, .bold)).monospacedDigit().foregroundStyle(.white)
                     }
                     .padding(.horizontal, 22).frame(minHeight: 70)
                     .background(Color.white.opacity(0.08), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
@@ -184,20 +184,20 @@ struct BreathSessionView: View {
                 }
             }
             .padding(.top, 34)
-            Text("How to do it").font(.system(size: 21, weight: .medium)).foregroundStyle(.wText).padding(.top, 40)
+            Text("How to do it").font(.w(21, .medium)).foregroundStyle(.wText).padding(.top, 40)
             ForEach(Array(kind.steps.enumerated()), id: \.offset) { i, step in
                 HStack(alignment: .firstTextBaseline, spacing: 12) {
-                    Text(verbatim: "\(i + 1)".displayDigits).font(.system(size: 15, weight: .bold)).foregroundStyle(.wText2).frame(width: 18)
-                    Text(tr(step)).font(.system(size: 17)).foregroundStyle(.wText2).fixedSize(horizontal: false, vertical: true)
+                    Text(verbatim: "\(i + 1)".displayDigits).font(.w(15, .bold)).foregroundStyle(.wText2).frame(width: 18)
+                    Text(tr(step)).font(.w(17)).foregroundStyle(.wText2).fixedSize(horizontal: false, vertical: true)
                 }
                 .padding(.top, 12)
             }
-            Text("Benefits").font(.system(size: 21, weight: .medium)).foregroundStyle(.wText).padding(.top, 34)
-            Text(tr(kind.benefits)).font(.system(size: 17)).foregroundStyle(.wText2)
+            Text("Benefits").font(.w(21, .medium)).foregroundStyle(.wText).padding(.top, 34)
+            Text(tr(kind.benefits)).font(.w(17)).foregroundStyle(.wText2)
                 .fixedSize(horizontal: false, vertical: true).padding(.top, 12)
             if kind == .energise {
                 Label { Text("Sit or lie down. Never do it in water, while driving or standing.") } icon: { Image(systemName: "exclamationmark.triangle").foregroundStyle(Palette.caution) }
-                    .font(.system(size: 15)).foregroundStyle(.wText).padding(.top, 20)
+                    .font(.w(15)).foregroundStyle(.wText).padding(.top, 20)
             }
         }
         .padding(.horizontal, 24).padding(.bottom, 30)
@@ -213,10 +213,10 @@ struct BreathSessionView: View {
                     .scaleEffect(reduceMotion ? 0.7 : scale)
                 VStack(spacing: 6) {
                     Text(running ? tr(label) : tr(finished ? "Done" : "Ready"))
-                        .font(.system(size: 24, weight: .semibold)).foregroundStyle(.white)
+                        .font(.w(24, .semibold)).foregroundStyle(.white)
                     if running {
                         Text(Fmt.duration(minutes: max(0, kind.seconds - elapsed) / 60 + 0.99).displayDigits)
-                            .font(.system(size: 15)).foregroundStyle(.white.opacity(0.85))
+                            .font(.w(15)).foregroundStyle(.white.opacity(0.85))
                     }
                 }
             }
@@ -229,7 +229,7 @@ struct BreathSessionView: View {
                     hrTile(endHR.map { Fmt.bpm($0) } ?? "—", "Heart rate after")
                 }
             } else if running {
-                Text("Wear your band to see your heart rate before and after.").font(.footnote).foregroundStyle(.wText2)
+                Text("Wear your band to see your heart rate before and after.").font(.w(.footnote)).foregroundStyle(.wText2)
                     .multilineTextAlignment(.center)
             }
         }
@@ -239,7 +239,7 @@ struct BreathSessionView: View {
 
     private func hrTile(_ value: String, _ label: String) -> some View {
         VStack(spacing: 6) {
-            Text(value.displayDigits).font(.system(size: 24, weight: .bold)).monospacedDigit().foregroundStyle(.wText)
+            Text(value.displayDigits).font(.wNum(24, .bold)).monospacedDigit().foregroundStyle(.wText)
             Text(tr(label)).homeCaps(11, color: Palette.textSecondary)
         }
         .frame(maxWidth: .infinity).padding(.vertical, 16)

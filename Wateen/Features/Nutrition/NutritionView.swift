@@ -53,7 +53,7 @@ private struct NutritionContent: View {
                     DialNumber(value: (over ? "+" : "") + Fmt.number(abs(kcalGoal - kcal).rounded()), size: 54)
                     Text(tr(over ? "kcal over" : "kcal left")).homeCaps(12)
                     Text(tr("%@ of %@ kcal", Fmt.number(kcal), Fmt.number(kcalGoal)).displayDigits)
-                        .font(.system(size: 13)).foregroundStyle(.wText2).padding(.top, 4)
+                        .font(.w(13)).foregroundStyle(.wText2).padding(.top, 4)
                 }
             }
             .frame(maxWidth: .infinity).padding(.top, 18)
@@ -85,7 +85,7 @@ private struct NutritionContent: View {
                     Button("Custom amount or time…") { showCaffeine = true }
                 } label: {
                     Image(systemName: "cup.and.saucer.fill")
-                        .font(.system(size: 18, weight: .semibold)).foregroundStyle(.wText)
+                        .font(.w(18, .semibold)).foregroundStyle(.wText)
                         .frame(width: 56, height: 56)
                         .background(Color(light: 0xE4E6E9, dark: 0x2B2F34), in: Circle())
                 }
@@ -105,9 +105,9 @@ private struct NutritionContent: View {
                     HStack(alignment: .lastTextBaseline, spacing: 6) {
                         let parts = Fmt.water(water).split(separator: " ")
                         Text(String(parts.first ?? "0").displayDigits)
-                            .font(.system(size: 30, weight: .bold)).monospacedDigit().foregroundStyle(.wText)
+                            .font(.wNum(30, .bold)).monospacedDigit().foregroundStyle(.wText)
                         Text(tr("%@ of %@", String(parts.last ?? ""), Fmt.water(waterGoal)))
-                            .font(.system(size: 14)).foregroundStyle(.wText2)
+                            .font(.w(14)).foregroundStyle(.wText2)
                     }
                     Drops(filled: Int((water / max(waterGoal, 1) * 10).rounded(.down)))
                 }
@@ -131,7 +131,7 @@ private struct NutritionContent: View {
             let log = today.filter { $0.kind != .water }
             if log.isEmpty {
                 Text("Nothing logged today. Meals and caffeine you log show up here.")
-                    .font(.system(size: 15)).foregroundStyle(.wText2)
+                    .font(.w(15)).foregroundStyle(.wText2)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(18)
                     .background(WCardFill(), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
@@ -148,7 +148,7 @@ private struct NutritionContent: View {
                 .padding(.horizontal, 18)
                 .padding(.vertical, 4)
                 .background(WCardFill(), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
-                Text("Touch and hold an entry to delete it.").font(.caption).foregroundStyle(.wText3).padding(.top, 8)
+                Text("Touch and hold an entry to delete it.").font(.w(.caption)).foregroundStyle(.wText3).padding(.top, 8)
             }
           }
           .padding(.horizontal, 20).padding(.top, 8).padding(.bottom, 40)
@@ -178,7 +178,7 @@ extension NutritionContent {
         VStack(alignment: .leading, spacing: 6) {
             Text(tr(name)).homeCaps(11, color: Palette.textSecondary)
             Text(tr("%lld / %lld g", Int(value.rounded()), Int(goal.rounded())).displayDigits)
-                .font(.system(size: 15, weight: .semibold)).monospacedDigit().foregroundStyle(.wText)
+                .font(.wNum(15, .semibold)).monospacedDigit().foregroundStyle(.wText)
                 .lineLimit(1).minimumScaleFactor(0.7)
             GeometryReader { g in
                 ZStack(alignment: .leading) {
@@ -228,11 +228,11 @@ private struct CaffeineCard: View {
                         CardTitle(title: "Caffeine in your body", symbol: "cup.and.saucer.fill", color: Palette.nutrition)
                         HStack(alignment: .lastTextBaseline, spacing: 4) {
                             Text(verbatim: String(Int(level.rounded())).displayDigits).metric(MetricSize.card).foregroundStyle(.wText)
-                            Text(tr("mg now")).font(.caption).foregroundStyle(.wText2)
+                            Text(tr("mg now")).font(.w(.caption)).foregroundStyle(.wText2)
                         }
                         if loggedToday > 0 {
                             Text(tr("%lld mg logged today", Int(loggedToday.rounded())))
-                                .font(.caption).foregroundStyle(.wText3)
+                                .font(.w(.caption)).foregroundStyle(.wText3)
                         }
                     }
                     Spacer()
@@ -243,7 +243,7 @@ private struct CaffeineCard: View {
                         .foregroundStyle(Palette.textTertiary)
                         .lineStyle(StrokeStyle(lineWidth: 1, dash: [3, 4]))
                         .annotation(position: .top, alignment: .trailing, spacing: 2) {
-                            Text(tr("Sleep-safe %lld mg", Int(threshold))).font(.caption2).foregroundStyle(.wText3)
+                            Text(tr("Sleep-safe %lld mg", Int(threshold))).font(.w(.caption2)).foregroundStyle(.wText3)
                         }
                     ForEach(past) { p in
                         AreaMark(x: .value("Time", p.time), y: .value("mg", p.milligrams))
@@ -263,7 +263,7 @@ private struct CaffeineCard: View {
                         .foregroundStyle(Palette.textTertiary.opacity(0.5))
                         .lineStyle(StrokeStyle(lineWidth: 1))
                         .annotation(position: .top, spacing: 2) {
-                            Text(tr("Now")).font(.caption2.weight(.semibold)).foregroundStyle(.wText2)
+                            Text(tr("Now")).font(.w(.caption2, .semibold)).foregroundStyle(.wText2)
                         }
                     PointMark(x: .value("Now", now), y: .value("mg", level))
                         .foregroundStyle(CategoryGradient.nutrition[2])
@@ -297,7 +297,7 @@ private struct CaffeineCard: View {
                 .accessibilityValue(summary(level: level, clearBy: clearBy, hasDoses: !doses.isEmpty))
 
                 Text(summary(level: level, clearBy: clearBy, hasDoses: !doses.isEmpty))
-                    .font(.footnote).foregroundStyle(.wText2)
+                    .font(.w(.footnote)).foregroundStyle(.wText2)
                     .fixedSize(horizontal: false, vertical: true)
             }
         }
@@ -337,15 +337,15 @@ private struct MealRow: View {
     var body: some View {
         HStack(alignment: .firstTextBaseline, spacing: Spacing.s) {
             Text(entry.date.wTime)
-                .font(.footnote).monospacedDigit().foregroundStyle(.wText2)
+                .font(.w(.footnote)).monospacedDigit().foregroundStyle(.wText2)
                 .frame(width: 64, alignment: .leading)
             VStack(alignment: .leading, spacing: 2) {
-                Text(entry.displayName).font(.subheadline.weight(.semibold)).foregroundStyle(.wText)
-                Text(tr(detail)).font(.caption).foregroundStyle(.wText2)
+                Text(entry.displayName).font(.w(.subheadline, .semibold)).foregroundStyle(.wText)
+                Text(tr(detail)).font(.w(.caption)).foregroundStyle(.wText2)
             }
             Spacer()
             if entry.kind == .meal {
-                Text(Fmt.kcal(entry.amount)).font(.subheadline.weight(.bold)).monospacedDigit().foregroundStyle(.wText)
+                Text(Fmt.kcal(entry.amount)).font(.w(.subheadline, .bold)).monospacedDigit().foregroundStyle(.wText)
             }
         }
         .padding(.vertical, 10)

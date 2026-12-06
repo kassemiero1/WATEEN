@@ -145,8 +145,8 @@ struct SettingsForm: View {
             } label: {
                 WValueBox(title: "Language") {
                     HStack(spacing: 6) {
-                        Text(verbatim: AppLanguage.resolved(raw: language.rawValue).nativeName).font(.system(size: 16, weight: .medium)).foregroundStyle(.wText)
-                        Image(systemName: "chevron.up.chevron.down").font(.system(size: 12, weight: .semibold)).foregroundStyle(.wText2)
+                        Text(verbatim: AppLanguage.resolved(raw: language.rawValue).nativeName).font(.w(16, .medium)).foregroundStyle(.wText)
+                        Image(systemName: "chevron.up.chevron.down").font(.w(12, .semibold)).foregroundStyle(.wText2)
                     }
                 }
             }
@@ -158,7 +158,7 @@ struct SettingsForm: View {
                         ForEach(AppDigits.allCases) { d in
                             Button { digitsRaw = d.rawValue } label: {
                                 // The samples are verbatim so they never get converted.
-                                Text(verbatim: d.sample).font(.system(size: 17, weight: .semibold)).foregroundStyle(.wText)
+                                Text(verbatim: d.sample).font(.w(17, .semibold)).foregroundStyle(.wText)
                                     .frame(maxWidth: .infinity, minHeight: 52)
                                     .background(wSettingsFill, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
                                     .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous)
@@ -283,7 +283,7 @@ struct SettingsForm: View {
             if let expiry = SigningExpiry.expiry {
                 VStack(alignment: .leading, spacing: 8) {
                     Text(tr("Reinstall with iloader-health by %@", expiry.wFormatted(.dateTime.weekday(.wide).day().month(.abbreviated).hour().minute())))
-                        .font(.system(size: 16, weight: .semibold))
+                        .font(.w(16, .semibold))
                         .foregroundStyle(expiry.timeIntervalSinceNow < 86_400 ? Palette.caution : Palette.textPrimary)
                     WSettingsNote(text: "Free Apple ID installs stop opening after 7 days. You'll get a reminder a day before.")
                 }
@@ -317,7 +317,7 @@ struct SettingsForm: View {
                 WSettingsNote(text: "Cycle tracking is for women. Set Sex to Female to turn it on.")
             }
             VStack(alignment: .leading, spacing: 8) {
-                Text("Privacy").font(.system(size: 19, weight: .semibold)).foregroundStyle(.wText)
+                Text("Privacy").font(.w(19, .semibold)).foregroundStyle(.wText)
                 WSettingsNote(text: "Your cycle data stays on this iPhone. Turning this off hides it; Data export and Backup include it.")
             }
             .padding(.top, 10)
@@ -342,8 +342,8 @@ struct SettingsForm: View {
             WValueBox(title: "Goal") {
                 HStack(spacing: 6) {
                     Text(picked.isEmpty ? tr("None") : CycleSetup.Goal.allCases.filter(picked.contains).map { tr($0.title) }.joined(separator: tr(", ")))
-                        .font(.system(size: 15, weight: .medium)).foregroundStyle(.wText).lineLimit(2).multilineTextAlignment(.trailing)
-                    Image(systemName: "chevron.up.chevron.down").font(.system(size: 12, weight: .semibold)).foregroundStyle(.wText2)
+                        .font(.w(15, .medium)).foregroundStyle(.wText).lineLimit(2).multilineTextAlignment(.trailing)
+                    Image(systemName: "chevron.up.chevron.down").font(.w(12, .semibold)).foregroundStyle(.wText2)
                 }
             }
         }

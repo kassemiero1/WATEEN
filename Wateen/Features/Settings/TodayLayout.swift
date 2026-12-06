@@ -98,6 +98,6 @@ struct CSVExportRow: View {
         ForEach(files, id: \.self) { f in
             ShareLink(item: f) { Label(f.lastPathComponent, systemImage: "tablecells") }
         }
-        if let error { Text(error).font(.footnote).foregroundStyle(Palette.alert) }
+        if let error { Text(error).font(.w(.footnote)).foregroundStyle(Palette.alert) }
     }
 }

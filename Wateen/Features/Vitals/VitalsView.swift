@@ -73,7 +73,7 @@ struct VitalsView: View {
                     }
                     .buttonStyle(.plain)
                     Text("Printable one-page report of your last 30 days, for your doctor, coach or anyone you choose.")
-                        .font(.system(size: 15)).foregroundStyle(.wText2)
+                        .font(.w(15)).foregroundStyle(.wText2)
                 }
                 .padding(.horizontal, 16).padding(.top, 24)
 
@@ -89,7 +89,7 @@ struct VitalsView: View {
                         }
                     }
                     Text("Wateen is not a medical device. Blood oxygen shows only when it came from a Whoop export, because the band doesn't share it with Wateen.")
-                        .font(.caption).foregroundStyle(.wText3)
+                        .font(.w(.caption)).foregroundStyle(.wText3)
                 }
                 .padding(.horizontal, 16).padding(.top, 24).padding(.bottom, 40)
             }
@@ -133,15 +133,15 @@ struct VitalsView: View {
         HStack(alignment: .top, spacing: 0) {
             VStack(alignment: .leading, spacing: 0) {
                 Text("Heart rate").homeCaps(12.5)
-                Image(systemName: "heart.fill").font(.system(size: 19)).foregroundStyle(Color(hex: 0x3D8FE0))
+                Image(systemName: "heart.fill").font(.w(19)).foregroundStyle(Color(hex: 0x3D8FE0))
                     .symbolEffect(.pulse, isActive: band.liveBPM != nil)
                     .padding(.top, 8).accessibilityHidden(true)
                 Text((band.liveBPM.map { "\($0)" } ?? "—").displayDigits)
-                    .font(.system(size: 34, weight: .bold)).monospacedDigit()
+                    .font(.wNum(34, .bold)).monospacedDigit()
                     .foregroundStyle(band.liveBPM == nil ? Palette.textTertiary : Palette.textPrimary)
                     .padding(.top, 2)
                 Text("bpm").homeCaps(11)
-                Text(tr("Zone %lld", zone.map { $0 + 1 } ?? 0)).font(.system(size: 15)).foregroundStyle(.wText2)
+                Text(tr("Zone %lld", zone.map { $0 + 1 } ?? 0)).font(.w(15)).foregroundStyle(.wText2)
                     .padding(.top, 8)
                 HStack(spacing: 2) {
                     ForEach(0..<5, id: \.self) { i in
@@ -166,7 +166,7 @@ struct VitalsView: View {
         let left = max(0, 7 - nights)
         return VStack(alignment: .leading, spacing: 16) {
             Text(tr("Wear your band to sleep %lld more nights to calibrate.", left))
-                .font(.system(size: 15)).foregroundStyle(.wText)
+                .font(.w(15)).foregroundStyle(.wText)
             HStack(spacing: 4) {
                 ForEach(0..<7, id: \.self) { i in
                     Capsule().fill(i < nights ? Color(hex: 0xC456D8) : Palette.textPrimary.opacity(0.18)).frame(height: 4)
@@ -181,7 +181,7 @@ struct VitalsView: View {
 
     private var reportRow: some View {
         HStack(spacing: 14) {
-            Image(systemName: "square.and.arrow.up").font(.system(size: 18)).foregroundStyle(.wText2)
+            Image(systemName: "square.and.arrow.up").font(.w(18)).foregroundStyle(.wText2)
             Text("Share your health report").homeCaps(12)
             Spacer()
         }
@@ -219,14 +219,14 @@ struct MonitorTile: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             HStack(alignment: .top, spacing: 12) {
-                Image(systemName: tile.symbol).font(.system(size: 15)).foregroundStyle(.wText2).frame(width: 20)
+                Image(systemName: tile.symbol).font(.w(15)).foregroundStyle(.wText2).frame(width: 20)
                 Text(tr(tile.metric)).homeCaps(10.3).fixedSize(horizontal: false, vertical: true)
             }
             Spacer(minLength: 10)
             HStack(alignment: .firstTextBaseline, spacing: 6) {
-                Text(tile.number ?? "--").font(.system(size: 34, weight: .bold)).monospacedDigit()
+                Text(tile.number ?? "--").font(.wNum(34, .bold)).monospacedDigit()
                     .foregroundStyle(.wText)
-                if tile.number != nil { Text(tile.unit).font(.system(size: 17)).foregroundStyle(.wText) }
+                if tile.number != nil { Text(tile.unit).font(.w(17)).foregroundStyle(.wText) }
                 if tile.vital?.measured == false { ClaimChip(kind: .estimate) }
             }
             .lineLimit(1).minimumScaleFactor(0.6)
@@ -234,7 +234,7 @@ struct MonitorTile: View {
             Spacer(minLength: 8)
             HStack(spacing: 8) {
                 Circle().fill(dot).frame(width: 7, height: 7)
-                Text(tr(chip)).font(.system(size: 12, weight: .semibold)).foregroundStyle(.wText)
+                Text(tr(chip)).font(.w(12, .semibold)).foregroundStyle(.wText)
             }
             .padding(.horizontal, 8).frame(height: 22)
             .background(Palette.textPrimary.opacity(0.08), in: RoundedRectangle(cornerRadius: 5, style: .continuous))
@@ -290,11 +290,11 @@ private struct VitalInfoCard: View {
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 0) {
                 HStack(alignment: .top) {
-                    Image(systemName: tile.symbol).font(.system(size: 28, weight: .light)).foregroundStyle(.wText2)
+                    Image(systemName: tile.symbol).font(.w(28, .light)).foregroundStyle(.wText2)
                         .padding(.top, 24)
                     Spacer()
                     Button(action: close) {
-                        Image(systemName: "xmark").font(.system(size: 16, weight: .semibold)).foregroundStyle(.wText)
+                        Image(systemName: "xmark").font(.w(16, .semibold)).foregroundStyle(.wText)
                             .frame(width: 44, height: 44)
                     }
                     .buttonStyle(.plain)
@@ -313,14 +313,14 @@ private struct VitalInfoCard: View {
                 .padding(.top, 14)
                 .accessibilityElement(children: .combine)
                 VStack(alignment: .leading, spacing: 16) {
-                    Text(tr(about)).font(.system(size: 15.5)).foregroundStyle(.wText)
-                    Text(status).font(.system(size: 15.5)).foregroundStyle(.wText)
+                    Text(tr(about)).font(.w(15.5)).foregroundStyle(.wText)
+                    Text(status).font(.w(15.5)).foregroundStyle(.wText)
                 }
                 .lineSpacing(3)
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.top, 10)
                 Text("This is not a medical device. Talk to a doctor before making medical decisions.")
-                    .font(.system(size: 12)).foregroundStyle(.wText2)
+                    .font(.w(12)).foregroundStyle(.wText2)
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(.top, 14)
                 if let m = tile.vital?.metric {
@@ -440,30 +440,30 @@ private struct ReportPage: View {
         let strain = TrendData.series(.strain, days: 30).map(\.value)
         VStack(alignment: .leading, spacing: 14) {
             HStack {
-                Text("Wateen health report").font(.title2.bold())
+                Text("Wateen health report").font(.w(.title2, .bold))
                 Spacer()
-                Text(Fmt.longDate(.now)).font(.footnote)
+                Text(Fmt.longDate(.now)).font(.w(.footnote))
             }
             Text("Last 30 days, measured on the wrist with a Whoop 5.0 band and worked out by Wateen's open methods. Not a medical device.")
-                .font(.caption).foregroundColor(.gray)
+                .font(.w(.caption)).foregroundColor(.gray)
             Divider()
-            Text("Night-time vitals").font(.headline)
+            Text("Night-time vitals").font(.w(.headline))
             ForEach(vitals) { v in
                 HStack {
                     Text(tr(v.metric.title)).frame(width: 180, alignment: .leading)
                     Text(v.latest.map(v.metric.format) ?? "—").frame(width: 110, alignment: .leading)
                     Text(v.low.flatMap { lo in v.high.map { v.metric.format(lo) + " – " + v.metric.format($0) } } ?? tr("Learning your range"))
                 }
-                .font(.footnote)
+                .font(.w(.footnote))
             }
             Divider()
-            Text("Averages").font(.headline)
+            Text("Averages").font(.w(.headline))
             line("Hours asleep", Stats.mean(sleep).map { Fmt.duration(hours: $0) }, sleep.count)
             line("Recovery", Stats.mean(rec).map { Fmt.percent($0) }, rec.count)
             line("Strain", Stats.mean(strain).map { Fmt.decimal($0) }, strain.count)
             Spacer()
             Text("Ranges are this person's own average ± 2 standard deviations over the last 30 nights, not clinical reference ranges.")
-                .font(.caption2).foregroundColor(.gray)
+                .font(.w(.caption2)).foregroundColor(.gray)
         }
         .padding(40)
         .foregroundColor(.black)
@@ -476,6 +476,6 @@ private struct ReportPage: View {
             Text(value ?? "—").frame(width: 110, alignment: .leading)
             Text(tr("%lld days", n))
         }
-        .font(.footnote)
+        .font(.w(.footnote))
     }
 }

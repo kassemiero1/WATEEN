@@ -148,8 +148,8 @@ struct CoachMemoryView: View {
     @ViewBuilder private var bodyCore: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
-                Text("Shape your Wateen experience.").font(.system(size: 26, weight: .semibold)).foregroundStyle(.wText)
-                Text("Help Coach understand you better.").font(.system(size: 17)).foregroundStyle(.wText2).padding(.top, 6)
+                Text("Shape your Wateen experience.").font(.w(26, .semibold)).foregroundStyle(.wText)
+                Text("Help Coach understand you better.").font(.w(17)).foregroundStyle(.wText2).padding(.top, 6)
 
                 shareCard.padding(.top, 24)
 
@@ -162,7 +162,7 @@ struct CoachMemoryView: View {
                 HStack(spacing: 12) {
                     ForEach(Tab.allCases, id: \.self) { t in
                         Button { tab = t } label: {
-                            Text(tr(t.rawValue)).font(.system(size: 17, weight: .medium))
+                            Text(tr(t.rawValue)).font(.w(17, .medium))
                                 .foregroundStyle(tab == t ? Color.black : Palette.textPrimary)
                                 .padding(.horizontal, 18).frame(minHeight: 44)
                                 .background(tab == t ? Color.white : Palette.textPrimary.opacity(0.10),
@@ -175,7 +175,7 @@ struct CoachMemoryView: View {
                 .padding(.top, 30)
 
                 if shown.isEmpty {
-                    Text(emptyText).font(.system(size: 16)).foregroundStyle(.wText2).padding(.top, 18)
+                    Text(emptyText).font(.w(16)).foregroundStyle(.wText2).padding(.top, 18)
                 }
                 VStack(spacing: 14) {
                     ForEach(shown) { item in
@@ -186,7 +186,7 @@ struct CoachMemoryView: View {
                 .padding(.top, 16)
 
                 Text("Coach saves your goals, supplements and lasting facts you share in chat, and uses them in every answer. It stays on this iPhone and is sent only to your own AI. Tap a memory to edit it.")
-                    .font(.footnote).foregroundStyle(.wText2).padding(.top, 20)
+                    .font(.w(.footnote)).foregroundStyle(.wText2).padding(.top, 20)
             }
             .padding(.horizontal, 20).padding(.top, 16).padding(.bottom, 40)
         }
@@ -211,15 +211,15 @@ struct CoachMemoryView: View {
     private var shareCard: some View {
         VStack(alignment: .leading, spacing: 16) {
             HStack(spacing: 12) {
-                Image(systemName: "sparkles").font(.system(size: 19)).foregroundStyle(MemoryStyle.accent).accessibilityHidden(true)
-                Text("Share something new").font(.system(size: 18, weight: .medium)).foregroundStyle(.wText)
+                Image(systemName: "sparkles").font(.w(19)).foregroundStyle(MemoryStyle.accent).accessibilityHidden(true)
+                Text("Share something new").font(.w(18, .medium)).foregroundStyle(.wText)
             }
             if typing || !draft.isEmpty || dictation.listening {
                 // What it is: Coach files it under that tab.
                 HStack(spacing: 8) {
                     ForEach(MemoryItem.Kind.allCases) { k in
                         Button { kind = k } label: {
-                            Text(tr(k.title)).font(.system(size: 14, weight: .medium))
+                            Text(tr(k.title)).font(.w(14, .medium))
                                 .foregroundStyle(kind == k ? MemoryStyle.accent : Palette.textSecondary)
                                 .padding(.horizontal, 12).frame(minHeight: 34)
                                 .background(kind == k ? MemoryStyle.chipFill : .clear, in: Capsule())
@@ -242,9 +242,9 @@ struct CoachMemoryView: View {
                 }
             }
             if dictation.listening {
-                Text(dictation.text.isEmpty ? tr("Listening…") : dictation.text).font(.system(size: 15)).foregroundStyle(.wText2)
+                Text(dictation.text.isEmpty ? tr("Listening…") : dictation.text).font(.w(15)).foregroundStyle(.wText2)
             }
-            if let f = dictation.failed { Text(f).font(.footnote).foregroundStyle(.wText2) }
+            if let f = dictation.failed { Text(f).font(.w(.footnote)).foregroundStyle(.wText2) }
             HStack(spacing: 12) {
                 pill(typing ? "Hide" : "Text", "keyboard", lit: false) { typing.toggle(); focused = typing }
                 pill(dictation.listening ? "Stop" : "Talk", dictation.listening ? "stop.fill" : "mic", lit: true) {
@@ -260,10 +260,10 @@ struct CoachMemoryView: View {
     private func linkRow<D: View>(_ title: String, symbol: String, @ViewBuilder _ dest: @escaping () -> D) -> some View {
         NavigationLink { dest() } label: {
             HStack(spacing: 16) {
-                Image(systemName: symbol).font(.system(size: 21)).foregroundStyle(.wText).frame(width: 30).accessibilityHidden(true)
-                Text(tr(title)).font(.system(size: 18, weight: .medium)).foregroundStyle(.wText)
+                Image(systemName: symbol).font(.w(21)).foregroundStyle(.wText).frame(width: 30).accessibilityHidden(true)
+                Text(tr(title)).font(.w(18, .medium)).foregroundStyle(.wText)
                 Spacer()
-                Image(systemName: "arrow.forward").font(.system(size: 17, weight: .medium)).foregroundStyle(MemoryStyle.accent)
+                Image(systemName: "arrow.forward").font(.w(17, .medium)).foregroundStyle(MemoryStyle.accent)
                     .flipsForRightToLeftLayoutDirection(true)
             }
             .padding(.horizontal, 20).frame(minHeight: 64)
@@ -276,14 +276,14 @@ struct CoachMemoryView: View {
     private func card(_ m: MemoryItem) -> some View {
         VStack(alignment: .leading, spacing: 14) {
             HStack(alignment: .firstTextBaseline) {
-                Text(m.title).font(.system(size: 19, weight: .semibold)).foregroundStyle(.wText)
+                Text(m.title).font(.w(19, .semibold)).foregroundStyle(.wText)
                     .multilineTextAlignment(.leading)
                 Spacer(minLength: 8)
-                Image(systemName: "chevron.forward").font(.system(size: 15, weight: .semibold)).foregroundStyle(.wText2)
+                Image(systemName: "chevron.forward").font(.w(15, .semibold)).foregroundStyle(.wText2)
                     .flipsForRightToLeftLayoutDirection(true)
             }
             if !m.detail.isEmpty {
-                Text(m.detail).font(.system(size: 17)).foregroundStyle(.wText2).lineLimit(2).multilineTextAlignment(.leading)
+                Text(m.detail).font(.w(17)).foregroundStyle(.wText2).lineLimit(2).multilineTextAlignment(.leading)
             }
             MemoryChips(item: m)
             MemoryStartLine(date: m.start)
@@ -302,7 +302,7 @@ struct CoachMemoryView: View {
     private func pill(_ title: String, _ symbol: String, lit: Bool, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             HStack(spacing: 12) {
-                Image(systemName: symbol).font(.system(size: 17)).foregroundStyle(lit ? MemoryStyle.accent : Palette.textPrimary)
+                Image(systemName: symbol).font(.w(17)).foregroundStyle(lit ? MemoryStyle.accent : Palette.textPrimary)
                 Text(tr(title)).homeCaps(14)
             }
             .frame(maxWidth: .infinity, minHeight: 52)
@@ -319,11 +319,11 @@ struct MemoryChips: View {
     let item: MemoryItem
     var body: some View {
         HStack(spacing: 10) {
-            Text(tr(item.active ? "Active" : "Past")).font(.system(size: 15, weight: .medium))
+            Text(tr(item.active ? "Active" : "Past")).font(.w(15, .medium))
                 .foregroundStyle(item.active ? MemoryStyle.accent : Palette.textSecondary)
                 .padding(.horizontal, 14).frame(minHeight: 32)
                 .background(item.active ? MemoryStyle.chipFill : Palette.textPrimary.opacity(0.08), in: RoundedRectangle(cornerRadius: 8, style: .continuous))
-            Text(tr(item.kind.title)).font(.system(size: 15, weight: .medium)).foregroundStyle(.wText2)
+            Text(tr(item.kind.title)).font(.w(15, .medium)).foregroundStyle(.wText2)
                 .padding(.horizontal, 12).frame(minHeight: 32)
                 .overlay(RoundedRectangle(cornerRadius: 8, style: .continuous).stroke(Palette.textPrimary.opacity(0.3), lineWidth: 1.5))
         }
@@ -337,7 +337,7 @@ struct MemoryStartLine: View {
         HStack(spacing: 10) {
             Circle().fill(MemoryStyle.accent).frame(width: 9, height: 9).accessibilityHidden(true)
             Text(tr("Start date: %@", date.wFormatted(.dateTime.month(.abbreviated).day().year())))
-                .font(.system(size: 16, weight: .medium))
+                .font(.w(16, .medium))
                 .foregroundStyle(LinearGradient(colors: [Color(hex: 0x9B7BFF), Color(hex: 0x6FB7F0)], startPoint: .leading, endPoint: .trailing))
         }
     }
@@ -366,7 +366,7 @@ struct MemoryDetailView: View {
                 Text("Details").homeCaps(12, color: Palette.textSecondary)
                 TextField(tr("Details"), text: $item.detail, axis: .vertical)
                     .lineLimit(2...8)
-                    .font(.system(size: 17)).foregroundStyle(.wText)
+                    .font(.w(17)).foregroundStyle(.wText)
                     .padding(16)
                     .background(wSettingsFill, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
             }
@@ -393,9 +393,9 @@ struct MemorySnapshotView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 22) {
                 Text("This is what Coach knows about you. It's added to every chat, so answers fit you.")
-                    .font(.system(size: 17)).foregroundStyle(.wText2).fixedSize(horizontal: false, vertical: true)
+                    .font(.w(17)).foregroundStyle(.wText2).fixedSize(horizontal: false, vertical: true)
                 if items.isEmpty {
-                    Text("Nothing yet. Tell Coach your goals and it will remember them.").font(.system(size: 16)).foregroundStyle(.wText2)
+                    Text("Nothing yet. Tell Coach your goals and it will remember them.").font(.w(16)).foregroundStyle(.wText2)
                 }
                 ForEach(MemoryItem.Kind.allCases) { kind in
                     let list = items.filter { $0.kind == kind }
@@ -406,9 +406,9 @@ struct MemorySnapshotView: View {
                                 HStack(alignment: .firstTextBaseline, spacing: 10) {
                                     Circle().fill(m.active ? MemoryStyle.accent : Palette.textTertiary).frame(width: 7, height: 7).accessibilityHidden(true)
                                     VStack(alignment: .leading, spacing: 3) {
-                                        Text(m.title).font(.system(size: 17, weight: .medium)).foregroundStyle(.wText)
-                                        if !m.detail.isEmpty { Text(m.detail).font(.system(size: 15)).foregroundStyle(.wText2) }
-                                        if !m.active { Text("No longer true").font(.system(size: 13)).foregroundStyle(.wText3) }
+                                        Text(m.title).font(.w(17, .medium)).foregroundStyle(.wText)
+                                        if !m.detail.isEmpty { Text(m.detail).font(.w(15)).foregroundStyle(.wText2) }
+                                        if !m.active { Text("No longer true").font(.w(13)).foregroundStyle(.wText3) }
                                     }
                                 }
                                 .accessibilityElement(children: .combine)

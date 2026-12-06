@@ -40,7 +40,7 @@ struct CycleCard: View {
                 if let day = model.day(on: now), let phase = model.phase(on: now) {
                     HStack(alignment: .lastTextBaseline, spacing: 6) {
                         Text(tr("Day %lld", day)).metric(MetricSize.card).foregroundStyle(.wText)
-                        Text(tr(phase.title)).font(.subheadline.weight(.semibold)).foregroundStyle(Palette.sleep)
+                        Text(tr(phase.title)).font(.w(.subheadline, .semibold)).foregroundStyle(Palette.sleep)
                     }
                     CycleBar(day: min(day, model.averageLength), length: model.averageLength, periodLength: periodLength)
                     if let next = model.nextPeriod(after: now) {
@@ -53,7 +53,7 @@ struct CycleCard: View {
                                 Text(tr("Next period around %@, in %lld days. Average cycle %lld days.", next.wFormatted(.dateTime.weekday(.abbreviated).day().month()), days, model.averageLength))
                             }
                         }
-                        .font(.footnote).foregroundStyle(.wText2)
+                        .font(.w(.footnote)).foregroundStyle(.wText2)
                     }
                 } else {
                     Text("—").metric(MetricSize.card).foregroundStyle(.wText3)

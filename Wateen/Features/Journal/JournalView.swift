@@ -30,7 +30,7 @@ struct JournalView: View {
                     pager.padding(.top, 6)
                     JournalDayPills(selected: $date, status: status).padding(.top, 22)
 
-                    Text(question).font(.system(size: 30, weight: .semibold)).foregroundStyle(.wText)
+                    Text(question).font(.w(30, .semibold)).foregroundStyle(.wText)
                         .fixedSize(horizontal: false, vertical: true)
                         .padding(.top, 34)
 
@@ -61,7 +61,7 @@ struct JournalView: View {
                     .padding(.top, 30)
 
                     Text("After about 2 weeks of answers, Lab > Patterns shows which habits go with better or worse nights for you.")
-                        .font(.footnote).foregroundStyle(.wText2).padding(.top, 14)
+                        .font(.w(.footnote)).foregroundStyle(.wText2).padding(.top, 14)
                 }
                 .padding(.horizontal, 20)
                 .padding(.bottom, 110)
@@ -72,12 +72,12 @@ struct JournalView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button { dictation.stop(); keep(); dismiss() } label: { Image(systemName: "xmark").font(.system(size: 17, weight: .semibold)) }
+                    Button { dictation.stop(); keep(); dismiss() } label: { Image(systemName: "xmark").font(.w(17, .semibold)) }
                         .accessibilityLabel(tr("Close"))
                 }
                 ToolbarItem(placement: .principal) { Text("Journal").homeCaps(15) }
                 ToolbarItem(placement: .topBarTrailing) {
-                    Button { editing = true } label: { Image(systemName: "pencil").font(.system(size: 18, weight: .regular)) }
+                    Button { editing = true } label: { Image(systemName: "pencil").font(.w(18, .regular)) }
                         .accessibilityLabel(tr("Choose habits"))
                 }
             }
@@ -95,8 +95,8 @@ struct JournalView: View {
             .overlay {
                 if saved {
                     VStack(spacing: Spacing.s) {
-                        Image(systemName: "checkmark.circle.fill").font(.system(size: 64)).foregroundStyle(Palette.recovery)
-                        Text("Saved").font(.title2.bold())
+                        Image(systemName: "checkmark.circle.fill").font(.w(64)).foregroundStyle(Palette.recovery)
+                        Text("Saved").font(.w(.title2, .bold))
                         if store.streak > 1 { Text(tr("%lld days in a row", store.streak)).foregroundStyle(.wText2) }
                     }
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -138,13 +138,13 @@ struct JournalView: View {
         let title = cal.isDateInToday(date) ? tr("Today") : cal.isDateInYesterday(date) ? tr("Yesterday") : Fmt.format(date, .dateTime.weekday(.wide))
         return HStack(spacing: 40) {
             Button { date = cal.date(byAdding: .day, value: -1, to: date)! } label: {
-                Image(systemName: "chevron.backward").font(.system(size: 18, weight: .bold)).frame(width: 44, height: 44)
+                Image(systemName: "chevron.backward").font(.w(18, .bold)).frame(width: 44, height: 44)
             }
             .disabled(date <= first)
             .accessibilityLabel(tr("Previous day"))
             Text(title).homeCaps(15).frame(minWidth: 110)
             Button { date = cal.date(byAdding: .day, value: 1, to: date)! } label: {
-                Image(systemName: "chevron.forward").font(.system(size: 18, weight: .bold)).frame(width: 44, height: 44)
+                Image(systemName: "chevron.forward").font(.w(18, .bold)).frame(width: 44, height: 44)
             }
             .disabled(date >= today)
             .accessibilityLabel(tr("Next day"))
@@ -157,8 +157,8 @@ struct JournalView: View {
     private var smartLog: some View {
         VStack(alignment: .leading, spacing: 18) {
             HStack(spacing: 12) {
-                Image(systemName: "sparkles").font(.system(size: 20)).foregroundStyle(Palette.ai).accessibilityHidden(true)
-                Text("Smart log with AI").font(.system(size: 18, weight: .medium)).foregroundStyle(.wText)
+                Image(systemName: "sparkles").font(.w(20)).foregroundStyle(Palette.ai).accessibilityHidden(true)
+                Text("Smart log with AI").font(.w(18, .medium)).foregroundStyle(.wText)
                 Spacer()
                 if thinking { WateenSpinner(size: 18) }
             }
@@ -176,7 +176,7 @@ struct JournalView: View {
             }
             if dictation.listening {
                 Text(dictation.text.isEmpty ? tr("Listening…") : dictation.text)
-                    .font(.system(size: 15)).foregroundStyle(.wText2).fixedSize(horizontal: false, vertical: true)
+                    .font(.w(15)).foregroundStyle(.wText2).fixedSize(horizontal: false, vertical: true)
             }
             HStack(spacing: 12) {
                 logButton(typing ? "Hide" : "Text", symbol: "keyboard", lit: false) {
@@ -187,10 +187,10 @@ struct JournalView: View {
                 }
             }
             if let note = aiNote ?? dictation.failed {
-                Text(note).font(.footnote).foregroundStyle(.wText2).fixedSize(horizontal: false, vertical: true)
+                Text(note).font(.w(.footnote)).foregroundStyle(.wText2).fixedSize(horizontal: false, vertical: true)
             } else {
                 Text("Say or type what happened, in English or Arabic. Your connected AI fills in the answers below for you to check.")
-                    .font(.footnote).foregroundStyle(.wText2).fixedSize(horizontal: false, vertical: true)
+                    .font(.w(.footnote)).foregroundStyle(.wText2).fixedSize(horizontal: false, vertical: true)
             }
         }
         .padding(20)
@@ -204,7 +204,7 @@ struct JournalView: View {
     private func logButton(_ title: String, symbol: String, lit: Bool, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             HStack(spacing: 12) {
-                Image(systemName: symbol).font(.system(size: 17)).foregroundStyle(lit ? Color(hex: 0x8C9BFF) : .white)
+                Image(systemName: symbol).font(.w(17)).foregroundStyle(lit ? Color(hex: 0x8C9BFF) : .white)
                 Text(tr(title)).homeCaps(14)
             }
             .frame(maxWidth: .infinity, minHeight: 52)
@@ -270,8 +270,8 @@ struct JournalDayPills: View {
                 let on = cal.isDate(d, inSameDayAs: selected)
                 Button { selected = d } label: {
                     VStack(spacing: 10) {
-                        Text(Fmt.format(d, .dateTime.weekday(.abbreviated))).font(.system(size: 15)).foregroundStyle(.wText2)
-                        Text(Fmt.format(d, .dateTime.day())).font(.system(size: 19, weight: .semibold)).foregroundStyle(.wText)
+                        Text(Fmt.format(d, .dateTime.weekday(.abbreviated))).font(.w(15)).foregroundStyle(.wText2)
+                        Text(Fmt.format(d, .dateTime.day())).font(.w(19, .semibold)).foregroundStyle(.wText)
                         mark(status(d))
                     }
                     .frame(maxWidth: .infinity).padding(.vertical, 12)
@@ -288,7 +288,7 @@ struct JournalDayPills: View {
     @ViewBuilder private func mark(_ s: Status) -> some View {
         switch s {
         case .done:
-            Image(systemName: "checkmark").font(.system(size: 10, weight: .heavy)).foregroundStyle(.black)
+            Image(systemName: "checkmark").font(.w(10, .heavy)).foregroundStyle(.black)
                 .frame(width: 22, height: 22).background(Palette.recoveryHigh, in: Circle())
                 .accessibilityLabel(tr("Done"))
         case .partial(let f):
@@ -310,7 +310,7 @@ struct BehaviorRow: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
             HStack(spacing: 12) {
-                Text(tr(habit.question)).font(.system(size: 17, weight: .medium)).foregroundStyle(.wText)
+                Text(tr(habit.question)).font(.w(17, .medium)).foregroundStyle(.wText)
                     .fixedSize(horizontal: false, vertical: true)
                 Spacer(minLength: 8)
                 choice(false, "xmark")
@@ -329,7 +329,7 @@ struct BehaviorRow: View {
                         set: { m in answer?.time = Fmt.calendar.date(bySettingHour: m / 60, minute: m % 60, second: 0, of: date) }))
                 case .count:
                     Stepper(value: Binding(get: { answer?.count ?? 1 }, set: { answer?.count = $0 }), in: 1...20) {
-                        Text(tr("How many: %lld", answer?.count ?? 1)).font(.footnote)
+                        Text(tr("How many: %lld", answer?.count ?? 1)).font(.w(.footnote))
                     }
                 }
             }
@@ -345,7 +345,7 @@ struct BehaviorRow: View {
             answer = on ? nil : JournalDay.Answer(yes: yes, time: answer?.time, count: answer?.count)
         } label: {
             Image(systemName: symbol)
-                .font(.system(size: 16, weight: .bold))
+                .font(.w(16, .bold))
                 .foregroundStyle(on ? .black : Palette.textPrimary)
                 .frame(width: 46, height: 46)
                 .background(on ? AnyShapeStyle(yes ? Palette.recoveryHigh : Color.white) : AnyShapeStyle(Color.wRaised),
@@ -386,7 +386,7 @@ struct HabitPicker: View {
                                     HStack {
                                         VStack(alignment: .leading, spacing: 2) {
                                             Text(tr(h.title)).foregroundStyle(.wText)
-                                            Text(tr(h.question)).font(.caption).foregroundStyle(.wText2)
+                                            Text(tr(h.question)).font(.w(.caption)).foregroundStyle(.wText2)
                                         }
                                         Spacer()
                                         Image(systemName: store.selected.contains(h.id) ? "checkmark.circle.fill" : "circle")

@@ -88,7 +88,7 @@ struct WateenAgeCard: View {
                             CardTitle(title: "Wateen Age", symbol: "hourglass", color: Palette.ai)
                             Spacer()
                             ClaimChip(kind: .estimate)
-                            Image(systemName: "chevron.forward").font(.footnote.weight(.semibold)).foregroundStyle(.wText3)
+                            Image(systemName: "chevron.forward").font(.w(.footnote, .semibold)).foregroundStyle(.wText3)
                         }
                         if let a = model.age {
                             AgeHero(result: a, compact: true)
@@ -111,10 +111,10 @@ private struct LockedAge: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
             Text(tr("Unlocks after %lld days of sleep, heart rate and steps.", WateenAge.minDays))
-                .font(.subheadline).foregroundStyle(.wText2)
+                .font(.w(.subheadline)).foregroundStyle(.wText2)
             Meter(value: min(1, Double(days) / Double(WateenAge.minDays)), stops: CategoryGradient.ai)
-            Text(tr("%lld of %lld days", days, WateenAge.minDays)).font(.caption).foregroundStyle(.wText3)
-            Text(tr("Importing a Whoop export fills this in right away.")).font(.caption).foregroundStyle(.wText3)
+            Text(tr("%lld of %lld days", days, WateenAge.minDays)).font(.w(.caption)).foregroundStyle(.wText3)
+            Text(tr("Importing a Whoop export fills this in right away.")).font(.w(.caption)).foregroundStyle(.wText3)
         }
     }
 }
@@ -127,14 +127,14 @@ private struct AgeHero: View {
         VStack(alignment: .leading, spacing: 6) {
             HStack(alignment: .firstTextBaseline, spacing: 6) {
                 Text(Fmt.decimal(result.age).displayDigits)
-                    .font(.system(size: compact ? 52 : 60, weight: .bold, design: .rounded)).monospacedDigit()
+                    .font(.wNum(compact ? 52 : 60, .bold, design: .rounded)).monospacedDigit()
                     .foregroundStyle(CategoryGradient.horizontal(CategoryGradient.ai))
                 Text(compact ? tr("years") : tr("± %@ years", Fmt.decimal(result.range)))
-                    .font(.headline).foregroundStyle(.wText2)
+                    .font(.w(.headline)).foregroundStyle(.wText2)
             }
             .accessibilityElement(children: .combine)
             Text(verbatim: "\(tr("Your age: %lld", result.chronological)) · \(gapText(result.gap))")
-                .font(.subheadline).foregroundStyle(.wText2)
+                .font(.w(.subheadline)).foregroundStyle(.wText2)
             AgeRuler(result: result).padding(.top, 6)
             PaceRow(pace: result.pace, days: result.days)
         }
@@ -153,11 +153,11 @@ private struct PaceGauge: View {
                 let x = min(1, max(0, (pace + 1) / 4))
                 ZStack {
                     HStack {
-                        Label { Text("Slow") } icon: { Image(systemName: "tortoise") }.font(.system(size: 15)).foregroundStyle(.wText2)
+                        Label { Text("Slow") } icon: { Image(systemName: "tortoise") }.font(.w(15)).foregroundStyle(.wText2)
                         Spacer()
-                        Label { Text("Fast") } icon: { Image(systemName: "hare") }.labelStyle(TrailingIcon()).font(.system(size: 15)).foregroundStyle(.wText2)
+                        Label { Text("Fast") } icon: { Image(systemName: "hare") }.labelStyle(TrailingIcon()).font(.w(15)).foregroundStyle(.wText2)
                     }
-                    Text(tr("%@x", Fmt.decimal(pace, 1)).displayDigits).font(.system(size: 24, weight: .bold)).monospacedDigit().foregroundStyle(.wText)
+                    Text(tr("%@x", Fmt.decimal(pace, 1)).displayDigits).font(.wNum(24, .bold)).monospacedDigit().foregroundStyle(.wText)
                 }
                 Canvas { c, sz in
                     let n = 61
@@ -175,12 +175,12 @@ private struct PaceGauge: View {
                 HStack {
                     Text(verbatim: "-1.0x"); Spacer(); Text(verbatim: "1.0x"); Spacer(); Text(verbatim: "3.0x")
                 }
-                .font(.system(size: 13, weight: .semibold)).foregroundStyle(.wText3)
+                .font(.w(13, .semibold)).foregroundStyle(.wText3)
                 .environment(\.layoutDirection, .leftToRight)
-                Text(paceNote(PaceBand(pace))).font(.system(size: 15)).foregroundStyle(.wText2).padding(.top, 4)
+                Text(paceNote(PaceBand(pace))).font(.w(15)).foregroundStyle(.wText2).padding(.top, 4)
             } else {
                 Text(tr("Unlocks after %lld days of data (%lld so far).", WateenAge.paceMinDays, days))
-                    .font(.system(size: 15)).foregroundStyle(.wText2)
+                    .font(.w(15)).foregroundStyle(.wText2)
             }
         }
         .padding(22)
@@ -219,7 +219,7 @@ private struct AgeRuler: View {
             .frame(height: 22)
             HStack {
                 ForEach([-8, -4, 0, 4, 8], id: \.self) { d in
-                    Text(Fmt.number(result.chronological + d).displayDigits).font(.caption2).foregroundStyle(.wText3)
+                    Text(Fmt.number(result.chronological + d).displayDigits).font(.w(.caption2)).foregroundStyle(.wText3)
                     if d != 8 { Spacer() }
                 }
             }
@@ -234,9 +234,9 @@ private struct PaceRow: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
             HStack {
-                Text(tr("Pace of Aging")).font(.subheadline.weight(.semibold))
+                Text(tr("Pace of Aging")).font(.w(.subheadline, .semibold))
                 Spacer()
-                if let pace { Text(tr("%@×", Fmt.decimal(pace, 2))).font(.subheadline.weight(.bold)).monospacedDigit() }
+                if let pace { Text(tr("%@×", Fmt.decimal(pace, 2))).font(.w(.subheadline, .bold)).monospacedDigit() }
             }
             if let pace {
                 let band = PaceBand(pace)
@@ -254,7 +254,7 @@ private struct PaceRow: View {
                 .accessibilityLabel("\(tr("Pace of Aging")) \(Fmt.decimal(pace, 2)), \(paceTitle(band))")
             } else {
                 Text(tr("Unlocks after %lld days of data (%lld so far).", WateenAge.paceMinDays, days))
-                    .font(.caption).foregroundStyle(.wText3)
+                    .font(.w(.caption)).foregroundStyle(.wText3)
             }
         }
         .padding(.top, 8)
@@ -273,11 +273,11 @@ private struct VO2Summary: View {
                     ClaimChip(kind: .estimate)
                 }
                 HStack(alignment: .firstTextBaseline, spacing: 6) {
-                    Text(Fmt.number(vo2.value.rounded()).displayDigits).font(.system(size: 40, weight: .bold, design: .rounded))
+                    Text(Fmt.number(vo2.value.rounded()).displayDigits).font(.wNum(40, .bold, design: .rounded))
                         .foregroundStyle(.wStrain).monospacedDigit()
-                    Text(tr("± %@ mL/kg/min", Fmt.number(vo2.error.rounded()))).font(.subheadline).foregroundStyle(.wText2)
+                    Text(tr("± %@ mL/kg/min", Fmt.number(vo2.error.rounded()))).font(.w(.subheadline)).foregroundStyle(.wText2)
                 }
-                Text(normLine).font(.subheadline).foregroundStyle(.wText2)
+                Text(normLine).font(.w(.subheadline)).foregroundStyle(.wText2)
             }
         }
     }
@@ -307,13 +307,13 @@ struct WateenAgeDetailView: View {
                     AgeOrb(size: 230)
                     if let a = model.age {
                         VStack(spacing: 2) {
-                            Text(Fmt.decimal(a.age).displayDigits).font(.system(size: 54, weight: .bold)).monospacedDigit().foregroundStyle(.white)
+                            Text(Fmt.decimal(a.age).displayDigits).font(.wNum(54, .bold)).monospacedDigit().foregroundStyle(.white)
                             Text("Wateen Age").homeCaps(12, color: .white)
-                            Text(gapText(a.gap)).font(.system(size: 14, weight: .medium)).foregroundStyle(.white.opacity(0.85)).padding(.top, 4)
+                            Text(gapText(a.gap)).font(.w(14, .medium)).foregroundStyle(.white.opacity(0.85)).padding(.top, 4)
                         }
                         .accessibilityElement(children: .combine)
                     } else {
-                        Image(systemName: "lock.fill").font(.system(size: 30)).foregroundStyle(.white.opacity(0.85)).accessibilityHidden(true)
+                        Image(systemName: "lock.fill").font(.w(30)).foregroundStyle(.white.opacity(0.85)).accessibilityHidden(true)
                     }
                 }
                 .frame(maxWidth: .infinity).padding(.top, 20)
@@ -322,12 +322,12 @@ struct WateenAgeDetailView: View {
                     HStack {
                         ClaimChip(kind: .estimate)
                         Spacer()
-                        Text(tr("From %lld days of data", a.days)).font(.footnote).foregroundStyle(.wText2)
+                        Text(tr("From %lld days of data", a.days)).font(.w(.footnote)).foregroundStyle(.wText2)
                     }
                     .padding(.top, 24)
                     VStack(alignment: .leading, spacing: 12) {
                         Text(verbatim: "\(tr("Your age: %lld", a.chronological)) · \(tr("± %@ years", Fmt.decimal(a.range)))")
-                            .font(.system(size: 15)).foregroundStyle(.wText2)
+                            .font(.w(15)).foregroundStyle(.wText2)
                         AgeRuler(result: a)
                     }
                     .padding(20).background(WCardFill(), in: RoundedRectangle(cornerRadius: 18, style: .continuous)).padding(.top, 12)
@@ -384,9 +384,9 @@ struct WateenAgeDetailView: View {
 
     private func explainer(_ title: String, _ paragraphs: [String]) -> some View {
         VStack(alignment: .leading, spacing: 14) {
-            Text(tr(title)).font(.system(size: 26, weight: .medium)).foregroundStyle(.wText)
+            Text(tr(title)).font(.w(26, .medium)).foregroundStyle(.wText)
                 .accessibilityAddTraits(.isHeader)
-            ForEach(paragraphs, id: \.self) { Text(tr($0)).font(.system(size: 17)).foregroundStyle(.wText2).fixedSize(horizontal: false, vertical: true) }
+            ForEach(paragraphs, id: \.self) { Text(tr($0)).font(.w(17)).foregroundStyle(.wText2).fixedSize(horizontal: false, vertical: true) }
         }
         .padding(.top, 40)
     }
@@ -401,20 +401,20 @@ struct WateenAgeDetailView: View {
                         VStack(alignment: .leading, spacing: 6) {
                             HStack(spacing: Spacing.xs) {
                                 VStack(alignment: .leading, spacing: 1) {
-                                    Text(tr(c.input.title)).font(.subheadline)
+                                    Text(tr(c.input.title)).font(.w(.subheadline))
                                     Text(verbatim: "\(c.input.format(c.value)) · \(tr("Target %@", c.input.format(c.target)))")
-                                        .font(.caption).foregroundStyle(.wText3)
+                                        .font(.w(.caption)).foregroundStyle(.wText3)
                                 }
                                 .frame(maxWidth: .infinity, alignment: .leading)
                                 DivergingBar(years: c.years, max: mx).frame(width: 90)
                                 Text(verbatim: "\(c.years < 0 ? "−" : "+")\(Fmt.decimal(abs(c.years)))".displayDigits)
-                                    .font(.subheadline.weight(.semibold)).monospacedDigit()
+                                    .font(.w(.subheadline, .semibold)).monospacedDigit()
                                     .foregroundStyle(c.years < 0 ? Palette.recovery : Palette.sleep)
                                     .frame(width: 48, alignment: .trailing)
                             }
                             if open == c.input {
-                                Text(tr(c.input.why)).font(.caption).foregroundStyle(.wText2)
-                                Text(c.input.source).font(.caption2).foregroundStyle(.wText3)
+                                Text(tr(c.input.why)).font(.w(.caption)).foregroundStyle(.wText2)
+                                Text(c.input.source).font(.w(.caption2)).foregroundStyle(.wText3)
                             }
                         }
                         .padding(.vertical, 9)
@@ -424,7 +424,7 @@ struct WateenAgeDetailView: View {
                     .accessibilityLabel("\(tr(c.input.title)), \(c.input.format(c.value)), \(c.years < 0 ? tr("%@ years younger", Fmt.decimal(abs(c.years))) : tr("%@ years older", Fmt.decimal(abs(c.years))))")
                     if c.id != a.contributions.last?.id { Divider().overlay(.wSeparator) }
                 }
-                Text(tr("Tap a row to see why it counts and the study behind it.")).font(.caption).foregroundStyle(.wText3).padding(.top, 6)
+                Text(tr("Tap a row to see why it counts and the study behind it.")).font(.w(.caption)).foregroundStyle(.wText3).padding(.top, 6)
             }
         }
     }
@@ -437,7 +437,7 @@ struct WateenAgeDetailView: View {
         return WhoopBox {
             VStack(alignment: .leading, spacing: Spacing.xs) {
                 Text("Try a change").homeCaps(13)
-                Text(tr("Move a slider to see what one habit would do.")).font(.caption).foregroundStyle(.wText3)
+                Text(tr("Move a slider to see what one habit would do.")).font(.w(.caption)).foregroundStyle(.wText3)
                 if let base = model.averages {
                     ForEach(sliders.indices, id: \.self) { i in
                         let (input, range, step) = sliders[i]
@@ -445,9 +445,9 @@ struct WateenAgeDetailView: View {
                         if let now {
                             VStack(alignment: .leading, spacing: 0) {
                                 HStack {
-                                    Text(tr(input.title)).font(.subheadline.weight(.medium))
+                                    Text(tr(input.title)).font(.w(.subheadline, .medium))
                                     Spacer()
-                                    Text(input.format(now)).font(.subheadline).monospacedDigit().foregroundStyle(.wText2)
+                                    Text(input.format(now)).font(.w(.subheadline)).monospacedDigit().foregroundStyle(.wText2)
                                 }
                                 Slider(value: Binding(get: { min(range.upperBound, max(range.lowerBound, now)) },
                                                       set: { tryValues[input] = $0 }), in: range, step: step)
@@ -462,11 +462,11 @@ struct WateenAgeDetailView: View {
                             Spacer()
                             Text(gapText(r.gap)).foregroundStyle(r.gap < 0 ? Palette.recovery : Palette.sleep)
                         }
-                        .font(.subheadline.weight(.semibold))
+                        .font(.w(.subheadline, .semibold))
                         .padding(Spacing.s)
                         .background(.wRaised, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
                         if !tryValues.isEmpty {
-                            Button(tr("Reset")) { tryValues = [:] }.font(.subheadline).tint(.wBrand)
+                            Button(tr("Reset")) { tryValues = [:] }.font(.w(.subheadline)).tint(.wBrand)
                         }
                     }
                 }
@@ -490,9 +490,9 @@ struct WateenAgeDetailView: View {
                 }
                 if let v = model.vo2 {
                     HStack(alignment: .firstTextBaseline, spacing: 6) {
-                        Text(Fmt.decimal(v.value).displayDigits).font(.system(size: 40, weight: .bold, design: .rounded))
+                        Text(Fmt.decimal(v.value).displayDigits).font(.wNum(40, .bold, design: .rounded))
                             .foregroundStyle(.wStrain).monospacedDigit()
-                        Text(tr("± %@ mL/kg/min", Fmt.number(v.error.rounded()))).font(.subheadline).foregroundStyle(.wText2)
+                        Text(tr("± %@ mL/kg/min", Fmt.number(v.error.rounded()))).font(.w(.subheadline)).foregroundStyle(.wText2)
                     }
                     MethodRow(done: true, title: tr("Formula (Nes 2011): %@", Fmt.decimal(v.nes)),
                               detail: tr("Age, BMI, sleeping heart rate %@ bpm and your activity (%@ of 14.5).", Fmt.number(v.restingHR.rounded()), Fmt.decimal(v.activityIndex)))
@@ -506,7 +506,7 @@ struct WateenAgeDetailView: View {
                     MethodRow(done: v.calibrated, title: v.calibrated ? tr("Corrected by your test results: %@", (v.calibration >= 0 ? "+" : "−") + Fmt.decimal(abs(v.calibration))) : tr("Your own test results"),
                               detail: tr("A lab test or WHOOP's VO2 max makes this more accurate."))
                 } else {
-                    Text(tr("Appears after 7 nights with the band.")).font(.subheadline).foregroundStyle(.wText2)
+                    Text(tr("Appears after 7 nights with the band.")).font(.w(.subheadline)).foregroundStyle(.wText2)
                 }
                 let refs = HealthspanSettings.refs
                 ForEach(refs, id: \.self) { r in
@@ -521,10 +521,10 @@ struct WateenAgeDetailView: View {
                         } label: { Image(systemName: "minus.circle.fill") }
                         .accessibilityLabel(tr("Delete"))
                     }
-                    .font(.subheadline)
+                    .font(.w(.subheadline))
                 }
                 Button { addingTest = true } label: { Label(tr("Add a test result"), systemImage: "plus") }
-                    .font(.subheadline.weight(.semibold)).tint(.wBrand).padding(.top, 4)
+                    .font(.w(.subheadline, .semibold)).tint(.wBrand).padding(.top, 4)
             }
         }
     }
@@ -533,14 +533,14 @@ struct WateenAgeDetailView: View {
         WhoopBox {
             VStack(alignment: .leading, spacing: Spacing.xs) {
                 HStack {
-                    Text(tr("Lean body mass")).font(.headline)
+                    Text(tr("Lean body mass")).font(.w(.headline))
                     Spacer()
                     Text(leanPct > 0 ? tr("%@%%", Fmt.number(leanPct)) : tr("Not set")).foregroundStyle(.wText2).monospacedDigit()
                 }
                 Text(tr("Optional. The share of your weight that isn't fat, from a body-composition scale. Left out of Wateen Age until you set it."))
-                    .font(.caption).foregroundStyle(.wText3)
+                    .font(.w(.caption)).foregroundStyle(.wText3)
                 Stepper(tr("Lean body mass"), value: $leanPct, in: 0...95, step: 1).labelsHidden()
-                if leanPct > 0 { Button(tr("Clear")) { leanPct = 0 }.font(.subheadline).tint(.wBrand) }
+                if leanPct > 0 { Button(tr("Clear")) { leanPct = 0 }.font(.w(.subheadline)).tint(.wBrand) }
             }
         }
     }
@@ -548,13 +548,13 @@ struct WateenAgeDetailView: View {
     private var aboutSection: some View {
         WhoopBox {
             VStack(alignment: .leading, spacing: Spacing.xs) {
-                Text(tr("How Wateen Age works")).font(.headline)
+                Text(tr("How Wateen Age works")).font(.w(.headline))
                 Text(tr("Each habit changes long-term health risk by an amount measured in large published studies. Wateen turns that risk into years (about 10% more risk is one year older) and compares you with someone who meets the health guidelines. Habits that go together, like fitness and resting heart rate, are counted with an overlap correction so nothing is counted twice. It uses your last 6 months; Pace of Aging compares your last 30 days with that."))
-                    .font(.subheadline).foregroundStyle(.wText2)
+                    .font(.w(.subheadline)).foregroundStyle(.wText2)
                 Text(tr("This is an estimate, not a medical test. The studies show links between habits and health, not proof that one causes the other."))
-                    .font(.subheadline).foregroundStyle(.wText2)
-                Text(tr("Sources")).font(.subheadline.weight(.semibold)).padding(.top, 4)
-                ForEach(sources, id: \.self) { Text($0).font(.caption).foregroundStyle(.wText3) }
+                    .font(.w(.subheadline)).foregroundStyle(.wText2)
+                Text(tr("Sources")).font(.w(.subheadline, .semibold)).padding(.top, 4)
+                ForEach(sources, id: \.self) { Text($0).font(.w(.caption)).foregroundStyle(.wText3) }
             }
         }
     }
@@ -609,8 +609,8 @@ private struct MethodRow: View {
         HStack(alignment: .top, spacing: Spacing.xs) {
             Image(systemName: done ? "checkmark.circle.fill" : "circle").accessibilityHidden(true).foregroundStyle(done ? Palette.strain : Palette.textTertiary)
             VStack(alignment: .leading, spacing: 1) {
-                Text(title).font(.subheadline)
-                Text(detail).font(.caption).foregroundStyle(.wText3)
+                Text(title).font(.w(.subheadline))
+                Text(detail).font(.w(.caption)).foregroundStyle(.wText3)
             }
         }
     }
@@ -637,7 +637,7 @@ private struct VO2TestSheet: View {
                 WDatePicker("Date", selection: $date, maximum: .now)
                 Section {
                     Text(tr("Wateen moves its estimate toward your results. A lab test counts more than WHOOP's number."))
-                        .font(.footnote).foregroundStyle(.wText2)
+                        .font(.w(.footnote)).foregroundStyle(.wText2)
                 }
             }
             .navigationTitle(tr("Add a test result"))

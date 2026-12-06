@@ -75,7 +75,7 @@ struct DemoBadge: View {
                 Button("Turn off demo data", systemImage: "xmark.circle", role: .destructive) { DemoMode.turnOff() }
             } label: {
                 Label("Demo data", systemImage: "sparkles")
-                    .font(.caption.weight(.semibold))
+                    .font(.w(.caption, .semibold))
             }
             .accessibilityLabel(tr("Demo data is showing"))
         }

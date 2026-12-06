@@ -139,7 +139,7 @@ private struct TodayContent: View {
                         Button { customizing = true } label: {
                             HStack(spacing: 10) {
                                 Text("Customize").homeCaps(11.3)
-                                Image(systemName: "pencil").font(.system(size: 18)).foregroundStyle(.wText)
+                                Image(systemName: "pencil").font(.w(18)).foregroundStyle(.wText)
                             }
                             .frame(minHeight: 36)
                         }
@@ -149,9 +149,9 @@ private struct TodayContent: View {
                     if !insights.baseline.isReady {
                         // REC-08: WHOOP's note while the band calibrates.
                         VStack(alignment: .leading, spacing: 6) {
-                            Text("Personalization in progress").font(.system(size: 16, weight: .semibold)).foregroundStyle(.wText)
+                            Text("Personalization in progress").font(.w(16, .semibold)).foregroundStyle(.wText)
                             Text("As your band calibrates to your body, you'll gain more insight into your trends here.")
-                                .font(.system(size: 15)).foregroundStyle(.wText2).fixedSize(horizontal: false, vertical: true)
+                                .font(.w(15)).foregroundStyle(.wText2).fixedSize(horizontal: false, vertical: true)
                         }
                         .padding(.top, 6)
                     }
@@ -189,7 +189,7 @@ private struct TodayContent: View {
                         if !hideBody { bodyCard }
                         if !hideFuel { fuelCard(kcal: kcal, protein: protein, water: water, logger: logger) }
                         if !hideTimeline {
-                            Text("Timeline").font(.system(size: 21, weight: .semibold)).foregroundStyle(.wText)
+                            Text("Timeline").font(.w(21, .semibold)).foregroundStyle(.wText)
                                 .accessibilityAddTraits(.isHeader).padding(.top, 9)
                             Timeline(entries: today, now: now, responses: responses.responses, bandEvents: bandEvents(dayStart: dayStart))
                         }
@@ -197,7 +197,7 @@ private struct TodayContent: View {
                     .padding(.top, 8)
                 } else {
                     Text(tr("Showing %@. Swipe back to today for your day and dashboard.", shownDay.wFormatted(.dateTime.weekday(.wide).day().month(.wide))))
-                        .font(.footnote).foregroundStyle(.wText2).frame(maxWidth: .infinity).padding(.top, 20)
+                        .font(.w(.footnote)).foregroundStyle(.wText2).frame(maxWidth: .infinity).padding(.top, 20)
                     dateLine.padding(.top, 8)
                 }
             }
@@ -283,7 +283,7 @@ private struct TodayContent: View {
                     Button(tr("Profile"), systemImage: "person.crop.circle") { showProfile = true }
                     Button(tr("Settings"), systemImage: "gearshape") { showSettings = true }
                 } label: {
-                    Image(systemName: "person.fill").font(.system(size: 13)).foregroundStyle(.wText2)
+                    Image(systemName: "person.fill").font(.w(13)).foregroundStyle(.wText2)
                         .frame(width: 28, height: 28)
                         .background(Color(light: 0xD3D7DA, dark: 0x0B0C0D), in: Circle())
                 }
@@ -304,7 +304,7 @@ private struct TodayContent: View {
     private var pager: some View {
         HStack(spacing: 0) {
             Button { withAnimation(.snappy) { dayOffset = max(-6, dayOffset - 1) } } label: {
-                Image(systemName: "chevron.backward").font(.system(size: 12, weight: .bold)).frame(width: 28, height: 30)
+                Image(systemName: "chevron.backward").font(.w(12, .bold)).frame(width: 28, height: 30)
             }
             .disabled(dayOffset <= -6)
             .accessibilityLabel(tr("Previous day"))
@@ -314,7 +314,7 @@ private struct TodayContent: View {
                 .frame(width: 82, height: 26)
                 .background(Color(light: 0xD5D9DC, dark: 0x454C51), in: Capsule())
             Button { withAnimation(.snappy) { dayOffset = min(0, dayOffset + 1) } } label: {
-                Image(systemName: "chevron.forward").font(.system(size: 12, weight: .bold)).frame(width: 28, height: 30)
+                Image(systemName: "chevron.forward").font(.w(12, .bold)).frame(width: 28, height: 30)
             }
             .disabled(dayOffset >= 0)
             .accessibilityLabel(tr("Next day"))
@@ -329,7 +329,7 @@ private struct TodayContent: View {
         return NavigationLink(value: HealthRoute.band) {
             HStack(spacing: 5) {
                 if let b = band.battery {
-                    Text(Fmt.percent(b)).font(.system(size: 15)).monospacedDigit().foregroundStyle(.wText2)
+                    Text(Fmt.percent(b)).font(.wNum(15)).monospacedDigit().foregroundStyle(.wText2)
                 }
                 ZStack(alignment: .topTrailing) {
                     RoundedRectangle(cornerRadius: 3.5, style: .continuous).stroke(Palette.textSecondary, lineWidth: 1.6)
@@ -369,7 +369,7 @@ private struct TodayContent: View {
         let gregorian = day.wFormatted(.dateTime.weekday(.wide).day().month(.wide))
         let text = showHijri ? gregorian + " · " + (AppLanguage.isArabic ? hijriDay.arabicText : hijriDay.englishText).displayDigits : gregorian
         return Text(verbatim: text)
-            .font(.system(size: 15)).foregroundStyle(.wText2)
+            .font(.w(15)).foregroundStyle(.wText2)
             .frame(maxWidth: .infinity, alignment: .leading)
             .accessibilityElement(children: .combine)
     }
@@ -385,7 +385,7 @@ private struct TodayContent: View {
         return WCard {
             VStack(alignment: .leading, spacing: 10) {
                 WCardHeader(title: "Today's briefing", chevron: false)
-                Text(tr(briefingLine)).font(.system(size: 15, weight: .semibold)).foregroundStyle(.wText)
+                Text(tr(briefingLine)).font(.w(15, .semibold)).foregroundStyle(.wText)
                     .fixedSize(horizontal: false, vertical: true)
                 if let r = insights.recovery, !hideRecovery {
                     evidence(.estimate, tr("Recovery %lld%%.", r.score) + " " + tr(r.hrvZ >= 0 ? "HRV is above your baseline." : "HRV is below your baseline.") + " " + tr(r.rhrZ <= 0 ? "Resting heart rate is at or below it." : "Resting heart rate is above it."),
@@ -425,8 +425,8 @@ private struct TodayContent: View {
         HStack(alignment: .firstTextBaseline, spacing: 8) {
             ClaimChip(kind: kind)
             VStack(alignment: .leading, spacing: 2) {
-                Text(verbatim: text).font(.system(size: 14)).foregroundStyle(.wText)
-                if let note { Text(verbatim: note).font(.system(size: 13)).foregroundStyle(.wText2) }
+                Text(verbatim: text).font(.w(14)).foregroundStyle(.wText)
+                if let note { Text(verbatim: note).font(.w(13)).foregroundStyle(.wText2) }
             }
             .fixedSize(horizontal: false, vertical: true)
         }
@@ -444,12 +444,12 @@ private struct TodayContent: View {
                         HStack(alignment: .firstTextBaseline, spacing: 8) {
                             ClaimChip(kind: .measured)
                             Text(verbatim: ResponseCenter.sentence(pair.1, label: pair.0.displayName))
-                                .font(.system(size: 14)).foregroundStyle(.wText)
+                                .font(.w(14)).foregroundStyle(.wText)
                                 .fixedSize(horizontal: false, vertical: true)
                         }
                     }
                     Text("One event is a measurement, not a pattern. Lab looks for patterns over weeks.")
-                        .font(.system(size: 12)).foregroundStyle(.wText3)
+                        .font(.w(12)).foregroundStyle(.wText3)
                 }
             }
         }
@@ -474,10 +474,10 @@ private struct TodayContent: View {
                     }
                     if let b = insights.baseline.lnRMSSD, let r = insights.baseline.restingHR {
                         Text(tr("Your usual: HRV %lld–%lld ms, resting HR %lld–%lld bpm.", Int(exp(b.mean - b.sd)), Int(exp(b.mean + b.sd)), Int(r.mean - r.sd), Int(r.mean + r.sd)))
-                            .font(.system(size: 13)).foregroundStyle(.wText2)
+                            .font(.w(13)).foregroundStyle(.wText2)
                     } else {
                         Text(tr(band.isPaired ? "Your usual range appears after 3 nights with the band." : "Live heart rate and your usual range appear once the band is paired."))
-                            .font(.system(size: 13)).foregroundStyle(.wText2).fixedSize(horizontal: false, vertical: true)
+                            .font(.w(13)).foregroundStyle(.wText2).fixedSize(horizontal: false, vertical: true)
                     }
                 }
             }
@@ -487,9 +487,9 @@ private struct TodayContent: View {
 
     private func bodyValue(_ value: String?, unit: String) -> some View {
         HStack(alignment: .lastTextBaseline, spacing: 3) {
-            Text((value ?? "—").displayDigits).font(.system(size: 22, weight: .bold)).monospacedDigit()
+            Text((value ?? "—").displayDigits).font(.wNum(22, .bold)).monospacedDigit()
                 .foregroundStyle(value == nil ? Palette.textTertiary : Palette.textPrimary)
-            Text(unit).font(.system(size: 12)).foregroundStyle(.wText2)
+            Text(unit).font(.w(12)).foregroundStyle(.wText2)
         }
     }
 
@@ -546,7 +546,7 @@ private struct TodayContent: View {
     /// A ring with its number hidden (Settings > Hide metrics).
     private var hiddenDial: some View {
         WDial(progress: nil, color: Palette.textTertiary, size: 82, lineWidth: 6) {
-            Image(systemName: "eye.slash").font(.system(size: 20, weight: .medium)).foregroundStyle(.wText3)
+            Image(systemName: "eye.slash").font(.w(20, .medium)).foregroundStyle(.wText3)
                 .accessibilityLabel(tr("Hidden"))
         }
     }
@@ -557,7 +557,7 @@ private struct TodayContent: View {
                 dial()
                 HStack(spacing: 4) {
                     Text(tr(title)).homeCaps(10)
-                    Image(systemName: "chevron.forward").font(.system(size: 9, weight: .heavy)).foregroundStyle(.wText)
+                    Image(systemName: "chevron.forward").font(.w(9, .heavy)).foregroundStyle(.wText)
                 }
             }
             .frame(maxWidth: .infinity)
@@ -629,12 +629,12 @@ private struct TodayContent: View {
                         .frame(width: 24, height: 24)
                         .background(Color(light: 0xE2E5E8, dark: 0x45494D), in: RoundedRectangle(cornerRadius: 6))
                     Text(v.inRange == v.total ? tr("Within range") : tr("%lld outside range", v.total - v.inRange))
-                        .font(.system(size: 15)).foregroundStyle(.wText2).lineLimit(1).minimumScaleFactor(0.8)
+                        .font(.w(15)).foregroundStyle(.wText2).lineLimit(1).minimumScaleFactor(0.8)
                 } else {
                     Circle().fill(Palette.textSecondary).frame(width: 7, height: 7)
                         .frame(width: 24, height: 24)
                         .background(Color(light: 0xE2E5E8, dark: 0x45494D), in: RoundedRectangle(cornerRadius: 6))
-                    Text(insights.baseline.isReady ? tr("No night yet") : tr("Calibrating")).font(.system(size: 15)).foregroundStyle(.wText2)
+                    Text(insights.baseline.isReady ? tr("No night yet") : tr("Calibrating")).font(.w(15)).foregroundStyle(.wText2)
                 }
             }
         }
@@ -647,7 +647,7 @@ private struct TodayContent: View {
             HStack(spacing: 4) {
                 Text(tr(title)).homeCaps(11.3).lineLimit(1).minimumScaleFactor(0.7)
                 Spacer(minLength: 0)
-                Image(systemName: "chevron.forward").font(.system(size: 13, weight: .medium)).foregroundStyle(.wText2)
+                Image(systemName: "chevron.forward").font(.w(13, .medium)).foregroundStyle(.wText2)
             }
             Spacer(minLength: 8)
             HStack(spacing: 10) { content() }
@@ -662,18 +662,18 @@ private struct TodayContent: View {
         return NavigationLink(value: HealthRoute.stress) {
             halfCard(title: "Stress monitor") {
                 if let v = latest?.value {
-                    Text(Fmt.decimal(v)).font(.system(size: 14, weight: .bold)).monospacedDigit().foregroundStyle(StressHomeCard.color(v))
+                    Text(Fmt.decimal(v)).font(.wNum(14, .bold)).monospacedDigit().foregroundStyle(StressHomeCard.color(v))
                         .frame(width: 24, height: 24)
                         .background(StressHomeCard.color(v).opacity(0.18), in: RoundedRectangle(cornerRadius: 6))
                     VStack(alignment: .leading, spacing: 0) {
                         Text(tr(StressGauge.word(StressMonitor.level(v)))).homeCaps(10.5, color: StressHomeCard.color(v))
-                        if let t = latest?.time { Text(t.wTime).font(.system(size: 15)).foregroundStyle(.wText) }
+                        if let t = latest?.time { Text(t.wTime).font(.w(15)).foregroundStyle(.wText) }
                     }
                 } else {
                     Circle().fill(Palette.textSecondary).frame(width: 7, height: 7)
                         .frame(width: 24, height: 24)
                         .background(Color(light: 0xE2E5E8, dark: 0x45494D), in: RoundedRectangle(cornerRadius: 6))
-                    Text(tr("No reading yet")).font(.system(size: 15)).foregroundStyle(.wText2)
+                    Text(tr("No reading yet")).font(.w(15)).foregroundStyle(.wText2)
                 }
             }
         }
@@ -687,7 +687,7 @@ private struct TodayContent: View {
         VStack(alignment: .leading, spacing: 12) {
             WSectionTitle(title: "Get Started") {
                 Button { withAnimation { getStartedHidden = true } } label: {
-                    Image(systemName: "xmark").font(.system(size: 14, weight: .semibold)).foregroundStyle(.wText2)
+                    Image(systemName: "xmark").font(.w(14, .semibold)).foregroundStyle(.wText2)
                         .frame(width: 36, height: 36).contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
@@ -715,12 +715,12 @@ private struct TodayContent: View {
 
     private func startCard(title: String, text: String, link: String, outlined: Bool) -> some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text(tr(title)).font(.system(size: 17, weight: .semibold)).foregroundStyle(.wText)
-            Text(tr(text)).font(.system(size: 15)).foregroundStyle(.wText2).lineSpacing(2)
+            Text(tr(title)).font(.w(17, .semibold)).foregroundStyle(.wText)
+            Text(tr(text)).font(.w(15)).foregroundStyle(.wText2).lineSpacing(2)
                 .fixedSize(horizontal: false, vertical: true)
             HStack(spacing: 6) {
                 Text(tr(link)).homeCaps(12, color: Palette.ai)
-                Image(systemName: "arrow.forward").font(.system(size: 12, weight: .bold)).foregroundStyle(Palette.ai)
+                Image(systemName: "arrow.forward").font(.w(12, .bold)).foregroundStyle(Palette.ai)
                     .flipsForRightToLeftLayoutDirection(true)
             }
             .padding(.top, 6)
@@ -745,15 +745,15 @@ private struct TodayContent: View {
                 HStack {
                     Text("Calibration timeline").homeCaps(12)
                     Spacer()
-                    Image(systemName: "chevron.forward").font(.system(size: 16, weight: .medium)).foregroundStyle(.wText2)
+                    Image(systemName: "chevron.forward").font(.w(16, .medium)).foregroundStyle(.wText2)
                 }
                 HStack(alignment: .center, spacing: 16) {
                     Text(left == 1 ? tr("One more night to a fully personal Recovery.") : tr("%lld more nights to a fully personal Recovery.", left))
-                        .font(.system(size: 15.5)).foregroundStyle(.wText2).lineSpacing(3)
+                        .font(.w(15.5)).foregroundStyle(.wText2).lineSpacing(3)
                         .fixedSize(horizontal: false, vertical: true)
                     Spacer(minLength: 0)
                     WDial(progress: Double(done) / 3, color: Palette.ai, size: 56, lineWidth: 4) {
-                        Text("\(done)/3".displayDigits).font(.system(size: 17, weight: .bold)).foregroundStyle(.wText)
+                        Text("\(done)/3".displayDigits).font(.w(17, .bold)).foregroundStyle(.wText)
                     }
                 }
             }
@@ -773,11 +773,11 @@ private struct TodayContent: View {
     private var missedNightCard: some View {
         WCard {
             HStack(alignment: .top, spacing: 12) {
-                Image(systemName: "moon.zzz").font(.system(size: 20)).foregroundStyle(Palette.caution)
+                Image(systemName: "moon.zzz").font(.w(20)).foregroundStyle(Palette.caution)
                 VStack(alignment: .leading, spacing: 4) {
-                    Text("No sleep recorded last night").font(.system(size: 16, weight: .semibold)).foregroundStyle(.wText)
+                    Text("No sleep recorded last night").font(.w(16, .semibold)).foregroundStyle(.wText)
                     Text("Was Wateen swiped closed, or the band off? iPhone can't wake a closed app for Bluetooth, so leave Wateen in the background at night.")
-                        .font(.system(size: 14)).foregroundStyle(.wText2).fixedSize(horizontal: false, vertical: true)
+                        .font(.w(14)).foregroundStyle(.wText2).fixedSize(horizontal: false, vertical: true)
                 }
             }
         }
@@ -805,7 +805,7 @@ private struct TodayContent: View {
             Button(tr("Start activity"), systemImage: "stopwatch") { recording = true }
             Button(tr("Strength Trainer"), systemImage: "dumbbell") { showStrength = true }
         } label: {
-            Image(systemName: "plus").font(.system(size: 16, weight: .bold)).foregroundStyle(Palette.onInk)
+            Image(systemName: "plus").font(.w(16, .bold)).foregroundStyle(Palette.onInk)
                 .frame(width: 32, height: 32)
                 .background(Palette.ink, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
         }
@@ -818,9 +818,9 @@ private struct TodayContent: View {
                 WateenMarkView(size: 20)
                 // WHOOP's one quiet line; Coach opens with today's summary.
                 Text("Ask a question, get support…")
-                    .font(.system(size: 15.5)).foregroundStyle(.wText).lineLimit(1)
+                    .font(.w(15.5)).foregroundStyle(.wText).lineLimit(1)
                 Spacer()
-                Image(systemName: "chevron.forward").font(.system(size: 15, weight: .medium)).foregroundStyle(.wText2)
+                Image(systemName: "chevron.forward").font(.w(15, .medium)).foregroundStyle(.wText2)
             }
             .padding(.horizontal, 12).padding(.vertical, 6).frame(minHeight: 46)
             .background(WCardFill(), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
@@ -836,7 +836,7 @@ private struct TodayContent: View {
                     Text("Today's activities").homeCaps(11.3)
                     Spacer()
                     NavigationLink(value: HealthRoute.strain) {
-                        Image(systemName: "arrow.down.left.and.arrow.up.right").font(.system(size: 15, weight: .regular)).foregroundStyle(.wText2)
+                        Image(systemName: "arrow.down.left.and.arrow.up.right").font(.w(15, .regular)).foregroundStyle(.wText2)
                             .frame(width: 30, height: 16).contentShape(Rectangle().inset(by: -8))
                     }
                     .buttonStyle(.plain)
@@ -893,8 +893,8 @@ private struct TodayContent: View {
     private func activityRow(symbol: String, tint: Color, value: String, title: String, times: String, tag: String?) -> some View {
         HStack(spacing: 0) {
             HStack(spacing: 10) {
-                Image(systemName: symbol).font(.system(size: 17, weight: .semibold))
-                Text(value.displayDigits).font(.system(size: 17, weight: .bold)).monospacedDigit()
+                Image(systemName: symbol).font(.w(17, .semibold))
+                Text(value.displayDigits).font(.wNum(17, .bold)).monospacedDigit()
             }
             .foregroundStyle(.white)
             .frame(width: 95, height: 38)
@@ -905,7 +905,7 @@ private struct TodayContent: View {
             }
             .padding(.leading, 16)
             Spacer(minLength: 4)
-            Text(times.displayDigits).font(.system(size: 11.5, weight: .semibold)).foregroundStyle(.wText2)
+            Text(times.displayDigits).font(.w(11.5, .semibold)).foregroundStyle(.wText2)
                 .multilineTextAlignment(.trailing).lineSpacing(4)
             Capsule().fill(tint).frame(width: 2, height: 27).padding(.leading, 8)
         }
@@ -926,7 +926,7 @@ private struct TodayContent: View {
                 HStack {
                     Text("Tonight's sleep").homeCaps(11.3)
                     Spacer()
-                    Image(systemName: "chevron.forward").font(.system(size: 15, weight: .medium)).foregroundStyle(.wText2)
+                    Image(systemName: "chevron.forward").font(.w(15, .medium)).foregroundStyle(.wText2)
                 }
                 .contentShape(Rectangle())
             }
@@ -935,8 +935,8 @@ private struct TodayContent: View {
             HStack(alignment: .top, spacing: 0) {
                 VStack(spacing: 10) {
                     HStack(spacing: 8) {
-                        Image(systemName: "sunset").font(.system(size: 17)).foregroundStyle(.wText2)
-                        Text(Fmt.shortTime(plan.bedtime)).font(.system(size: 21, weight: .bold)).monospacedDigit().foregroundStyle(.wText)
+                        Image(systemName: "sunset").font(.w(17)).foregroundStyle(.wText2)
+                        Text(Fmt.shortTime(plan.bedtime)).font(.wNum(21, .bold)).monospacedDigit().foregroundStyle(.wText)
                             .accessibilityLabel(plan.bedtime.wTime)
                     }
                     Text("Recommended bedtime").homeCaps(10.8, color: Palette.textSecondary)
@@ -948,8 +948,8 @@ private struct TodayContent: View {
                     .frame(width: 58, height: 1).padding(.top, 12)
                 VStack(spacing: 10) {
                     HStack(spacing: 8) {
-                        Image(systemName: "applewatch.radiowaves.left.and.right").font(.system(size: 16)).foregroundStyle(.wText2)
-                        Text(Fmt.shortTime(plan.wake)).font(.system(size: 21, weight: .bold)).monospacedDigit().foregroundStyle(.wText)
+                        Image(systemName: "applewatch.radiowaves.left.and.right").font(.w(16)).foregroundStyle(.wText2)
+                        Text(Fmt.shortTime(plan.wake)).font(.wNum(21, .bold)).monospacedDigit().foregroundStyle(.wText)
                             .accessibilityLabel(plan.wake.wTime)
                     }
                     VStack(spacing: 6) {
@@ -987,7 +987,7 @@ private struct TodayContent: View {
                     HStack {
                         Text("My Journal").homeCaps(11.3)
                         Spacer()
-                        Image(systemName: "chevron.forward").font(.system(size: 15, weight: .medium)).foregroundStyle(.wText2)
+                        Image(systemName: "chevron.forward").font(.w(15, .medium)).foregroundStyle(.wText2)
                     }
                     HStack(spacing: 0) {
                         ForEach(days, id: \.self) { d in
@@ -1034,18 +1034,18 @@ private struct TodayContent: View {
                 WCardHeader(title: "Fuel", chevron: false)
                 HStack(alignment: .firstTextBaseline) {
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(Fmt.number(kcal)).font(.system(size: 22, weight: .bold)).monospacedDigit().foregroundStyle(.wText)
-                        Text(tr("of %lld kcal", Int(kcalGoal))).font(.system(size: 12)).foregroundStyle(.wText2)
+                        Text(Fmt.number(kcal)).font(.wNum(22, .bold)).monospacedDigit().foregroundStyle(.wText)
+                        Text(tr("of %lld kcal", Int(kcalGoal))).font(.w(12)).foregroundStyle(.wText2)
                     }
                     Spacer()
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(Fmt.grams(protein)).font(.system(size: 22, weight: .bold)).foregroundStyle(.wText)
-                        Text(tr("of %lld g protein", Int(proteinGoal))).font(.system(size: 12)).foregroundStyle(.wText2)
+                        Text(Fmt.grams(protein)).font(.w(22, .bold)).foregroundStyle(.wText)
+                        Text(tr("of %lld g protein", Int(proteinGoal))).font(.w(12)).foregroundStyle(.wText2)
                     }
                     Spacer()
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(Fmt.water(water)).font(.system(size: 22, weight: .bold)).foregroundStyle(.wText)
-                        Text(tr("of %@ water", Fmt.water(waterGoal))).font(.system(size: 12)).foregroundStyle(.wText2)
+                        Text(Fmt.water(water)).font(.w(22, .bold)).foregroundStyle(.wText)
+                        Text(tr("of %@ water", Fmt.water(waterGoal))).font(.w(12)).foregroundStyle(.wText2)
                     }
                 }
                 HStack(spacing: 8) {
@@ -1144,7 +1144,7 @@ private struct Timeline: View {
     @ViewBuilder private func row(_ item: Item) -> some View {
         HStack(alignment: .top, spacing: Spacing.s) {
             Text(item.date.wTime)
-                .font(.caption).monospacedDigit().foregroundStyle(.wText2)
+                .font(.w(.caption)).monospacedDigit().foregroundStyle(.wText2)
                 .frame(width: timeWidth, alignment: .leading)
             Circle()
                 .fill(dotColor(item))
@@ -1153,19 +1153,19 @@ private struct Timeline: View {
             VStack(alignment: .leading, spacing: 1) {
                 switch item {
                 case .now:
-                    Text("Now").font(.subheadline.weight(.bold)).foregroundStyle(.wText)
-                    if entries.isEmpty { Text("Logs you add today appear on this line.").font(.caption).foregroundStyle(.wText2) }
+                    Text("Now").font(.w(.subheadline, .bold)).foregroundStyle(.wText)
+                    if entries.isEmpty { Text("Logs you add today appear on this line.").font(.w(.caption)).foregroundStyle(.wText2) }
                 case .band(let b):
-                    Label(tr(b.title), systemImage: b.symbol).font(.subheadline.weight(.semibold)).foregroundStyle(.wText)
-                    Text(tr(b.detail)).font(.caption).foregroundStyle(.wText2)
+                    Label(tr(b.title), systemImage: b.symbol).font(.w(.subheadline, .semibold)).foregroundStyle(.wText)
+                    Text(tr(b.detail)).font(.w(.caption)).foregroundStyle(.wText2)
                 case .entry(let e):
-                    Text(e.displayName).font(.subheadline.weight(.semibold)).foregroundStyle(.wText)
-                    Text(detail(e)).font(.caption).foregroundStyle(.wText2)
+                    Text(e.displayName).font(.w(.subheadline, .semibold)).foregroundStyle(.wText)
+                    Text(detail(e)).font(.w(.caption)).foregroundStyle(.wText2)
                     if let r = responses[e.date.timeIntervalSince1970], r.isNotable {
                         HStack(spacing: 4) {
                             ClaimChip(kind: .measured)
                             Text(tr("HR %@%lld bpm after", r.deltaBPM > 0 ? "+" : "−", Int(abs(r.deltaBPM).rounded())))
-                                .font(.caption.weight(.semibold)).foregroundStyle(Palette.heartRate)
+                                .font(.w(.caption, .semibold)).foregroundStyle(Palette.heartRate)
                         }
                     }
                 }
@@ -1204,7 +1204,7 @@ private struct Timeline: View {
 /// ("RECOMMENDED / BEDTIME") and tracks a little tighter.
 extension View {
     func homeCaps(_ size: CGFloat, color: Color = Palette.textPrimary) -> some View {
-        font(.system(size: AppLanguage.isArabic ? size + 1.5 : size, weight: .bold))
+        font(.w(AppLanguage.isArabic ? size + 1.5 : size, .bold))
             .tracking(AppLanguage.isArabic ? 0 : size * 0.1)
             // Arabic has no capitals; leave brand names inside it (Apple Health) as written.
             .textCase(AppLanguage.isArabic ? nil : .uppercase)
@@ -1226,7 +1226,7 @@ struct HomeButtonStyle: ButtonStyle {
 private struct HomeButtonLabel: LabelStyle {
     func makeBody(configuration: Configuration) -> some View {
         HStack(spacing: 10) {
-            configuration.icon.font(.system(size: 15, weight: .regular))
+            configuration.icon.font(.w(15, .regular))
             configuration.title.homeCaps(11)
         }
         .foregroundStyle(Palette.textPrimary)
@@ -1246,7 +1246,7 @@ struct JournalDayMark: View {
             switch mark {
             case .done:
                 Circle().fill(Self.green)
-                Image(systemName: "checkmark").font(.system(size: 10, weight: .heavy)).foregroundStyle(.black)
+                Image(systemName: "checkmark").font(.w(10, .heavy)).foregroundStyle(.black)
             case .open:
                 Circle().stroke(Color(light: 0xC9CDD0, dark: 0x55585A), lineWidth: 2)
                 Circle().trim(from: 0, to: 0.3)

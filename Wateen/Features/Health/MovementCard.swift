@@ -28,7 +28,7 @@ struct MovementSection: View {
                 StatTile(value: m.flights.map { Fmt.number($0) }, label: "Floors climbed")
             }
             Text(tr(m.note))
-                .font(.caption).foregroundStyle(.wText2)
+                .font(.w(.caption)).foregroundStyle(.wText2)
                 .fixedSize(horizontal: false, vertical: true)
         }
         .task(id: healthSync) {

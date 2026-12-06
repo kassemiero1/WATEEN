@@ -14,7 +14,7 @@ struct ProfileView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
                 Text(String((name.isEmpty ? "و" : name).prefix(1)))
-                    .font(.system(size: 54, weight: .semibold)).foregroundStyle(.white.opacity(0.85))
+                    .font(.w(54, .semibold)).foregroundStyle(.white.opacity(0.85))
                     .frame(width: 140, height: 140)
                     .background(Color(hex: 0x050505), in: Circle())
                     .accessibilityHidden(true)
@@ -22,13 +22,13 @@ struct ProfileView: View {
 
                 HStack(alignment: .center) {
                     VStack(alignment: .leading, spacing: 6) {
-                        Text(name.isEmpty ? tr("You") : name).font(.system(size: 32, weight: .semibold)).foregroundStyle(.wText)
-                        Text(tr("%lld years", SettingsKey.age)).font(.system(size: 17)).foregroundStyle(.wText2)
+                        Text(name.isEmpty ? tr("You") : name).font(.w(32, .semibold)).foregroundStyle(.wText)
+                        Text(tr("%lld years", SettingsKey.age)).font(.w(17)).foregroundStyle(.wText2)
                     }
                     Spacer()
                     NavigationLink { SettingsForm(page: .account) } label: {
                         HStack(spacing: 10) {
-                            Image(systemName: "pencil").font(.system(size: 17))
+                            Image(systemName: "pencil").font(.w(17))
                             Text("Edit").homeCaps(13)
                         }
                         .padding(.horizontal, 20).frame(minHeight: 48)
@@ -41,8 +41,8 @@ struct ProfileView: View {
                 if let f = a.firstNight {
                     HStack(spacing: 14) {
                         WateenMarkView(size: 22)
-                        Text("With Wateen since").font(.system(size: 16)).foregroundStyle(.wText2)
-                        Text(Fmt.format(f, .dateTime.month(.wide).year())).font(.system(size: 16, weight: .semibold)).foregroundStyle(.wText)
+                        Text("With Wateen since").font(.w(16)).foregroundStyle(.wText2)
+                        Text(Fmt.format(f, .dateTime.month(.wide).year())).font(.w(16, .semibold)).foregroundStyle(.wText)
                         Spacer()
                     }
                     .padding(.horizontal, 16).frame(minHeight: 50)
@@ -77,8 +77,8 @@ struct ProfileView: View {
                         Text("Day streak").homeCaps(14)
                         Spacer()
                         Image(systemName: "flame.fill").foregroundStyle(.orange).accessibilityHidden(true)
-                        Text(tr(a.streak == 1 ? "%lld day" : "%lld days", a.streak)).font(.system(size: 18)).foregroundStyle(.wText)
-                        Image(systemName: "chevron.forward").font(.system(size: 15, weight: .medium)).foregroundStyle(.wText2).padding(.leading, 8)
+                        Text(tr(a.streak == 1 ? "%lld day" : "%lld days", a.streak)).font(.w(18)).foregroundStyle(.wText)
+                        Image(systemName: "chevron.forward").font(.w(15, .medium)).foregroundStyle(.wText2).padding(.leading, 8)
                     }
                     .padding(.horizontal, 22).frame(minHeight: 72)
                     .background(WCardFill(), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
@@ -89,10 +89,10 @@ struct ProfileView: View {
 
                 NavigationLink { CoachMemoryView() } label: {
                     HStack(spacing: 18) {
-                        Image(systemName: "lightbulb").font(.system(size: 22)).foregroundStyle(Color(hex: 0x6F7BFF)).accessibilityHidden(true)
+                        Image(systemName: "lightbulb").font(.w(22)).foregroundStyle(Color(hex: 0x6F7BFF)).accessibilityHidden(true)
                         Text("My memory").homeCaps(14, color: .white)
                         Spacer()
-                        Image(systemName: "chevron.forward").font(.system(size: 15, weight: .medium)).foregroundStyle(.white.opacity(0.7))
+                        Image(systemName: "chevron.forward").font(.w(15, .medium)).foregroundStyle(.white.opacity(0.7))
                     }
                     .padding(.horizontal, 22).frame(minHeight: 72)
                     .background(LinearGradient(colors: [Color(hex: 0x2B2A48), Color(hex: 0x1F3640)], startPoint: .leading, endPoint: .trailing),
@@ -102,12 +102,12 @@ struct ProfileView: View {
                 .padding(.top, 18)
 
                 HStack {
-                    Text("Achievements").font(.system(size: 28, weight: .semibold)).foregroundStyle(.wText).accessibilityAddTraits(.isHeader)
+                    Text("Achievements").font(.w(28, .semibold)).foregroundStyle(.wText).accessibilityAddTraits(.isHeader)
                     Spacer()
                     NavigationLink { AchievementsView() } label: {
                         HStack(spacing: 8) {
                             Text("View all").homeCaps(13)
-                            Image(systemName: "arrow.forward").font(.system(size: 15, weight: .semibold)).foregroundStyle(.wText)
+                            Image(systemName: "arrow.forward").font(.w(15, .semibold)).foregroundStyle(.wText)
                         }
                         .frame(minHeight: 44)
                     }
@@ -130,12 +130,12 @@ struct ProfileView: View {
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .cancellationAction) {
-                Button { dismiss() } label: { Image(systemName: "xmark").font(.system(size: 17, weight: .semibold)) }
+                Button { dismiss() } label: { Image(systemName: "xmark").font(.w(17, .semibold)) }
                     .accessibilityLabel(tr("Close"))
             }
             ToolbarItem(placement: .principal) { Text("Profile").homeCaps(15) }
             ToolbarItem(placement: .topBarTrailing) {
-                NavigationLink { SettingsView() } label: { Image(systemName: "gearshape").font(.system(size: 19)) }
+                NavigationLink { SettingsView() } label: { Image(systemName: "gearshape").font(.w(19)) }
                     .accessibilityLabel(tr("Settings"))
             }
         }
@@ -146,10 +146,10 @@ struct ProfileView: View {
 
     private func bigCard<Art: View>(@ViewBuilder art: () -> Art, title: () -> String, detail: () -> String) -> some View {
         VStack(spacing: 12) {
-            HStack { Spacer(); Image(systemName: "chevron.forward").font(.system(size: 15, weight: .medium)).foregroundStyle(.wText2) }
+            HStack { Spacer(); Image(systemName: "chevron.forward").font(.w(15, .medium)).foregroundStyle(.wText2) }
             art().frame(height: 90)
             Text(title()).homeCaps(14).padding(.top, 12)
-            Text(detail()).font(.system(size: 16)).foregroundStyle(.wText2).multilineTextAlignment(.center)
+            Text(detail()).font(.w(16)).foregroundStyle(.wText2).multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
             Spacer(minLength: 0)
         }
@@ -177,9 +177,9 @@ struct LevelPlate: View {
                     }
                 }
             if locked {
-                Image(systemName: "lock").font(.system(size: size * 0.42, weight: .light)).foregroundStyle(.white.opacity(0.85))
+                Image(systemName: "lock").font(.w(size * 0.42, .light)).foregroundStyle(.white.opacity(0.85))
             } else {
-                Text(verbatim: "\(number)").font(.system(size: size * 0.62, weight: .bold)).foregroundStyle(.white).offset(y: -size * 0.1)
+                Text(verbatim: "\(number)").font(.w(size * 0.62, .bold)).foregroundStyle(.white).offset(y: -size * 0.1)
             }
         }
         .frame(width: size * 1.1, height: size * 1.45)
@@ -229,20 +229,20 @@ struct BadgeView: View {
                         .fill(on ? AnyShapeStyle(CategoryGradient.diagonal(stops)) : AnyShapeStyle(Color(hex: 0x0B0C0D)))
                     BadgeShape(kind: badge.category).stroke(.white.opacity(on ? 0.5 : 0.35), lineWidth: 1.2)
                     Image(systemName: on ? badge.symbol : "lock.fill")
-                        .font(.system(size: size * 0.26, weight: .semibold))
+                        .font(.w(size * 0.26, .semibold))
                         .foregroundStyle(on ? .white : Color(hex: 0x6B6F74))
                 }
                 .frame(width: size * 0.8, height: size * 0.8)
-                Text(Fmt.number(badge.count)).font(.system(size: size * 0.32, weight: .bold)).monospacedDigit()
+                Text(Fmt.number(badge.count)).font(.wNum(size * 0.32, .bold)).monospacedDigit()
                     .foregroundStyle(on ? Palette.textPrimary : Color(hex: 0x8B8F94))
                     .offset(y: size * 0.16)
             }
             .frame(width: size, height: size)
             if showTitle {
                 VStack(spacing: 2) {
-                    Text(tr(badge.title)).font(.system(size: 15, weight: .medium)).foregroundStyle(.wText)
+                    Text(tr(badge.title)).font(.w(15, .medium)).foregroundStyle(.wText)
                         .lineLimit(2).multilineTextAlignment(.center)
-                    if on { Text(tr("%lld of %lld", badge.count, badge.next)).font(.system(size: 14)).foregroundStyle(.wText2) }
+                    if on { Text(tr("%lld of %lld", badge.count, badge.next)).font(.w(14)).foregroundStyle(.wText2) }
                 }
                 .frame(width: size + 30)
             }
@@ -326,7 +326,7 @@ struct AchievementsView: View {
     private func chip(_ c: Achievements.Badge.Category?, _ title: String) -> some View {
         let on = category == c
         return Button { withAnimation(.easeOut(duration: 0.2)) { category = c } } label: {
-            Text(tr(title)).font(.system(size: 18, weight: .medium))
+            Text(tr(title)).font(.w(18, .medium))
                 .foregroundStyle(on ? Color.black : Palette.textPrimary)
                 .padding(.horizontal, 18).frame(minHeight: 46)
                 .background(on ? Color.white : Color(light: 0xE8EAED, dark: 0x2E3237), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
@@ -365,7 +365,7 @@ struct LevelsView: View {
                         }
                         .padding(.horizontal, 30).padding(.top, 18)
                         Text(tr(next - a.nightsWorn == 1 ? "%lld more night to level %lld" : "%lld more nights to level %lld", next - a.nightsWorn, lv.number + 1))
-                            .font(.system(size: 16)).foregroundStyle(.wText2).padding(.top, 12)
+                            .font(.w(16)).foregroundStyle(.wText2).padding(.top, 12)
                     }
                 }
                 .frame(maxWidth: .infinity).padding(.bottom, 26)
@@ -379,7 +379,7 @@ struct LevelsView: View {
                             LevelPlate(number: n, size: 36, locked: !done).frame(height: 70)
                             Text(tr(l.tier)).homeCaps(12, color: Palette.textSecondary).padding(.top, 14)
                             Text(tr("Level %lld", n)).homeCaps(14, color: done ? Palette.textPrimary : Palette.textSecondary)
-                            Text(n == 1 ? tr("First night") : tr("%lld nights", l.needed)).font(.system(size: 15)).foregroundStyle(.wText2)
+                            Text(n == 1 ? tr("First night") : tr("%lld nights", l.needed)).font(.w(15)).foregroundStyle(.wText2)
                         }
                         .opacity(done ? 1 : 0.75)
                         .accessibilityElement(children: .combine)
@@ -394,7 +394,7 @@ struct LevelsView: View {
             ToolbarItem(placement: .principal) {
                 HStack(spacing: 10) {
                     Text("Levels").homeCaps(15)
-                    Button { info = true } label: { Image(systemName: "questionmark.circle").font(.system(size: 17)) }
+                    Button { info = true } label: { Image(systemName: "questionmark.circle").font(.w(17)) }
                         .accessibilityLabel(tr("About levels"))
                 }
             }

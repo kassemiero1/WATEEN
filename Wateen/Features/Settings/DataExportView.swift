@@ -16,7 +16,7 @@ struct DataExportView: View {
                 Text("Export Wateen data").homeCaps(17)
                     .accessibilityAddTraits(.isHeader)
                 Text("Export your Sleep, Recovery, Strain, activities, journal and lab results as CSV files you can open in a spreadsheet. This is your data: it goes only where you send it.")
-                    .font(.system(size: 17)).foregroundStyle(.wText2).fixedSize(horizontal: false, vertical: true)
+                    .font(.w(17)).foregroundStyle(.wText2).fixedSize(horizontal: false, vertical: true)
                 Button {
                     do {
                         let dir = try DataExportCSV.make()
@@ -32,14 +32,14 @@ struct DataExportView: View {
                 }
                 .buttonStyle(.plain)
                 .padding(.top, 8)
-                if let error { Text(error).font(.footnote).foregroundStyle(Palette.alert) }
+                if let error { Text(error).font(.w(.footnote)).foregroundStyle(Palette.alert) }
                 if !files.isEmpty {
                     VStack(spacing: 10) {
                         ForEach(files, id: \.self) { f in
                             ShareLink(item: f) {
                                 HStack(spacing: 14) {
-                                    Image(systemName: "tablecells").font(.system(size: 18)).foregroundStyle(.wText2).accessibilityHidden(true)
-                                    Text(verbatim: f.lastPathComponent).font(.system(size: 15, weight: .medium)).foregroundStyle(.wText)
+                                    Image(systemName: "tablecells").font(.w(18)).foregroundStyle(.wText2).accessibilityHidden(true)
+                                    Text(verbatim: f.lastPathComponent).font(.w(15, .medium)).foregroundStyle(.wText)
                                     Spacer()
                                     Image(systemName: "square.and.arrow.up").foregroundStyle(.wText2).accessibilityHidden(true)
                                 }

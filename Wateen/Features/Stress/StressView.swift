@@ -200,7 +200,7 @@ struct StressView: View {
                         .frame(height: 190).padding(.top, 28)
                         .overlay(alignment: .bottomTrailing) {
                             Button { zoom = true } label: {
-                                Image(systemName: "plus.magnifyingglass").font(.system(size: 17, weight: .medium)).foregroundStyle(.wText)
+                                Image(systemName: "plus.magnifyingglass").font(.w(17, .medium)).foregroundStyle(.wText)
                                     .frame(width: 32, height: 32)
                                     .background(Color(light: 0xE6E8EA, dark: 0x000000), in: RoundedRectangle(cornerRadius: 7, style: .continuous))
                                     .frame(width: 44, height: 44)
@@ -238,7 +238,7 @@ struct StressView: View {
                 if !howHidden { howItWorks.padding(.top, 30).padding(.horizontal, -16) }
 
                 Text("Stress shows your body's reaction (heart rate up, HRV down). Excitement, caffeine, heat or standing up can raise it too, so it isn't a measure of your feelings.")
-                    .font(.caption).foregroundStyle(.wText2).padding(.top, 24).padding(.horizontal, 4)
+                    .font(.w(.caption)).foregroundStyle(.wText2).padding(.top, 24).padding(.horizontal, 4)
             }
             .padding(.horizontal, 16).padding(.bottom, 40)
         }
@@ -262,14 +262,14 @@ struct StressView: View {
     private var dayBar: some View {
         HStack(spacing: 18) {
             Button { dayOffset += 1 } label: {
-                Image(systemName: "chevron.backward").font(.system(size: 17, weight: .semibold)).frame(width: 36, height: 36)
+                Image(systemName: "chevron.backward").font(.w(17, .semibold)).frame(width: 36, height: 36)
             }
             .disabled(dayOffset >= 6)
             .accessibilityLabel(tr("Previous day"))
             Text(dayOffset == 0 ? tr("Today") : Fmt.format(shownDay, .dateTime.weekday(.abbreviated).month(.abbreviated).day()))
                 .homeCaps(13).frame(minWidth: 96)
             Button { dayOffset -= 1 } label: {
-                Image(systemName: "chevron.forward").font(.system(size: 17, weight: .semibold)).frame(width: 36, height: 36)
+                Image(systemName: "chevron.forward").font(.w(17, .semibold)).frame(width: 36, height: 36)
             }
             .disabled(dayOffset == 0)
             .accessibilityLabel(tr("Next day"))
@@ -303,7 +303,7 @@ struct StressView: View {
                 Text("How it works").homeCaps(12.5, color: Palette.ai)
                 Spacer()
                 Button { withAnimation { howHidden = true } } label: {
-                    HStack(spacing: 8) { Text("Hide").homeCaps(12); Image(systemName: "xmark").font(.system(size: 13, weight: .semibold)) }
+                    HStack(spacing: 8) { Text("Hide").homeCaps(12); Image(systemName: "xmark").font(.w(13, .semibold)) }
                         .foregroundStyle(.wText).frame(minHeight: 44)
                 }
                 .buttonStyle(.plain)
@@ -332,7 +332,7 @@ private struct StressSettingsButton: ViewModifier {
     @Binding var open: Bool
     private var button: some View {
         Button { open = true } label: {
-            Image(systemName: "gearshape").font(.system(size: 20)).foregroundStyle(.wText).frame(width: 44, height: 44)
+            Image(systemName: "gearshape").font(.w(20)).foregroundStyle(.wText).frame(width: 44, height: 44)
         }
         .accessibilityLabel(tr("Stress settings"))
     }
@@ -372,17 +372,17 @@ private struct StressDial: View {
                     .rotationEffect(a)
             }
             VStack(spacing: 2) {
-                Text(value.map { Fmt.decimal($0) } ?? "—").font(.system(size: 58, weight: .bold)).monospacedDigit()
+                Text(value.map { Fmt.decimal($0) } ?? "—").font(.wNum(58, .bold)).monospacedDigit()
                     .foregroundStyle(value == nil ? Palette.textTertiary : Palette.textPrimary)
                 Text(tr(value.map { StressGauge.word(StressMonitor.level($0)) } ?? "No reading yet"))
                     .homeCaps(15, color: value.map { StressColors.of($0) } ?? Palette.textSecondary)
-                if let caption { Text(caption).font(.system(size: 13)).monospacedDigit().foregroundStyle(.wText2).padding(.top, 8) }
+                if let caption { Text(caption).font(.wNum(13)).monospacedDigit().foregroundStyle(.wText2).padding(.top, 8) }
             }
             .offset(y: 6)
             Text(Fmt.decimal(0)).position(x: size / 2 - size * 0.36, y: size / 2 + size * 0.5)
             Text(Fmt.decimal(3)).position(x: size / 2 + size * 0.36, y: size / 2 + size * 0.5)
         }
-        .font(.system(size: 13, weight: .medium)).foregroundStyle(.wText2)
+        .font(.w(13, .medium)).foregroundStyle(.wText2)
         .frame(width: size, height: size)
         .environment(\.layoutDirection, .leftToRight)
         .padding(.bottom, 14)
@@ -425,13 +425,13 @@ private struct StressDayChart: View {
                             Rectangle().fill(Palette.textPrimary.opacity(0.06)).frame(width: b - a, height: h).position(x: (a + b) / 2, y: top + h / 2)
                             Path { p in p.move(to: CGPoint(x: a, y: top)); p.addLine(to: CGPoint(x: b, y: top)) }
                                 .stroke(Palette.sleep, lineWidth: 2)
-                            Image(systemName: "moon.fill").font(.system(size: 15)).foregroundStyle(.wText).position(x: (a + b) / 2, y: 8)
+                            Image(systemName: "moon.fill").font(.w(15)).foregroundStyle(.wText).position(x: (a + b) / 2, y: 8)
                         }
                     }
                     ForEach(0..<4, id: \.self) { i in
                         Path { p in p.move(to: CGPoint(x: left, y: y(Double(i)))); p.addLine(to: CGPoint(x: g.size.width, y: y(Double(i)))) }
                             .stroke(Palette.textPrimary.opacity(0.1), lineWidth: 1)
-                        Text(Fmt.decimal(Double(i))).font(.system(size: 11, weight: .semibold)).foregroundStyle(.wText2).position(x: 13, y: y(Double(i)))
+                        Text(Fmt.decimal(Double(i))).font(.w(11, .semibold)).foregroundStyle(.wText2).position(x: 13, y: y(Double(i)))
                     }
                     Path { p in
                         var drawing = false
@@ -457,7 +457,7 @@ private struct StressDayChart: View {
                     if i < 3 { Spacer(minLength: 0) }
                 }
             }
-            .font(.system(size: 11.5)).monospacedDigit().padding(.leading, 22)
+            .font(.wNum(11.5)).monospacedDigit().padding(.leading, 22)
         }
         .environment(\.layoutDirection, .leftToRight)
         .accessibilityElement(children: .ignore)
@@ -501,13 +501,13 @@ private struct StressPartCard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             HStack(spacing: 10) {
-                Image(systemName: part.symbol).font(.system(size: 15)).foregroundStyle(.wText2).frame(width: 20)
+                Image(systemName: part.symbol).font(.w(15)).foregroundStyle(.wText2).frame(width: 20)
                 Text(tr(part.title)).homeCaps(12.5)
             }
             (Text(Fmt.format(day, .dateTime.weekday(.abbreviated).month(.abbreviated).day()) + " " + tr("stress"))
                 .foregroundColor(Palette.textPrimary)
              + Text(" " + tr("vs. previous 7 days")).foregroundColor(Palette.textSecondary))
-                .font(.system(size: AppLanguage.isArabic ? 13 : 11.5, weight: .bold)).tracking(AppLanguage.isArabic ? 0 : 1.1)
+                .font(.w(AppLanguage.isArabic ? 13 : 11.5, .bold)).tracking(AppLanguage.isArabic ? 0 : 1.1)
                 .textCase(.uppercase).padding(.top, 14)
 
             VStack(spacing: 5) {
@@ -524,13 +524,13 @@ private struct StressPartCard: View {
             }
             .padding(.top, 18)
 
-            Text(tr(part.about)).font(.system(size: 15)).foregroundStyle(.wText2).padding(.top, 16)
+            Text(tr(part.about)).font(.w(15)).foregroundStyle(.wText2).padding(.top, 16)
                 .fixedSize(horizontal: false, vertical: true)
 
             NavigationLink { StressTrendsView(part: part) } label: {
                 HStack(spacing: 10) {
                     Text("See trends").homeCaps(12)
-                    Image(systemName: "arrow.forward").font(.system(size: 15, weight: .medium))
+                    Image(systemName: "arrow.forward").font(.w(15, .medium))
                 }
                 .foregroundStyle(.wText).frame(minHeight: 44)
             }
@@ -544,11 +544,11 @@ private struct StressPartCard: View {
 
     private func column(_ name: String, _ v: Double?, _ was: Double?, _ color: Color) -> some View {
         VStack(alignment: .leading, spacing: 6) {
-            Text(v.map { Fmt.clock(minutes: $0) } ?? "—").font(.system(size: 22, weight: .bold)).monospacedDigit().foregroundStyle(.wText)
+            Text(v.map { Fmt.clock(minutes: $0) } ?? "—").font(.wNum(22, .bold)).monospacedDigit().foregroundStyle(.wText)
             if let v, let was, was > 0, abs(v - was) >= 1 {
                 HStack(spacing: 4) {
-                    Image(systemName: v > was ? "arrowtriangle.up.fill" : "arrowtriangle.down.fill").font(.system(size: 8))
-                    Text(Fmt.percent(abs(v - was) / was * 100)).font(.system(size: 12.5, weight: .semibold)).monospacedDigit()
+                    Image(systemName: v > was ? "arrowtriangle.up.fill" : "arrowtriangle.down.fill").font(.w(8))
+                    Text(Fmt.percent(abs(v - was) / was * 100)).font(.wNum(12.5, .semibold)).monospacedDigit()
                 }
                 .foregroundStyle(.wText)
                 .padding(.horizontal, 6).frame(height: 22)
@@ -606,15 +606,15 @@ private struct SessionCard: View {
         VStack(alignment: .leading, spacing: 0) {
             ZStack(alignment: .bottomLeading) {
                 LinearGradient(colors: art, startPoint: .top, endPoint: .bottom)
-                Image(systemName: kind.symbol).font(.system(size: 34, weight: .light)).foregroundStyle(.white.opacity(0.85))
+                Image(systemName: kind.symbol).font(.w(34, .light)).foregroundStyle(.white.opacity(0.85))
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
                 LinearGradient(colors: [.clear, Palette.cardBottom], startPoint: .center, endPoint: .bottom)
             }
             .frame(height: 96)
             Image(systemName: kind == .energise ? "arrow.clockwise.circle" : "arrow.counterclockwise.circle")
-                .font(.system(size: 20)).foregroundStyle(.wText).padding(.top, -14).padding(.leading, 14)
+                .font(.w(20)).foregroundStyle(.wText).padding(.top, -14).padding(.leading, 14)
             Text(tr(kind.title)).homeCaps(12.5).lineLimit(2).padding(.top, 10).padding(.horizontal, 14)
-            Text(tr(kind == .energise ? "Raises alertness" : "Lowers stress")).font(.system(size: 14)).foregroundStyle(.wText2)
+            Text(tr(kind == .energise ? "Raises alertness" : "Lowers stress")).font(.w(14)).foregroundStyle(.wText2)
                 .padding(.top, 6).padding(.horizontal, 14)
             Spacer(minLength: 12)
         }
@@ -635,7 +635,7 @@ private struct HowCard: View {
             }
             Text(tr(card.title)).homeCaps(12.5).padding(.top, 14).padding(.horizontal, 14)
             if let body = card.body {
-                Text(tr(body)).font(.system(size: 14)).foregroundStyle(.wText2).fixedSize(horizontal: false, vertical: true)
+                Text(tr(body)).font(.w(14)).foregroundStyle(.wText2).fixedSize(horizontal: false, vertical: true)
                     .padding(.top, 8).padding(.horizontal, 14)
             }
             Spacer(minLength: 14)
@@ -693,7 +693,7 @@ struct StressTrendsView: View {
                         Image(systemName: part.symbol).foregroundStyle(.wText2)
                         Text(tr(part.trendTitle)).homeCaps(12.5)
                         Spacer()
-                        Image(systemName: "chevron.down").font(.system(size: 13, weight: .semibold))
+                        Image(systemName: "chevron.down").font(.w(13, .semibold))
                     }
                     .foregroundStyle(.wText).padding(.horizontal, 16).frame(minHeight: 48)
                     .background(WCardFill(), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
@@ -703,8 +703,8 @@ struct StressTrendsView: View {
                     VStack(alignment: .leading, spacing: 4) {
                         Text("Avg. high stress").homeCaps(11, color: Palette.textSecondary)
                         HStack(alignment: .firstTextBaseline, spacing: 4) {
-                            Text(avgHigh.map { Fmt.clock(minutes: $0) } ?? "—").font(.system(size: 34, weight: .bold)).monospacedDigit()
-                            Text("hr").font(.system(size: 15, weight: .semibold)).foregroundStyle(.wText2)
+                            Text(avgHigh.map { Fmt.clock(minutes: $0) } ?? "—").font(.wNum(34, .bold)).monospacedDigit()
+                            Text("hr").font(.w(15, .semibold)).foregroundStyle(.wText2)
                         }
                         .foregroundStyle(.wText)
                     }
@@ -719,7 +719,7 @@ struct StressTrendsView: View {
                 if let avgHigh {
                     Text(tr(month ? "You spent an average of %@ a day in high stress this month." : "You spent an average of %@ a day in high stress this week.",
                             Fmt.duration(minutes: avgHigh)))
-                        .font(.system(size: 15)).foregroundStyle(.wText2)
+                        .font(.w(15)).foregroundStyle(.wText2)
                 }
 
                 HStack(spacing: 14) {
@@ -732,7 +732,7 @@ struct StressTrendsView: View {
                     StressShareChart(days: days, levels: levels).frame(height: 260)
                 }
 
-                Text(tr(part.about)).font(.system(size: 15)).foregroundStyle(.wText2)
+                Text(tr(part.about)).font(.w(15)).foregroundStyle(.wText2)
             }
             .padding(16)
         }
@@ -769,7 +769,7 @@ private struct StressShareChart: View {
                     let yy = h * CGFloat(i) / 4
                     Path { p in p.move(to: CGPoint(x: left, y: yy)); p.addLine(to: CGPoint(x: g.size.width, y: yy)) }
                         .stroke(Palette.textPrimary.opacity(0.1), lineWidth: 1)
-                    Text("\(100 - i * 25)%".displayDigits).font(.system(size: 10.5, weight: .semibold)).foregroundStyle(.wText2)
+                    Text("\(100 - i * 25)%".displayDigits).font(.w(10.5, .semibold)).foregroundStyle(.wText2)
                         .position(x: 16, y: yy)
                 }
                 ForEach(Array(levels.enumerated()), id: \.offset) { i, l in
@@ -784,7 +784,7 @@ private struct StressShareChart: View {
                     }
                     if n <= 7 || i % 7 == (n - 1) % 7 {
                         Text(Fmt.format(days[i].start, n <= 7 ? .dateTime.weekday(.abbreviated) : .dateTime.month(.abbreviated).day()))
-                            .font(.system(size: 11)).foregroundStyle(i == n - 1 ? Palette.textPrimary : Palette.textSecondary)
+                            .font(.w(11)).foregroundStyle(i == n - 1 ? Palette.textPrimary : Palette.textSecondary)
                             .fixedSize().position(x: cx, y: h + 16)
                     }
                 }

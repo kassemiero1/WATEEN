@@ -64,14 +64,14 @@ struct BandAlertsView: View {
     var body: some View {
         Screen(title: "Band alerts") {
             Text(tr("Your band buzzes for Wateen's own alerts. Each one has its own pattern, so you know which it is without looking."))
-                .font(.footnote).foregroundStyle(.wText2)
+                .font(.w(.footnote)).foregroundStyle(.wText2)
 
             ForEach(BandAlertKind.allCases) { kind in
                 AlertRow(kind: kind)
             }
 
             Text(tr("Quiet while you sleep: nothing buzzes between bedtime and your wake time. Wateen has to be connected to the band, so leave it in the background."))
-                .font(.caption).foregroundStyle(.wText3)
+                .font(.w(.caption)).foregroundStyle(.wText3)
 
             SectionHeader("Phone reminders")
             OffWristCard()
@@ -81,9 +81,9 @@ struct BandAlertsView: View {
                 Card {
                     Toggle(isOn: $benchmarkBuzz) {
                         VStack(alignment: .leading, spacing: 2) {
-                            Text(tr("Buzz during benchmark mode")).font(.subheadline.weight(.semibold))
+                            Text(tr("Buzz during benchmark mode")).font(.w(.subheadline, .semibold))
                             Text(tr("Benchmark mode keeps Wateen from writing to the band. This lets buzzes through, and nothing else. Night data and the Whoop app aren't touched."))
-                                .font(.caption).foregroundStyle(.wText2)
+                                .font(.w(.caption)).foregroundStyle(.wText2)
                         }
                     }
                     .tint(Palette.brand)
@@ -102,10 +102,10 @@ struct BandAlertsView: View {
                     VStack(alignment: .leading, spacing: Spacing.xs) {
                         ForEach(center.recent) { f in
                             HStack {
-                                Text(tr(f.kind.title)).font(.subheadline)
+                                Text(tr(f.kind.title)).font(.w(.subheadline))
                                 Spacer()
                                 Text(f.at.wFormatted(.dateTime.weekday(.abbreviated).hour().minute()))
-                                    .font(.footnote).foregroundStyle(.wText2).monospacedDigit()
+                                    .font(.w(.footnote)).foregroundStyle(.wText2).monospacedDigit()
                                 if !f.sent {
                                     Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(Palette.caution)
                                         .accessibilityLabel(tr("Not sent"))
@@ -140,7 +140,7 @@ private struct AlertRow: View {
                     Spacer()
                     Toggle(tr(kind.title), isOn: $isOn.animation(.snappy)).labelsHidden().tint(kind.color)
                 }
-                Text(tr(kind.detail)).font(.footnote).foregroundStyle(.wText2)
+                Text(tr(kind.detail)).font(.w(.footnote)).foregroundStyle(.wText2)
                 if isOn {
                     HStack(spacing: Spacing.s) {
                         Picker(tr("Pattern"), selection: $styleRaw) {
@@ -162,7 +162,7 @@ private struct AlertRow: View {
                     }
                     .transition(.opacity)
                     if let status {
-                        Text(tr(status)).font(.caption).foregroundStyle(.wText2)
+                        Text(tr(status)).font(.w(.caption)).foregroundStyle(.wText2)
                     }
                 }
             }
@@ -183,15 +183,15 @@ private struct DoubleTapCard: View {
                 Text(tr(learned == nil
                         ? "Teach Wateen your band's double-tap. Then a double-tap stops a buzz and a ringing iPhone alarm."
                         : "Learned. A double-tap stops a buzz and a ringing iPhone alarm."))
-                    .font(.footnote).foregroundStyle(.wText2)
+                    .font(.w(.footnote)).foregroundStyle(.wText2)
 
                 switch taps.phase {
                 case .baseline:
                     Label { Text(tr("The band is buzzing. Keep still, don't tap.")) } icon: { ProgressView() }
-                        .font(.subheadline.weight(.semibold))
+                        .font(.w(.subheadline, .semibold))
                 case .tapping:
                     Label { Text(tr("Now double-tap the band, 3 times.")) } icon: { Image(systemName: "hand.tap.fill").foregroundStyle(Palette.brand) }
-                        .font(.subheadline.weight(.semibold))
+                        .font(.w(.subheadline, .semibold))
                 case .idle:
                     HStack(spacing: Spacing.s) {
                         Button {
@@ -207,10 +207,10 @@ private struct DoubleTapCard: View {
                         }
                     }
                 }
-                if let result { Text(tr(result)).font(.caption).foregroundStyle(.wText2) }
+                if let result { Text(tr(result)).font(.w(.caption)).foregroundStyle(.wText2) }
                 if let last = taps.lastTap {
                     Text(tr("Last double-tap: %@", last.wFormatted(.dateTime.hour().minute().second())))
-                        .font(.caption).foregroundStyle(.wText3)
+                        .font(.w(.caption)).foregroundStyle(.wText3)
                 }
                 if !taps.log.isEmpty {
                     DisclosureGroup(tr("What the band sent")) {
@@ -222,7 +222,7 @@ private struct DoubleTapCard: View {
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .environment(\.layoutDirection, .leftToRight)
                     }
-                    .font(.footnote)
+                    .font(.w(.footnote))
                 }
             }
         }
@@ -246,7 +246,7 @@ private struct PatternLab: View {
         Card {
             VStack(alignment: .leading, spacing: Spacing.s) {
                 Text(tr("Effect numbers (0 to 251, up to 8). Wateen sends stop after 5 seconds."))
-                    .font(.footnote).foregroundStyle(.wText2)
+                    .font(.w(.footnote)).foregroundStyle(.wText2)
                 TextField("47, 152", text: $effects)
                     .keyboardType(.numbersAndPunctuation)
                     .font(.body.monospaced())
@@ -254,7 +254,7 @@ private struct PatternLab: View {
                     .background(Palette.raised, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
                     .environment(\.layoutDirection, .leftToRight)
                 Stepper(value: $repeats, in: 0...7) {
-                    Text(tr("Repeats: %lld", repeats)).font(.subheadline)
+                    Text(tr("Repeats: %lld", repeats)).font(.w(.subheadline))
                 }
                 HStack(spacing: Spacing.s) {
                     Button {
@@ -271,7 +271,7 @@ private struct PatternLab: View {
                     Button { Task { await BandBuzzer.stopNow() } } label: { Text(tr("Stop")) }
                         .buttonStyle(.wWell)
                 }
-                if let status { Text(tr(status)).font(.caption).foregroundStyle(.wText2) }
+                if let status { Text(tr(status)).font(.w(.caption)).foregroundStyle(.wText2) }
             }
         }
     }
@@ -286,9 +286,9 @@ private struct OffWristCard: View {
                 HStack(spacing: Spacing.s) {
                     Image(systemName: "applewatch.slash").foregroundStyle(Palette.alert).frame(width: 26).accessibilityHidden(true)
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(tr("Band off your wrist")).font(.subheadline.weight(.semibold))
+                        Text(tr("Band off your wrist")).font(.w(.subheadline, .semibold))
                         Text(tr("A silent phone notification when the band is connected but hasn't felt your pulse for 10 minutes. Once, until you put it back on. Not while it charges."))
-                            .font(.caption).foregroundStyle(.wText2)
+                            .font(.w(.caption)).foregroundStyle(.wText2)
                     }
                 }
             }

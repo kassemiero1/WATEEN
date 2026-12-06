@@ -264,21 +264,21 @@ struct DashRow: View {
         // WHOOP dashboard row (IMG_6383): 58 pt, radius 12, 20 pt icon, 11 pt caps,
         // 19 pt value over an 11 pt grey normal, 14 pt between rows.
         HStack(spacing: 9) {
-            Image(systemName: metric.symbol).font(.system(size: 17)).foregroundStyle(.wText2).frame(width: 20).accessibilityHidden(true)
+            Image(systemName: metric.symbol).font(.w(17)).foregroundStyle(.wText2).frame(width: 20).accessibilityHidden(true)
             Text(tr(metric.title)).homeCaps(11.3).lineLimit(1).minimumScaleFactor(0.7)
             Spacer(minLength: 6)
             if metric == .vo2max && value.today == nil {
-                Image(systemName: "chevron.forward").font(.system(size: 14, weight: .semibold)).foregroundStyle(.wText2)
+                Image(systemName: "chevron.forward").font(.w(14, .semibold)).foregroundStyle(.wText2)
             } else {
                 VStack(alignment: .trailing, spacing: 0) {
                     HStack(alignment: .center, spacing: 6) {
                         Text((value.today ?? "—").displayDigits)
-                            .font(.system(size: 19, weight: .bold)).monospacedDigit()
+                            .font(.wNum(19, .bold)).monospacedDigit()
                             .foregroundStyle(value.today == nil ? Palette.textTertiary : Palette.textPrimary)
                         TrendArrow(dir: value.dir, good: value.good)
                     }
                     if let n = value.normal {
-                        Text(n.displayDigits).font(.system(size: 11, weight: .semibold)).monospacedDigit().foregroundStyle(.wText2)
+                        Text(n.displayDigits).font(.wNum(11, .semibold)).monospacedDigit().foregroundStyle(.wText2)
                             .padding(.trailing, 15)
                     }
                 }
@@ -308,14 +308,14 @@ struct CustomizeDashboardView: View {
                             Button {
                                 withAnimation { chosen.removeAll { $0 == m } }
                             } label: {
-                                Image(systemName: "minus.circle.fill").font(.system(size: 22)).foregroundStyle(.white, Palette.recoveryLow)
+                                Image(systemName: "minus.circle.fill").font(.w(22)).foregroundStyle(.white, Palette.recoveryLow)
                             }
                             .buttonStyle(.plain)
                             .accessibilityLabel(tr("Remove %@", tr(m.title)))
                             Image(systemName: m.symbol).foregroundStyle(.wText2).frame(width: 24).accessibilityHidden(true)
                             Text(tr(m.title)).trackedCaps(12)
                             Spacer()
-                            if m.isChart { Image(systemName: "chart.bar").font(.caption).foregroundStyle(.wText3) }
+                            if m.isChart { Image(systemName: "chart.bar").font(.w(.caption)).foregroundStyle(.wText3) }
                         }
                         .listRowBackground(Rectangle().fill(WCardFill()))
                     }
@@ -332,7 +332,7 @@ struct CustomizeDashboardView: View {
                                     Image(systemName: m.symbol).foregroundStyle(.wText2).frame(width: 24).accessibilityHidden(true)
                                     Text(tr(m.title)).trackedCaps(12)
                                     Spacer()
-                                    Image(systemName: "plus.circle").font(.system(size: 22)).foregroundStyle(.wText2)
+                                    Image(systemName: "plus.circle").font(.w(22)).foregroundStyle(.wText2)
                                 }
                             }
                             .buttonStyle(.plain)

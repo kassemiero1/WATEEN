@@ -104,9 +104,9 @@ struct CycleDetailView: View {
             if !setupDone {
                 Card {
                     VStack(alignment: .leading, spacing: Spacing.s) {
-                        Text("Set up cycle tracking").font(.headline)
+                        Text("Set up cycle tracking").font(.w(.headline))
                         Text("A few quick questions so Wateen reads your heart rate, HRV and temperature in the light of your cycle.")
-                            .font(.footnote).foregroundStyle(.wText2)
+                            .font(.w(.footnote)).foregroundStyle(.wText2)
                         Button(tr("Start")) { showSetup = true }.buttonStyle(.wPrimary)
                     }
                 }
@@ -122,7 +122,7 @@ struct CycleDetailView: View {
                         if on { symptoms.removeAll { $0 == s } } else { symptoms.append(s) }
                         SymptomStore.set(symptoms, on: selected)
                     } label: {
-                        Text(tr(s.title)).font(.footnote.weight(.semibold))
+                        Text(tr(s.title)).font(.w(.footnote, .semibold))
                             .foregroundStyle(on ? Palette.onInk : Palette.textPrimary)
                             .padding(.horizontal, 12).padding(.vertical, 8)
                             .background(on ? AnyShapeStyle(Palette.sleep) : AnyShapeStyle(Palette.raised), in: Capsule())
@@ -135,17 +135,17 @@ struct CycleDetailView: View {
                 SectionHeader("This phase")
                 Card {
                     VStack(alignment: .leading, spacing: Spacing.xs) {
-                        Text(tr(phase.title)).font(.headline).foregroundStyle(Palette.sleep)
+                        Text(tr(phase.title)).font(.w(.headline)).foregroundStyle(Palette.sleep)
                         Text(tr(Self.phaseNote(phase, hormonal: CycleSetup.Contraception(rawValue: contraception)?.hormonal == true)))
-                            .font(.footnote).foregroundStyle(.wText2)
+                            .font(.w(.footnote)).foregroundStyle(.wText2)
                         let common = commonSymptoms(model: model, phase: phase)
                         if !common.isEmpty {
                             Text(tr("You often log in this phase: %@", common.map { tr($0.title) }.joined(separator: tr(", "))))
-                                .font(.footnote).foregroundStyle(.wText)
+                                .font(.w(.footnote)).foregroundStyle(.wText)
                         }
                         HStack(alignment: .firstTextBaseline, spacing: Spacing.xs) {
                             ClaimChip(kind: .pattern)
-                            Text("Ranges vary a lot between people. Not for contraception or diagnosis.").font(.caption).foregroundStyle(.wText3)
+                            Text("Ranges vary a lot between people. Not for contraception or diagnosis.").font(.w(.caption)).foregroundStyle(.wText3)
                         }
                     }
                 }
@@ -198,7 +198,7 @@ struct CycleCalendar: View {
                 Button { month = cal.date(byAdding: .month, value: -1, to: month)! } label: { Image(systemName: "chevron.backward") }
                     .accessibilityLabel(tr("Previous month"))
                 Spacer()
-                Text(start.wFormatted(.dateTime.month(.wide).year())).font(.headline)
+                Text(start.wFormatted(.dateTime.month(.wide).year())).font(.w(.headline))
                 Spacer()
                 Button { month = cal.date(byAdding: .month, value: 1, to: month)! } label: { Image(systemName: "chevron.forward") }
                     .accessibilityLabel(tr("Next month"))
@@ -206,7 +206,7 @@ struct CycleCalendar: View {
             .foregroundStyle(Palette.sleep)
             LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 4), count: 7), spacing: 4) {
                 ForEach(0..<7, id: \.self) { i in
-                    Text(cal.veryShortWeekdaySymbols[(cal.firstWeekday - 1 + i) % 7]).font(.caption2).foregroundStyle(.wText3)
+                    Text(cal.veryShortWeekdaySymbols[(cal.firstWeekday - 1 + i) % 7]).font(.w(.caption2)).foregroundStyle(.wText3)
                 }
                 ForEach(0..<(lead + days), id: \.self) { i in
                     if i < lead { Color.clear.frame(height: 36) } else {
@@ -220,7 +220,7 @@ struct CycleCalendar: View {
                 legend(Palette.hrv, "Fertile window")
                 legend(Palette.textTertiary, "Predicted")
             }
-            .font(.caption2)
+            .font(.w(.caption2))
         }
     }
 

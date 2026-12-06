@@ -14,7 +14,7 @@ struct StreakPill: View {
     var body: some View {
         HStack(spacing: 4) {
             Flame(size: 15, lit: ach.streak > 0)
-            Text("\(ach.streak)".displayDigits).font(.system(size: 15, weight: .bold)).monospacedDigit().foregroundStyle(.wText)
+            Text("\(ach.streak)".displayDigits).font(.wNum(15, .bold)).monospacedDigit().foregroundStyle(.wText)
         }
         .padding(.horizontal, bare ? 0 : 10).frame(height: 32)
         .background(bare ? Color.clear : Palette.textPrimary.opacity(0.08), in: Capsule())
@@ -34,7 +34,7 @@ struct StreakMedal: View {
                 .overlay(Circle().stroke(reached ? Palette.streak : Palette.textTertiary, lineWidth: 2.5))
                 .overlay(Flame(size: size * 0.45, lit: reached).offset(y: -size * 0.04))
                 .frame(width: size, height: size)
-            Text("\(number)".displayDigits).font(.system(size: size * 0.38, weight: .heavy)).monospacedDigit()
+            Text("\(number)".displayDigits).font(.wNum(size * 0.38, .heavy)).monospacedDigit()
                 .foregroundStyle(.white).shadow(color: .black.opacity(0.6), radius: 4)
                 .offset(y: size * 0.2)
         }
@@ -77,8 +77,8 @@ struct StreakInfoView: View {
         ScrollView {
             VStack(spacing: 14) {
                 VStack(spacing: 6) {
-                    Text("Day Streak").font(.system(size: 30, weight: .semibold)).foregroundStyle(.wText)
-                    Text("Wear your band daily").font(.system(size: 17)).foregroundStyle(.wText2)
+                    Text("Day Streak").font(.w(30, .semibold)).foregroundStyle(.wText)
+                    Text("Wear your band daily").font(.w(17)).foregroundStyle(.wText2)
                 }
                 .padding(.top, 8)
                 HStack(spacing: 0) {
@@ -109,10 +109,10 @@ struct StreakInfoView: View {
                         StreakMedal(number: max(prev, ach.streak > 0 ? prev : 0), reached: ach.streak >= max(prev, 1), size: 78)
                         VStack(spacing: 8) {
                             Text(next - ach.streak == 1 ? tr("1 more day") : tr("%lld more days", next - ach.streak))
-                                .font(.system(size: 15, weight: .semibold)).foregroundStyle(.wText)
+                                .font(.w(15, .semibold)).foregroundStyle(.wText)
                             ProgressView(value: Double(ach.streak - prev), total: Double(max(1, next - prev)))
                                 .tint(Palette.streak)
-                            Text("to unlock your next milestone.").font(.system(size: 14)).foregroundStyle(.wText2)
+                            Text("to unlock your next milestone.").font(.w(14)).foregroundStyle(.wText2)
                                 .multilineTextAlignment(.center)
                         }
                         StreakMedal(number: next, reached: false, size: 78)
@@ -121,8 +121,8 @@ struct StreakInfoView: View {
 
                 WCard(padding: 18) {
                     VStack(alignment: .leading, spacing: 6) {
-                        Text(tr(title)).font(.system(size: 18, weight: .semibold)).foregroundStyle(.wText)
-                        Text(tr(body)).font(.system(size: 16)).foregroundStyle(.wText2).fixedSize(horizontal: false, vertical: true)
+                        Text(tr(title)).font(.w(18, .semibold)).foregroundStyle(.wText)
+                        Text(tr(body)).font(.w(16)).foregroundStyle(.wText2).fixedSize(horizontal: false, vertical: true)
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
                 }
@@ -134,12 +134,12 @@ struct StreakInfoView: View {
 
                 WCard(padding: 18) {
                     HStack(alignment: .top, spacing: 16) {
-                        Image(systemName: "calendar").font(.system(size: 40, weight: .light)).foregroundStyle(.wText3)
+                        Image(systemName: "calendar").font(.w(40, .light)).foregroundStyle(.wText3)
                             .frame(width: 64)
                         VStack(alignment: .leading, spacing: 6) {
-                            Text("How streaks work").font(.system(size: 18, weight: .semibold)).foregroundStyle(.wText)
+                            Text("How streaks work").font(.w(18, .semibold)).foregroundStyle(.wText)
                             Text("A day counts when the band records you that day or night. Miss a whole day and the streak starts again. Milestones: 5, 10, 25, 50, 100, 200 and 365 days.")
-                                .font(.system(size: 15)).foregroundStyle(.wText2).fixedSize(horizontal: false, vertical: true)
+                                .font(.w(15)).foregroundStyle(.wText2).fixedSize(horizontal: false, vertical: true)
                             Button { openURL(streakArticle) } label: {
                                 HStack(spacing: 6) { Text("Learn more").trackedCaps(12, color: Palette.brand); Image(systemName: "arrow.forward").foregroundStyle(Palette.brand) }
                             }
@@ -157,7 +157,7 @@ struct StreakInfoView: View {
             ToolbarItem(placement: .principal) { Text("Day streak").homeCaps(15) }
             ToolbarItem(placement: .topBarTrailing) {
                 ShareLink(item: tr("I'm on a %lld day streak with Wateen.", ach.streak)) {
-                    Image(systemName: "square.and.arrow.up").font(.system(size: 17, weight: .medium)).foregroundStyle(.wText)
+                    Image(systemName: "square.and.arrow.up").font(.w(17, .medium)).foregroundStyle(.wText)
                 }
                 .accessibilityLabel(tr("Share day streak"))
             }
@@ -166,8 +166,8 @@ struct StreakInfoView: View {
 
     private func stat(_ value: String, _ label: String) -> some View {
         VStack(spacing: 4) {
-            Text(value).font(.system(size: 17, weight: .bold)).foregroundStyle(.wText)
-            Text(tr(label)).font(.system(size: 15)).foregroundStyle(.wText2)
+            Text(value).font(.w(17, .bold)).foregroundStyle(.wText)
+            Text(tr(label)).font(.w(15)).foregroundStyle(.wText2)
         }
         .frame(maxWidth: .infinity)
     }
@@ -178,7 +178,7 @@ struct StreakInfoView: View {
         } else if d > today || d == today {
             Circle().stroke(Palette.textTertiary, style: StrokeStyle(lineWidth: 1.5, dash: [3, 4])).frame(width: 40, height: 40)
         } else {
-            Image(systemName: "xmark").font(.system(size: 13, weight: .bold)).foregroundStyle(.wText2)
+            Image(systemName: "xmark").font(.w(13, .bold)).foregroundStyle(.wText2)
                 .frame(width: 40, height: 40).overlay(Circle().stroke(Palette.textTertiary, lineWidth: 1.5))
         }
     }
@@ -198,10 +198,10 @@ struct StreakCelebration: View {
                 Spacer()
                 StreakMedal(number: milestone, size: 150)
                     .scaleEffect(pop ? 1 : 0.6).opacity(pop ? 1 : 0)
-                Text(tr("%lld day streak", milestone)).font(.system(size: 28, weight: .semibold)).foregroundStyle(.wText)
+                Text(tr("%lld day streak", milestone)).font(.w(28, .semibold)).foregroundStyle(.wText)
                 VStack(spacing: 6) {
-                    Text(tr(title)).font(.system(size: 18, weight: .semibold)).foregroundStyle(.wText)
-                    Text(tr(body)).font(.system(size: 16)).foregroundStyle(.wText2).multilineTextAlignment(.center)
+                    Text(tr(title)).font(.w(18, .semibold)).foregroundStyle(.wText)
+                    Text(tr(body)).font(.w(16)).foregroundStyle(.wText2).multilineTextAlignment(.center)
                 }
                 .padding(.horizontal, 24)
                 Spacer()

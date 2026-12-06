@@ -184,13 +184,13 @@ struct CoachPill: View {
                 HStack(spacing: Spacing.s) {
                     WateenMarkView(size: 22)
                     Text(verbatim: text.displayDigits)
-                        .font(.footnote.weight(.semibold))
+                        .font(.w(.footnote, .semibold))
                         .foregroundStyle(.wText)
                         .lineLimit(2)
                         .multilineTextAlignment(.leading)
                         .frame(maxWidth: .infinity, alignment: .leading)
                     Image(systemName: "chevron.up")
-                        .font(.caption.weight(.bold))
+                        .font(.w(.caption, .bold))
                         .foregroundStyle(.wText3)
                         .accessibilityHidden(true)
                 }
@@ -240,14 +240,14 @@ struct CoachMark: View {
             VStack(alignment: .leading, spacing: Spacing.s) {
                 HStack(spacing: Spacing.xs) {
                     Image(systemName: "info.circle.fill").foregroundStyle(Palette.ai)
-                    Text(tr(page.title)).font(.headline).foregroundStyle(.wText)
+                    Text(tr(page.title)).font(.w(.headline)).foregroundStyle(.wText)
                 }
                 Text(tr(page.tip))
-                    .font(.subheadline).foregroundStyle(.wText2)
+                    .font(.w(.subheadline)).foregroundStyle(.wText2)
                     .fixedSize(horizontal: false, vertical: true)
                 if page.hasInfo {
                     Text("Tap the (i) button on this page any time to read more, with sources.")
-                        .font(.caption).foregroundStyle(.wText3)
+                        .font(.w(.caption)).foregroundStyle(.wText3)
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 Button(action: done) {
@@ -296,11 +296,11 @@ struct CoachSheet: View {
                             if thinking {
                                 ThinkingRow().id("thinking")
                             }
-                            if let error { Text(error).font(.footnote).foregroundStyle(Palette.alert) }
+                            if let error { Text(error).font(.w(.footnote)).foregroundStyle(Palette.alert) }
                             if !thinking && !replies.isEmpty {
                                 FlowRow(items: replies) { text in
                                     Button { send(text) } label: {
-                                        Text(verbatim: text.displayDigits).font(.footnote.weight(.semibold)).foregroundStyle(.wText)
+                                        Text(verbatim: text.displayDigits).font(.w(.footnote, .semibold)).foregroundStyle(.wText)
                                             .padding(.horizontal, 12).padding(.vertical, 8)
                                             .background(CategoryGradient.ai[1].opacity(0.16), in: Capsule())
                                     }
@@ -308,9 +308,9 @@ struct CoachSheet: View {
                                 }
                             }
                         } else {
-                            Text(verbatim: page.teaser.displayDigits).font(.subheadline).foregroundStyle(.wText)
+                            Text(verbatim: page.teaser.displayDigits).font(.w(.subheadline)).foregroundStyle(.wText)
                             Text("Connect your AI and Coach will talk you through this page using your own numbers.")
-                                .font(.footnote).foregroundStyle(.wText2)
+                                .font(.w(.footnote)).foregroundStyle(.wText2)
                                 .fixedSize(horizontal: false, vertical: true)
                             NavigationLink { AISettingsView() } label: { Text("Connect AI").frame(maxWidth: .infinity) }
                                 .buttonStyle(.wPrimary)
@@ -330,7 +330,7 @@ struct CoachSheet: View {
                 ToolbarItem(placement: .principal) {
                     HStack(spacing: 6) {
                         WateenMarkView(size: 20)
-                        Text("Coach").font(.headline)
+                        Text("Coach").font(.w(.headline))
                     }
                 }
                 ToolbarItem(placement: .topBarLeading) {
@@ -360,7 +360,7 @@ struct CoachSheet: View {
                     Label(tr("New conversation"), systemImage: "square.and.pencil")
                 }
             } label: {
-                Image(systemName: "plus").font(.body.weight(.bold)).foregroundStyle(.wText)
+                Image(systemName: "plus").font(.w(.body, .bold)).foregroundStyle(.wText)
                     .frame(width: 44, height: 44).background(.wRaised, in: Circle())
             }
             .accessibilityLabel(tr("More"))
@@ -375,7 +375,7 @@ struct CoachSheet: View {
                     if dictation.listening { dictation.stop() } else { dictation.text = ""; dictation.start() }
                 } label: {
                     Image(systemName: dictation.listening ? "waveform" : "mic.fill")
-                        .font(.body.weight(.bold))
+                        .font(.w(.body, .bold))
                         .foregroundStyle(dictation.listening ? Palette.onInk : Palette.textPrimary)
                         .frame(width: 44, height: 44)
                         .background(dictation.listening ? Palette.ai : Palette.raised, in: Circle())
@@ -384,7 +384,7 @@ struct CoachSheet: View {
             } else {
                 Button { if thinking { request?.cancel() } else { send(draft) } } label: {
                     Image(systemName: thinking ? "stop.fill" : "arrow.up")
-                        .font(.body.weight(.bold)).foregroundStyle(Palette.onInk)
+                        .font(.w(.body, .bold)).foregroundStyle(Palette.onInk)
                         .frame(width: 44, height: 44).background(Palette.ink, in: Circle())
                 }
                 .accessibilityLabel(tr(thinking ? "Stop" : "Send"))

@@ -67,7 +67,7 @@ struct ClaimTag: View {
     let kind: Kind
     var body: some View {
         Text(tr(kind.rawValue))
-            .font(.caption2.weight(.semibold))
+            .font(.w(.caption2, .semibold))
             .foregroundStyle(.wText2)
             .padding(.horizontal, 7)
             .padding(.vertical, 3)
@@ -104,7 +104,7 @@ struct PrimaryButtonStyle: ButtonStyle {
     @Environment(\.isEnabled) private var isEnabled
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .font(.system(size: AppLanguage.isArabic ? 15.5 : 14, weight: .bold))
+            .font(.w(AppLanguage.isArabic ? 15.5 : 14, .bold))
             .tracking(AppLanguage.isArabic ? 0 : 1.4)
             .textCase(AppLanguage.isArabic ? nil : .uppercase)
             .foregroundStyle(.wOnInk)
@@ -122,7 +122,7 @@ struct SecondaryButtonStyle: ButtonStyle {
     @Environment(\.isEnabled) private var isEnabled
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .font(.system(size: AppLanguage.isArabic ? 14.5 : 13, weight: .bold))
+            .font(.w(AppLanguage.isArabic ? 14.5 : 13, .bold))
             .tracking(AppLanguage.isArabic ? 0 : 1.3)
             .textCase(AppLanguage.isArabic ? nil : .uppercase)
             .foregroundStyle(.wText)

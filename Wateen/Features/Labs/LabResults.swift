@@ -119,7 +119,7 @@ struct LabResultsView: View {
                 NavigationLink { BiomarkersView() } label: {
                     HStack(spacing: 10) {
                         Text("Biomarkers").homeCaps(13)
-                        Image(systemName: "chevron.forward").font(.system(size: 14, weight: .semibold)).foregroundStyle(.wText2)
+                        Image(systemName: "chevron.forward").font(.w(14, .semibold)).foregroundStyle(.wText2)
                             .flipsForRightToLeftLayoutDirection(true)
                     }
                     .padding(.horizontal, 22).frame(minHeight: 48)
@@ -137,12 +137,12 @@ struct LabResultsView: View {
         VStack(alignment: .leading, spacing: 20) {
             HStack(alignment: .top, spacing: 12) {
                 VStack(alignment: .leading, spacing: 8) {
-                    Text("Add lab results").font(.system(size: 20, weight: .semibold)).foregroundStyle(.wText)
+                    Text("Add lab results").font(.w(20, .semibold)).foregroundStyle(.wText)
                     Text("Upload a blood test as a photo or PDF to follow slow, meaningful change in your biomarkers over time. Your AI reads the values and the lab's own ranges.")
-                        .font(.system(size: 16)).foregroundStyle(.wText2).fixedSize(horizontal: false, vertical: true)
+                        .font(.w(16)).foregroundStyle(.wText2).fixedSize(horizontal: false, vertical: true)
                 }
                 Spacer(minLength: 0)
-                Image(systemName: "list.clipboard").font(.system(size: 54, weight: .light)).foregroundStyle(Color(hex: 0x5DE0A0))
+                Image(systemName: "list.clipboard").font(.w(54, .light)).foregroundStyle(Color(hex: 0x5DE0A0))
                     .padding(.top, 6).accessibilityHidden(true)
             }
             whitePill("Upload results") { showAdd = true }
@@ -161,14 +161,14 @@ struct LabResultsView: View {
                     Button(tr("Delete"), role: .destructive) {
                         reports.removeAll { $0.id == r.id }; LabStore.reports = reports
                     }
-                } label: { Image(systemName: "ellipsis").font(.system(size: 17, weight: .semibold)).frame(width: 44, height: 32) }
+                } label: { Image(systemName: "ellipsis").font(.w(17, .semibold)).frame(width: 44, height: 32) }
                 .tint(.wText)
                 .accessibilityLabel(tr("More"))
             }
             VStack(spacing: 6) {
                 let flagged = r.markers.filter { $0.flag == .low || $0.flag == .high }
                 if !flagged.isEmpty {
-                    Text(tr("%lld outside the lab's range", flagged.count)).font(.system(size: 14, weight: .semibold))
+                    Text(tr("%lld outside the lab's range", flagged.count)).font(.w(14, .semibold))
                         .foregroundStyle(Palette.caution).frame(maxWidth: .infinity, alignment: .leading)
                 }
                 ForEach(r.markers.sorted { rank($0) < rank($1) }) { m in
@@ -183,9 +183,9 @@ struct LabResultsView: View {
 
     private var privacyCard: some View {
         VStack(alignment: .leading, spacing: 10) {
-            Text("Your privacy comes first").font(.system(size: 20, weight: .semibold)).foregroundStyle(.wText)
+            Text("Your privacy comes first").font(.w(20, .semibold)).foregroundStyle(.wText)
             Text("Reports stay on this iPhone. Only the photo or PDF you add goes to your own AI to be read. Values are the lab's, read by AI, so check them against the report and talk to your doctor about anything flagged.")
-                .font(.system(size: 16)).foregroundStyle(.wText2).fixedSize(horizontal: false, vertical: true)
+                .font(.w(16)).foregroundStyle(.wText2).fixedSize(horizontal: false, vertical: true)
         }
         .padding(22).frame(maxWidth: .infinity, alignment: .leading)
         .background(WCardFill(), in: RoundedRectangle(cornerRadius: 20, style: .continuous))
@@ -209,7 +209,7 @@ struct BiomarkersView: View {
             VStack(alignment: .leading, spacing: 10) {
                 let list = latest
                 if list.isEmpty {
-                    Text("Upload a lab report and its biomarkers show here.").font(.system(size: 16)).foregroundStyle(.wText2)
+                    Text("Upload a lab report and its biomarkers show here.").font(.w(16)).foregroundStyle(.wText2)
                 } else {
                     Text(tr(list.count == 1 ? "%lld biomarker" : "%lld biomarkers", list.count)).homeCaps(12.5, color: Palette.textSecondary)
                     VStack(spacing: 6) {
@@ -234,14 +234,14 @@ struct MarkerRow: View {
     var body: some View {
         HStack {
             VStack(alignment: .leading, spacing: 2) {
-                Text(marker.name).font(.subheadline.weight(.semibold)).foregroundStyle(.wText)
-                Text(tr("Range %@", marker.rangeText.displayDigits)).font(.caption).foregroundStyle(.wText3)
+                Text(marker.name).font(.w(.subheadline, .semibold)).foregroundStyle(.wText)
+                Text(tr("Range %@", marker.rangeText.displayDigits)).font(.w(.caption)).foregroundStyle(.wText3)
             }
             Spacer()
-            Text("\(Fmt.decimal(marker.value, 2)) \(marker.unit)".displayDigits).font(.subheadline.weight(.semibold)).monospacedDigit()
+            Text("\(Fmt.decimal(marker.value, 2)) \(marker.unit)".displayDigits).font(.w(.subheadline, .semibold)).monospacedDigit()
                 .foregroundStyle(color)
             if marker.flag == .low || marker.flag == .high {
-                Text(tr(marker.flag == .low ? "Low" : "High")).font(.caption2.weight(.bold))
+                Text(tr(marker.flag == .low ? "Low" : "High")).font(.w(.caption2, .bold))
                     .padding(.horizontal, 6).padding(.vertical, 2)
                     .background(color.opacity(0.15), in: Capsule()).foregroundStyle(color)
             }
@@ -308,11 +308,11 @@ struct AddLabSheet: View {
                     Section(tr("%lld results found", draft.wrappedValue.markers.count)) {
                         ForEach(draft.markers) { $m in
                             VStack(alignment: .leading) {
-                                TextField(tr("Name"), text: $m.name).font(.subheadline.weight(.semibold))
+                                TextField(tr("Name"), text: $m.name).font(.w(.subheadline, .semibold))
                                 HStack {
                                     TextField(tr("Value"), value: $m.value, format: .number).keyboardType(.decimalPad)
                                     TextField(tr("Unit"), text: $m.unit).foregroundStyle(.wText2)
-                                    Text(tr("Range %@", m.rangeText.displayDigits)).font(.caption).foregroundStyle(.wText3)
+                                    Text(tr("Range %@", m.rangeText.displayDigits)).font(.w(.caption)).foregroundStyle(.wText3)
                                 }
                             }
                         }
@@ -337,7 +337,7 @@ struct AddLabSheet: View {
                             .disabled(working)
                         }
                     }
-                    if let error { Text(tr(error)).foregroundStyle(Palette.alert).font(.footnote) }
+                    if let error { Text(tr(error)).foregroundStyle(Palette.alert).font(.w(.footnote)) }
                 }
             }
             .navigationTitle(tr("Add lab report"))

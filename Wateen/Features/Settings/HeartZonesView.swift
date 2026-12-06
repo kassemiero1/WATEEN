@@ -20,12 +20,12 @@ struct HeartZonesView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
-                Text("Heart rate zones").font(.system(size: 26, weight: .medium)).foregroundStyle(.wText)
+                Text("Heart rate zones").font(.w(26, .medium)).foregroundStyle(.wText)
                     .accessibilityAddTraits(.isHeader)
                 Text(manualRaw.isEmpty
                      ? tr("Karvonen method: each zone is a share of your heart-rate reserve (max minus resting), from 50 % for zone 1 to 90 % for zone 5. Zones follow your resting heart rate as it changes.")
                      : tr("Manual zones stay as you set them. Each zone starts at the bpm shown."))
-                    .font(.system(size: 16)).foregroundStyle(.wText2).fixedSize(horizontal: false, vertical: true).padding(.top, 12)
+                    .font(.w(16)).foregroundStyle(.wText2).fixedSize(horizontal: false, vertical: true).padding(.top, 12)
 
                 HStack(alignment: .top, spacing: 14) {
                     VStack(alignment: .leading, spacing: 8) {
@@ -56,7 +56,7 @@ struct HeartZonesView: View {
                      : highestSeen > formulaMax
                         ? tr("Automatic: the highest heart rate your band has seen (%@), because it's above the age formula (%@).", Fmt.bpm(highestSeen), Fmt.bpm(formulaMax))
                         : tr("Automatic: the age formula 208 − 0.7 × age (%@), until the band sees a higher heart rate. A max from a hard test is more accurate.", Fmt.bpm(formulaMax)))
-                    .font(.system(size: 14)).foregroundStyle(.wText2).fixedSize(horizontal: false, vertical: true).padding(.top, 8)
+                    .font(.w(14)).foregroundStyle(.wText2).fixedSize(horizontal: false, vertical: true).padding(.top, 8)
 
                 Toggle(isOn: Binding(
                     get: { !manualRaw.isEmpty },
@@ -85,7 +85,7 @@ struct HeartZonesView: View {
     }
 
     private func field(_ text: String, editable: Bool) -> some View {
-        Text(text.displayDigits).font(.system(size: 17, weight: .semibold)).monospacedDigit()
+        Text(text.displayDigits).font(.wNum(17, .semibold)).monospacedDigit()
             .foregroundStyle(editable ? Palette.textPrimary : Palette.textSecondary)
             .frame(maxWidth: .infinity, minHeight: 46)
             .background(editable ? Palette.textPrimary.opacity(0.10) : Color.clear, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
@@ -94,7 +94,7 @@ struct HeartZonesView: View {
 
     private func stepButton(_ symbol: String, _ label: String, _ action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            Image(systemName: symbol).font(.system(size: 14, weight: .bold)).foregroundStyle(.wText)
+            Image(systemName: symbol).font(.w(14, .bold)).foregroundStyle(.wText)
                 .frame(width: 34, height: 46)
         }
         .buttonStyle(.plain)
@@ -117,7 +117,7 @@ struct HeartZonesView: View {
         return HStack(spacing: 10) {
             HStack(spacing: 0) {
                 Rectangle().fill(ZoneColor.all[i]).frame(width: 4)
-                Text(tr("Zone %lld", i + 1)).font(.system(size: 15, weight: .semibold)).foregroundStyle(.wText).padding(.leading, 12)
+                Text(tr("Zone %lld", i + 1)).font(.w(15, .semibold)).foregroundStyle(.wText).padding(.leading, 12)
                 Spacer(minLength: 0)
             }
             .frame(maxWidth: .infinity, minHeight: 46)
@@ -127,7 +127,7 @@ struct HeartZonesView: View {
                     stepButton("minus", tr("Lower zone %lld start", i + 1)) {
                         bounds[i] = max(stepRange(i).lowerBound, bounds[i] - 1); save()
                     }
-                    Text(verbatim: "\(Int(bounds[i]))".displayDigits).font(.system(size: 16, weight: .semibold)).monospacedDigit().foregroundStyle(.wText)
+                    Text(verbatim: "\(Int(bounds[i]))".displayDigits).font(.wNum(16, .semibold)).monospacedDigit().foregroundStyle(.wText)
                         .frame(maxWidth: .infinity)
                     stepButton("plus", tr("Raise zone %lld start", i + 1)) {
                         bounds[i] = min(stepRange(i).upperBound, bounds[i] + 1); save()

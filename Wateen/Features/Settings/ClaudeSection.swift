@@ -87,7 +87,7 @@ struct ClaudeConnectorView: View {
                     .keyboardType(.URL)
                     .textInputAutocapitalization(.never)
                     .autocorrectionDisabled()
-                    .font(.system(size: 16)).foregroundStyle(.wText)
+                    .font(.w(16)).foregroundStyle(.wText)
                     .padding(.horizontal, 16).frame(minHeight: 52)
                     .background(wSettingsFill, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
                     .environment(\.layoutDirection, .leftToRight)
@@ -99,7 +99,7 @@ struct ClaudeConnectorView: View {
                 .disabled(working || server.isEmpty)
                 .overlay(alignment: .trailing) { if working { ProgressView().padding(.trailing, 18) } }
                 if let message {
-                    Text(message).font(.system(size: 15)).foregroundStyle(failed ? Palette.alert : Palette.textSecondary)
+                    Text(message).font(.w(15)).foregroundStyle(failed ? Palette.alert : Palette.textSecondary)
                 } else if lastSync > 0 {
                     WSettingsNote(text: tr("Last synced %@", Fmt.relative(Date(timeIntervalSince1970: lastSync))))
                 }
@@ -141,8 +141,8 @@ struct ClaudeConnectorView: View {
 
     private func step(_ n: Int, _ text: LocalizedStringKey) -> some View {
         HStack(alignment: .firstTextBaseline, spacing: 12) {
-            Text(verbatim: Fmt.number(n)).font(.system(size: 15, weight: .bold)).foregroundStyle(Palette.recoveryHigh)
-            Text(text).font(.system(size: 15)).foregroundStyle(.wText).fixedSize(horizontal: false, vertical: true)
+            Text(verbatim: Fmt.number(n)).font(.w(15, .bold)).foregroundStyle(Palette.recoveryHigh)
+            Text(text).font(.w(15)).foregroundStyle(.wText).fixedSize(horizontal: false, vertical: true)
         }
     }
 

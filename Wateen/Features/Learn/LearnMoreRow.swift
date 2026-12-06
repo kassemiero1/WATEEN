@@ -61,7 +61,7 @@ struct LearnMoreRow: View {
                 Button { openURL(WhoopLinks.locker) } label: {
                     HStack(spacing: 6) {
                         Text("View all").homeCaps(12)
-                        Image(systemName: "arrow.forward").font(.system(size: 13, weight: .semibold)).foregroundStyle(.wText)
+                        Image(systemName: "arrow.forward").font(.w(13, .semibold)).foregroundStyle(.wText)
                     }
                     .frame(minHeight: 36)
                     .contentShape(Rectangle())
@@ -97,17 +97,17 @@ struct LearnMoreRow: View {
                 .frame(width: 168, height: 112).clipped()
                 .overlay(alignment: .bottomLeading) {
                     if item.kind != .article {
-                        Image(systemName: item.kind == .video ? "play.fill" : "headphones").font(.system(size: 12))
+                        Image(systemName: item.kind == .video ? "play.fill" : "headphones").font(.w(12))
                             .foregroundStyle(.black).frame(width: 30, height: 30).background(.white.opacity(0.92), in: Circle())
                             .padding(10).accessibilityHidden(true)
                     }
                 }
-                Text(tr(item.badge)).font(.system(size: 10.5, weight: .bold)).textCase(.uppercase).kerning(0.6)
+                Text(tr(item.badge)).font(.w(10.5, .bold)).textCase(.uppercase).kerning(0.6)
                     .foregroundStyle(.white).padding(.horizontal, 7).padding(.vertical, 4)
                     .background(.black.opacity(0.55), in: RoundedRectangle(cornerRadius: 4))
                     .padding(8)
             }
-            Text(tr(item.title)).font(.system(size: 14.5, weight: .semibold)).foregroundStyle(.wText)
+            Text(tr(item.title)).font(.w(14.5, .semibold)).foregroundStyle(.wText)
                 .lineLimit(3).multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
                 .frame(maxWidth: .infinity, minHeight: 60, alignment: .topLeading)
                 .padding(.horizontal, 12).padding(.top, 12).padding(.bottom, 14)

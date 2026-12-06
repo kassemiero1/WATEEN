@@ -12,7 +12,7 @@ struct ComparisonView: View {
         List {
             Section {
                 Text("During your Whoop month both apps read the same nights. Export your data from Whoop, import it here, and see how close Wateen gets. Differences help tune the algorithms.")
-                    .font(.footnote).foregroundStyle(.wText2)
+                    .font(.w(.footnote)).foregroundStyle(.wText2)
                 if !hasImport {
                     NavigationLink("Import from Whoop") { WhoopImportView() }
                 }
@@ -20,7 +20,7 @@ struct ComparisonView: View {
             if hasImport && rows.isEmpty {
                 Section {
                     Text("No days to compare yet. You need nights that Wateen measured itself on the same days as the Whoop export. Export from Whoop again near the end of the month.")
-                        .font(.footnote).foregroundStyle(.wText2)
+                        .font(.w(.footnote)).foregroundStyle(.wText2)
                 }
             }
             if !agreement.isEmpty {
@@ -28,11 +28,11 @@ struct ComparisonView: View {
                     ForEach(agreement) { a in
                         VStack(alignment: .leading, spacing: 2) {
                             HStack {
-                                Text(tr(a.metric)).font(.subheadline.weight(.semibold))
+                                Text(tr(a.metric)).font(.w(.subheadline, .semibold))
                                 Spacer()
-                                Text(tr(a.pairs == 1 ? "%lld day" : "%lld days", a.pairs)).font(.caption).foregroundStyle(.wText2)
+                                Text(tr(a.pairs == 1 ? "%lld day" : "%lld days", a.pairs)).font(.w(.caption)).foregroundStyle(.wText2)
                             }
-                            Text(detail(a)).font(.caption).foregroundStyle(.wText2).monospacedDigit()
+                            Text(detail(a)).font(.w(.caption)).foregroundStyle(.wText2).monospacedDigit()
                         }
                         .accessibilityElement(children: .combine)
                     }
@@ -43,7 +43,7 @@ struct ComparisonView: View {
                     ForEach(rows) { r in
                         VStack(alignment: .leading, spacing: 4) {
                             Text(r.day.wFormatted(.dateTime.weekday(.abbreviated).day().month(.abbreviated)))
-                                .font(.subheadline.weight(.semibold))
+                                .font(.w(.subheadline, .semibold))
                             Grid(alignment: .leading, horizontalSpacing: Spacing.m, verticalSpacing: 2) {
                                 pair("Recovery", r.whoop.recovery, r.wateen.recovery) { Fmt.percent($0) }
                                 pair("HRV", r.whoop.hrv, r.wateen.hrv) { Fmt.ms($0) }
@@ -51,7 +51,7 @@ struct ComparisonView: View {
                                 pair("Sleep", r.whoop.sleepHours, r.wateen.sleepHours) { Fmt.duration(hours: $0) }
                                 pair("Strain", r.whoop.strain, r.wateen.strain) { Fmt.decimal($0) }
                             }
-                            .font(.caption).monospacedDigit()
+                            .font(.w(.caption)).monospacedDigit()
                         }
                         .accessibilityElement(children: .combine)
                     }

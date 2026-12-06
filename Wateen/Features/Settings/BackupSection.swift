@@ -24,8 +24,8 @@ struct BackupSection: View {
             if let file {
                 ShareLink(item: file) {
                     HStack(spacing: 14) {
-                        Image(systemName: "doc.zipper").font(.system(size: 18)).foregroundStyle(.wText2).accessibilityHidden(true)
-                        Text(verbatim: file.lastPathComponent).font(.system(size: 15, weight: .medium)).foregroundStyle(.wText)
+                        Image(systemName: "doc.zipper").font(.w(18)).foregroundStyle(.wText2).accessibilityHidden(true)
+                        Text(verbatim: file.lastPathComponent).font(.w(15, .medium)).foregroundStyle(.wText)
                             .lineLimit(1).truncationMode(.middle)
                         Spacer()
                         Image(systemName: "square.and.arrow.up").foregroundStyle(.wText2).accessibilityHidden(true)

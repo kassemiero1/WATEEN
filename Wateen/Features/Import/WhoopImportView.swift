@@ -55,17 +55,17 @@ struct WhoopImportPanel: View {
             // An import made in demo mode would land in the demo store and be deleted with it.
             .disabled(working || DemoMode.isOn)
             if DemoMode.isOn {
-                Text("Turn off Demo mode in Settings to import your own.").font(.footnote).foregroundStyle(.wText2)
+                Text("Turn off Demo mode in Settings to import your own.").font(.w(.footnote)).foregroundStyle(.wText2)
             }
 
             if let error {
                 Label(tr(error), systemImage: "exclamationmark.triangle.fill")
-                    .font(.footnote.weight(.semibold)).foregroundStyle(Palette.alert)
+                    .font(.w(.footnote, .semibold)).foregroundStyle(Palette.alert)
             }
 
             if result != nil && !compact {
                 Button("Remove imported data", role: .destructive) { confirmRemove = true }
-                    .font(.footnote.weight(.semibold))
+                    .font(.w(.footnote, .semibold))
             }
         }
         .fileImporter(isPresented: $picking, allowedContentTypes: [.zip, .commaSeparatedText, .folder], allowsMultipleSelection: true) { r in
@@ -111,9 +111,9 @@ struct WhoopImportPanel: View {
 
     private func step(_ n: Int, _ text: String) -> some View {
         HStack(alignment: .firstTextBaseline, spacing: Spacing.s) {
-            Text(verbatim: String(n).displayDigits).font(.footnote.bold()).foregroundStyle(Palette.onInk)
+            Text(verbatim: String(n).displayDigits).font(.w(.footnote, .bold)).foregroundStyle(Palette.onInk)
                 .frame(width: 22, height: 22).background(Palette.ink, in: Circle())
-            Text(tr(text)).font(.subheadline).foregroundStyle(.wText).fixedSize(horizontal: false, vertical: true)
+            Text(tr(text)).font(.w(.subheadline)).foregroundStyle(.wText).fixedSize(horizontal: false, vertical: true)
         }
     }
 
@@ -121,15 +121,15 @@ struct WhoopImportPanel: View {
         let nights = r.nights
         return VStack(alignment: .leading, spacing: Spacing.xs) {
             Label("Whoop data imported", systemImage: "checkmark.circle.fill")
-                .font(.subheadline.weight(.semibold)).foregroundStyle(Palette.recovery)
+                .font(.w(.subheadline, .semibold)).foregroundStyle(Palette.recovery)
             if let a = r.first, let b = r.last {
                 Text(tr("%lld days from %@ to %@, %lld nights and %lld workouts.", r.days.count, a.wDate, b.wDate, nights.count, r.workouts.count))
-                    .font(.footnote).foregroundStyle(.wText2)
+                    .font(.w(.footnote)).foregroundStyle(.wText2)
             }
             Text(tr(nights.filter { $0.rmssd != nil && $0.restingHR != nil }.count >= 3
                  ? "Your recent nights set your starting baseline, so recovery works from your first night with the band."
                  : "Not enough nights with HRV and resting heart rate to set a baseline yet."))
-                .font(.footnote).foregroundStyle(.wText2)
+                .font(.w(.footnote)).foregroundStyle(.wText2)
                 .fixedSize(horizontal: false, vertical: true)
         }
     }
@@ -142,7 +142,7 @@ struct WhoopImportView: View {
     @ViewBuilder private var bodyCore: some View {
         Screen(title: "Import from Whoop", glow: .sleep) {
             Text("Bring your history from the Whoop app: recovery, sleep, HRV, resting heart rate, strain and workouts. Imported data is marked as Whoop's, and Wateen uses it as your starting baseline.")
-                .font(.footnote.weight(.semibold)).foregroundStyle(.wText2)
+                .font(.w(.footnote, .semibold)).foregroundStyle(.wText2)
                 .padding(.top, -Spacing.xs)
             Card { WhoopImportPanel() }
         }

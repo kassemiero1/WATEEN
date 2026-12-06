@@ -56,7 +56,7 @@ struct IntakeSummary: View {
                             Text(verbatim: String(Int(caffeineNow.rounded())).displayDigits).metric(MetricSize.card).foregroundStyle(.wText)
                             Text(tr("mg")).capsLabel()
                         }
-                        Text("in body now").font(.footnote).foregroundStyle(.wText2)
+                        Text("in body now").font(.w(.footnote)).foregroundStyle(.wText2)
                         Button {
                             IntakeLogger(context: context).logCaffeine(95, label: "Coffee")
                             logged += 1

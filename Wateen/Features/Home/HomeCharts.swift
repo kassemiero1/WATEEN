@@ -14,14 +14,14 @@ struct StressHomeCard: View {
                 WCardHeader(title: "Stress monitor")
                 HStack(alignment: .firstTextBaseline) {
                     if let t = latest?.time {
-                        Text(tr("Last updated %@", t.wTime)).font(.system(size: 14)).foregroundStyle(.wText2)
+                        Text(tr("Last updated %@", t.wTime)).font(.w(14)).foregroundStyle(.wText2)
                     } else {
-                        Text(tr("No reading yet")).font(.system(size: 14)).foregroundStyle(.wText2)
+                        Text(tr("No reading yet")).font(.w(14)).foregroundStyle(.wText2)
                     }
                     Spacer()
                     if let v = latest?.value {
                         Text(tr(StressGauge.word(StressMonitor.level(v)))).trackedCaps(12, color: StressHomeCard.color(v))
-                        Text(Fmt.decimal(v)).font(.system(size: 22, weight: .bold)).monospacedDigit().foregroundStyle(.wText)
+                        Text(Fmt.decimal(v)).font(.wNum(22, .bold)).monospacedDigit().foregroundStyle(.wText)
                     }
                 }
                 if pts.count >= 2 {
@@ -64,7 +64,7 @@ struct CalibrationBar: View {
     let text: String
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
-            Text(text).font(.system(size: 15)).foregroundStyle(.wText)
+            Text(text).font(.w(15)).foregroundStyle(.wText)
             HStack(spacing: 5) {
                 ForEach(0..<total, id: \.self) { i in
                     Capsule().fill(i < done ? Palette.ai : Palette.textPrimary.opacity(0.18)).frame(height: 4)
@@ -114,7 +114,7 @@ struct StrainRecoveryHomeCard: View {
                             PointMark(x: .value("Day", p.day, unit: .day), y: .value("Strain", p.v))
                                 .foregroundStyle(Palette.activity)
                                 .annotation(position: .top, spacing: 4) {
-                                    Text(Fmt.decimal(p.v / 100 * 21)).font(.system(size: 11, weight: .bold)).foregroundStyle(Palette.activity)
+                                    Text(Fmt.decimal(p.v / 100 * 21)).font(.w(11, .bold)).foregroundStyle(Palette.activity)
                                 }
                         }
                         ForEach(rec) { p in
@@ -123,7 +123,7 @@ struct StrainRecoveryHomeCard: View {
                             PointMark(x: .value("Day", p.day, unit: .day), y: .value("Recovery", p.v))
                                 .foregroundStyle(Palette.recovery(score: Int(p.v)))
                                 .annotation(position: .bottom, spacing: 4) {
-                                    Text("\(Int(p.v))%".displayDigits).font(.system(size: 11, weight: .bold)).foregroundStyle(.wText)
+                                    Text("\(Int(p.v))%".displayDigits).font(.w(11, .bold)).foregroundStyle(.wText)
                                 }
                         }
                     }
@@ -133,13 +133,13 @@ struct StrainRecoveryHomeCard: View {
                             AxisGridLine().foregroundStyle(Palette.separator)
                             AxisValueLabel {
                                 let i = Int(((v.as(Double.self) ?? 0) / 100 * 21).rounded())
-                                Text("\(i)".displayDigits).font(.system(size: 10, weight: .bold)).foregroundStyle(Palette.activity)
+                                Text("\(i)".displayDigits).font(.w(10, .bold)).foregroundStyle(Palette.activity)
                             }
                         }
                         AxisMarks(position: .trailing, values: [0, 33.3, 66.6, 100]) { v in
                             AxisValueLabel {
                                 let p = Int((v.as(Double.self) ?? 0).rounded())
-                                Text("\(p)%".displayDigits).font(.system(size: 10, weight: .bold))
+                                Text("\(p)%".displayDigits).font(.w(10, .bold))
                                     .foregroundStyle(p >= 67 ? Palette.recoveryHigh : p >= 34 ? Palette.recoveryMid : Palette.recoveryLow)
                             }
                         }
@@ -152,7 +152,7 @@ struct StrainRecoveryHomeCard: View {
                                         Text(d.wFormatted(.dateTime.weekday(.abbreviated)))
                                         Text(d.wFormatted(.dateTime.day()))
                                     }
-                                    .font(.system(size: 10, weight: cal.isDate(d, inSameDayAs: today) ? .bold : .regular))
+                                    .font(.w(10, cal.isDate(d, inSameDayAs: today) ? .bold : .regular))
                                     .foregroundStyle(cal.isDate(d, inSameDayAs: today) ? Palette.textPrimary : Palette.textTertiary)
                                 }
                             }

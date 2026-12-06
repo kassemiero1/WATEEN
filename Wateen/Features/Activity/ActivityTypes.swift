@@ -146,9 +146,9 @@ struct ActivityTypePicker: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 18) {
                 HStack(spacing: 12) {
-                    Image(systemName: "magnifyingglass").font(.system(size: 18)).foregroundStyle(.wText2).accessibilityHidden(true)
+                    Image(systemName: "magnifyingglass").font(.w(18)).foregroundStyle(.wText2).accessibilityHidden(true)
                     TextField(tr("Search for activities"), text: $query)
-                        .font(.system(size: 17)).foregroundStyle(.wText)
+                        .font(.w(17)).foregroundStyle(.wText)
                         .autocorrectionDisabled()
                 }
                 .padding(.horizontal, 18).frame(minHeight: 54)
@@ -167,18 +167,18 @@ struct ActivityTypePicker: View {
                 }
 
                 if items.isEmpty {
-                    Text("No activity by that name.").font(.system(size: 16)).foregroundStyle(.wText2)
+                    Text("No activity by that name.").font(.w(16)).foregroundStyle(.wText2)
                 }
                 LazyVStack(spacing: 12) {
                     ForEach(items) { t in
                         Button { selection = t.id; dismiss() } label: {
                             HStack(spacing: 18) {
-                                Image(systemName: t.symbol).font(.system(size: 24)).foregroundStyle(.wText2).frame(width: 34).accessibilityHidden(true)
+                                Image(systemName: t.symbol).font(.w(24)).foregroundStyle(.wText2).frame(width: 34).accessibilityHidden(true)
                                     .accessibilityHidden(true)
                                 Text(tr(t.name)).homeCaps(14).multilineTextAlignment(.leading)
                                 Spacer()
                                 if selection == t.id {
-                                    Image(systemName: "checkmark").font(.system(size: 15, weight: .bold)).foregroundStyle(Palette.recoveryHigh)
+                                    Image(systemName: "checkmark").font(.w(15, .bold)).foregroundStyle(Palette.recoveryHigh)
                                 }
                             }
                             .padding(.horizontal, 20).frame(minHeight: 64)

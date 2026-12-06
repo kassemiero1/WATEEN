@@ -39,12 +39,12 @@ struct StrengthTrainerView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button { dismiss() } label: { Image(systemName: "xmark").font(.system(size: 17, weight: .semibold)) }
+                    Button { dismiss() } label: { Image(systemName: "xmark").font(.w(17, .semibold)) }
                         .accessibilityLabel(tr("Close"))
                 }
                 ToolbarItem(placement: .principal) { Text("Strength Trainer").homeCaps(15) }
                 ToolbarItem(placement: .topBarTrailing) {
-                    Button { info = true } label: { Image(systemName: "info.circle").font(.system(size: 19)) }
+                    Button { info = true } label: { Image(systemName: "info.circle").font(.w(19)) }
                         .accessibilityLabel(tr("About Strength Trainer"))
                 }
             }
@@ -85,22 +85,22 @@ struct StrengthTrainerView: View {
         VStack(alignment: .leading, spacing: 0) {
             if store.sessions.isEmpty {
                 // REC-13: the first-run header above QUICK START.
-                Text("Start a Workout").font(.system(size: 28, weight: .semibold)).foregroundStyle(.wText)
+                Text("Start a Workout").font(.w(28, .semibold)).foregroundStyle(.wText)
                 Text("Jump right into a workout and log exercises as you go.")
-                    .font(.system(size: 16)).foregroundStyle(.wText2).padding(.top, 8).padding(.bottom, 22)
+                    .font(.w(16)).foregroundStyle(.wText2).padding(.top, 8).padding(.bottom, 22)
                     .fixedSize(horizontal: false, vertical: true)
             }
             whitePill("Quick start") { running = StrengthSession(name: tr("Workout"), start: .now, exercises: []) }
             Rectangle().fill(.wSeparator).frame(height: 1).padding(.horizontal, 24).padding(.top, 30)
-            Text("My Workouts").font(.system(size: 28, weight: .semibold)).foregroundStyle(.wText).padding(.top, 28)
+            Text("My Workouts").font(.w(28, .semibold)).foregroundStyle(.wText).padding(.top, 28)
 
             if store.templates.isEmpty {
                 VStack(spacing: 14) {
-                    Image(systemName: "dumbbell.fill").font(.system(size: 54)).foregroundStyle(Color(hex: 0x8C9BFF), Color(hex: 0x3A3F4A))
+                    Image(systemName: "dumbbell.fill").font(.w(54)).foregroundStyle(Color(hex: 0x8C9BFF), Color(hex: 0x3A3F4A))
                         .symbolRenderingMode(.palette).rotationEffect(.degrees(-20)).padding(.top, 34).accessibilityHidden(true)
-                    Text("Create your first workout").font(.system(size: 22, weight: .semibold)).foregroundStyle(.wText).padding(.top, 18)
+                    Text("Create your first workout").font(.w(22, .semibold)).foregroundStyle(.wText).padding(.top, 18)
                     Text("Build a workout in seconds with your AI. Type what you want to train and Wateen does the rest.")
-                        .font(.system(size: 16)).foregroundStyle(.wText2).multilineTextAlignment(.center)
+                        .font(.w(16)).foregroundStyle(.wText2).multilineTextAlignment(.center)
                     whitePill("Generate with AI") { generating = true }.padding(.horizontal, 22).padding(.top, 10).padding(.bottom, 28)
                 }
                 .frame(maxWidth: .infinity)
@@ -124,7 +124,7 @@ struct StrengthTrainerView: View {
     private var wateen: some View {
         VStack(alignment: .leading, spacing: 12) {
             Text("Ready-made plans. Start one as it is, or save a copy to My Workouts and change it.")
-                .font(.system(size: 15)).foregroundStyle(.wText2).padding(.bottom, 6)
+                .font(.w(15)).foregroundStyle(.wText2).padding(.bottom, 6)
             ForEach(StrengthLibrary.workouts) { t in
                 StrengthTemplateCard(template: t, start: { running = session(from: t) }, edit: {
                     var copy = t; copy.id = UUID(); copy.name = tr(t.name); building = copy
@@ -174,9 +174,9 @@ struct StrengthTemplateCard: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text(template.name.isEmpty ? tr("Workout") : tr(template.name)).font(.system(size: 19, weight: .semibold)).foregroundStyle(.wText)
+            Text(template.name.isEmpty ? tr("Workout") : tr(template.name)).font(.w(19, .semibold)).foregroundStyle(.wText)
             Text(template.exercises.map { tr($0.name) }.joined(separator: " · "))
-                .font(.system(size: 14)).foregroundStyle(.wText2).lineLimit(2)
+                .font(.w(14)).foregroundStyle(.wText2).lineLimit(2)
             Text(tr("%lld exercises · %lld sets", template.exercises.count, template.exercises.reduce(0) { $0 + $1.sets.count }))
                 .homeCaps(11, color: Palette.textSecondary)
             HStack(spacing: 10) {
@@ -209,9 +209,9 @@ struct StrengthProgressTab: View {
         VStack(alignment: .leading, spacing: 26) {
             if store.sessions.isEmpty {
                 VStack(alignment: .leading, spacing: 8) {
-                    Text("Start Tracking Your Progress").font(.system(size: 22, weight: .semibold)).foregroundStyle(.wText)
+                    Text("Start Tracking Your Progress").font(.w(22, .semibold)).foregroundStyle(.wText)
                     Text("Complete a workout with Strength Trainer and you'll see your progress and trends here.")
-                        .font(.system(size: 16)).foregroundStyle(.wText2).fixedSize(horizontal: false, vertical: true)
+                        .font(.w(16)).foregroundStyle(.wText2).fixedSize(horizontal: false, vertical: true)
                 }
             }
             HStack(spacing: 10) {
@@ -224,7 +224,7 @@ struct StrengthProgressTab: View {
                 Text("Weekly volume").homeCaps(13, color: Palette.textSecondary).accessibilityAddTraits(.isHeader)
                 if weeks.allSatisfy({ $0.kg == 0 }) {
                     Text("Finish a workout with weights and reps to see your weekly volume (weight × reps).")
-                        .font(.system(size: 15)).foregroundStyle(.wText2)
+                        .font(.w(15)).foregroundStyle(.wText2)
                 } else {
                     Chart(weeks, id: \.week) { w in
                         BarMark(x: .value("Week", w.week, unit: .weekOfYear), y: .value("kg", w.kg), width: .ratio(0.55))
@@ -251,16 +251,16 @@ struct StrengthProgressTab: View {
                 Text("Recent workouts").homeCaps(13, color: Palette.textSecondary).accessibilityAddTraits(.isHeader)
                 if store.sessions.isEmpty {
                     Text("Workouts you finish show here. They count towards Strength activity time; Strain stays based on your heart rate.")
-                        .font(.system(size: 15)).foregroundStyle(.wText2)
+                        .font(.w(15)).foregroundStyle(.wText2)
                 }
                 ForEach(store.sessions.suffix(12).reversed()) { s in
                     HStack {
                         VStack(alignment: .leading, spacing: 3) {
-                            Text(s.name).font(.system(size: 16, weight: .medium)).foregroundStyle(.wText)
-                            Text(Fmt.date(s.start) + " · " + Fmt.clock(minutes: s.minutes)).font(.system(size: 13)).foregroundStyle(.wText2)
+                            Text(s.name).font(.w(16, .medium)).foregroundStyle(.wText)
+                            Text(Fmt.date(s.start) + " · " + Fmt.clock(minutes: s.minutes)).font(.w(13)).foregroundStyle(.wText2)
                         }
                         Spacer()
-                        Text(tr("%@ kg", Fmt.number(s.volume))).font(.system(size: 15, weight: .semibold)).monospacedDigit().foregroundStyle(.wText)
+                        Text(tr("%@ kg", Fmt.number(s.volume))).font(.wNum(15, .semibold)).monospacedDigit().foregroundStyle(.wText)
                     }
                     .padding(14)
                     .background(WCardFill(), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
@@ -276,8 +276,8 @@ struct StrengthProgressTab: View {
     private func recordRow(_ name: String, _ r: StrengthRecord?) -> some View {
         HStack(spacing: 14) {
             VStack(alignment: .leading, spacing: 3) {
-                Text(tr(name)).font(.system(size: 17, weight: .medium)).foregroundStyle(.wText)
-                if let r { Text(Fmt.date(r.date)).font(.system(size: 13)).foregroundStyle(.wText2) }
+                Text(tr(name)).font(.w(17, .medium)).foregroundStyle(.wText)
+                if let r { Text(Fmt.date(r.date)).font(.w(13)).foregroundStyle(.wText2) }
             }
             Spacer(minLength: 8)
             Group {
@@ -289,7 +289,7 @@ struct StrengthProgressTab: View {
                     Text(name == "Pull-up" ? tr("-- reps") : tr("-- kg")).foregroundStyle(.wText2)
                 }
             }
-            .font(.system(size: 16, weight: .semibold)).monospacedDigit()
+            .font(.wNum(16, .semibold)).monospacedDigit()
         }
         .padding(.horizontal, 18).frame(minHeight: 64)
         .background(WCardFill(), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
@@ -298,9 +298,9 @@ struct StrengthProgressTab: View {
 
     private func tile(_ value: String, _ label: String) -> some View {
         VStack(alignment: .leading, spacing: 6) {
-            Text(value.displayDigits).font(.system(size: 22, weight: .bold)).monospacedDigit().foregroundStyle(.wText)
+            Text(value.displayDigits).font(.wNum(22, .bold)).monospacedDigit().foregroundStyle(.wText)
                 .lineLimit(1).minimumScaleFactor(0.6)
-            Text(tr(label)).font(.system(size: 12)).foregroundStyle(.wText2).fixedSize(horizontal: false, vertical: true)
+            Text(tr(label)).font(.w(12)).foregroundStyle(.wText2).fixedSize(horizontal: false, vertical: true)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(14)
@@ -322,7 +322,7 @@ struct StrengthInfoSheet: View {
                     Text("A finished workout is saved as a Weightlifting activity, so it counts towards Strength activity time. It doesn't change Strain: Strain stays based on your heart rate from the band.")
                     Text("Generate with AI uses the AI you connected in Settings. Only your request is sent, nothing else.")
                 }
-                .font(.system(size: 16)).foregroundStyle(.wText)
+                .font(.w(16)).foregroundStyle(.wText)
                 .padding(20)
             }
             .whoopPage()
@@ -346,16 +346,16 @@ struct StrengthGenerateSheet: View {
     var body: some View {
         NavigationStack {
             VStack(alignment: .leading, spacing: 16) {
-                Text("What do you want to train?").font(.system(size: 22, weight: .semibold)).foregroundStyle(.wText)
+                Text("What do you want to train?").font(.w(22, .semibold)).foregroundStyle(.wText)
                 TextField(tr("e.g. 45 minutes, chest and triceps, dumbbells only"), text: $request, axis: .vertical)
                     .lineLimit(2...5).padding(14)
                     .background(WCardFill(), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
-                if let note { Text(note).font(.footnote).foregroundStyle(.wText2) }
+                if let note { Text(note).font(.w(.footnote)).foregroundStyle(.wText2) }
                 whitePill(thinking ? "Building…" : "Generate with AI") { Task { await run() } }
                     .disabled(thinking || request.trimmingCharacters(in: .whitespaces).isEmpty)
                     .opacity(request.trimmingCharacters(in: .whitespaces).isEmpty ? 0.5 : 1)
                 Text("Uses the AI you connected in Settings. You can change everything before saving.")
-                    .font(.footnote).foregroundStyle(.wText2)
+                    .font(.w(.footnote)).foregroundStyle(.wText2)
                 Spacer()
             }
             .padding(20)
@@ -448,7 +448,7 @@ struct SetEditRow: View {
 
     var body: some View {
         HStack(spacing: 12) {
-            Text(tr("Set %lld", index)).font(.system(size: 15)).foregroundStyle(.wText2).frame(width: 58, alignment: .leading)
+            Text(tr("Set %lld", index)).font(.w(15)).foregroundStyle(.wText2).frame(width: 58, alignment: .leading)
             field(TextField(tr("kg"), value: $set.kg, format: Self.kgFormat).keyboardType(.decimalPad), unit: "kg")
             field(TextField(tr("reps"), value: $set.reps, format: Self.repFormat).keyboardType(.numberPad), unit: "reps")
             if showDone {
@@ -456,7 +456,7 @@ struct SetEditRow: View {
                     set.done.toggle()
                     if set.done { UINotificationFeedbackGenerator().notificationOccurred(.success); onDone() }
                 } label: {
-                    Image(systemName: "checkmark").font(.system(size: 15, weight: .bold))
+                    Image(systemName: "checkmark").font(.w(15, .bold))
                         .foregroundStyle(set.done ? .black : Palette.textPrimary)
                         .frame(width: 44, height: 44)
                         .background(set.done ? AnyShapeStyle(Palette.recoveryHigh) : AnyShapeStyle(Color.wRaised), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
@@ -470,8 +470,8 @@ struct SetEditRow: View {
 
     private func field<F: View>(_ f: F, unit: String) -> some View {
         HStack(spacing: 4) {
-            f.font(.system(size: 17, weight: .semibold)).monospacedDigit().multilineTextAlignment(.trailing)
-            Text(tr(unit)).font(.system(size: 13)).foregroundStyle(.wText2)
+            f.font(.wNum(17, .semibold)).monospacedDigit().multilineTextAlignment(.trailing)
+            Text(tr(unit)).font(.w(13)).foregroundStyle(.wText2)
         }
         .padding(.horizontal, 10).frame(minHeight: 44)
         .background(Color.wRaised.opacity(0.6), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
@@ -502,11 +502,11 @@ struct ExercisePicker: View {
 
                     Button { custom = query.trimmingCharacters(in: .whitespaces); naming = true } label: {
                         HStack(spacing: 20) {
-                            Image(systemName: "plus").font(.system(size: 22)).foregroundStyle(.wText)
+                            Image(systemName: "plus").font(.w(22)).foregroundStyle(.wText)
                                 .accessibilityHidden(true)
                                 .frame(width: 64, height: 56)
                                 .background(Palette.textPrimary.opacity(0.08), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
-                            Text("Add custom exercise").font(.system(size: 17, weight: .medium)).foregroundStyle(.wText)
+                            Text("Add custom exercise").font(.w(17, .medium)).foregroundStyle(.wText)
                             Spacer()
                         }
                         .padding(6)
@@ -518,12 +518,12 @@ struct ExercisePicker: View {
                     .padding(.top, 6)
 
                     ForEach(sections, id: \.0) { letter, names in
-                        Text(verbatim: letter).font(.system(size: 15, weight: .semibold)).foregroundStyle(.wText2).padding(.top, 10)
+                        Text(verbatim: letter).font(.w(15, .semibold)).foregroundStyle(.wText2).padding(.top, 10)
                         ForEach(names, id: \.self) { row($0) }
                     }
                     if sections.isEmpty {
                         Text("No exercise by that name. Add it as a custom exercise.")
-                            .font(.system(size: 15)).foregroundStyle(.wText2).padding(.top, 10)
+                            .font(.w(15)).foregroundStyle(.wText2).padding(.top, 10)
                     }
                 }
                 .padding(.horizontal, 20).padding(.top, 8).padding(.bottom, 24)
@@ -534,7 +534,7 @@ struct ExercisePicker: View {
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button { dismiss() } label: {
-                        Image(systemName: "chevron.backward").font(.system(size: 17, weight: .semibold))
+                        Image(systemName: "chevron.backward").font(.w(17, .semibold))
                             .flipsForRightToLeftLayoutDirection(true)
                     }
                     .accessibilityLabel(tr("Back"))
@@ -582,11 +582,11 @@ struct ExercisePicker: View {
             if on { picked.removeAll { $0 == name } } else { picked.append(name) }
         } label: {
             HStack(spacing: 20) {
-                Image(systemName: "dumbbell.fill").font(.system(size: 20)).foregroundStyle(.wText2)
+                Image(systemName: "dumbbell.fill").font(.w(20)).foregroundStyle(.wText2)
                     .frame(width: 64, height: 56)
                     .background(Palette.textPrimary.opacity(0.08), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
                     .accessibilityHidden(true)
-                Text(tr(name)).font(.system(size: 17, weight: .medium)).foregroundStyle(.wText)
+                Text(tr(name)).font(.w(17, .medium)).foregroundStyle(.wText)
                 Spacer()
                 // Drawn, not an SF Symbol, so no symbol name can reach VoiceOver.
                 ZStack {
