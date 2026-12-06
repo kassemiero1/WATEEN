@@ -84,6 +84,9 @@ final class ArabicAuditTests: XCTestCase {
         ("strength", ["-wateen.ui.screen", "strength"]),
         ("strengthSession", ["-wateen.ui.screen", "strengthSession"]),
         ("journal", ["-wateen.ui.screen", "journal"]),
+        ("profile", ["-wateen.ui.screen", "profile"]),
+        ("levels", ["-wateen.ui.screen", "levels"]),
+        ("achievements", ["-wateen.ui.screen", "achievements"]),
         ("appSettings", ["-wateen.ui.screen", "appSettings"]),
         ("settingsAccount", ["-wateen.ui.screen", "settingsAccount"]),
         ("settingsPersonalise", ["-wateen.ui.screen", "settingsPersonalise"]),
@@ -97,7 +100,7 @@ final class ArabicAuditTests: XCTestCase {
     ]
 
     /// Screens shot all the way down in dark too (WHOOP is dark; these get side-by-sides).
-    static let darkAll: Set<String> = ["settings", "appSettings", "strength", "strengthSession", "journal", "hideMetrics", "stress", "stressInfo", "stressSettings", "stressTrends", "intro-sm"]
+    static let darkAll: Set<String> = ["profile", "levels", "achievements", "settings", "appSettings", "strength", "strengthSession", "journal", "hideMetrics", "stress", "stressInfo", "stressSettings", "stressTrends", "intro-sm"]
 
     /// Latin words that may stay in Arabic UI: brands, product names, codes.
     static let allowed: Set<String> = [

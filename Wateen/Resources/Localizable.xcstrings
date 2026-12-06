@@ -8388,7 +8388,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "يوم واحد"
+            "value": "%lld يوم"
           }
         }
       }
@@ -28538,6 +28538,96 @@
           "stringUnit": {
             "state": "translated",
             "value": "بياناتك تبقى على هذا الآيفون"
+          }
+        }
+      }
+    },
+    "%@ years": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ سنة"
+          }
+        }
+      }
+    },
+    "%lld more days to unlock your Wateen Age.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "باقي %lld يوم ويفتح عمر وتين."
+          }
+        }
+      }
+    },
+    "%lld more night to level %lld": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "باقي %lld ليلة للمستوى %lld"
+          }
+        }
+      }
+    },
+    "%lld night": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld ليلة"
+          }
+        }
+      }
+    },
+    "%lld of %lld": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld من %lld"
+          }
+        }
+      }
+    },
+    "About levels": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "عن المستويات"
+          }
+        }
+      }
+    },
+    "First night": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أول ليلة"
+          }
+        }
+      }
+    },
+    "OK": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "حسنًا"
+          }
+        }
+      }
+    },
+    "With Wateen since": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مع وتين منذ"
           }
         }
       }
