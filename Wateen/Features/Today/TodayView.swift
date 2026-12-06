@@ -476,8 +476,12 @@ private struct TodayContent: View {
 
     private var rings: some View {
         let night = dayNight
-        let need = insights.sleepNeedHours ?? sleepNeed
-        let sleepPct = night.map { min(100, Int(($0.asleepMinutes / 60 / max(need, 1) * 100).rounded())) }
+        // The ring shows the sleep score, the same number as the Sleep page. An earlier day
+        // is scored as the Trends view scores it: against the four nights before it.
+        let sleepPct: Int? = dayOffset == 0 ? SleepNumbers.percent(insights) : night.flatMap { n in
+            let before = BandStore.shared.nights().filter { $0.outOfBed < n.outOfBed && !$0.isImported && !$0.lowQuality }
+            return SleepScore(night: n, previous: Array(before.suffix(4)), needHours: sleepNeed).score.map { min(100, max(0, $0)) }
+        }
         let recovery = dayOffset == 0 ? insights.recovery?.score : daySummary?.recovery
         let strain = dayOffset == 0 ? insights.strain?.strain : daySummary?.strain
         let target = recovery.map { StrainPlanner.target(recovery: $0) }
@@ -534,9 +538,7 @@ private struct TodayContent: View {
 
     /// WHOOP-005/006: the pinned strip of small rings shown once the big rings scroll away.
     private var stickyRings: some View {
-        let night = insights.night
-        let need = insights.sleepNeedHours ?? sleepNeed
-        let sleepPct = night.map { min(100, Int(($0.asleepMinutes / 60 / max(need, 1) * 100).rounded())) }
+        let sleepPct = SleepNumbers.percent(insights)
         let recovery = insights.recovery?.score
         let strain = insights.strain?.strain
         return HStack(spacing: 0) {

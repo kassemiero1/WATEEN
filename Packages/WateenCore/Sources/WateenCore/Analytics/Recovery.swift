@@ -142,11 +142,16 @@ public struct StrainScore: Sendable, Equatable {
 /// Tonight's need: base + strain + part of the recent debt (estimate).
 public enum SleepNeed {
     public static func hours(base: Double, strain: Double?, recentNights: [SleepNight]) -> Double {
-        var need = base
-        if let s = strain, s > 10 { need += (s - 10) * 0.05 }          // up to ~33 min at 21
+        let p = parts(base: base, strain: strain, recentNights: recentNights)
+        return ((base + p.strain + p.debt) * 4).rounded() / 4
+    }
+
+    /// What the need adds to your baseline, before rounding to the quarter hour
+    /// (shown on the Sleep page's Hours vs. Needed breakdown).
+    public static func parts(base: Double, strain: Double?, recentNights: [SleepNight]) -> (strain: Double, debt: Double) {
+        let s = strain.map { $0 > 10 ? ($0 - 10) * 0.05 : 0 } ?? 0          // up to ~33 min at 21
         let debt = recentNights.suffix(3).map { max(0, base - $0.asleepMinutes / 60) }.reduce(0, +)
-        need += min(1.5, debt * 0.33)
-        return (need * 4).rounded() / 4
+        return (s, min(1.5, debt * 0.33))
     }
 }
 

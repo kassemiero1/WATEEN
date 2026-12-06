@@ -234,147 +234,11 @@ struct BandStatusRow: View {
 
 // MARK: - Sleep
 
-struct SleepView: View {
-    @ObservedObject private var insights = BandInsights.shared
-    @AppStorage(SettingsKey.sleepNeed) private var baseNeed = 8.0
-
+/// Stage per 30 s across the night: awake on top, deep at the bottom.
+struct Hypnogram: View {
     static let stageColors: [SleepStage: Color] = [
         .deep: StageColor.deep, .rem: StageColor.rem, .light: StageColor.light, .awake: StageColor.awake,
     ]
-    private let order: [SleepStage] = [.deep, .rem, .light, .awake]
-
-    /// Skin temperature against your normal (as on the approved Sleep screen),
-    /// or the reading itself until there's a baseline.
-    private var skinTempText: String? {
-        // Live-only nights hear only the heart-rate stream; a temperature there
-        // can't be trusted (night 1 showed 33.3°), so it's hidden.
-        guard insights.night?.liveOnly != true, let t = insights.night?.skinTemp else { return nil }
-        guard let base = insights.baseline.skinTemp else { return Fmt.decimal(t) + "°" }
-        return Fmt.signed(t - base) + "°"
-    }
-
-    var body: some View {
-        let night = insights.night
-        Screen(title: "Sleep", glow: .sleep) {
-            Text("Last night").font(.footnote.weight(.semibold)).foregroundStyle(.wText2).padding(.top, -Spacing.xs)
-
-            RingSummary(progress: night.map { min(1, $0.asleepMinutes / 60 / (insights.sleepNeedHours ?? baseNeed)) },
-                        stops: CategoryGradient.sleep,
-                        headline: night.map { tr("%@ asleep", ($0.asleepMinutes / 60).hoursMinutes) } ?? "No night recorded yet",
-                        rows: [("Efficiency", night.map { Fmt.percent($0.efficiency * 100) } ?? "—"),
-                               ("Fell asleep in", night.map { Fmt.minutes($0.latencyMinutes) } ?? "—"),
-                               ("Woke up", night.map { $0.outOfBed.wTime } ?? "—")]) {
-                RingCenter(value: night.map { clock($0.asleepMinutes) }, label: "asleep")
-            }
-
-            CalibrationStrip(goal: 3, done: 3 - insights.calibrationNightsLeft,
-                             text: "Wear the band to sleep for %lld more nights to learn your sleep need and regularity.")
-
-            AICard {
-                HStack(alignment: .firstTextBaseline, spacing: Spacing.xs) {
-                    ClaimChip(kind: night == nil ? .measured : .estimate)
-                    Text(tr(night == nil
-                         ? "Wear the band tonight. After the first night you'll see stages and time asleep. Patterns need about two weeks."
-                         : night?.qualityNote != nil ? night!.localizedQualityNote!
-                         : night?.liveOnly == true
-                            ? "Measured from live heart rate only (the band's history isn't available), so sleep times and stages are rougher than usual."
-                            : night?.source == "whoop" ? "Imported from Whoop: these are Whoop's numbers."
-                            : night?.source == "apple" ? "Imported from Apple Health: these are its sleep stages."
-                            : "Stages are estimated from heart rate, HRV and stillness, not brain waves. Treat them as a guide, and watch the trend."))
-                }
-            }
-
-            Card {
-                VStack(alignment: .leading, spacing: Spacing.s) {
-                    CardTitle(title: "Stages", symbol: "moon.fill", color: Palette.sleep)
-                    if let night {
-                        Hypnogram(stages: night.stages).frame(height: 84)
-                        // Bedtime at the start of the chart, wake-up at the end
-                        // (right to left in Arabic, like the chart itself).
-                        HStack {
-                            Text(night.inBed.wTime)
-                            Spacer()
-                            Text(night.outOfBed.wTime)
-                        }
-                        .font(.caption2.weight(.medium)).monospacedDigit().foregroundStyle(.wText3)
-                        .padding(.top, -Spacing.xs)
-                    }
-                    ForEach(order, id: \.self) { stage in
-                        HStack {
-                            Circle().fill(Self.stageColors[stage]!).frame(width: 8, height: 8).accessibilityHidden(true)
-                            Text(tr(stage.title)).font(.subheadline).foregroundStyle(.wText)
-                            Spacer()
-                            Text(night.flatMap { $0.minutes[stage] }.map { ($0 / 60).hoursMinutes } ?? "—")
-                                .font(.subheadline.weight(.semibold)).monospacedDigit()
-                                .foregroundStyle(night == nil ? Palette.textTertiary : Palette.textPrimary)
-                        }
-                    }
-                    if night == nil {
-                        PendingNote(text: "A hypnogram of the night appears here, from the band's heart rate, HRV and movement.")
-                    }
-                }
-            }
-
-            HStack(spacing: Spacing.xs) {
-                // As on the approved Sleep screen: breathing, lowest HR, skin temp vs your normal.
-                StatTile(value: insights.respiratoryRate.map { Fmt.decimal($0) }, label: "Breaths / min")
-                StatTile(value: night?.restingHR.map { Fmt.bpm($0) }, label: "Resting HR")
-                StatTile(value: skinTempText, label: "Skin temp")
-            }
-
-            SleepScoreCard()
-
-            SectionHeader("Tonight")
-            SleepPlanCard(now: .now)
-
-            SectionHeader("Sleep need from the band")
-            Card {
-                VStack(spacing: Spacing.xs) {
-                    needRow("Your baseline", baseNeed.hoursMinutes)
-                    needRow("Today's strain so far", insights.strain.map { Fmt.decimal($0.strain) })
-                    needRow("Sleep debt, 3 nights", insights.recentNights.isEmpty ? nil : debt.hoursMinutes)
-                    Divider().overlay(.wSeparator)
-                    needRow("Tonight's need", insights.sleepNeedHours?.hoursMinutes, bold: true)
-                    if insights.sleepNeedHours == nil {
-                        PendingNote(text: "Once Wateen knows your baseline, it tells you when to be in bed.")
-                    }
-                }
-            }
-
-            SectionHeader("Last 7 nights")
-            Card {
-                if insights.recentNights.isEmpty {
-                    PendingNote(text: "Nightly bars against your sleep need show up after the first night.")
-                } else {
-                    NightBars(nights: insights.recentNights, need: insights.sleepNeedHours ?? baseNeed).frame(height: 120)
-                }
-            }
-        }
-        .pageCoach(.sleep)
-        .onAppear { insights.refresh() }
-    }
-
-    private var debt: Double {
-        insights.recentNights.suffix(3).map { max(0, baseNeed - $0.asleepMinutes / 60) }.reduce(0, +)
-    }
-
-    private func clock(_ minutes: Double) -> String {
-        let m = Int(minutes.rounded())
-        return "\(m / 60):\(String(format: "%02d", m % 60))".displayDigits
-    }
-
-    private func needRow(_ label: String, _ value: String?, bold: Bool = false) -> some View {
-        HStack {
-            Text(tr(label)).font(bold ? .subheadline.bold() : .subheadline).foregroundStyle(.wText)
-            Spacer()
-            Text(value?.displayDigits ?? "—").font(.subheadline.weight(bold ? .bold : .regular)).monospacedDigit()
-                .foregroundStyle(value == nil ? Palette.textTertiary : Palette.textPrimary)
-        }
-    }
-}
-
-/// Stage per 30 s across the night: awake on top, deep at the bottom.
-struct Hypnogram: View {
     let stages: [SleepStage]
 
     private func level(_ s: SleepStage) -> CGFloat {
@@ -391,7 +255,7 @@ struct Hypnogram: View {
                 var j = i
                 while j < stages.count && stages[j] == stages[i] { j += 1 }
                 let rect = CGRect(x: CGFloat(i) * w, y: level(stages[i]) * rowH + 2, width: max(1, CGFloat(j - i) * w), height: rowH - 4)
-                ctx.fill(Path(roundedRect: rect, cornerRadius: 3), with: .color(SleepView.stageColors[stages[i]]!))
+                ctx.fill(Path(roundedRect: rect, cornerRadius: 3), with: .color(Hypnogram.stageColors[stages[i]]!))
                 i = j
             }
         }

@@ -24261,6 +24261,756 @@
           }
         }
       }
+    },
+    "Last Night's Sleep": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "نوم البارحة"
+          }
+        }
+      }
+    },
+    "Today vs. prior 30 days": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اليوم مقارنة بآخر 30 يوم"
+          }
+        }
+      }
+    },
+    "Weekly Trends": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اتجاهات الأسبوع"
+          }
+        }
+      }
+    },
+    "About sleep": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "عن النوم"
+          }
+        }
+      }
+    },
+    "Hours vs. needed": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الساعات مقابل الاحتياج"
+          }
+        }
+      }
+    },
+    "High sleep stress": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "إجهاد عالٍ أثناء النوم"
+          }
+        }
+      }
+    },
+    "Poor": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ضعيف"
+          }
+        }
+      }
+    },
+    "Sufficient": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "كافٍ"
+          }
+        }
+      }
+    },
+    "Stages through the night": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "المراحل خلال الليل"
+          }
+        }
+      }
+    },
+    "Usual: %@": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "المعتاد: %@"
+          }
+        }
+      }
+    },
+    "Typical range": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "نطاقك المعتاد"
+          }
+        }
+      }
+    },
+    "Duration": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "المدة"
+          }
+        }
+      }
+    },
+    "Restorative sleep": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "النوم المجدد"
+          }
+        }
+      }
+    },
+    "SWS (deep)": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "العميق (SWS)"
+          }
+        }
+      }
+    },
+    "The night's heart rate shows here when the band's history for the night is stored.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يظهر نبضك خلال الليل هنا لما يُحفظ سجل السوار لتلك الليلة."
+          }
+        }
+      }
+    },
+    "Heart rate through the night": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "النبض خلال الليل"
+          }
+        }
+      }
+    },
+    "Lowest %@, highest %@": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الأدنى %@، الأعلى %@"
+          }
+        }
+      }
+    },
+    "Recent strain": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الإجهاد الأخير"
+          }
+        }
+      }
+    },
+    "Needs two earlier nights": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يحتاج ليلتين قبلها"
+          }
+        }
+      }
+    },
+    "Usual bed/wake time": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "وقت النوم/الصحيان المعتاد"
+          }
+        }
+      }
+    },
+    "Bed and wake times, last 5 nights": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أوقات النوم والصحيان، آخر 5 ليالٍ"
+          }
+        }
+      }
+    },
+    "Wake events": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مرات الصحيان"
+          }
+        }
+      }
+    },
+    "Sleep stress": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الإجهاد أثناء النوم"
+          }
+        }
+      }
+    },
+    "No still readings were stored for last night yet.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ما انحفظت قراءات وأنت ساكن لليلة البارحة للحين."
+          }
+        }
+      }
+    },
+    "Sleep stress needs your HRV baseline, which takes a few nights with the band.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الإجهاد أثناء النوم يحتاج خط الأساس لتقلب نبضك، وهذا ياخذ كم ليلة مع السوار."
+          }
+        }
+      }
+    },
+    "Stress through the night": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الإجهاد خلال الليل"
+          }
+        }
+      }
+    },
+    "Hours vs. needed (hours)": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الساعات مقابل الاحتياج (ساعات)"
+          }
+        }
+      }
+    },
+    "Hours vs. needed (%)": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الساعات مقابل الاحتياج (%)"
+          }
+        }
+      }
+    },
+    "What is Hours of Sleep?": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "وش هي ساعات النوم؟"
+          }
+        }
+      }
+    },
+    "What is Hours vs. Needed?": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "وش هي الساعات مقابل الاحتياج؟"
+          }
+        }
+      }
+    },
+    "What is Sleep Consistency?": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "وش هو انتظام النوم؟"
+          }
+        }
+      }
+    },
+    "What is Sleep Efficiency?": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "وش هي كفاءة النوم؟"
+          }
+        }
+      }
+    },
+    "What is Sleep Stress?": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "وش هو الإجهاد أثناء النوم؟"
+          }
+        }
+      }
+    },
+    "The time you were actually asleep between going to bed and getting up. Wateen splits the night into four stages from your heart rate, HRV and stillness: awake, light, deep (slow-wave) and REM.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الوقت اللي نمته فعلًا بين ما تدخل السرير وتقوم. وتين يقسم الليل لأربع مراحل من نبضك وتقلب نبضك وسكونك: صاحي، خفيف، عميق (الموجات البطيئة)، ونوم الأحلام."
+          }
+        }
+      }
+    },
+    "The dashed box on each stage is your usual share from the last 30 nights, so you can see at a glance which stage was short or long.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "المربع المتقطع على كل مرحلة هو نصيبها المعتاد عندك من آخر 30 ليلة، عشان تشوف بنظرة أي مرحلة قصرت أو طالت."
+          }
+        }
+      }
+    },
+    "How much of tonight's sleep need you actually slept, as a percentage.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "كم نمت فعلًا من احتياجك للنوم، كنسبة مئوية."
+          }
+        }
+      }
+    },
+    "85% or more is optimal, 70 to 85% is enough to get by, and under 70% leaves your body less time to recover.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "85% أو أكثر مثالي، ومن 70 إلى 85% يمشّي حالك، وأقل من 70% يعطي جسمك وقت أقل يتعافى."
+          }
+        }
+      }
+    },
+    "Your need starts from your own baseline and goes up after a hard day or a few short nights. A nap the same day brings it down.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "احتياجك يبدأ من خط أساسك ويزيد بعد يوم متعب أو كم ليلة قصيرة. والقيلولة في نفس اليوم تنقصه."
+          }
+        }
+      }
+    },
+    "How close last night's bedtime and wake-up time were to the four nights before it, from 0 to 100%.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "كم كان وقت نومك وصحيانك البارحة قريب من الأربع ليالي اللي قبلها، من 0 إلى 100%."
+          }
+        }
+      }
+    },
+    "80% or more is optimal, 70 to 80% is enough to get by, and under 70% means your body clock keeps shifting, which tends to leave you more tired.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "80% أو أكثر مثالي، ومن 70 إلى 80% يمشّي حالك، وأقل من 70% يعني ساعة جسمك تتغير باستمرار، وهذا غالبًا يخليك أتعب."
+          }
+        }
+      }
+    },
+    "Going to bed and waking at about the same times, weekends included, is one of the simplest ways to sleep better.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "إنك تنام وتصحى تقريبًا بنفس الأوقات، حتى في الإجازة، من أسهل الطرق عشان تنام أحسن."
+          }
+        }
+      }
+    },
+    "The share of your time in bed that you spent asleep.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "نسبة وقتك في السرير اللي كنت فيها نايم."
+          }
+        }
+      }
+    },
+    "85% or more is optimal. If yours is lower, a darker, quieter and cooler room, and less screen time in bed, usually help.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "85% أو أكثر مثالي. لو نسبتك أقل، غالبًا تفيدك غرفة أظلم وأهدى وأبرد، وتقليل الجوال وأنت في السرير."
+          }
+        }
+      }
+    },
+    "How much of the night your body spent in high stress (2 to 3 on Wateen's 0-3 scale).": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "كم من الليل قضى جسمك في إجهاد عالٍ (من 2 إلى 3 على مقياس وتين من 0 إلى 3)."
+          }
+        }
+      }
+    },
+    "Wateen reads it every 5 minutes while you're still, from how far your heart rate sits above your resting rate and your HRV below your sleeping baseline. Under 1% of the night is optimal; over 5% often goes with lighter, broken sleep.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "وتين يقيسه كل 5 دقايق وأنت ساكن، من كم نبضك فوق نبض راحتك وكم تقلب نبضك تحت خط أساسك وقت النوم. أقل من 1% من الليل مثالي، وأكثر من 5% غالبًا يجي مع نوم أخف ومتقطع."
+          }
+        }
+      }
+    },
+    "What is your sleep score?": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "وش هي درجة نومك؟"
+          }
+        }
+      }
+    },
+    "One number for how well last night set you up, built from how long you slept against your need, how regular your timing was, and how much of your time in bed you were asleep. High sleep stress is shown beside it.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "رقم واحد يوضح كم جهّزك نوم البارحة، مبني على كم نمت مقابل احتياجك، وكم كانت أوقاتك منتظمة، وكم من وقتك في السرير كنت نايم. والإجهاد العالي أثناء النوم يظهر جنبه."
+          }
+        }
+      }
+    },
+    "The share of tonight's sleep need you actually slept.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "نسبة احتياجك للنوم اللي نمتها فعلًا."
+          }
+        }
+      }
+    },
+    "How close your bed and wake times were to the four nights before.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "كم كانت أوقات نومك وصحيانك قريبة من الأربع ليالي اللي قبل."
+          }
+        }
+      }
+    },
+    "The share of your time in bed spent asleep.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "نسبة وقتك في السرير وأنت نايم."
+          }
+        }
+      }
+    },
+    "How much of the night your body sat in high stress.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "كم من الليل كان جسمك في إجهاد عالٍ."
+          }
+        }
+      }
+    },
+    "How do I sleep better?": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "كيف أنام أحسن؟"
+          }
+        }
+      }
+    },
+    "Look at which part of the score is lowest and start there. Each one has its own ranges:": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "شوف أي جزء من الدرجة هو الأقل وابدأ منه. لكل جزء نطاقاته:"
+          }
+        }
+      }
+    },
+    "85%+": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "85% أو أكثر"
+          }
+        }
+      }
+    },
+    "70–85%": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "70–85%"
+          }
+        }
+      }
+    },
+    "under 70%": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أقل من 70%"
+          }
+        }
+      }
+    },
+    "80%+": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "80% أو أكثر"
+          }
+        }
+      }
+    },
+    "70–80%": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "70–80%"
+          }
+        }
+      }
+    },
+    "under 1%": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أقل من 1%"
+          }
+        }
+      }
+    },
+    "1–5%": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1–5%"
+          }
+        }
+      }
+    },
+    "over 5%": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أكثر من 5%"
+          }
+        }
+      }
+    },
+    "What are the sleep stages?": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "وش هي مراحل النوم؟"
+          }
+        }
+      }
+    },
+    "Wateen estimates four stages from your heart rate, HRV and stillness. They are a guide, not a sleep lab.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "وتين يقدّر أربع مراحل من نبضك وتقلب نبضك وسكونك. هي دليل، مو مختبر نوم."
+          }
+        }
+      }
+    },
+    "Short wake-ups during the night. A few are normal.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "صحوات قصيرة خلال الليل. القليل منها طبيعي."
+          }
+        }
+      }
+    },
+    "The bridge between waking and the deeper stages, and most of the night.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الجسر بين الصحيان والمراحل الأعمق، وهو أغلب الليل."
+          }
+        }
+      }
+    },
+    "Deep (slow-wave)": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "العميق (الموجات البطيئة)"
+          }
+        }
+      }
+    },
+    "When the body does most of its physical repair.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "وقت ما يسوي الجسم أغلب إصلاحه البدني."
+          }
+        }
+      }
+    },
+    "When the brain sorts memories and learning; most of it comes late in the night.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "وقت ما يرتّب المخ الذكريات والتعلم، وأغلبه يجي آخر الليل."
+          }
+        }
+      }
+    },
+    "What is sleep need?": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "وش هو احتياج النوم؟"
+          }
+        }
+      }
+    },
+    "Your own baseline, plus a little more after a hard day and part of any sleep you're short from the last three nights, minus a nap you took today.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "خط أساسك، وفوقه شوي بعد يوم متعب وجزء من أي نوم نقصك في آخر ثلاث ليالي، وينقص منه قيلولة أخذتها اليوم."
+          }
+        }
+      }
+    },
+    "How does tonight's plan work?": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "كيف تشتغل خطة الليلة؟"
+          }
+        }
+      }
+    },
+    "Wateen counts back from your usual wake-up time and your need to suggest a bedtime, and can wake you with the band's alarm. You'll find it under More from Wateen on the Sleep page.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "وتين يحسب من وقت صحيانك المعتاد واحتياجك عشان يقترح وقت نوم، ويقدر يصحيك بمنبه السوار. تلقاها تحت «المزيد من وتين» في صفحة النوم."
+          }
+        }
+      }
+    },
+    "Optimal: %@": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مثالي: %@"
+          }
+        }
+      }
+    },
+    "Sufficient: %@": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "كافٍ: %@"
+          }
+        }
+      }
+    },
+    "Poor: %@": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ضعيف: %@"
+          }
+        }
+      }
     }
   }
 }
