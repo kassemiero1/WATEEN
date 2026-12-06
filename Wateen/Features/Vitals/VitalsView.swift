@@ -41,6 +41,8 @@ struct VitalsView: View {
     @State private var reportURL: URL?
     @State private var beats: [Double] = []
     @State private var nights = 0
+    @State private var open: MonitorTile.Model?
+    @State private var trend: TrendMetric?
 
     var body: some View {
         ScrollView {
@@ -50,13 +52,28 @@ struct VitalsView: View {
                     calibration.padding(.horizontal, 16).padding(.top, 24)
                 }
                 LazyVGrid(columns: [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)], spacing: 12) {
+                    // WHOOP (IMG_6472-6476): a tile opens a card that explains it, with Open trend view.
                     ForEach(tiles, id: \.metric) { t in
-                        if let m = t.vital?.metric {
-                            NavigationLink { TrendsView(metric: m) } label: { MonitorTile(tile: t) }.buttonStyle(.plain)
+                        Button { withAnimation(.easeOut(duration: 0.2)) { open = t } } label: { MonitorTile(tile: t) }
+                            .buttonStyle(.plain)
+                            .accessibilityHint(tr("Explains this vital"))
+                    }
+                }
+                .padding(.horizontal, 16).padding(.top, 24)
+
+                // Wateen's own cards, below WHOOP's.
+                // WHOOP: "Share your health report" row, with a line under it.
+                VStack(alignment: .leading, spacing: 14) {
+                    Group {
+                        if let reportURL {
+                            ShareLink(item: reportURL) { reportRow }
                         } else {
-                            MonitorTile(tile: t)
+                            Button { reportURL = HealthReport.make(vitals: vitals) } label: { reportRow }
                         }
                     }
+                    .buttonStyle(.plain)
+                    Text("Printable one-page report of your last 30 days, for your doctor, coach or anyone you choose.")
+                        .font(.system(size: 15)).foregroundStyle(.wText2)
                 }
                 .padding(.horizontal, 16).padding(.top, 24)
 
@@ -71,27 +88,22 @@ struct VitalsView: View {
                             }
                         }
                     }
-                    VStack(alignment: .leading, spacing: 12) {
-                        Text("Health report").homeCaps(11.3)
-                        Text("A one-page PDF of the last 30 days (vitals, sleep, recovery) to share with a doctor or coach.")
-                            .font(.system(size: 15)).foregroundStyle(.wText2)
-                        if let reportURL {
-                            ShareLink(item: reportURL) { Label(tr("Share health report"), systemImage: "square.and.arrow.up") }
-                                .buttonStyle(HomeButtonStyle())
-                        } else {
-                            Button { reportURL = HealthReport.make(vitals: vitals) } label: { Label("Make health report", systemImage: "doc.text") }
-                                .buttonStyle(HomeButtonStyle())
-                        }
-                    }
-                    .padding(16)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .background(WCardFill(), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
                     Text("Wateen is not a medical device. Blood oxygen shows only when it came from a Whoop export, because the band doesn't share it with Wateen.")
                         .font(.caption).foregroundStyle(.wText3)
                 }
                 .padding(.horizontal, 16).padding(.top, 24).padding(.bottom, 40)
             }
         }
+        .overlay {
+            if let t = open {
+                VitalInfoCard(tile: t, close: { withAnimation(.easeOut(duration: 0.2)) { open = nil } }, openTrend: { m in
+                    open = nil
+                    trend = m
+                })
+                .transition(.opacity)
+            }
+        }
+        .navigationDestination(item: $trend) { m in TrendsView(metric: m) }
         .whoopPage()
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
@@ -167,6 +179,17 @@ struct VitalsView: View {
         .background(Color(light: 0xF1E6F4, dark: 0x352A3B), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
     }
 
+    private var reportRow: some View {
+        HStack(spacing: 14) {
+            Image(systemName: "square.and.arrow.up").font(.system(size: 18)).foregroundStyle(.wText2)
+            Text("Share your health report").homeCaps(12)
+            Spacer()
+        }
+        .padding(.horizontal, 16).frame(height: 54)
+        .background(WCardFill(), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+        .contentShape(Rectangle())
+    }
+
     // MARK: Tiles
 
     private var tiles: [MonitorTile.Model] {
@@ -183,7 +206,8 @@ struct VitalsView: View {
 
 /// One Health Monitor tile: icon and caps title, big value with a small unit, range chip.
 struct MonitorTile: View {
-    struct Model {
+    struct Model: Identifiable {
+        var id: String { metric }
         let metric: String
         let symbol: String
         let vital: Vital?
@@ -222,8 +246,14 @@ struct MonitorTile: View {
         .accessibilityValue(range)
     }
 
-    private var chip: String {
-        guard let v = tile.vital else { return tile.number == nil ? "Not from the band" : "From Whoop" }
+    private var chip: String { tile.chip }
+    private var dot: Color { tile.dot }
+    private var range: String { tile.range }
+}
+
+extension MonitorTile.Model {
+    var chip: String {
+        guard let v = vital else { return number == nil ? "Not from the band" : "From Whoop" }
         switch v.status {
         case .inRange: return "Within range"
         case .above: return "Above range"
@@ -232,17 +262,104 @@ struct MonitorTile: View {
         }
     }
 
-    private var dot: Color {
-        switch tile.vital?.status {
+    var dot: Color {
+        switch vital?.status {
         case .some(.inRange): Palette.recoveryHigh
         case .some(.above), .some(.below): Palette.caution
         default: Palette.textPrimary
         }
     }
 
-    private var range: String {
-        guard let v = tile.vital, let lo = v.low, let hi = v.high else { return "" }
+    var range: String {
+        guard let v = vital, let lo = v.low, let hi = v.high else { return "" }
         return v.metric.format(lo) + " – " + v.metric.format(hi)
+    }
+}
+
+/// The card a Health Monitor tile opens (layout from WHOOP IMG_6472-6476, Wateen's own words):
+/// icon, status square with name and range state, what the vital is, how its range is
+/// learned or where last night sat, a not-a-medical-device line, and Open trend view.
+private struct VitalInfoCard: View {
+    let tile: MonitorTile.Model
+    let close: () -> Void
+    let openTrend: (TrendMetric) -> Void
+
+    var body: some View {
+        ZStack {
+            Color.black.opacity(0.6).ignoresSafeArea().onTapGesture(perform: close)
+                .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 0) {
+                HStack(alignment: .top) {
+                    Image(systemName: tile.symbol).font(.system(size: 28, weight: .light)).foregroundStyle(.wText2)
+                        .padding(.top, 24)
+                    Spacer()
+                    Button(action: close) {
+                        Image(systemName: "xmark").font(.system(size: 16, weight: .semibold)).foregroundStyle(.wText)
+                            .frame(width: 44, height: 44)
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel(tr("Close"))
+                    .padding(.trailing, -12)
+                }
+                HStack(alignment: .top, spacing: 10) {
+                    Circle().fill(tile.dot).frame(width: 6, height: 6)
+                        .frame(width: 22, height: 22)
+                        .background(Palette.textPrimary.opacity(0.1), in: RoundedRectangle(cornerRadius: 5))
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(tr(tile.metric)).homeCaps(12)
+                        Text(tr(tile.chip)).homeCaps(12, color: Palette.textSecondary)
+                    }
+                }
+                .padding(.top, 14)
+                .accessibilityElement(children: .combine)
+                VStack(alignment: .leading, spacing: 16) {
+                    Text(tr(about)).font(.system(size: 15.5)).foregroundStyle(.wText)
+                    Text(status).font(.system(size: 15.5)).foregroundStyle(.wText)
+                }
+                .lineSpacing(3)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.top, 10)
+                Text("This is not a medical device. Talk to a doctor before making medical decisions.")
+                    .font(.system(size: 12)).foregroundStyle(.wText2)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.top, 14)
+                if let m = tile.vital?.metric {
+                    Button { openTrend(m) } label: {
+                        Text("Open trend view").homeCaps(12)
+                            .frame(maxWidth: .infinity, minHeight: 42)
+                            .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).stroke(Palette.textPrimary.opacity(0.35), lineWidth: 1.5))
+                            .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .padding(.top, 20)
+                }
+            }
+            .padding(.horizontal, 20).padding(.bottom, 24)
+            .frame(maxWidth: 340)
+            .background(WCardFill(), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+            .padding(.horizontal, 26)
+            .accessibilityAddTraits(.isModal)
+        }
+    }
+
+    private var about: String {
+        switch tile.metric {
+        case "Respiratory rate": "Breaths per minute while you sleep, worked out from the rhythm in your heartbeats. It stays very steady from night to night, so even a small rise is worth noticing."
+        case "Blood oxygen (SpO₂)": "How much of your blood is carrying oxygen. Your band doesn't send this to Wateen, so it shows only from a Whoop data export."
+        case "RHR": "Your lowest steady heart rate while you sleep. A few beats above your normal can follow a hard day, a late meal, alcohol, stress or the start of an illness."
+        case "HRV": "The tiny changes in time between heartbeats during sleep. Above your normal usually means your body has recovered well; below it means it's still under load."
+        default: "Your wrist skin temperature during sleep, shown as the change from your own normal. A warm room, illness or your cycle can move it."
+        }
+    }
+
+    private var status: String {
+        guard let v = tile.vital else { return "" }
+        switch v.status {
+        case .calibrating, .none: return tr("Your range is learned after 7 nights with the band in the last 30 days. Then each morning shows whether last night was below, within or above it.")
+        case .inRange: return tr("Last night was within your usual range (%@).", tile.range)
+        case .above: return tr("Last night was above your usual range (%@).", tile.range)
+        case .below: return tr("Last night was below your usual range (%@).", tile.range)
+        }
     }
 }
 

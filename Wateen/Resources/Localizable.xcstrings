@@ -24121,6 +24121,146 @@
           }
         }
       }
+    },
+    "Explains this vital": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يشرح هذا المؤشر"
+          }
+        }
+      }
+    },
+    "Share your health report": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "شارك تقريرك الصحي"
+          }
+        }
+      }
+    },
+    "Printable one-page report of your last 30 days, for your doctor, coach or anyone you choose.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تقرير من صفحة وحدة لآخر 30 يوم، تقدر تطبعه لطبيبك أو مدربك أو أي أحد تختاره."
+          }
+        }
+      }
+    },
+    "This is not a medical device. Talk to a doctor before making medical decisions.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "هذا مو جهاز طبي. كلّم طبيبك قبل أي قرار طبي."
+          }
+        }
+      }
+    },
+    "Open trend view": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "افتح الاتجاهات"
+          }
+        }
+      }
+    },
+    "Breaths per minute while you sleep, worked out from the rhythm in your heartbeats. It stays very steady from night to night, so even a small rise is worth noticing.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "عدد أنفاسك بالدقيقة وأنت نايم، محسوب من إيقاع نبضات قلبك. يبقى ثابت جدًا من ليلة لليلة، فحتى الارتفاع البسيط يستاهل تنتبه له."
+          }
+        }
+      }
+    },
+    "How much of your blood is carrying oxygen. Your band doesn't send this to Wateen, so it shows only from a Whoop data export.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "نسبة الأكسجين اللي يحملها دمك. السوار ما يرسلها لوتين، فتظهر بس من بيانات مصدّرة من Whoop."
+          }
+        }
+      }
+    },
+    "Your lowest steady heart rate while you sleep. A few beats above your normal can follow a hard day, a late meal, alcohol, stress or the start of an illness.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أقل نبض ثابت لقلبك وأنت نايم. لو زاد كم نبضة عن معدلك ممكن يكون بعد يوم متعب أو أكل متأخر أو كحول أو ضغط أو بداية مرض."
+          }
+        }
+      }
+    },
+    "The tiny changes in time between heartbeats during sleep. Above your normal usually means your body has recovered well; below it means it's still under load.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الفروق الصغيرة في الوقت بين نبضات قلبك وأنت نايم. لو فوق معدلك غالبًا جسمك تعافى زين، ولو تحته يعني جسمك للحين تحت ضغط."
+          }
+        }
+      }
+    },
+    "Your wrist skin temperature during sleep, shown as the change from your own normal. A warm room, illness or your cycle can move it.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "حرارة جلد معصمك وأنت نايم، معروضة كفرق عن معدلك. الغرفة الحارة أو المرض أو الدورة ممكن تغيّرها."
+          }
+        }
+      }
+    },
+    "Your range is learned after 7 nights with the band in the last 30 days. Then each morning shows whether last night was below, within or above it.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "نتعلم نطاقك بعد 7 ليالي بالسوار خلال آخر 30 يوم. بعدها كل صباح يوضح إذا ليلتك كانت تحت نطاقك أو ضمنه أو فوقه."
+          }
+        }
+      }
+    },
+    "Last night was within your usual range (%@).": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ليلة أمس كانت ضمن نطاقك المعتاد (%@)."
+          }
+        }
+      }
+    },
+    "Last night was above your usual range (%@).": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ليلة أمس كانت فوق نطاقك المعتاد (%@)."
+          }
+        }
+      }
+    },
+    "Last night was below your usual range (%@).": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ليلة أمس كانت تحت نطاقك المعتاد (%@)."
+          }
+        }
+      }
     }
   }
 }
