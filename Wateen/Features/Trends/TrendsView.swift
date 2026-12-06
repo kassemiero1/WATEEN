@@ -216,7 +216,7 @@ struct TrendsView: View {
         case .respiratoryRate: "/min"
         case .calories: "kcal"
         case .skinTemp: "°"
-        case .sleepHours, .strain, .steps: nil
+        case .sleepHours, .strain, .steps, .sleepDebt: nil
         }
     }
 
@@ -225,7 +225,7 @@ struct TrendsView: View {
         switch metric {
         case .recovery, .sleepScore, .efficiency, .hrv, .restingHR: Fmt.decimal(v, 0)
         case .respiratoryRate, .strain: Fmt.decimal(v, 1)
-        case .sleepHours: Fmt.clock(minutes: v * 60)
+        case .sleepHours, .sleepDebt: Fmt.clock(minutes: v * 60)
         case .steps, .calories: Fmt.number(v)
         case .skinTemp: Fmt.signed(v)
         }
@@ -234,7 +234,7 @@ struct TrendsView: View {
     private func summary(avg: Double?) -> String {
         guard let avg else {
             switch metric {
-            case .recovery, .hrv, .restingHR, .respiratoryRate, .sleepHours, .sleepScore, .efficiency, .skinTemp:
+            case .recovery, .hrv, .restingHR, .respiratoryRate, .sleepHours, .sleepScore, .efficiency, .skinTemp, .sleepDebt:
                 return tr("Wear the band to sleep so Wateen can measure your nights for this.")
             default:
                 return tr("No days with this yet in this period.")
@@ -281,11 +281,12 @@ extension TrendMetric {
         case .calories: "bolt.heart"
         case .respiratoryRate: "lungs"
         case .skinTemp: "thermometer.medium"
+        case .sleepDebt: "moon.zzz"
         }
     }
 
     /// Bars for scores and totals, lines for readings.
-    var bars: Bool { [.recovery, .sleepScore, .sleepHours, .strain, .steps, .calories].contains(self) }
+    var bars: Bool { [.recovery, .sleepScore, .sleepHours, .strain, .steps, .calories, .sleepDebt].contains(self) }
 }
 
 // MARK: - The chart: y labels on the left, grid, bars or a line, your usual range
@@ -345,7 +346,7 @@ private struct TrendChart: View {
         case .recovery:
             let isToday = Fmt.calendar.isDateInToday(s[i].day) || (period == .sixMonths && back0 && i == s.count - 1)
             return isToday || v >= 67 ? Palette.recovery(score: Int(v.rounded())) : RecoveryColors.neutralBar
-        case .sleepScore, .sleepHours: return Palette.sleep
+        case .sleepScore, .sleepHours, .sleepDebt: return Palette.sleep
         case .strain, .steps, .calories: return Palette.activity
         default: return RecoveryColors.line
         }
@@ -440,7 +441,7 @@ private struct TrendChart: View {
         switch metric {
         case .recovery, .sleepScore, .efficiency: Fmt.percent(t)
         case .respiratoryRate: Fmt.decimal(t, 1)
-        case .sleepHours: Fmt.decimal(t, t.rounded() == t ? 0 : 1)
+        case .sleepHours, .sleepDebt: Fmt.decimal(t, t.rounded() == t ? 0 : 1)
         case .skinTemp: Fmt.signed(t)
         case .steps, .calories: Fmt.number(t)
         default: Fmt.decimal(t, t.rounded() == t ? 0 : 1)

@@ -225,6 +225,36 @@ enum DashValues {
 }
 
 /// One dashboard row.
+/// Where a dashboard row goes when tapped (WHOOP: each row opens its Trend view).
+extension DashMetric {
+    var trend: TrendMetric? {
+        switch self {
+        case .hrv: .hrv
+        case .restingHR: .restingHR
+        case .steps: .steps
+        case .calories: .calories
+        case .sleepDebt: .sleepDebt
+        case .hoursOfSleep: .sleepHours
+        case .recovery: .recovery
+        case .dayStrain: .strain
+        case .respiratoryRate: .respiratoryRate
+        case .sleepEfficiency: .efficiency
+        case .sleepPerformance: .sleepScore
+        case .skinTemp: .skinTemp
+        default: nil
+        }
+    }
+
+    var zoneKind: ZoneTrendView.Kind? {
+        switch self {
+        case .zones13: .low
+        case .zones45: .high
+        case .strengthTime: .strength
+        default: nil
+        }
+    }
+}
+
 struct DashRow: View {
     let metric: DashMetric
     let value: DashValue

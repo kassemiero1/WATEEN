@@ -146,7 +146,16 @@ private struct TodayContent: View {
                             switch m {
                             case .stressChart: NavigationLink(value: HealthRoute.stress) { StressHomeCard() }.buttonStyle(.plain)
                             case .strainRecoveryChart: NavigationLink(value: HealthRoute.strain) { StrainRecoveryHomeCard() }.buttonStyle(.plain)
-                            default: DashRow(metric: m, value: DashValues.value(m, entries: entries))
+                            default:
+                                if let t = m.trend {
+                                    NavigationLink { TrendsView(metric: t) } label: { DashRow(metric: m, value: DashValues.value(m, entries: entries)) }.buttonStyle(.plain)
+                                } else if let k = m.zoneKind {
+                                    NavigationLink { ZoneTrendView(kind: k) } label: { DashRow(metric: m, value: DashValues.value(m, entries: entries)) }.buttonStyle(.plain)
+                                } else if m == .vo2max {
+                                    NavigationLink { WateenAgeDetailView() } label: { DashRow(metric: m, value: DashValues.value(m, entries: entries)) }.buttonStyle(.plain)
+                                } else {
+                                    DashRow(metric: m, value: DashValues.value(m, entries: entries))
+                                }
                             }
                         }
                     }

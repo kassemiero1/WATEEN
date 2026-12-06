@@ -11,7 +11,7 @@ struct TrendPoint: Identifiable, Hashable {
 }
 
 enum TrendMetric: String, CaseIterable, Identifiable {
-    case recovery, hrv, restingHR, sleepHours, sleepScore, efficiency, strain, steps, calories, respiratoryRate, skinTemp
+    case recovery, hrv, restingHR, sleepHours, sleepScore, efficiency, strain, steps, calories, respiratoryRate, skinTemp, sleepDebt
     var id: Self { self }
 
     var title: String {
@@ -27,6 +27,7 @@ enum TrendMetric: String, CaseIterable, Identifiable {
         case .calories: "Calories burned"
         case .respiratoryRate: "Breathing rate"
         case .skinTemp: "Skin temperature"
+        case .sleepDebt: "Sleep debt"
         }
     }
 
@@ -42,11 +43,12 @@ enum TrendMetric: String, CaseIterable, Identifiable {
         case .calories: .calories
         case .respiratoryRate: .respiratoryRate
         case .skinTemp: .skinTemp
+        case .sleepDebt: .sleepNeed
         }
     }
 
     /// True when a higher value is the better direction (for bests and lows).
-    var higherIsBetter: Bool { self != .restingHR && self != .respiratoryRate }
+    var higherIsBetter: Bool { self != .restingHR && self != .respiratoryRate && self != .sleepDebt }
 
     func format(_ v: Double) -> String {
         switch self {
@@ -59,6 +61,7 @@ enum TrendMetric: String, CaseIterable, Identifiable {
         case .calories: Fmt.kcal(v)
         case .respiratoryRate: tr("%@ /min", Fmt.decimal(v))
         case .skinTemp: Fmt.signed(v) + "°"
+        case .sleepDebt: Fmt.duration(hours: v)
         }
     }
 }
@@ -70,6 +73,7 @@ enum TrendData {
         let from = cal.date(byAdding: .day, value: -(days - 1), to: cal.startOfDay(for: now))!
         let store = BandStore.shared
         var out: [Date: TrendPoint] = [:]
+        let need = UserDefaults.standard.object(forKey: SettingsKey.sleepNeed) as? Double ?? 8
 
         // Whoop's numbers first, so Wateen's own overwrite them.
         if let imp = store.savedImport() {
@@ -86,6 +90,7 @@ enum TrendData {
                 case .strain: d.strain
                 case .calories: d.kcal
                 case .respiratoryRate: d.respiratoryRate
+                case .sleepDebt: d.asleepMin.map { max(0, need - $0 / 60) }
                 case .skinTemp, .steps: nil
                 }
                 if let v { out[day] = TrendPoint(day: day, value: v, imported: true) }
@@ -95,7 +100,6 @@ enum TrendData {
         let nights = store.nights()
         let measured = nights.filter { !$0.isImported && !$0.lowQuality }
         let tempMean = Stats.mean(measured.compactMap(\.skinTemp))
-        let need = UserDefaults.standard.object(forKey: SettingsKey.sleepNeed) as? Double ?? 8
         for (i, n) in measured.enumerated() {
             let day = cal.startOfDay(for: n.outOfBed)
             guard day >= from else { continue }
@@ -106,6 +110,8 @@ enum TrendData {
             case .efficiency: n.efficiency * 100
             case .sleepScore: SleepScore(night: n, previous: Array(measured[..<i].suffix(4)), needHours: need).score.map(Double.init)
             case .skinTemp: n.skinTemp.flatMap { t in tempMean.map { t - $0 } }
+            // Same as Today's Sleep debt row: need minus sleep, one night at a time.
+            case .sleepDebt: SleepDebt.hours(nights: [n], needHours: need, count: 1)
             default: nil
             }
             if let v { out[day] = TrendPoint(day: day, value: v, imported: false) }
