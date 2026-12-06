@@ -29501,6 +29501,86 @@
           }
         }
       }
+    },
+    "Heart rate settings": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "إعدادات نبض القلب"
+          }
+        }
+      }
+    },
+    "Lower max heart rate": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "قلّل أقصى نبض"
+          }
+        }
+      }
+    },
+    "Raise max heart rate": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "زد أقصى نبض"
+          }
+        }
+      }
+    },
+    "Zone": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "المنطقة"
+          }
+        }
+      }
+    },
+    "Zone min": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أدنى المنطقة"
+          }
+        }
+      }
+    },
+    "Zone max": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أعلى المنطقة"
+          }
+        }
+      }
+    },
+    "Lower zone %lld start": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "قلّل بداية المنطقة %lld"
+          }
+        }
+      }
+    },
+    "Raise zone %lld start": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "زد بداية المنطقة %lld"
+          }
+        }
+      }
     }
   }
 }

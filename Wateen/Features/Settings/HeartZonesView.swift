@@ -14,61 +14,91 @@ struct HeartZonesView: View {
     private var formulaMax: Double { HeartZones.ageMax(age: SettingsKey.age) }
     private var zones: HeartZones { ZoneSettings.zones(restingHR: resting) }
 
+    /// WHOOP SCR-38: Heart Rate Zones heading and formula line, RESTING HR and MAX HR
+    /// boxes, Manual Heart Rate Zones switch, then a ZONE / ZONE MIN / ZONE MAX table
+    /// from Zone 5 down, each name with its colour bar. Changes save as you make them.
     var body: some View {
-        Form {
-            Section {
-                Toggle(tr("Set my own max heart rate"), isOn: Binding(
-                    get: { maxUser > 0 },
-                    set: { maxUser = $0 ? ZoneSettings.maxHR() : 0 }))
-                if maxUser > 0 {
-                    Stepper(value: $maxUser, in: 120...230, step: 1) {
-                        row("Max heart rate", Fmt.bpm(maxUser))
+        ScrollView {
+            VStack(alignment: .leading, spacing: 0) {
+                Text("Heart rate zones").font(.system(size: 26, weight: .medium)).foregroundStyle(.wText)
+                    .accessibilityAddTraits(.isHeader)
+                Text(manualRaw.isEmpty
+                     ? tr("Karvonen method: each zone is a share of your heart-rate reserve (max minus resting), from 50 % for zone 1 to 90 % for zone 5. Zones follow your resting heart rate as it changes.")
+                     : tr("Manual zones stay as you set them. Each zone starts at the bpm shown."))
+                    .font(.system(size: 16)).foregroundStyle(.wText2).fixedSize(horizontal: false, vertical: true).padding(.top, 12)
+
+                HStack(alignment: .top, spacing: 14) {
+                    VStack(alignment: .leading, spacing: 8) {
+                        Text("Resting HR").homeCaps(12, color: Palette.textSecondary)
+                        field(Fmt.bpm(resting), editable: false)
                     }
-                } else {
-                    row("Max heart rate", Fmt.bpm(ZoneSettings.maxHR()))
+                    VStack(alignment: .leading, spacing: 8) {
+                        Text("Max HR").homeCaps(12, color: Palette.textSecondary)
+                        if maxUser > 0 {
+                            HStack(spacing: 6) {
+                                stepButton("minus", tr("Lower max heart rate")) { maxUser = max(120, maxUser - 1) }
+                                field(Fmt.bpm(maxUser), editable: true)
+                                stepButton("plus", tr("Raise max heart rate")) { maxUser = min(230, maxUser + 1) }
+                            }
+                        } else {
+                            field(Fmt.bpm(ZoneSettings.maxHR()), editable: false)
+                        }
+                    }
                 }
-                row("Resting heart rate", Fmt.bpm(resting))
-            } footer: {
+                .padding(.top, 26)
+
+                Toggle(isOn: Binding(get: { maxUser > 0 }, set: { maxUser = $0 ? ZoneSettings.maxHR() : 0 })) {
+                    Text("Set my own max heart rate").homeCaps(13)
+                }
+                .tint(Palette.recoveryHigh).padding(.top, 22)
                 Text(maxUser > 0
                      ? tr("Your own number is used for zones, strain and calories.")
                      : highestSeen > formulaMax
                         ? tr("Automatic: the highest heart rate your band has seen (%@), because it's above the age formula (%@).", Fmt.bpm(highestSeen), Fmt.bpm(formulaMax))
                         : tr("Automatic: the age formula 208 − 0.7 × age (%@), until the band sees a higher heart rate. A max from a hard test is more accurate.", Fmt.bpm(formulaMax)))
-            }
+                    .font(.system(size: 14)).foregroundStyle(.wText2).fixedSize(horizontal: false, vertical: true).padding(.top, 8)
 
-            Section {
-                Toggle(tr("Set zones by hand"), isOn: Binding(
+                Toggle(isOn: Binding(
                     get: { !manualRaw.isEmpty },
                     set: { on in
-                        if on {
-                            bounds = zones.lowerBounds
-                            save()
-                        } else {
-                            manualRaw = ""
-                        }
-                    }))
-                ForEach(0..<5, id: \.self) { i in
-                    if !manualRaw.isEmpty, bounds.count == 5 {
-                        Stepper(value: Binding(get: { bounds[i] }, set: { bounds[i] = $0; save() }),
-                                in: stepRange(i), step: 1) {
-                            zoneRow(i)
-                        }
-                    } else {
-                        zoneRow(i)
-                    }
+                        if on { bounds = zones.lowerBounds; save() } else { manualRaw = "" }
+                    })) {
+                    Text("Set zones by hand").homeCaps(13)
                 }
-            } header: {
-                Text("Zones")
-            } footer: {
-                Text(manualRaw.isEmpty
-                     ? tr("Karvonen method: each zone is a share of your heart-rate reserve (max minus resting), from 50 % for zone 1 to 90 % for zone 5. Zones follow your resting heart rate as it changes.")
-                     : tr("Manual zones stay as you set them. Each zone starts at the bpm shown."))
+                .tint(Palette.recoveryHigh).padding(.top, 26)
+
+                HStack {
+                    Text("Zone").frame(maxWidth: .infinity, alignment: .leading)
+                    Text("Zone min").frame(maxWidth: .infinity)
+                    Text("Zone max").frame(maxWidth: .infinity)
+                }
+                .homeCaps(11.5, color: Palette.textSecondary).padding(.top, 28).padding(.bottom, 6)
+                ForEach((0..<5).reversed(), id: \.self) { i in zoneRow(i) }
             }
+            .padding(20).padding(.bottom, 20)
         }
-        .navigationTitle(tr("Heart rate zones"))
+        .whoopPage()
         .navigationBarTitleDisplayMode(.inline)
+        .toolbar { ToolbarItem(placement: .principal) { Text("Heart rate settings").homeCaps(15) } }
         .onAppear { bounds = ZoneSettings.manualBounds ?? zones.lowerBounds }
         .onDisappear { insights.refresh() }
+    }
+
+    private func field(_ text: String, editable: Bool) -> some View {
+        Text(text.displayDigits).font(.system(size: 17, weight: .semibold)).monospacedDigit()
+            .foregroundStyle(editable ? Palette.textPrimary : Palette.textSecondary)
+            .frame(maxWidth: .infinity, minHeight: 46)
+            .background(editable ? Palette.textPrimary.opacity(0.10) : Color.clear, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous).stroke(Palette.textPrimary.opacity(0.25), lineWidth: 1))
+    }
+
+    private func stepButton(_ symbol: String, _ label: String, _ action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Image(systemName: symbol).font(.system(size: 14, weight: .bold)).foregroundStyle(.wText)
+                .frame(width: 34, height: 46)
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(label)
     }
 
     private func save() {
@@ -83,13 +113,35 @@ struct HeartZonesView: View {
 
     private func zoneRow(_ i: Int) -> some View {
         let z = zones
-        return HStack {
-            Circle().fill(ZoneColor.all[i]).frame(width: 10, height: 10).accessibilityHidden(true)
-            Text(tr("Zone %lld", i + 1))
-            Spacer()
-            Text(tr("%lld–%lld bpm", Int(z.lowerBounds[i]), Int(z.upperBounds[i]))).foregroundStyle(.secondary).monospacedDigit()
+        let manual = !manualRaw.isEmpty && bounds.count == 5
+        return HStack(spacing: 10) {
+            HStack(spacing: 0) {
+                Rectangle().fill(ZoneColor.all[i]).frame(width: 4)
+                Text(tr("Zone %lld", i + 1)).font(.system(size: 15, weight: .semibold)).foregroundStyle(.wText).padding(.leading, 12)
+                Spacer(minLength: 0)
+            }
+            .frame(maxWidth: .infinity, minHeight: 46)
+            .background(LinearGradient(colors: [ZoneColor.all[i].opacity(0.28), .clear], startPoint: .leading, endPoint: .trailing))
+            if manual {
+                HStack(spacing: 0) {
+                    stepButton("minus", tr("Lower zone %lld start", i + 1)) {
+                        bounds[i] = max(stepRange(i).lowerBound, bounds[i] - 1); save()
+                    }
+                    Text(verbatim: "\(Int(bounds[i]))".displayDigits).font(.system(size: 16, weight: .semibold)).monospacedDigit().foregroundStyle(.wText)
+                        .frame(maxWidth: .infinity)
+                    stepButton("plus", tr("Raise zone %lld start", i + 1)) {
+                        bounds[i] = min(stepRange(i).upperBound, bounds[i] + 1); save()
+                    }
+                }
+                .frame(maxWidth: .infinity, minHeight: 46)
+                .background(Palette.textPrimary.opacity(0.10), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+            } else {
+                field("\(Int(z.lowerBounds[i]))", editable: false)
+            }
+            field("\(Int(z.upperBounds[i]))", editable: false)
         }
-        .accessibilityElement(children: .combine)
+        .padding(.vertical, 5)
+        .accessibilityElement(children: manual ? .contain : .combine)
     }
 
     private func row(_ label: String, _ value: String) -> some View {

@@ -97,6 +97,7 @@ struct UITestScreen: View {
                 case "settingsAbout": SettingsForm(page: .about)
                 case "notificationsPage": NotificationsView()
                 case "dataExport": DataExportView()
+                case "heartZones": HeartZonesView()
                 case "privacy": PrivacySettingsView()
                 case "journalSettings": JournalSettingsView()
                 case "hormonal": SettingsForm(page: .hormonal)

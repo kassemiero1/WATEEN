@@ -99,6 +99,7 @@ final class ArabicAuditTests: XCTestCase {
         ("settingsAbout", ["-wateen.ui.screen", "settingsAbout"]),
         ("notificationsPage", ["-wateen.ui.screen", "notificationsPage"]),
         ("dataExport", ["-wateen.ui.screen", "dataExport"]),
+        ("heartZones", ["-wateen.ui.screen", "heartZones"]),
         ("privacy", ["-wateen.ui.screen", "privacy"]),
         ("journalSettings", ["-wateen.ui.screen", "journalSettings"]),
         ("hormonal", ["-wateen.ui.screen", "hormonal"]),
