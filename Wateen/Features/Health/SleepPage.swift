@@ -131,6 +131,7 @@ struct SleepDetail: Sendable {
         let all = nights.sorted { $0.outOfBed < $1.outOfBed }
         let strainByDay = Dictionary(store.days().map { (cal.startOfDay(for: $0.day), $0.strain) }, uniquingKeysWith: { a, _ in a })
         let today = cal.startOfDay(for: now)
+        let lastNightStress = out.stress
         out.week = (0..<7).reversed().compactMap { back -> SleepWeekDay? in
             guard let day = cal.date(byAdding: .day, value: -back, to: today) else { return nil }
             guard let n = all.last(where: { cal.isDate($0.outOfBed, inSameDayAs: day) }) else {
@@ -144,7 +145,7 @@ struct SleepDetail: Sendable {
             var row = SleepWeekDay(day: day, night: n, score: s.score, hoursPct: s.hours, need: need,
                                    consistency: s.regularity, debt: SleepDebt.hours(nights: [n], needHours: baseNeed, count: 1))
             if n.source == nil, let b = lnRMSSD {
-                let pts = back == 0 && !out.stress.isEmpty ? out.stress
+                let pts = back == 0 && !lastNightStress.isEmpty ? lastNightStress
                     : StressMonitor.day(epochs(n.inBed, n.outOfBed), restingHR: restingHR ?? n.restingHR ?? 60, baselineLnRMSSD: b).points
                 row.stress = levels(pts, from: n.inBed, to: n.outOfBed)
             }
