@@ -60,95 +60,103 @@ struct CoachView: View {
 
     var body: some View { bodyCore.featureIntro(.co) }
 
+    /// WHOOP-002: a navy-to-black gradient, the mark and model name top left and
+    /// Memory top right; answers as plain large text with copy and thumbs under them,
+    /// your messages as dark bubbles; white reply chips above a gradient-edged input.
     @ViewBuilder private var bodyCore: some View {
         ScrollViewReader { proxy in
-            Screen(title: "Coach", glow: .coach) {
-                HStack(spacing: Spacing.s) {
-                    WateenMarkView(size: 34)
-                    Text(connected ? tr("Talking to %@ about your own data", assistantName) : tr("Explains your own data, with evidence"))
-                        .font(.footnote.weight(.semibold)).foregroundStyle(.wText2)
-                }
-                .padding(.top, -Spacing.xs)
+            ScrollView {
+                VStack(alignment: .leading, spacing: 22) {
+                    WeeklySummaryCard(entries: entries, busy: thinking) {
+                        send(tr(CoachContext.weeklyReportPrompt))
+                    }
 
-                WeeklySummaryCard(entries: entries, busy: thinking) {
-                    send(tr(CoachContext.weeklyReportPrompt))
-                }
-
-                if connected {
-                    if messages.isEmpty {
-                        // Opening question, like a coach checking in (approved 5 Dec 2026).
-                        CoachBubble(message: AIMessage(role: .assistant, text: openingQuestion))
-                        FlowRow(items: openingChips) { chip in
-                            Button { send(tr(openingSentence, tr(chip).lowercased())) } label: {
-                                Text(tr(chip)).font(.footnote.weight(.semibold)).foregroundStyle(.wText)
-                                    .padding(.horizontal, 14).padding(.vertical, 9)
-                                    .overlay(Capsule().stroke(Palette.textPrimary.opacity(0.35), lineWidth: 1))
-                            }
-                            .buttonStyle(.plain)
+                    if connected {
+                        if messages.isEmpty {
+                            // Opening question, like a coach checking in (approved 5 Dec 2026).
+                            CoachBubble(message: AIMessage(role: .assistant, text: openingQuestion))
                         }
-                    }
-                    if messages.isEmpty && CoachMemory.items.isEmpty {
-                        SectionHeader("What's your main goal?")
-                        Text("Tell Coach once and it will keep it in mind in every answer.").font(.footnote).foregroundStyle(.wText2)
-                        FlowRow(items: goals) { text in
-                            Button { send(tr("My main goal is: %@. Remember it, and ask me one short question about what's driving it.", tr(text))) } label: {
-                                Text(tr(text)).font(.footnote.weight(.semibold)).foregroundStyle(.wText)
-                                    .padding(.horizontal, 12).padding(.vertical, 8)
-                                    .background(CategoryGradient.ai[1].opacity(0.16), in: Capsule())
+                        if messages.isEmpty && CoachMemory.items.isEmpty {
+                            VStack(alignment: .leading, spacing: 10) {
+                                Text("What's your main goal?").homeCaps(13)
+                                Text("Tell Coach once and it will keep it in mind in every answer.").font(.system(size: 15)).foregroundStyle(.wText2)
+                                FlowRow(items: goals) { text in
+                                    Button { send(tr("My main goal is: %@. Remember it, and ask me one short question about what's driving it.", tr(text))) } label: {
+                                        Text(tr(text)).font(.system(size: 15, weight: .medium)).foregroundStyle(.wText)
+                                            .padding(.horizontal, 14).padding(.vertical, 9)
+                                            .overlay(Capsule().stroke(Palette.textPrimary.opacity(0.35), lineWidth: 1))
+                                    }
+                                    .buttonStyle(.plain)
+                                }
                             }
-                            .buttonStyle(.plain)
                         }
-                    }
-                    if messages.isEmpty {
-                        SectionHeader("Try asking")
-                        FlowRow(items: contextual + suggestions) { text in
-                            Button { send(tr(text)) } label: {
-                                Text(tr(text)).font(.footnote.weight(.semibold)).foregroundStyle(.wText)
-                                    .padding(.horizontal, 12).padding(.vertical, 8)
-                                    .background(.wRaised, in: Capsule())
+                        if messages.isEmpty {
+                            VStack(alignment: .leading, spacing: 10) {
+                                Text("Try asking").homeCaps(13)
+                                FlowRow(items: contextual + suggestions) { text in
+                                    Button { send(tr(text)) } label: {
+                                        Text(tr(text)).font(.system(size: 15, weight: .medium)).foregroundStyle(.wText)
+                                            .padding(.horizontal, 14).padding(.vertical, 9)
+                                            .background(Palette.textPrimary.opacity(0.10), in: Capsule())
+                                    }
+                                    .buttonStyle(.plain)
+                                }
                             }
-                            .buttonStyle(.plain)
                         }
-                    }
-                    ForEach(messages) { m in
-                        CoachBubble(message: m).id(m.id)
-                    }
-                    if thinking {
-                        ThinkingRow().id("thinking")
-                    }
-                    if let error {
-                        Text(error).font(.footnote).foregroundStyle(Palette.alert)
-                    }
-                    Color.clear.frame(height: 1).id("bottom")
-                } else {
-                    AICard(title: "How Coach answers") {
-                        VStack(alignment: .leading, spacing: Spacing.s) {
+                        ForEach(messages) { m in
+                            CoachBubble(message: m).id(m.id)
+                        }
+                        if thinking {
+                            ThinkingRow().id("thinking")
+                        }
+                        if let error {
+                            Text(error).font(.footnote).foregroundStyle(Palette.alert)
+                        }
+                        Color.clear.frame(height: 1).id("bottom")
+                    } else {
+                        VStack(alignment: .leading, spacing: 14) {
+                            Text("How Coach answers").homeCaps(13)
                             Text("Every answer is built from numbers Wateen computed on your iPhone, and each claim carries a tag:")
+                                .font(.system(size: 16)).foregroundStyle(.wText)
                             claim(.measured, "straight from the band or your logs.")
                             claim(.estimate, "a model's best guess, like caffeine in your body.")
                             claim(.pattern, "something that repeated in your data. Likely related, not proven.")
                         }
-                    }
-                    Card {
-                        VStack(alignment: .leading, spacing: Spacing.s) {
-                            Text("Connect your AI to switch Coach on").font(.subheadline.weight(.semibold)).foregroundStyle(.wText)
+                        .font(.system(size: 15)).foregroundStyle(.wText2)
+                        .padding(20).background(WCardFill(), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+                        VStack(alignment: .leading, spacing: 12) {
+                            Text("Connect your AI to switch Coach on").font(.system(size: 19, weight: .semibold)).foregroundStyle(.wText)
                             Text("Use your own Claude, ChatGPT or Gemini key. It stays on this iPhone.")
-                                .font(.footnote).foregroundStyle(.wText2)
+                                .font(.system(size: 15)).foregroundStyle(.wText2)
                                 .fixedSize(horizontal: false, vertical: true)
                             NavigationLink { AISettingsView() } label: {
-                                Text("Connect AI").frame(maxWidth: .infinity)
+                                Text("Connect AI").homeCaps(14, color: .black)
+                                    .frame(maxWidth: .infinity, minHeight: 52)
+                                    .background(Color.white, in: Capsule())
                             }
-                            .buttonStyle(.wPrimary)
+                            .buttonStyle(.plain)
                         }
+                        .padding(20).background(WCardFill(), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
                     }
                 }
+                .padding(.horizontal, 20).padding(.top, 8).padding(.bottom, 16)
             }
             .scrollDismissesKeyboard(.interactively)
+            .background(
+                LinearGradient(colors: [Color(light: 0xDCDDF5, dark: 0x262A5C), Color(light: 0xF4F4F8, dark: 0x0B0C12), Color(light: 0xF4F4F8, dark: 0x050507)],
+                               startPoint: .topLeading, endPoint: .bottom).ignoresSafeArea()
+            )
             // No tap gesture on the whole page: it competed with the buttons
             // inside (the weekly report button could miss taps). The app-wide
             // KeyboardDismissTap already closes the keyboard on a tap outside.
             .safeAreaInset(edge: .bottom) {
-                if connected { inputBar.padding(.horizontal, Spacing.gutter).padding(.bottom, Spacing.xs) }
+                if connected {
+                    VStack(spacing: 10) {
+                        if messages.isEmpty && !thinking { replyChips }
+                        inputBar.padding(.horizontal, 16)
+                    }
+                    .padding(.bottom, 8)
+                }
             }
             .onChange(of: messages.count) { withAnimation { proxy.scrollTo("bottom") } }
             .onAppear { if let prefill, draft.isEmpty, messages.isEmpty { draft = prefill } }
@@ -156,60 +164,94 @@ struct CoachView: View {
             .onChange(of: dictation.listening) { _, on in if !on && !dictation.text.isEmpty { draft = dictation.text } }
             // Show the "Thinking…" line as soon as a question is sent.
             .onChange(of: thinking) { if thinking { withAnimation { proxy.scrollTo("thinking", anchor: .bottom) } } }
+            .toolbarBackground(.hidden, for: .navigationBar)
+            .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                if connected && !messages.isEmpty {
-                    ToolbarItem(placement: .topBarTrailing) {
-                        Button { request?.cancel(); request = nil; messages = []; error = nil } label: { Image(systemName: "square.and.pencil") }
-                            .accessibilityLabel(tr("New conversation"))
+                ToolbarItem(placement: .topBarLeading) {
+                    HStack(spacing: 8) {
+                        WateenMarkView(size: 26)
+                        Text(verbatim: connected ? assistantName : tr("Coach"))
+                            .font(.system(size: 13, weight: .semibold)).foregroundStyle(.wText)
+                            .padding(.horizontal, 10).frame(height: 28)
+                            .background(Palette.textPrimary.opacity(0.12), in: Capsule())
                     }
+                    .accessibilityElement(children: .combine)
+                }
+                ToolbarItem(placement: .topBarTrailing) {
+                    HStack(spacing: 4) {
+                        if connected && !messages.isEmpty {
+                            Button { request?.cancel(); request = nil; messages = []; error = nil } label: { Image(systemName: "square.and.pencil") }
+                                .accessibilityLabel(tr("New conversation"))
+                        }
+                        NavigationLink { CoachMemoryView() } label: {
+                            HStack(spacing: 6) {
+                                Text("Memory").font(.system(size: 15, weight: .medium))
+                                Image(systemName: "lightbulb")
+                            }
+                        }
+                    }
+                    .tint(.wText)
                 }
             }
         }
     }
 
+    /// The opening's reply chips: white pills you can scroll sideways.
+    private var replyChips: some View {
+        ScrollView(.horizontal, showsIndicators: false) {
+            HStack(spacing: 8) {
+                ForEach(openingChips, id: \.self) { chip in
+                    Button { send(tr(openingSentence, tr(chip).lowercased())) } label: {
+                        Text(tr(chip)).font(.system(size: 15, weight: .medium)).foregroundStyle(.black)
+                            .padding(.horizontal, 16).frame(height: 40)
+                            .background(Color.white, in: Capsule())
+                    }
+                    .buttonStyle(.plain)
+                }
+            }
+            .padding(.horizontal, 16)
+        }
+    }
+
     private var inputBar: some View {
-        HStack(spacing: Spacing.xs) {
-            TextField("Ask about your health", text: $draft, axis: .vertical)
+        HStack(spacing: 8) {
+            TextField("Ask Wateen anything", text: $draft, axis: .vertical)
                 .lineLimit(1...4)
                 .focused($focused)
-                .padding(.horizontal, Spacing.m)
-                .padding(.vertical, 10)
-                .frame(minHeight: 44)
-                .modifier(GlassCapsule())
+                .font(.system(size: 16))
             if !thinking && draft.isEmpty {
                 Button {
                     if dictation.listening { dictation.stop() } else { dictation.text = ""; dictation.start() }
                 } label: {
-                    Image(systemName: dictation.listening ? "waveform" : "mic.fill")
-                        .font(.body.weight(.bold))
-                        .foregroundStyle(dictation.listening ? Palette.onInk : Palette.textPrimary)
-                        .frame(width: 44, height: 44)
-                        .background(dictation.listening ? Palette.ai : Palette.raised, in: Circle())
+                    Image(systemName: dictation.listening ? "waveform" : "mic")
+                        .font(.system(size: 18, weight: .medium))
+                        .foregroundStyle(dictation.listening ? Palette.ai : Palette.textPrimary)
+                        .frame(width: 40, height: 40)
                         .symbolEffect(.variableColor, isActive: dictation.listening)
                 }
                 .accessibilityLabel(tr(dictation.listening ? "Stop listening" : "Talk"))
             }
             if thinking {
                 Button { request?.cancel() } label: {
-                    Image(systemName: "stop.fill")
-                        .font(.body.weight(.bold))
-                        .foregroundStyle(Palette.onInk)
-                        .frame(width: 44, height: 44)
-                        .background(Palette.ink, in: Circle())
+                    Image(systemName: "stop.fill").font(.system(size: 15, weight: .bold)).foregroundStyle(.black)
+                        .frame(width: 36, height: 36).background(Color.white, in: Circle())
                 }
                 .accessibilityLabel(tr("Stop"))
-            } else {
+            } else if !draft.isEmpty {
                 Button { send(draft) } label: {
-                    Image(systemName: "arrow.up")
-                        .font(.body.weight(.bold))
-                        .foregroundStyle(canSend ? Palette.onInk : Palette.textTertiary)
-                        .frame(width: 44, height: 44)
-                        .background(canSend ? Palette.ink : Palette.raised, in: Circle())
+                    Image(systemName: "arrow.up").font(.system(size: 15, weight: .bold))
+                        .foregroundStyle(canSend ? .black : Palette.textTertiary)
+                        .frame(width: 36, height: 36).background(canSend ? Color.white : Palette.raised, in: Circle())
                 }
                 .disabled(!canSend)
                 .accessibilityLabel(tr("Send"))
             }
         }
+        .padding(.leading, 16).padding(.trailing, 6).padding(.vertical, 6)
+        .frame(minHeight: 54)
+        .background(Color(light: 0xFFFFFF, dark: 0x15161C), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous)
+            .stroke(LinearGradient(colors: [Color(hex: 0x7B6CF6), Color(hex: 0x4FA3F7)], startPoint: .leading, endPoint: .trailing), lineWidth: 1.5))
     }
 
     /// Claude, ChatGPT or Gemini by name; for "Other", a friendly name from the
@@ -283,17 +325,19 @@ struct CoachBubble: View {
         let mine = message.role == .user
         HStack {
             if mine { Spacer(minLength: 48) }
-            VStack(alignment: .leading, spacing: 4) {
-            Text(verbatim: message.text.displayDigits)
-                .font(.subheadline)
-                .foregroundStyle(mine ? Palette.onInk : Palette.textPrimary)
-                .textSelection(.enabled)
-                .padding(.horizontal, 14)
-                .padding(.vertical, 10)
-                .background(mine ? Palette.ink : Palette.surface,
-                            in: RoundedRectangle(cornerRadius: 18, style: .continuous))
-                if !mine {
-                    HStack(spacing: Spacing.m) {
+            VStack(alignment: .leading, spacing: 10) {
+                if mine {
+                    Text(verbatim: message.text.displayDigits)
+                        .font(.system(size: 16)).foregroundStyle(.wText)
+                        .textSelection(.enabled)
+                        .padding(.horizontal, 16).padding(.vertical, 11)
+                        .background(Palette.textPrimary.opacity(0.12), in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+                } else {
+                    Text(verbatim: message.text.displayDigits)
+                        .font(.system(size: 17)).lineSpacing(5).foregroundStyle(.wText)
+                        .textSelection(.enabled)
+                        .fixedSize(horizontal: false, vertical: true)
+                    HStack(spacing: 20) {
                         Button { UIPasteboard.general.string = message.text } label: { Image(systemName: "doc.on.doc") }
                             .accessibilityLabel(tr("Copy"))
                         Button { CoachFeedback.rate(message, good: true) } label: { Image(systemName: "hand.thumbsup") }
@@ -301,17 +345,16 @@ struct CoachBubble: View {
                         Button { CoachFeedback.rate(message, good: false) } label: { Image(systemName: "hand.thumbsdown") }
                             .accessibilityLabel(tr("Bad answer"))
                     }
-                    .font(.caption)
-                    .foregroundStyle(.wText3)
+                    .font(.system(size: 15))
+                    .foregroundStyle(.wText2)
                     .buttonStyle(.plain)
-                    .padding(.leading, 6)
-                }
-                if !mine && message.text.hasForeignScript {
-                    Label("This model mixed in another language. For better Arabic, pick another model in Settings > AI.", systemImage: "character.bubble")
-                        .font(.caption).foregroundStyle(Palette.caution)
+                    if message.text.hasForeignScript {
+                        Label("This model mixed in another language. For better Arabic, pick another model in Settings > AI.", systemImage: "character.bubble")
+                            .font(.caption).foregroundStyle(Palette.caution)
+                    }
                 }
             }
-            if !mine { Spacer(minLength: 24) }
+            if !mine { Spacer(minLength: 0) }
         }
     }
 }
