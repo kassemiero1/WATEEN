@@ -279,7 +279,7 @@ struct SleepView: View {
     private func contributorRow(_ title: String, symbol: String, value: Double?, level: SleepLevel?) -> some View {
         HStack(spacing: 10) {
             Image(systemName: symbol).font(.w(16)).foregroundStyle(.wText2).frame(width: 24)
-            Text(tr(title)).homeCaps(11.3).lineLimit(1).minimumScaleFactor(0.75)
+            Text(tr(title)).homeCaps(10.3).lineLimit(1).minimumScaleFactor(0.75)
             Spacer(minLength: 8)
             LevelBars(level: level)
             Text(value.map { Fmt.percent($0) } ?? "—").font(.wNum(22, .bold)).monospacedDigit()

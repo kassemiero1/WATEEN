@@ -129,7 +129,7 @@ private struct PageCoachModifier: ViewModifier {
             .modifier(CompactOnScroll(compact: $compact))
             .safeAreaInset(edge: .bottom) {
                 if bar {
-                    CoachPill(text: page.teaser, compact: compact) { open = true }
+                    CoachPill(text: page.teaser, compact: compact || page != .stress) { open = true }
                         .padding(.horizontal, Spacing.gutter)
                         .padding(.bottom, Spacing.xs)
                 }

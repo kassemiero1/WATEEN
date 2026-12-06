@@ -128,16 +128,16 @@ struct RecoveryView: View {
                      fmt: @escaping (Double) -> String) -> some View {
         HStack(spacing: 12) {
             Image(systemName: symbol).font(.w(16)).foregroundStyle(.wText2).frame(width: 24)
-            Text(tr(title)).homeCaps(11.3).lineLimit(1).minimumScaleFactor(0.75)
+            Text(tr(title)).homeCaps(10.3).lineLimit(1).minimumScaleFactor(0.75)
             Spacer(minLength: 8)
             if let value {
                 VersusValue.make(value, avg, higherIsBetter: higherIsBetter, step: step, fmt: fmt)
-                    .scaleEffect(0.8, anchor: .trailing)
+                    .scaleEffect(0.7, anchor: .trailing)
             } else {
                 Text("—").font(.w(24, .bold)).foregroundStyle(.wText3)
             }
         }
-        .frame(height: 76)
+        .frame(height: 66)
         .accessibilityElement(children: .combine)
     }
 
