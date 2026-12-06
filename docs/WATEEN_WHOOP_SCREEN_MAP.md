@@ -136,7 +136,8 @@ Still open: Nutrition and Lab restyle (Wateen-only screens), VO₂ max as a Tren
 
 ## 11. Gaps in the references (cannot be exact yet)
 - Covered now (5 Dec screenshots): Recovery top to bottom with Weekly Trends; Sleep detail top to bottom with all info sheets and 8 Weekly Trends; Stress Monitor in full and its article.
-- Still no reference anywhere in the library, recordings or uploads: **Strain detail page** (tap the Strain ring); the 2nd and 3rd pages of the Sleep ring pager; Trend view metric picker sheet; a breathing exercise in progress; Stress Monitor settings (gear); one article/video page. More tab and Humans are not needed (Wateen's dock differs).
+- Settled by Mazen, 6 Dec: the Strain page is covered (IMG_6644-6661 and the 6 Dec strain set); the Sleep ring has **no** pager, it only shows how well you slept; the Stress Monitor gear opens **Notifications** (Daily stress summary … Device off-body, X to close).
+- Still no reference: a breathing exercise in progress; the Trend view metric picker sheet. More tab and Humans are not needed (Wateen's dock differs).
 - Library list: `quality-reports/missing-and-unreadable.md`. Each of these is built from the closest evidenced pattern and marked "not exact" until screenshots arrive.
 
 ---

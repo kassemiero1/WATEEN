@@ -644,36 +644,24 @@ private struct HowCard: View {
 
 // MARK: - Settings (the gear)
 
+/// WHOOP's Stress Monitor gear opens NOTIFICATIONS with an X (Mazen's screenshot, 6 Dec 2026).
+/// Wateen adds one line at the bottom to bring back How it works once it was hidden.
 struct StressSettingsSheet: View {
-    @ObservedObject private var insights = BandInsights.shared
-    @AppStorage(StressSummary.key) private var eveningSummary = false
     @AppStorage("stress.howItWorksHidden") private var howHidden = false
-    @Environment(\.dismiss) private var dismiss
 
     var body: some View {
         NavigationStack {
-            List {
-                Toggle(isOn: $eveningSummary) {
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text("Evening summary").font(.subheadline.weight(.semibold))
-                        Text("A notification at 9 PM with today's time in high stress.").font(.caption).foregroundStyle(.wText2)
+            NotificationsView(modal: true) {
+                if howHidden {
+                    Button { howHidden = false } label: {
+                        Text("Show How it works again").homeCaps(12).frame(maxWidth: .infinity, minHeight: 44)
+                            .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).stroke(Palette.textPrimary.opacity(0.35), lineWidth: 1.5))
+                            .contentShape(Rectangle())
                     }
+                    .buttonStyle(.plain)
                 }
-                .tint(Palette.ai)
-                .onChange(of: eveningSummary) { _, on in
-                    if on { Task { _ = try? await UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound]) } }
-                    StressSummary.scheduleIfNeeded(insights.stress)
-                }
-                Toggle(isOn: Binding(get: { !howHidden }, set: { howHidden = !$0 })) {
-                    Text("Show How it works").font(.subheadline.weight(.semibold))
-                }
-                .tint(Palette.ai)
             }
-            .navigationTitle(tr("Stress settings"))
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar { ToolbarItem(placement: .topBarTrailing) { Button(tr("Done")) { dismiss() } } }
         }
-        .presentationDetents([.medium])
     }
 }
 
