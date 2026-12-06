@@ -128,6 +128,7 @@ struct SettingsView: View {
             Section {
                 NavigationLink { TodayLayoutView() } label: { Label(tr("Customise Today"), systemImage: "rectangle.3.group") }
                 NavigationLink { SleepGoalView() } label: { Label(tr("Sleep goal and wake times"), systemImage: "bed.double") }
+                NavigationLink { HideMetricsView() } label: { Label(tr("Hide metrics"), systemImage: "eye.slash") }
                 NavigationLink { HeartZonesView() } label: { Label(tr("Heart rate zones"), systemImage: "heart.text.square") }
                 NavigationLink { BandAlertsView() } label: { Label { Text(tr("Band alerts")) } icon: { Image(systemName: "waveform").accessibilityHidden(true) } }
                 NavigationLink { CoachMemoryView() } label: { Label { Text(tr("What Coach remembers")) } icon: { Image(systemName: "brain").accessibilityHidden(true) } }

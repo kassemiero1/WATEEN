@@ -80,10 +80,11 @@ final class ArabicAuditTests: XCTestCase {
         ("intro-sv", ["-wateen.ui.screen", "intro-sv"]),
         ("tip-strain", ["-wateen.ui.screen", "strain", "-wateen.ui.tips", "1"]),
         ("bandAlerts", ["-wateen.ui.screen", "bandAlerts"]),
+        ("hideMetrics", ["-wateen.ui.screen", "hideMetrics"]),
     ]
 
     /// Screens shot all the way down in dark too (WHOOP is dark; these get side-by-sides).
-    static let darkAll: Set<String> = ["stress", "stressInfo", "stressSettings", "stressTrends", "intro-sm"]
+    static let darkAll: Set<String> = ["hideMetrics", "stress", "stressInfo", "stressSettings", "stressTrends", "intro-sm"]
 
     /// Latin words that may stay in Arabic UI: brands, product names, codes.
     static let allowed: Set<String> = [

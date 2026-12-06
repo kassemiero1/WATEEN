@@ -47,7 +47,8 @@ enum MorningSummary {
         UserDefaults.standard.set(stamp, forKey: lastNotifiedKey)
         let c = UNMutableNotificationContent()
         c.title = tr("Recovery ready")
-        c.body = sentence(score: recovery.score, level: recovery.level, asleep: night.asleepMinutes)
+        c.body = HiddenMetrics.recoverySleep ? tr("Open Wateen to see how you slept and recovered.")
+            : sentence(score: recovery.score, level: recovery.level, asleep: night.asleepMinutes)
         c.sound = nil
         UNUserNotificationCenter.current().add(UNNotificationRequest(identifier: "recovery.ready", content: c, trigger: nil))
     }

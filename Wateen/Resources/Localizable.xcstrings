@@ -27021,6 +27021,96 @@
           }
         }
       }
+    },
+    "Hide metrics": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "إخفاء المقاييس"
+          }
+        }
+      }
+    },
+    "Hide recovery & sleep": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "إخفاء التعافي والنوم"
+          }
+        }
+      }
+    },
+    "Hide weight & body composition": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "إخفاء الوزن وتكوين الجسم"
+          }
+        }
+      }
+    },
+    "Hide Wateen Age": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "إخفاء عمر وتين"
+          }
+        }
+      }
+    },
+    "This setting hides your Recovery, Sleep score and the sleep metrics on My Dashboard from Home, so a low number doesn't set your expectations on a day you need to perform. You can still open them from the Health tab.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يخفي هذا الإعداد تعافيك ونتيجة نومك ومقاييس النوم في لوحتي من الرئيسية، حتى لا يحدد رقم منخفض توقعاتك في يوم تحتاج فيه أن تعطي أفضل ما عندك. تقدر تفتحها من تبويب الصحة."
+          }
+        }
+      }
+    },
+    "This setting hides your Weight from Home.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يخفي هذا الإعداد وزنك من الرئيسية."
+          }
+        }
+      }
+    },
+    "This setting hides your Wateen Age and pace of aging. Its card leaves the Health tab.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يخفي هذا الإعداد عمر وتين وسرعة التقدم في العمر، وتختفي بطاقته من تبويب الصحة."
+          }
+        }
+      }
+    },
+    "Hidden": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مخفي"
+          }
+        }
+      }
+    },
+    "Open Wateen to see how you slept and recovered.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "افتح وتين لتعرف كيف نمت وكيف تعافيت."
+          }
+        }
+      }
     }
   }
 }

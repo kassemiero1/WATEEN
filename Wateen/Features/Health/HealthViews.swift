@@ -29,6 +29,7 @@ enum HealthRoute: Hashable {
 struct HealthView: View {
     @AppStorage(SettingsKey.featureCycle) private var cycle = false
     @AppStorage(SettingsKey.sex) private var sex: Sex = .unset
+    @AppStorage(HiddenMetrics.ageKey) private var hideAge = false
     @ObservedObject private var insights = BandInsights.shared
     @State private var calibrationNights = 21
 
@@ -118,7 +119,7 @@ struct HealthView: View {
                 .buttonStyle(.plain)
             }
 
-            WateenAgeCard()
+            if !hideAge { WateenAgeCard() }
 
             NavigationLink(value: HealthRoute.band) { BandStatusRow() }
                 .buttonStyle(.plain)

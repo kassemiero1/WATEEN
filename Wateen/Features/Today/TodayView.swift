@@ -49,6 +49,8 @@ private struct TodayContent: View {
     @AppStorage(TodaySection.fuel.key) private var hideFuel = false
     @AppStorage(TodaySection.timeline.key) private var hideTimeline = true
     @AppStorage(DashStore.key) private var dashRaw = ""
+    @AppStorage(HiddenMetrics.recoveryKey) private var hideRecovery = false
+    @AppStorage(HiddenMetrics.weightKey) private var hideWeight = false
     @State private var showMeal = false
     @State private var showCaffeine = false
     @State private var showJournal = false
@@ -138,7 +140,7 @@ private struct TodayContent: View {
                     }
                     .padding(.top, 26)
                     VStack(spacing: 14) {
-                        ForEach(DashStore.metrics) { m in
+                        ForEach(DashStore.metrics.filter { !HiddenMetrics.hides($0, recoverySleep: hideRecovery, weight: hideWeight) }) { m in
                             switch m {
                             case .stressChart: NavigationLink(value: HealthRoute.stress) { StressHomeCard() }.buttonStyle(.plain)
                             case .strainRecoveryChart: NavigationLink(value: HealthRoute.strain) { StrainRecoveryHomeCard() }.buttonStyle(.plain)
@@ -361,7 +363,7 @@ private struct TodayContent: View {
                 WCardHeader(title: "Today's briefing", chevron: false)
                 Text(tr(briefingLine)).font(.system(size: 15, weight: .semibold)).foregroundStyle(.wText)
                     .fixedSize(horizontal: false, vertical: true)
-                if let r = insights.recovery {
+                if let r = insights.recovery, !hideRecovery {
                     evidence(.estimate, tr("Recovery %lld%%.", r.score) + " " + tr(r.hrvZ >= 0 ? "HRV is above your baseline." : "HRV is below your baseline.") + " " + tr(r.rhrZ <= 0 ? "Resting heart rate is at or below it." : "Resting heart rate is above it."),
                              note: tempNote(r))
                 }
@@ -492,23 +494,35 @@ private struct TodayContent: View {
         let target = recovery.map { StrainPlanner.target(recovery: $0) }
         return HStack(alignment: .top, spacing: 0) {
             ringLink(.sleep, title: "Sleep") {
+                if hideRecovery { hiddenDial } else {
                 WDial(progress: sleepPct.map { Double($0) / 100 }, color: Palette.sleep, size: 82, lineWidth: 6) {
                     DialNumber(value: sleepPct.map(String.init), unit: "%", size: 27)
                 }
+                }
             }
             ringLink(.recovery, title: "Recovery") {
+                if hideRecovery { hiddenDial } else {
                 WDial(progress: recovery.map { Double($0) / 100 }, color: recovery.map { Palette.recovery(score: $0) } ?? Palette.recoveryHigh,
                       size: 82, lineWidth: 6) {
                     DialNumber(value: recovery.map(String.init), unit: "%", size: 27)
                 }
+                }
             }
             ringLink(.strain, title: "Strain") {
                 WDial(progress: strain.map { $0 / 21 }, color: Palette.activity, size: 82, lineWidth: 6,
-                      band: target.map { ($0.lowerBound / 21)...($0.upperBound / 21) },
-                      tick: target.map { ($0.lowerBound + $0.upperBound) / 2 / 21 }) {
+                      band: hideRecovery ? nil : target.map { ($0.lowerBound / 21)...($0.upperBound / 21) },
+                      tick: hideRecovery ? nil : target.map { ($0.lowerBound + $0.upperBound) / 2 / 21 }) {
                     DialNumber(value: strain.map { Fmt.decimal($0) }, size: 27)
                 }
             }
+        }
+    }
+
+    /// A ring with its number hidden (Settings > Hide metrics).
+    private var hiddenDial: some View {
+        WDial(progress: nil, color: Palette.textTertiary, size: 82, lineWidth: 6) {
+            Image(systemName: "eye.slash").font(.system(size: 20, weight: .medium)).foregroundStyle(.wText3)
+                .accessibilityLabel(tr("Hidden"))
         }
     }
 
@@ -547,8 +561,8 @@ private struct TodayContent: View {
         let recovery = insights.recovery?.score
         let strain = insights.strain?.strain
         return HStack(spacing: 0) {
-            stickyItem(.sleep, "Sleep", sleepPct.map { Double($0) / 100 }, Palette.sleep)
-            stickyItem(.recovery, "Recovery", recovery.map { Double($0) / 100 }, recovery.map { Palette.recovery(score: $0) } ?? Palette.recoveryHigh)
+            stickyItem(.sleep, "Sleep", hideRecovery ? nil : sleepPct.map { Double($0) / 100 }, Palette.sleep)
+            stickyItem(.recovery, "Recovery", hideRecovery ? nil : recovery.map { Double($0) / 100 }, recovery.map { Palette.recovery(score: $0) } ?? Palette.recoveryHigh)
             stickyItem(.strain, "Strain", strain.map { $0 / 21 }, Palette.activity)
         }
         .padding(.leading, 16).padding(.trailing, 40)
