@@ -54,10 +54,10 @@ struct AppSettingsView: View {
             VStack(spacing: 12) {
                 SettingsRow(title: "Activity settings", detail: "Heart rate zones", symbol: "figure.run") { HeartZonesView() }
                 SettingsRow(title: "AI settings", detail: aiConnected ? AIStore.provider.title : "Not connected", symbol: "sparkles") { AISettingsView() }
-                SettingsRow(title: "Data export", symbol: "square.and.arrow.up") { SettingsForm(page: .export) }
+                SettingsRow(title: "Data export", symbol: "square.and.arrow.up") { DataExportView() }
                 SettingsRow(title: "Integrations", detail: "WHOOP, Apple Health, Claude", symbol: "arrow.triangle.2.circlepath") { SettingsForm(page: .integrations) }
                 SettingsRow(title: "Journal", symbol: "book.closed") { JournalSettingsView() }
-                SettingsRow(title: "Notifications", symbol: "bell") { SettingsForm(page: .notifications) }
+                SettingsRow(title: "Notifications", symbol: "bell") { NotificationsView() }
                 SettingsRow(title: "Language preferences", symbol: "globe") { SettingsForm(page: .language) }
                 SettingsRow(title: "Hormonal insights", symbol: "calendar") { SettingsForm(page: .hormonal) }
                 SettingsRow(title: "Hide metrics", symbol: "eye.slash") { HideMetricsView() }
@@ -112,7 +112,7 @@ struct PrivacySettingsView: View {
                     .font(.system(size: 15)).foregroundStyle(.wText2).fixedSize(horizontal: false, vertical: true)
                 SettingsRow(title: "What Coach remembers", symbol: "brain") { CoachMemoryView() }.padding(.top, 8)
                 SettingsRow(title: "AI settings", symbol: "sparkles") { AISettingsView() }
-                SettingsRow(title: "Data export", symbol: "square.and.arrow.up") { SettingsForm(page: .export) }
+                SettingsRow(title: "Data export", symbol: "square.and.arrow.up") { DataExportView() }
             }
             .padding(20)
         }

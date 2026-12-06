@@ -29431,6 +29431,76 @@
           }
         }
       }
+    },
+    "A reminder 30 minutes before the bedtime in your Sleep planner.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تذكير قبل وقت النوم في مخطط النوم بـ 30 دقيقة."
+          }
+        }
+      }
+    },
+    "A silent notification when the band is connected but hasn't felt your pulse for 30 minutes.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "إشعار صامت لما يكون السوار متصل بس ما حسّ بنبضك 30 دقيقة."
+          }
+        }
+      }
+    },
+    "Export Wateen data": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تصدير بيانات وتين"
+          }
+        }
+      }
+    },
+    "Export your Sleep, Recovery, Strain, activities, journal and lab results as CSV files you can open in a spreadsheet. This is your data: it goes only where you send it.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "صدّر نومك واستشفاءك وجهدك وأنشطتك ويومياتك ونتائج تحاليلك كملفات CSV تفتحها في جدول بيانات. هذي بياناتك: ما تروح إلا للمكان اللي ترسلها له."
+          }
+        }
+      }
+    },
+    "Create export": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أنشئ التصدير"
+          }
+        }
+      }
+    },
+    "Backup and restore": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "النسخ الاحتياطي والاستعادة"
+          }
+        }
+      }
+    },
+    "Everything in one file": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "كل شيء في ملف واحد"
+          }
+        }
+      }
     }
   }
 }

@@ -8,7 +8,7 @@ struct SettingsForm: View {
     enum Page: String {
         case account = "My account", integrations = "Integrations", notifications = "Notifications", language = "Language preferences"
         case export = "Data export", personalise = "Appearance and Today", nutrition = "Nutrition goals", ramadan = "Ramadan and Hijri"
-        case about = "About", hormonal = "Hormonal insights"
+        case about = "About", hormonal = "Hormonal insights", backup = "Backup and restore"
     }
     let page: Page
     @Environment(\.dismiss) private var dismiss
@@ -169,6 +169,8 @@ struct SettingsForm: View {
                 } header: { Text("Export") } footer: {
                     Text("Sleep, days, activities and lab results as CSV files for a spreadsheet.")
                 }
+                BackupSection()
+            case .backup:
                 BackupSection()
             case .personalise:
                 Section {
