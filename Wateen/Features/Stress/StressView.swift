@@ -54,7 +54,7 @@ enum StressPart: String, CaseIterable, Identifiable, Sendable {
     var about: String {
         switch self {
         case .total: "Stress through the whole day, sleep and activities included."
-        case .nonActivity: "Stress outside workouts and sleep."
+        case .nonActivity: "Stress outside sleep and activities, the ones the band finds and the ones you log."
         case .sleep: "Stress while you slept."
         }
     }
@@ -102,6 +102,8 @@ enum StressLoader {
         let female: Bool
         let zones: HeartZones?
         let nights: [SleepNight]
+        /// Activities you logged or recorded (workouts, Strength Trainer sessions).
+        var logged: [ClosedRange<Date>] = []
     }
 
     @MainActor static func inputs() -> Inputs? {
@@ -109,7 +111,8 @@ enum StressLoader {
         guard let ln = i.baseline.lnRMSSD?.mean else { return nil }
         return Inputs(restingHR: i.baseline.restingHR?.mean ?? i.night?.restingHR ?? 60, lnRMSSD: ln, age: SettingsKey.age,
                       female: (UserDefaults.standard.string(forKey: SettingsKey.sex) ?? "") == Sex.woman.rawValue,
-                      zones: i.zones, nights: BandStore.shared.nights().filter { !$0.isImported })
+                      zones: i.zones, nights: BandStore.shared.nights().filter { !$0.isImported },
+                      logged: ActivityStore.manual.filter { $0.minutes > 0 }.map { $0.start...$0.start.addingTimeInterval($0.minutes * 60) })
     }
 
     /// Reads the band's records for one stretch. Call off the main thread.
@@ -119,8 +122,10 @@ enum StressLoader {
         guard !epochs.isEmpty else { return s }
         s.points = StressMonitor.day(epochs, restingHR: x.restingHR, baselineLnRMSSD: x.lnRMSSD).points
         s.sleep = x.nights.filter { $0.outOfBed > start && $0.inBed < end }.map { $0.inBed...$0.outOfBed }
+        // Non-activity stress leaves out both the workouts the band found and the ones you logged.
         s.activity = WorkoutDetector.detect(epochs, restingHR: x.restingHR, age: x.age, female: x.female, zones: x.zones)
             .map { $0.start...$0.end }
+            + x.logged.filter { $0.upperBound > start && $0.lowerBound < end }
         return s
     }
 
