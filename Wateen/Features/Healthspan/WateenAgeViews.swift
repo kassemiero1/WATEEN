@@ -127,7 +127,7 @@ private struct AgeHero: View {
         VStack(alignment: .leading, spacing: 6) {
             HStack(alignment: .firstTextBaseline, spacing: 6) {
                 Text(Fmt.decimal(result.age).displayDigits)
-                    .font(.wNum(compact ? 52 : 60, .bold, design: .rounded)).monospacedDigit()
+                    .font(.wNum(compact ? 52 : 60, .bold)).monospacedDigit()
                     .foregroundStyle(CategoryGradient.horizontal(CategoryGradient.ai))
                 Text(compact ? tr("years") : tr("± %@ years", Fmt.decimal(result.range)))
                     .font(.w(.headline)).foregroundStyle(.wText2)
@@ -273,7 +273,7 @@ private struct VO2Summary: View {
                     ClaimChip(kind: .estimate)
                 }
                 HStack(alignment: .firstTextBaseline, spacing: 6) {
-                    Text(Fmt.number(vo2.value.rounded()).displayDigits).font(.wNum(40, .bold, design: .rounded))
+                    Text(Fmt.number(vo2.value.rounded()).displayDigits).font(.wNum(40, .bold))
                         .foregroundStyle(.wStrain).monospacedDigit()
                     Text(tr("± %@ mL/kg/min", Fmt.number(vo2.error.rounded()))).font(.w(.subheadline)).foregroundStyle(.wText2)
                 }
@@ -490,7 +490,7 @@ struct WateenAgeDetailView: View {
                 }
                 if let v = model.vo2 {
                     HStack(alignment: .firstTextBaseline, spacing: 6) {
-                        Text(Fmt.decimal(v.value).displayDigits).font(.wNum(40, .bold, design: .rounded))
+                        Text(Fmt.decimal(v.value).displayDigits).font(.wNum(40, .bold))
                             .foregroundStyle(.wStrain).monospacedDigit()
                         Text(tr("± %@ mL/kg/min", Fmt.number(v.error.rounded()))).font(.w(.subheadline)).foregroundStyle(.wText2)
                     }

@@ -194,7 +194,7 @@ struct LiveWorkoutView: View {
         ScrollView {
             VStack(spacing: Spacing.m) {
                 Text(Duration.seconds(rec.elapsed).formatted(.time(pattern: .hourMinuteSecond)).displayDigits)
-                    .font(.wNum(56, .bold, design: .rounded)).monospacedDigit()
+                    .font(.wNum(56, .bold)).monospacedDigit()
                     .foregroundStyle(.wText)
                     .contentTransition(.numericText())
                 HStack(spacing: Spacing.xs) {
