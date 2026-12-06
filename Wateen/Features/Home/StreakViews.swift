@@ -9,13 +9,15 @@ private let streakArticle = URL(string: "https://www.whoop.com/thelocker/daily-w
 /// Top-bar pill: flame and the current streak.
 struct StreakPill: View {
     @ObservedObject private var ach = Achievements.shared
+    /// Without its own capsule, for Home where it shares one with the profile picture.
+    var bare = false
     var body: some View {
         HStack(spacing: 4) {
             Flame(size: 15, lit: ach.streak > 0)
             Text("\(ach.streak)".displayDigits).font(.system(size: 15, weight: .bold)).monospacedDigit().foregroundStyle(.wText)
         }
-        .padding(.horizontal, 10).frame(height: 32)
-        .background(Palette.textPrimary.opacity(0.08), in: Capsule())
+        .padding(.horizontal, bare ? 0 : 10).frame(height: 32)
+        .background(bare ? Color.clear : Palette.textPrimary.opacity(0.08), in: Capsule())
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(tr("Day streak, %lld days", ach.streak))
     }

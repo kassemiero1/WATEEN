@@ -24011,6 +24011,116 @@
           }
         }
       }
+    },
+    "RHR": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "نبض الراحة"
+          }
+        }
+      }
+    },
+    "rpm": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "نفس/د"
+          }
+        }
+      }
+    },
+    "Blood oxygen (SpO₂)": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أكسجين الدم (SpO₂)"
+          }
+        }
+      }
+    },
+    "Skin temp (from baseline)": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "حرارة الجلد (عن معدلك)"
+          }
+        }
+      }
+    },
+    "Wear your band to sleep %lld more nights to calibrate.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "نَم بالسوار %lld ليالي زيادة عشان تكتمل المعايرة."
+          }
+        }
+      }
+    },
+    "Above range": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "فوق نطاقك"
+          }
+        }
+      }
+    },
+    "Below range": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تحت نطاقك"
+          }
+        }
+      }
+    },
+    "Calibrating range": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "نطاقك قيد المعايرة"
+          }
+        }
+      }
+    },
+    "Not from the band": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "السوار ما يقيسه"
+          }
+        }
+      }
+    },
+    "Health report": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تقرير صحي"
+          }
+        }
+      }
+    },
+    "%lld outside range": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld خارج نطاقك"
+          }
+        }
+      }
     }
   }
 }

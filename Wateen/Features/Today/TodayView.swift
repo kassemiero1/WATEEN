@@ -246,15 +246,22 @@ private struct TodayContent: View {
     private var topBar: some View {
         ZStack {
         HStack(spacing: 8) {
-            Menu {
-                Button(tr("Profile"), systemImage: "person.crop.circle") { showProfile = true }
-                Button(tr("Settings"), systemImage: "gearshape") { showSettings = true }
-            } label: {
-                Image(systemName: "person.crop.circle.fill").font(.system(size: 26)).foregroundStyle(.wText2)
-                    .frame(width: 34, height: 34)
+            // WHOOP (IMG_6380): the profile picture sits inside the left end of the streak pill.
+            HStack(spacing: 0) {
+                Menu {
+                    Button(tr("Profile"), systemImage: "person.crop.circle") { showProfile = true }
+                    Button(tr("Settings"), systemImage: "gearshape") { showSettings = true }
+                } label: {
+                    Image(systemName: "person.fill").font(.system(size: 13)).foregroundStyle(.wText2)
+                        .frame(width: 28, height: 28)
+                        .background(Color(light: 0xD3D7DA, dark: 0x0B0C0D), in: Circle())
+                }
+                .accessibilityLabel(tr("Profile and settings"))
+                Button { showStreak = true } label: { StreakPill(bare: true).padding(.leading, 8).padding(.trailing, 12).frame(height: 32) }
+                    .buttonStyle(.plain)
             }
-            .accessibilityLabel(tr("Profile and settings"))
-            Button { showStreak = true } label: { StreakPill() }.buttonStyle(.plain)
+            .padding(.leading, 2)
+            .background(Palette.textPrimary.opacity(0.08), in: Capsule())
             Spacer(minLength: 4)
             batteryView
         }
@@ -571,14 +578,12 @@ private struct TodayContent: View {
         return NavigationLink(value: HealthRoute.vitals) {
             halfCard(title: "Health monitor") {
                 if let v {
-                    Image(systemName: v.inRange == v.total ? "checkmark" : "exclamationmark")
-                        .font(.system(size: 11, weight: .heavy)).foregroundStyle(.black)
+                    // Same status square as WHOOP's "Calibrating", with the dot coloured by the result.
+                    Circle().fill(v.inRange == v.total ? Palette.recoveryHigh : Palette.caution).frame(width: 7, height: 7)
                         .frame(width: 24, height: 24)
-                        .background(v.inRange == v.total ? Palette.recoveryHigh : Palette.caution, in: RoundedRectangle(cornerRadius: 6))
-                    VStack(alignment: .leading, spacing: 0) {
-                        Text("\(v.inRange)/\(v.total)".displayDigits).font(.system(size: 15, weight: .bold)).foregroundStyle(.wText)
-                        Text(v.inRange == v.total ? tr("Within range") : tr("Outside range")).font(.system(size: 13)).foregroundStyle(.wText2)
-                    }
+                        .background(Color(light: 0xE2E5E8, dark: 0x45494D), in: RoundedRectangle(cornerRadius: 6))
+                    Text(v.inRange == v.total ? tr("Within range") : tr("%lld outside range", v.total - v.inRange))
+                        .font(.system(size: 15)).foregroundStyle(.wText2).lineLimit(1).minimumScaleFactor(0.8)
                 } else {
                     Circle().fill(Palette.textSecondary).frame(width: 7, height: 7)
                         .frame(width: 24, height: 24)
