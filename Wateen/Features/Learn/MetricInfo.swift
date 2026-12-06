@@ -454,7 +454,7 @@ struct MetricInfoSheet: View {
 
                     if !links.isEmpty {
                         Text("More from Whoop").trackedCaps(12, color: Palette.textSecondary).padding(.top, 18)
-                        linkList(links.map { ($0.title, $0.url) })
+                        linkList(links.map { (tr($0.title), $0.url) })
                     }
                     Text("Sources").trackedCaps(12, color: Palette.textSecondary).padding(.top, 14)
                     VStack(alignment: .leading, spacing: 10) {
@@ -513,7 +513,7 @@ struct MetricInfoSheet: View {
             .frame(width: 112, height: 70)
             VStack(alignment: .leading, spacing: 3) {
                 Text("Video · Whoop").trackedCaps(10, color: Palette.textSecondary)
-                Text(v.title).font(.system(size: 15, weight: .semibold)).foregroundStyle(.wText).lineLimit(2)
+                Text(tr(v.title)).font(.system(size: 15, weight: .semibold)).foregroundStyle(.wText).lineLimit(2)
                 HStack(spacing: 4) { Text("Opens on whoop.com"); Image(systemName: "arrow.up.forward") }
                     .font(.system(size: 12)).foregroundStyle(Palette.brand)
             }

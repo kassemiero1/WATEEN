@@ -20877,7 +20877,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "اللبس اليومي يعطيك نوم وحركة وصحة أفضل"
+            "value": "اللبس اليومي يفتح لك نومًا ونشاطًا وصحة أفضل"
           }
         }
       }
@@ -20957,7 +20957,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "قدّر VO2 max حقك"
+            "value": "قدّر أقصى استهلاك للأكسجين لديك"
           }
         }
       }
@@ -21347,7 +21347,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "كيف يساعدك Healthspan تعيش أطول بصحة"
+            "value": "كيف يساعدك مقياس العمر الصحي على إطالة عمرك"
           }
         }
       }
@@ -21937,7 +21937,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "يفتح على whoop.com"
+            "value": "يفتح على موقع WHOOP"
           }
         }
       }
@@ -22067,7 +22067,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "بودكاست: يوميات Whoop"
+            "value": "بودكاست: يوميات WHOOP"
           }
         }
       }
@@ -26598,6 +26598,376 @@
           "stringUnit": {
             "state": "translated",
             "value": "أي الأنشطة تُحسب ضمن وقت تمارين القوة؟"
+          }
+        }
+      }
+    },
+    "10 Whoop features you need to know": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "10 ميزات في WHOOP يلزمك تعرفها"
+          }
+        }
+      }
+    },
+    "4 Strength Training Myths Science Says to Stop Believing": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "4 خرافات عن تمارين القوة يقول العلم توقف عن تصديقها"
+          }
+        }
+      }
+    },
+    "Calorie Tracking Guide: BMR, Active Burn, and Limits": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "دليل تتبع السعرات: الأيض الأساسي والحرق بالنشاط وحدود الدقة"
+          }
+        }
+      }
+    },
+    "Does WHOOP count steps? How WHOOP step tracking works": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "هل يحسب WHOOP الخطوات؟ كيف يتتبعها"
+          }
+        }
+      }
+    },
+    "Fat Burning Heart Rate: What It Means for Weight Loss": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "نبض حرق الدهون: ماذا يعني لإنقاص الوزن"
+          }
+        }
+      }
+    },
+    "HRV Recovery Metric: Strengths, Limits, and Science": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تقلب نبض القلب كمقياس للتعافي: نقاط القوة والحدود والعلم"
+          }
+        }
+      }
+    },
+    "Health Monitor: key metrics every morning": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مراقب الصحة: أهم المؤشرات كل صباح"
+          }
+        }
+      }
+    },
+    "Heart Rate Zones Explained: Optimize Training": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "شرح نطاقات النبض: درّب نفسك بذكاء"
+          }
+        }
+      }
+    },
+    "Heart rate variability: how to read and improve your HRV": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تقلب نبض القلب: كيف تقرؤه وتحسّنه"
+          }
+        }
+      }
+    },
+    "How Does WHOOP Recovery Work?": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "كيف يعمل التعافي في WHOOP؟"
+          }
+        }
+      }
+    },
+    "How does WHOOP Strain work? Calculation, scores, and Strain Target": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "كيف يعمل الإجهاد في WHOOP؟ الحساب والدرجات والهدف"
+          }
+        }
+      }
+    },
+    "Introducing Stress Monitor: A New Way to Monitor & Manage Stress": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تعرّف على مراقب التوتر: طريقة جديدة لمتابعة التوتر وإدارته"
+          }
+        }
+      }
+    },
+    "More accurate step counting on WHOOP: how the new algorithm works": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "عدّ خطوات أدق في WHOOP: كيف تعمل الطريقة الجديدة"
+          }
+        }
+      }
+    },
+    "Podcast: Heart rate variability explained": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "بودكاست: شرح تقلب نبض القلب"
+          }
+        }
+      }
+    },
+    "Podcast: How WHOOP Steps helps measure daily movement alongside Strain": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "بودكاست: كيف تقيس الخطوات حركتك اليومية مع الإجهاد"
+          }
+        }
+      }
+    },
+    "Podcast: How WHOOP Stress Monitor measures and manages daily stress levels": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "بودكاست: كيف يقيس مراقب التوتر توترك اليومي ويديره"
+          }
+        }
+      }
+    },
+    "Podcast: How nutrition, sleep, and habit formation shape better health": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "بودكاست: كيف تصنع التغذية والنوم والعادات صحة أفضل"
+          }
+        }
+      }
+    },
+    "Podcast: How sleep and recovery shape high performance with Kristen Holmes": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "بودكاست: كيف يصنع النوم والتعافي الأداء العالي مع كريستن هولمز"
+          }
+        }
+      }
+    },
+    "Podcast: Improving Sleep Performance For You and Your Family": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "بودكاست: تحسين أداء النوم لك ولعائلتك"
+          }
+        }
+      }
+    },
+    "Podcast: Strength Trainer and how WHOOP measures muscular load in lifting": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "بودكاست: مدرب القوة وكيف يقيس WHOOP حمل العضلات في رفع الأثقال"
+          }
+        }
+      }
+    },
+    "Podcast: Understanding strain": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "بودكاست: فهم الإجهاد"
+          }
+        }
+      }
+    },
+    "Recovery score 101: How to adapt training and build resilience": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أساسيات درجة التعافي: كيف تكيّف تمرينك وتبني قدرتك على التحمل"
+          }
+        }
+      }
+    },
+    "Respiratory Rate: What's Normal and Why It Matters": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "معدل التنفس: ما الطبيعي وليش يهم"
+          }
+        }
+      }
+    },
+    "Resting heart rate: what's normal and what a lower number says about your fitness": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "نبض الراحة: ما الطبيعي وماذا يقول الرقم الأقل عن لياقتك"
+          }
+        }
+      }
+    },
+    "Sleep Consistency: Why It Matters for Better Sleep": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "انتظام النوم: ليش يهم لنوم أفضل"
+          }
+        }
+      }
+    },
+    "Sleep Debt: How to Manage It With WHOOP Sleep Tools": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "دين النوم: كيف تديره بأدوات النوم في WHOOP"
+          }
+        }
+      }
+    },
+    "Sleep Debt: What It Is, Effects, and How to Recover": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "دين النوم: ما هو وآثاره وكيف تتعافى منه"
+          }
+        }
+      }
+    },
+    "Sleep Stages: Average Time Spent in Each Sleep Stage": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مراحل النوم: متوسط الوقت في كل مرحلة"
+          }
+        }
+      }
+    },
+    "Strength Trainer: The Science of Muscular Load at WHOOP": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مدرب القوة: علم حمل العضلات في WHOOP"
+          }
+        }
+      }
+    },
+    "Target Heart Rate Zone: How to Find and Measure It": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "نطاق النبض المستهدف: كيف تجده وتقيسه"
+          }
+        }
+      }
+    },
+    "Too Much REM Sleep? How Much Do You Need Each Night?": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "نوم الأحلام: كم تحتاج منه كل ليلة؟"
+          }
+        }
+      }
+    },
+    "WHOOP Heart Rate Zones Guide: Heart Rate Reserve Method": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "دليل نطاقات النبض في WHOOP: طريقة احتياطي النبض"
+          }
+        }
+      }
+    },
+    "WHOOP Training Zones Guide: Recovery, Strain, Goals": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "دليل نطاقات التدريب في WHOOP: التعافي والإجهاد والأهداف"
+          }
+        }
+      }
+    },
+    "What Is a Normal Resting Heart Rate by Age & Gender?": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ما هو نبض الراحة الطبيعي حسب العمر والجنس؟"
+          }
+        }
+      }
+    },
+    "What WHOOP Strain means for Fitness and Recovery": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ماذا يعني الإجهاد في WHOOP للياقة والتعافي"
+          }
+        }
+      }
+    },
+    "Why WHOOP Uses Heart Rate Reserve, Not Max Heart Rate": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ليش يستخدم WHOOP احتياطي النبض وليس أقصى نبض"
+          }
+        }
+      }
+    },
+    "Why respiratory rate matters and how WHOOP measures it": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ليش معدل التنفس مهم وكيف يقيسه WHOOP"
           }
         }
       }

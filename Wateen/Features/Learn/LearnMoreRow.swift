@@ -107,7 +107,7 @@ struct LearnMoreRow: View {
                     .background(.black.opacity(0.55), in: RoundedRectangle(cornerRadius: 4))
                     .padding(8)
             }
-            Text(item.title).font(.system(size: 14.5, weight: .semibold)).foregroundStyle(.wText)
+            Text(tr(item.title)).font(.system(size: 14.5, weight: .semibold)).foregroundStyle(.wText)
                 .lineLimit(3).multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
                 .frame(maxWidth: .infinity, minHeight: 60, alignment: .topLeading)
                 .padding(.horizontal, 12).padding(.top, 12).padding(.bottom, 14)
