@@ -187,7 +187,7 @@ struct ZoneTrendView: View {
                 Image(systemName: "chevron.backward").font(.system(size: 18, weight: .bold)).frame(width: 32, height: 40)
             }
             .accessibilityLabel(tr("Earlier"))
-            Text(from + " - " + to).homeCaps(12).lineLimit(1).minimumScaleFactor(0.7)
+            Text(from + " - " + to).homeCaps(11.5).lineLimit(1).fixedSize()
             Button { back -= 1 } label: {
                 Image(systemName: "chevron.forward").font(.system(size: 18, weight: .bold)).frame(width: 32, height: 40)
             }

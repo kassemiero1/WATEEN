@@ -54,7 +54,6 @@ enum CoachPage: String, CaseIterable, Identifiable {
     /// Explainer for a toolbar (i) button, on pages that don't have one inline.
     var toolbarInfo: MetricID? {
         switch self {
-        case .strain: .strain
         case .health: .limits
         case .nutrition: .nutrition
         default: nil
