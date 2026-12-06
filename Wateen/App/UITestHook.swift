@@ -84,6 +84,7 @@ struct UITestScreen: View {
                 case "stress": StressView()
                 case "vitals": VitalsView()
                 case "trends": TrendsView()
+                case "zones": ZoneTrendView(kind: .low)
                 case "strainGuide": StrainRecoveryGuide()
                 case "learn": ScrollView { LearnSection().padding() }
                 default: Text(verbatim: "Unknown screen \(name)")

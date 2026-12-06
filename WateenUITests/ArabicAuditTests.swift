@@ -60,6 +60,7 @@ final class ArabicAuditTests: XCTestCase {
         ("stress", ["-wateen.ui.screen", "stress"]),
         ("vitals", ["-wateen.ui.screen", "vitals"]),
         ("trends", ["-wateen.ui.screen", "trends"]),
+        ("zones", ["-wateen.ui.screen", "zones"]),
         ("strainGuide", ["-wateen.ui.screen", "strainGuide"]),
         ("learn", ["-wateen.ui.screen", "learn"]),
         ("infoSheet", ["-wateen.ui.screen", "infoSheet"]),
