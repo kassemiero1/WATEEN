@@ -122,21 +122,7 @@ struct StrainTargetView: View {
         .whoopPage()
         .presentationDragIndicator(.visible)
         .fullScreenCover(isPresented: $recording) { LiveWorkoutView() }
-        .sheet(isPresented: $info) {
-            NavigationStack {
-                ScrollView {
-                    Text("Your Strain target comes from this morning's Recovery: the better you've recovered, the more Strain your body is ready for. Stay inside the band to build fitness without digging into recovery. Before Wateen has a Recovery, you can set your own goal. Strain is worked out from your heart rate, so it's an estimate.")
-                        .font(.system(size: 17)).foregroundStyle(.wText).padding(20)
-                }
-                .whoopPage()
-                .navigationBarTitleDisplayMode(.inline)
-                .toolbar {
-                    ToolbarItem(placement: .principal) { Text("Strain target").homeCaps(15) }
-                    ToolbarItem(placement: .confirmationAction) { Button(tr("Done")) { info = false } }
-                }
-            }
-            .presentationDetents([.medium])
-        }
+        .sheet(isPresented: $info) { MetricInfoSheet(id: .strainTarget).presentationDragIndicator(.visible) }
     }
 
     private func message(recovery: Int?, target: ClosedRange<Double>?) -> String {
