@@ -23,6 +23,7 @@ struct SleepPlannerView: View {
     @State private var status: String?
     @State private var buzzing = false
 
+    @State private var scheduleOn = !WakeSchedule.minutes.isEmpty
     private var goal: SleepGoal { SleepGoal(rawValue: goalRaw) ?? .perform }
     private var mode: AlarmMode { AlarmMode(rawValue: modeRaw) ?? .exact }
 
@@ -32,67 +33,80 @@ struct SleepPlannerView: View {
         let plan = SleepPlanner.plan(entries: entries, now: .now)
         let inBed = plan.wake.timeIntervalSince(plan.bedtime) / 3600
         ScrollView {
-            VStack(spacing: 22) {
-                WateenMarkView(size: 36).padding(.top, 6)
-                Text(headline(plan))
-                    .font(.system(size: 21, weight: .regular)).foregroundStyle(.wText)
-                    .multilineTextAlignment(.center).padding(.horizontal, 12)
-
-                VStack(spacing: 10) {
-                    Text("Tomorrow I want to").trackedCaps(12, color: Palette.textSecondary)
-                    Button { pickGoal = true } label: {
-                        Text(tr(goal.title)).trackedCaps(13)
-                            .padding(.horizontal, 20).frame(height: 40)
-                            .overlay(Capsule().stroke(Palette.textPrimary, lineWidth: 1.5))
+            VStack(spacing: 0) {
+                HStack {
+                    Spacer()
+                    VStack(spacing: 8) {
+                        Button { showSchedule = true } label: {
+                            Image(systemName: "calendar.badge.clock").font(.system(size: 22, weight: .light))
+                                .frame(width: 54, height: 54)
+                                .overlay(Circle().stroke(Palette.textPrimary, lineWidth: 2))
+                        }
+                        .buttonStyle(.plain).foregroundStyle(.wText)
+                        .accessibilityLabel(tr("Schedule"))
+                        Text(tr(scheduleOn ? "On" : "Off")).homeCaps(11, color: scheduleOn ? Palette.textPrimary : Palette.textSecondary)
+                            .padding(.horizontal, 12).frame(height: 28)
+                            .background(Palette.textPrimary.opacity(0.08), in: RoundedRectangle(cornerRadius: 6, style: .continuous))
                     }
-                    .buttonStyle(.plain)
                 }
+                WateenMarkView(size: 48).padding(.top, 4)
+                Text(headline(plan))
+                    .font(.system(size: 23, weight: .regular)).foregroundStyle(.wText)
+                    .multilineTextAlignment(.center).padding(.horizontal, 20).padding(.top, 22)
+
+                VStack(spacing: 12) {
+                    Text("Tomorrow I want to").homeCaps(13, color: Palette.textSecondary)
+                    ZStack {
+                        Rectangle().fill(Palette.textPrimary.opacity(0.25)).frame(height: 1).padding(.horizontal, -16)
+                        Button { pickGoal = true } label: {
+                            Text(tr(goal.title)).homeCaps(13)
+                                .padding(.horizontal, 24).frame(height: 48)
+                                .background(Color(light: 0xE4E8EC, dark: 0x1B2026), in: Capsule())
+                                .overlay(Capsule().stroke(Palette.textPrimary, lineWidth: 2))
+                        }
+                        .buttonStyle(.plain)
+                    }
+                }
+                .padding(.top, 48)
 
                 HStack(alignment: .top) {
                     bigTime(plan.bedtime, "Suggested time to bed")
                     Spacer()
                     bigTime(plan.wake, "Your wake time")
                 }
-                .padding(.horizontal, 6)
+                .padding(.horizontal, 6).padding(.top, 52)
 
-                VStack(spacing: 8) {
-                    Text("Time in bed").trackedCaps(12)
-                    ZStack {
-                        HatchBar().frame(height: 26)
-                        Text(Fmt.duration(hours: inBed)).font(.system(size: 15, weight: .bold)).foregroundStyle(.wText)
-                            .padding(.horizontal, 14).frame(height: 30)
-                            .background(Palette.background, in: Capsule())
-                            .overlay(Capsule().stroke(Palette.textPrimary, lineWidth: 1.5))
-                    }
-                    Text("Optimal").trackedCaps(11, color: Palette.sleep)
-                    Text("\(plan.bedtime.wTime) – \(plan.wake.wTime)".displayDigits).font(.system(size: 13, weight: .semibold)).foregroundStyle(Palette.sleep)
-                }
+                bedBar(inBed, plan).padding(.top, 4)
 
-                alarmCard(plan)
-                if let status { Text(tr(status)).font(.footnote).foregroundStyle(.wText2) }
+                alarmCard(plan).padding(.top, 40).padding(.horizontal, -16)
+                if let status { Text(tr(status)).font(.footnote).foregroundStyle(.wText2).padding(.top, 10) }
 
                 NavigationLink { AlarmView() } label: {
                     HStack {
-                        Text("Alarm settings").font(.system(size: 15, weight: .medium)).foregroundStyle(.wText)
+                        Text("Alarm settings").homeCaps(12.5)
                         Spacer()
                         Text("Strength, repeat, iPhone alarm").font(.system(size: 13)).foregroundStyle(.wText2)
                         Image(systemName: "chevron.forward").font(.system(size: 12, weight: .semibold)).foregroundStyle(.wText3)
                     }
-                    .padding(14)
-                    .background(WCardFill(), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                    .padding(16)
+                    .background(WCardFill(), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.plain).padding(.top, 16)
             }
             .padding(.horizontal, 16).padding(.bottom, 30)
         }
-        .whoopPage()
-        .navigationTitle(tr("Sleep planner"))
+        .background(
+            LinearGradient(colors: [Color(light: 0xD5DCE2, dark: 0x3A4650), Color(light: 0xEEF1F4, dark: 0x0C0F12)],
+                           startPoint: .top, endPoint: .bottom).ignoresSafeArea()
+        )
+        .toolbarBackground(.hidden, for: .navigationBar)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
-            ToolbarItem(placement: .topBarTrailing) { IntroReplayButton(set: .sp) }
-            ToolbarItem(placement: .topBarTrailing) {
-                Button { showSchedule = true } label: { Image(systemName: "calendar.badge.clock") }
-                    .accessibilityLabel(tr("Schedule"))
+            ToolbarItem(placement: .principal) {
+                HStack(spacing: 10) {
+                    Text("Sleep planner").homeCaps(15)
+                    IntroReplayButton(set: .sp)
+                }
             }
         }
         .sheet(isPresented: $pickGoal) { goalSheet }
@@ -111,7 +125,7 @@ struct SleepPlannerView: View {
             }
             .presentationDetents([.medium])
         }
-        .sheet(isPresented: $showSchedule) { NavigationStack { SleepScheduleView() } }
+        .sheet(isPresented: $showSchedule, onDismiss: { scheduleOn = !WakeSchedule.minutes.isEmpty }) { NavigationStack { SleepScheduleView() } }
         .onChange(of: alarmOn) { _, on in
             if on && dayMask == 0 { dayMask = (1...7).reduce(0) { $0 | (1 << $1) } }
             arm()
@@ -132,54 +146,90 @@ struct SleepPlannerView: View {
     }
 
     private func bigTime(_ d: Date, _ label: String) -> some View {
-        VStack(spacing: 4) {
-            Text(d.wTime.displayDigits).font(.system(size: 34, weight: .bold)).monospacedDigit().foregroundStyle(.wText)
+        VStack(spacing: 6) {
+            Text(d.wTime.displayDigits).font(.system(size: 38, weight: .bold)).monospacedDigit().foregroundStyle(.wText)
                 .lineLimit(1).minimumScaleFactor(0.7)
-            Text(tr(label)).trackedCaps(11, color: Palette.textSecondary)
+            Text(tr(label)).homeCaps(12, color: Palette.textSecondary).multilineTextAlignment(.center)
+                .frame(maxWidth: 150)
         }
+    }
+
+    /// WHOOP-084: dotted drops from the two times, the hatched time-in-bed bar with its
+    /// length in a pill, and the dashed OPTIMAL bracket under it.
+    private func bedBar(_ inBed: Double, _ plan: SleepPlan) -> some View {
+        VStack(spacing: 0) {
+            ZStack(alignment: .top) {
+                HStack {
+                    DottedDrop().frame(width: 2, height: 52)
+                    Spacer()
+                    DottedDrop().frame(width: 2, height: 52)
+                }
+                .padding(.horizontal, 34)
+                Text("Time in bed").homeCaps(12).padding(.top, 28)
+            }
+            ZStack {
+                HatchBar().frame(height: 30).padding(.horizontal, 34)
+                Text(Fmt.duration(hours: inBed).displayDigits).font(.system(size: 20, weight: .bold)).monospacedDigit().foregroundStyle(.wText)
+                    .padding(.horizontal, 22).frame(height: 44)
+                    .background(Color(light: 0xE8ECEF, dark: 0x14181C), in: Capsule())
+                    .overlay(Capsule().stroke(Palette.textPrimary, lineWidth: 2.5))
+            }
+            ZStack(alignment: .bottom) {
+                DashedBracket().stroke(Palette.sleep.opacity(0.8), style: StrokeStyle(lineWidth: 1, dash: [4, 4]))
+                    .frame(height: 50).padding(.horizontal, 34)
+                    .environment(\.layoutDirection, .leftToRight)
+                Text("Optimal").homeCaps(13, color: Palette.sleep)
+                    .offset(y: 8)
+            }
+            Text("\(plan.bedtime.wTime) – \(plan.wake.wTime)".displayDigits)
+                .font(.system(size: 15, weight: .semibold)).monospacedDigit().foregroundStyle(Palette.sleep).padding(.top, 16)
+        }
+        .accessibilityElement(children: .combine)
     }
 
     private func alarmCard(_ plan: SleepPlan) -> some View {
         let wakeBy = BandAlarmSync.wakeBy()
         let wakeByText = Fmt.time(minutesOfDay: wakeBy)
         let early = Fmt.time(minutesOfDay: (wakeBy - 30 + 1440) % 1440)
-        return WCard(padding: 16) {
-            VStack(spacing: 14) {
-                HStack {
-                    Image(systemName: "alarm.waves.left.and.right").foregroundStyle(.wText2)
-                    Spacer()
-                    Text("Alarm").trackedCaps(12)
-                    Spacer()
-                    Toggle(tr("Alarm"), isOn: $alarmOn).labelsHidden().tint(Palette.recoveryHigh)
-                }
-                HStack(spacing: 10) {
-                    alarmBox("Alarm set to", tr(mode.title)) { pickMode = true }
-                    alarmBox("Wake by", wakeByText) { pickTime = true }
-                }
-                .opacity(alarmOn ? 1 : 0.5)
-                Text(mode == .exact ? tr("Wakes you at %@.", wakeByText)
-                     : mode == .sleepGoal ? tr("Wakes you between %@ and %@ once you've slept your goal, or at %@ at the latest.", early, wakeByText, wakeByText)
-                     : tr("Wakes you between %@ and %@ once your recovery is in the green, or at %@ at the latest.", early, wakeByText, wakeByText))
-                    .font(.system(size: 13)).foregroundStyle(.wText2).multilineTextAlignment(.center)
-                HStack(spacing: 10) {
-                    Button { Task { buzzing = true; status = await testBuzz(); buzzing = false } } label: { Label { Text("Test buzz") } icon: { Image(systemName: "waveform").accessibilityHidden(true) } }
-                        .buttonStyle(.wWell).disabled(buzzing)
-                    Button { Task { status = await BandBuzz.stop() } } label: { Label("Stop buzz", systemImage: "stop.fill") }
-                        .buttonStyle(.wWell)
-                }
+        return VStack(spacing: 22) {
+            HStack {
+                Image(systemName: "applewatch.radiowaves.left.and.right").font(.system(size: 26, weight: .light)).foregroundStyle(.wText)
+                    .frame(width: 60, alignment: .leading).accessibilityHidden(true)
+                Spacer()
+                Text("Alarm").homeCaps(15)
+                Spacer()
+                Toggle(tr("Alarm"), isOn: $alarmOn).labelsHidden().tint(Palette.recoveryHigh).frame(width: 60, alignment: .trailing)
+            }
+            HStack(spacing: 14) {
+                alarmBox("Alarm set to", tr(mode.title)) { pickMode = true }
+                alarmBox("Wake time set to", wakeByText) { pickTime = true }
+            }
+            .opacity(alarmOn ? 1 : 0.5)
+            Text(mode == .exact ? tr("Wakes you at %@.", wakeByText)
+                 : mode == .sleepGoal ? tr("Wakes you between %@ and %@ once you've slept your goal, or at %@ at the latest.", early, wakeByText, wakeByText)
+                 : tr("Wakes you between %@ and %@ once your recovery is in the green, or at %@ at the latest.", early, wakeByText, wakeByText))
+                .font(.system(size: 14)).foregroundStyle(.wText2).multilineTextAlignment(.center)
+            HStack(spacing: 10) {
+                Button { Task { buzzing = true; status = await testBuzz(); buzzing = false } } label: { Label { Text("Test buzz") } icon: { Image(systemName: "waveform").accessibilityHidden(true) } }
+                    .buttonStyle(.wWell).disabled(buzzing)
+                Button { Task { status = await BandBuzz.stop() } } label: { Label("Stop buzz", systemImage: "stop.fill") }
+                    .buttonStyle(.wWell)
             }
         }
+        .padding(.horizontal, 24).padding(.vertical, 28)
+        .background(Color(light: 0xDCE2E7, dark: 0x3A4650), in: UnevenRoundedRectangle(topLeadingRadius: 34, bottomLeadingRadius: 0, bottomTrailingRadius: 0, topTrailingRadius: 34, style: .continuous))
     }
 
     private func alarmBox(_ label: String, _ value: String, action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            VStack(spacing: 4) {
-                Text(tr(label)).trackedCaps(10, color: Palette.textSecondary)
-                Text(value.displayDigits).trackedCaps(14)
+            VStack(spacing: 6) {
+                Text(tr(label)).homeCaps(12.5, color: Palette.textSecondary)
+                Text(value.displayDigits).homeCaps(15).lineLimit(1).minimumScaleFactor(0.7)
             }
-            .frame(maxWidth: .infinity, minHeight: 60)
-            .background(Palette.textPrimary.opacity(0.06), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
-            .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous).stroke(Palette.separator))
+            .padding(.horizontal, 8)
+            .frame(maxWidth: .infinity, minHeight: 88)
+            .background(Palette.textPrimary.opacity(0.05), in: RoundedRectangle(cornerRadius: 6, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: 6, style: .continuous).stroke(Palette.textPrimary.opacity(0.85), lineWidth: 2))
         }
         .buttonStyle(.plain)
         .disabled(!alarmOn)
@@ -268,6 +318,32 @@ private struct HatchBar: View {
         }
         .environment(\.layoutDirection, .leftToRight)
         .accessibilityHidden(true)
+    }
+}
+
+/// A dotted vertical line, dropping from a time to the bar.
+private struct DottedDrop: View {
+    var body: some View {
+        Path { p in p.move(to: .zero); p.addLine(to: CGPoint(x: 0, y: 52)) }
+            .stroke(Palette.textSecondary, style: StrokeStyle(lineWidth: 2, dash: [2, 4]))
+            .accessibilityHidden(true)
+    }
+}
+
+/// Open-topped rounded bracket under the time-in-bed bar, with a gap for its label.
+private struct DashedBracket: Shape {
+    func path(in r: CGRect) -> Path {
+        var p = Path()
+        let c: CGFloat = 12
+        p.move(to: CGPoint(x: r.minX, y: r.minY))
+        p.addLine(to: CGPoint(x: r.minX, y: r.maxY - c))
+        p.addQuadCurve(to: CGPoint(x: r.minX + c, y: r.maxY), control: CGPoint(x: r.minX, y: r.maxY))
+        p.addLine(to: CGPoint(x: r.midX - 56, y: r.maxY))
+        p.move(to: CGPoint(x: r.midX + 56, y: r.maxY))
+        p.addLine(to: CGPoint(x: r.maxX - c, y: r.maxY))
+        p.addQuadCurve(to: CGPoint(x: r.maxX, y: r.maxY - c), control: CGPoint(x: r.maxX, y: r.maxY))
+        p.addLine(to: CGPoint(x: r.maxX, y: r.minY))
+        return p
     }
 }
 

@@ -29011,6 +29011,16 @@
           }
         }
       }
+    },
+    "Wake time set to": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "وقت الصحيان"
+          }
+        }
+      }
     }
   }
 }
