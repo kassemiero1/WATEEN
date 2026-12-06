@@ -431,7 +431,7 @@ struct StrengthBuilderView: View {
                     .disabled(template.exercises.isEmpty)
                 }
             }
-            .sheet(isPresented: $picking) { ExercisePicker { template.exercises += $0.map { .plain($0) } } }
+            .sheet(isPresented: $picking) { ExercisePicker { names in template.exercises += names.map { StrengthExercise.plain($0) } } }
         }
     }
 }
