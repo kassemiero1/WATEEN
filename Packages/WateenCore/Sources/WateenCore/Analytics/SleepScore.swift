@@ -4,13 +4,17 @@ import Foundation
 //
 // Three parts, each 0-100, shown separately so the score is never a black box:
 //   Hours:       asleep / need, capped at 100.
-//   Regularity:  how close bedtime and wake time were to the previous 4 nights
-//                (mean distance of both; 0 min = 100, every 1.2 min off costs 1).
-//                A simplified timing measure in the spirit of the Sleep
-//                Regularity Index (Phillips et al. 2017), not the SRI itself.
+//   Regularity:  how much tonight's sleep window (fell asleep to woke) overlaps
+//                each of the previous 4 nights by clock time: overlap / union,
+//                averaged. Whoop's "sleep consistency" compares sleep and wake
+//                times over 4 days; this overlap read 23-26 % on Mazen's night
+//                of 3-4 Dec where Whoop said 25 %, while the old bed/wake
+//                distance rule gave 0 % whenever times moved by 2 h or more.
+//                In the spirit of the Sleep Regularity Index (Phillips et al.
+//                2017), not the SRI itself. Needs 1 earlier night.
 //   Efficiency:  asleep / in bed.
 // Score = 0.5 hours + 0.25 regularity + 0.25 efficiency (hours 2/3 and
-// efficiency 1/3 when there are fewer than 2 earlier nights).
+// efficiency 1/3 when there is no earlier night).
 
 public struct SleepScore: Sendable, Equatable {
     public let hours: Double
@@ -27,10 +31,10 @@ public struct SleepScore: Sendable, Equatable {
         hours = min(100, night.asleepMinutes / 60 / needHours * 100)
         efficiency = min(100, max(0, night.efficiency * 100))
         let prev = previous.suffix(4)
-        if prev.count >= 2 {
-            let bed = Self.distance(night.fellAsleep, prev.map(\.fellAsleep))
-            let wake = Self.distance(night.outOfBed, prev.map(\.outOfBed))
-            regularity = max(0, 100 - (bed + wake) / 2 / 1.2)
+        if !prev.isEmpty {
+            let tonight = Self.clockMask(from: night.fellAsleep, to: night.outOfBed)
+            let overlaps = prev.map { Self.overlap(tonight, Self.clockMask(from: $0.fellAsleep, to: $0.outOfBed)) }
+            regularity = 100 * overlaps.reduce(0, +) / Double(overlaps.count)
         } else {
             regularity = nil
         }
@@ -43,6 +47,28 @@ public struct SleepScore: Sendable, Equatable {
     public var band: Band? {
         guard let score else { return nil }
         return score >= 85 ? .good : score >= 70 ? .fair : .low
+    }
+
+    /// Minutes of the clock day (0-1439) spent asleep between two times.
+    static func clockMask(from start: Date, to end: Date, calendar: Calendar = .current) -> [Bool] {
+        var mask = [Bool](repeating: false, count: 1440)
+        let length = Int((end.timeIntervalSince(start) / 60).rounded())
+        guard length > 0 else { return mask }
+        if length >= 1440 { return [Bool](repeating: true, count: 1440) }
+        let c = calendar.dateComponents([.hour, .minute], from: start)
+        let first = (c.hour ?? 0) * 60 + (c.minute ?? 0)
+        for k in 0..<length { mask[(first + k) % 1440] = true }
+        return mask
+    }
+
+    /// Overlap / union of two clock masks, 0-1 (0 if both empty).
+    static func overlap(_ a: [Bool], _ b: [Bool]) -> Double {
+        var both = 0, either = 0
+        for i in 0..<min(a.count, b.count) {
+            if a[i] && b[i] { both += 1 }
+            if a[i] || b[i] { either += 1 }
+        }
+        return either == 0 ? 0 : Double(both) / Double(either)
     }
 
     /// Mean distance in minutes between a clock time and earlier clock times (wrapping at midnight).
@@ -63,12 +89,20 @@ public struct SleepScore: Sendable, Equatable {
 // MARK: - Sleep debt
 
 public enum SleepDebt {
-    /// Hours short of need over the last `nights` nights (0 if none), counting naps.
+    /// Sleep debt carried into tonight, in hours, counting naps.
+    ///
+    /// Whoop-like decay: half of last night's shortfall, a quarter of the night
+    /// before, an eighth of the one before that, and so on over the last
+    /// `count` nights. Debt fades as the body recovers, so it isn't a plain sum.
+    /// On Mazen's night of 5-6 Dec Whoop showed 2:02 after a 3:56 night against
+    /// an 8:01 need (half the shortfall is 2:02); the plain 3-night sum read
+    /// 7h 25m and barely moved after a long night.
     public static func hours(nights: [SleepNight], needHours: Double, naps: [Nap] = [], count: Int = 7) -> Double {
-        let recent = nights.suffix(count)
-        return recent.map { n in
+        let recent = Array(nights.suffix(count).reversed())   // last night first
+        return recent.enumerated().map { k, n -> Double in
             let napHours = naps.filter { Calendar.current.isDate($0.start, inSameDayAs: n.inBed) }.map(\.minutes).reduce(0, +) / 60
-            return max(0, needHours - n.asleepMinutes / 60 - napHours)
+            let short = max(0, needHours - n.asleepMinutes / 60 - napHours)
+            return short * pow(0.5, Double(k + 1))
         }.reduce(0, +)
     }
 
