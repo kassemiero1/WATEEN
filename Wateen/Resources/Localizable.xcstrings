@@ -31591,6 +31591,186 @@
           }
         }
       }
+    },
+    "Nap for the win": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "قيلولة مفيدة"
+          }
+        }
+      }
+    },
+    "Strain target reached": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "وصلت لهدف الإجهاد"
+          }
+        }
+      }
+    },
+    "Past your Strain target": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تجاوزت هدف الإجهاد"
+          }
+        }
+      }
+    },
+    "Activity detected": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تم رصد نشاط"
+          }
+        }
+      }
+    },
+    "High stress": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "توتر عالٍ"
+          }
+        }
+      }
+    },
+    "Band battery low": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "بطارية السوار منخفضة"
+          }
+        }
+      }
+    },
+    "When the band finds a nap today and tonight's sleep need drops.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لما يرصد السوار قيلولة اليوم وتقل حاجتك للنوم الليلة."
+          }
+        }
+      }
+    },
+    "Once a day, when today's Strain reaches your target.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مرة في اليوم، لما يوصل إجهاد اليوم لهدفك."
+          }
+        }
+      }
+    },
+    "Once a day, when today's Strain goes past the top of your target.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مرة في اليوم، لما يتجاوز إجهاد اليوم الحد الأعلى لهدفك."
+          }
+        }
+      }
+    },
+    "When the band finds a workout in your heart rate, soon after it ends.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لما يرصد السوار تمرينًا من نبضك، بعد ما ينتهي بقليل."
+          }
+        }
+      }
+    },
+    "Once a day, when your stress has just been 2.5 or higher while you were still (8 AM to 10 PM).": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مرة في اليوم، لما يكون توترك للتو 2.5 أو أعلى وأنت ساكن (من 8 صباحًا إلى 10 مساءً)."
+          }
+        }
+      }
+    },
+    "When the band drops to 20% and isn't charging. Again only after it's charged.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لما تنزل بطارية السوار إلى 20% وهو مو على الشاحن. ومرة ثانية فقط بعد ما يُشحن."
+          }
+        }
+      }
+    },
+    "Your %@ nap today lowered tonight's sleep need. Open Sleep to see tonight's plan.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "قيلولتك اليوم (%@) قللت حاجتك للنوم الليلة. افتح النوم لتشوف خطة الليلة."
+          }
+        }
+      }
+    },
+    "Strain is %@, past today's target of %@. More now adds to what your body has to recover from tonight.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "إجهادك %@، فوق هدف اليوم %@. أي جهد إضافي الآن يزيد ما يحتاج جسمك يتعافى منه الليلة."
+          }
+        }
+      }
+    },
+    "Strain is %@, inside today's target of %@.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "إجهادك %@، ضمن هدف اليوم %@."
+          }
+        }
+      }
+    },
+    "%@ for %@, average heart rate %@ bpm, Strain %@. Open Wateen to see it.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ لمدة %@، متوسط النبض %@ نبضة/دقيقة، الإجهاد %@. افتح وتين لتشوفه."
+          }
+        }
+      }
+    },
+    "Your stress is %@ of 3. A few minutes of slow breathing in Stress Monitor can bring it down.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "توترك %@ من 3. دقائق من التنفس البطيء في مراقب التوتر تقدر تخففه."
+          }
+        }
+      }
+    },
+    "%lld%% left. Charge it before bed so tonight is recorded.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "باقي %lld%%. اشحنه قبل النوم عشان تتسجل الليلة."
+          }
+        }
+      }
     }
   }
 }

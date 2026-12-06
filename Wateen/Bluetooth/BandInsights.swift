@@ -101,6 +101,7 @@ final class BandInsights: ObservableObject {
                 self.week = result.week
                 self.running = false
                 MorningSummary.update(night: result.night, recovery: result.recovery, strain: result.strain)
+                SmartNotices.check(self)
                 if self.again { self.again = false; self.refresh() }
             }
         }

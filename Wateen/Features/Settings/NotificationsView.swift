@@ -34,6 +34,7 @@ struct NotificationsView<Extra: View>: View {
                     "A reminder 30 minutes before the bedtime in your Sleep planner.")
                 row("Device off-body", $offWrist,
                     "A silent notification when the band is connected but off your body for over 10 minutes.")
+                ForEach(SmartNotices.Kind.allCases, id: \.self) { k in SmartRow(kind: k) }
                 extra()
             }
             .padding(.horizontal, 20).padding(.top, 26).padding(.bottom, 40)
@@ -75,6 +76,29 @@ struct NotificationsView<Extra: View>: View {
                 .tint(Palette.recoveryHigh)
             Text(tr(note)).font(.system(size: 15)).foregroundStyle(.wText2)
                 .fixedSize(horizontal: false, vertical: true)
+        }
+    }
+}
+
+/// One of the band-based notifications, on by default.
+private struct SmartRow: View {
+    let kind: SmartNotices.Kind
+    @AppStorage private var on: Bool
+
+    init(kind: SmartNotices.Kind) {
+        self.kind = kind
+        _on = AppStorage(wrappedValue: true, kind.key)
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            Toggle(isOn: $on) { Text(tr(kind.title)).homeCaps(14) }
+                .tint(Palette.recoveryHigh)
+            Text(tr(kind.note)).font(.system(size: 15)).foregroundStyle(.wText2)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .onChange(of: on) { _, isOn in
+            if isOn { Task { _ = try? await UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound]) } }
         }
     }
 }
