@@ -132,10 +132,12 @@ struct ZoneTrendView: View {
                 .buttonStyle(.plain)
                 .padding(.top, 24)
 
+                LearnMoreRow(items: WhoopLinks.of(kind == .strength ? .activities : .zones)).padding(.top, 30)
+
                 if kind == .strength {
-                    StrengthInfo().padding(.top, 34)
+                    StrengthInfo().padding(.top, 24)
                 } else {
-                    ZoneInfo(zones: insights.zones).padding(.top, 34)
+                    ZoneInfo(zones: insights.zones).padding(.top, 24)
                 }
             }
             .padding(.horizontal, 16).padding(.bottom, 40)
@@ -375,7 +377,7 @@ private struct ZoneInfo: View {
 
     var body: some View {
         VStack(spacing: 16) {
-            InfoCard(title: "What are heart rate zones?") {
+            InfoCard(title: "What is heart rate zone training?") {
                 para("Wateen splits your heart rate into five zones, from an easy walk to an all-out sprint. Each zone is a share of your heart rate reserve: the gap between your resting heart rate and your max.")
                 para("As your fitness changes, your resting heart rate moves, so your zones move with it.")
                 VStack(alignment: .leading, spacing: 6) {
@@ -385,7 +387,7 @@ private struct ZoneInfo: View {
                 }
                 ZonePyramid().frame(height: 170).frame(maxWidth: .infinity).padding(.top, 8)
             }
-            InfoCard(title: "Why intensity matters") {
+            InfoCard(title: "Why does exercise intensity matter?") {
                 para("Most of your weekly time in zones 1-3 builds your aerobic base: a heart and muscles that keep going for longer with less effort. It's the base everything else stands on.")
                 para("Short spells in zones 4-5 push your heart to pump harder and teach your body to handle hard efforts. They also cost more recovery, so space them out.")
                 para("A week that mixes both, with easy days between the hard ones, tends to raise fitness without running you down.")
@@ -447,10 +449,10 @@ private struct StrengthInfo: View {
                 para("Time spent working your muscles against resistance: weights, machines, your own body weight or bands.")
                 para("Wateen reads heart rate only, so it counts the time rather than the load on your muscles.")
             }
-            InfoCard(title: "Why it's worth the time") {
+            InfoCard(title: "The full-body benefits of strength training") {
                 para("Regular strength work keeps muscle and bone strong as you age, helps your body handle blood sugar, and makes everyday jobs like carrying, climbing stairs and getting up easier.")
             }
-            InfoCard(title: "Which activities count?") {
+            InfoCard(title: "Which activities count towards strength activity time?") {
                 VStack(alignment: .leading, spacing: 6) {
                     ForEach(types) { t in
                         Text(verbatim: "• " + tr(t.name)).font(.system(size: 17)).foregroundStyle(.wText2)

@@ -26521,6 +26521,86 @@
           }
         }
       }
+    },
+    "View all": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "عرض الكل"
+          }
+        }
+      }
+    },
+    "Article": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مقال"
+          }
+        }
+      }
+    },
+    "Video": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "فيديو"
+          }
+        }
+      }
+    },
+    "Podcast": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "بودكاست"
+          }
+        }
+      }
+    },
+    "What is heart rate zone training?": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ما هو التدريب حسب نطاقات النبض؟"
+          }
+        }
+      }
+    },
+    "Why does exercise intensity matter?": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ليش شدة التمرين مهمة؟"
+          }
+        }
+      }
+    },
+    "The full-body benefits of strength training": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "فوائد تمارين القوة لجسمك كله"
+          }
+        }
+      }
+    },
+    "Which activities count towards strength activity time?": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أي الأنشطة تُحسب ضمن وقت تمارين القوة؟"
+          }
+        }
+      }
     }
   }
 }

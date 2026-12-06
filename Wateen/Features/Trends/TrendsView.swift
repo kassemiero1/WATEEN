@@ -97,7 +97,9 @@ struct TrendsView: View {
                     TrendBreakdown(metric: metric, values: avgPoints.map(\.value)).padding(.top, 30).padding(.horizontal, 4)
                 }
 
-                WhatIsCard(id: metric.info).padding(.top, 34)
+                LearnMoreRow(items: WhoopLinks.of(metric.info)).padding(.top, 34)
+
+                WhatIsCard(id: metric.info).padding(.top, 24)
 
                 VStack(alignment: .leading, spacing: 12) {
                     WSectionTitle(title: "More from Wateen") { EmptyView() }
