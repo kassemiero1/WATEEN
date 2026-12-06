@@ -48,7 +48,13 @@ struct BandView: View {
         }
         .whoopPage()
         .navigationBarTitleDisplayMode(.inline)
-        .toolbar { ToolbarItem(placement: .principal) { Text("Device settings").homeCaps(15) } }
+        .toolbar {
+            ToolbarItem(placement: .principal) { Text("Device settings").homeCaps(15) }
+            ToolbarItem(placement: .topBarTrailing) {
+                NavigationLink { DeviceGuideView() } label: { Image(systemName: "info.circle") }
+                    .accessibilityLabel(tr("Device and battery guide"))
+            }
+        }
         .onAppear { refreshStorage() }
     }
 

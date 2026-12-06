@@ -29591,6 +29591,306 @@
           }
         }
       }
+    },
+    "Device and battery guide": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "دليل الجهاز والبطارية"
+          }
+        }
+      }
+    },
+    "Device & battery": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الجهاز والبطارية"
+          }
+        }
+      }
+    },
+    "Check the battery level": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "شيّك على مستوى البطارية"
+          }
+        }
+      }
+    },
+    "Double tap the top of your band to show the current battery level. Wateen also shows it on Device settings each time the band syncs.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "انقر مرتين على أعلى السوار عشان يطلع مستوى البطارية. وتين بعد يعرضه في إعدادات الجهاز كل ما تزامن السوار."
+          }
+        }
+      }
+    },
+    "High battery: 50% to 100%": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "بطارية عالية: من 50% إلى 100%"
+          }
+        }
+      }
+    },
+    "Medium battery: 20% to 50%": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "بطارية متوسطة: من 20% إلى 50%"
+          }
+        }
+      }
+    },
+    "Low battery: less than 20%": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "بطارية منخفضة: أقل من 20%"
+          }
+        }
+      }
+    },
+    "Confirm your charger type": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تأكد من نوع الشاحن"
+          }
+        }
+      }
+    },
+    "Wireless battery pack": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "البطارية اللاسلكية"
+          }
+        }
+      }
+    },
+    "A charger you fill up separately, then slide onto the band to charge it on your wrist.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "شاحن تشحنه لحاله، وبعدين تركّبه على السوار عشان يشحنه وهو على معصمك."
+          }
+        }
+      }
+    },
+    "Double tap the top of the pack to show its battery level.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "انقر مرتين على أعلى البطارية عشان يطلع مستوى شحنها."
+          }
+        }
+      }
+    },
+    "High battery: 90% to 100%": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "بطارية عالية: من 90% إلى 100%"
+          }
+        }
+      }
+    },
+    "Medium battery: 25% to 90%": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "بطارية متوسطة: من 25% إلى 90%"
+          }
+        }
+      }
+    },
+    "Low battery: less than 25%": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "بطارية منخفضة: أقل من 25%"
+          }
+        }
+      }
+    },
+    "Basic charger": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الشاحن العادي"
+          }
+        }
+      }
+    },
+    "A wired charger with a USB-C cable. It stays plugged in while it charges the band.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "شاحن بسلك USB-C. يظل موصول بالكهرباء وهو يشحن السوار."
+          }
+        }
+      }
+    },
+    "Charge your band": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اشحن سوارك"
+          }
+        }
+      }
+    },
+    "Slide the charger onto the top of the band. Double tap the charger to show the status.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ركّب الشاحن على أعلى السوار. انقر مرتين على الشاحن عشان تشوف الحالة."
+          }
+        }
+      }
+    },
+    "Pulsing: charging": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "نابض: يشحن"
+          }
+        }
+      }
+    },
+    "Solid: fully charged": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ثابت: مشحون بالكامل"
+          }
+        }
+      }
+    },
+    "Keep Wateen open in the background while you charge, so data recorded meanwhile still syncs.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "خلّ وتين مفتوح في الخلفية وأنت تشحن، عشان البيانات اللي تتسجل وقتها تتزامن."
+          }
+        }
+      }
+    },
+    "Helpful charging tips": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "نصايح مفيدة للشحن"
+          }
+        }
+      }
+    },
+    "Waterproof charging": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "شحن مقاوم للماء"
+          }
+        }
+      }
+    },
+    "The wireless pack is waterproof, so you can charge in the shower or while swimming, up to 1 metre deep.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "البطارية اللاسلكية مقاومة للماء، فتقدر تشحن وأنت تتروش أو تسبح، لعمق متر."
+          }
+        }
+      }
+    },
+    "Charge on the go": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اشحن وأنت متحرك"
+          }
+        }
+      }
+    },
+    "Charging on your wrist keeps heart rate and sleep recording without a gap.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الشحن على معصمك يخلي تسجيل النبض والنوم مستمر بدون انقطاع."
+          }
+        }
+      }
+    },
+    "Long-lasting power": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "طاقة تدوم"
+          }
+        }
+      }
+    },
+    "Keep the pack charged: it holds enough for several full band charges.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "خلّ البطارية مشحونة: تكفي لكذا شحنة كاملة للسوار."
+          }
+        }
+      }
+    },
+    "Wired for convenience": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "سلك للراحة"
+          }
+        }
+      }
+    },
+    "The basic charger's built-in cable is quick and easy. Use it somewhere dry.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "سلك الشاحن العادي سريع وسهل. استخدمه في مكان ناشف."
+          }
+        }
+      }
     }
   }
 }
