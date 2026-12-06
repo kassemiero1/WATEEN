@@ -250,7 +250,7 @@ private struct TodayContent: View {
                 Button(tr("Profile"), systemImage: "person.crop.circle") { showProfile = true }
                 Button(tr("Settings"), systemImage: "gearshape") { showSettings = true }
             } label: {
-                Image(systemName: "person.crop.circle.fill").font(.system(size: 30)).foregroundStyle(.wText2)
+                Image(systemName: "person.crop.circle.fill").font(.system(size: 26)).foregroundStyle(.wText2)
                     .frame(width: 34, height: 34)
             }
             .accessibilityLabel(tr("Profile and settings"))
@@ -541,7 +541,7 @@ private struct TodayContent: View {
         .padding(.bottom, 28)
         .background {
             LinearGradient(stops: [.init(color: Palette.pageTop, location: 0),
-                                   .init(color: Palette.pageTop, location: 0.62),
+                                   .init(color: Palette.pageTop, location: 0.78),
                                    .init(color: Palette.pageTop.opacity(0), location: 1)],
                            startPoint: .top, endPoint: .bottom)
                 .ignoresSafeArea(edges: .top)
@@ -729,8 +729,8 @@ private struct TodayContent: View {
                     Text("Today's activities").homeCaps(11.3)
                     Spacer()
                     NavigationLink(value: HealthRoute.strain) {
-                        Image(systemName: "arrow.up.left.and.arrow.down.right").font(.system(size: 16, weight: .regular)).foregroundStyle(.wText2)
-                            .frame(width: 30, height: 30)
+                        Image(systemName: "arrow.up.right.and.arrow.down.left").font(.system(size: 15, weight: .regular)).foregroundStyle(.wText2)
+                            .frame(width: 30, height: 16).contentShape(Rectangle().inset(by: -8))
                     }
                     .buttonStyle(.plain)
                     .accessibilityLabel(tr("Strain"))
@@ -738,7 +738,7 @@ private struct TodayContent: View {
                 .padding(.horizontal, 4).padding(.top, 2)
                 if let n = insights.night {
                     NavigationLink(value: HealthRoute.sleep) {
-                        activityRow(symbol: "moon.fill", tint: Palette.sleep, value: (n.asleepMinutes / 60).hoursMinutes,
+                        activityRow(symbol: "moon.fill", tint: Palette.sleep, value: Fmt.clock(minutes: n.asleepMinutes),
                                     title: tr("Sleep"), times: "\(n.inBed.wTime)\n\(n.outOfBed.wTime)", tag: nil)
                     }
                     .buttonStyle(.plain)
@@ -790,7 +790,7 @@ private struct TodayContent: View {
             }
             .padding(.leading, 16)
             Spacer(minLength: 4)
-            Text(times.displayDigits).font(.system(size: 12.5, weight: .semibold)).foregroundStyle(.wText2)
+            Text(times.displayDigits).font(.system(size: 11.5, weight: .semibold)).foregroundStyle(.wText2)
                 .multilineTextAlignment(.trailing).lineSpacing(4)
             Capsule().fill(tint).frame(width: 2, height: 27).padding(.leading, 8)
         }
@@ -821,7 +821,8 @@ private struct TodayContent: View {
                 VStack(spacing: 10) {
                     HStack(spacing: 8) {
                         Image(systemName: "sunset").font(.system(size: 17)).foregroundStyle(.wText2)
-                        Text(plan.bedtime.wTime.displayDigits).font(.system(size: 21, weight: .bold)).monospacedDigit().foregroundStyle(.wText)
+                        Text(Fmt.shortTime(plan.bedtime)).font(.system(size: 21, weight: .bold)).monospacedDigit().foregroundStyle(.wText)
+                            .accessibilityLabel(plan.bedtime.wTime)
                     }
                     Text("Recommended bedtime").homeCaps(10.8, color: Palette.textSecondary)
                         .multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
@@ -833,7 +834,8 @@ private struct TodayContent: View {
                 VStack(spacing: 10) {
                     HStack(spacing: 8) {
                         Image(systemName: "applewatch.radiowaves.left.and.right").font(.system(size: 16)).foregroundStyle(.wText2)
-                        Text(plan.wake.wTime.displayDigits).font(.system(size: 21, weight: .bold)).monospacedDigit().foregroundStyle(.wText)
+                        Text(Fmt.shortTime(plan.wake)).font(.system(size: 21, weight: .bold)).monospacedDigit().foregroundStyle(.wText)
+                            .accessibilityLabel(plan.wake.wTime)
                     }
                     VStack(spacing: 6) {
                         HStack(spacing: 6) {
@@ -901,7 +903,7 @@ private struct TodayContent: View {
                     .navigationTitle(tr("Behavior insights"))
                     .navigationBarTitleDisplayMode(.inline)
             } label: {
-                Label("Behavior insights", systemImage: "lightbulb")
+                Label("Behavior insights", systemImage: "lightbulb.max")
             }
             .buttonStyle(HomeButtonStyle())
             .padding(.top, 31)

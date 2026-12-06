@@ -51,7 +51,7 @@ enum Palette {
 
     // Category text colors: readable on the background (WCAG AA).
     static let recovery = Color(light: 0x11A904, dark: 0x16EC06)
-    static let sleep = Color(light: 0x4F7A9A, dark: 0x7097B5)
+    static let sleep = Color(light: 0x4F7A9A, dark: 0x83A0B8)   // WHOOP sleep blue, measured on IMG_6379
     static let hrv = Color(light: 0x6A5BD6, dark: 0xA99CFF)
     static let heartRate = Color(light: 0xC46A00, dark: 0xFF8A00)
     static let activity = Color(light: 0x0077CC, dark: 0x0093E7)

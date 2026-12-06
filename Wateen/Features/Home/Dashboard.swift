@@ -140,7 +140,7 @@ enum DashValues {
         let month = i.monthNights.filter { !$0.lowQuality }
         func avg(_ xs: [Double]) -> Double? { xs.isEmpty ? nil : xs.reduce(0, +) / Double(xs.count) }
         let days = BandStore.shared.days().filter { !Fmt.calendar.isDateInToday($0.day) && $0.day > Date.now.addingTimeInterval(-31 * 86_400) }
-        let hm: (Double) -> String = { Fmt.duration(minutes: $0) }
+        let hm: (Double) -> String = { Fmt.clock(minutes: $0) }   // WHOOP shows weekly time as 0:46
         let dayStart = Fmt.calendar.startOfDay(for: .now)
         let today = entries.filter { $0.date >= dayStart }
         switch m {

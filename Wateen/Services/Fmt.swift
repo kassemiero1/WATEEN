@@ -99,6 +99,17 @@ enum Fmt {
     /// Same, from hours.
     static func duration(hours: Double) -> String { duration(minutes: hours * 60) }
 
+    /// WHOOP's clock-style duration: "8:34", "0:46" (hours:minutes).
+    static func clock(minutes: Double) -> String {
+        let total = max(0, Int(minutes.rounded()))
+        return "\(total / 60):\(String(format: "%02d", total % 60))".displayDigits
+    }
+
+    /// A time with no AM/PM marker, as on WHOOP's Tonight's Sleep card: "12:33", "7:23".
+    static func shortTime(_ date: Date) -> String {
+        date.formatted(Date.FormatStyle(locale: locale, calendar: calendar).hour(.defaultDigits(amPM: .omitted)).minute(.twoDigits)).displayDigits
+    }
+
     /// Spoken form for VoiceOver: "7 hours 13 minutes" / "7 ساعات و13 دقيقة".
     static func spokenDuration(minutes: Double) -> String {
         let total = max(0, Int(minutes.rounded()))
