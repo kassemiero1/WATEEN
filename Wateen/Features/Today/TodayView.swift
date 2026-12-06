@@ -190,7 +190,7 @@ private struct TodayContent: View {
             nightsStored = BandStore.shared.nights().count
             responses.evaluate(entries.filter { $0.kind != .water && $0.date > now.addingTimeInterval(-86400) }.map(\.date))
             if let z = insights.strain?.zoneMinutes { ZoneLog.record(z) }
-            if celebrate == nil, let m = StreakCelebration.due(streak: ach.streak) { celebrate = m }
+            if celebrate == nil, !Self.screenCheck, let m = StreakCelebration.due(streak: ach.streak) { celebrate = m }
         }
         .onChange(of: now) {
             // Night 3: with the app left open all night, sleep debt and tonight's
@@ -202,7 +202,7 @@ private struct TodayContent: View {
         }
         .onChange(of: insights.updated) { pickInsight(protein: protein); nightsStored = BandStore.shared.nights().count }
         .onChange(of: ach.streak) { _, s in
-            if celebrate == nil, let m = StreakCelebration.due(streak: s) { celebrate = m }
+            if celebrate == nil, !Self.screenCheck, let m = StreakCelebration.due(streak: s) { celebrate = m }
         }
         .sheet(isPresented: $showMeal) {
             AddFoodSheet { name, kcal, p, c, f, date in
@@ -229,6 +229,15 @@ private struct TodayContent: View {
     }
 
     private struct Milestone: Identifiable { let id: Int }
+
+    /// The CI screen check opens Today directly; the streak pop-up would cover it.
+    private static var screenCheck: Bool {
+        #if DEBUG
+        UITestHook.screen != nil
+        #else
+        false
+        #endif
+    }
 
     // MARK: Top bar
 
