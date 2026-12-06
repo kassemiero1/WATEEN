@@ -93,7 +93,8 @@ enum TrendData {
                 case .strain: d.strain
                 case .calories: d.kcal
                 case .respiratoryRate: d.respiratoryRate
-                case .sleepDebt: d.asleepMin.map { max(0, need - $0 / 60) }
+                // Same weighting as a measured night below: last night's shortfall counts half.
+                case .sleepDebt: d.asleepMin.map { max(0, need - $0 / 60) * 0.5 }
                 case .skinTemp, .steps, .vo2max: nil
                 }
                 if let v { out[day] = TrendPoint(day: day, value: v, imported: true) }
@@ -113,7 +114,7 @@ enum TrendData {
             case .efficiency: n.efficiency * 100
             case .sleepScore: SleepScore(night: n, previous: Array(measured[..<i].suffix(4)), needHours: need).score.map(Double.init)
             case .skinTemp: n.skinTemp.flatMap { t in tempMean.map { t - $0 } }
-            // Same as Today's Sleep debt row: need minus sleep, one night at a time.
+            // Same as Today's Sleep debt row: one night at a time, weighted as SleepDebt.hours weights last night.
             case .sleepDebt: SleepDebt.hours(nights: [n], needHours: need, count: 1)
             default: nil
             }
