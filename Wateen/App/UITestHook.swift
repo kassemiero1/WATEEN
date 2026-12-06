@@ -56,6 +56,7 @@ struct UITestScreen: View {
         case "stressSettings": StressSettingsSheet()
         case "intro-sm": IntroView(set: .sm)
         case "strength": StrengthTrainerView()
+        case "strainTarget": StrainTargetView()
         case "strengthIntro": StrengthIntroView {}
         case "exercisePicker": ExercisePicker { _ in }
         case "strengthSession": StrengthSessionView(session: StrengthSession(name: tr("Push day"), start: .now.addingTimeInterval(-1260), exercises: [

@@ -515,7 +515,8 @@ private struct TodayContent: View {
         }
         let recovery = dayOffset == 0 ? insights.recovery?.score : daySummary?.recovery
         let strain = dayOffset == 0 ? insights.strain?.strain : daySummary?.strain
-        let target = recovery.map { StrainPlanner.target(recovery: $0) }
+        let target = dayOffset == 0 ? StrainTarget.range(recovery: recovery)
+            : (StrainTarget.isOn ? recovery.map { StrainPlanner.target(recovery: $0) } : nil)
         return HStack(alignment: .top, spacing: 0) {
             ringLink(.sleep, title: "Sleep") {
                 if hideRecovery { hiddenDial } else {

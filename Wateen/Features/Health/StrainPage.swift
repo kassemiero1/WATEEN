@@ -80,13 +80,29 @@ struct StrainView: View {
 
     var body: some View { bodyCore.featureIntro(.sv) }
 
-    private var target: ClosedRange<Double>? { insights.recovery.map { StrainPlanner.target(recovery: $0.score) } }
+    @AppStorage(StrainTarget.onKey) private var targetOn = true
+    @AppStorage(StrainTarget.goalKey) private var ownGoal = 0.0
+    @State private var showTarget = false
+
+    /// From Recovery, else your own goal (Strain Target sheet); none when switched off.
+    private var target: ClosedRange<Double>? {
+        guard targetOn else { return nil }
+        if let r = insights.recovery { return StrainPlanner.target(recovery: r.score) }
+        return ownGoal > 0 ? max(0, ownGoal - 0.5)...min(21, ownGoal + 0.5) : nil
+    }
 
     @ViewBuilder private var bodyCore: some View {
         let s = insights.strain
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
-                StrainRing(strain: s?.strain, target: target).frame(maxWidth: .infinity).padding(.top, 8)
+                // Tap the ring for WHOOP's Strain Target sheet (REC-08).
+                Button { showTarget = true } label: {
+                    StrainRing(strain: s?.strain, target: target).frame(maxWidth: .infinity).contentShape(Circle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityHint(tr("Opens Strain target"))
+                .padding(.top, 8)
+                .sheet(isPresented: $showTarget) { StrainTargetView() }
                 contributors.padding(.top, 30)
 
                 if !weekDays.isEmpty {
@@ -309,6 +325,8 @@ private struct MoreFromWateenStrain: View {
     let target: ClosedRange<Double>?
     @ObservedObject private var insights = BandInsights.shared
     @State private var showPlan = false
+    @State private var showTargetSheet = false
+    @AppStorage(StrainTarget.onKey) private var targetOn = true
 
     var body: some View {
         let strain = insights.strain
@@ -321,19 +339,20 @@ private struct MoreFromWateenStrain: View {
             AICard(title: "Today's target") {
                 HStack(alignment: .firstTextBaseline, spacing: Spacing.xs) {
                     ClaimChip(kind: .estimate)
-                    Text(targetText.map { tr("Aim for about %@ today, from your recovery. Strain is worked out from heart rate (Banister TRIMP), so it's an estimate.", $0) }
-                         ?? tr("Your daily strain target will come from your recovery and your recent training, once the band is on."))
+                    Text(targetLine)
                 }
                 if let target {
                     TargetBar(strain: strain?.strain ?? 0, target: target).padding(.top, Spacing.xs)
                 }
-                Button { showPlan = true } label: {
-                    Label(tr("Plan a workout"), systemImage: "slider.horizontal.3").font(.subheadline.weight(.semibold))
+                HStack(spacing: 10) {
+                    Button { showTargetSheet = true } label: { Text("Strain target").frame(maxWidth: .infinity) }
+                    Button { showPlan = true } label: { Text("Plan a workout").frame(maxWidth: .infinity) }
                 }
                 .buttonStyle(SecondaryButtonStyle())
                 .padding(.top, Spacing.xs)
             }
             .sheet(isPresented: $showPlan) { StrainPlanSheet() }
+            .sheet(isPresented: $showTargetSheet) { StrainTargetView() }
 
             HStack(spacing: Spacing.xs) {
                 StatTile(value: insights.burn.map { Fmt.kcal($0.totalKcal) }, label: "Calories burned")
@@ -353,6 +372,17 @@ private struct MoreFromWateenStrain: View {
 
     private var targetText: String? {
         target.map { Fmt.decimal($0.lowerBound, 0) + "–" + Fmt.decimal($0.upperBound, 0) }
+    }
+
+    /// Says where today's target comes from: Recovery, your own goal, or nothing yet.
+    private var targetLine: String {
+        let note = tr("Strain is worked out from heart rate (Banister TRIMP), so it's an estimate.")
+        if !targetOn { return tr("The Strain target is off. Switch it on in Strain target.") }
+        if let t = targetText {
+            return (insights.recovery != nil ? tr("Aim for about %@ today, from your Recovery.", t)
+                                             : tr("Aim for about %@ today, your own goal.", t)) + " " + note
+        }
+        return tr("Your daily Strain target will come from your Recovery once the band has recorded a night. Until then you can set your own goal in Strain target.")
     }
 }
 

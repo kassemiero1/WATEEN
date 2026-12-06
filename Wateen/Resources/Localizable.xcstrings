@@ -31371,6 +31371,186 @@
           }
         }
       }
+    },
+    "About Strain Target": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "عن هدف الإجهاد"
+          }
+        }
+      }
+    },
+    "Show Strain target": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "إظهار هدف الإجهاد"
+          }
+        }
+      }
+    },
+    "Activity strain": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "إجهاد النشاط"
+          }
+        }
+      }
+    },
+    "No target": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "بدون هدف"
+          }
+        }
+      }
+    },
+    "Restoring": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تعافٍ"
+          }
+        }
+      }
+    },
+    "Your own goal": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "هدفك الخاص"
+          }
+        }
+      }
+    },
+    "Training state": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "حالة التمرين"
+          }
+        }
+      }
+    },
+    "Your Strain target comes from this morning's Recovery: the better you've recovered, the more Strain your body is ready for. Stay inside the band to build fitness without digging into recovery. Before Wateen has a Recovery, you can set your own goal. Strain is worked out from your heart rate, so it's an estimate.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "هدف الإجهاد يجي من تعافيك هذا الصباح: كل ما كان تعافيك أفضل، جسمك جاهز لإجهاد أكثر. خلك داخل النطاق عشان تبني لياقتك بدون ما تستنزف تعافيك. قبل ما يكون عند وتين تعافي، تقدر تحط هدفك الخاص. الإجهاد يُحسب من نبض قلبك، فهو تقدير."
+          }
+        }
+      }
+    },
+    "The Strain target is off. Switch it on to see today's target on your Strain ring.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "هدف الإجهاد متوقف. شغّله عشان تشوف هدف اليوم على حلقة الإجهاد."
+          }
+        }
+      }
+    },
+    "Aim for %@ today, from your Recovery.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "استهدف %@ اليوم، حسب تعافيك."
+          }
+        }
+      }
+    },
+    "Your own goal today: %@.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "هدفك الخاص اليوم: %@."
+          }
+        }
+      }
+    },
+    "A Recovery is required to calculate an optimal Strain goal. Set your own goal and track towards it.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "نحتاج تعافي عشان نحسب هدف الإجهاد المثالي. حط هدفك الخاص وتابع تقدّمك له."
+          }
+        }
+      }
+    },
+    "Opens Strain target": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يفتح هدف الإجهاد"
+          }
+        }
+      }
+    },
+    "Strain is worked out from heart rate (Banister TRIMP), so it's an estimate.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الإجهاد يُحسب من نبض القلب (Banister TRIMP)، فهو تقدير."
+          }
+        }
+      }
+    },
+    "The Strain target is off. Switch it on in Strain target.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "هدف الإجهاد متوقف. شغّله من هدف الإجهاد."
+          }
+        }
+      }
+    },
+    "Aim for about %@ today, from your Recovery.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "استهدف تقريباً %@ اليوم، حسب تعافيك."
+          }
+        }
+      }
+    },
+    "Aim for about %@ today, your own goal.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "استهدف تقريباً %@ اليوم، هدفك الخاص."
+          }
+        }
+      }
+    },
+    "Your daily Strain target will come from your Recovery once the band has recorded a night. Until then you can set your own goal in Strain target.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "هدف إجهادك اليومي بيجي من تعافيك بعد ما يسجل السوار ليلة. لين ذاك الوقت تقدر تحط هدفك الخاص من هدف الإجهاد."
+          }
+        }
+      }
     }
   }
 }

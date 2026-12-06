@@ -85,6 +85,7 @@ final class ArabicAuditTests: XCTestCase {
         ("hideMetrics", ["-wateen.ui.screen", "hideMetrics"]),
         ("strength", ["-wateen.ui.screen", "strength", "-strength.introSeen", "YES"]),
         ("strengthIntro", ["-wateen.ui.screen", "strengthIntro"]),
+        ("strainTarget", ["-wateen.ui.screen", "strainTarget"]),
         ("exercisePicker", ["-wateen.ui.screen", "exercisePicker"]),
         ("strengthSession", ["-wateen.ui.screen", "strengthSession"]),
         ("journal", ["-wateen.ui.screen", "journal"]),
