@@ -30351,6 +30351,76 @@
           }
         }
       }
+    },
+    "Meditation": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تأمل"
+          }
+        }
+      }
+    },
+    "Sauna": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ساونا"
+          }
+        }
+      }
+    },
+    "Ice bath": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "حمام ثلج"
+          }
+        }
+      }
+    },
+    "Cold shower": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "دش بارد"
+          }
+        }
+      }
+    },
+    "Hot bath": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "حمام ساخن"
+          }
+        }
+      }
+    },
+    "Massage": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مساج"
+          }
+        }
+      }
+    },
+    "Physiotherapy": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "علاج طبيعي"
+          }
+        }
+      }
     }
   }
 }

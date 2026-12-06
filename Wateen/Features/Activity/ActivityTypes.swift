@@ -11,6 +11,16 @@ struct ActivityType: Identifiable, Hashable {
 
     enum Group: String, CaseIterable { case popular = "Popular", cardio = "Cardio", strength = "Strength and gym", sports = "Sports", water = "Water", mind = "Mind and body", other = "Everyday" }
 
+    /// WHOOP's tabs in Select activity: what the activity is for.
+    enum Kind: String, CaseIterable { case strain = "Strain", recovery = "Recovery", sleep = "Sleep" }
+
+    var kind: Kind {
+        if id == "nap" { return .sleep }
+        return Self.recoveryIDs.contains(id) ? .recovery : .strain
+    }
+    private static let recoveryIDs: Set<String> = ["breathwork", "stretch", "mobility", "meditation", "sauna", "coldplunge",
+                                                   "coldshower", "massage", "hotbath", "physio"]
+
     static let all: [ActivityType] = [
         // Popular in KSA
         .init(id: "walk", name: "Walk", symbol: "figure.walk", group: .popular, outdoorDistance: true),
@@ -79,6 +89,14 @@ struct ActivityType: Identifiable, Hashable {
         .init(id: "mobility", name: "Mobility", symbol: "figure.cooldown", group: .mind),
         .init(id: "breathwork", name: "Breathwork", symbol: "wind", group: .mind),
         .init(id: "taichi", name: "Tai chi", symbol: "figure.taichi", group: .mind),
+        .init(id: "meditation", name: "Meditation", symbol: "figure.mind.and.body", group: .mind),
+        .init(id: "sauna", name: "Sauna", symbol: "flame", group: .mind),
+        .init(id: "coldplunge", name: "Ice bath", symbol: "snowflake", group: .mind),
+        .init(id: "coldshower", name: "Cold shower", symbol: "shower", group: .mind),
+        .init(id: "hotbath", name: "Hot bath", symbol: "bathtub", group: .mind),
+        .init(id: "massage", name: "Massage", symbol: "hands.sparkles", group: .mind),
+        .init(id: "physio", name: "Physiotherapy", symbol: "cross.case", group: .mind),
+        .init(id: "nap", name: "Nap", symbol: "bed.double", group: .mind),
         // Everyday
         .init(id: "housework", name: "Housework", symbol: "house.fill", group: .other),
         .init(id: "gardening", name: "Gardening", symbol: "leaf.fill", group: .other),
@@ -109,19 +127,19 @@ enum WearLocation: String, CaseIterable, Identifiable, Codable {
 }
 
 /// Select activity, laid out like WHOOP's (REC-07): a search field, caps tabs with an
-/// underline (All, then Wateen's groups), and caps rows in filled boxes.
+/// underline (All, Strain, Recovery, Sleep), and caps rows in filled boxes, A to Z.
 struct ActivityTypePicker: View {
     @Binding var selection: String?
     @Environment(\.dismiss) private var dismiss
     @State private var query = ""
-    @State private var group: ActivityType.Group?
+    @State private var kind: ActivityType.Kind?
 
     private var items: [ActivityType] {
         let q = query.trimmingCharacters(in: .whitespaces)
         let found = ActivityType.all.filter { t in
-            (group == nil || t.group == group) && (q.isEmpty || tr(t.name).localizedCaseInsensitiveContains(q) || t.name.localizedCaseInsensitiveContains(q))
+            (kind == nil || t.kind == kind) && (q.isEmpty || tr(t.name).localizedCaseInsensitiveContains(q) || t.name.localizedCaseInsensitiveContains(q))
         }
-        return group == nil ? found.sorted { tr($0.name).localizedCompare(tr($1.name)) == .orderedAscending } : found
+        return found.sorted { tr($0.name).localizedCompare(tr($1.name)) == .orderedAscending }
     }
 
     var body: some View {
@@ -137,16 +155,14 @@ struct ActivityTypePicker: View {
                 .background(Color.black.opacity(0.25), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
                 .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).stroke(Palette.textPrimary.opacity(0.12), lineWidth: 1))
 
-                ScrollView(.horizontal, showsIndicators: false) {
-                    HStack(spacing: 26) {
-                        tab(nil, "All")
-                        ForEach(ActivityType.Group.allCases, id: \.self) { g in tab(g, g.rawValue) }
-                    }
-                    .padding(.horizontal, 2)
+                HStack(spacing: 30) {
+                    tab(nil, "All")
+                    ForEach(ActivityType.Kind.allCases, id: \.self) { k in tab(k, k.rawValue) }
                 }
+                .padding(.horizontal, 2)
 
                 HStack(spacing: 14) {
-                    Text(group == nil ? tr("All A-Z") : tr(group!.rawValue)).homeCaps(12, color: Palette.textSecondary)
+                    Text(kind == nil ? tr("All A-Z") : tr(kind!.rawValue)).homeCaps(12, color: Palette.textSecondary)
                     Rectangle().fill(Palette.separator).frame(height: 1)
                 }
 
@@ -182,15 +198,15 @@ struct ActivityTypePicker: View {
         .toolbar { ToolbarItem(placement: .principal) { Text("Select activity").homeCaps(15) } }
     }
 
-    private func tab(_ g: ActivityType.Group?, _ title: String) -> some View {
-        Button { group = g } label: {
+    private func tab(_ k: ActivityType.Kind?, _ title: String) -> some View {
+        Button { kind = k } label: {
             VStack(spacing: 8) {
-                Text(tr(title)).homeCaps(13, color: group == g ? Palette.textPrimary : Palette.textSecondary)
-                Rectangle().fill(group == g ? Palette.textPrimary : .clear).frame(height: 3)
+                Text(tr(title)).homeCaps(13, color: kind == k ? Palette.textPrimary : Palette.textSecondary)
+                Rectangle().fill(kind == k ? Palette.textPrimary : .clear).frame(height: 3)
             }
             .fixedSize()
         }
         .buttonStyle(.plain)
-        .accessibilityAddTraits(group == g ? .isSelected : [])
+        .accessibilityAddTraits(kind == k ? .isSelected : [])
     }
 }
