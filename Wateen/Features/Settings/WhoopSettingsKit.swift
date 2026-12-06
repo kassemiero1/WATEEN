@@ -188,13 +188,44 @@ struct WOutlinedPill: View {
     var color: Color = Palette.textPrimary
     let action: () -> Void
     var body: some View {
-        Button(action: action) {
-            Text(tr(title)).homeCaps(13, color: color).multilineTextAlignment(.center)
-                .padding(.horizontal, 16)
-                .frame(maxWidth: .infinity, minHeight: 52)
-                .overlay(Capsule().stroke(color.opacity(0.8), lineWidth: 1.5))
-                .contentShape(Capsule())
+        Button(action: action) { WPillLabel(title: title, color: color) }
+            .buttonStyle(.plain)
+    }
+}
+
+/// The outlined pill's look, for links and share buttons.
+struct WPillLabel: View {
+    let title: String
+    var color: Color = Palette.textPrimary
+    @Environment(\.isEnabled) private var enabled
+    var body: some View {
+        Text(tr(title)).homeCaps(13, color: color).multilineTextAlignment(.center)
+            .padding(.horizontal, 16)
+            .frame(maxWidth: .infinity, minHeight: 52)
+            .overlay(Capsule().stroke(color.opacity(0.8), lineWidth: 1.5))
+            .contentShape(Capsule())
+            .opacity(enabled ? 1 : 0.4)
+    }
+}
+
+/// Side-by-side caps choices in filled boxes, the picked one outlined.
+struct WChoiceChips<V: Hashable>: View {
+    @Binding var selection: V
+    let options: [(V, String)]
+    var body: some View {
+        HStack(spacing: 10) {
+            ForEach(options.indices, id: \.self) { i in
+                let (value, label) = options[i]
+                Button { selection = value } label: {
+                    Text(tr(label)).homeCaps(12).multilineTextAlignment(.center)
+                        .frame(maxWidth: .infinity, minHeight: 48)
+                        .background(wSettingsFill, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                        .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous)
+                            .stroke(selection == value ? Palette.recoveryHigh : .clear, lineWidth: 2))
+                }
+                .buttonStyle(.plain)
+                .accessibilityAddTraits(selection == value ? .isSelected : [])
+            }
         }
-        .buttonStyle(.plain)
     }
 }

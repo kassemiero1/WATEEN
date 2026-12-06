@@ -63,8 +63,7 @@ struct SettingsForm: View {
         }
     }
 
-    // WHOOP's settings style (SCR-37…45) for every page; the few that are built from
-    // iOS form sections (backup, Claude, Apple Health) keep a styled form.
+    // WHOOP's settings style (SCR-37…45) for every page.
     var body: some View {
         switch page {
         case .account: accountPage
@@ -76,7 +75,10 @@ struct SettingsForm: View {
         case .about: aboutPage
         case .hormonal: hormonalPage
         case .notifications: NotificationsView()
-        case .export, .backup, .claude, .appleHealth: formPage
+        case .export: DataExportView()
+        case .backup: WSettingsPage(title: page.rawValue) { BackupSection() }
+        case .claude: WSettingsPage(title: page.rawValue) { ClaudeSection() }
+        case .appleHealth: WSettingsPage(title: page.rawValue) { AppleHealthSection(note: $healthNote, weightKg: $weightKg, heightCm: $heightCm) }
         }
     }
 
@@ -304,35 +306,5 @@ struct SettingsForm: View {
             }
             .padding(.top, 10)
         }
-    }
-
-    // MARK: Pages still built from form sections
-
-    private var formPage: some View {
-        Form {
-            switch page {
-            case .export:
-                Section {
-                    CSVExportRow()
-                } header: { Text("Export") } footer: {
-                    Text("Sleep, days, activities and lab results as CSV files for a spreadsheet.")
-                }
-                BackupSection()
-            case .backup:
-                BackupSection()
-            case .claude:
-                ClaudeSection()
-            case .appleHealth:
-                AppleHealthSection(note: $healthNote, weightKg: $weightKg, heightCm: $heightCm)
-            default:
-                EmptyView()
-            }
-        }
-        .scrollContentBackground(.hidden)
-        .whoopPage()
-        .tint(Palette.recoveryHigh)
-        .navigationTitle(tr(page.rawValue))
-        .navigationBarTitleDisplayMode(.inline)
-        .toolbar { ToolbarItem(placement: .principal) { Text(tr(page.rawValue)).homeCaps(15) } }
     }
 }

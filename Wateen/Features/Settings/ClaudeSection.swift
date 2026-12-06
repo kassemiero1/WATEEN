@@ -19,34 +19,23 @@ struct ClaudeSection: View {
     }
 
     var body: some View {
-        Section {
-            Picker("Summary length", selection: $range) {
-                Text("Last 7 days").tag(7)
-                Text("Last 30 days").tag(30)
+        VStack(alignment: .leading, spacing: 18) {
+            WSettingsGroup(title: "Summary length") {
+                WChoiceChips(selection: $range, options: [(7, "Last 7 days"), (30, "Last 30 days")])
             }
-            .pickerStyle(.segmented)
             ShareLink(item: summary, preview: SharePreview(tr("My Wateen data"))) {
-                Label("Ask Claude about my data", systemImage: "bubble.left.and.text.bubble.right")
+                WPillLabel(title: "Ask Claude about my data", color: Palette.recoveryHigh)
             }
+            .buttonStyle(.plain)
             .disabled(summary.isEmpty)
-            Button {
+            WOutlinedPill(title: copied ? "Copied" : "Copy summary") {
                 UIPasteboard.general.string = summary
                 copied = true
-            } label: {
-                Label(tr(copied ? "Copied" : "Copy summary"), systemImage: copied ? "checkmark" : "doc.on.doc")
             }
             .disabled(summary.isEmpty)
-            NavigationLink { ClaudeConnectorView() } label: {
-                HStack {
-                    Label("Claude connector", systemImage: "point.3.connected.trianglepath.dotted")
-                    Spacer()
-                    Text(status).foregroundStyle(.secondary)
-                }
-            }
-        } header: {
-            Text("Claude")
-        } footer: {
-            Text("Ask Claude opens the share sheet: pick the Claude app and your summary starts a new chat on your Claude subscription. The connector lets Claude read your data in any chat.")
+            WSettingsNote(text: "Ask Claude opens the share sheet: pick the Claude app and your summary starts a new chat on your Claude subscription. The connector lets Claude read your data in any chat.")
+            SettingsRow(title: "Claude connector", detail: status, symbol: "point.3.connected.trianglepath.dotted") { ClaudeConnectorView() }
+                .padding(.top, 6)
         }
         .task(id: range) {
             summary = ClaudeExport.text(context: context, days: range)
@@ -71,86 +60,64 @@ struct ClaudeConnectorView: View {
     @State private var confirmDelete = false
 
     var body: some View {
-        Form {
-            Section {
-                step(1, "Make a free Cloudflare account and create the Wateen worker. The guide walks you through it on your iPhone.")
-                step(2, "Copy your private key below into the worker as WATEEN_KEY, then paste the worker's address here.")
-                step(3, "Tap Sync now, then add the connector link in Claude.")
-                Link(destination: ClaudeConnector.guideURL) {
-                    Label("Open the setup guide", systemImage: "book")
+        WSettingsPage(title: "Claude connector") {
+            WSettingsGroup(title: "How it works") {
+                VStack(alignment: .leading, spacing: 12) {
+                    step(1, "Make a free Cloudflare account and create the Wateen worker. The guide walks you through it on your iPhone.")
+                    step(2, "Copy your private key below into the worker as WATEEN_KEY, then paste the worker's address here.")
+                    step(3, "Tap Sync now, then add the connector link in Claude.")
                 }
-            } header: {
-                Text("How it works")
+                Link(destination: ClaudeConnector.guideURL) { WPillLabel(title: "Open the setup guide") }
+                    .buttonStyle(.plain)
             }
 
-            Section {
-                Text(verbatim: key)
-                    .font(.footnote.monospaced())
-                    .textSelection(.enabled)
-                    .environment(\.layoutDirection, .leftToRight)
-                Button {
+            WSettingsGroup(title: "Your private key",
+                           note: "Anyone with this key can read your data, so keep it to yourself. It stays in this iPhone's Keychain and isn't in backups.") {
+                code(key)
+                WOutlinedPill(title: copiedKey ? "Copied" : "Copy key") {
                     UIPasteboard.general.string = key
                     copiedKey = true
-                } label: {
-                    Label(tr(copiedKey ? "Copied" : "Copy key"), systemImage: copiedKey ? "checkmark" : "doc.on.doc")
                 }
-                Button("Make a new key", role: .destructive) { confirmNewKey = true }
-            } header: {
-                Text("Your private key")
-            } footer: {
-                Text("Anyone with this key can read your data, so keep it to yourself. It stays in this iPhone's Keychain and isn't in backups.")
+                WOutlinedPill(title: "Make a new key", color: Palette.alert) { confirmNewKey = true }
             }
 
-            Section {
-                TextField("https://wateen.yourname.workers.dev", text: $server)
+            WSettingsGroup(title: "Your server",
+                           note: "Wateen sends the last 90 days of sleep, recovery, strain, food, workouts and journal when you open or leave the app, at most every 30 minutes.") {
+                TextField(text: $server, prompt: Text(verbatim: "https://wateen.yourname.workers.dev")) { Text("Your server") }
                     .keyboardType(.URL)
                     .textInputAutocapitalization(.never)
                     .autocorrectionDisabled()
+                    .font(.system(size: 16)).foregroundStyle(.wText)
+                    .padding(.horizontal, 16).frame(minHeight: 52)
+                    .background(wSettingsFill, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
                     .environment(\.layoutDirection, .leftToRight)
-                Toggle("Sync automatically", isOn: $autoSync)
-                Button {
+                    .accessibilityLabel(tr("Your server"))
+                WToggleRow(title: "Sync automatically", isOn: $autoSync)
+                WOutlinedPill(title: "Sync now", color: Palette.recoveryHigh) {
                     Task { await run { try await ClaudeConnector.sync(context: context) } success: { tr("Synced the last %lld days.", ClaudeConnector.syncDays) } }
-                } label: {
-                    HStack { if working { ProgressView() }; Text("Sync now") }
                 }
                 .disabled(working || server.isEmpty)
+                .overlay(alignment: .trailing) { if working { ProgressView().padding(.trailing, 18) } }
                 if let message {
-                    Text(message).font(.footnote).foregroundStyle(failed ? Palette.alert : Color.secondary)
+                    Text(message).font(.system(size: 15)).foregroundStyle(failed ? Palette.alert : Palette.textSecondary)
                 } else if lastSync > 0 {
-                    Text(tr("Last synced %@", Fmt.relative(Date(timeIntervalSince1970: lastSync)))).font(.footnote).foregroundStyle(.secondary)
+                    WSettingsNote(text: tr("Last synced %@", Fmt.relative(Date(timeIntervalSince1970: lastSync))))
                 }
-            } header: {
-                Text("Your server")
-            } footer: {
-                Text("Wateen sends the last 90 days of sleep, recovery, strain, food, workouts and journal when you open or leave the app, at most every 30 minutes.")
             }
 
             if let link = ClaudeConnector.connectorLink.flatMap({ server.isEmpty ? nil : $0 }) {
-                Section {
-                    Text(verbatim: link)
-                        .font(.footnote.monospaced())
-                        .textSelection(.enabled)
-                        .environment(\.layoutDirection, .leftToRight)
-                    Button {
+                WSettingsGroup(title: "Add to Claude",
+                               note: "In Claude, open Settings, then Connectors, then Add custom connector. Name it Wateen and paste this link. The key is part of the link, so keep it private.") {
+                    code(link)
+                    WOutlinedPill(title: copiedLink ? "Copied" : "Copy connector link") {
                         UIPasteboard.general.string = link
                         copiedLink = true
-                    } label: {
-                        Label(tr(copiedLink ? "Copied" : "Copy connector link"), systemImage: copiedLink ? "checkmark" : "doc.on.doc")
                     }
-                } header: {
-                    Text("Add to Claude")
-                } footer: {
-                    Text("In Claude, open Settings, then Connectors, then Add custom connector. Name it Wateen and paste this link. The key is part of the link, so keep it private.")
                 }
-
-                Section {
-                    Button("Delete my data from the server", role: .destructive) { confirmDelete = true }
-                        .disabled(working)
-                }
+                WOutlinedPill(title: "Delete my data from the server", color: Palette.alert) { confirmDelete = true }
+                    .disabled(working)
             }
         }
-        .navigationTitle("Claude connector")
-        .navigationBarTitleDisplayMode(.inline)
         .confirmationDialog("Make a new key?", isPresented: $confirmNewKey, titleVisibility: .visible) {
             Button("Make a new key", role: .destructive) {
                 ClaudeConnector.replaceKey()
@@ -173,10 +140,21 @@ struct ClaudeConnectorView: View {
     }
 
     private func step(_ n: Int, _ text: LocalizedStringKey) -> some View {
-        HStack(alignment: .firstTextBaseline, spacing: 10) {
-            Text(verbatim: Fmt.number(n)).font(.subheadline.weight(.semibold)).foregroundStyle(Palette.brand)
-            Text(text).font(.subheadline)
+        HStack(alignment: .firstTextBaseline, spacing: 12) {
+            Text(verbatim: Fmt.number(n)).font(.system(size: 15, weight: .bold)).foregroundStyle(Palette.recoveryHigh)
+            Text(text).font(.system(size: 15)).foregroundStyle(.wText).fixedSize(horizontal: false, vertical: true)
         }
+    }
+
+    /// A key or link: monospaced, left to right, selectable, in a filled box.
+    private func code(_ text: String) -> some View {
+        Text(verbatim: text)
+            .font(.footnote.monospaced()).foregroundStyle(.wText)
+            .textSelection(.enabled)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(16)
+            .background(wSettingsFill, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+            .environment(\.layoutDirection, .leftToRight)
     }
 
     private func run(_ action: () async throws -> Void, success: () -> String) async {

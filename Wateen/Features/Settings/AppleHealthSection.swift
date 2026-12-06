@@ -20,8 +20,8 @@ struct AppleHealthSection: View {
     }
 
     var body: some View {
-        Section {
-            HStack(spacing: Spacing.s) {
+        VStack(alignment: .leading, spacing: 18) {
+            HStack(spacing: 14) {
                 Image(systemName: "heart.fill")
                     .font(.title3.weight(.semibold)).foregroundStyle(.white)
                     .frame(width: 40, height: 40)
@@ -29,28 +29,24 @@ struct AppleHealthSection: View {
                                                startPoint: .top, endPoint: .bottom),
                                 in: RoundedRectangle(cornerRadius: 10, style: .continuous))
                     .accessibilityHidden(true)
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(verbatim: "Apple Health").font(.body.weight(.semibold))
-                    Text(statusDetail).font(.footnote).foregroundStyle(.secondary)
+                VStack(alignment: .leading, spacing: 3) {
+                    Text(verbatim: "Apple Health").font(.system(size: 17, weight: .semibold)).foregroundStyle(.wText)
+                    Text(statusDetail).font(.system(size: 14)).foregroundStyle(.wText2)
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 Spacer(minLength: 8)
                 StatusPill(state: state)
             }
-            .padding(.vertical, 4)
+            .padding(16)
+            .background(wSettingsFill, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
             .accessibilityElement(children: .combine)
 
-            Toggle(isOn: Binding(get: { sync && authorized }, set: { turnOn in
+            WToggleRow(title: "Sync with Apple Health", isOn: Binding(get: { sync && authorized }, set: { turnOn in
                 if turnOn { connect() } else { sync = false; note = nil }
-            })) {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text("Sync with Apple Health")
-                    Text("Water, caffeine and meals").font(.footnote).foregroundStyle(.secondary)
-                }
-            }
+            }), note: "Water, caffeine and meals")
             .disabled(state == .unavailable || busy)
 
-            Button("Use weight and height from Apple Health") {
+            WOutlinedPill(title: "Use weight and height from Apple Health") {
                 Task {
                     _ = await HealthSync.requestAccess()
                     let body = await HealthSync.latestBody()
@@ -65,20 +61,24 @@ struct AppleHealthSection: View {
             Button {
                 if let url = URL(string: UIApplication.openSettingsURLString) { UIApplication.shared.open(url) }
             } label: {
-                HStack {
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text("Manage in Apple Health").foregroundStyle(.wText)
-                        Text("See or remove Wateen's access").font(.footnote).foregroundStyle(.secondary)
+                HStack(spacing: 12) {
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text("Manage in Apple Health").homeCaps(13)
+                        Text("See or remove Wateen's access").font(.system(size: 14)).foregroundStyle(.wText2)
                     }
                     Spacer()
-                    Image(systemName: "chevron.forward").font(.footnote.weight(.semibold)).foregroundStyle(.tertiary)
+                    Image(systemName: "chevron.forward").font(.system(size: 13, weight: .semibold)).foregroundStyle(.wText2)
+                        .flipsForRightToLeftLayoutDirection(true)
                 }
+                .padding(.horizontal, 18).frame(minHeight: 64)
+                .background(wSettingsFill, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                .contentShape(Rectangle())
             }
+            .buttonStyle(.plain)
             .disabled(state == .unavailable)
-        } header: {
-            Text(verbatim: "Apple Health")
-        } footer: {
-            Text(note ?? footer)
+            .opacity(state == .unavailable ? 0.4 : 1)
+
+            WSettingsNote(text: note ?? footer)
         }
         .onChange(of: phase) { if phase == .active { authorized = HealthSync.writeAuthorized } }
     }
