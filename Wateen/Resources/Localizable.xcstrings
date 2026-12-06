@@ -26971,6 +26971,56 @@
           }
         }
       }
+    },
+    "Your band is off your wrist": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "سوارك مو على معصمك"
+          }
+        }
+      }
+    },
+    "Put it back on so tonight's sleep and tomorrow's recovery stay complete.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "البسه مرة ثانية عشان يكتمل نوم الليلة وتعافي بكرة."
+          }
+        }
+      }
+    },
+    "Phone reminders": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تنبيهات الجوال"
+          }
+        }
+      }
+    },
+    "Band off your wrist": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "السوار مو على المعصم"
+          }
+        }
+      }
+    },
+    "A silent phone notification when the band is connected but hasn't felt your pulse for 30 minutes. Once, until you put it back on. Not while it charges.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "إشعار صامت على الجوال إذا كان السوار متصلًا ولم يحس بنبضك 30 دقيقة. مرة واحدة حتى ترجع تلبسه. وليس أثناء الشحن."
+          }
+        }
+      }
     }
   }
 }

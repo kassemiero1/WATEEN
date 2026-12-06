@@ -73,6 +73,9 @@ struct BandAlertsView: View {
             Text(tr("Quiet while you sleep: nothing buzzes between bedtime and your wake time. Wateen has to be connected to the band, so leave it in the background."))
                 .font(.caption).foregroundStyle(.wText3)
 
+            SectionHeader("Phone reminders")
+            OffWristCard()
+
             if ble.benchmark {
                 SectionHeader("Benchmark mode")
                 Card {
@@ -269,6 +272,30 @@ private struct PatternLab: View {
                         .buttonStyle(.wWell)
                 }
                 if let status { Text(tr(status)).font(.caption).foregroundStyle(.wText2) }
+            }
+        }
+    }
+}
+
+/// The off-wrist phone reminder: on by default.
+private struct OffWristCard: View {
+    @State private var on = OffWristReminder.isOn
+    var body: some View {
+        Card {
+            Toggle(isOn: $on) {
+                HStack(spacing: Spacing.s) {
+                    Image(systemName: "applewatch.slash").foregroundStyle(Palette.alert).frame(width: 26).accessibilityHidden(true)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(tr("Band off your wrist")).font(.subheadline.weight(.semibold))
+                        Text(tr("A silent phone notification when the band is connected but hasn't felt your pulse for 30 minutes. Once, until you put it back on. Not while it charges."))
+                            .font(.caption).foregroundStyle(.wText2)
+                    }
+                }
+            }
+            .tint(Palette.brand)
+            .onChange(of: on) {
+                OffWristReminder.isOn = on
+                if !on { OffWristReminder.shared.cancel() }
             }
         }
     }

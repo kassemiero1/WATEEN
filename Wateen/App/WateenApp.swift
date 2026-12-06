@@ -15,6 +15,7 @@ struct WateenApp: App {
         // the band, the restored connection is lost unless it exists by then.
         BandHub.ble.resume()
         BandAlertCenter.shared.start()
+        OffWristReminder.shared.start()
     }
 
     var body: some Scene {
