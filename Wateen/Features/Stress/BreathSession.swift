@@ -107,35 +107,25 @@ struct BreathRow: View {
 
 /// WHOOP-036…040: SESSION DETAILS. A hero in the session's colour, the big caps title,
 /// what it does, its breathing and length rows, how to do it, benefits, and a sticky
-/// outlined START EXERCISE. Starting runs the guided breathing on the same page.
+/// outlined START EXERCISE. Starting opens the full-screen session (BreathLive.swift);
+/// the last result, with heart rate before and after, shows here when it ends.
 struct BreathSessionView: View {
     let kind: BreathKind
-    @ObservedObject private var band = BandHub.ble
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @State private var running = false
-    @State private var label = ""
-    @State private var scale = 0.35
-    @State private var elapsed = 0.0
-    @State private var startHR: Int?
-    @State private var endHR: Int?
-    @State private var finished = false
-    @State private var started = false
-    @State private var task: Task<Void, Never>?
+    @State private var live = false
+    @State private var result: BreathResult?
 
     private static let blue = Color(hex: 0x5AA9E6)
 
     var body: some View {
         ZStack(alignment: .top) {
             hero.ignoresSafeArea()
-            ScrollView {
-                if started { runner } else { details }
-            }
-            .scrollIndicators(.hidden)
+            ScrollView { details }
+                .scrollIndicators(.hidden)
         }
         .background(Color(light: 0xF2F3F5, dark: 0x101418).ignoresSafeArea())
         .safeAreaInset(edge: .bottom) {
-            Button { running ? stop() : start() } label: {
-                Text(tr(running ? "Stop" : finished ? "Start again" : "Start exercise"))
+            Button { live = true } label: {
+                Text(tr(result != nil ? "Start again" : "Start exercise"))
                     .homeCaps(15, color: Self.blue)
                     .frame(maxWidth: .infinity, minHeight: 58)
                     .background(Color(light: 0xF2F3F5, dark: 0x101418), in: Capsule())
@@ -147,7 +137,16 @@ struct BreathSessionView: View {
         .toolbarBackground(.hidden, for: .navigationBar)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar { ToolbarItem(placement: .principal) { Text("Session details").homeCaps(15) } }
-        .onDisappear { stop() }
+        .fullScreenCover(isPresented: $live) {
+            BreathCover(kind: kind) { r in
+                if let r {
+                    result = r
+                    UserDefaults.standard.set(UserDefaults.standard.integer(forKey: Achievements.breathKey) + 1, forKey: Achievements.breathKey)
+                    Achievements.shared.refresh()
+                }
+                live = false
+            }
+        }
     }
 
     private var hero: some View {
@@ -157,7 +156,7 @@ struct BreathSessionView: View {
         case .energise: [Color(hex: 0xB8323A), Color(hex: 0x5A1A22)]
         }
         return LinearGradient(colors: tint + [Color(light: 0xF2F3F5, dark: 0x101418)], startPoint: .top, endPoint: .bottom)
-            .frame(height: 520)
+            .frame(height: result == nil ? 520 : 640)
             .opacity(0.9)
             .accessibilityHidden(true)
     }
@@ -167,8 +166,9 @@ struct BreathSessionView: View {
             Text(tr(kind.title)).font(.w(30, .bold)).tracking(2.4).textCase(.uppercase)
                 .foregroundStyle(.white).padding(.top, 70)
                 .accessibilityAddTraits(.isHeader)
-            Text(tr(kind.about)).font(.w(17)).foregroundStyle(.white.opacity(0.72))
+            Text(tr(kind.about)).font(.w(15)).foregroundStyle(.white.opacity(0.78))
                 .fixedSize(horizontal: false, vertical: true).padding(.top, 22)
+            if let r = result { lastSession(r).padding(.top, 26) }
             VStack(spacing: 12) {
                 ForEach(kind.rows, id: \.0) { r in
                     HStack(spacing: 18) {
@@ -188,12 +188,12 @@ struct BreathSessionView: View {
             ForEach(Array(kind.steps.enumerated()), id: \.offset) { i, step in
                 HStack(alignment: .firstTextBaseline, spacing: 12) {
                     Text(verbatim: "\(i + 1)".displayDigits).font(.w(15, .bold)).foregroundStyle(.wText2).frame(width: 18)
-                    Text(tr(step)).font(.w(17)).foregroundStyle(.wText2).fixedSize(horizontal: false, vertical: true)
+                    Text(tr(step)).font(.w(15)).foregroundStyle(.wBody).fixedSize(horizontal: false, vertical: true)
                 }
                 .padding(.top, 12)
             }
             Text("Benefits").font(.w(21, .medium)).foregroundStyle(.wText).padding(.top, 34)
-            Text(tr(kind.benefits)).font(.w(17)).foregroundStyle(.wText2)
+            Text(tr(kind.benefits)).font(.w(15)).foregroundStyle(.wBody)
                 .fixedSize(horizontal: false, vertical: true).padding(.top, 12)
             if kind == .energise {
                 Label { Text("Sit or lie down. Never do it in water, while driving or standing.") } icon: { Image(systemName: "exclamationmark.triangle").foregroundStyle(Palette.caution) }
@@ -203,101 +203,36 @@ struct BreathSessionView: View {
         .padding(.horizontal, 24).padding(.bottom, 30)
     }
 
-    private var runner: some View {
-        VStack(spacing: 30) {
-            Text(tr(kind.title)).homeCaps(18, color: .white).padding(.top, 40)
-            ZStack {
-                Circle().fill(Color.white.opacity(0.10))
-                Circle().stroke(Color.white.opacity(0.35), lineWidth: 1.5)
-                Circle().fill(Self.blue.opacity(0.75))
-                    .scaleEffect(reduceMotion ? 0.7 : scale)
-                VStack(spacing: 6) {
-                    Text(running ? tr(label) : tr(finished ? "Done" : "Ready"))
-                        .font(.w(24, .semibold)).foregroundStyle(.white)
-                    if running {
-                        Text(Fmt.duration(minutes: max(0, kind.seconds - elapsed) / 60 + 0.99).displayDigits)
-                            .font(.w(15)).foregroundStyle(.white.opacity(0.85))
-                    }
-                }
+    /// The session just finished: how long, and heart rate before and after.
+    private func lastSession(_ r: BreathResult) -> some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Text("Last session").homeCaps(12, color: .white.opacity(0.8))
+            HStack(spacing: 10) {
+                tile(mmss(r.seconds), "Duration")
+                tile(r.startHR.map { Fmt.bpm($0) } ?? "—", "Heart rate before")
+                tile(r.endHR.map { Fmt.bpm($0) } ?? "—", "Heart rate after")
             }
-            .frame(width: 260, height: 260)
-            .accessibilityElement(children: .combine)
-
-            if let s = startHR {
-                HStack(spacing: 12) {
-                    hrTile(Fmt.bpm(s), "Heart rate before")
-                    hrTile(endHR.map { Fmt.bpm($0) } ?? "—", "Heart rate after")
-                }
-            } else if running {
-                Text("Wear your band to see your heart rate before and after.").font(.w(.footnote)).foregroundStyle(.wText2)
-                    .multilineTextAlignment(.center)
+            if r.startHR == nil {
+                Text("Wear your band to see your heart rate before and after.")
+                    .font(.w(13)).foregroundStyle(.white.opacity(0.7))
             }
         }
-        .frame(maxWidth: .infinity)
-        .padding(.horizontal, 24).padding(.bottom, 30)
     }
 
-    private func hrTile(_ value: String, _ label: String) -> some View {
+    private func mmss(_ seconds: Double) -> String {
+        let s = Int(seconds.rounded())
+        return String(format: "%d:%02d", s / 60, s % 60)
+    }
+
+    private func tile(_ value: String, _ label: String) -> some View {
         VStack(spacing: 6) {
-            Text(value.displayDigits).font(.wNum(24, .bold)).monospacedDigit().foregroundStyle(.wText)
-            Text(tr(label)).homeCaps(11, color: Palette.textSecondary)
+            Text(verbatim: value.displayDigits).font(.wNum(22, .bold)).monospacedDigit().foregroundStyle(.white)
+                .lineLimit(1).minimumScaleFactor(0.7)
+            Text(tr(label)).homeCaps(9.5, color: .white.opacity(0.7))
+                .multilineTextAlignment(.center).lineLimit(2).minimumScaleFactor(0.8)
         }
-        .frame(maxWidth: .infinity).padding(.vertical, 16)
-        .background(WCardFill(), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+        .frame(maxWidth: .infinity, minHeight: 78).padding(.horizontal, 6)
+        .background(Color.white.opacity(0.08), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
         .accessibilityElement(children: .combine)
-    }
-
-    private func start() {
-        started = true
-        finished = false; endHR = nil; elapsed = 0
-        startHR = band.liveBPM
-        running = true
-        UIApplication.shared.isIdleTimerDisabled = true
-        task = Task { @MainActor in
-            let haptic = UIImpactFeedbackGenerator(style: .soft)
-            var round = 0
-            while running && elapsed < kind.seconds {
-                if kind == .energise {
-                    for _ in 0..<30 where running {
-                        for (l, sec, size) in kind.cycle where running {
-                            await step(l, sec, size, haptic)
-                        }
-                    }
-                    guard running else { break }
-                    await step("Breathe out and hold", 15, 0.35, haptic)
-                    round += 1
-                    if round >= 3 { break }
-                } else {
-                    for (l, sec, size) in kind.cycle where running {
-                        await step(l, sec, size, haptic)
-                    }
-                }
-            }
-            if running { finish() }
-        }
-    }
-
-    private func step(_ l: String, _ sec: Double, _ size: Double, _ haptic: UIImpactFeedbackGenerator) async {
-        label = l
-        haptic.impactOccurred()
-        withAnimation(.easeInOut(duration: sec)) { scale = size }
-        try? await Task.sleep(nanoseconds: UInt64(sec * 1_000_000_000))
-        elapsed += sec
-    }
-
-    private func finish() {
-        running = false
-        finished = true
-        endHR = band.liveBPM
-        UIApplication.shared.isIdleTimerDisabled = false
-        UINotificationFeedbackGenerator().notificationOccurred(.success)
-        UserDefaults.standard.set(UserDefaults.standard.integer(forKey: Achievements.breathKey) + 1, forKey: Achievements.breathKey)
-        Achievements.shared.refresh()
-    }
-
-    private func stop() {
-        task?.cancel()
-        if running { running = false; endHR = band.liveBPM }
-        UIApplication.shared.isIdleTimerDisabled = false
     }
 }

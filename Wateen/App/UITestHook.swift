@@ -63,6 +63,8 @@ struct UITestScreen: View {
             StrengthExercise(name: "Bench press", sets: [StrengthSet(kg: 60, reps: 8, done: true), StrengthSet(kg: 60, reps: 8, done: true), StrengthSet(kg: 62.5, reps: 6)]),
             StrengthExercise(name: "Overhead press", sets: [StrengthSet(kg: 40, reps: 8), StrengthSet(kg: 40, reps: 8)])]))
         case "journal": JournalView()
+        case "breathLive": BreathLiveView(kind: BreathKind(rawValue: UITestHook.arg("breathKind") ?? "") ?? .calm) { _ in }
+        case "breathSafety": BreathSafetyView(kind: .energise, onStart: {}, onClose: {})
         default:
             NavigationStack {
                 switch name {

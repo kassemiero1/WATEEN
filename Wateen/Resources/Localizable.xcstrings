@@ -31771,6 +31771,116 @@
           }
         }
       }
+    },
+    "Round %@": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الجولة %@"
+          }
+        }
+      }
+    },
+    "End session": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "إنهاء الجلسة"
+          }
+        }
+      }
+    },
+    "Finish session": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "إنهاء الجلسة"
+          }
+        }
+      }
+    },
+    "End & save": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "إنهاء وحفظ"
+          }
+        }
+      }
+    },
+    "Discard session": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تجاهل الجلسة"
+          }
+        }
+      }
+    },
+    "Sit or lie down first": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اجلس أو استلقِ أولًا"
+          }
+        }
+      }
+    },
+    "Fast breathing can make you light-headed or give you pins and needles. Find a safe place to sit or lie down, and stop and breathe normally if you feel unwell.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "التنفس السريع ممكن يسبب لك دوخة خفيفة أو تنميل. اختر مكان آمن واجلس أو استلقِ، وإذا حسيت بتعب وقّف وتنفّس بشكل طبيعي."
+          }
+        }
+      }
+    },
+    "Disclaimer": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تنبيه"
+          }
+        }
+      }
+    },
+    "Never do this in or near water, while driving, or standing up. If you are pregnant or have epilepsy, a heart condition or high blood pressure, ask your doctor first. This is not medical advice.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لا تسوّيه أبدًا في الماء أو قريب منه، ولا وأنت تسوق أو واقف. إذا كنتِ حامل أو عندك صرع أو مشكلة في القلب أو ضغط مرتفع، استشر طبيبك أول. هذا مو نصيحة طبية."
+          }
+        }
+      }
+    },
+    "Start session": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ابدأ الجلسة"
+          }
+        }
+      }
+    },
+    "Last session": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "آخر جلسة"
+          }
+        }
+      }
     }
   }
 }

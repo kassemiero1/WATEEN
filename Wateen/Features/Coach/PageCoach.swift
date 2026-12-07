@@ -7,6 +7,9 @@ enum CoachPage: String, CaseIterable, Identifiable {
     case today, recovery, sleep, strain, stress, vitals, trends, health, nutrition
     var id: Self { self }
 
+    /// The pages whose Coach bar stays long, with a line about the page.
+    var longBar: Bool { [.recovery, .sleep, .strain, .stress].contains(self) }
+
     var title: String {
         switch self {
         case .today: "Today"
@@ -120,16 +123,15 @@ private struct PageCoachModifier: ViewModifier {
     var bar = true
     @State private var open = false
     @State private var showTip = false
-    /// WHOOP's Coach bar shrinks to the round button once you scroll down, and grows back at the top.
-    @State private var compact = false
     @ObservedObject private var insights = BandInsights.shared
 
     func body(content: Content) -> some View {
         content
-            .modifier(CompactOnScroll(compact: $compact))
             .safeAreaInset(edge: .bottom) {
                 if bar {
-                    CoachPill(text: page.teaser, compact: compact || page != .stress) { open = true }
+                    // Recordings: the detail pages (Sleep, Recovery, Strain, Stress) keep the long bar with
+                    // a line about the page; Home and Trends show only the round button.
+                    CoachPill(text: page.teaser, compact: !page.longBar) { open = true }
                         .padding(.horizontal, Spacing.gutter)
                         .padding(.bottom, Spacing.xs)
                 }
@@ -212,21 +214,6 @@ struct CoachPill: View {
 
 /// Reports whether the page's scroll view has moved down from the top (iOS 18 and later;
 /// on iOS 17 the bar simply stays full).
-private struct CompactOnScroll: ViewModifier {
-    @Binding var compact: Bool
-    func body(content: Content) -> some View {
-        if #available(iOS 18, *) {
-            content.onScrollGeometryChange(for: Bool.self) { g in
-                g.contentOffset.y + g.contentInsets.top > 60
-            } action: { _, down in
-                if down != compact { compact = down }
-            }
-        } else {
-            content
-        }
-    }
-}
-
 /// Dimmed first-visit card explaining the page.
 struct CoachMark: View {
     let page: CoachPage
