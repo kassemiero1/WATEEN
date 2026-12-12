@@ -154,10 +154,17 @@ final class AnalyticsTests: XCTestCase {
     }
 
     func testEpochsFromRecords() {
-        let recs = (0..<60).map { BandRecord(time: start.addingTimeInterval(Double($0)), bpm: 60, rr: [1000], steps: $0 / 10) }
+        let recs = (0..<60).map { BandRecord(time: start.addingTimeInterval(Double($0)), bpm: 60 + ($0 == 7 ? 30 : 0), rr: [1000], steps: $0 / 10) }
         let e = Epoch.build(from: recs)
         XCTAssertEqual(e.count, 2)
-        XCTAssertEqual(e[0].bpm, 60)
+        XCTAssertEqual(e[1].bpm, 60)
+        // Max HR is the highest single reading, like Whoop's (not the 30 s mean).
+        XCTAssertEqual(e[0].peakBPM, 90)
+        XCTAssertEqual(e[0].topBPM, 90)
+        // Average HR is beats / time: 60 and 120 bpm for equal times is 80, not 90.
+        let two = [Epoch(start: start, bpm: 60, rr: [], movement: nil, steps: 0, skinTemp: nil, motion: nil),
+                   Epoch(start: start.addingTimeInterval(30), bpm: 120, rr: [], movement: nil, steps: 0, skinTemp: nil, motion: nil)]
+        XCTAssertEqual(Epoch.averageHR(two) ?? 0, 80, accuracy: 0.001)
         XCTAssertEqual(e[0].rr.count, 30)
         XCTAssertEqual(e[0].steps + e[1].steps, 5)
     }
@@ -170,13 +177,32 @@ final class AnalyticsTests: XCTestCase {
         XCTAssertEqual(night.inBed.timeIntervalSince(start), 7200, accuracy: 120)
         XCTAssertGreaterThan(night.minutes[.deep] ?? 0, 100)
         XCTAssertGreaterThan(night.minutes[.rem] ?? 0, 30)
-        XCTAssertEqual(night.restingHR ?? 0, 50, accuracy: 1)
+        // Resting HR is the median heart rate while asleep (fitted to Whoop,
+        // 12 Dec 2026); in this synthetic night most sleep sits at 56 bpm.
+        XCTAssertEqual(night.restingHR ?? 0, 56, accuracy: 1)
         // The 50 bpm stretches are deep sleep, not light (Dec 2026 staging fix).
         let deepShare = (night.minutes[.deep] ?? 0) / night.asleepMinutes
         XCTAssertGreaterThan(deepShare, 0.25)
         XCTAssertLessThan(deepShare, 0.5)
         XCTAssertNotNil(night.rmssd)
         XCTAssertGreaterThan(night.efficiency, 0.9)
+    }
+
+    /// Breathing read from R-R: a heart rate swinging 15 times a minute is 15 breaths.
+    func testRespiratoryRate() throws {
+        var epochs: [Epoch] = []
+        var t = 0.0
+        for k in 0..<40 {
+            var rr: [Double] = []
+            var acc = 0.0
+            while acc < 30_000 {
+                let beat = 1000 + 40 * sin(2 * Double.pi * (t / 60_000) * 15)
+                rr.append(beat); acc += beat; t += beat
+            }
+            epochs.append(Epoch(start: start.addingTimeInterval(Double(k) * 30), bpm: 60, rr: rr, movement: 0.004, steps: 0, skinTemp: nil, motion: .sleep))
+        }
+        let rate = try XCTUnwrap(SleepAnalyzer.respiratoryRate(epochs, stages: Array(repeating: .light, count: epochs.count)))
+        XCTAssertEqual(rate, 15, accuracy: 1)
     }
 
     func testNoSleepWhenAwake() {
@@ -212,14 +238,15 @@ final class AnalyticsTests: XCTestCase {
         XCTAssertLessThan(StrainScore(epochs: rest, restingHR: 55, age: 30, female: false).strain, 0.5)
         let run = (0..<120).map { Epoch(start: start.addingTimeInterval(Double($0) * 30), bpm: 160, rr: [], movement: 0.5, steps: 5, skinTemp: nil, motion: .wake) }
         let s = StrainScore(epochs: run, restingHR: 55, age: 30, female: false)
-        // Log curve (Dec 2026): the morning loads where Whoop read 4.5 and 9.1.
-        XCTAssertEqual(StrainScore.fromTrimp(18.5), 4.8, accuracy: 0.05)
-        XCTAssertEqual(StrainScore.fromTrimp(64.9), 9.3, accuracy: 0.05)
-        XCTAssertEqual(StrainScore.fromTrimp(5000), 21)
+        // Curve fitted to Whoop (12 Dec 2026): a full day at TRIMP 250 was
+        // Whoop 13.1-13.9; a 35-min walk-pace workout at TRIMP 29 was 7.5.
+        XCTAssertEqual(StrainScore.fromTrimp(250), 13.1, accuracy: 0.05)
+        XCTAssertEqual(StrainScore.fromTrimp(29.4), 7.4, accuracy: 0.1)
+        XCTAssertEqual(StrainScore.fromTrimp(10_000), 21)
         XCTAssertEqual(StrainScore.fromTrimp(StrainScore.trimp(forStrain: 10)), 10, accuracy: 0.05)
-        // An hour at ~80 % of reserve: Whoop puts this around 12-16.
-        XCTAssertGreaterThan(s.strain, 12)
-        XCTAssertLessThan(s.strain, 17)
+        // An hour at ~80 % of reserve on its own.
+        XCTAssertGreaterThan(s.strain, 10)
+        XCTAssertLessThan(s.strain, 14)
         // 160 bpm with rest 55 and max 187 is 80 % of reserve minus a little: zone 3.
         XCTAssertEqual(s.zoneMinutes[2], 60, accuracy: 0.01)
     }
@@ -227,6 +254,16 @@ final class AnalyticsTests: XCTestCase {
     func testSleepNeed() {
         XCTAssertEqual(SleepNeed.hours(base: 8, strain: nil, recentNights: []), 8)
         XCTAssertGreaterThan(SleepNeed.hours(base: 8, strain: 18, recentNights: []), 8)
+        // Strain part read off Whoop's own need (Dec 2026): strain 8.0 -> 7 min,
+        // 12.1 -> 20 min, 13.9 -> 30 min.
+        XCTAssertEqual(SleepNeed.strainHours(8.0) * 60, 7, accuracy: 0.6)
+        XCTAssertEqual(SleepNeed.strainHours(12.1) * 60, 20, accuracy: 0.6)
+        XCTAssertEqual(SleepNeed.strainHours(13.9) * 60, 30, accuracy: 0.8)
+        // Whoop adds the whole debt: 7:45 baseline after a 3:56 night needs 7:45 + 1:54.
+        let short = SleepNight(inBed: Date(timeIntervalSince1970: 0), outOfBed: Date(timeIntervalSince1970: 4 * 3600),
+                               stages: [], asleepMinutes: 236, efficiency: 0.98, latencyMinutes: 0, wakeups: 0,
+                               minutes: [:], rmssd: nil, restingHR: nil, skinTemp: nil)
+        XCTAssertEqual(SleepNeed.hours(base: 7.75, strain: nil, recentNights: [short]) * 60, 465 + 114.5, accuracy: 1)
     }
 }
 

@@ -4,13 +4,16 @@ import Foundation
 //
 // One method everywhere: a zone is a share of heart-rate reserve (max HR
 // minus resting HR), added to resting HR (Karvonen et al. 1957). Zone 1 starts
-// at 50 %, then 60, 70, 80 and 90 %. Max HR is the user's own number when set,
+// at 40 %, then 60, 70, 80 and 90 %: Whoop's published zones ("More
+// personalized heart rate zones with WHOOP"). On Mazen's 5 workouts (Dec
+// 2026) this missed Whoop's zone minutes by 26 of 95 min, where the old 50 %
+// start missed by 49. Max HR is the user's own number when set,
 // otherwise the highest heart rate the band has seen if it's above the age
 // formula, otherwise Tanaka et al. 2001 (208 - 0.7 x age).
 // Manual zones: the user can set each zone's lowest bpm instead.
 
 public struct HeartZones: Sendable, Equatable, Codable {
-    public static let shares: [Double] = [0.5, 0.6, 0.7, 0.8, 0.9]
+    public static let shares: [Double] = [0.4, 0.6, 0.7, 0.8, 0.9]
 
     public let restingHR: Double
     public let maxHR: Double

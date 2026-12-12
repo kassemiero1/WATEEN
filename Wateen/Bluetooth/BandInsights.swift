@@ -157,7 +157,8 @@ final class BandInsights: ObservableObject {
             baseline = aware.baseline; cycleMatched = aware.matched
         }
         let recovery = night.flatMap { n in
-            choice.recovery(base: RecoveryScore(night: n, baseline: baseline, sleepNeedHours: baseNeed),
+            choice.recovery(base: RecoveryScore(night: n, baseline: baseline, sleepNeedHours: baseNeed,
+                                                previous: Array(past.suffix(4))),
                             night: n, history: past, needHours: baseNeed)
         }
 
@@ -186,7 +187,11 @@ final class BandInsights: ObservableObject {
         let stress: StressDay? = baseline.lnRMSSD.map { b in
             StressMonitor.day(dayEpochs, restingHR: baseline.restingHR?.mean ?? resting, baselineLnRMSSD: b.mean)
         }
-        let rawNeed = history.isEmpty ? nil : SleepNeed.hours(base: baseNeed, strain: strain?.strain, recentNights: history)
+        // Past days' strain feeds the chained sleep debt (each night's full need).
+        let summaries = store.days()
+        let strainOfDay: (Date) -> Double? = { d in summaries.first { cal.isDate($0.day, inSameDayAs: d) }?.strain }
+        let rawNeed = history.isEmpty ? nil : SleepNeed.hours(base: baseNeed, strain: strain?.strain, recentNights: history,
+                                                              strainOfDay: strainOfDay)
         // A nap today lowers tonight's need by its length (at most 1.5 h).
         let need = rawNeed.map { max(baseNeed - 1, $0 - min(1.5, (napFound?.minutes ?? 0) / 60)) }
 
