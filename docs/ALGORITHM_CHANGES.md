@@ -44,3 +44,22 @@ heart rate all day adds load that Whoop doesn't count; fixing that needs the
 real heart-rate data (a Wateen backup), not more guessing from screenshots.
 Resting HR still reads 2-3 bpm under Whoop (61 vs 64); more deep sleep should
 lift it a little.
+
+## 12 Dec 2026: third pass, fitted on Mazen's real band data
+
+Source: Mazen's Wateen backup of 12 Dec (band history 1-12 Dec, about
+712,000 one-second records with motion and beat-to-beat data) and the Whoop
+export inside it (11 nights, 6 naps, 6 workouts). Wateen's analysis was
+re-run in Python on the raw records and compared with Whoop night by night.
+9 nights had enough band data; 5 full days and 5 workouts for strain.
+
+| Metric | Before | Now | Result on Mazen's data |
+|---|---|---|---|
+| Sleep stages | deep under 55th / 40th pct, swing < 4, REM swing >= 2.5 | deep under 40th / 30th pct, swing < 6, REM swing >= 1.5 | Average bias deep -1, light 0, REM 0 min (was deep +21, REM -18). Per-night error still about 20 min per stage; leave-one-out says the fit is not much better than that, so don't tune further on stages without more nights. |
+| Resting HR | mean HR in deep sleep (last deep stretch x2) | median HR while asleep | 0.3 bpm high on average, max 1.5 off (deep mean was 2.4 low). |
+| Strain curve | 4.6 x ln(1 + TRIMP/10) | 2.7 x ln(1 + TRIMP/2) | 10 points (Whoop 4.2-13.9) within 0.35 on average; old curve read about 2 high on full days. Untested above Whoop ~14 (no zone 4-5 time). |
+| Naps | up to 3 h in bed | up to 4 h | The 8 Dec nap (2:39 asleep, 3:03 still) is now found; all 5 naps with data matched Whoop within 5 min. |
+| Recovery | 0.55 HRV / 0.25 RHR / 0.20 sleep, floors 0.10 / 1 bpm | 0.40 / 0.10 / 0.35, floors 0.10 / 3 bpm | Using Whoop's own HRV, RHR and sleep, mean miss 6 points over 8 scored nights (was 13). Leave-one-out about 10, so expect 5-10. |
+
+Note: the app counts day strain from waking; Whoop's cycle starts at sleep
+onset. Sleep adds little load, so this is a small difference.

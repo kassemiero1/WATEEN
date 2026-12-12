@@ -213,7 +213,7 @@ public enum RHRMethods {
 
     public static let core: [(MethodInfo, Fn)] = [
         (MethodInfo(id: "rhr.wateen.1", name: "Wateen / NOOP", version: "1",
-                    note: "Mean HR in deep sleep, last deep stretch counted twice (Dec 2026; was the lowest 5-minute mean, which NOOP ships)."),
+                    note: "Median HR while asleep (12 Dec 2026; earlier the deep-sleep mean, before that the lowest 5-minute mean, which NOOP ships)."),
          { n, _ in n.restingHR }),
         (MethodInfo(id: "rhr.noop.mean", name: "NOOP session mean", version: "1",
                     note: "Mean of all valid HR (30-220) over the sleep session; NOOP's shadow metric, which tracked Whoop more closely in its own test."),
@@ -429,10 +429,10 @@ public enum RecoveryMethods {
         guard hist.count >= 3 else { return nil }
         let ln = hist.map { log($0.hrv) }, rhr = hist.map(\.restingHR)
         guard let lm = Stats.mean(ln), let ls = Stats.sd(ln), let rm = Stats.mean(rhr), let rs = Stats.sd(rhr) else { return nil }
-        let hz = (log(t.hrv) - lm) / max(ls, 0.05)
-        let rz = (t.restingHR - rm) / max(rs, 1)
+        let hz = (log(t.hrv) - lm) / max(ls, 0.10)
+        let rz = (t.restingHR - rm) / max(rs, 3)
         let sleep = min(1, max(-2, (t.asleepHours / need - 0.85) / 0.15))
-        let z = 0.55 * hz - 0.25 * rz + 0.20 * sleep
+        let z = RecoveryScore.wHRV * hz - RecoveryScore.wRHR * rz + RecoveryScore.wSleep * sleep
         return min(99, max(1, 55 + 20 * z))
     }
 
@@ -491,7 +491,7 @@ public enum StrainMethods {
 
     public static let core: [(MethodInfo, Fn)] = [
         (MethodInfo(id: "strain.wateen.1", name: "Wateen", version: "1",
-                    note: "Banister TRIMP per minute; 4.6 x ln(1 + TRIMP/10), capped at 21 (log curve, Dec 2026)."),
+                    note: "Banister TRIMP per minute; 2.7 x ln(1 + TRIMP/2), capped at 21 (fitted to Whoop, 12 Dec 2026)."),
          { e, r, a, f in e.compactMap(\.bpm).count >= 20 ? StrainScore(epochs: e, restingHR: r, age: a, female: f).strain : nil }),
         (MethodInfo(id: "strain.noop.1", name: "NOOP", version: "1",
                     note: "Edwards-style zones on % heart-rate reserve (50/60/70/80/90 % weigh 1-5) x minutes; 21 x ln(TRIMP+1) / ln 7201."),

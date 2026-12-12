@@ -120,11 +120,13 @@ public struct Nap: Codable, Hashable, Sendable {
 }
 
 public enum NapDetector {
-    /// A daytime sleep of 20 minutes to 3 hours in `epochs` (after the main night), if any.
+    /// A daytime sleep of 20 minutes to 4 hours in `epochs` (after the main night), if any.
     public static func detect(_ epochs: [Epoch]) -> Nap? {
         guard let n = SleepAnalyzer.analyze(epochs, minHours: 1.0 / 3) else { return nil }
         let asleep = n.asleepMinutes
-        guard asleep >= 20, n.outOfBed.timeIntervalSince(n.inBed) <= 3 * 3600 else { return nil }
+        // Up to 4 h in bed: Mazen's 2:39 nap on 8 Dec spanned 3 h 03 min of
+        // still time and was dropped by the old 3-hour limit.
+        guard asleep >= 20, n.outOfBed.timeIntervalSince(n.inBed) <= 4 * 3600 else { return nil }
         return Nap(start: n.fellAsleep, end: n.outOfBed)
     }
 }

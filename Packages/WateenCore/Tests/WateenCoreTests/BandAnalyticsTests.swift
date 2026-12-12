@@ -170,7 +170,9 @@ final class AnalyticsTests: XCTestCase {
         XCTAssertEqual(night.inBed.timeIntervalSince(start), 7200, accuracy: 120)
         XCTAssertGreaterThan(night.minutes[.deep] ?? 0, 100)
         XCTAssertGreaterThan(night.minutes[.rem] ?? 0, 30)
-        XCTAssertEqual(night.restingHR ?? 0, 50, accuracy: 1)
+        // Resting HR is the median heart rate while asleep (fitted to Whoop,
+        // 12 Dec 2026); in this synthetic night most sleep sits at 56 bpm.
+        XCTAssertEqual(night.restingHR ?? 0, 56, accuracy: 1)
         // The 50 bpm stretches are deep sleep, not light (Dec 2026 staging fix).
         let deepShare = (night.minutes[.deep] ?? 0) / night.asleepMinutes
         XCTAssertGreaterThan(deepShare, 0.25)
@@ -212,14 +214,15 @@ final class AnalyticsTests: XCTestCase {
         XCTAssertLessThan(StrainScore(epochs: rest, restingHR: 55, age: 30, female: false).strain, 0.5)
         let run = (0..<120).map { Epoch(start: start.addingTimeInterval(Double($0) * 30), bpm: 160, rr: [], movement: 0.5, steps: 5, skinTemp: nil, motion: .wake) }
         let s = StrainScore(epochs: run, restingHR: 55, age: 30, female: false)
-        // Log curve (Dec 2026): the morning loads where Whoop read 4.5 and 9.1.
-        XCTAssertEqual(StrainScore.fromTrimp(18.5), 4.8, accuracy: 0.05)
-        XCTAssertEqual(StrainScore.fromTrimp(64.9), 9.3, accuracy: 0.05)
-        XCTAssertEqual(StrainScore.fromTrimp(5000), 21)
+        // Curve fitted to Whoop (12 Dec 2026): a full day at TRIMP 250 was
+        // Whoop 13.1-13.9; a 35-min walk-pace workout at TRIMP 29 was 7.5.
+        XCTAssertEqual(StrainScore.fromTrimp(250), 13.1, accuracy: 0.05)
+        XCTAssertEqual(StrainScore.fromTrimp(29.4), 7.4, accuracy: 0.1)
+        XCTAssertEqual(StrainScore.fromTrimp(10_000), 21)
         XCTAssertEqual(StrainScore.fromTrimp(StrainScore.trimp(forStrain: 10)), 10, accuracy: 0.05)
-        // An hour at ~80 % of reserve: Whoop puts this around 12-16.
-        XCTAssertGreaterThan(s.strain, 12)
-        XCTAssertLessThan(s.strain, 17)
+        // An hour at ~80 % of reserve on its own.
+        XCTAssertGreaterThan(s.strain, 10)
+        XCTAssertLessThan(s.strain, 14)
         // 160 bpm with rest 55 and max 187 is 80 % of reserve minus a little: zone 3.
         XCTAssertEqual(s.zoneMinutes[2], 60, accuracy: 0.01)
     }
