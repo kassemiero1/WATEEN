@@ -63,3 +63,36 @@ re-run in Python on the raw records and compared with Whoop night by night.
 
 Note: the app counts day strain from waking; Whoop's cycle starts at sleep
 onset. Sleep adds little load, so this is a small difference.
+
+## 12 Dec 2026: fourth pass, full audit with held-out testing
+
+Mazen asked for a complete audit of every algorithm against Whoop. Each
+metric was recomputed from the raw band records of his backup (9 nights, 5
+full Whoop cycles, 5 workouts) with an exact Python port of the Swift code,
+and compared with his Whoop export on identical windows. Anything with a
+fitted constant was tested leave-one-out (fit on all nights but one, score
+the one left out, repeat). Every change is tagged:
+**Verified** = Whoop's own published method; **Science** = a published,
+standard method with no fitted constant; **Fitted** = constants read off
+Whoop's numbers, with the held-out error given.
+
+| Metric | Before | Now | Tag | Held-out result (average miss) |
+|---|---|---|---|---|
+| Recovery inputs and weights | HRV 0.40, RHR 0.10, hours vs need 0.35 | HRV 0.30, RHR 0.30, breathing 0.30, sleep performance 0.50; SD floors 0.15 / 2 bpm / 0.3 | Inputs verified (Whoop: HRV, RHR, sleep performance, respiratory rate), weights fitted | End to end on Wateen's own measurements: 3.9 points (was 9.2). On Whoop's inputs: 3.6. |
+| Deep sleep | smoothed HR under 40th / 30th pct | smoothed ln RMSSD >= 60th pct with smoothed HR under the median; HR rule without R-R | Science (vagal signature of slow-wave sleep), 2 cut-offs fitted | Deep 21 -> 16 min, light 30 -> 23 min per night; all 3 stages leave-one-out 78 -> 50 min. |
+| Respiratory rate | bake-off only | stored on every night (RSA peaks, median of 5-min blocks) | Science, no fitted constant | 0.4 /min, never over 0.6. |
+| Sleep need, strain part | 3 min per strain point over 10 | 0.967 x e^(0.2486 x strain) min | Fitted from Whoop's need | 0.4 min (was 13.5 min, every night low). |
+| Sleep debt | half of last night's shortfall vs the baseline | vs last night's full need (base + strain + carried debt - naps), chained over 4 nights | Fitted (rule) | Exact on 8 of 10 nights given Whoop's need; 2 nights 20-22 min under, unexplained. Was up to 51 min under. |
+| Sleep consistency | overlap of night windows | naps count as sleep in each day's window | Science (SRI idea), no fitted constant | 4.6 points end to end (was 7.6, +6 bias gone). |
+| HR zones | 50 / 60 / 70 / 80 / 90 % of reserve | 40 / 60 / 70 / 80 / 90 % | Verified (Whoop's published zones) | Zone minutes on 5 workouts: 26 of 95 min off (was 49). |
+| Max HR (day, workout) | highest 30-s mean | highest single reading | Verified against Whoop's numbers | Exact on all 10 (was 7-22 bpm low). |
+| Average HR | mean of readings | beats / time (harmonic mean) | Science | Day: 0.6 bpm (was 3.3). Workouts still 3 bpm high, not explained. |
+| Bake-off | debt used the old 3-night rule | same debt as the app | Fix | - |
+
+Unchanged, already close (held-out where fitted): resting HR 0.5 bpm, HRV
+1.4 ms, skin temperature 0.1 C, strain 0.3 (leave-one-out), sleep time 12 min,
+calories 6 %. Open: stage error per night is still 16-23 min; the Whoop
+zone minutes fit best with a max HR near 190, not the 198 that Mazen's age
+gives (his Whoop profile may hold a different birth year); workout average
+HR 3 bpm high; two sleep-debt nights. The full audit, with the method
+sources, is in the project files (testing/algorithm-audit).

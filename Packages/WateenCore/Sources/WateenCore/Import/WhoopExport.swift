@@ -80,7 +80,7 @@ public struct WhoopImport: Sendable, Codable {
             let eff = d.efficiency.map { $0 > 1 ? $0 / 100 : $0 } ?? (inBed > 0 ? asleep / inBed : 0)
             return SleepNight(inBed: onset, outOfBed: wake, stages: [], asleepMinutes: asleep, efficiency: eff,
                               latencyMinutes: 0, wakeups: 0, minutes: minutes, rmssd: d.hrv, restingHR: d.restingHR,
-                              skinTemp: d.skinTemp, source: "whoop")
+                              skinTemp: d.skinTemp, source: "whoop", respiratoryRate: d.respiratoryRate)
         }
         .sorted { $0.outOfBed < $1.outOfBed }
     }

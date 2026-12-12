@@ -12,8 +12,10 @@ import Foundation
 //    more variable HR with stillness; see Herzig et al. 2017, Fonseca et al.
 //    2018 on cardiorespiratory sleep staging):
 //      wake  = movement, or HR well above the night median
-//      deep  = 5-min smoothed HR under the night's 40th percentile (30th in the
-//              last 40 % of the night), steady, and HRV not clearly low
+//      deep  = 5-min smoothed ln RMSSD at or above the night's 60th percentile
+//              with 5-min smoothed HR under the night's median (strong vagal
+//              tone with a calm heart); nights without beat-to-beat data use
+//              the HR rule (smoothed HR under the 40th / 30th percentile)
 //      REM   = still, HR above the night median and HR swinging (5-min SD high),
 //              not in the first 60 minutes
 //      light = everything else
@@ -43,6 +45,9 @@ public struct SleepNight: Sendable, Equatable, Codable {
     public let rmssd: Double?            // over deep + light epochs
     public let restingHR: Double?        // median HR while asleep (see analyze)
     public let skinTemp: Double?
+    /// Breaths per minute while asleep, from breathing's rhythm in the R-R
+    /// intervals (see SleepAnalyzer.respiratoryRate). nil in older files.
+    public var respiratoryRate: Double?
     /// nil for nights Wateen measured, "whoop" for nights from a Whoop export.
     public var source: String?
     /// Measured from live heart rate only (no motion), so less certain.
@@ -58,12 +63,12 @@ public struct SleepNight: Sendable, Equatable, Codable {
     public init(inBed: Date, outOfBed: Date, stages: [SleepStage], asleepMinutes: Double, efficiency: Double,
                 latencyMinutes: Double, wakeups: Int, minutes: [SleepStage: Double], rmssd: Double?,
                 restingHR: Double?, skinTemp: Double?, source: String? = nil, liveOnly: Bool? = nil,
-                coverage: Double? = nil, hrvCoverage: Double? = nil) {
+                coverage: Double? = nil, hrvCoverage: Double? = nil, respiratoryRate: Double? = nil) {
         self.inBed = inBed; self.outOfBed = outOfBed; self.stages = stages; self.asleepMinutes = asleepMinutes
         self.efficiency = efficiency; self.latencyMinutes = latencyMinutes; self.wakeups = wakeups
         self.minutes = minutes; self.rmssd = rmssd; self.restingHR = restingHR; self.skinTemp = skinTemp
         self.source = source; self.liveOnly = liveOnly
-        self.coverage = coverage; self.hrvCoverage = hrvCoverage
+        self.coverage = coverage; self.hrvCoverage = hrvCoverage; self.respiratoryRate = respiratoryRate
     }
 }
 
@@ -144,6 +149,21 @@ public enum SleepAnalyzer {
         // error is still about 20 min per stage.
         let deepEarly = Stats.percentile(smoothHR, 40) ?? p30
         let deepLate = Stats.percentile(smoothHR, 30) ?? p30
+        // Pass 4 (12 Dec 2026): deep sleep from HRV first. Slow-wave sleep is
+        // the night's strongest vagal (parasympathetic) state: RMSSD highest,
+        // heart rate low and steady (Trinder et al. 2001; Herzig et al. 2017;
+        // Whoop stages from HR, HRV, breathing and motion). 5-minute smoothed
+        // ln RMSSD at or above the night's 60th percentile, with smoothed HR
+        // under the night's median, cut the per-night deep error on Mazen's 9
+        // nights from 21 to 16 min (light 30 -> 22), leave-one-night-out
+        // total stage error 78 -> 50 min. The HR rule stays for epochs with
+        // no beat-to-beat data around them.
+        let smoothLnRMSSD: [Double?] = night.indices.map { i in
+            let lo = max(0, i - 5), hi = min(night.count - 1, i + 5)
+            return Stats.mean(epochRMSSD[lo...hi].compactMap { $0 }.filter { $0 > 0 }.map { log($0) })
+        }
+        let vagalCut = Stats.percentile(smoothLnRMSSD.compactMap { $0 }, 60)
+        let calmCut = Stats.percentile(smoothHR, 50) ?? nightMedian
         var stages: [SleepStage] = night.indices.map { i in
             let x = night[i]
             let hr = x.bpm ?? nightMedian
@@ -153,8 +173,12 @@ public enum SleepAnalyzer {
             let window = night[lo...hi].compactMap(\.bpm)
             let swing = Stats.sd(window) ?? 0
             let fraction = Double(i) / Double(night.count)
-            let lowHRV = epochRMSSD[i].map { r in rmssdMedian.map { r < 0.6 * $0 } ?? false } ?? false
-            if smoothHR[i] < (fraction < 0.6 ? deepEarly : deepLate), swing < 6, !lowHRV { return .deep }
+            if let v = smoothLnRMSSD[i], let cut = vagalCut {
+                if v >= cut, smoothHR[i] < calmCut { return .deep }
+            } else {
+                let lowHRV = epochRMSSD[i].map { r in rmssdMedian.map { r < 0.6 * $0 } ?? false } ?? false
+                if smoothHR[i] < (fraction < 0.6 ? deepEarly : deepLate), swing < 6, !lowHRV { return .deep }
+            }
             if hr > nightMedian, swing >= 1.5, i > 120 { return .rem }
             return .light
         }
@@ -228,6 +252,34 @@ public enum SleepAnalyzer {
                           efficiency: Double(asleep) / Double(stages.count),
                           latencyMinutes: Double(onset) / epochsPerMinute, wakeups: wakeups, minutes: mins,
                           rmssd: HRV.rmssd(sleepRR), restingHR: lowest, skinTemp: Stats.mean(temps), liveOnly: liveOnly ? true : nil,
-                          coverage: min(1, covered), hrvCoverage: rrShare)
+                          coverage: min(1, covered), hrvCoverage: rrShare,
+                          respiratoryRate: respiratoryRate(night, stages: stages))
+    }
+
+    /// Breaths per minute while asleep. Breathing speeds the heart up on the
+    /// in-breath and slows it on the out-breath (respiratory sinus
+    /// arrhythmia), so each breath leaves one bump in the R-R intervals.
+    /// Sleep epochs in blocks of 5 minutes; per block: Malik-cleaned R-R
+    /// (120+ beats), minus a 7-beat moving mean, bumps over 2 ms counted per
+    /// minute of beats; median of blocks in 6-30 /min. No fitted constants.
+    /// Whoop's respiratory rate on Mazen's 9 nights (Dec 2026): 0.4 /min
+    /// average miss, never more than 0.6.
+    public static func respiratoryRate(_ night: [Epoch], stages: [SleepStage]) -> Double? {
+        let asleep = zip(night, stages).filter { $0.1 != .awake }.map(\.0)
+        var rates: [Double] = []
+        var k = 0
+        while k + 10 <= asleep.count {
+            let rr = HRV.clean(asleep[k..<(k + 10)].flatMap(\.rr))
+            k += 10
+            guard rr.count >= 120 else { continue }
+            var d: [Double] = []
+            for i in 3..<(rr.count - 3) { d.append(rr[i] - rr[(i - 3)...(i + 3)].reduce(0, +) / 7) }
+            var count = 0
+            for i in 1..<(d.count - 1) where d[i] > d[i - 1] && d[i] >= d[i + 1] && d[i] > 2 { count += 1 }
+            let minutes = rr.reduce(0, +) / 60000
+            let r = Double(count) / max(0.1, minutes)
+            if (6...30).contains(r) { rates.append(r) }
+        }
+        return Stats.percentile(rates, 50)
     }
 }

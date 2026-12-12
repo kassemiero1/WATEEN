@@ -372,12 +372,14 @@ final class EnergyBurnTests: XCTestCase {
 }
 
 final class HeartZonesTests: XCTestCase {
-    /// Rest 57, max 187 (reserve 130): zones start at 122, 135, 148, 161, 174.
+    /// Rest 57, max 187 (reserve 130): Whoop's zones (40, 60, 70, 80, 90 % of
+    /// reserve) start at 109, 135, 148, 161, 174.
     func testKarvonen() {
         let z = HeartZones(restingHR: 57, maxHR: 187)
-        XCTAssertEqual(z.lowerBounds, [122, 135, 148, 161, 174])
+        XCTAssertEqual(z.lowerBounds, [109, 135, 148, 161, 174])
         XCTAssertEqual(z.upperBounds, [134, 147, 160, 173, 187])
-        XCTAssertNil(z.zone(for: 110))
+        XCTAssertNil(z.zone(for: 105))
+        XCTAssertEqual(z.zone(for: 110), 0)
         XCTAssertEqual(z.zone(for: 150), 2)
         XCTAssertEqual(z.zone(for: 200), 4)
         XCTAssertFalse(z.manual)
@@ -433,8 +435,15 @@ final class SleepScoreTests: XCTestCase {
         XCTAssertLessThan(try XCTUnwrap(late.score), try XCTUnwrap(same.score))
         XCTAssertEqual(late.band, .low)
         XCTAssertNil(SleepScore(night: night(3, bedHour: 23, hours: 8), previous: [], needHours: 8).regularity)
-        // Whoop's rule: half of last night's shortfall only (1 h short -> 0.5 h).
-        XCTAssertEqual(SleepDebt.hours(nights: [night(1, bedHour: 23, hours: 6), night(2, bedHour: 23, hours: 7)], needHours: 8), 0.5, accuracy: 0.01)
+        // Whoop's rule: half of last night's shortfall against last night's full
+        // need. 6 h on an 8 h need leaves 1 h of debt, so the next need is 9 h;
+        // 7 h against it is 2 h short -> 1 h.
+        XCTAssertEqual(SleepDebt.hours(nights: [night(1, bedHour: 23, hours: 6), night(2, bedHour: 23, hours: 7)], needHours: 8), 1.0, accuracy: 0.01)
+        // With the day's strain known (13.3 -> about 26 min more need).
+        let strained = SleepDebt.hours(nights: [night(1, bedHour: 23, hours: 6), night(2, bedHour: 23, hours: 7)], needHours: 8,
+                                       strainOfDay: { _ in 13.3 })
+        // Night 1: need 8:26, 2:26 short -> 1:13 debt. Night 2: need 9:39, 2:39 short -> 1:20.
+        XCTAssertEqual(strained * 60, 80, accuracy: 1)
         // 7 Dec 2026: 4:25 asleep against an 8:37 need, Whoop showed 2:06.
         XCTAssertEqual(SleepDebt.hours(nights: [night(7, bedHour: 2, hours: 4 + 25.0 / 60)], needHours: 8 + 37.0 / 60) * 60, 126, accuracy: 1)
         // Sleep performance weights fitted to Whoop: 4 Dec (hours 100 %, consistency 25 %, efficiency 96 %) was 76 %.
@@ -445,6 +454,11 @@ final class SleepScoreTests: XCTestCase {
         let early = night(1, bedHour: 22, hours: 4, eff: 1)   // 22:00-02:00
         let later = night(2, bedHour: 0, hours: 4, eff: 1)    // 00:00-04:00
         XCTAssertEqual(try XCTUnwrap(SleepScore(night: later, previous: [early], needHours: 8).regularity), 100.0 / 3, accuracy: 1)
+        // Naps count as sleep: a 22:00-23:00 nap before tonight's 00:00-04:00
+        // adds an hour shared with the 22:00-02:00 night: 3 of 6 h -> 50 %.
+        let nap = Nap(start: cal.date(from: DateComponents(year: 2026, month: 11, day: 1, hour: 22))!.addingTimeInterval(86400),
+                      end: cal.date(from: DateComponents(year: 2026, month: 11, day: 1, hour: 23))!.addingTimeInterval(86400))
+        XCTAssertEqual(try XCTUnwrap(SleepScore(night: later, previous: [early], needHours: 8, naps: [nap]).regularity), 50, accuracy: 1)
         XCTAssertEqual(SleepDebt.nightsToRepay(3), 3)
     }
 }

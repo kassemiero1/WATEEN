@@ -154,10 +154,17 @@ final class AnalyticsTests: XCTestCase {
     }
 
     func testEpochsFromRecords() {
-        let recs = (0..<60).map { BandRecord(time: start.addingTimeInterval(Double($0)), bpm: 60, rr: [1000], steps: $0 / 10) }
+        let recs = (0..<60).map { BandRecord(time: start.addingTimeInterval(Double($0)), bpm: 60 + ($0 == 7 ? 30 : 0), rr: [1000], steps: $0 / 10) }
         let e = Epoch.build(from: recs)
         XCTAssertEqual(e.count, 2)
-        XCTAssertEqual(e[0].bpm, 60)
+        XCTAssertEqual(e[1].bpm, 60)
+        // Max HR is the highest single reading, like Whoop's (not the 30 s mean).
+        XCTAssertEqual(e[0].peakBPM, 90)
+        XCTAssertEqual(e[0].topBPM, 90)
+        // Average HR is beats / time: 60 and 120 bpm for equal times is 80, not 90.
+        let two = [Epoch(start: start, bpm: 60, rr: [], movement: nil, steps: 0, skinTemp: nil, motion: nil),
+                   Epoch(start: start.addingTimeInterval(30), bpm: 120, rr: [], movement: nil, steps: 0, skinTemp: nil, motion: nil)]
+        XCTAssertEqual(Epoch.averageHR(two) ?? 0, 80, accuracy: 0.001)
         XCTAssertEqual(e[0].rr.count, 30)
         XCTAssertEqual(e[0].steps + e[1].steps, 5)
     }
@@ -179,6 +186,23 @@ final class AnalyticsTests: XCTestCase {
         XCTAssertLessThan(deepShare, 0.5)
         XCTAssertNotNil(night.rmssd)
         XCTAssertGreaterThan(night.efficiency, 0.9)
+    }
+
+    /// Breathing read from R-R: a heart rate swinging 15 times a minute is 15 breaths.
+    func testRespiratoryRate() throws {
+        var epochs: [Epoch] = []
+        var t = 0.0
+        for k in 0..<40 {
+            var rr: [Double] = []
+            var acc = 0.0
+            while acc < 30_000 {
+                let beat = 1000 + 40 * sin(2 * Double.pi * (t / 60_000) * 15)
+                rr.append(beat); acc += beat; t += beat
+            }
+            epochs.append(Epoch(start: start.addingTimeInterval(Double(k) * 30), bpm: 60, rr: rr, movement: 0.004, steps: 0, skinTemp: nil, motion: .sleep))
+        }
+        let rate = try XCTUnwrap(SleepAnalyzer.respiratoryRate(epochs, stages: Array(repeating: .light, count: epochs.count)))
+        XCTAssertEqual(rate, 15, accuracy: 1)
     }
 
     func testNoSleepWhenAwake() {
@@ -230,6 +254,11 @@ final class AnalyticsTests: XCTestCase {
     func testSleepNeed() {
         XCTAssertEqual(SleepNeed.hours(base: 8, strain: nil, recentNights: []), 8)
         XCTAssertGreaterThan(SleepNeed.hours(base: 8, strain: 18, recentNights: []), 8)
+        // Strain part read off Whoop's own need (Dec 2026): strain 8.0 -> 7 min,
+        // 12.1 -> 20 min, 13.9 -> 30 min.
+        XCTAssertEqual(SleepNeed.strainHours(8.0) * 60, 7, accuracy: 0.6)
+        XCTAssertEqual(SleepNeed.strainHours(12.1) * 60, 20, accuracy: 0.6)
+        XCTAssertEqual(SleepNeed.strainHours(13.9) * 60, 30, accuracy: 0.8)
         // Whoop adds the whole debt: 7:45 baseline after a 3:56 night needs 7:45 + 1:54.
         let short = SleepNight(inBed: Date(timeIntervalSince1970: 0), outOfBed: Date(timeIntervalSince1970: 4 * 3600),
                                stages: [], asleepMinutes: 236, efficiency: 0.98, latencyMinutes: 0, wakeups: 0,

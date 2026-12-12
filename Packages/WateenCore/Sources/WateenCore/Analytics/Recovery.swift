@@ -5,14 +5,18 @@ import Foundation
 // Baseline: mean and SD of the last up to 30 nights (needs 3+). HRV is
 // compared on ln(RMSSD), the usual way to normalise it (Plews et al. 2013).
 //
-// Recovery (1-99): a weighted z-score blend, in the spirit of the published
+// Recovery (1-99): Whoop's four published inputs (HRV, resting HR, sleep
+// performance, respiratory rate; Whoop podcast 84 "Recovery update"), each
+// against your own baseline, blended as z-scores in the spirit of the
 // HRV-guided training literature (Kiviniemi 2007, Plews 2013):
-//   z = 0.40 * z(lnRMSSD) - 0.10 * z(resting HR) + 0.35 * sleepScore
-//   (weights fitted 12 Dec 2026 to Whoop's recovery on Mazen's 11 nights:
-//   mean miss 6 points, was 13; Whoop leans on sleep far more than the
-//   0.55 / 0.25 / 0.20 start, and resting HR far less)
-//   sleepScore = clamp((asleep / need - 0.85) / 0.15, -2, 1)
+//   z = 0.30 z(lnRMSSD) - 0.30 z(resting HR) - 0.30 z(breathing)
+//       + 0.50 (sleep performance - 70) / 15
 //   recovery = clamp(55 + 20 z, 1, 99)
+// SD floors: ln RMSSD 0.15, resting HR 2 bpm, breathing 0.3 /min. Weights
+// fitted 12 Dec 2026 on Mazen's 8 scorable Whoop days and tested leave-one-
+// day-out: 3.6 points average miss on Whoop's inputs, 3.9 end to end on
+// Wateen's own band measurements (the old HRV / resting HR / hours blend:
+// 9.2). Without a breathing rate (older nights) that term drops out.
 // Strain (0-21): Banister TRIMP (1991) per minute,
 //   TRIMP = sum(minutes * HRr * a * e^(b * HRr)), HRr = (HR - rest)/(max - rest)
 //   a, b = 0.64, 1.92 for men; 0.86, 1.67 for women
@@ -27,6 +31,8 @@ public struct Baseline: Sendable, Equatable {
     public let rhrNights: Int
     public let lnRMSSD: (mean: Double, sd: Double)?
     public let restingHR: (mean: Double, sd: Double)?
+    /// Breaths per minute while asleep (needs 3 nights with it).
+    public let respiratoryRate: (mean: Double, sd: Double)?
     public let skinTemp: Double?
 
     public static func == (a: Baseline, b: Baseline) -> Bool { a.nights == b.nights }
@@ -47,10 +53,12 @@ public struct Baseline: Sendable, Equatable {
         // HRV 49 vs a 55 baseline took 16 points off and Wateen said 29 % where
         // Whoop said 39 % (HRV 48 vs 54). Day-to-day SD of ln RMSSD is usually
         // 0.1 or more (Plews et al. 2012).
-        lnRMSSD = pair(ln).map { (mean: $0.0, sd: max($0.1, 0.10)) }
-        // SD floor 3 bpm (was 1): a 4-5 night baseline can have an SD near 1,
+        // Pass 4: 0.15 (fitted with the weights below, leave-one-day-out).
+        lnRMSSD = pair(ln).map { (mean: $0.0, sd: max($0.1, RecoveryScore.floorLnRMSSD)) }
+        // SD floor (was 1 bpm): a 4-5 night baseline can have an SD near 1,
         // so a 5 bpm rise cost 12 points (8 Dec 2026, Wateen 19 % vs Whoop 34 %).
-        restingHR = pair(rhr).map { (mean: $0.0, sd: max($0.1, 3)) }
+        restingHR = pair(rhr).map { (mean: $0.0, sd: max($0.1, RecoveryScore.floorRHR)) }
+        respiratoryRate = pair(recent.compactMap(\.respiratoryRate)).map { (mean: $0.0, sd: max($0.1, RecoveryScore.floorBreathing)) }
         // Like HRV and resting HR, a temperature baseline needs 3 nights: with
         // one night the change read 0.0° (5-6 Dec 2026). Live-only nights
         // carry no band temperature, so they don't count.
@@ -65,19 +73,31 @@ public struct RecoveryScore: Sendable, Equatable {
     public private(set) var score: Int
     public let hrvZ: Double
     public let rhrZ: Double
+    /// Breathing rate vs baseline in SDs (nil without a breathing baseline).
+    public let breathingZ: Double?
+    /// Sleep performance on the recovery scale: (performance - 70) / 15.
     public let sleepScore: Double
+    /// The sleep performance (0-100) that went in.
+    public let sleepPerformance: Double
     /// Skin temperature vs baseline, °C.
     public let tempDelta: Double?
     /// Wateen's own score, before any bake-off method replaced it.
     public let ownScore: Int
 
-    public init?(night: SleepNight, baseline: Baseline, sleepNeedHours: Double) {
+    /// - Parameters:
+    ///   - previous: earlier nights, for sleep consistency (up to 4 are used).
+    ///   - naps: recent naps (they count as sleep for consistency).
+    public init?(night: SleepNight, baseline: Baseline, sleepNeedHours: Double,
+                 previous: [SleepNight] = [], naps: [Nap] = []) {
         guard !night.lowQuality, let h = baseline.lnRMSSD, let r = baseline.restingHR,
               let rmssd = night.rmssd, rmssd > 0, let rhr = night.restingHR else { return nil }
         hrvZ = (log(rmssd) - h.mean) / h.sd
         rhrZ = (rhr - r.mean) / r.sd
-        sleepScore = min(1, max(-2, (night.asleepMinutes / 60 / sleepNeedHours - 0.85) / 0.15))
-        let z = Self.wHRV * hrvZ - Self.wRHR * rhrZ + Self.wSleep * sleepScore
+        breathingZ = night.respiratoryRate.flatMap { v in baseline.respiratoryRate.map { (v - $0.mean) / $0.sd } }
+        let perf = SleepScore(night: night, previous: previous.filter { $0.outOfBed <= night.inBed }, needHours: sleepNeedHours, naps: naps)
+        sleepPerformance = perf.score.map(Double.init) ?? min(100, night.asleepMinutes / 60 / sleepNeedHours * 100)
+        sleepScore = (sleepPerformance - 70) / 15
+        let z = Self.wHRV * hrvZ - Self.wRHR * rhrZ + Self.wSleep * sleepScore - Self.wBreathing * (breathingZ ?? 0)
         score = Int(min(99, max(1, (55 + 20 * z).rounded())))
         ownScore = score
         tempDelta = night.skinTemp.flatMap { t in baseline.skinTemp.map { t - $0 } }
@@ -91,23 +111,27 @@ public struct RecoveryScore: Sendable, Equatable {
     /// What moved the score, in points around the neutral 55 (Wateen's own method).
     /// The points add up to ownScore - 55 (before the 1-99 limits).
     public struct Driver: Sendable, Equatable, Identifiable {
-        public enum Kind: String, Sendable { case hrv, restingHR, sleep }
+        public enum Kind: String, Sendable { case hrv, restingHR, sleep, respiratoryRate }
         public let kind: Kind
         /// Points added to (or taken from) the score.
         public let points: Double
-        /// Standard deviations from the personal baseline (sleep: the 0.85-of-need scale).
+        /// Standard deviations from the personal baseline (sleep: (performance - 70) / 15).
         public let z: Double
         public var id: String { kind.rawValue }
     }
 
     public static let neutral = 55
-    /// Weights of HRV, resting HR and sleep (see the note at the top).
-    public static let wHRV = 0.40, wRHR = 0.10, wSleep = 0.35
+    /// Weights of HRV, resting HR, sleep performance and breathing (see the note at the top).
+    public static let wHRV = 0.30, wRHR = 0.30, wSleep = 0.50, wBreathing = 0.30
+    /// Baseline SD floors: ln RMSSD, resting HR (bpm), breathing (/min).
+    public static let floorLnRMSSD = 0.15, floorRHR = 2.0, floorBreathing = 0.3
 
     public var drivers: [Driver] {
-        [Driver(kind: .hrv, points: 20 * Self.wHRV * hrvZ, z: hrvZ),
-         Driver(kind: .restingHR, points: -20 * Self.wRHR * rhrZ, z: rhrZ),
-         Driver(kind: .sleep, points: 20 * Self.wSleep * sleepScore, z: sleepScore)]
+        var d = [Driver(kind: .hrv, points: 20 * Self.wHRV * hrvZ, z: hrvZ),
+                 Driver(kind: .restingHR, points: -20 * Self.wRHR * rhrZ, z: rhrZ),
+                 Driver(kind: .sleep, points: 20 * Self.wSleep * sleepScore, z: sleepScore)]
+        if let b = breathingZ { d.append(Driver(kind: .respiratoryRate, points: -20 * Self.wBreathing * b, z: b)) }
+        return d
     }
 
     /// True when the shown score is Wateen's own method (so the drivers explain it exactly).
@@ -175,17 +199,32 @@ public enum SleepNeed {
     /// (naps are taken off by the caller). Whoop's breakdown on 7 Dec 2026:
     /// 7:45 baseline + 0:07 strain + 2:02 debt - 1:17 naps = 8:37. To the minute,
     /// no quarter-hour rounding (Whoop shows minutes).
-    public static func hours(base: Double, strain: Double?, recentNights: [SleepNight]) -> Double {
-        let p = parts(base: base, strain: strain, recentNights: recentNights)
+    public static func hours(base: Double, strain: Double?, recentNights: [SleepNight],
+                             strainOfDay: ((Date) -> Double?)? = nil) -> Double {
+        let p = parts(base: base, strain: strain, recentNights: recentNights, strainOfDay: strainOfDay)
         return ((base + p.strain + p.debt) * 60).rounded() / 60
     }
 
     /// What the need adds to your baseline (shown on the Sleep page's Hours vs. Needed breakdown).
-    public static func parts(base: Double, strain: Double?, recentNights: [SleepNight]) -> (strain: Double, debt: Double) {
-        let s = strain.map { $0 > 10 ? ($0 - 10) * 0.05 : 0 } ?? 0          // up to ~33 min at 21
+    public static func parts(base: Double, strain: Double?, recentNights: [SleepNight],
+                             strainOfDay: ((Date) -> Double?)? = nil) -> (strain: Double, debt: Double) {
+        let s = strain.map(strainHours) ?? 0
         // Was 1/3 of the last 3 nights' shortfall, capped at 1.5 h. Whoop adds
         // the full debt (half of last night's shortfall, see SleepDebt).
-        return (s, SleepDebt.hours(nights: Array(recentNights.suffix(4)), needHours: base))
+        return (s, SleepDebt.hours(nights: recentNights, needHours: base, strainOfDay: strainOfDay))
+    }
+}
+
+extension SleepNeed {
+    /// Extra sleep for the day's strain, hours: 0.967 x e^(0.2486 x strain)
+    /// minutes. Read from Whoop's own sleep need on Mazen's 10 nights (Dec
+    /// 2026: need - 7:45 - debt + naps against the day's strain, 8.0 -> 7
+    /// min ... 13.9 -> 30 min); leave-one-night-out miss 0.4 min, where the
+    /// old 3 min per strain point over 10 missed by 13.5 min every night.
+    /// Assumption beyond strain 14 (no harder days in the data): about 47
+    /// min at 15, 1 h 50 at 18.5, 3 h 05 at 21.
+    public static func strainHours(_ strain: Double) -> Double {
+        0.967 * exp(0.2486 * min(21, max(0, strain))) / 60
     }
 }
 
@@ -196,7 +235,8 @@ public enum RecoveryHistory {
         var out: [(SleepNight, RecoveryScore)] = []
         for i in sorted.indices {
             let base = Baseline(history: Array(sorted[..<i]))
-            if let s = RecoveryScore(night: sorted[i], baseline: base, sleepNeedHours: sleepNeedHours) { out.append((sorted[i], s)) }
+            if let s = RecoveryScore(night: sorted[i], baseline: base, sleepNeedHours: sleepNeedHours,
+                                     previous: Array(sorted[..<i].suffix(4))) { out.append((sorted[i], s)) }
         }
         return out.map { (night: $0.0, score: $0.1) }
     }
