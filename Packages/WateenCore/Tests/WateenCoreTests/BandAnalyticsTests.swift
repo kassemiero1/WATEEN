@@ -227,6 +227,11 @@ final class AnalyticsTests: XCTestCase {
     func testSleepNeed() {
         XCTAssertEqual(SleepNeed.hours(base: 8, strain: nil, recentNights: []), 8)
         XCTAssertGreaterThan(SleepNeed.hours(base: 8, strain: 18, recentNights: []), 8)
+        // Whoop adds the whole debt: 7:45 baseline after a 3:56 night needs 7:45 + 1:54.
+        let short = SleepNight(inBed: Date(timeIntervalSince1970: 0), outOfBed: Date(timeIntervalSince1970: 4 * 3600),
+                               stages: [], asleepMinutes: 236, efficiency: 0.98, latencyMinutes: 0, wakeups: 0,
+                               minutes: [:], rmssd: nil, restingHR: nil, skinTemp: nil)
+        XCTAssertEqual(SleepNeed.hours(base: 7.75, strain: nil, recentNights: [short]) * 60, 465 + 114.5, accuracy: 1)
     }
 }
 

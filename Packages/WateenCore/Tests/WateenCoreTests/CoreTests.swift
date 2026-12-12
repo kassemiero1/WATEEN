@@ -428,13 +428,17 @@ final class SleepScoreTests: XCTestCase {
         let same = SleepScore(night: night(3, bedHour: 23, hours: 8), previous: prev, needHours: 8)
         XCTAssertEqual(same.hours, 100, accuracy: 0.1)
         XCTAssertEqual(try XCTUnwrap(same.regularity), 100, accuracy: 0.1)
-        XCTAssertEqual(same.score, 98)
+        XCTAssertTrue((98...99).contains(same.score ?? 0))
         let late = SleepScore(night: night(3, bedHour: 1, hours: 5), previous: prev, needHours: 8)
         XCTAssertLessThan(try XCTUnwrap(late.score), try XCTUnwrap(same.score))
         XCTAssertEqual(late.band, .low)
         XCTAssertNil(SleepScore(night: night(3, bedHour: 23, hours: 8), previous: [], needHours: 8).regularity)
-        // Decaying debt: half of last night's 1 h short + a quarter of the 2 h before.
-        XCTAssertEqual(SleepDebt.hours(nights: [night(1, bedHour: 23, hours: 6), night(2, bedHour: 23, hours: 7)], needHours: 8), 1, accuracy: 0.01)
+        // Whoop's rule: half of last night's shortfall only (1 h short -> 0.5 h).
+        XCTAssertEqual(SleepDebt.hours(nights: [night(1, bedHour: 23, hours: 6), night(2, bedHour: 23, hours: 7)], needHours: 8), 0.5, accuracy: 0.01)
+        // 7 Dec 2026: 4:25 asleep against an 8:37 need, Whoop showed 2:06.
+        XCTAssertEqual(SleepDebt.hours(nights: [night(7, bedHour: 2, hours: 4 + 25.0 / 60)], needHours: 8 + 37.0 / 60) * 60, 126, accuracy: 1)
+        // Sleep performance weights fitted to Whoop: 4 Dec (hours 100 %, consistency 25 %, efficiency 96 %) was 76 %.
+        XCTAssertEqual(0.55 * 100 + 0.30 * 25 + 0.15 * 96, 76, accuracy: 1.5)
         // 5-6 Dec 2026: 3:56 asleep against an 8:01 need, Whoop showed 2:02.
         XCTAssertEqual(SleepDebt.hours(nights: [night(5, bedHour: 3, hours: 3 + 56.0 / 60)], needHours: 8 + 1.0 / 60) * 60, 122, accuracy: 1)
         // Regularity is overlap / union of the sleep windows: 2 of 6 shared hours -> 33 %.

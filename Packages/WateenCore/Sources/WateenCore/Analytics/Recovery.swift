@@ -39,7 +39,12 @@ public struct Baseline: Sendable, Equatable {
             guard x.count >= 3, let m = Stats.mean(x), let s = Stats.sd(x) else { return nil }
             return (m, max(s, 0.01))
         }
-        lnRMSSD = pair(ln).map { (mean: $0.0, sd: max($0.1, 0.05)) }
+        // SD floor 0.10 (was 0.05): with only 4-6 nights the SD can come out
+        // tiny, and a normal 10 % HRV dip then read as a crash. On 7 Dec 2026
+        // HRV 49 vs a 55 baseline took 16 points off and Wateen said 29 % where
+        // Whoop said 39 % (HRV 48 vs 54). Day-to-day SD of ln RMSSD is usually
+        // 0.1 or more (Plews et al. 2012).
+        lnRMSSD = pair(ln).map { (mean: $0.0, sd: max($0.1, 0.10)) }
         restingHR = pair(rhr).map { (mean: $0.0, sd: max($0.1, 1)) }
         // Like HRV and resting HR, a temperature baseline needs 3 nights: with
         // one night the change read 0.0° (5-6 Dec 2026). Live-only nights
@@ -159,17 +164,21 @@ public struct StrainScore: Sendable, Equatable {
 
 /// Tonight's need: base + strain + part of the recent debt (estimate).
 public enum SleepNeed {
+    /// Tonight's need, Whoop-style: baseline + recent strain + sleep debt
+    /// (naps are taken off by the caller). Whoop's breakdown on 7 Dec 2026:
+    /// 7:45 baseline + 0:07 strain + 2:02 debt - 1:17 naps = 8:37. To the minute,
+    /// no quarter-hour rounding (Whoop shows minutes).
     public static func hours(base: Double, strain: Double?, recentNights: [SleepNight]) -> Double {
         let p = parts(base: base, strain: strain, recentNights: recentNights)
-        return ((base + p.strain + p.debt) * 4).rounded() / 4
+        return ((base + p.strain + p.debt) * 60).rounded() / 60
     }
 
-    /// What the need adds to your baseline, before rounding to the quarter hour
-    /// (shown on the Sleep page's Hours vs. Needed breakdown).
+    /// What the need adds to your baseline (shown on the Sleep page's Hours vs. Needed breakdown).
     public static func parts(base: Double, strain: Double?, recentNights: [SleepNight]) -> (strain: Double, debt: Double) {
         let s = strain.map { $0 > 10 ? ($0 - 10) * 0.05 : 0 } ?? 0          // up to ~33 min at 21
-        let debt = recentNights.suffix(3).map { max(0, base - $0.asleepMinutes / 60) }.reduce(0, +)
-        return (s, min(1.5, debt * 0.33))
+        // Was 1/3 of the last 3 nights' shortfall, capped at 1.5 h. Whoop adds
+        // the full debt (half of last night's shortfall, see SleepDebt).
+        return (s, SleepDebt.hours(nights: Array(recentNights.suffix(4)), needHours: base))
     }
 }
 

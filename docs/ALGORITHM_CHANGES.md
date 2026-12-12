@@ -26,3 +26,21 @@ above feed into it), HRV, breathing rate, sleep need, sleep detection.
 
 Fit to 3-4 nights only: re-check every number above against new nights, and
 let the bake-off pick between versions once it has held-out nights.
+
+## 12 Dec 2026: second pass, from Whoop's weekly trends (1-7 Dec)
+
+| Metric | Before | Now | Evidence |
+|---|---|---|---|
+| Sleep debt | 1/2, 1/4, 1/8 of recent shortfalls | Half of last night's shortfall only | Whoop debt 2:06, 2:07, 0:00, 0:00, 2:02, 2:06 = half of each night's shortfall (4:12, 4:13, 0, 0, 4:05, 4:12); no carry-over. |
+| Sleep need | base + strain + 1/3 of 3-night shortfall (max 1.5 h), rounded to 15 min | base + strain + full debt, to the minute | Whoop 7 Dec: 7:45 + 0:07 + 2:02 - 1:17 naps = 8:37. |
+| Sleep performance | 0.50 hours + 0.25 consistency + 0.25 efficiency | 0.55 / 0.30 / 0.15 | Whoop 76, 80, 53, 59 on 4-7 Dec; new weights give 77, 83, 56, 60 from Whoop's own parts; old gave 80, 86, 61, 64. |
+| Deep sleep thresholds | 45th / 30th percentile | 55th / 40th | 7 Dec: Wateen deep 1:13 (24 %), light 2:42; Whoop 1:48 (39 %), 1:42. |
+| Wake events | awake bouts of 2+ min | every awake bout after sleep onset | Whoop 5 events in 3 min awake (2 Dec), 7 in 21 min (7 Dec); Wateen showed 0. |
+| Recovery HRV spread floor | ln RMSSD SD >= 0.05 | >= 0.10 | 7 Dec: HRV 49 vs 55 cost 16 points (Wateen 29 %, Whoop 39 % with HRV 48 vs 54). |
+
+Not changed: strain. Wateen now reads high on full days (12.0 vs 9.2 on 7 Dec,
+17.9 vs 11.2 on 5 Dec) but low on mornings. The likely cause is that sitting
+heart rate all day adds load that Whoop doesn't count; fixing that needs the
+real heart-rate data (a Wateen backup), not more guessing from screenshots.
+Resting HR still reads 2-3 bpm under Whoop (61 vs 64); more deep sleep should
+lift it a little.

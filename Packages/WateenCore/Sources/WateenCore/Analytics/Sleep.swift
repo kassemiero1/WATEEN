@@ -12,7 +12,7 @@ import Foundation
 //    more variable HR with stillness; see Herzig et al. 2017, Fonseca et al.
 //    2018 on cardiorespiratory sleep staging):
 //      wake  = movement, or HR well above the night median
-//      deep  = 5-min smoothed HR under the night's 45th percentile (30th in the
+//      deep  = 5-min smoothed HR under the night's 55th percentile (40th in the
 //              last 40 % of the night), steady, and HRV not clearly low
 //      REM   = still, HR above the night median and HR swinging (5-min SD high),
 //              not in the first 60 minutes
@@ -134,11 +134,13 @@ public enum SleepAnalyzer {
         // 36-47 % deep on Mazen's first nights (Dec 2026) while the old rule
         // (HR <= 30th percentile AND RMSSD above median AND first 70 % of the
         // night) found 13-24 %, so most deep sleep was counted as light. Now:
-        // smoothed HR under the 45th percentile in the first 60 % of the night,
-        // under the 30th later (slow-wave sleep is front-loaded), steady HR,
+        // smoothed HR under the 55th percentile in the first 60 % of the night,
+        // under the 40th later (slow-wave sleep is front-loaded), steady HR,
         // and only clearly low HRV (under 60 % of the night's median) vetoes it.
-        let deepEarly = Stats.percentile(smoothHR, 45) ?? p30
-        let deepLate = Stats.percentile(smoothHR, 30) ?? p30
+        // Raised 12 Dec 2026 from 45th / 30th: on 7 Dec Wateen found 1:13 deep
+        // (24 %) and 2:42 light where Whoop found 1:48 (39 %) and 1:42.
+        let deepEarly = Stats.percentile(smoothHR, 55) ?? p30
+        let deepLate = Stats.percentile(smoothHR, 40) ?? p30
         var stages: [SleepStage] = night.indices.map { i in
             let x = night[i]
             let hr = x.bpm ?? nightMedian
@@ -165,9 +167,12 @@ public enum SleepAnalyzer {
             let end = min(stages.count, i + 20)
             if stages[i..<end].allSatisfy({ $0 != .awake }) { onset = i; break }
         }
+        // Wake events: every awake bout after falling asleep (not the final
+        // wake-up). Whoop counts short ones: 5 events in 3 min awake on 2 Dec,
+        // 7 in 21 min on 7 Dec, when Wateen's 2-minute minimum gave 0.
         var wakeups = 0, run = 0
         for s in stages[onset...] {
-            if s == .awake { run += 1 } else { if run >= 4 { wakeups += 1 }; run = 0 }
+            if s == .awake { run += 1 } else { if run >= 1 { wakeups += 1 }; run = 0 }
         }
         var mins: [SleepStage: Double] = [:]
         for s in SleepStage.allCases { mins[s] = Double(stages.filter { $0 == s }.count) / epochsPerMinute }

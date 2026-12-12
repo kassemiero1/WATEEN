@@ -13,8 +13,10 @@ import Foundation
 //                In the spirit of the Sleep Regularity Index (Phillips et al.
 //                2017), not the SRI itself. Needs 1 earlier night.
 //   Efficiency:  asleep / in bed.
-// Score = 0.5 hours + 0.25 regularity + 0.25 efficiency (hours 2/3 and
-// efficiency 1/3 when there is no earlier night).
+// Score = 0.55 hours + 0.30 regularity + 0.15 efficiency (hours 0.8 and
+// efficiency 0.2 when there is no earlier night). Weights fitted to Whoop's
+// sleep performance on Mazen's nights of 4-7 Dec 2026 (76/80/53/59 %, now
+// within about 3 points; 0.5/0.25/0.25 read 4-8 points high).
 
 public struct SleepScore: Sendable, Equatable {
     public let hours: Double
@@ -40,7 +42,7 @@ public struct SleepScore: Sendable, Equatable {
         }
         let h = hours, e = efficiency
         let s: Double
-        if let r = regularity { s = 0.5 * h + 0.25 * r + 0.25 * e } else { s = (2 * h + e) / 3 }
+        if let r = regularity { s = 0.55 * h + 0.30 * r + 0.15 * e } else { s = 0.8 * h + 0.2 * e }
         score = Int(s.rounded())
     }
 
@@ -91,19 +93,15 @@ public struct SleepScore: Sendable, Equatable {
 public enum SleepDebt {
     /// Sleep debt carried into tonight, in hours, counting naps.
     ///
-    /// Whoop-like decay: half of last night's shortfall, a quarter of the night
-    /// before, an eighth of the one before that, and so on over the last
-    /// `count` nights. Debt fades as the body recovers, so it isn't a plain sum.
-    /// On Mazen's night of 5-6 Dec Whoop showed 2:02 after a 3:56 night against
-    /// an 8:01 need (half the shortfall is 2:02); the plain 3-night sum read
-    /// 7h 25m and barely moved after a long night.
+    /// Whoop's rule, checked on 6 of Mazen's days (1-7 Dec 2026): half of last
+    /// night's shortfall, and it does not pile up from earlier nights (two short
+    /// nights in a row gave 2:06 then 2:07; full nights gave 0:00). The old
+    /// 3-night sum read 7h 25m where Whoop said 2:02. `count` is kept for
+    /// callers; only the last night counts.
     public static func hours(nights: [SleepNight], needHours: Double, naps: [Nap] = [], count: Int = 7) -> Double {
-        let recent = Array(nights.suffix(count).reversed())   // last night first
-        return recent.enumerated().map { k, n -> Double in
-            let napHours = naps.filter { Calendar.current.isDate($0.start, inSameDayAs: n.inBed) }.map(\.minutes).reduce(0, +) / 60
-            let short = max(0, needHours - n.asleepMinutes / 60 - napHours)
-            return short * pow(0.5, Double(k + 1))
-        }.reduce(0, +)
+        guard count > 0, let n = nights.last else { return 0 }
+        let napHours = naps.filter { Calendar.current.isDate($0.start, inSameDayAs: n.inBed) }.map(\.minutes).reduce(0, +) / 60
+        return 0.5 * max(0, needHours - n.asleepMinutes / 60 - napHours)
     }
 
     /// Nights of an extra hour needed to pay it back (rounded up).
