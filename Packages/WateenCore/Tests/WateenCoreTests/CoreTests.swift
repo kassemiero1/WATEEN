@@ -409,7 +409,7 @@ final class RecoveryDriverTests: XCTestCase {
         let history = [night(0, rmssd: 50, rhr: 55, hours: 8), night(1, rmssd: 60, rhr: 53, hours: 7.5),
                        night(2, rmssd: 55, rhr: 54, hours: 8), night(3, rmssd: 45, rhr: 56, hours: 7)]
         let r = try XCTUnwrap(RecoveryScore(night: night(4, rmssd: 40, rhr: 58, hours: 6), baseline: Baseline(history: history), sleepNeedHours: 8))
-        let sum = r.drivers.map(\.points).reduce(0, +)
+        let sum = r.drivers.map(\.points).reduce(0, +) + (r.breathingPoints ?? 0)
         XCTAssertEqual(Double(RecoveryScore.neutral) + sum, Double(r.ownScore), accuracy: 0.6)
         XCTAssertLessThan(r.drivers.first { $0.kind == .hrv }!.points, 0)
         XCTAssertTrue(r.isOwnMethod)
@@ -454,11 +454,13 @@ final class SleepScoreTests: XCTestCase {
         let early = night(1, bedHour: 22, hours: 4, eff: 1)   // 22:00-02:00
         let later = night(2, bedHour: 0, hours: 4, eff: 1)    // 00:00-04:00
         XCTAssertEqual(try XCTUnwrap(SleepScore(night: later, previous: [early], needHours: 8).regularity), 100.0 / 3, accuracy: 1)
-        // Naps count as sleep: a 22:00-23:00 nap before tonight's 00:00-04:00
-        // adds an hour shared with the 22:00-02:00 night: 3 of 6 h -> 50 %.
-        let nap = Nap(start: cal.date(from: DateComponents(year: 2026, month: 11, day: 1, hour: 22))!.addingTimeInterval(86400),
-                      end: cal.date(from: DateComponents(year: 2026, month: 11, day: 1, hour: 23))!.addingTimeInterval(86400))
-        XCTAssertEqual(try XCTUnwrap(SleepScore(night: later, previous: [early], needHours: 8, naps: [nap]).regularity), 50, accuracy: 1)
+        // Naps count as sleep: with a 22:00-23:00 nap the evening before a
+        // 00:00-04:00 night, that day shares 3 of 6 hours with the 22:00-02:00 night -> 50 %.
+        let third = night(3, bedHour: 0, hours: 4, eff: 1)   // 3 Nov 00:00-04:00
+        let napStart = cal.date(from: DateComponents(year: 2026, month: 11, day: 2, hour: 22))!
+        let nap = Nap(start: napStart, end: napStart.addingTimeInterval(3600))
+        XCTAssertEqual(try XCTUnwrap(SleepScore(night: third, previous: [early], needHours: 8, naps: [nap]).regularity), 50, accuracy: 1)
+        XCTAssertEqual(try XCTUnwrap(SleepScore(night: third, previous: [early], needHours: 8).regularity), 100.0 / 3, accuracy: 1)
         XCTAssertEqual(SleepDebt.nightsToRepay(3), 3)
     }
 }

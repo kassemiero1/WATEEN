@@ -111,7 +111,7 @@ public struct RecoveryScore: Sendable, Equatable {
     /// What moved the score, in points around the neutral 55 (Wateen's own method).
     /// The points add up to ownScore - 55 (before the 1-99 limits).
     public struct Driver: Sendable, Equatable, Identifiable {
-        public enum Kind: String, Sendable { case hrv, restingHR, sleep, respiratoryRate }
+        public enum Kind: String, Sendable { case hrv, restingHR, sleep }
         public let kind: Kind
         /// Points added to (or taken from) the score.
         public let points: Double
@@ -126,13 +126,17 @@ public struct RecoveryScore: Sendable, Equatable {
     /// Baseline SD floors: ln RMSSD, resting HR (bpm), breathing (/min).
     public static let floorLnRMSSD = 0.15, floorRHR = 2.0, floorBreathing = 0.3
 
+    /// HRV, resting HR and sleep. Breathing is apart (breathingPoints) so the
+    /// app's three driver rows stay as they are; drivers + breathingPoints
+    /// add up to ownScore - 55.
     public var drivers: [Driver] {
-        var d = [Driver(kind: .hrv, points: 20 * Self.wHRV * hrvZ, z: hrvZ),
-                 Driver(kind: .restingHR, points: -20 * Self.wRHR * rhrZ, z: rhrZ),
-                 Driver(kind: .sleep, points: 20 * Self.wSleep * sleepScore, z: sleepScore)]
-        if let b = breathingZ { d.append(Driver(kind: .respiratoryRate, points: -20 * Self.wBreathing * b, z: b)) }
-        return d
+        [Driver(kind: .hrv, points: 20 * Self.wHRV * hrvZ, z: hrvZ),
+         Driver(kind: .restingHR, points: -20 * Self.wRHR * rhrZ, z: rhrZ),
+         Driver(kind: .sleep, points: 20 * Self.wSleep * sleepScore, z: sleepScore)]
     }
+
+    /// Points from breathing rate vs baseline (faster than usual takes points off); nil without a baseline.
+    public var breathingPoints: Double? { breathingZ.map { -20 * Self.wBreathing * $0 } }
 
     /// True when the shown score is Wateen's own method (so the drivers explain it exactly).
     public var isOwnMethod: Bool { score == ownScore }
