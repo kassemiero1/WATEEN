@@ -1173,7 +1173,12 @@ private struct TodayContent: View {
                     .frame(width: 58, height: 1).padding(.top, 12)
                 VStack(spacing: 10) {
                     HStack(spacing: 8) {
-                        Image(systemName: "applewatch.radiowaves.left.and.right").font(.w(16)).foregroundStyle(.wText2)
+                        // WHOOP's alarm icon: the band buzzing, zigzags either side.
+                        BandAlarmGlyph()
+                            .stroke(Color.wText2, style: StrokeStyle(lineWidth: 1.4, lineCap: .round, lineJoin: .round))
+                            .frame(width: 30, height: 24)
+                            .environment(\.layoutDirection, .leftToRight)
+                            .accessibilityHidden(true)
                         Text(Fmt.shortTime(plan.wake)).font(.wNum(21, .bold)).monospacedDigit().foregroundStyle(.wText)
                             .accessibilityLabel(plan.wake.wTime)
                     }
@@ -1541,6 +1546,29 @@ struct BandGlyph: Shape {
         // Clasp.
         path.move(to: p(3.2, 18))
         path.addLine(to: p(12.5, 18))
+        return path
+    }
+}
+
+/// WHOOP's wake-alarm icon (Tonight's Sleep): the band in the middle, buzzing, with a
+/// zigzag on each side.
+struct BandAlarmGlyph: Shape {
+    func path(in rect: CGRect) -> Path {
+        var path = Path()
+        // The band, in the middle 46 % of the width.
+        let w = rect.width * 0.46
+        path.addPath(BandGlyph().path(in: CGRect(x: rect.midX - w / 2, y: rect.minY, width: w, height: rect.height)))
+        // Zigzags: five points between 25 % and 75 % of the height, close to the band.
+        func zigzag(_ x: CGFloat, _ out: CGFloat) {
+            let top = rect.minY + rect.height * 0.25, step = rect.height * 0.125
+            path.move(to: CGPoint(x: x, y: top))
+            for i in 1...4 {
+                path.addLine(to: CGPoint(x: x + (i % 2 == 1 ? out : 0), y: top + CGFloat(i) * step))
+            }
+        }
+        let gap = rect.width * 0.06, depth = rect.width * 0.09
+        zigzag(rect.midX - w / 2 - gap, -depth)
+        zigzag(rect.midX + w / 2 + gap, depth)
         return path
     }
 }
