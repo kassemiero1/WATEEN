@@ -31,7 +31,7 @@ enum ActivityLog {
         lock.lock(); defer { lock.unlock() }
         let current = all()
         // Nothing new: skip the write (this runs on every refresh while you train).
-        let known = entries.allSatisfy { e in current.contains { $0.start == e.start && $0.strain == e.strain && $0.minutes == e.minutes } }
+        let known = entries.allSatisfy { e in current.contains { $0.start == e.start && $0.strain == e.strain && $0.minutes == e.minutes && $0.kcal == e.kcal } }
         if known { return }
         var list = current.filter { old in !entries.contains { abs($0.start.timeIntervalSince(old.start)) < 600 } }
         list += entries
@@ -47,23 +47,16 @@ enum ActivityLog {
     }
 
     /// Log entries for detected activities, from the epochs they cover.
-    static func entries(_ workouts: [DetectedWorkout], epochs: [Epoch], zones: HeartZones) -> [Entry] {
+    static func entries(_ workouts: [DetectedWorkout], epochs: [Epoch], zones: HeartZones, model: BurnModel) -> [Entry] {
         workouts.map { w in
             var secs = [Double](repeating: 0, count: 6)
             for e in epochs where e.start >= w.start && e.start < w.end {
                 if let b = e.bpm { secs[(zones.zone(for: b) ?? -1) + 1] += Epoch.length }
             }
             let total = secs.reduce(0, +)
-            return Entry(start: w.start, minutes: w.minutes, strain: w.strain, kcal: kcal(avgHR: w.avgHR, minutes: w.minutes),
+            return Entry(start: w.start, minutes: w.minutes, strain: w.strain, kcal: BurnProfile.kcal(w, epochs: epochs, model: model),
                          avgHR: w.avgHR, maxHR: w.maxHR, zoneShare: total > 0 ? secs.map { $0 / total } : nil)
         }
-    }
-
-    /// Calories for an activity: Keytel 2005 from its average heart rate.
-    static func kcal(avgHR: Double, minutes: Double) -> Double {
-        let d = UserDefaults.standard
-        return EnergyBurn.keytel(hr: avgHR, weightKg: d.object(forKey: SettingsKey.weightKg) as? Double ?? 75,
-                                 age: SettingsKey.age, female: (d.string(forKey: SettingsKey.sex) ?? "") == Sex.woman.rawValue) * minutes
     }
 }
 
@@ -86,7 +79,7 @@ struct ActivityStats: Sendable {
             out.hr.append(HRPoint(time: e.start, bpm: b))
             out.zoneSeconds[(zones.zone(for: b) ?? -1) + 1] += Epoch.length
         }
-        out.kcal = ActivityLog.kcal(avgHR: w.avgHR, minutes: w.minutes)
+        out.kcal = BurnProfile.kcal(w, epochs: epochs, model: BurnProfile.model(restingHR: zones.restingHR, maxHR: zones.maxHR))
         let total = out.total
         let entry = ActivityLog.Entry(start: w.start, minutes: w.minutes, strain: w.strain, kcal: out.kcal ?? 0,
                                       avgHR: w.avgHR, maxHR: w.maxHR,
@@ -156,7 +149,7 @@ struct ActivityDetailView: View {
 
                 HStack(alignment: .firstTextBaseline, spacing: Spacing.xs) {
                     ClaimChip(kind: .estimate)
-                    Text("Strain and calories are estimated from heart rate (Banister TRIMP and Keytel 2005).")
+                    Text("Strain and calories are estimated from heart rate (Banister TRIMP and heart-rate reserve).")
                         .font(.w(.caption)).foregroundStyle(.wText3)
                 }
                 .padding(.top, 24)

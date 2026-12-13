@@ -478,6 +478,38 @@ final class WorkoutTests: XCTestCase {
         XCTAssertEqual(w.first?.guess, "Run")
         XCTAssertGreaterThan(w.first?.strain ?? 0, 3)
     }
+
+    private func day(_ shape: (Int) -> (bpm: Double, steps: Int, movement: Double)) -> [Epoch] {
+        let t0 = Date(timeIntervalSince1970: 1_800_000_000)
+        return (0..<240).map { i in
+            let s = shape(i)
+            return Epoch(start: t0.addingTimeInterval(Double(i) * 30), bpm: s.bpm, rr: [], movement: s.movement,
+                         steps: s.steps, skinTemp: nil, motion: nil)
+        }
+    }
+
+    /// A 4-minute rest in the middle of a session keeps it one activity (WHOOP's 11:00-11:39).
+    func testRestInsideStaysOneActivity() {
+        let e = day { i in
+            let on = (20..<100).contains(i) && !(56..<64).contains(i)
+            return on ? (140, 40, 0.4) : (68, 0, 0.01)
+        }
+        let w = WorkoutDetector.detect(e, restingHR: 55, age: 30, female: false)
+        XCTAssertEqual(w.count, 1)
+        XCTAssertEqual(w.first?.minutes ?? 0, 40, accuracy: 1)
+    }
+
+    /// Housework: 20 minutes at a third of reserve while moving counts.
+    func testMovingModerateEffortCounts() {
+        let e = day { i in (20..<60).contains(i) ? (100, 15, 0.2) : (68, 0, 0.01) }
+        XCTAssertEqual(WorkoutDetector.detect(e, restingHR: 55, age: 30, female: false).count, 1)
+    }
+
+    /// Sitting still with a raised heart rate (stress, caffeine) isn't a workout.
+    func testStillRaisedHeartRateIsNot() {
+        let e = day { i in (20..<60).contains(i) ? (112, 0, 0.0) : (68, 0, 0.01) }
+        XCTAssertTrue(WorkoutDetector.detect(e, restingHR: 55, age: 30, female: false).isEmpty)
+    }
 }
 
 final class WearTests: XCTestCase {

@@ -32361,6 +32361,46 @@
           }
         }
       }
+    },
+    "Strain and calories are estimated from heart rate (Banister TRIMP and heart-rate reserve).": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الإجهاد والسعرات تقدير من النبض (Banister TRIMP واحتياطي النبض)."
+          }
+        }
+      }
+    },
+    "Resting burn uses the Mifflin-St Jeor equation spread over the day, from when you fell asleep. Active burn follows how much of your heart-rate reserve you use, worked out from fitness for your age and sex; light effort counts only partly. If you imported WHOOP's data, Wateen scales this to match WHOOP's calories on your own workouts. Without the band, Wateen shows Apple Health's numbers.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الحرق وقت الراحة من معادلة Mifflin-St Jeor موزّع على اليوم من وقت ما نمت. والحرق من النشاط يتبع قد إيش تستخدم من احتياطي نبضك، محسوب من اللياقة المعتادة لعمرك وجنسك، والمجهود الخفيف ينحسب جزء منه بس. إذا استوردت بيانات WHOOP، وتين يضبط الرقم عشان يطابق سعرات WHOOP في تمارينك أنت. وبدون السوار، وتين يعرض أرقام Apple Health."
+          }
+        }
+      }
+    },
+    "Swain DP, Leutholtz BC. Medicine & Science in Sports & Exercise, 1997": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Swain DP, Leutholtz BC. Medicine & Science in Sports & Exercise, 1997"
+          }
+        }
+      }
+    },
+    "Start a workout to record live heart rate and, outdoors, your route from the iPhone's GPS. Wateen also finds activities on its own: 10 minutes or more of moderate effort, or lighter effort while you're moving, through short rests. Strain is worked out from heart rate (TRIMP); calories from your heart-rate reserve.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ابدأ تمرين عشان تسجّل نبضك مباشرة، وفي الأماكن المفتوحة مسارك من GPS الآيفون. ووتين يلقى الأنشطة بنفسه: 10 دقايق أو أكثر من مجهود متوسط، أو مجهود أخف وأنت تتحرك، حتى لو فيها استراحات قصيرة. الإجهاد محسوب من النبض (TRIMP)، والسعرات من احتياطي نبضك."
+          }
+        }
+      }
     }
   }
 }

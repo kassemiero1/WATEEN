@@ -56,8 +56,6 @@ enum DayHistory {
         let age = SettingsKey.age
         let female = (d.string(forKey: SettingsKey.sex) ?? "") == Sex.woman.rawValue
         let baseNeed = d.object(forKey: SettingsKey.sleepNeed) as? Double ?? 8
-        let weight = d.object(forKey: SettingsKey.weightKg) as? Double ?? 75
-        let height = d.object(forKey: SettingsKey.heightCm) as? Double ?? 175
         let choice = BakeoffStore.choice
 
         let night = TrackingDay.night(on: span.label, nights: nights, calendar: cal)
@@ -92,12 +90,12 @@ enum DayHistory {
                             epochs: epochs, restingHR: resting, age: age, female: female) : nil
         let awake = epochs.filter { $0.start >= (night?.outOfBed ?? span.start) }
         let workouts = beats >= 20 ? WorkoutDetector.detect(awake, restingHR: resting, age: age, female: female, zones: zones) : []
-        ActivityLog.note(ActivityLog.entries(workouts, epochs: awake, zones: zones))
+        let burnModel = BurnProfile.model(restingHR: resting, maxHR: zones.maxHR)
+        ActivityLog.note(ActivityLog.entries(workouts, epochs: awake, zones: zones, model: burnModel))
         let nap = night.flatMap { n in NapDetector.detect(epochs.filter { $0.start >= n.outOfBed.addingTimeInterval(1800) }) }
         let hasSteps = epochs.contains { $0.steps > 0 }
         let burn: EnergyBurn? = beats >= 20
-            ? EnergyBurn(epochs: epochs, elapsed: end.timeIntervalSince(span.start), restingHR: resting, age: age, female: female,
-                         weightKg: weight, heightCm: height, maxHR: zones.maxHR) : nil
+            ? EnergyBurn(epochs: epochs, elapsed: end.timeIntervalSince(span.start), model: burnModel) : nil
         let resp = RespStore.all().first { cal.isDate($0.key, inSameDayAs: span.label) }?.value ?? whoopDay?.respiratoryRate
 
         let measuredRecovery = saved?.source == nil ? saved?.recovery : nil

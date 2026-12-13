@@ -358,16 +358,79 @@ final class SleepPlanTests: XCTestCase {
 }
 
 final class EnergyBurnTests: XCTestCase {
-    /// Man, 30, 180 cm, 80 kg: BMR 1780. 30 min at 150 bpm: Keytel 14.7 kcal/min,
-    /// minus resting 1.24/min = about 404 active kcal. Resting half a day = 890.
-    func testKeytelAndResting() {
-        let start = Date(timeIntervalSince1970: 0)
-        let hard = (0..<60).map { Epoch(start: start.addingTimeInterval(Double($0) * 30), bpm: 150, rr: [], movement: nil, steps: 0, skinTemp: nil, motion: nil) }
-        let calm = (0..<60).map { Epoch(start: start.addingTimeInterval(3600 + Double($0) * 30), bpm: 70, rr: [], movement: nil, steps: 0, skinTemp: nil, motion: nil) }
-        let b = EnergyBurn(epochs: hard + calm, elapsed: 43200, restingHR: 60, age: 30, female: false, weightKg: 80, heightCm: 180)
-        XCTAssertEqual(b.activeKcal, 404, accuracy: 3)
+    private func epochs(_ bpm: Double, from: TimeInterval, count: Int, steps: Int = 0, movement: Double? = nil) -> [Epoch] {
+        (0..<count).map { Epoch(start: Date(timeIntervalSince1970: from + Double($0) * 30), bpm: bpm, rr: [],
+                                movement: movement, steps: steps, skinTemp: nil, motion: nil) }
+    }
+
+    /// Man, 30, 180 cm, 80 kg: BMR 1780. Asleep resting 60 -> awake 65, max 187.
+    /// VO₂max norm 41.6 -> 15.24 kcal/min at full reserve. 30 min at 150 bpm is 69.7 %
+    /// of reserve: about 319 active kcal. 70 bpm is under 20 %: none. Resting half a day = 890.
+    func testReserveModelAndResting() {
+        let b = EnergyBurn(epochs: epochs(150, from: 0, count: 60) + epochs(70, from: 3600, count: 60), elapsed: 43200,
+                           restingHR: 60, age: 30, female: false, weightKg: 80, heightCm: 180)
+        XCTAssertEqual(b.activeKcal, 319, accuracy: 2)
         XCTAssertEqual(b.restingKcal, 890)
         XCTAssertEqual(b.totalKcal, b.activeKcal + b.restingKcal)
+    }
+
+    /// Light effort fades in: 25 % of reserve counts far less than its share, 45 %+ in full.
+    func testLightEffortFades() {
+        XCTAssertEqual(BurnModel.effort(0.15), 0)
+        XCTAssertLessThan(BurnModel.effort(0.25), 0.25 * 0.2)
+        XCTAssertEqual(BurnModel.effort(0.6), 0.6, accuracy: 1e-9)
+    }
+
+    /// One reading spike between calm epochs isn't counted (median of neighbours).
+    func testSpikeIgnored() {
+        var e = epochs(70, from: 0, count: 10)
+        e[5].bpm = 170
+        let b = EnergyBurn(epochs: e, elapsed: 300, restingHR: 60, age: 30, female: false, weightKg: 80, heightCm: 180)
+        XCTAssertEqual(b.activeKcal, 0)
+    }
+
+    /// WHOOP's own activity: 26 min at 132 bpm = 215 kcal. With three such imported
+    /// workouts the model scales to land on WHOOP's number.
+    func testCalibratesToImportedWhoopWorkouts() {
+        let base = BurnModel(restingHR: 55, maxHR: nil, age: 25, female: false, weightKg: 75, heightCm: 180)
+        XCTAssertEqual(base.kcal(avgHR: 132, minutes: 26), 247, accuracy: 2)
+        let t = Date(timeIntervalSince1970: 1_800_000_000)
+        let whoop = (0..<3).map { i in
+            WhoopWorkout(start: t.addingTimeInterval(Double(i) * 86400), end: nil, name: "Activity", strain: 7.2, kcal: 215,
+                         avgHR: 132, maxHR: 160, durationMin: 26, zoneMinutes: nil)
+        }
+        let fitted = base.calibrated(to: whoop)
+        XCTAssertEqual(fitted.kcal(avgHR: 132, minutes: 26), 215, accuracy: 1)
+        XCTAssertEqual(fitted.scale, 0.85, accuracy: 0.01)
+        // Fewer than three workouts: unchanged.
+        XCTAssertEqual(base.calibrated(to: Array(whoop.prefix(2))), base)
+    }
+}
+
+final class StepCountTests: XCTestCase {
+    let t0 = Date(timeIntervalSince1970: 1_800_000_000)
+
+    /// The counter moves every 4 s by 8 (2 steps a second): all of them count.
+    func testJumpsEveryFewSecondsAllCount() {
+        let recs = (0..<120).map { BandRecord(time: t0.addingTimeInterval(Double($0)), bpm: 90, rr: [], steps: 1000 + ($0 / 4) * 8) }
+        let total = Epoch.build(from: recs).reduce(0) { $0 + $1.steps }
+        XCTAssertEqual(total, 29 * 8)
+    }
+
+    /// A glitch that jumps thousands in a second is held to 4 steps a second.
+    func testGlitchIsCapped() {
+        let recs = [BandRecord(time: t0, bpm: 90, rr: [], steps: 100),
+                    BandRecord(time: t0.addingTimeInterval(1), bpm: 90, rr: [], steps: 9_000)]
+        XCTAssertEqual(Epoch.build(from: recs).reduce(0) { $0 + $1.steps }, 4)
+    }
+
+    /// The u16 counter wraps past 65,535, and a restarted band counts from zero.
+    func testWrapAndRestart() {
+        let recs = [BandRecord(time: t0, bpm: 90, rr: [], steps: 65_530),
+                    BandRecord(time: t0.addingTimeInterval(4), bpm: 90, rr: [], steps: 4),
+                    BandRecord(time: t0.addingTimeInterval(8), bpm: 90, rr: [], steps: 12),
+                    BandRecord(time: t0.addingTimeInterval(12), bpm: 90, rr: [], steps: 3)]
+        XCTAssertEqual(Epoch.build(from: recs).reduce(0) { $0 + $1.steps }, 10 + 8 + 3)
     }
 }
 

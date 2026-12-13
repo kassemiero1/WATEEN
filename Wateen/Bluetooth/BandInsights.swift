@@ -231,9 +231,9 @@ final class BandInsights: ObservableObject {
         let hasSteps = dayEpochs.contains { $0.steps > 0 } || records.contains { $0.steps != nil && $0.time >= span.start }
         let stepCount = dayEpochs.reduce(0) { $0 + $1.steps }
         // Calories over the day so far: resting share plus heart-rate active burn.
+        let burnModel = BurnProfile.model(restingHR: resting, maxHR: zones.maxHR)
         let burn: EnergyBurn? = dayEpochs.compactMap(\.bpm).count >= 20
-            ? EnergyBurn(epochs: dayEpochs, elapsed: now.timeIntervalSince(span.start), restingHR: resting,
-                         age: age, female: female, weightKg: weightKg, heightCm: heightCm, maxHR: zones.maxHR) : nil
+            ? EnergyBurn(epochs: dayEpochs, elapsed: now.timeIntervalSince(span.start), model: burnModel) : nil
         let napFound = night.flatMap { n in NapDetector.detect(allEpochs.filter { $0.start >= n.outOfBed.addingTimeInterval(1800) }) }
         // Stress is for waking hours.
         let stress: StressDay? = baseline.lnRMSSD.map { b in
@@ -245,7 +245,7 @@ final class BandInsights: ObservableObject {
 
         let workouts = WorkoutDetector.detect(awakeEpochs, restingHR: resting, age: age, female: female, zones: zones)
         // Kept for each activity's "vs. 30 day average".
-        ActivityLog.note(ActivityLog.entries(workouts, epochs: awakeEpochs, zones: zones))
+        ActivityLog.note(ActivityLog.entries(workouts, epochs: awakeEpochs, zones: zones, model: burnModel))
         if strain != nil || recovery != nil {
             store.upsert(day: DaySummary(day: span.label, strain: strain?.strain, recovery: recovery?.score,
                                          steps: hasSteps ? stepCount : nil, kcal: burn?.totalKcal))

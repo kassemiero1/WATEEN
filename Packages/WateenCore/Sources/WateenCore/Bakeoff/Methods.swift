@@ -627,6 +627,12 @@ public enum CalorieMethods {
         (MethodInfo(id: "kcal.keytel.40", name: "Keytel from 40 %", version: "1",
                     note: "Same, but only minutes at 40 %+ of heart-rate reserve count as active."),
          { e, mins, rest, p in total(e, mins, rest, p, activeFrom: 0.40) }),
+        (MethodInfo(id: "kcal.hrr.1", name: "Heart-rate reserve", version: "1",
+                    note: "Wateen's model from 13 Dec 2026: share of heart-rate reserve × VO₂ reserve (ACSM norm for age and sex), faded in between 20 % and 45 % of reserve."),
+         { e, mins, rest, p in
+             guard let w = p.weightKg, let h = p.heightCm, e.compactMap(\.bpm).count >= 120 else { return nil }
+             let m = BurnModel(restingHR: rest, maxHR: nil, age: p.age, female: p.female, weightKg: w, heightCm: h)
+             return EnergyBurn(epochs: e, elapsed: mins * 60, model: m).totalKcal }),
     ]
 
     static func total(_ e: [Epoch], _ minutes: Double, _ rest: Double, _ p: BakeoffProfile, activeFrom: Double) -> Double? {
