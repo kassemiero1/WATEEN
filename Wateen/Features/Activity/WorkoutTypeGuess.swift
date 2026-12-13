@@ -23,7 +23,10 @@ enum WorkoutTypeGuess {
 
     /// Display name: your own name first, then the type.
     static func title(for w: DetectedWorkout) -> String {
-        ActivityStore.name(for: w) ?? tr(type(for: w).name)
+        if let own = ActivityStore.name(for: w) { return own }
+        let t = type(for: w)
+        // WHOOP names an activity it can't place "Activity" (IMG_6769), not "Other".
+        return t.id == "other" && !isConfirmed(w) ? tr("Activity") : tr(t.name)
     }
 
     /// Rules, simplest first:
