@@ -381,7 +381,7 @@ struct AddLabSheet: View {
                 guard let jpeg = Self.jpeg(page) else { continue }
                 let reply = try await client.complete(system: LabStore.instructions,
                                                       messages: [AIMessage(role: .user, text: "Page \(i + 1) of a lab report. Extract the results.", image: jpeg)],
-                                                      maxTokens: 4000, effort: "low")
+                                                      maxTokens: 12000, effort: "low")
                 guard let parsed = LabStore.parse(reply.latinDigits) else { continue }
                 if let d = parsed.date, i == 0 || report.markers.isEmpty { report.date = d }
                 if let l = parsed.lab, report.lab.isEmpty { report.lab = l }

@@ -32561,6 +32561,86 @@
           }
         }
       }
+    },
+    "Looking at your numbers…": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أطالع أرقامك…"
+          }
+        }
+      }
+    },
+    "Reviewing your latest numbers…": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أراجع آخر أرقامك…"
+          }
+        }
+      }
+    },
+    "Sifting for relevant signals…": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أدوّر على الإشارات المهمة…"
+          }
+        }
+      }
+    },
+    "Bringing in what I remember about you…": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أستحضر اللي أعرفه عنك…"
+          }
+        }
+      }
+    },
+    "Checking your sleep and recovery…": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أشيّك على نومك واستشفائك…"
+          }
+        }
+      }
+    },
+    "Putting it together…": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أرتّب لك الكلام…"
+          }
+        }
+      }
+    },
+    "Writing your outlook…": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أكتب لك نظرة يومك…"
+          }
+        }
+      }
+    },
+    "The model ran out of room before it finished. Try again, or pick a faster model in Settings > AI.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "النموذج خلصت مساحته قبل لا يكمل. جرّب مرة ثانية، أو اختر نموذج أسرع من الإعدادات > الذكاء الاصطناعي."
+          }
+        }
+      }
     }
   }
 }

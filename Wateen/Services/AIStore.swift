@@ -42,7 +42,7 @@ enum AIStore {
     static func test(_ config: AIConfig) async throws {
         _ = try await AIClient(config: config).complete(system: "Reply with the single word OK.",
                                                         messages: [AIMessage(role: .user, text: "Test")],
-                                                        maxTokens: 2000, effort: "low")
+                                                        maxTokens: 4000, effort: "low")
     }
 }
 
@@ -68,6 +68,7 @@ func aiErrorText(_ error: Error) -> String {
     case .http(let code, let message): return tr("The provider returned an error (%lld).", code) + " " + message
     case .refused: return tr("The model declined to answer that.")
     case .emptyReply: return tr("The provider sent back an empty answer.")
+    case .ranOutOfRoom: return tr("The model ran out of room before it finished. Try again, or pick a faster model in Settings > AI.")
     }
 }
 

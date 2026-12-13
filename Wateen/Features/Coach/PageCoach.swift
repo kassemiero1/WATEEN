@@ -149,8 +149,7 @@ private struct PageCoachModifier: ViewModifier {
                 if bar {
                     // Recordings: the detail pages (Sleep, Recovery, Strain, Stress) keep the long bar with
                     // a line about the page; Home and Trends show only the round button.
-                    CoachPill(text: text ?? past.map { tr("Ask Coach about %@", $0.label.wFormatted(.dateTime.weekday(.abbreviated).month(.abbreviated).day())) } ?? page.teaser,
-                              compact: !page.longBar) { open = true }
+                    CoachBar(page: page, past: past, text: text) { open = true }
                         .padding(.horizontal, Spacing.gutter)
                         .padding(.bottom, Spacing.xs)
                         // The page brings its own Coach button: the dock steps aside on deeper pages.
@@ -185,46 +184,98 @@ private struct PageCoachModifier: ViewModifier {
     }
 }
 
-/// Floating glass bar with a page-aware line. Opens the Coach sheet.
-struct CoachPill: View {
-    let text: String
-    var compact = false
+/// WHOOP's Coach bar (13 Dec, 9:25 / 9:26). On Sleep, Recovery, Strain and Stress it reads
+/// the page by itself: it grows from the corner to a short bar with a light running round
+/// its edge while the AI works, then opens to the full width showing the first words of
+/// the answer, and stops glowing. Tapping opens the panel with the whole answer ready.
+/// Without an AI (or on an earlier day) it shows a line made on the phone.
+struct CoachBar: View {
+    let page: CoachPage
+    var past: PastDay? = nil
+    /// The page's own line (an activity), instead of an analysis.
+    var text: String? = nil
     let action: () -> Void
+    @AppStorage(SettingsKey.aiConnected) private var connected = false
+    @ObservedObject private var openings = CoachOpenings.shared
+    @Query(sort: \IntakeEntry.date) private var entries: [IntakeEntry]
+    @State private var appeared = false
+
+    private var key: String { CoachOpenings.key(.page, page: page, past: past) }
+    /// Writes its own analysis: today's long-bar pages, with an AI connected.
+    private var analyses: Bool { connected && page.longBar && past == nil && text == nil }
+    private var plainLine: String {
+        text ?? past.map { tr("Ask Coach about %@", $0.label.wFormatted(.dateTime.weekday(.abbreviated).month(.abbreviated).day())) } ?? page.teaser
+    }
+
+    private enum Stage: Equatable { case key, working, line(String) }
+    private var stage: Stage {
+        guard page.longBar else { return .key }
+        guard analyses else { return .line(plainLine) }
+        if let a = openings.answer(key) {
+            let p = CoachOpenings.preview(a)
+            return .line(p.isEmpty ? plainLine : p)
+        }
+        if let j = openings.jobs[key], j.done { return .line(plainLine) }
+        return appeared ? .working : .key
+    }
 
     var body: some View {
+        let stage = stage
         Button(action: action) {
-            if compact {
+            if stage == .key {
                 // WHOOP's round button in the corner, with Wateen's ring.
                 CoachKey()
                     .frame(maxWidth: .infinity, alignment: .trailing)
                     .transition(.scale(scale: 0.6, anchor: .bottomTrailing).combined(with: .opacity))
             } else {
                 HStack(spacing: Spacing.s) {
-                    WateenMarkView(size: 22)
-                    Text(verbatim: text.displayDigits)
-                        .font(.w(.footnote, .semibold))
-                        .foregroundStyle(.wText)
-                        .lineLimit(2)
-                        .multilineTextAlignment(.leading)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                    Image(systemName: "chevron.up")
-                        .font(.w(.caption, .bold))
-                        .foregroundStyle(.wText3)
-                        .accessibilityHidden(true)
+                    WateenMarkView(size: 24, gradient: stage == .working)
+                        .foregroundStyle(Palette.textPrimary)
+                    Group {
+                        if case .line(let t) = stage {
+                            Text(verbatim: t.displayDigits)
+                                .font(.w(16, .medium))
+                                .foregroundStyle(.wText)
+                                .lineLimit(2)
+                                .truncationMode(.tail)
+                                .multilineTextAlignment(.leading)
+                                .transition(.opacity)
+                        } else {
+                            ShimmerText(text: tr("Looking at your numbers…"))
+                                .transition(.opacity)
+                        }
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    if stage != .working {
+                        Image(systemName: "chevron.up")
+                            .font(.w(15, .semibold))
+                            .foregroundStyle(.wText2)
+                            .accessibilityHidden(true)
+                    }
                 }
                 .padding(.horizontal, Spacing.m)
                 .padding(.vertical, 10)
-                .frame(minHeight: 48)
+                .frame(minHeight: 56)
                 .modifier(GlassCapsule())
-                .aiGlow(Capsule())
+                .aiGlow(Capsule(), active: stage == .working)
                 .contentShape(Capsule())
-                .transition(.opacity)
+                .frame(maxWidth: stage == .working ? CGFloat(250) : CGFloat.infinity)
+                .frame(maxWidth: .infinity, alignment: .trailing)
+                .transition(.scale(scale: 0.4, anchor: .bottomTrailing).combined(with: .opacity))
             }
         }
         .buttonStyle(.plain)
-        .animation(.spring(response: 0.35, dampingFraction: 0.85), value: compact)
+        .animation(.spring(response: 0.55, dampingFraction: 0.86), value: stage)
         .accessibilityLabel(tr("Ask Coach"))
-        .accessibilityValue(text)
+        .accessibilityValue({ if case .line(let t) = stage { return t }; return tr("Looking at your numbers…") }())
+        .task(id: key) {
+            guard analyses, openings.answer(key) == nil else { return }
+            // A beat after the page appears, the key opens into the working bar.
+            try? await Task.sleep(nanoseconds: 350_000_000)
+            appeared = true
+            openings.start(key: key, ask: CoachOpenings.ask(.page, page: page, past: past),
+                           system: CoachOpenings.system(entries: entries, past: past))
+        }
     }
 }
 
@@ -269,61 +320,111 @@ struct CoachMark: View {
     }
 }
 
+/// What the Coach panel opens with.
+enum CoachOpening: Equatable {
+    /// A short opening about the page it was opened from.
+    case page
+    /// WHOOP's Daily Outlook, written in the panel (recording 12-13 20-41-35).
+    case outlook
+    /// "Day In Review" for an earlier day (needs `past`).
+    case review
+}
+
 /// Coach in a sheet, opened from any page: a personal opening about that
-/// page, a follow-up question and quick replies.
+/// page (or the Daily Outlook), a follow-up question and quick replies. Laid out like
+/// WHOOP's panel: a dark sheet with a violet glow, the mark top left, Memory top right,
+/// answers streaming in under a thinking line.
 struct CoachSheet: View {
     let page: CoachPage
     /// An earlier day the page shows: Coach talks about that day, not today.
     var past: PastDay? = nil
-    @Environment(\.dismiss) private var dismiss
+    var opening: CoachOpening = .page
     @AppStorage(SettingsKey.aiConnected) private var connected = false
     @Query(sort: \IntakeEntry.date) private var entries: [IntakeEntry]
     @State private var messages: [AIMessage] = []
     @State private var replies: [String] = []
+    @State private var commits: [String] = []
+    @State private var committed: Set<String> = []
     @State private var draft = ""
     @State private var thinking = false
+    /// The answer arriving now, and whether the model has finished it.
+    @State private var liveID: UUID?
+    @State private var liveDone = true
     @State private var error: String?
     @State private var request: Task<Void, Never>?
     @State private var showMemory = false
     @State private var showFull = false
     @StateObject private var dictation = Dictation()
+    @ObservedObject private var openings = CoachOpenings.shared
+    /// The opening is being written by `CoachOpenings` and shown as it arrives.
+    @State private var waitingOpening = false
     @FocusState private var focused: Bool
 
-    private static let timeout: UInt64 = 45
+    /// Seconds to wait for the first words before giving up.
+    private static let timeout = CoachOpenings.timeout
 
     var body: some View {
         NavigationStack {
             ScrollViewReader { proxy in
                 ScrollView {
-                    VStack(alignment: .leading, spacing: Spacing.m) {
+                    VStack(alignment: .leading, spacing: 22) {
                         if connected {
-                            if messages.isEmpty { greeting }
-                            ForEach(messages) { m in CoachBubble(message: m).id(m.id) }
-                            if thinking {
-                                ThinkingRow().id("thinking")
+                            if messages.isEmpty && opening == .page && !thinking { greeting }
+                            ForEach(messages) { m in
+                                CoachBubble(message: m, live: m.id == liveID, done: m.id != liveID || liveDone).id(m.id)
                             }
-                            if let error { Text(error).font(.w(.footnote)).foregroundStyle(Palette.alert) }
-                            if !thinking && !replies.isEmpty {
-                                FlowRow(items: replies) { text in
-                                    Button { send(text) } label: {
-                                        Text(verbatim: text.displayDigits).font(.w(.footnote, .semibold)).foregroundStyle(.wText)
-                                            .padding(.horizontal, 12).padding(.vertical, 8)
-                                            .background(CategoryGradient.ai[1].opacity(0.16), in: Capsule())
+                            if thinking && liveID == nil {
+                                ThinkingStatus(lines: opening == .page ? ThinkingStatus.standard : Self.outlookLines).id("thinking")
+                            }
+                            if let error {
+                                VStack(alignment: .leading, spacing: 12) {
+                                    Text(error).font(.w(.footnote)).foregroundStyle(Palette.alert)
+                                        .fixedSize(horizontal: false, vertical: true)
+                                    if opening != .page && messages.isEmpty {
+                                        Button(tr("Try again")) { restart() }.buttonStyle(.wPrimary)
                                     }
-                                    .buttonStyle(.plain)
+                                }
+                            }
+                            if !thinking && liveDone {
+                                if opening == .outlook && !commits.isEmpty {
+                                    Text("Commit to today").homeCaps(12).padding(.top, 4)
+                                    ForEach(commits, id: \.self) { commitCard($0) }
+                                }
+                                if !replies.isEmpty {
+                                    FlowRow(items: replies) { text in
+                                        Button { send(text) } label: {
+                                            Text(verbatim: text.displayDigits).font(.w(.footnote, .semibold)).foregroundStyle(.wText)
+                                                .padding(.horizontal, 12).padding(.vertical, 8)
+                                                .background(CategoryGradient.ai[1].opacity(0.16), in: Capsule())
+                                        }
+                                        .buttonStyle(.plain)
+                                    }
+                                }
+                                if opening != .page && !messages.isEmpty {
+                                    HStack(alignment: .firstTextBaseline, spacing: Spacing.xs) {
+                                        ClaimChip(kind: .estimate)
+                                        Text("Written by your AI from your own numbers. It isn't medical advice.")
+                                            .font(.w(.caption)).foregroundStyle(.wText3)
+                                    }
                                 }
                             }
                         } else {
-                            Text(verbatim: page.teaser.displayDigits).font(.w(.subheadline)).foregroundStyle(.wText)
-                            Text("Connect your AI and Coach will talk you through this page using your own numbers.")
-                                .font(.w(.footnote)).foregroundStyle(.wText2)
+                            Text(verbatim: (opening == .page ? page.teaser : tr("Connect your AI and it will write your outlook each morning from your recovery, sleep and plans.")).displayDigits)
+                                .font(.w(.subheadline)).foregroundStyle(.wText)
                                 .fixedSize(horizontal: false, vertical: true)
+                            if opening == .page {
+                                Text("Connect your AI and Coach will talk you through this page using your own numbers.")
+                                    .font(.w(.footnote)).foregroundStyle(.wText2)
+                                    .fixedSize(horizontal: false, vertical: true)
+                            }
                             NavigationLink { AISettingsView() } label: { Text("Connect AI").frame(maxWidth: .infinity) }
                                 .buttonStyle(.wPrimary)
                         }
                         Color.clear.frame(height: 1).id("bottom")
                     }
-                    .padding(Spacing.gutter)
+                    .padding(.horizontal, Spacing.gutter)
+                    .padding(.top, 8)
+                    .padding(.bottom, Spacing.gutter)
                 }
                 .scrollDismissesKeyboard(.interactively)
                 .onChange(of: messages.count) { withAnimation { proxy.scrollTo("bottom") } }
@@ -331,36 +432,54 @@ struct CoachSheet: View {
             .safeAreaInset(edge: .bottom) {
                 if connected { inputBar.padding(.horizontal, Spacing.gutter).padding(.bottom, Spacing.xs) }
             }
-            .background(.wBackground)
+            .background { CoachPanelBackground() }
             .toolbar {
-                ToolbarItem(placement: .principal) {
-                    HStack(spacing: 6) {
-                        WateenMarkView(size: 20)
-                        Text("Coach").font(.w(.headline))
-                    }
-                }
                 ToolbarItem(placement: .topBarLeading) {
-                    Button { showMemory = true } label: { Label { Text(tr("Memory")) } icon: { Image(systemName: "brain").accessibilityHidden(true) } }
+                    WateenMarkView(size: 26, gradient: true)
+                        .foregroundStyle(Palette.textPrimary)
+                        .accessibilityLabel(tr("Coach"))
                 }
                 ToolbarItem(placement: .topBarTrailing) {
-                    Button { request?.cancel(); dismiss() } label: { Image(systemName: "xmark") }
-                        .accessibilityLabel(tr("Close"))
+                    Button { showMemory = true } label: {
+                        HStack(spacing: 6) {
+                            Text(tr("Memory")).font(.w(15, .semibold))
+                            Image(systemName: "lightbulb.max").font(.w(17)).accessibilityHidden(true)
+                        }
+                        .foregroundStyle(.wText)
+                    }
                 }
             }
+            .toolbarBackground(.hidden, for: .navigationBar)
             .navigationBarTitleDisplayMode(.inline)
             .navigationDestination(isPresented: $showMemory) { CoachMemoryView() }
             .navigationDestination(isPresented: $showFull) { CoachView() }
-            .onAppear(perform: start)
+            .onAppear {
+                if opening == .outlook {
+                    committed = Set(UserDefaults.standard.stringArray(forKey: commitKey) ?? [])
+                    OutlookRow.markSeen()
+                }
+                start()
+            }
+            .onDisappear { request?.cancel() }
+            .onChange(of: openings.jobs[openingKey]) { syncOpening() }
             .onChange(of: dictation.text) { _, t in if dictation.listening || !t.isEmpty { draft = t } }
         }
-        // WHOOP: opens part way up (about 60 %), drag or ask for the full height.
-        .presentationDetents([.fraction(0.62), .large])
+        // WHOOP: the outlook opens tall; a page's Coach part way up (about 60 %).
+        .presentationDetents(opening == .page ? [.fraction(0.62), .large] : [.large])
         .presentationDragIndicator(.visible)
         .presentationCornerRadius(28)
     }
 
-    /// WHOOP's panel opening: a greeting by name, and questions to tap while the
-    /// first answer is on its way.
+    /// The lines shown while the outlook is being written.
+    private static let outlookLines = [
+        "Reviewing your latest numbers…",
+        "Sifting for relevant signals…",
+        "Bringing in what I remember about you…",
+        "Checking your sleep and recovery…",
+        "Writing your outlook…",
+    ]
+
+    /// WHOOP's panel opening: a greeting by name, and questions to tap.
     private var greeting: some View {
         let first = (UserDefaults.standard.string(forKey: SettingsKey.name) ?? "").split(separator: " ").first.map(String.init)
         let h = Fmt.calendar.component(.hour, from: .now)
@@ -370,16 +489,14 @@ struct CoachSheet: View {
                 .font(.w(26, .semibold)).foregroundStyle(.wText)
             Text(verbatim: page.teaser.displayDigits).font(.w(15)).foregroundStyle(.wText2)
                 .fixedSize(horizontal: false, vertical: true)
-            if !thinking || replies.isEmpty {
-                VStack(alignment: .leading, spacing: 8) {
-                    ForEach(page.suggestions, id: \.self) { q in
-                        Button { send(tr(q)) } label: {
-                            Text(tr(q)).font(.w(14, .medium)).foregroundStyle(.wText)
-                                .padding(.horizontal, 14).padding(.vertical, 10)
-                                .background(Color(light: 0xE9EBED, dark: 0x2A2E31), in: Capsule())
-                        }
-                        .buttonStyle(.plain)
+            VStack(alignment: .leading, spacing: 8) {
+                ForEach(page.suggestions, id: \.self) { q in
+                    Button { send(tr(q)) } label: {
+                        Text(tr(q)).font(.w(14, .medium)).foregroundStyle(.wText)
+                            .padding(.horizontal, 14).padding(.vertical, 10)
+                            .background(Color(light: 0xE9EBED, dark: 0x2A2E31), in: Capsule())
                     }
+                    .buttonStyle(.plain)
                 }
             }
         }
@@ -391,12 +508,12 @@ struct CoachSheet: View {
             Menu {
                 Button { showFull = true } label: { Label(tr("Open full Coach"), systemImage: "bubble.left.and.bubble.right") }
                 Button { showMemory = true } label: { Label { Text(tr("What Coach remembers")) } icon: { Image(systemName: "brain").accessibilityHidden(true) } }
-                Button { request?.cancel(); messages = []; replies = []; Self.clearOpening(page); start() } label: {
+                Button { restart() } label: {
                     Label(tr("New conversation"), systemImage: "square.and.pencil")
                 }
             } label: {
                 Image(systemName: "plus").font(.w(.body, .bold)).foregroundStyle(.wText)
-                    .frame(width: 44, height: 44).background(.wRaised, in: Circle())
+                    .frame(width: 44, height: 44).background(.wRaised, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
             }
             .accessibilityLabel(tr("More"))
             TextField("Ask Coach anything", text: $draft, axis: .vertical)
@@ -405,6 +522,9 @@ struct CoachSheet: View {
                 .padding(.horizontal, Spacing.m).padding(.vertical, 10)
                 .frame(minHeight: 44)
                 .modifier(GlassCapsule())
+                // WHOOP's field: a thin violet-to-blue edge.
+                .overlay(Capsule().strokeBorder(LinearGradient(colors: [CategoryGradient.ai[2].opacity(0.7), Palette.brand.opacity(0.35)],
+                                                               startPoint: .leading, endPoint: .trailing), lineWidth: 1))
             if draft.isEmpty && !thinking {
                 Button {
                     if dictation.listening { dictation.stop() } else { dictation.text = ""; dictation.start() }
@@ -417,7 +537,9 @@ struct CoachSheet: View {
                 }
                 .accessibilityLabel(tr(dictation.listening ? "Stop listening" : "Talk"))
             } else {
-                Button { if thinking { request?.cancel() } else { send(draft) } } label: {
+                Button {
+                    if thinking { request?.cancel(); if waitingOpening { openings.cancel(openingKey) } } else { send(draft) }
+                } label: {
                     Image(systemName: thinking ? "stop.fill" : "arrow.up")
                         .font(.w(.body, .bold)).foregroundStyle(Palette.onInk)
                         .frame(width: 44, height: 44).background(Palette.ink, in: Circle())
@@ -427,49 +549,121 @@ struct CoachSheet: View {
         }
     }
 
+    private func commitCard(_ text: String) -> some View {
+        let on = committed.contains(text)
+        return HStack(spacing: 12) {
+            Text(verbatim: text.displayDigits).font(.w(15)).foregroundStyle(.wText)
+                .fixedSize(horizontal: false, vertical: true)
+            Spacer(minLength: 8)
+            Button {
+                if on { committed.remove(text) } else { committed.insert(text) }
+                UserDefaults.standard.set(Array(committed), forKey: commitKey)
+            } label: {
+                Text(on ? tr("Committed") : tr("Commit")).homeCaps(10.5, color: on ? Palette.onInk : Palette.textPrimary)
+                    .padding(.horizontal, 12).frame(height: 32)
+                    .background(on ? AnyShapeStyle(Palette.recoveryHigh) : AnyShapeStyle(Palette.textPrimary.opacity(0.1)), in: Capsule())
+            }
+            .buttonStyle(.plain)
+            .sensoryFeedback(.success, trigger: on)
+        }
+        .padding(16)
+        .background(WCardFill(), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+    }
+
     // MARK: Opening
 
-    private static func openingKey(_ p: CoachPage, past: PastDay? = nil) -> String {
-        "coach.opening.\(p.rawValue).\(Fmt.calendar.startOfDay(for: .now).timeIntervalSince1970)"
-            + (past.map { ".day\($0.label.timeIntervalSince1970)" } ?? "")
-    }
-    private static func clearOpening(_ p: CoachPage) { UserDefaults.standard.removeObject(forKey: openingKey(p)) }
+    /// The day the outlook or review is about.
+    private var outlookDay: Date { past?.label ?? BandInsights.shared.dayLabel }
+    private var commitKey: String { "outlook.commits.\(Int(outlookDay.timeIntervalSince1970))" }
+    private var openingKey: String { CoachOpenings.key(opening, page: page, past: past) }
 
+    private func restart() {
+        request?.cancel()
+        openings.reset(openingKey)
+        messages = []; replies = []; commits = []; liveID = nil; liveDone = true; error = nil
+        waitingOpening = false; thinking = false
+        start()
+    }
+
+    /// One opening per page (and one outlook) per day: if it is written it is shown at
+    /// once; if it is being written (the page's bar started it) it is shown arriving.
     private func start() {
         guard connected, messages.isEmpty, !thinking else { return }
-        // One opening per page per day: free models are slow, and the numbers rarely change much.
-        if let saved = UserDefaults.standard.string(forKey: Self.openingKey(page, past: past)) {
-            apply(saved)
+        if let done = openings.answer(openingKey) {
+            apply(done, animated: false)
             return
         }
-        let ask = past != nil ? """
-        The person opened you from the \(page.title) page of an earlier day (in your instructions), not today, \
-        so focus on that day's \(page.title.lowercased()). Write a short, warm opening (two or three sentences) \
-        about how that day went, tied to their main goal if your memory has one. End with one short follow-up question. \
-        Then, on separate lines, give two short answers they might tap, each as [reply: text], \
-        written as the person speaking.
-        """ : """
-        The person opened you from the \(page.title) page, so focus on \(page.focus). \
-        Write a short, warm opening (two or three sentences) about their numbers for this today, \
-        tied to their main goal if your memory has one. End with one short follow-up question. \
-        Then, on separate lines, give two short answers they might tap, each as [reply: text], \
-        written as the person speaking.
-        """
-        run(history: [AIMessage(role: .user, text: ask)], hidden: true)
+        openings.start(key: openingKey, ask: CoachOpenings.ask(opening, page: page, past: past),
+                       system: CoachOpenings.system(entries: entries, past: past))
+        waitingOpening = true
+        thinking = true
+        syncOpening()
     }
 
-    private func apply(_ reply: String) {
+    /// Follows the opening as it arrives.
+    private func syncOpening() {
+        guard waitingOpening, let job = openings.jobs[openingKey] else { return }
+        let shown = Self.visible(job.raw)
+        if !shown.isEmpty {
+            if let i = messages.firstIndex(where: { $0.id == job.id }) {
+                messages[i].text = shown
+            } else {
+                var m = AIMessage(role: .assistant, text: shown)
+                m.id = job.id
+                messages.append(m)
+                liveID = job.id
+            }
+            liveDone = job.done
+        }
+        guard job.done else { return }
+        waitingOpening = false
+        thinking = false
+        liveDone = true
+        if let e = job.error {
+            error = e
+            if !job.raw.isEmpty, let i = messages.firstIndex(where: { $0.id == job.id }) {
+                messages[i].text = Self.split(CoachMemory.extract(job.raw)).body
+            }
+        } else {
+            apply(job.raw, animated: true)
+        }
+    }
+
+    /// Splits a finished answer into the text, tap-to-send replies and things to commit to.
+    private func apply(_ reply: String, animated: Bool) {
+        let parts = Self.split(reply)
+        if animated, let id = liveID, let i = messages.firstIndex(where: { $0.id == id }) {
+            if parts.body.isEmpty { messages.remove(at: i); liveID = nil } else { messages[i].text = parts.body }
+        } else if !parts.body.isEmpty {
+            messages.append(AIMessage(role: .assistant, text: parts.body))
+        }
+        replies = Array(parts.replies.prefix(3))
+        commits = Array(parts.commits.prefix(3))
+    }
+
+    static func split(_ reply: String) -> (body: String, replies: [String], commits: [String]) {
         var text: [String] = []
         var chips: [String] = []
+        var commits: [String] = []
         for line in reply.components(separatedBy: "\n") {
             let t = line.trimmingCharacters(in: .whitespaces)
-            if t.lowercased().hasPrefix("[reply:"), t.hasSuffix("]") {
-                chips.append(String(t.dropFirst("[reply:".count).dropLast()).trimmingCharacters(in: .whitespaces))
-            } else { text.append(line) }
+            func tag(_ name: String) -> String? {
+                guard t.lowercased().hasPrefix("[" + name + ":"), t.hasSuffix("]") else { return nil }
+                return String(t.dropFirst(name.count + 2).dropLast()).trimmingCharacters(in: .whitespaces)
+            }
+            if let r = tag("reply") { chips.append(r) }
+            else if let c = tag("commit") { commits.append(c) }
+            else { text.append(line) }
         }
-        let body = text.joined(separator: "\n").trimmingCharacters(in: .whitespacesAndNewlines)
-        if !body.isEmpty { messages.append(AIMessage(role: .assistant, text: body)) }
-        replies = Array(chips.prefix(3))
+        return (text.joined(separator: "\n").trimmingCharacters(in: .whitespacesAndNewlines), chips, commits)
+    }
+
+    /// While text arrives: everything but the [tag: …] lines, including one still being written.
+    static func visible(_ raw: String) -> String {
+        raw.components(separatedBy: "\n")
+            .filter { !$0.trimmingCharacters(in: .whitespaces).hasPrefix("[") }
+            .joined(separator: "\n")
+            .trimmingCharacters(in: .newlines)
     }
 
     private func send(_ text: String) {
@@ -478,41 +672,64 @@ struct CoachSheet: View {
         draft = ""
         focused = false
         messages.append(AIMessage(role: .user, text: text))
-        run(history: messages, hidden: false)
+        run(history: messages)
     }
 
-    private func run(history: [AIMessage], hidden: Bool) {
+    private func run(history: [AIMessage]) {
         guard let client = AIStore.client else { error = aiErrorText(AIError.notConfigured); return }
         error = nil
         replies = []
+        commits = []
+        liveID = nil
+        liveDone = true
         thinking = true
-        let system = CoachContext.systemPrompt(entries: entries) + "\n\n" + CoachMemory.promptLines
-            + "\n\nWhen it helps, end with up to two lines [reply: text] the person might tap next."
-            + (past.map { "\n\nThe person is looking at an earlier day, not today. That day, from the band:\n\($0.facts)\nAnswer about that day unless they ask about today." } ?? "")
-        let page = page
-        let key = Self.openingKey(page, past: past)
+        let system = CoachOpenings.system(entries: entries, past: past)
         request = Task {
-            defer { thinking = false; request = nil }
-            do {
-                let reply = try await withThrowingTaskGroup(of: String.self) { group -> String in
-                    group.addTask { try await client.complete(system: system, messages: history, maxTokens: 1500) }
-                    group.addTask {
-                        try await Task.sleep(nanoseconds: Self.timeout * 1_000_000_000)
-                        throw CancellationError()
+            let got = CoachOpenings.Received()
+            let reader = Task { @MainActor () throws -> Void in
+                for try await piece in client.stream(system: system, messages: history, maxTokens: 16000) {
+                    got.raw += piece
+                    let shown = Self.visible(got.raw.latinDigits)
+                    guard !shown.isEmpty else { continue }
+                    got.heard = true
+                    if let id = liveID, let i = messages.firstIndex(where: { $0.id == id }) {
+                        messages[i].text = shown
+                    } else {
+                        let m = AIMessage(role: .assistant, text: shown)
+                        liveDone = false
+                        liveID = m.id
+                        messages.append(m)
                     }
-                    defer { group.cancelAll() }
-                    guard let first = try await group.next() else { throw CancellationError() }
-                    return first
                 }
-                let clean = CoachMemory.extract(reply).latinDigits
-                if hidden { UserDefaults.standard.set(clean, forKey: key) }
-                apply(clean)
+            }
+            // No words at all within the time limit: stop waiting.
+            let watchdog = Task {
+                try? await Task.sleep(nanoseconds: Self.timeout * 1_000_000_000)
+                if !Task.isCancelled && !got.heard { reader.cancel() }
+            }
+            defer { watchdog.cancel(); thinking = false; liveDone = true; request = nil }
+            do {
+                try await withTaskCancellationHandler { try await reader.value } onCancel: { reader.cancel() }
+                apply(CoachMemory.extract(got.raw).latinDigits, animated: true)
             } catch {
-                if Task.isCancelled { self.error = tr("Stopped.") }
-                else if error is CancellationError {
-                    self.error = tr("No answer after %lld seconds. The model may be busy or slow; try again, or pick another model in Settings > AI.", Int(Self.timeout))
-                } else { self.error = aiErrorText(error) }
+                self.error = CoachOpenings.errorText(error, heard: got.heard)
+                if !got.raw.isEmpty, let id = liveID, let i = messages.firstIndex(where: { $0.id == id }) {
+                    messages[i].text = Self.split(CoachMemory.extract(got.raw).latinDigits).body
+                }
             }
         }
+    }
+}
+
+/// WHOOP's panel: near-black with a soft violet light from the top left (light mode: a pale wash).
+struct CoachPanelBackground: View {
+    var body: some View {
+        ZStack {
+            LinearGradient(colors: [Color(light: 0xF3F2F8, dark: 0x171A24), Color(light: 0xF7F8F9, dark: 0x080A0C)],
+                           startPoint: .top, endPoint: .bottom)
+            RadialGradient(colors: [Color(light: 0xDCD3F4, dark: 0x3B2F70).opacity(0.75), .clear],
+                           center: .topLeading, startRadius: 0, endRadius: 460)
+        }
+        .ignoresSafeArea()
     }
 }

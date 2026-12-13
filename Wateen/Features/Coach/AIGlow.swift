@@ -7,6 +7,8 @@ import SwiftUI
 struct AIGlow<S: Shape>: ViewModifier {
     let shape: S
     var lineWidth: CGFloat = 1.4
+    /// Off: no light (WHOOP's bar glows only while the AI works).
+    var active = true
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.colorScheme) private var scheme
     @State private var spin = 0.0
@@ -33,6 +35,8 @@ struct AIGlow<S: Shape>: ViewModifier {
                     ring.mask(shape.stroke(lineWidth: lineWidth * 4)).blur(radius: 5).opacity(scheme == .dark ? 0.55 : 0.35)
                     ring.mask(shape.stroke(lineWidth: lineWidth))
                 }
+                .opacity(active ? 1 : 0)
+                .animation(.easeOut(duration: 0.5), value: active)
                 .allowsHitTesting(false)
                 .accessibilityHidden(true)
             }
@@ -52,8 +56,8 @@ struct AIGlow<S: Shape>: ViewModifier {
 }
 
 extension View {
-    func aiGlow<S: Shape>(_ shape: S, lineWidth: CGFloat = 1.4) -> some View {
-        modifier(AIGlow(shape: shape, lineWidth: lineWidth))
+    func aiGlow<S: Shape>(_ shape: S, lineWidth: CGFloat = 1.4, active: Bool = true) -> some View {
+        modifier(AIGlow(shape: shape, lineWidth: lineWidth, active: active))
     }
 }
 

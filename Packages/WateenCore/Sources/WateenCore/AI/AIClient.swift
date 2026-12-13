@@ -90,6 +90,8 @@ public enum AIError: LocalizedError, Equatable {
     case http(Int, String)
     case refused
     case emptyReply
+    /// The model used its whole allowance (thinking included) before writing an answer.
+    case ranOutOfRoom
 
     public var errorDescription: String? {
         switch self {
@@ -102,6 +104,7 @@ public enum AIError: LocalizedError, Equatable {
         case .http(let code, let message): "The provider returned an error (\(code)). \(message)"
         case .refused: "The model declined to answer that."
         case .emptyReply: "The provider sent back an empty answer."
+        case .ranOutOfRoom: "The model ran out of room before it finished. Try again, or pick a faster model in Settings > AI."
         }
     }
 }
@@ -122,9 +125,45 @@ public struct AIClient: Sendable {
         return try AIClient.parseReply(provider: config.provider, data: data)
     }
 
+    /// One request, the answer arriving piece by piece: each element is the next bit of
+    /// text. Ends normally when the model is done; throws the same errors as `complete`.
+    public func stream(system: String, messages: [AIMessage], maxTokens: Int = 16000, effort: String = "medium",
+                       session: URLSession = .shared) -> AsyncThrowingStream<String, Error> {
+        AsyncThrowingStream { continuation in
+            let task = Task {
+                do {
+                    guard !config.apiKey.isEmpty else { throw AIError.notConfigured }
+                    #if canImport(FoundationNetworking)
+                    // No byte streams here: hand over the whole answer at once.
+                    continuation.yield(try await complete(system: system, messages: messages, maxTokens: maxTokens, effort: effort, session: session))
+                    #else
+                    let request = try makeRequest(system: system, messages: messages, maxTokens: maxTokens, effort: effort, stream: true)
+                    let (bytes, response) = try await session.bytes(for: request)
+                    let status = (response as? HTTPURLResponse)?.statusCode ?? 0
+                    guard (200..<300).contains(status) else {
+                        var body = Data()
+                        for try await b in bytes { body.append(b); if body.count > 64_000 { break } }
+                        throw AIError.http(status, AIClient.errorMessage(from: body))
+                    }
+                    var parser = AIStreamParser(provider: config.provider)
+                    for try await line in bytes.lines {
+                        try Task.checkCancellation()
+                        if let piece = try parser.feed(line), !piece.isEmpty { continuation.yield(piece) }
+                    }
+                    try parser.finish()
+                    #endif
+                    continuation.finish()
+                } catch {
+                    continuation.finish(throwing: error)
+                }
+            }
+            continuation.onTermination = { _ in task.cancel() }
+        }
+    }
+
     // MARK: Request building (pure, tested)
 
-    public func makeRequest(system: String, messages: [AIMessage], maxTokens: Int, effort: String = "medium") throws -> URLRequest {
+    public func makeRequest(system: String, messages: [AIMessage], maxTokens: Int, effort: String = "medium", stream: Bool = false) throws -> URLRequest {
         var body: [String: Any]
         var request: URLRequest
         switch config.provider {
@@ -168,7 +207,8 @@ public struct AIClient: Sendable {
             body[config.provider == .openAI ? "max_completion_tokens" : "max_tokens"] = maxTokens
         case .gemini:
             let model = config.model.addingPercentEncoding(withAllowedCharacters: .urlPathAllowed) ?? config.model
-            guard let url = URL(string: "https://generativelanguage.googleapis.com/v1beta/models/\(model):generateContent") else { throw AIError.badURL }
+            let method = stream ? "streamGenerateContent?alt=sse" : "generateContent"
+            guard let url = URL(string: "https://generativelanguage.googleapis.com/v1beta/models/\(model):\(method)") else { throw AIError.badURL }
             request = URLRequest(url: url)
             request.setValue(config.apiKey, forHTTPHeaderField: "x-goog-api-key")
             body = [
@@ -182,6 +222,7 @@ public struct AIClient: Sendable {
                 "generationConfig": ["maxOutputTokens": maxTokens],
             ]
         }
+        if stream && config.provider != .gemini { body["stream"] = true }
         request.httpMethod = "POST"
         request.setValue("application/json", forHTTPHeaderField: "content-type")
         request.timeoutInterval = 120
@@ -195,19 +236,26 @@ public struct AIClient: Sendable {
         guard let root = try JSONSerialization.jsonObject(with: data) as? [String: Any] else { throw AIError.emptyReply }
         var text: String?
         switch provider {
+        var cutOff = false
+        case_: switch provider {
         case .anthropic:
             if root["stop_reason"] as? String == "refusal" { throw AIError.refused }
+            cutOff = root["stop_reason"] as? String == "max_tokens"
             let blocks = root["content"] as? [[String: Any]] ?? []
             text = blocks.filter { $0["type"] as? String == "text" }.compactMap { $0["text"] as? String }.joined()
         case .openAI, .compatible:
             let choice = (root["choices"] as? [[String: Any]])?.first
+            cutOff = choice?["finish_reason"] as? String == "length"
             text = (choice?["message"] as? [String: Any])?["content"] as? String
         case .gemini:
             let cand = (root["candidates"] as? [[String: Any]])?.first
+            cutOff = cand?["finishReason"] as? String == "MAX_TOKENS"
             let parts = (cand?["content"] as? [String: Any])?["parts"] as? [[String: Any]] ?? []
             text = parts.compactMap { $0["text"] as? String }.joined()
         }
-        guard let text, !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { throw AIError.emptyReply }
+        guard let text, !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
+            throw cutOff ? AIError.ranOutOfRoom : AIError.emptyReply
+        }
         return text
     }
 
@@ -215,6 +263,60 @@ public struct AIClient: Sendable {
         guard let root = try? JSONSerialization.jsonObject(with: data) as? [String: Any] else { return "" }
         if let e = root["error"] as? [String: Any], let m = e["message"] as? String { return m }
         return ""
+    }
+}
+
+/// Reads a provider's server-sent events line by line and gives back the text in them
+/// (pure, tested). Anthropic: text_delta events; OpenAI and compatible: choices[0].delta;
+/// Gemini: each event is a small generateContent answer.
+public struct AIStreamParser: Sendable {
+    public let provider: AIProvider
+    public private(set) var text = ""
+    private var stop: String?
+
+    public init(provider: AIProvider) { self.provider = provider }
+
+    /// One line of the stream; returns the new text it carries, if any.
+    public mutating func feed(_ line: String) throws -> String? {
+        let line = line.trimmingCharacters(in: .whitespaces)
+        guard line.hasPrefix("data:") else { return nil }
+        let payload = line.dropFirst(5).trimmingCharacters(in: .whitespaces)
+        guard payload != "[DONE]", let data = payload.data(using: .utf8),
+              let root = try? JSONSerialization.jsonObject(with: data) as? [String: Any] else { return nil }
+        if let e = root["error"] as? [String: Any] {
+            throw AIError.http((e["code"] as? Int) ?? 0, (e["message"] as? String) ?? "")
+        }
+        var piece: String?
+        switch provider {
+        case .anthropic:
+            switch root["type"] as? String {
+            case "content_block_delta":
+                let delta = root["delta"] as? [String: Any]
+                if delta?["type"] as? String == "text_delta" { piece = delta?["text"] as? String }
+            case "message_delta":
+                if let r = (root["delta"] as? [String: Any])?["stop_reason"] as? String { stop = r }
+            default: break
+            }
+        case .openAI, .compatible:
+            let choice = (root["choices"] as? [[String: Any]])?.first
+            piece = (choice?["delta"] as? [String: Any])?["content"] as? String
+            if let r = choice?["finish_reason"] as? String { stop = r }
+        case .gemini:
+            let cand = (root["candidates"] as? [[String: Any]])?.first
+            let parts = (cand?["content"] as? [String: Any])?["parts"] as? [[String: Any]] ?? []
+            // Thought summaries are marked "thought": true; only the answer is shown.
+            piece = parts.filter { ($0["thought"] as? Bool) != true }.compactMap { $0["text"] as? String }.joined()
+            if let r = cand?["finishReason"] as? String { stop = r }
+        }
+        if let piece { text += piece }
+        return piece
+    }
+
+    /// The stream ended: throws when nothing usable came.
+    public func finish() throws {
+        if stop == "refusal" && text.isEmpty { throw AIError.refused }
+        guard text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return }
+        throw ["max_tokens", "length", "MAX_TOKENS"].contains(stop ?? "") ? AIError.ranOutOfRoom : AIError.emptyReply
     }
 }
 

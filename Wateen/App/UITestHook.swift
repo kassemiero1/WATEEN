@@ -90,6 +90,18 @@ struct UITestScreen: View {
         case "activity": AddActivitySheet { _ in }
         case "screenshotImport": ScreenshotImportView()
         case "coachSheet": CoachSheet(page: .strain)
+        case "outlookSheet": CoachSheet(page: .today, opening: .outlook)
+        // Layout check for Coach's answers (headings, bold, bullets, the fading tail): a fixed
+        // sample in the test build only, never shown in the app.
+        case "coachMarkdown":
+            ScrollView {
+                VStack(alignment: .leading, spacing: 22) {
+                    ThinkingStatus()
+                    CoachMarkdown(text: UITestHook.markdownSample, fade: 28)
+                }
+                .padding(16)
+            }
+            .background { CoachPanelBackground() }
         case "infoSheet": MetricInfoSheet(id: .sleepStages)
         case "stressInfo": MetricInfoSheet(id: .stress)
         case "stressSettings": StressSettingsSheet()
@@ -180,6 +192,28 @@ struct UITestScreen: View {
                 }
             }
         }
+    }
+}
+#endif
+
+#if DEBUG
+extension UITestHook {
+    static var markdownSample: String {
+        AppLanguage.isArabic ? """
+        # بداية ثابتة 👏
+        دخلت اليوم باستشفاء **70% أخضر** و**55 ms HRV** وكفاءة نوم **98%**، وهذي قاعدة قوية تبني عليها.
+        ## حركة اليوم
+        - **مشي** 🚶 – مشي خفيف يحرّكك بدون ما يزيد الإجهاد.
+        - **يوغا** 🧘 – تساعدك تهدى قبل النوم.
+        قل لي أيها تبي، وأساعدك ترتّب باقي يومك.
+        """ : """
+        # Steady start 👏
+        You came into today with a **70% green Recovery, 55 ms HRV, and 98% sleep efficiency** — a solid base to build from.
+        ## Today's move set
+        - **Walking** 🚶 – Easy walking keeps you moving without piling on more strain.
+        - **Yoga** 🧘 – Gentle yoga helps you settle down later tonight.
+        Let me know which one you want to lean into, and I'll help you shape the rest of the day.
+        """
     }
 }
 #endif

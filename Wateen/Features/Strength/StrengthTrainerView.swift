@@ -371,7 +371,7 @@ struct StrengthGenerateSheet: View {
         guard let client = AIStore.client else { note = tr("Connect your AI in Settings to generate workouts."); return }
         thinking = true; defer { thinking = false }
         do {
-            let reply = try await client.complete(system: StrengthLibrary.aiInstructions(), messages: [AIMessage(role: .user, text: request)], maxTokens: 1200, effort: "low")
+            let reply = try await client.complete(system: StrengthLibrary.aiInstructions(), messages: [AIMessage(role: .user, text: request)], maxTokens: 8000, effort: "low")
             guard let t = StrengthLibrary.parse(reply) else { note = tr("The AI's answer couldn't be read. Try again."); return }
             dismiss()
             onDone(t)

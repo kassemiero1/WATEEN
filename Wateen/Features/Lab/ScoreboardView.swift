@@ -412,7 +412,7 @@ struct ScreenshotImportView: View {
         do {
             let reply = try await client.complete(system: ReferenceStages.instructions,
                                                   messages: [AIMessage(role: .user, text: "Read the sleep stages from this chart.", image: jpeg)],
-                                                  maxTokens: 4000, effort: "medium")
+                                                  maxTokens: 12000, effort: "medium")
             guard let r = ReferenceStages.parse(reply.latinDigits, wakeDay: wakeDay) else {
                 error = tr("The AI couldn't read a stage chart from that image. Try a clearer screenshot with the time axis.")
                 return

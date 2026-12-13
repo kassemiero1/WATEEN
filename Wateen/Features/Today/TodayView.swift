@@ -266,8 +266,7 @@ private struct TodayContent: View {
             }
 
             WSectionTitle(title: "My Day") { plusMenu(logger: logger) }.padding(.top, 33)
-            NavigationLink { DailyOutlookView() } label: { OutlookRow(review: false) }
-                .buttonStyle(.plain).padding(.top, 17)
+            OutlookButton().padding(.top, 17)
             activitiesCard.padding(.top, 17)
             tonightCard.padding(.top, 17)
             if !hideJournal { journalCard.padding(.top, 17) }
@@ -357,8 +356,7 @@ private struct TodayContent: View {
             // activities sleep to sleep, and My Journal for that week.
             WSectionTitle(title: "My Day") { plusMenu(logger: logger) }.padding(.top, 33)
             if let d = pastDay {
-                NavigationLink { DailyOutlookView(past: d) } label: { OutlookRow(review: true) }
-                    .buttonStyle(.plain).padding(.top, 17)
+                OutlookButton(past: d).padding(.top, 17)
             }
             pastActivitiesCard.padding(.top, 17)
             if !hideJournal { journalCard.padding(.top, 17) }

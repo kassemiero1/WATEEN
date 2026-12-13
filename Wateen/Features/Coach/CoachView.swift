@@ -299,7 +299,7 @@ struct CoachView: View {
             defer { thinking = false; request = nil }
             do {
                 let reply = try await withThrowingTaskGroup(of: String.self) { group -> String in
-                    group.addTask { try await client.complete(system: system, messages: history, maxTokens: 2500) }
+                    group.addTask { try await client.complete(system: system, messages: history, maxTokens: 12000) }
                     group.addTask {
                         try await Task.sleep(nanoseconds: Self.timeout * 1_000_000_000)
                         throw CancellationError()
@@ -329,6 +329,10 @@ struct CoachView: View {
 
 struct CoachBubble: View {
     let message: AIMessage
+    /// The answer is still arriving (Coach panel): shown as it streams.
+    var live = false
+    /// The model has finished the answer that is arriving.
+    var done = true
     var body: some View {
         let mine = message.role == .user
         HStack {
@@ -341,21 +345,24 @@ struct CoachBubble: View {
                         .padding(.horizontal, 16).padding(.vertical, 11)
                         .background(Palette.textPrimary.opacity(0.12), in: RoundedRectangle(cornerRadius: 20, style: .continuous))
                 } else {
-                    Text(verbatim: message.text.displayDigits)
-                        .font(.w(17)).lineSpacing(5).foregroundStyle(.wText)
-                        .textSelection(.enabled)
-                        .fixedSize(horizontal: false, vertical: true)
-                    HStack(spacing: 20) {
-                        Button { UIPasteboard.general.string = message.text } label: { Image(systemName: "doc.on.doc") }
-                            .accessibilityLabel(tr("Copy"))
-                        Button { CoachFeedback.rate(message, good: true) } label: { Image(systemName: "hand.thumbsup") }
-                            .accessibilityLabel(tr("Good answer"))
-                        Button { CoachFeedback.rate(message, good: false) } label: { Image(systemName: "hand.thumbsdown") }
-                            .accessibilityLabel(tr("Bad answer"))
+                    if live {
+                        StreamingReply(text: message.text, done: done)
+                    } else {
+                        CoachMarkdown(text: message.text)
                     }
-                    .font(.w(15))
-                    .foregroundStyle(.wText2)
-                    .buttonStyle(.plain)
+                    if !live || done {
+                        HStack(spacing: 20) {
+                            Button { UIPasteboard.general.string = message.text } label: { Image(systemName: "doc.on.doc") }
+                                .accessibilityLabel(tr("Copy"))
+                            Button { CoachFeedback.rate(message, good: true) } label: { Image(systemName: "hand.thumbsup") }
+                                .accessibilityLabel(tr("Good answer"))
+                            Button { CoachFeedback.rate(message, good: false) } label: { Image(systemName: "hand.thumbsdown") }
+                                .accessibilityLabel(tr("Bad answer"))
+                        }
+                        .font(.w(15))
+                        .foregroundStyle(.wText2)
+                        .buttonStyle(.plain)
+                    }
                     if message.text.hasForeignScript {
                         Label("This model mixed in another language. For better Arabic, pick another model in Settings > AI.", systemImage: "character.bubble")
                             .font(.w(.caption)).foregroundStyle(Palette.caution)
@@ -510,11 +517,8 @@ struct ThinkingRow: View {
         TimelineView(.periodic(from: .now, by: 1)) { ctx in
             let secs = Int(ctx.date.timeIntervalSince(start))
             VStack(alignment: .leading, spacing: 4) {
-                HStack(spacing: Spacing.xs) {
-                    WateenSpinner(size: 22)
-                    Text(secs < 3 ? tr("Thinking…") : tr("Thinking… %lld s", secs)).font(.w(.footnote)).foregroundStyle(.wText2)
-                        .monospacedDigit()
-                }
+                // WHOOP: dots, then what it's doing, typed in with a sheen.
+                ThinkingStatus()
                 if secs >= 15 {
                     Text("The model is slow right now. It stops by itself after 45 seconds, or tap stop and try a faster model in Settings > AI.")
                         .font(.w(.caption)).foregroundStyle(.wText3).fixedSize(horizontal: false, vertical: true)

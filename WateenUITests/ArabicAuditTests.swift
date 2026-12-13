@@ -76,6 +76,8 @@ final class ArabicAuditTests: XCTestCase {
         ("learn", ["-wateen.ui.screen", "learn"]),
         ("infoSheet", ["-wateen.ui.screen", "infoSheet"]),
         ("coachSheet", ["-wateen.ui.screen", "coachSheet"]),
+        ("outlookSheet", ["-wateen.ui.screen", "outlookSheet"]),
+        ("coachMarkdown", ["-wateen.ui.screen", "coachMarkdown"]),
         ("sleepPlanner", ["-wateen.ui.screen", "sleepPlanner"]),
         ("breathSession", ["-wateen.ui.screen", "breathSession"]),
         ("breathLive", ["-wateen.ui.screen", "breathLive", "-wateen.ui.breathAt", "3"]),

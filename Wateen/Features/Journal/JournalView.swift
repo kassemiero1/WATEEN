@@ -234,7 +234,7 @@ struct JournalView: View {
         guard let client = AIStore.client else { aiNote = tr("Connect your AI in Settings to use smart log."); return }
         thinking = true; defer { thinking = false }
         do {
-            let reply = try await client.complete(system: store.aiInstructions(), messages: [AIMessage(role: .user, text: quick)], maxTokens: 800, effort: "low")
+            let reply = try await client.complete(system: store.aiInstructions(), messages: [AIMessage(role: .user, text: quick)], maxTokens: 8000, effort: "low")
             let n = JournalStore.apply(reply: reply, to: &day)
             aiNote = n == 0 ? tr("Nothing matched your habits.") : tr("Filled in %lld answers. Check them below.", n)
             if n > 0 { quick = ""; typing = false; fieldFocused = false }

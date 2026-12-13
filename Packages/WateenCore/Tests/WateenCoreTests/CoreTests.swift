@@ -324,6 +324,55 @@ final class AITests: XCTestCase {
                        "https://openrouter.ai/api/v1/chat/completions")
     }
 
+    /// 13 Dec: the model thought until max_tokens and wrote nothing; say so plainly.
+    func testRanOutOfRoom() {
+        let cut = #"{"content":[{"type":"thinking","thinking":""}],"stop_reason":"max_tokens"}"#
+        XCTAssertThrowsError(try AIClient.parseReply(provider: .anthropic, data: Data(cut.utf8))) {
+            XCTAssertEqual($0 as? AIError, .ranOutOfRoom)
+        }
+        let o = #"{"choices":[{"message":{"content":""},"finish_reason":"length"}]}"#
+        XCTAssertThrowsError(try AIClient.parseReply(provider: .openAI, data: Data(o.utf8))) {
+            XCTAssertEqual($0 as? AIError, .ranOutOfRoom)
+        }
+    }
+
+    func testStreamParsing() throws {
+        var a = AIStreamParser(provider: .anthropic)
+        let lines = [
+            "event: message_start", #"data: {"type":"message_start","message":{}}"#,
+            #"data: {"type":"content_block_start","index":0,"content_block":{"type":"thinking","thinking":""}}"#,
+            #"data: {"type":"content_block_delta","index":0,"delta":{"type":"thinking_delta","thinking":""}}"#,
+            #"data: {"type":"content_block_delta","index":1,"delta":{"type":"text_delta","text":"Steady "}}"#,
+            #"data: {"type":"content_block_delta","index":1,"delta":{"type":"text_delta","text":"start"}}"#,
+            #"data: {"type":"message_delta","delta":{"stop_reason":"end_turn"}}"#,
+        ]
+        var pieces: [String] = []
+        for l in lines { if let p = try a.feed(l), !p.isEmpty { pieces.append(p) } }
+        XCTAssertEqual(pieces, ["Steady ", "start"])
+        XCTAssertEqual(a.text, "Steady start")
+        XCTAssertNoThrow(try a.finish())
+
+        var cut = AIStreamParser(provider: .anthropic)
+        _ = try cut.feed(#"data: {"type":"message_delta","delta":{"stop_reason":"max_tokens"}}"#)
+        XCTAssertThrowsError(try cut.finish()) { XCTAssertEqual($0 as? AIError, .ranOutOfRoom) }
+
+        var o = AIStreamParser(provider: .openAI)
+        _ = try o.feed(#"data: {"choices":[{"delta":{"content":"Hi"}}]}"#)
+        _ = try o.feed("data: [DONE]")
+        XCTAssertEqual(o.text, "Hi")
+
+        var g = AIStreamParser(provider: .gemini)
+        _ = try g.feed(#"data: {"candidates":[{"content":{"parts":[{"text":"plan","thought":true},{"text":"Hey"}]}}]}"#)
+        XCTAssertEqual(g.text, "Hey")
+
+        let s = try AIClient(config: AIConfig(provider: .anthropic, apiKey: "k", model: "m"))
+            .makeRequest(system: "", messages: [], maxTokens: 1, stream: true)
+        XCTAssertEqual((try JSONSerialization.jsonObject(with: s.httpBody!) as! [String: Any])["stream"] as? Bool, true)
+        let gs = try AIClient(config: AIConfig(provider: .gemini, apiKey: "k", model: "gemini-2.5-pro"))
+            .makeRequest(system: "", messages: [], maxTokens: 1, stream: true)
+        XCTAssertTrue(gs.url!.absoluteString.hasSuffix(":streamGenerateContent?alt=sse"))
+    }
+
     func testMealEstimateParse() {
         let e = MealEstimate.parse("Sure! {\"name\":\"Chicken kabsa\",\"kcal\":650.4,\"protein\":38,\"carbs\":\"80 g\",\"fat\":19,\"note\":\"One plate\"}")!
         XCTAssertEqual(e.kcal, 650)
