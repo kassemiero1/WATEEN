@@ -4153,6 +4153,16 @@
         }
       }
     },
+    "Share last night": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "شارك نوم البارحة"
+          }
+        }
+      }
+    },
     "Show key": {
       "localizations": {
         "ar": {
@@ -16802,12 +16812,12 @@
         }
       }
     },
-    "Your usual need (set in Settings) plus a little after a hard day (strain above 10), plus a third of what you missed over the last 3 nights, up to 1.5 hours.": {
+    "Your baseline need (set in Settings, or Whoop's own when you import a Whoop export), plus extra after a harder day, plus the sleep debt carried from recent nights, minus any nap that day. Never more than an hour under your baseline.": {
       "localizations": {
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "احتياجك المعتاد (من الإعدادات) وزيادة بسيطة بعد اليوم القوي (إجهاد فوق 10)، وثلث اللي نقصك في آخر 3 ليالي، لحد ساعة ونص."
+            "value": "احتياجك الأساسي (من الإعدادات، أو نفس اللي في Whoop لما تستورد بياناته)، وزيادة بعد اليوم المجهد، وزيادة على دَين النوم من الليالي الأخيرة، وتنقص بقدر القيلولة في نفس اليوم. وما ينزل أكثر من ساعة تحت احتياجك الأساسي."
           }
         }
       }

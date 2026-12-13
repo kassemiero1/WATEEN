@@ -223,7 +223,7 @@ struct SleepView: View {
         .toolbar {
             ToolbarItem(placement: .principal) { Text(dayTitle).homeCaps(14).accessibilityAddTraits(.isHeader) }
         }
-        .modifier(SleepGuideButton())
+        .modifier(SleepGuideButton(share: past == nil))
         .sheet(item: $info) { SleepInfoSheet(info: $0) }
         .pageCoach(.sleep, past: past)
         .onAppear { if past == nil { insights.refresh() } }
@@ -389,6 +389,9 @@ struct SleepView: View {
 
 /// WHOOP's plain outlined (i) at the top right, without iOS 26's glass capsule behind it.
 private struct SleepGuideButton: ViewModifier {
+    /// Today's page also has the share button (last night for Claude, see SleepShare).
+    var share = false
+
     private var link: some View {
         NavigationLink { SleepGuideView() } label: {
             Image(systemName: "info").font(.w(15, .semibold)).foregroundStyle(.wText2)
@@ -401,9 +404,15 @@ private struct SleepGuideButton: ViewModifier {
 
     func body(content: Content) -> some View {
         if #available(iOS 26, *) {
-            content.toolbar { ToolbarItem(placement: .topBarTrailing) { link }.sharedBackgroundVisibility(.hidden) }
+            content.toolbar {
+                if share { ToolbarItem(placement: .topBarTrailing) { SleepShareButton(insights: .shared) }.sharedBackgroundVisibility(.hidden) }
+                ToolbarItem(placement: .topBarTrailing) { link }.sharedBackgroundVisibility(.hidden)
+            }
         } else {
-            content.toolbar { ToolbarItem(placement: .topBarTrailing) { link } }
+            content.toolbar {
+                if share { ToolbarItem(placement: .topBarTrailing) { SleepShareButton(insights: .shared) } }
+                ToolbarItem(placement: .topBarTrailing) { link }
+            }
         }
     }
 }

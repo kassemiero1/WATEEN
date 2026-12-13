@@ -29,9 +29,11 @@ struct NightNeed: Sendable, Equatable {
         nap = max(0, raw - total)
     }
 
-    /// A nap lowers the need by its length (at most 1.5 h), never more than an hour under the baseline.
+    /// A nap lowers the need by its whole length, never more than an hour under the baseline.
+    /// Whoop's export (Dec 2026) took 2:23 and 2:39 naps off in full: with them added back,
+    /// need - debt - strain part came to 7:45 on 11 of 12 nights (a 1.5 h cap read an hour high).
     static func lessNap(_ need: Double, base: Double, napMinutes: Double) -> Double {
-        max(base - 1, need - min(1.5, max(0, napMinutes) / 60))
+        max(base - 1, need - max(0, napMinutes) / 60)
     }
 
     /// The need for `night`, from saved nights, saved day strain and the band's records.

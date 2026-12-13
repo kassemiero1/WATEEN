@@ -261,7 +261,7 @@ final class BandInsights: ObservableObject {
         }
         let rawNeed = history.isEmpty ? nil : SleepNeed.hours(base: baseNeed, strain: strain?.strain, recentNights: history,
                                                               strainOfDay: strainOfDay)
-        // A nap today lowers tonight's need by its length (at most 1.5 h).
+        // A nap today lowers tonight's need by its length (see NightNeed.lessNap).
         let need = rawNeed.map { NightNeed.lessNap($0, base: baseNeed, napMinutes: napFound?.minutes ?? 0) }
 
         let workouts = WorkoutDetector.detect(awakeEpochs, restingHR: resting, age: age, female: female, zones: zones)
