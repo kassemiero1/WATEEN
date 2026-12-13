@@ -124,7 +124,7 @@ public enum SleepAnalyzer {
             if best == nil || r.count > best!.count { best = r }
         }
         guard let period = best, Double(period.count) / 120 >= minHours else { return nil }
-        let night = Array(e[period])
+        var night = Array(e[period])
 
         let nightHR = night.compactMap(\.bpm)
         let p30 = Stats.percentile(nightHR, 30) ?? medianHR
@@ -165,6 +165,14 @@ public enum SleepAnalyzer {
         for i in 1..<max(1, stages.count - 1) where stages[i - 1] == stages[i + 1] && stages[i] != stages[i - 1] {
             stages[i] = stages[i - 1]
         }
+        // The night ends at the last real wake-up, as WHOOP's does: under 15 minutes that
+        // look like sleep after 15+ minutes awake in bed don't stretch it (13 Dec 2026:
+        // awake at 11:07, lying still with the phone until 11:50, a few still minutes
+        // after made the night end at 11:55; Whoop ended it at 11:07).
+        let end = Self.lastWakeUp(stages)
+        if end < stages.count {
+            stages = Array(stages[..<end]); night = Array(night[..<end])
+        }
 
         let asleep = stages.filter { $0 != .awake }.count
         // Latency: first epoch that starts 10 minutes (20 epochs) of sleep.
@@ -181,9 +189,9 @@ public enum SleepAnalyzer {
         for s in SleepStage.allCases { mins[s] = Double(stages.filter { $0 == s }.count) / epochsPerMinute }
 
         let sleepRR = zip(night, stages).filter { $0.1 == .deep || $0.1 == .light }.flatMap { $0.0.rr }
-        // Resting HR, Whoop-style: mean heart rate during deep (slow-wave)
-        // sleep, with the night's last deep stretch counted twice (Whoop takes
-        // its recovery reading in the last slow-wave period). The lowest
+        // The effort floor (resting HR until 13 Dec 2026, now `effortHR`; resting HR is
+        // the sleep median below): mean heart rate during deep (slow-wave)
+        // sleep, with the night's last deep stretch counted twice. The lowest
         // 5-minute window read 4-5 bpm under Whoop; the calmest third of
         // windows still 2 under (Dec 2026). Falls back to that calmest third
         // when there's no deep sleep with heart rate.
@@ -224,6 +232,28 @@ public enum SleepAnalyzer {
                           rmssd: HRV.rmssd(sleepRR), restingHR: SleepAnalyzer.restingHR(night: night, stages: stages) ?? lowest,
                           skinTemp: Stats.mean(temps), liveOnly: liveOnly ? true : nil,
                           coverage: min(1, covered), hrvCoverage: rrShare, effortHR: lowest)
+    }
+
+    /// Where the night ends: at the start of the last awake stretch of `awake` epochs or
+    /// more when under `tail` epochs come after it (sleep-looking minutes, awake blips),
+    /// repeatedly. On Mazen's nights 2-12 Dec it changed nothing; 13 Dec ended at 11:10
+    /// (Whoop 11:07) instead of 11:55.
+    static func lastWakeUp(_ stages: [SleepStage], tail: Int = 30, awake: Int = 30) -> Int {
+        var end = stages.count
+        while end > 0 {
+            var i = end
+            var found: Range<Int>?
+            while i > 0 {
+                guard stages[i - 1] == .awake else { i -= 1; continue }
+                var k = i
+                while k > 0, stages[k - 1] == .awake { k -= 1 }
+                if i - k >= awake { found = k..<i; break }
+                i = k
+            }
+            guard let r = found, r.lowerBound > 0, end - r.upperBound < tail else { break }
+            end = r.lowerBound
+        }
+        return end
     }
 
     /// A saved night's resting HR worked out again from its records, epochs matched to

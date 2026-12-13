@@ -5,16 +5,21 @@ import Foundation
 // Baseline: mean and SD of the last up to 30 nights (needs 3+). HRV is
 // compared on ln(RMSSD), the usual way to normalise it (Plews et al. 2013).
 //
-// Recovery (1-99): a weighted z-score blend, in the spirit of the published
-// HRV-guided training literature (Kiviniemi 2007, Plews 2013):
-//   z = 0.55 * z(lnRMSSD) - 0.25 * z(resting HR) + 0.20 * sleepScore
-//   sleepScore = clamp((asleep / need - 0.85) / 0.15, -2, 1)
-//   recovery = clamp(55 + 20 z, 1, 99)
+// Recovery (1-99), shaped like WHOOP's (13 Dec 2026, approved by Mazen): fitted on
+// his Whoop export, where recovery follows HRV against your normal and sleep
+// performance; resting HR moves it only a little.
+//   recovery = clamp(55 + 83.5 * (ln RMSSD - usual ln RMSSD)
+//                       - 0.5 * (resting HR - usual)
+//                       + 0.82 * (sleep performance % - 65), 1, 99)
+//   sleep performance = asleep / need, at most 100 %
+// Replayed on his band nights 6-13 Dec it missed Whoop by 9 points on average;
+// the old z-score blend (0.55 HRV, 0.25 RHR, 0.20 sleep) missed by 14 and read
+// low most days, because it barely counted sleep.
 // Strain (0-21): Banister TRIMP (1991) per minute,
 //   TRIMP = sum(minutes * HRr * a * e^(b * HRr)), HRr = (HR - rest)/(max - rest)
 //   a, b = 0.64, 1.92 for men; 0.86, 1.67 for women
-// mapped to 0-21 on a log curve, strain = 4.6 * ln(1 + TRIMP / 10) (21 at
-// TRIMP ~950); see StrainScore.fromTrimp. Max HR and
+// mapped to 0-21 on a log curve fitted to Whoop's numbers; see
+// StrainScore.fromTrimp. Max HR and
 // zones come from HeartZones (Karvonen; the user's max HR, else Tanaka).
 
 public struct Baseline: Sendable, Equatable {
@@ -61,8 +66,15 @@ public struct RecoveryScore: Sendable, Equatable {
     public let hrvZ: Double
     public let rhrZ: Double
     public let sleepScore: Double
+    /// Asleep / need, 0-100 %.
+    public let sleepPerformance: Double
     /// Skin temperature vs baseline, °C.
     public let tempDelta: Double?
+    let hrvPoints: Double, rhrPoints: Double, sleepPoints: Double
+    /// Points per unit: ln RMSSD above your usual, bpm above your usual, sleep performance %.
+    public static let hrvWeight = 83.5, rhrWeight = -0.5, sleepWeight = 0.82
+    /// Sleep performance that adds nothing (55 at your usual HRV and resting HR).
+    public static let sleepPivot = 65.0
     /// Wateen's own score, before any bake-off method replaced it.
     public let ownScore: Int
 
@@ -72,8 +84,11 @@ public struct RecoveryScore: Sendable, Equatable {
         hrvZ = (log(rmssd) - h.mean) / h.sd
         rhrZ = (rhr - r.mean) / r.sd
         sleepScore = min(1, max(-2, (night.asleepMinutes / 60 / sleepNeedHours - 0.85) / 0.15))
-        let z = 0.55 * hrvZ - 0.25 * rhrZ + 0.20 * sleepScore
-        score = Int(min(99, max(1, (55 + 20 * z).rounded())))
+        sleepPerformance = min(100, night.asleepMinutes / 60 / max(1, sleepNeedHours) * 100)
+        hrvPoints = Self.hrvWeight * (log(rmssd) - h.mean)
+        rhrPoints = Self.rhrWeight * (rhr - r.mean)
+        sleepPoints = Self.sleepWeight * (sleepPerformance - Self.sleepPivot)
+        score = Int(min(99, max(1, (Double(Self.neutral) + hrvPoints + rhrPoints + sleepPoints).rounded())))
         ownScore = score
         tempDelta = night.skinTemp.flatMap { t in baseline.skinTemp.map { t - $0 } }
     }
@@ -98,9 +113,9 @@ public struct RecoveryScore: Sendable, Equatable {
     public static let neutral = 55
 
     public var drivers: [Driver] {
-        [Driver(kind: .hrv, points: 20 * 0.55 * hrvZ, z: hrvZ),
-         Driver(kind: .restingHR, points: -20 * 0.25 * rhrZ, z: rhrZ),
-         Driver(kind: .sleep, points: 20 * 0.20 * sleepScore, z: sleepScore)]
+        [Driver(kind: .hrv, points: hrvPoints, z: hrvZ),
+         Driver(kind: .restingHR, points: rhrPoints, z: rhrZ),
+         Driver(kind: .sleep, points: sleepPoints, z: sleepScore)]
     }
 
     /// True when the shown score is Wateen's own method (so the drivers explain it exactly).
@@ -117,22 +132,33 @@ public struct StrainScore: Sendable, Equatable {
     public let zoneMinutes: [Double]
     public let maxHR: Double
     public let zones: HeartZones
-    /// Strain from Banister TRIMP: 4.6 × ln(1 + TRIMP / 10), capped at 21.
+    /// Strain from Banister TRIMP: 2.55 × ln(1 + TRIMP / 2.5) + 0.0025 × TRIMP, capped at 21.
     ///
     /// Whoop describes strain as logarithmic: light days still reach 4-5 and
-    /// every extra point takes more load. The old saturating curve
-    /// 21 × (1 − e^(−TRIMP/k)) is nearly linear at low load, so Wateen read
-    /// about half of Whoop's morning strain on Mazen's band (Dec 2026: 1.5 vs
-    /// 4.5, 4.8 vs 9.1, 2.7 vs 4.7). This curve gives 4.2, 4.8 and 9.3 for
-    /// those same loads, an hour at 80 % of reserve about 12.5, two hours about
-    /// 15.6, and 21 only near TRIMP 950 (a very long, hard day).
+    /// every extra point takes more load. The earlier curve, 4.6 × ln(1 + TRIMP / 10),
+    /// matched Whoop's morning strain but read whole days about 2.6 high on
+    /// Mazen's band (Dec 2026, 6 days: 16.5 vs 13.3, 16.0 vs 13.1, 15.3 vs 12.1)
+    /// and single activities about 0.6 low. This curve was fitted to Whoop's own
+    /// numbers for those 6 days, 12 activities and 3 mornings: days now read
+    /// within about 0.8 (one very long day, 12 Dec, 2.6 low), activities within
+    /// 0.3, mornings within 0.6. The small straight part keeps very long, hard
+    /// days climbing toward 21 (about 18.7 at TRIMP 1200).
+    static let k = 2.55, c = 2.5, slope = 0.0025
+
     public static func fromTrimp(_ t: Double) -> Double {
-        (min(21, 4.6 * log(1 + max(0, t) / 10)) * 10).rounded() / 10
+        let t = max(0, t)
+        return (min(21, k * log(1 + t / c) + slope * t) * 10).rounded() / 10
     }
 
-    /// TRIMP needed for a strain (inverse of fromTrimp).
+    /// TRIMP needed for a strain (inverse of fromTrimp, by bisection).
     public static func trimp(forStrain s: Double) -> Double {
-        10 * (exp(min(21, max(0, s)) / 4.6) - 1)
+        let s = min(21, max(0, s))
+        var lo = 0.0, hi = 20_000.0
+        for _ in 0..<60 {
+            let mid = (lo + hi) / 2
+            if k * log(1 + mid / c) + slope * mid < s { lo = mid } else { hi = mid }
+        }
+        return (lo + hi) / 2
     }
 
     /// - Parameter zones: the user's zones; nil uses resting HR and the age formula.
