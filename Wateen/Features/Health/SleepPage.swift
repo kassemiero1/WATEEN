@@ -97,9 +97,9 @@ struct SleepDetail: Sendable {
 
     /// Minutes in each stress level while asleep, from points inside the night.
     static func levels(_ points: [StressPoint], from: Date, to: Date) -> (high: Double, medium: Double, low: Double)? {
-        // Same levels as StressDay: 2 or more high, 1 to 2 medium, under 1 low; 5 minutes a point.
+        // Same levels as StressDay: 2 or more high, 1 to 2 medium, under 1 low; a minute a point.
         let values = points.filter { $0.time >= from && $0.time < to }.compactMap(\.value)
-        let step = StressMonitor.window / 60
+        let step = StressMonitor.step / 60
         let high = Double(values.filter { $0 >= 2 }.count) * step
         let medium = Double(values.filter { $0 >= 1 && $0 < 2 }.count) * step
         let low = Double(values.filter { $0 < 1 }.count) * step
@@ -346,7 +346,7 @@ struct SleepView: View {
                 }
                 VStack(alignment: .leading, spacing: 10) {
                     Text("Stages through the night").homeCaps(11.3)
-                    Hypnogram(stages: night.stages).frame(height: 84)
+                    Hypnogram(stages: night.stages, start: night.inBed).frame(height: 84)
                     HStack {
                         Text(night.inBed.wTime)
                         Spacer()
@@ -689,6 +689,9 @@ private struct NightHRChart: View {
                             .stroke(Palette.textPrimary.opacity(0.8), style: StrokeStyle(lineWidth: 1, dash: [3, 3]))
                         Circle().fill(Palette.textPrimary).frame(width: 6, height: 6).position(x: x(t), y: h)
                     }
+                    ScrubLayer(count: points.count, point: { CGPoint(x: x(points[$0].time), y: y(points[$0].bpm)) },
+                               readout: { (Fmt.bpm(points[$0].bpm), points[$0].time.wTime) },
+                               color: { _ in Palette.sleep }, bottom: h, width: g.size.width, ticks: false)
                 }
             }
             GeometryReader { g in
@@ -1002,6 +1005,7 @@ private struct StressNightChart: View {
     let points: [StressPoint]
     let inBed: Date
     let outOfBed: Date
+    @State private var picked: Int?
 
     var body: some View {
         let start = points.first?.time ?? inBed, end = max(points.last?.time ?? outOfBed, start.addingTimeInterval(60))
@@ -1031,6 +1035,14 @@ private struct StressNightChart: View {
                     }
                     .stroke(LinearGradient(colors: [SleepColors.stressHigh, SleepColors.stressMedium, SleepColors.stressLow],
                                            startPoint: .top, endPoint: .bottom), style: StrokeStyle(lineWidth: 2, lineJoin: .round))
+                    .opacity(picked == nil ? 1 : 0.35)
+                    ScrubLayer(count: points.count, point: { i in points[i].value.map { CGPoint(x: x(points[i].time), y: y($0)) } },
+                               readout: { i in (points[i].value.map { Fmt.decimal($0) }, points[i].readAt().wTime) },
+                               color: { i in
+                                   let v = points[i].value ?? 0
+                                   return v >= 2 ? SleepColors.stressHigh : v >= 1 ? SleepColors.stressMedium : SleepColors.stressLow
+                               },
+                               top: 30, bottom: 30 + h, width: g.size.width, ticks: false, picked: $picked)
                 }
             }
             HStack {
@@ -1137,6 +1149,8 @@ private struct SleepWeeklyTrends: View {
 struct WeekFrame<Plot: View>: View {
     let days: [Date]
     var height: CGFloat = 200
+    /// What day i reads while you press and slide; nil for a day without a value.
+    var readout: ((Int) -> String?)? = nil
     @ViewBuilder let plot: (CGSize) -> Plot
 
     var body: some View {
@@ -1159,6 +1173,11 @@ struct WeekFrame<Plot: View>: View {
                     .foregroundStyle(i == 6 ? Palette.textPrimary : Palette.textSecondary)
                     .position(x: colW * (CGFloat(i) + 0.5), y: height + 26)
                 }
+                if let readout {
+                    ScrubLayer(count: days.count, point: { i in readout(i) == nil ? nil : CGPoint(x: colW * (CGFloat(i) + 0.5), y: 0) },
+                               readout: { i in (readout(i), Fmt.format(days[i], .dateTime.weekday(.abbreviated).day().month(.abbreviated))) },
+                               bottom: height, width: g.size.width, dot: false)
+                }
             }
         }
         .frame(height: height + 50)
@@ -1176,7 +1195,7 @@ struct WeekBars: View {
 
     var body: some View {
         let top = max ?? Swift.max(60, (values.compactMap { $0 }.max() ?? 60) * 1.25)
-        WeekFrame(days: days) { size in
+        WeekFrame(days: days, readout: { i in values[i].map(label) }) { size in
             let colW = size.width / 7
             ForEach(Array(values.enumerated()), id: \.offset) { i, v in
                 if let v {
@@ -1204,7 +1223,10 @@ struct WeekLines: View {
     var body: some View {
         let all = series.flatMap { $0.0.compactMap { $0 } }
         let lo = (all.min() ?? 0) * 0.85, hi = (all.max() ?? 1) * 1.08
-        WeekFrame(days: days) { size in
+        WeekFrame(days: days, readout: { i in
+            let vs = series.compactMap { $0.0.indices.contains(i) ? $0.0[i].map(label) : nil }
+            return vs.isEmpty ? nil : vs.joined(separator: " · ")
+        }) { size in
             let colW = size.width / 7
             let y = { (v: Double) -> CGFloat in size.height * CGFloat(1 - (v - lo) / Swift.max(1, hi - lo)) }
             ForEach(Array(series.enumerated()), id: \.offset) { s, line in
@@ -1239,7 +1261,7 @@ struct WeekStacks: View {
 
     var body: some View {
         let top = Swift.max(60, (stacks.compactMap { $0?.reduce(0) { $0 + $1.0 } }.max() ?? 60) * 1.2)
-        WeekFrame(days: days) { size in
+        WeekFrame(days: days, readout: { i in stacks[i].map(label) }) { size in
             let colW = size.width / 7
             ForEach(Array(stacks.enumerated()), id: \.offset) { i, stack in
                 if let stack {
@@ -1276,7 +1298,7 @@ private struct WeekFloat: View {
         let nights = week.compactMap(\.night)
         let lo = (nights.map { minutes($0.inBed) }.min() ?? 240) - 60
         let hi = (nights.map { minutes($0.outOfBed) }.max() ?? 780) + 60
-        WeekFrame(days: week.map(\.day)) { size in
+        WeekFrame(days: week.map(\.day), readout: { i in week[i].night.map { Fmt.shortTime($0.inBed) + " – " + Fmt.shortTime($0.outOfBed) } }) { size in
             let colW = size.width / 7
             let y = { (m: Double) -> CGFloat in size.height * CGFloat((m - lo) / Swift.max(1, hi - lo)) }
             ForEach(Array(week.enumerated()), id: \.offset) { i, d in

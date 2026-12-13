@@ -90,8 +90,9 @@ public struct BandAlertMemory: Codable, Equatable, Sendable {
 
 public enum BandAlertRules {
     public static let stressLevel = 2.0
-    /// Stress must stay high this long (two 5-minute windows in a row).
-    public static let stressWindows = 2
+    /// Every still reading this far back from the latest must be high. Each reading looks 5
+    /// minutes back, so this is 10 minutes of high stress, as with the old two 5-minute windows.
+    public static let stressSpan: TimeInterval = 5 * 60
     public static let stressCooldown: TimeInterval = 2 * 3600
     public static let batteryLow = 20.0
     public static let batteryRearm = 30.0
@@ -135,9 +136,13 @@ public enum BandAlertRules {
             if let last = m.fired(.stress), x.now.timeIntervalSince(last) < stressCooldown { return false }
             // Exercise raises it on purpose: only still windows count.
             let scored = x.stress.filter { $0.value != nil && !$0.active }
-            guard scored.count >= stressWindows, let latest = scored.last,
-                  x.now.timeIntervalSince(latest.time) < 15 * 60 else { return false }
-            return scored.suffix(stressWindows).allSatisfy { ($0.value ?? 0) >= stressLevel }
+            guard let latest = scored.last, x.now.timeIntervalSince(latest.time) < 15 * 60 else { return false }
+            // A reading a minute: the still ones of the last 5 minutes must reach back that far
+            // (a missing minute or two is fine) and all be high.
+            let recent = scored.filter { latest.time.timeIntervalSince($0.time) <= stressSpan }
+            guard let first = recent.first, latest.time.timeIntervalSince(first.time) >= stressSpan - StressMonitor.step,
+                  recent.count >= 4 else { return false }
+            return recent.allSatisfy { ($0.value ?? 0) >= stressLevel }
         case .strainTarget:
             guard !firedToday, let s = x.strain, let t = x.strainTarget else { return false }
             return s >= t.lowerBound

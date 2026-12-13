@@ -7,6 +7,7 @@ import WateenCore
 struct StrainRecoveryGuide: View {
     @ObservedObject private var insights = BandInsights.shared
     @State private var days: [DaySummary] = []
+    @State private var scrub: Double?
 
     private struct Level: Identifiable {
         let name: String, range: String, detail: String, low: Double, high: Double
@@ -188,7 +189,14 @@ struct StrainRecoveryGuide: View {
                     .foregroundStyle(Zone.of(strain: d.strain, recovery: d.recovery).color)
                     .symbolSize(50)
             }
+            // The day nearest your finger (the latest of any at the same recovery).
+            if let x = scrub, let d = paired.sorted(by: { $0.day > $1.day }).min(by: { abs(Double($0.recovery) - x) < abs(Double($1.recovery) - x) }) {
+                ScrubMark(x: d.recovery, y: d.strain, color: Zone.of(strain: d.strain, recovery: d.recovery).color,
+                          value: tr("Strain") + " " + Fmt.decimal(d.strain) + " · " + "\(d.recovery)%".displayDigits,
+                          detail: d.day.scrubDay)
+            }
         }
+        .chartScrub($scrub)
         .chartXScale(domain: 0...100)
         .chartYScale(domain: 0...21)
         .chartXAxisLabel(tr("Recovery %"))

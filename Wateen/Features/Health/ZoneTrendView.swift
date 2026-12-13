@@ -337,6 +337,10 @@ private struct MinutesChart: View {
                         .position(x: axisW + colW * (CGFloat(i) + 0.5), y: plotH + 26)
                     }
                 }
+                ScrubLayer(count: days.count,
+                           point: { i in days[i].parts == nil ? nil : CGPoint(x: axisW + colW * (CGFloat(i) + 0.5), y: 0) },
+                           readout: { i in (days[i].parts.map { Fmt.clock(minutes: $0.reduce(0, +)) }, days[i].day.scrubDay) },
+                           bottom: plotH, width: g.size.width, dot: false)
             }
         }
         .frame(height: plotH + 50)

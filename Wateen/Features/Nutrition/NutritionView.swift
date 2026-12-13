@@ -204,6 +204,7 @@ private struct CaffeineCard: View {
     @AppStorage(SettingsKey.caffeineHalfLife) private var halfLife = 5.0
     @AppStorage(SettingsKey.caffeineSleepThreshold) private var threshold = 50.0
     @Environment(\.colorScheme) private var scheme
+    @State private var scrub: Date?
 
     var body: some View {
         let model = CaffeineModel(halfLifeHours: halfLife)
@@ -220,6 +221,7 @@ private struct CaffeineCard: View {
         let future = [CaffeinePoint(time: now, milligrams: level)] + curve.filter { $0.time > now }
         let clearBy = model.timeBelow(threshold, after: now, doses: doses)
         let top = max(threshold * 2, level * 1.15, (curve.map(\.milligrams).max() ?? 0) * 1.1)
+        let picked = nearest(past + future, to: scrub) { $0.time }
 
         Card {
             VStack(alignment: .leading, spacing: Spacing.s) {
@@ -273,7 +275,12 @@ private struct CaffeineCard: View {
                             .foregroundStyle(Palette.textTertiary)
                             .symbolSize(36)
                     }
+                    if let picked {
+                        ScrubMark(x: picked.time, y: picked.milligrams, color: CategoryGradient.nutrition[2],
+                                  value: tr("%lld mg", Int(picked.milligrams.rounded())), detail: picked.time.wTime)
+                    }
                 }
+                .chartScrub($scrub)
                 .chartYScale(domain: 0...top)
                 .chartYAxis(.hidden)
                 .chartXScale(domain: start...end)

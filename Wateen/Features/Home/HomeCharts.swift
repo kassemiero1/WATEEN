@@ -5,16 +5,19 @@ import WateenCore
 /// Home: today's stress line (0-3) with the latest reading on the right.
 struct StressHomeCard: View {
     @ObservedObject private var insights = BandInsights.shared
+    @State private var scrub: Date?
 
     var body: some View {
         let pts = (insights.stress?.points ?? []).filter { $0.value != nil }
-        let latest = insights.stress?.latest
+        // While you press and slide on the line, the header reads the minute under your finger.
+        let picked = nearest(pts, to: scrub) { $0.time }
+        let latest = picked ?? insights.stress?.latest
         WCard {
             VStack(alignment: .leading, spacing: 10) {
                 WCardHeader(title: "Stress monitor")
                 HStack(alignment: .firstTextBaseline) {
                     if let t = latest?.readAt() {
-                        Text(tr("Last updated %@", t.wTime)).font(.w(14)).foregroundStyle(.wText2)
+                        Text(picked == nil ? tr("Last updated %@", t.wTime) : t.wTime).font(.w(14)).foregroundStyle(.wText2)
                     } else {
                         Text(tr("No reading yet")).font(.w(14)).foregroundStyle(.wText2)
                     }
@@ -33,7 +36,11 @@ struct StressHomeCard: View {
                             .foregroundStyle(Palette.recoveryHigh)
                             .lineStyle(StrokeStyle(lineWidth: 1.4))
                             .interpolationMethod(.monotone)
+                        if let picked, picked.id == p.id, let v = picked.value {
+                            ScrubMark(x: picked.time, y: v, color: StressHomeCard.color(v))
+                        }
                     }
+                    .chartScrub($scrub)
                     .chartYScale(domain: 0...3)
                     .chartYAxis { AxisMarks(values: [0, 1, 2, 3]) { _ in AxisGridLine().foregroundStyle(Palette.separator); AxisValueLabel() } }
                     .chartXAxis { AxisMarks(values: .automatic(desiredCount: 4)) { _ in AxisValueLabel(format: .dateTime.hour()) } }
@@ -81,6 +88,7 @@ struct CalibrationBar: View {
 /// Home: the last 7 days of strain (blue, 0-21) and recovery (%, 0-100) on one chart.
 struct StrainRecoveryHomeCard: View {
     @ObservedObject private var insights = BandInsights.shared
+    @State private var scrubDay: Date?
 
     private struct Pt: Identifiable { let day: Date; let v: Double; let kind: String; var id: String { kind + "\(day.timeIntervalSince1970)" } }
 
@@ -98,6 +106,8 @@ struct StrainRecoveryHomeCard: View {
             let r = cal.isDate(d, inSameDayAs: today) ? insights.recovery?.score : byDay[d]?.recovery
             return r.map { Pt(day: d, v: Double($0), kind: "r") }
         }
+        let pickedDay = scrubDay.map { cal.startOfDay(for: $0) }
+        let pickedStrain = strain.first { $0.day == pickedDay }, pickedRec = rec.first { $0.day == pickedDay }
         WCard {
             VStack(alignment: .leading, spacing: 10) {
                 WCardHeader(title: "Strain & recovery", chevron: false,
@@ -126,7 +136,15 @@ struct StrainRecoveryHomeCard: View {
                                     Text("\(Int(p.v))%".displayDigits).font(.w(11, .bold)).foregroundStyle(.wText)
                                 }
                         }
+                        if let pickedDay, pickedStrain != nil || pickedRec != nil {
+                            DayScrubMark(day: pickedDay,
+                                         value: [pickedStrain.map { tr("Strain") + " " + Fmt.decimal($0.v / 100 * 21) },
+                                                 pickedRec.map { tr("Recovery") + " " + "\(Int($0.v))%".displayDigits }]
+                                             .compactMap { $0 }.joined(separator: " · "),
+                                         detail: pickedDay.scrubDay)
+                        }
                     }
+                    .chartScrub($scrubDay)
                     .chartYScale(domain: 0...100)
                     .chartYAxis {
                         AxisMarks(position: .leading, values: [0, 33.3, 66.6, 100]) { v in

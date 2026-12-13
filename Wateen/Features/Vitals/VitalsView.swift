@@ -531,6 +531,8 @@ private struct LiveLine: View {
                 if let last = pts.last {
                     Circle().fill(.white).frame(width: 12, height: 12).position(last)
                 }
+                ScrubLayer(count: pts.count, point: { pts[$0] }, readout: { (Fmt.bpm(values[$0]), nil) },
+                           color: { _ in blue }, bottom: h, width: g.size.width, ticks: false)
             }
         }
         .environment(\.layoutDirection, .leftToRight)

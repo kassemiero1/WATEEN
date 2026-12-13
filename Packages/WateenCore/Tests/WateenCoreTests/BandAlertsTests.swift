@@ -27,18 +27,24 @@ final class BandAlertsTests: XCTestCase {
         XCTAssertNil(BandAlertRules.due(inputs(at(22, 20)), enabled: [.bedtime], memory: &m, calendar: cal))
     }
 
-    func testStressNeedsTwoHighWindowsAndCoolsDown() {
+    func testStressNeedsTenMinutesHighAndCoolsDown() {
         let now = at(15, 0)
-        let one = [StressPoint(time: now.addingTimeInterval(-600), value: 1.2, active: false),
-                   StressPoint(time: now.addingTimeInterval(-300), value: 2.4, active: false)]
+        // A reading a minute, each looking 5 minutes back.
+        func minutes(_ values: [Double], endingAt end: Date) -> [StressPoint] {
+            values.enumerated().map { i, v in
+                StressPoint(time: end.addingTimeInterval(Double(i - values.count) * 60), value: v, active: false)
+            }
+        }
         var m = BandAlertMemory()
-        XCTAssertNil(BandAlertRules.due(inputs(now, stress: one), enabled: [.stress], memory: &m, calendar: cal))
-        let two = [StressPoint(time: now.addingTimeInterval(-600), value: 2.1, active: false),
-                   StressPoint(time: now.addingTimeInterval(-300), value: 2.4, active: false)]
-        XCTAssertEqual(BandAlertRules.due(inputs(now, stress: two), enabled: [.stress], memory: &m, calendar: cal), .stress)
+        let dip = minutes([2.2, 2.3, 1.2, 2.4, 2.5, 2.4], endingAt: now)
+        XCTAssertNil(BandAlertRules.due(inputs(now, stress: dip), enabled: [.stress], memory: &m, calendar: cal))
+        let short = minutes([2.4, 2.5, 2.4], endingAt: now)    // only 3 minutes so far
+        XCTAssertNil(BandAlertRules.due(inputs(now, stress: short), enabled: [.stress], memory: &m, calendar: cal))
+        let high = minutes([1.0, 2.1, 2.2, 2.3, 2.4, 2.5, 2.4], endingAt: now)
+        XCTAssertEqual(BandAlertRules.due(inputs(now, stress: high), enabled: [.stress], memory: &m, calendar: cal), .stress)
         let later = now.addingTimeInterval(3600)
-        let again = two.map { StressPoint(time: $0.time.addingTimeInterval(3600), value: $0.value, active: false) }
-        XCTAssertNil(BandAlertRules.due(inputs(later, stress: again), enabled: [.stress], memory: &m, calendar: cal))
+        XCTAssertNil(BandAlertRules.due(inputs(later, stress: minutes([2.1, 2.2, 2.3, 2.4, 2.5, 2.4], endingAt: later)),
+                                        enabled: [.stress], memory: &m, calendar: cal))
     }
 
     func testStrainTargetOncePerDay() {

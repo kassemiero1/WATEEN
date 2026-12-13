@@ -264,6 +264,7 @@ struct RouteMap: View {
 struct WorkoutDetailView: View {
     var manual: ActivityStore.Manual?
     var detected: DetectedWorkout?
+    @State private var scrubMinute: Double?
 
     var body: some View {
         let title = manual?.name ?? detected.map { WorkoutTypeGuess.title(for: $0) } ?? ""
@@ -290,10 +291,19 @@ struct WorkoutDetailView: View {
             if !series.isEmpty {
                 SectionHeader("Heart rate")
                 Card {
-                    Chart(Array(series.enumerated()), id: \.offset) { i, v in
-                        LineMark(x: .value("t", Double(i) * 10 / 60), y: .value("bpm", v))
-                            .foregroundStyle(Palette.heartRate).interpolationMethod(.catmullRom)
+                    // A reading every 10 seconds.
+                    let pickedIndex = scrubMinute.map { min(series.count - 1, max(0, Int(($0 * 60 / 10).rounded()))) }
+                    Chart {
+                        ForEach(Array(series.enumerated()), id: \.offset) { i, v in
+                            LineMark(x: .value("t", Double(i) * 10 / 60), y: .value("bpm", v))
+                                .foregroundStyle(Palette.heartRate).interpolationMethod(.catmullRom)
+                        }
+                        if let i = pickedIndex {
+                            ScrubMark(x: Double(i) * 10 / 60, y: series[i], color: Palette.heartRate, value: Fmt.bpm(series[i]),
+                                      detail: start.addingTimeInterval(Double(i) * 10).wTime)
+                        }
                     }
+                    .chartScrub($scrubMinute)
                     .chartXAxisLabel(tr("minutes"))
                     .frame(height: 160)
                     .environment(\.layoutDirection, .leftToRight)

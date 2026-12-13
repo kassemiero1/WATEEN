@@ -35,7 +35,7 @@ final class BandInsights: ObservableObject {
     @Published private(set) var respiratoryRate: Double?
     /// Heart-rate zones in use (Karvonen with the user's max, or manual).
     @Published private(set) var zones: HeartZones?
-    /// Today's stress (0-3) every 5 minutes while still; nil until the baseline is ready.
+    /// Today's stress (0-3) every minute; nil until the baseline is ready.
     @Published private(set) var stress: StressDay?
     /// Today's naps (daytime sleep of 20 minutes to 3 hours).
     @Published private(set) var nap: Nap?
@@ -71,14 +71,17 @@ final class BandInsights: ObservableObject {
     func updateLiveStress(now: Date = .now) {
         guard !liveStressRunning, !running, let ln = baseline.lnRMSSD?.mean else { return }
         let rest = baseline.effortRestingHR ?? night?.effortRestHR ?? 60
-        let window = StressMonitor.window
-        let aligned = Date(timeIntervalSince1970: (now.timeIntervalSince1970 / window).rounded(.down) * window - 2 * window)
+        // Rescore the last 10 minutes; each minute looks 5 minutes back.
+        let step = StressMonitor.step
+        let aligned = Date(timeIntervalSince1970: (now.timeIntervalSince1970 / step).rounded(.down) * step - 10 * step)
+        let lookBack = aligned.addingTimeInterval(-StressMonitor.window + step)
         // Like a full refresh, the waking day's stress starts when you woke.
-        let since = max(aligned, night?.outOfBed ?? aligned)
+        let since = max(lookBack, night?.outOfBed ?? lookBack)
         liveStressRunning = true
         Task.detached(priority: .utility) {
             let epochs = Epoch.build(from: BandStore.shared.records(from: since, to: now)).filter { $0.start >= since }
-            let fresh = StressMonitor.day(epochs, restingHR: rest, baselineLnRMSSD: ln).points.filter { $0.value != nil }
+            let fresh = StressMonitor.day(epochs, restingHR: rest, baselineLnRMSSD: ln).points
+                .filter { $0.value != nil && $0.time >= aligned }
             await MainActor.run {
                 self.liveStressRunning = false
                 guard !fresh.isEmpty, !self.running else { return }

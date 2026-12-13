@@ -593,14 +593,18 @@ final class StressTests: XCTestCase {
         let still = (0..<10).map { Epoch(start: start.addingTimeInterval(Double($0) * 30), bpm: 70, rr: [], movement: 0, steps: 0, skinTemp: nil, motion: .still) }
         let walk = (10..<20).map { Epoch(start: start.addingTimeInterval(Double($0) * 30), bpm: 110, rr: [], movement: 0.5, steps: 50, skinTemp: nil, motion: .wake) }
         let d = StressMonitor.day(still + walk, restingHR: 60, baselineLnRMSSD: log(60))
-        XCTAssertEqual(d.points.count, 2)
-        XCTAssertNotNil(d.points[0].value)
-        XCTAssertFalse(d.points[0].active)
-        // Moving windows are scored too (WHOOP's line runs through activity), and marked.
-        XCTAssertTrue(d.points[1].active)
-        XCTAssertGreaterThan(d.points[1].value ?? 0, d.points[0].value ?? 0)
-        XCTAssertEqual(d.points[1].readAt(now: start.addingTimeInterval(400)), start.addingTimeInterval(400))
-        XCTAssertEqual(d.points[0].readAt(now: start.addingTimeInterval(4000)), start.addingTimeInterval(300))
+        // A reading every minute, each over the 5 minutes ending with it.
+        XCTAssertEqual(d.points.count, 10)
+        XCTAssertEqual(d.points[1].time.timeIntervalSince(d.points[0].time), 60)
+        XCTAssertNil(d.points[0].value)                // 2 epochs: not enough yet
+        XCTAssertNotNil(d.points[4].value)             // 0:00-5:00, all still
+        XCTAssertFalse(d.points[4].active)
+        // Moving minutes are scored too (WHOOP's line runs through activity), and marked.
+        XCTAssertTrue(d.points[9].active)
+        XCTAssertGreaterThan(d.points[9].value ?? 0, d.points[4].value ?? 0)
+        XCTAssertEqual(d.points[9].readAt(now: start.addingTimeInterval(590)), start.addingTimeInterval(590))
+        XCTAssertEqual(d.points[4].readAt(now: start.addingTimeInterval(4000)), start.addingTimeInterval(300))
+        XCTAssertEqual(d.highMinutes + d.mediumMinutes + d.lowMinutes, 9)
     }
 }
 

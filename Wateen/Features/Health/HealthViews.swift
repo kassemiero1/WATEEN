@@ -475,6 +475,9 @@ struct Hypnogram: View {
         .deep: StageColor.deep, .rem: StageColor.rem, .light: StageColor.light, .awake: StageColor.awake,
     ]
     let stages: [SleepStage]
+    /// When the first stage starts (stages are 30 seconds each), for the time while you press and slide.
+    var start: Date? = nil
+    @Environment(\.layoutDirection) private var direction
 
     private func level(_ s: SleepStage) -> CGFloat {
         switch s { case .awake: 0; case .rem: 1; case .light: 2; case .deep: 3 }
@@ -496,6 +499,21 @@ struct Hypnogram: View {
         }
         // Time runs from the leading edge: left to right in English, right to left in Arabic.
         .flipsForRightToLeftLayoutDirection(true)
+        .overlay {
+            GeometryReader { g in
+                let w = g.size.width / CGFloat(max(1, stages.count)), rowH = g.size.height / 4
+                let rtl = direction == .rightToLeft
+                ScrubLayer(count: stages.count,
+                           point: { i in
+                               let x = (CGFloat(i) + 0.5) * w
+                               return CGPoint(x: rtl ? g.size.width - x : x, y: (level(stages[i]) + 0.5) * rowH)
+                           },
+                           readout: { i in (tr(stages[i].title), start.map { $0.addingTimeInterval(Double(i) * 30).wTime }) },
+                           color: { i in Hypnogram.stageColors[stages[i]] ?? Palette.textPrimary },
+                           bottom: g.size.height, width: g.size.width, ticks: false)
+                    .environment(\.layoutDirection, .leftToRight)
+            }
+        }
         .accessibilityLabel(tr("Hypnogram of last night"))
         .accessibilityValue(summary)
     }

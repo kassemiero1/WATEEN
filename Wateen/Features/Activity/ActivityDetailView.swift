@@ -105,6 +105,7 @@ struct ActivityDetailView: View {
     let detected: DetectedWorkout
     let zones: HeartZones?
     @State private var stats = ActivityStats()
+    @State private var scrub: Date?
     @State private var naming = false
     @State private var named = 0
 
@@ -210,11 +211,18 @@ struct ActivityDetailView: View {
     private var chart: some View {
         let pts = stats.hr
         let lo = (pts.map(\.bpm).min() ?? 90) - 10, hi = (pts.map(\.bpm).max() ?? 160) + 6
+        let picked = nearest(pts, to: scrub) { $0.time }
         return VStack(spacing: 6) {
-            Chart(pts, id: \.time) { p in
-                LineMark(x: .value("t", p.time), y: .value("bpm", p.bpm))
-                    .foregroundStyle(Self.blue).lineStyle(StrokeStyle(lineWidth: 1.6))
+            Chart {
+                ForEach(pts, id: \.time) { p in
+                    LineMark(x: .value("t", p.time), y: .value("bpm", p.bpm))
+                        .foregroundStyle(Self.blue).lineStyle(StrokeStyle(lineWidth: 1.6))
+                }
+                if let p = picked {
+                    ScrubMark(x: p.time, y: p.bpm, color: Self.blue, value: Fmt.bpm(p.bpm), detail: p.time.wTime)
+                }
             }
+            .chartScrub($scrub)
             .chartYScale(domain: max(30, lo)...hi)
             .chartXScale(domain: detected.start...detected.end)
             .chartXAxis(.hidden)

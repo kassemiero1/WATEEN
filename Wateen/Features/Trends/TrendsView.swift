@@ -369,6 +369,8 @@ private struct TrendChart: View {
     let format: (Double) -> String
     /// The day (or week) you tapped, WHOOP's dashed selector (REC-08).
     @Binding var picked: TrendPick?
+    /// Press, then slide: the day under your finger.
+    @State private var scrubX: CGFloat?
 
     /// One slot per day (week, month) or per week (6 months): (first day, value, any imported).
     typealias Slot = (day: Date, value: Double?, imported: Bool)
@@ -513,6 +515,16 @@ private struct TrendChart: View {
                 let pk = TrendPick(day: s[i].day, value: v, week: period == .sixMonths)
                 picked = picked == pk ? nil : pk
             }
+            .scrubbing($scrubX)
+            .onChange(of: scrubX) { _, x in
+                // Let go and the last day you slid to stays picked, as a tap would leave it.
+                guard let x else { return }
+                let i = min(max(0, Int(((x - axisW) / colW).rounded(.down))), s.count - 1)
+                guard s.indices.contains(i), let v = s[i].value else { return }
+                let pk = TrendPick(day: s[i].day, value: v, week: period == .sixMonths)
+                if picked != pk { picked = pk }
+            }
+            .sensoryFeedback(.selection, trigger: picked)
         }
         .frame(height: 330 + 56)
         .environment(\.layoutDirection, .leftToRight)

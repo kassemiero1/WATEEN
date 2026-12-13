@@ -194,6 +194,7 @@ struct MetricBoardView: View {
     /// Re-runs the scoreboard so live analytics switch to the new pick at once.
     var onChange: () -> Void = {}
     @State private var manual: String?
+    @State private var scrub: Date?
 
     init(board: MetricBoard, onChange: @escaping () -> Void = {}) {
         self.board = board
@@ -276,6 +277,7 @@ struct MetricBoardView: View {
 
     private var chart: some View {
         let rows = board.nights.filter { $0.reference != nil }.sorted { $0.day < $1.day }
+        let picked = nearest(rows, to: scrub) { $0.day }
         return Chart {
             ForEach(rows) { n in
                 LineMark(x: .value("Day", n.day), y: .value("Value", n.reference!), series: .value("Who", "Whoop"))
@@ -288,7 +290,13 @@ struct MetricBoardView: View {
                         .foregroundStyle(by: .value("Who", MethodNames.display(v.info.name)))
                 }
             }
+            if let n = picked, let r = n.reference {
+                ScrubMark(x: n.day, y: r, value: "Whoop " + BoardFormat.value(r, board.metric)
+                              + (shown.first.flatMap { n.values[$0.info.id] }.map { " · " + BoardFormat.value($0, board.metric) } ?? ""),
+                          detail: n.day.scrubDay)
+            }
         }
+        .chartScrub($scrub)
         .chartForegroundStyleScale(domain: ["Whoop"] + shown.map { MethodNames.display($0.info.name) },
                                    range: [Palette.textPrimary] + shown.indices.map { i in
                                        [board.metric.tint, Palette.ai, Palette.caution, Palette.textTertiary][i % 4]

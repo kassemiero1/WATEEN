@@ -117,3 +117,10 @@ Added on top:
 | Sleep debt | At most 2 h 07 m carried into a night. | Whoop's export read 126-127 min after every short night (2-13 Dec), even where half the shortfall was 2 h 45 m. 13 Dec: Wateen 3:01, Whoop 2:07. |
 | Breathing history | Once: breathing rate worked out for saved band nights from their records; Whoop nights take Whoop's number. | Recovery compares breathing with your usual, but older nights had none, so the term dropped out (13 Dec: about 8 points, Wateen 54 vs Whoop 70). |
 | Stress | Scored in every 5-minute window with heart rate, moving or not (moving windows marked, left out of alerts); Home and the Stress page add a fresh reading every minute / 30 s. The dial's time is when the reading was taken. | Whoop's line runs through the whole day and its dial is live; Wateen's showed gaps while you moved and a reading hours old. |
+
+## 13 Dec 2026 (night): stress every minute
+
+| What | Change | Why |
+|---|---|---|
+| Stress | A reading every minute, each over the 5 minutes ending with it (same formula, same 5-minute look-back). Minutes in each level count one minute per reading. | Whoop's line has a reading every minute (screen recording, 13 Dec); Wateen's moved in 5-minute steps. |
+| High-stress buzz | Still readings of the last 5 minutes must all be 2 or more (a missing minute is fine). | With the 5-minute look-back this is the same 10 minutes of high stress as the old two 5-minute windows. |

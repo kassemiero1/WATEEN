@@ -12,13 +12,13 @@ import WateenCore
 
 // MARK: Data
 
-/// Minutes in each stress level (a point every 5 minutes while still).
+/// Minutes in each stress level (a point every minute).
 struct StressLevels: Sendable, Equatable {
     var low = 0.0, medium = 0.0, high = 0.0
     var total: Double { low + medium + high }
 
     mutating func add(_ v: Double) {
-        let m = StressMonitor.window / 60
+        let m = StressMonitor.step / 60
         if v >= 2 { high += m } else if v >= 1 { medium += m } else { low += m }
     }
 
@@ -182,6 +182,8 @@ struct StressView: View {
     @State private var loading = false
     @State private var zoom = false
     @State private var settings = false
+    /// The minute under your finger on the chart; the dial shows it while you hold.
+    @State private var picked: StressPoint?
 
     var body: some View { bodyCore.featureIntro(.sm) }
 
@@ -191,13 +193,15 @@ struct StressView: View {
         // Today's dial reads live and matches the Home tile; an earlier day shows its average.
         let span = dayOffset == 0 ? self.span?.adding(insights.stress?.points ?? []) : self.span
         let latest = dayOffset == 0 ? [insights.stress?.latest, span?.latest].compactMap { $0 }.max { $0.time < $1.time } : nil
-        let value = dayOffset == 0 ? latest?.value : span?.average
+        let dayValue = dayOffset == 0 ? latest?.value : span?.average
+        let value = picked?.value ?? dayValue
+        let caption = picked.map { $0.readAt().wTime }
+            ?? (dayOffset == 0 ? latest.map { $0.readAt().wTime } : (dayValue == nil ? nil : tr("Day average")))
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
                 dayBar.frame(maxWidth: .infinity).padding(.top, 2)
 
-                StressDial(value: value, caption: dayOffset == 0 ? latest.map { $0.readAt().wTime } : (value == nil ? nil : tr("Day average")),
-                           personal: personal)
+                StressDial(value: value, caption: caption, personal: personal)
                     .frame(maxWidth: .infinity).padding(.top, 22)
 
                 if insights.baseline.lnRMSSD == nil {
@@ -206,7 +210,7 @@ struct StressView: View {
                                 : "Stress appears while you wear the band. It's measured only when you are still.")
                         .padding(.horizontal, 8).padding(.top, 16)
                 } else if let span, span.points.contains(where: { $0.value != nil }) {
-                    StressDayChart(span: span, now: dayOffset == 0 ? .now : nil)
+                    StressDayChart(span: span, now: dayOffset == 0 ? .now : nil, picked: $picked)
                         .frame(height: 190).padding(.top, 28)
                         .overlay(alignment: .bottomTrailing) {
                             Button { zoom = true } label: {
@@ -222,7 +226,7 @@ struct StressView: View {
                 } else if loading {
                     ProgressView().frame(maxWidth: .infinity, minHeight: 190).padding(.top, 28)
                 } else {
-                    PendingNote(text: "A point every 5 minutes while you're still and wearing the band.")
+                    PendingNote(text: "A reading every minute while you're wearing the band.")
                         .padding(.horizontal, 8).padding(.top, 16)
                 }
 
@@ -502,6 +506,11 @@ private struct StressDayChart: View {
     let span: StressSpan
     /// The current time, for the dashed "now" line; nil on an earlier day.
     let now: Date?
+    /// The minute under your finger (press, then slide), nil when you let go.
+    @Binding var picked: StressPoint?
+    /// Show the picked reading over the line (the zoomed chart, which has no dial).
+    var readout = false
+    @State private var scrubX: CGFloat?
 
     var body: some View {
         VStack(spacing: 8) {
@@ -535,11 +544,24 @@ private struct StressDayChart: View {
                         }
                     }
                     .stroke(StressColors.line, style: StrokeStyle(lineWidth: 1.6, lineJoin: .round))
-                    if let now {
+                    .opacity(picked == nil ? 1 : 0.35)
+                    if let p = picked, let v = p.value {
+                        ScrubMarker(x: x(p.time), y: y(v), top: top, bottom: top + h, color: StressColors.of(v),
+                                    value: readout ? Fmt.decimal(v) : nil, detail: readout ? p.readAt().wTime : nil,
+                                    width: g.size.width)
+                    } else if let now {
                         Path { p in p.move(to: CGPoint(x: x(now), y: top)); p.addLine(to: CGPoint(x: x(now), y: top + h)) }
                             .stroke(Palette.textPrimary.opacity(0.8), style: StrokeStyle(lineWidth: 1, dash: [3, 3]))
                         Circle().fill(Palette.textPrimary).frame(width: 6, height: 6).position(x: x(now), y: top + h)
                     }
+                }
+                .scrubbing($scrubX)
+                .onChange(of: scrubX) { _, sx in
+                    guard let sx else { picked = nil; return }
+                    let valued = span.points.filter { $0.value != nil }
+                    let i = nearestIndex(valued.count, to: sx) { x(valued[$0].time) }
+                    let next = i.map { valued[$0] }
+                    if next != picked { picked = next }
                 }
             }
             HStack {
@@ -564,11 +586,13 @@ private struct StressZoomSheet: View {
     let span: StressSpan
     let now: Date?
     @Environment(\.dismiss) private var dismiss
+    @State private var picked: StressPoint?
 
     var body: some View {
         NavigationStack {
             ScrollView(.horizontal) {
-                StressDayChart(span: span, now: now).frame(width: 1100, height: 300).padding(16)
+                StressDayChart(span: span, now: now, picked: $picked, readout: true).frame(width: 1100, height: 300)
+                    .padding(.horizontal, 16).padding(.top, 60).padding(.bottom, 16)
             }
             .defaultScrollAnchor(.trailing)
             .environment(\.layoutDirection, .leftToRight)
@@ -881,6 +905,10 @@ private struct StressShareChart: View {
                             .fixedSize().position(x: cx, y: h + 16)
                     }
                 }
+                ScrubLayer(count: min(days.count, levels.count),
+                           point: { i in levels[i].total > 0 ? CGPoint(x: left + colW * (CGFloat(i) + 0.5), y: 0) : nil },
+                           readout: { i in (tr("%@ in high stress", Fmt.duration(minutes: levels[i].high)), days[i].start.scrubDay) },
+                           bottom: h, width: g.size.width, dot: false)
             }
         }
         .environment(\.layoutDirection, .leftToRight)

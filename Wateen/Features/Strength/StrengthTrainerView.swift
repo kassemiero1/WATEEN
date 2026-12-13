@@ -199,6 +199,7 @@ struct StrengthTemplateCard: View {
 
 struct StrengthProgressTab: View {
     @ObservedObject private var store = StrengthStore.shared
+    @State private var scrub: Date?
 
     var body: some View {
         let cal = Fmt.calendar
@@ -226,10 +227,19 @@ struct StrengthProgressTab: View {
                     Text("Finish a workout with weights and reps to see your weekly volume (weight × reps).")
                         .font(.w(15)).foregroundStyle(.wText2)
                 } else {
-                    Chart(weeks, id: \.week) { w in
-                        BarMark(x: .value("Week", w.week, unit: .weekOfYear), y: .value("kg", w.kg), width: .ratio(0.55))
-                            .foregroundStyle(Palette.activity).cornerRadius(3)
+                    let pickedWeek = scrub.flatMap { x in weeks.first { cal.dateInterval(of: .weekOfYear, for: x)?.start == $0.week } }
+                    Chart {
+                        ForEach(weeks, id: \.week) { w in
+                            BarMark(x: .value("Week", w.week, unit: .weekOfYear), y: .value("kg", w.kg), width: .ratio(0.55))
+                                .foregroundStyle(Palette.activity.opacity(pickedWeek == nil || pickedWeek?.week == w.week ? 1 : 0.35))
+                                .cornerRadius(3)
+                        }
+                        if let w = pickedWeek {
+                            DayScrubMark(day: w.week, unit: .weekOfYear, value: tr("%@ kg", Fmt.number(w.kg)),
+                                         detail: tr("Week of %@", Fmt.format(w.week, .dateTime.month(.abbreviated).day())))
+                        }
                     }
+                    .chartScrub($scrub)
                     .chartXAxis { AxisMarks(values: .stride(by: .weekOfYear, count: 2)) { _ in AxisValueLabel(format: .dateTime.day().month(.abbreviated)) } }
                     .frame(height: 170)
                     .accessibilityLabel(tr("Weekly volume"))

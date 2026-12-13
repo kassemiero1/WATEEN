@@ -256,8 +256,10 @@ struct MarkerRow: View {
 
 struct LabMarkerView: View {
     let marker: LabMarker
+    @State private var scrub: Date?
     var body: some View {
         let points = LabStore.history(marker.name)
+        let picked = nearest(points, to: scrub) { $0.0 }
         Screen(title: marker.name, glow: .coach) {
             Card {
                 VStack(alignment: .leading, spacing: Spacing.s) {
@@ -271,8 +273,14 @@ struct LabMarkerView: View {
                                 LineMark(x: .value("Date", p.0), y: .value("Value", p.1)).foregroundStyle(Palette.ai)
                                 PointMark(x: .value("Date", p.0), y: .value("Value", p.1)).foregroundStyle(Palette.ai)
                             }
+                            if let p = picked {
+                                ScrubMark(x: p.0, y: p.1, color: Palette.ai, value: Fmt.decimal(p.1, 2) + " " + marker.unit,
+                                          detail: Fmt.date(p.0))
+                            }
                         }
-                        .frame(height: 180)
+                        .chartScrub($scrub)
+                        .padding(.top, 34)
+                        .frame(height: 214)
                         .environment(\.layoutDirection, .leftToRight)
                     } else {
                         PendingNote(text: "Add another report with this marker to see how it changes.")

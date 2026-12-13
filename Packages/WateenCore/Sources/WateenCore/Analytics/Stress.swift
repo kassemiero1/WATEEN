@@ -2,7 +2,8 @@ import Foundation
 
 // MARK: - Stress (0-3, estimate)
 //
-// Wateen's own open method. Every 5 minutes:
+// Wateen's own open method. Every minute, over the 5 minutes before it
+// (WHOOP's line has a reading every minute; 13 Dec 2026 recording):
 //   A = heart rate above your resting heart rate, in steps of 15 bpm
 //   B = drop of ln RMSSD below your sleeping baseline, in steps of 0.5
 //       (0.5 on the log scale is about 40 % lower RMSSD)
@@ -16,7 +17,7 @@ import Foundation
 // Bands: 0-0.9 low, 1-1.9 medium, 2-3 high.
 
 public struct StressPoint: Hashable, Sendable, Identifiable {
-    /// Start of the 5-minute window.
+    /// The minute this reading belongs to (scored over the 5 minutes ending with it).
     public let time: Date
     /// nil without enough heart-rate data.
     public let value: Double?
@@ -24,8 +25,8 @@ public struct StressPoint: Hashable, Sendable, Identifiable {
     public let active: Bool
     public var id: Date { time }
     public init(time: Date, value: Double?, active: Bool) { self.time = time; self.value = value; self.active = active }
-    /// When the reading was taken: the window's end, or now while it is still filling.
-    public func readAt(now: Date = .now) -> Date { min(now, time.addingTimeInterval(StressMonitor.window)) }
+    /// When the reading was taken: the minute's end, or now while it is still filling.
+    public func readAt(now: Date = .now) -> Date { min(now, time.addingTimeInterval(StressMonitor.step)) }
 }
 
 public struct StressDay: Sendable, Equatable {
@@ -33,14 +34,17 @@ public struct StressDay: Sendable, Equatable {
     public init(points: [StressPoint]) { self.points = points }
     public var latest: StressPoint? { points.last { $0.value != nil } }
     /// Minutes with stress 2 or more.
-    public var highMinutes: Double { Double(points.filter { ($0.value ?? 0) >= 2 }.count) * StressMonitor.window / 60 }
-    public var mediumMinutes: Double { Double(points.filter { ($0.value ?? 0) >= 1 && ($0.value ?? 0) < 2 }.count) * StressMonitor.window / 60 }
-    public var lowMinutes: Double { Double(points.filter { ($0.value.map { $0 < 1 } ?? false) }.count) * StressMonitor.window / 60 }
+    public var highMinutes: Double { Double(points.filter { ($0.value ?? 0) >= 2 }.count) * StressMonitor.step / 60 }
+    public var mediumMinutes: Double { Double(points.filter { ($0.value ?? 0) >= 1 && ($0.value ?? 0) < 2 }.count) * StressMonitor.step / 60 }
+    public var lowMinutes: Double { Double(points.filter { ($0.value.map { $0 < 1 } ?? false) }.count) * StressMonitor.step / 60 }
     public var average: Double? { Stats.mean(points.compactMap(\.value)) }
 }
 
 public enum StressMonitor {
+    /// Each reading looks back this far.
     public static let window: TimeInterval = 300
+    /// A reading every minute.
+    public static let step: TimeInterval = 60
 
     public enum Level: String, Sendable { case low, medium, high }
     public static func level(_ v: Double) -> Level { v >= 2 ? .high : v >= 1 ? .medium : .low }
@@ -51,12 +55,18 @@ public enum StressMonitor {
         return min(3, 0.75 * a + 0.75 * b)
     }
 
-    /// Points for every 5-minute window in `epochs` (skip sleep: pass waking epochs only).
+    /// Points for every minute with data in `epochs` (skip sleep: pass waking epochs only).
+    /// Each minute is scored over the 5 minutes ending with it.
     public static func day(_ epochs: [Epoch], restingHR: Double, baselineLnRMSSD: Double) -> StressDay {
         let sorted = epochs.sorted { $0.start < $1.start }
-        let groups = Dictionary(grouping: sorted) { Date(timeIntervalSince1970: ($0.start.timeIntervalSince1970 / window).rounded(.down) * window) }
-        let points = groups.keys.sorted().map { t -> StressPoint in
-            let g = groups[t]!
+        let minutes = Set(sorted.map { ($0.start.timeIntervalSince1970 / step).rounded(.down) * step }).sorted()
+        var lo = 0, hi = 0
+        let points = minutes.map { m -> StressPoint in
+            let end = m + step, start = end - window
+            while lo < sorted.count, sorted[lo].start.timeIntervalSince1970 < start { lo += 1 }
+            while hi < sorted.count, sorted[hi].start.timeIntervalSince1970 < end { hi += 1 }
+            let g = sorted[lo..<max(lo, hi)]
+            let t = Date(timeIntervalSince1970: m)
             let moving = g.contains { ($0.movement ?? 0) > SleepAnalyzer.movementThreshold * 3 } || g.map(\.steps).reduce(0, +) > 30
             let hrs = g.compactMap(\.bpm)
             guard hrs.count >= 4, let hr = Stats.mean(hrs) else { return StressPoint(time: t, value: nil, active: moving) }

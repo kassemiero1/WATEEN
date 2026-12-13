@@ -15852,12 +15852,12 @@
         }
       }
     },
-    "A point every 5 minutes while you're still and wearing the band.": {
+    "A reading every minute while you're wearing the band.": {
       "localizations": {
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "نقطة كل 5 دقايق وأنت ساكن ولابس السوار."
+            "value": "قراءة كل دقيقة وأنت لابس السوار."
           }
         }
       }
