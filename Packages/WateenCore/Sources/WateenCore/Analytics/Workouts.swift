@@ -78,7 +78,7 @@ public enum WorkoutDetector {
             let steps = bout.reduce(0) { $0 + $1.steps }
             let s = StrainScore(epochs: bout, restingHR: restingHR, age: age, female: female, zones: zones)
             return DetectedWorkout(start: bout.first!.start, end: bout.last!.start.addingTimeInterval(Epoch.length),
-                                   avgHR: avg, maxHR: hrs.max() ?? 0,
+                                   avgHR: Epoch.averageHR(bout) ?? avg, maxHR: bout.compactMap(\.topBPM).max() ?? 0,
                                    strain: s.strain, stepsPerMinute: steps > 0 ? Double(steps) / mins : nil)
         }
     }

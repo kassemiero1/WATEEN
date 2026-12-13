@@ -204,8 +204,8 @@ public enum Bakeoff {
                                     note: "Base need + 0.05 h per strain point over 10 + a third of the last 3 nights' shortfall (max 1.5 h).")
     static let ownDebt = MethodInfo(id: "debt.wateen.1", name: "Wateen", version: "1",
                                     note: "The part of need that comes from the last 3 nights' shortfall (a third of it, max 1.5 h).")
-    static let ownDayHR = MethodInfo(id: "dayhr.wateen.1", name: "Wateen", version: "1", note: "Over every worn epoch of the wake day.")
-    static let ownWorkoutHR = MethodInfo(id: "wohr.wateen.1", name: "Wateen", version: "1", note: "Over Whoop's workout window.")
+    static let ownDayHR = MethodInfo(id: "dayhr.wateen.1", name: "Wateen", version: "2", note: "Over every worn epoch of the wake day: beats / time for the average, highest single reading for max.")
+    static let ownWorkoutHR = MethodInfo(id: "wohr.wateen.1", name: "Wateen", version: "2", note: "Over Whoop's workout window: beats / time for the average, highest single reading for max.")
     static let ownZones = MethodInfo(id: "zones.wateen.1", name: "Wateen", version: "1",
                                      note: "Minutes at 50-60 ... 90-100 % of HR max, compared zone by zone; the number is the total minutes apart, so lower is better.")
     static let ownDetect = MethodInfo(id: "detect.wateen.1", name: "Wateen", version: "1",
@@ -249,7 +249,7 @@ public enum Bakeoff {
             func r(_ m: BakeoffMetric) -> Double? { ref?.values[m] }
 
             // Sleep need and debt (Wateen's), from the nights and strain before tonight.
-            let debtHours = min(1.5, 0.33 * pastNights.suffix(3).map { max(0, needHours - $0.asleepMinutes / 60) }.reduce(0, +))
+            let debtHours = SleepDebt.hours(nights: pastNights, needHours: needHours)
             let need = SleepNeed.hours(base: needHours, strain: lastStrain, recentNights: pastNights)
             add(.sleepNeed, day, r(.sleepNeed), [ownNeed.id: need * 60])
             add(.sleepDebt, day, r(.sleepDebt), [ownDebt.id: debtHours * 60])
@@ -293,8 +293,10 @@ public enum Bakeoff {
                 add(.skinTemp, day, r(.skinTemp), each(TempMethods.all))
 
                 if let hrv = b.rmssd, let rhr = b.restingHR {
+                    let perf = SleepScore(night: b, previous: Array(pastNights.suffix(4)), needHours: need).score.map(Double.init)
                     let input = RecoveryInput(hrv: hrv, restingHR: rhr, asleepHours: b.asleepMinutes / 60,
-                                              efficiency: b.efficiency, skinTemp: b.skinTemp)
+                                              efficiency: b.efficiency, skinTemp: b.skinTemp,
+                                              respiratoryRate: b.respiratoryRate, sleepPerformance: perf)
                     var rec: [String: Double] = [:]
                     for (info, fn) in RecoveryMethods.all { if let x = fn(input, recInputs, needHours) { rec[info.id] = x } }
                     add(.recovery, day, r(.recovery), rec)
@@ -314,9 +316,8 @@ public enum Bakeoff {
             for (info, fn) in CalorieMethods.all { if let x = fn(n.dayEpochs, dayMinutes, rest, profile) { kc[info.id] = x } }
             add(.strain, day, r(.strain), st)
             add(.calories, day, r(.calories), kc)
-            let bpms = worn.compactMap(\.bpm)
-            add(.dayAvgHR, day, r(.dayAvgHR), Stats.mean(bpms).map { [ownDayHR.id: $0] } ?? [:])
-            add(.dayMaxHR, day, r(.dayMaxHR), bpms.max().map { [ownDayHR.id: $0] } ?? [:])
+            add(.dayAvgHR, day, r(.dayAvgHR), Epoch.averageHR(worn).map { [ownDayHR.id: $0] } ?? [:])
+            add(.dayMaxHR, day, r(.dayMaxHR), worn.compactMap(\.topBPM).max().map { [ownDayHR.id: $0] } ?? [:])
             lastStrain = st[StrainMethods.all[0].0.id]
 
             // Workouts: Whoop's list for the day, each scored over its own window.
@@ -337,9 +338,8 @@ public enum Bakeoff {
                 }
                 add(.workoutStrain, wo.start, wo.strain, s, label: label)
                 add(.workoutCalories, wo.start, wo.kcal, k, label: label)
-                let hr = ep.compactMap(\.bpm)
-                add(.workoutAvgHR, wo.start, wo.avgHR, Stats.mean(hr).map { [ownWorkoutHR.id: $0] } ?? [:], label: label)
-                add(.workoutMaxHR, wo.start, wo.maxHR, hr.max().map { [ownWorkoutHR.id: $0] } ?? [:], label: label)
+                add(.workoutAvgHR, wo.start, wo.avgHR, Epoch.averageHR(ep).map { [ownWorkoutHR.id: $0] } ?? [:], label: label)
+                add(.workoutMaxHR, wo.start, wo.maxHR, ep.compactMap(\.topBPM).max().map { [ownWorkoutHR.id: $0] } ?? [:], label: label)
                 if let z = wo.zoneMinutes {
                     let ours = StrainScore(epochs: ep, restingHR: rest, age: profile.age, female: profile.female).zoneMinutes
                     let apart = zip(ours, z).map { abs($0 - $1) }.reduce(0, +)
@@ -550,9 +550,12 @@ public struct BakeoffChoice: Codable, Hashable, Sendable {
               let hrv = night.rmssd, let rhr = night.restingHR else { return base }
         let inputs: [RecoveryInput] = history.compactMap { h in
             guard let v = h.rmssd, let r = h.restingHR, !h.lowQuality else { return nil }
-            return RecoveryInput(hrv: v, restingHR: r, asleepHours: h.asleepMinutes / 60, efficiency: h.efficiency, skinTemp: h.skinTemp)
+            return RecoveryInput(hrv: v, restingHR: r, asleepHours: h.asleepMinutes / 60, efficiency: h.efficiency, skinTemp: h.skinTemp,
+                                 respiratoryRate: h.respiratoryRate)
         }
-        let t = RecoveryInput(hrv: hrv, restingHR: rhr, asleepHours: night.asleepMinutes / 60, efficiency: night.efficiency, skinTemp: night.skinTemp)
+        let perf = SleepScore(night: night, previous: Array(history.suffix(4)), needHours: needHours).score.map(Double.init)
+        let t = RecoveryInput(hrv: hrv, restingHR: rhr, asleepHours: night.asleepMinutes / 60, efficiency: night.efficiency, skinTemp: night.skinTemp,
+                              respiratoryRate: night.respiratoryRate, sleepPerformance: perf)
         guard let s = adjust(.recovery, Self.mean(fns.map { $0(t, inputs, needHours) })) else { return base }
         return base.overriding(score: Int(s.rounded()))
     }
