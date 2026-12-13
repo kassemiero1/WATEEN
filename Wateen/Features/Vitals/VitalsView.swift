@@ -1,12 +1,18 @@
 import SwiftUI
 import WateenCore
 
-/// One vital with its personal range (mean ± 2 SD of the last 30 good nights, 7+ needed).
+/// One vital with its personal ranges from the last 30 good nights (7+ needed).
 struct Vital: Identifiable {
     let metric: TrendMetric
     let latest: Double?
+    /// WHOOP's range: the middle half of your nights (25th to 75th percentile, last
+    /// night included). Checked against Mazen's Whoop export of 13 Dec 2026: it gives
+    /// WHOOP's own 63 - 67 bpm, 48 - 59 ms and 17.6 rpm exactly.
     let low: Double?
     let high: Double?
+    /// Your average ± 2 SD: a night outside it is unusual, not just a little off.
+    var wideLow: Double? = nil
+    var wideHigh: Double? = nil
     let measured: Bool
     var id: String { metric.rawValue }
 
@@ -17,15 +23,28 @@ struct Vital: Identifiable {
         return latest > high ? .above : latest < low ? .below : .inRange
     }
 
+    /// Higher is the worse side for resting heart rate, breathing and skin temperature; lower for HRV.
+    var worseIsHigh: Bool { metric != .hrv }
+
+    /// Outside the range on the worse side. WHOOP shows the other side with a green tick.
+    var concern: Bool { status == (worseIsHigh ? .above : .below) }
+
+    /// Outside your average ± 2 SD on the worse side.
+    var unusual: Bool {
+        guard let latest, let wideLow, let wideHigh else { return false }
+        return worseIsHigh ? latest > wideHigh : latest < wideLow
+    }
+
     static func make(_ m: TrendMetric, measured: Bool = true) -> Vital {
         let s = TrendData.series(m, days: 30).filter { !$0.imported }
         let values = s.map(\.value)
         let latest = s.last.flatMap { Fmt.calendar.isDate($0.day, inSameDayAs: .now) || Fmt.calendar.isDateInYesterday($0.day) ? $0.value : nil }
-        guard values.count >= 7, let mean = Stats.mean(values), let sd = Stats.sd(values) else {
+        guard values.count >= 7, let mean = Stats.mean(values), let sd = Stats.sd(values),
+              let lo = Stats.percentile(values, 25), let hi = Stats.percentile(values, 75) else {
             return Vital(metric: m, latest: latest, low: nil, high: nil, measured: measured)
         }
         let spread = max(2 * sd, m == .skinTemp ? 0.3 : m == .respiratoryRate ? 0.8 : 0)
-        return Vital(metric: m, latest: latest, low: mean - spread, high: mean + spread, measured: measured)
+        return Vital(metric: m, latest: latest, low: lo, high: hi, wideLow: mean - spread, wideHigh: mean + spread, measured: measured)
     }
 }
 
@@ -38,11 +57,13 @@ struct VitalsView: View {
     @ObservedObject private var insights = BandInsights.shared
     @State private var vitals: [Vital] = []
     @State private var spo2: Double?
+    @State private var spo2Day: Date?
     @State private var reportURL: URL?
     @State private var beats: [Double] = []
     @State private var nights = 0
     @State private var open: MonitorTile.Model?
     @State private var trend: TrendMetric?
+    @Environment(\.layoutDirection) private var dir
 
     var body: some View {
         ScrollView {
@@ -79,7 +100,7 @@ struct VitalsView: View {
 
                 // Wateen's own cards, below WHOOP's.
                 VStack(alignment: .leading, spacing: 12) {
-                    let flagged = vitals.filter { $0.status == .above || $0.status == .below }
+                    let flagged = vitals.filter(\.unusual)
                     if flagged.count >= 2 {
                         AICard(title: "Worth a look") {
                             HStack(alignment: .firstTextBaseline, spacing: Spacing.xs) {
@@ -114,7 +135,10 @@ struct VitalsView: View {
         .pageCoach(.vitals)
         .task {
             vitals = [.respiratoryRate, .restingHR, .hrv, .skinTemp].map { Vital.make($0, measured: $0 != .respiratoryRate) }
-            spo2 = BandStore.shared.savedImport()?.days.sorted { $0.cycleStart < $1.cycleStart }.last { $0.spo2 != nil }?.spo2
+            let last = BandStore.shared.savedImport()?.days.sorted { $0.cycleStart < $1.cycleStart }.last { $0.spo2 != nil }
+            spo2 = last?.spo2
+            // The morning the reading belongs to, as WHOOP dates it.
+            spo2Day = last.map { $0.wakeOnset ?? $0.cycleStart.addingTimeInterval(86400) }
             nights = min(7, TrendData.series(.restingHR, days: 30).filter { !$0.imported }.count)
             if let b = band.liveBPM { beats = [Double(b)] }
         }
@@ -129,8 +153,19 @@ struct VitalsView: View {
 
     private var zone: Int? { band.liveBPM.flatMap { b in insights.zones?.zone(for: Double(b)) } }
 
+    /// WHOOP (13 Dec): the live line runs the width of the page behind the reading,
+    /// starting just after the number and fading in from that side.
     private var heartRate: some View {
-        HStack(alignment: .top, spacing: 0) {
+        ZStack(alignment: .topLeading) {
+            LiveLine(values: beats)
+                .frame(maxWidth: .infinity, minHeight: 120, maxHeight: 120)
+                .padding(.leading, 64).padding(.top, 8)
+                .mask {
+                    LinearGradient(stops: [.init(color: .clear, location: 0), .init(color: .black, location: 0.32), .init(color: .black, location: 1)],
+                                   startPoint: dir == .rightToLeft ? .trailing : .leading,
+                                   endPoint: dir == .rightToLeft ? .leading : .trailing)
+                }
+                .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 0) {
                 Text("Heart rate").homeCaps(12.5)
                 Image(systemName: "heart.fill").font(.w(19)).foregroundStyle(Color(hex: 0x3D8FE0))
@@ -152,12 +187,8 @@ struct VitalsView: View {
                 .padding(.top, 7)
             }
             .accessibilityElement(children: .combine)
-            Spacer(minLength: 12)
-            LiveLine(values: beats)
-                .frame(maxWidth: .infinity, minHeight: 120, maxHeight: 120)
-                .padding(.top, 8)
-                .accessibilityHidden(true)
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.horizontal, 24).padding(.top, 10).padding(.bottom, 16)
         .background { GridBackdrop() }
     }
@@ -195,84 +226,162 @@ struct VitalsView: View {
     private var tiles: [MonitorTile.Model] {
         func v(_ m: TrendMetric) -> Vital? { vitals.first { $0.metric == m } }
         return [
-            .init(metric: "Respiratory rate", symbol: "lungs", vital: v(.respiratoryRate), number: v(.respiratoryRate)?.latest.map { Fmt.decimal($0) }, unit: tr("rpm")),
-            .init(metric: "Blood oxygen (SpO₂)", symbol: "drop", vital: nil, number: spo2.map { "\(Int($0.rounded()))".displayDigits }, unit: "%"),
-            .init(metric: "RHR", symbol: "heart", vital: v(.restingHR), number: v(.restingHR)?.latest.map { "\(Int($0.rounded()))".displayDigits }, unit: tr("bpm")),
-            .init(metric: "HRV", symbol: "waveform.path.ecg", vital: v(.hrv), number: v(.hrv)?.latest.map { "\(Int($0.rounded()))".displayDigits }, unit: tr("ms")),
-            .init(metric: "Skin temp (from baseline)", symbol: "thermometer.medium", vital: v(.skinTemp), number: v(.skinTemp)?.latest.map { Fmt.signed($0) }, unit: "°"),
+            .init(metric: "Respiratory rate", symbol: .lungs, vital: v(.respiratoryRate), number: v(.respiratoryRate)?.latest.map { Fmt.decimal($0) }, unit: tr("rpm")),
+            .init(metric: "Blood oxygen (SpO₂)", symbol: .oxygen, vital: nil, number: spo2.map { "\(Int($0.rounded()))".displayDigits }, unit: "%",
+                  spo2: spo2, spo2Day: spo2Day),
+            .init(metric: "RHR", symbol: .restingHeart, vital: v(.restingHR), number: v(.restingHR)?.latest.map { "\(Int($0.rounded()))".displayDigits }, unit: tr("bpm")),
+            .init(metric: "HRV", symbol: .hrv, vital: v(.hrv), number: v(.hrv)?.latest.map { "\(Int($0.rounded()))".displayDigits }, unit: tr("ms")),
+            .init(metric: "Skin temp (from baseline)", symbol: .thermometer, vital: v(.skinTemp), number: v(.skinTemp)?.latest.map { Fmt.signed($0) }, unit: "°C"),
         ]
     }
 }
 
-/// One Health Monitor tile: icon and caps title, big value with a small unit, range chip.
+/// One Health Monitor tile, as WHOOP's (Mazen's screenshot, 13 Dec): icon and caps
+/// title, big value with a small unit, and a tinted chip that says where last night
+/// sat against your range: "✓ within 63 - 67", "✓ low < 17.6", "! high > 67".
 struct MonitorTile: View {
     struct Model: Identifiable {
         var id: String { metric }
         let metric: String
-        let symbol: String
+        let symbol: VitalGlyph.Kind
         let vital: Vital?
         let number: String?
         let unit: String
+        var spo2: Double? = nil
+        var spo2Day: Date? = nil
     }
     let tile: Model
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             HStack(alignment: .top, spacing: 12) {
-                Image(systemName: tile.symbol).font(.w(15)).foregroundStyle(.wText2).frame(width: 20)
+                VitalGlyph(kind: tile.symbol).frame(width: 24, height: 20).foregroundStyle(.wText2)
                 Text(tr(tile.metric)).homeCaps(10.3).fixedSize(horizontal: false, vertical: true)
             }
             Spacer(minLength: 10)
-            HStack(alignment: .firstTextBaseline, spacing: 6) {
+            HStack(alignment: .firstTextBaseline, spacing: 4) {
                 Text(tile.number ?? "--").font(.wNum(34, .bold)).monospacedDigit()
                     .foregroundStyle(.wText)
-                if tile.number != nil { Text(tile.unit).font(.w(17)).foregroundStyle(.wText) }
-                if tile.vital?.measured == false { ClaimChip(kind: .estimate) }
+                if tile.number != nil { Text(tile.unit).font(.w(15)).foregroundStyle(.wText) }
+                if let d = tile.spo2Day, tile.number != nil {
+                    Text(d.wFormatted(.dateTime.day().month(.abbreviated)))
+                        .font(.w(11)).foregroundStyle(.wText3).padding(.leading, 4)
+                }
             }
             .lineLimit(1).minimumScaleFactor(0.6)
             .environment(\.layoutDirection, .leftToRight)
             Spacer(minLength: 8)
-            HStack(spacing: 8) {
-                Circle().fill(dot).frame(width: 7, height: 7)
-                Text(tr(chip)).font(.w(12, .semibold)).foregroundStyle(.wText)
-            }
-            .padding(.horizontal, 8).frame(height: 22)
-            .background(Palette.textPrimary.opacity(0.08), in: RoundedRectangle(cornerRadius: 5, style: .continuous))
+            RangeChip(tile: tile)
         }
         .padding(.horizontal, 12).padding(.top, 16).padding(.bottom, 12)
         .frame(maxWidth: .infinity, minHeight: 127, alignment: .topLeading)
         .background(WCardFill(), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
         .accessibilityElement(children: .combine)
-        .accessibilityValue(range)
     }
+}
 
-    private var chip: String { tile.chip }
-    private var dot: Color { tile.dot }
-    private var range: String { tile.range }
+/// WHOOP's chip: tinted green with a tick when last night is fine, yellow with "!" on the
+/// worse side of your range, grey while the range is still being learned.
+struct RangeChip: View {
+    let tile: MonitorTile.Model
+
+    var body: some View {
+        let tone = tile.tone
+        HStack(spacing: 6) {
+            if let mark = tone.mark {
+                Image(systemName: mark).font(.w(10.5, .bold)).foregroundStyle(tone.color)
+            } else {
+                Circle().fill(Palette.textPrimary).frame(width: 7, height: 7)
+            }
+            Text(tile.chip).font(.w(13, .semibold)).foregroundStyle(tone.mark == nil ? Color.wText : tone.color)
+                .lineLimit(1).minimumScaleFactor(0.8)
+        }
+        .padding(.horizontal, 8).frame(height: 24)
+        .background(tone.mark == nil ? Palette.textPrimary.opacity(0.08) : tone.color.opacity(0.16),
+                    in: RoundedRectangle(cornerRadius: 5, style: .continuous))
+    }
 }
 
 extension MonitorTile.Model {
+    struct Tone { let color: Color; let mark: String? }
+
+    var tone: Tone {
+        if let v = vital {
+            switch v.status {
+            case .calibrating, .none: return Tone(color: Palette.textPrimary, mark: nil)
+            default: return v.concern ? Tone(color: Palette.caution, mark: "exclamationmark") : Tone(color: Palette.recoveryHigh, mark: "checkmark")
+            }
+        }
+        guard let spo2 else { return Tone(color: Palette.textPrimary, mark: nil) }
+        return spo2 < 90 ? Tone(color: Palette.caution, mark: "exclamationmark") : Tone(color: Palette.recoveryHigh, mark: "checkmark")
+    }
+
+    /// The chip's words, already translated. Ranges sit in a left-to-right run so
+    /// "63 - 67" keeps its order in Arabic.
     var chip: String {
-        guard let v = vital else { return number == nil ? "Not from the band" : "From Whoop" }
-        switch v.status {
-        case .inRange: return "Within range"
-        case .above: return "Above range"
-        case .below: return "Below range"
-        case .calibrating, .none: return "Calibrating range"
+        if let v = vital {
+            switch v.status {
+            case .inRange: return tr("within %@", range)
+            case .above: return tr("high > %@", ltr(num(v.high)))
+            case .below: return tr("low < %@", ltr(num(v.low)))
+            case .calibrating, .none: return tr("Calibrating range")
+            }
         }
+        guard let spo2 else { return tr("Not from the band") }
+        let normal = ltr("95% - 100%".displayDigits)
+        return spo2 >= 95 ? tr("within %@", normal) : spo2 >= 90 ? tr("near %@", normal) : tr("low < %@", ltr("90%".displayDigits))
     }
 
-    var dot: Color {
-        switch vital?.status {
-        case .some(.inRange): Palette.recoveryHigh
-        case .some(.above), .some(.below): Palette.caution
-        default: Palette.textPrimary
-        }
-    }
+    var dot: Color { tone.mark == nil ? Palette.textPrimary : tone.color }
 
+    /// "63 - 67" in the vital's own precision.
     var range: String {
-        guard let v = vital, let lo = v.low, let hi = v.high else { return "" }
-        return v.metric.format(lo) + " – " + v.metric.format(hi)
+        guard let v = vital, v.low != nil, v.high != nil else { return "" }
+        return ltr(num(v.low) + " - " + num(v.high))
+    }
+
+    private func num(_ x: Double?) -> String {
+        guard let x, let m = vital?.metric else { return "" }
+        switch m {
+        case .respiratoryRate: return Fmt.decimal(x)
+        case .skinTemp: return Fmt.signed(x)
+        default: return "\(Int(x.rounded()))".displayDigits
+        }
+    }
+
+    private func ltr(_ s: String) -> String { "\u{2066}" + s + "\u{2069}" }
+}
+
+/// WHOOP's line icons for the Health Monitor: lungs, a drop with bubbles, a heart with
+/// a down arrow, a heart-rate wave, a thermometer.
+struct VitalGlyph: View {
+    enum Kind { case lungs, oxygen, restingHeart, hrv, thermometer }
+    let kind: Kind
+    var size: CGFloat = 15
+    private var k: CGFloat { size / 15 }
+
+    var body: some View {
+        Group {
+            switch kind {
+            case .lungs: Image(systemName: "lungs").font(.w(size))
+            case .oxygen:
+                // A drop with two small bubbles above its right shoulder.
+                HStack(alignment: .bottom, spacing: 0) {
+                    Image(systemName: "drop").font(.w(size))
+                    VStack(alignment: .leading, spacing: 1 * k) {
+                        Circle().stroke(lineWidth: 1.1 * k).frame(width: 4.5 * k, height: 4.5 * k).offset(x: 1 * k)
+                        Circle().stroke(lineWidth: 1.1 * k).frame(width: 3 * k, height: 3 * k).offset(x: -1.5 * k)
+                    }
+                    .padding(.bottom, 9 * k)
+                }
+            case .restingHeart: Image(systemName: "arrow.down.heart").font(.w(size))
+            case .hrv: Image(systemName: "waveform.path.ecg").font(.w(size))
+            case .thermometer: Image(systemName: "thermometer.medium").font(.w(size))
+            }
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
+        .environment(\.layoutDirection, .leftToRight)
+        .accessibilityHidden(true)
     }
 }
 
@@ -290,7 +399,7 @@ private struct VitalInfoCard: View {
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 0) {
                 HStack(alignment: .top) {
-                    Image(systemName: tile.symbol).font(.w(28, .light)).foregroundStyle(.wText2)
+                    VitalGlyph(kind: tile.symbol, size: 26).frame(width: 40, height: 34).foregroundStyle(.wText2)
                         .padding(.top, 24)
                     Spacer()
                     Button(action: close) {
@@ -302,12 +411,23 @@ private struct VitalInfoCard: View {
                     .padding(.trailing, -12)
                 }
                 HStack(alignment: .top, spacing: 10) {
-                    Circle().fill(tile.dot).frame(width: 6, height: 6)
-                        .frame(width: 22, height: 22)
-                        .background(Palette.textPrimary.opacity(0.1), in: RoundedRectangle(cornerRadius: 5))
+                    let tone = tile.tone
+                    Group {
+                        if let mark = tone.mark {
+                            Image(systemName: mark).font(.w(10, .bold)).foregroundStyle(tone.color)
+                        } else {
+                            Circle().fill(Palette.textPrimary).frame(width: 6, height: 6)
+                        }
+                    }
+                    .frame(width: 22, height: 22)
+                    .background(tone.mark == nil ? Palette.textPrimary.opacity(0.1) : tone.color.opacity(0.16), in: RoundedRectangle(cornerRadius: 5))
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(tr(tile.metric)).homeCaps(12)
-                        Text(tr(tile.chip)).homeCaps(12, color: Palette.textSecondary)
+                        HStack(spacing: 8) {
+                            Text(tr(tile.metric)).homeCaps(12)
+                            // Breathing is worked out, not measured: the tag lives here, off the tile (WHOOP has none there).
+                            if tile.vital?.measured == false { ClaimChip(kind: .estimate) }
+                        }
+                        Text(tile.chip).homeCaps(12, color: Palette.textSecondary)
                     }
                 }
                 .padding(.top, 14)
@@ -353,7 +473,10 @@ private struct VitalInfoCard: View {
     }
 
     private var status: String {
-        guard let v = tile.vital else { return "" }
+        guard let v = tile.vital else {
+            guard let d = tile.spo2Day else { return "" }
+            return tr("From your Whoop export, %@. Most people sit at 95%% to 100%%.", Fmt.longDate(d))
+        }
         switch v.status {
         case .calibrating, .none: return tr("Your range is learned after 7 nights with the band in the last 30 days. Then each morning shows whether last night was below, within or above it.")
         case .inRange: return tr("Last night was within your usual range (%@).", tile.range)
@@ -462,7 +585,7 @@ private struct ReportPage: View {
             line("Recovery", Stats.mean(rec).map { Fmt.percent($0) }, rec.count)
             line("Strain", Stats.mean(strain).map { Fmt.decimal($0) }, strain.count)
             Spacer()
-            Text("Ranges are this person's own average ± 2 standard deviations over the last 30 nights, not clinical reference ranges.")
+            Text("Ranges are the middle half of this person's last 30 nights, as Whoop shows them, not clinical reference ranges.")
                 .font(.w(.caption2)).foregroundColor(.gray)
         }
         .padding(40)

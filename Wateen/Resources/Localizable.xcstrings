@@ -32481,6 +32481,66 @@
           }
         }
       }
+    },
+    "within %@": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ضمن %@"
+          }
+        }
+      }
+    },
+    "high > %@": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أعلى من %@"
+          }
+        }
+      }
+    },
+    "low < %@": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أقل من %@"
+          }
+        }
+      }
+    },
+    "near %@": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "قريب من %@"
+          }
+        }
+      }
+    },
+    "From your Whoop export, %@. Most people sit at 95%% to 100%%.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "من بيانات Whoop اللي صدّرتها، %@. أغلب الناس بين 95%% و100%%."
+          }
+        }
+      }
+    },
+    "Ranges are the middle half of this person's last 30 nights, as Whoop shows them, not clinical reference ranges.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "المعدّلات هي النص الأوسط من آخر 30 ليلة لهالشخص، مثل ما يعرضها Whoop، مو معدّلات طبية مرجعية."
+          }
+        }
+      }
     }
   }
 }

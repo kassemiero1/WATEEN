@@ -205,7 +205,7 @@ struct HealthView: View {
                     VStack(spacing: 12) {
                         Image(systemName: Self.symbol(v.metric)).font(.w(24, .light)).foregroundStyle(.wText2)
                         Text(tr(Self.short(v.metric))).homeCaps(12.5)
-                        Circle().fill(Self.dot(v.status)).frame(width: 9, height: 9)
+                        Circle().fill(Self.dot(v)).frame(width: 9, height: 9)
                             .frame(width: 26, height: 26)
                             .background(Color(light: 0xE2E5E8, dark: 0x45494D), in: RoundedRectangle(cornerRadius: 6))
                     }
@@ -252,10 +252,11 @@ struct HealthView: View {
         default: ""
         }
     }
-    static func dot(_ s: Vital.Status) -> Color {
-        switch s {
+    /// Green unless last night sat on the worse side of your range, as WHOOP's chips.
+    static func dot(_ v: Vital) -> Color {
+        switch v.status {
         case .inRange: Palette.recoveryHigh
-        case .above, .below: Palette.caution
+        case .above, .below: v.concern ? Palette.caution : Palette.recoveryHigh
         case .calibrating, .none: Palette.textSecondary
         }
     }
