@@ -45,5 +45,9 @@ final class ResponsivenessTests: XCTestCase {
             for line in app.debugDescription.split(separator: "\n").prefix(80) { print("TREE: " + line) }
             XCTFail("Recovery didn't open from the notification")
         }
+        // WHOOP: a deeper page hides the tab pill; the page's own long Coach bar replaces the dock.
+        XCTAssertFalse(app.buttons["Nutrition"].exists, "The tab pill still shows on a deeper page")
+        app.navigationBars.buttons.element(boundBy: 0).tap()
+        XCTAssertTrue(app.buttons["Nutrition"].waitForExistence(timeout: 5), "The tab pill didn't come back on Today")
     }
 }

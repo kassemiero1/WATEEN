@@ -54,6 +54,18 @@ enum CoachPage: String, CaseIterable, Identifiable {
         }
     }
 
+    /// Questions offered when the Coach panel opens from this page.
+    var suggestions: [String] {
+        switch self {
+        case .today: ["How should I plan my day?", "Why is my recovery where it is?"]
+        case .recovery: ["What moved my recovery today?", "How can I recover better tonight?"]
+        case .sleep: ["How can I sleep better tonight?", "When should I go to bed?"]
+        case .strain: ["How hard should I train today?", "What counts toward my strain?"]
+        case .stress: ["How can I bring my stress down?", "What raised my stress today?"]
+        default: ["What stands out in my numbers?"]
+        }
+    }
+
     /// Explainer for a toolbar (i) button, on pages that don't have one inline.
     var toolbarInfo: MetricID? {
         switch self {
@@ -124,6 +136,7 @@ private struct PageCoachModifier: ViewModifier {
     @State private var open = false
     @State private var showTip = false
     @ObservedObject private var insights = BandInsights.shared
+    @Environment(\.dockTab) private var dockTab
 
     func body(content: Content) -> some View {
         content
@@ -134,6 +147,9 @@ private struct PageCoachModifier: ViewModifier {
                     CoachPill(text: page.teaser, compact: !page.longBar) { open = true }
                         .padding(.horizontal, Spacing.gutter)
                         .padding(.bottom, Spacing.xs)
+                        // The page brings its own Coach button: the dock steps aside on deeper pages.
+                        .onAppear { DockState.shared.bar(dockTab, 1) }
+                        .onDisappear { DockState.shared.bar(dockTab, -1) }
                 }
             }
             .overlay {
@@ -173,13 +189,7 @@ struct CoachPill: View {
         Button(action: action) {
             if compact {
                 // WHOOP's round button in the corner, with Wateen's ring.
-                WateenMarkView(size: 38, gradient: true)
-                    .frame(width: 64, height: 64)
-                    .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
-                    .overlay(RoundedRectangle(cornerRadius: 22, style: .continuous)
-                        .stroke(LinearGradient(colors: [Color.white.opacity(0.28), Color(hex: 0x8C82FF).opacity(0.25)],
-                                               startPoint: .topLeading, endPoint: .bottomTrailing), lineWidth: 1))
-                    .contentShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
+                CoachKey()
                     .frame(maxWidth: .infinity, alignment: .trailing)
                     .transition(.scale(scale: 0.6, anchor: .bottomTrailing).combined(with: .opacity))
             } else {
@@ -200,7 +210,7 @@ struct CoachPill: View {
                 .padding(.vertical, 10)
                 .frame(minHeight: 48)
                 .modifier(GlassCapsule())
-                .overlay(Capsule().strokeBorder(CategoryGradient.diagonal(CategoryGradient.ai).opacity(0.35), lineWidth: 1))
+                .aiGlow(Capsule())
                 .contentShape(Capsule())
                 .transition(.opacity)
             }
@@ -279,6 +289,7 @@ struct CoachSheet: View {
                 ScrollView {
                     VStack(alignment: .leading, spacing: Spacing.m) {
                         if connected {
+                            if messages.isEmpty { greeting }
                             ForEach(messages) { m in CoachBubble(message: m).id(m.id) }
                             if thinking {
                                 ThinkingRow().id("thinking")
@@ -334,8 +345,37 @@ struct CoachSheet: View {
             .onAppear(perform: start)
             .onChange(of: dictation.text) { _, t in if dictation.listening || !t.isEmpty { draft = t } }
         }
-        .presentationDetents([.medium, .large])
+        // WHOOP: opens part way up (about 60 %), drag or ask for the full height.
+        .presentationDetents([.fraction(0.62), .large])
         .presentationDragIndicator(.visible)
+        .presentationCornerRadius(28)
+    }
+
+    /// WHOOP's panel opening: a greeting by name, and questions to tap while the
+    /// first answer is on its way.
+    private var greeting: some View {
+        let first = (UserDefaults.standard.string(forKey: SettingsKey.name) ?? "").split(separator: " ").first.map(String.init)
+        let h = Fmt.calendar.component(.hour, from: .now)
+        let part = h < 12 ? "Good morning" : h < 17 ? "Good afternoon" : "Good evening"
+        return VStack(alignment: .leading, spacing: 14) {
+            Text(first.map { tr(part + ", %@", $0) } ?? tr(part))
+                .font(.w(26, .semibold)).foregroundStyle(.wText)
+            Text(verbatim: page.teaser.displayDigits).font(.w(15)).foregroundStyle(.wText2)
+                .fixedSize(horizontal: false, vertical: true)
+            if !thinking || replies.isEmpty {
+                VStack(alignment: .leading, spacing: 8) {
+                    ForEach(page.suggestions, id: \.self) { q in
+                        Button { send(tr(q)) } label: {
+                            Text(tr(q)).font(.w(14, .medium)).foregroundStyle(.wText)
+                                .padding(.horizontal, 14).padding(.vertical, 10)
+                                .background(Color(light: 0xE9EBED, dark: 0x2A2E31), in: Capsule())
+                        }
+                        .buttonStyle(.plain)
+                    }
+                }
+            }
+        }
+        .padding(.top, 4)
     }
 
     private var inputBar: some View {

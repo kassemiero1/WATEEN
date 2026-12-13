@@ -32061,6 +32061,106 @@
           }
         }
       }
+    },
+    "How should I plan my day?": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "كيف أرتّب يومي؟"
+          }
+        }
+      }
+    },
+    "Why is my recovery where it is?": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ليش تعافيّ بهذا المستوى؟"
+          }
+        }
+      }
+    },
+    "What moved my recovery today?": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "وش اللي أثّر على تعافيّ اليوم؟"
+          }
+        }
+      }
+    },
+    "How can I recover better tonight?": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "كيف أتعافى أحسن الليلة؟"
+          }
+        }
+      }
+    },
+    "How can I sleep better tonight?": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "كيف أنام أحسن الليلة؟"
+          }
+        }
+      }
+    },
+    "When should I go to bed?": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "متى أنام؟"
+          }
+        }
+      }
+    },
+    "What counts toward my strain?": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "وش اللي يُحسب في إجهادي؟"
+          }
+        }
+      }
+    },
+    "How can I bring my stress down?": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "كيف أخفف توتري؟"
+          }
+        }
+      }
+    },
+    "What raised my stress today?": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "وش اللي رفع توتري اليوم؟"
+          }
+        }
+      }
+    },
+    "What stands out in my numbers?": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "وش اللي يلفت في أرقامي؟"
+          }
+        }
+      }
     }
   }
 }

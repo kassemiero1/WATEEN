@@ -52,12 +52,14 @@ struct RootView: View {
     @AppStorage(SettingsKey.onboarded) private var onboarded = false
     @AppStorage(SettingsKey.appearance) private var appearance: Appearance = .automatic
     @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @AppStorage(SettingsKey.pendingBreathCheck) private var pendingBreathCheck = false
     @Environment(\.modelContext) private var modelContext
     @State private var coachOpen = false
     /// Today's pages, so a notification tap can open one (AppRouter).
     @State private var todayPath = NavigationPath()
     @ObservedObject private var router = AppRouter.shared
+    @ObservedObject private var dock = DockState.shared
     /// The last notification tap acted on, so each opens its page once.
     @State private var handledRoute: UUID?
 
@@ -65,20 +67,26 @@ struct RootView: View {
 
     var body: some View {
         ZStack {
-            NavigationStack(path: $todayPath) { TodayView() }
-                .modifier(TabRootStyle(visible: tab == .today))
+            NavigationStack(path: $todayPath) { TodayView().modifier(TabRootPresence(tab: .today)) }
+                .modifier(TabRootStyle(tab: .today, visible: tab == .today))
             tabRoot(.nutrition) { NutritionView() }
             tabRoot(.health) { HealthView() }
             tabRoot(.lab) { LabView() }
         }
         .safeAreaInset(edge: .bottom, spacing: 0) {
-            Dock(tab: Binding(get: { tab == .coach ? .today : tab }, set: { tab = $0 })) { coachOpen = true }
+            // WHOOP (recordings 11-43-05, 11-27-22): the tab pill shows only on the main pages.
+            // A deeper page keeps the round Coach button, or its own long Coach bar instead.
+            let shown = tab == .coach ? Tab.today : tab
+            let deep = dock.deep.contains(shown)
+            if !(deep && (dock.bars[shown] ?? 0) > 0) {
+                Dock(tab: Binding(get: { shown }, set: { tab = $0 }), showsTabs: !deep) { coachOpen = true }
+                    .transition(.opacity)
+            }
         }
+        .animation(reduceMotion ? nil : .easeOut(duration: 0.2), value: dock.deep)
         .environment(\.openCoach, OpenCoachAction { coachOpen = true })
-        .sheet(isPresented: $coachOpen) {
-            NavigationStack { CoachView() }
-                .presentationDragIndicator(.visible)
-        }
+        // WHOOP: the AI key opens a panel part way up; the full Coach is one tap inside it.
+        .sheet(isPresented: $coachOpen) { CoachSheet(page: .today) }
         .onAppear {
             if tab == .coach { tab = .today }
             // A tap that launched the app arrives before this view exists.
@@ -143,13 +151,14 @@ struct RootView: View {
 
     /// Every tab stays alive (keeps its scroll and pushed pages); only the chosen one shows.
     private func tabRoot<V: View>(_ t: Tab, @ViewBuilder _ content: () -> V) -> some View {
-        NavigationStack { content() }
-            .modifier(TabRootStyle(visible: tab == t))
+        NavigationStack { content().modifier(TabRootPresence(tab: t)) }
+            .modifier(TabRootStyle(tab: t, visible: tab == t))
     }
 }
 
 /// Only the chosen tab shows and takes touches; the others stay alive behind it.
 private struct TabRootStyle: ViewModifier {
+    let tab: RootView.Tab
     let visible: Bool
     func body(content: Content) -> some View {
         content
@@ -157,12 +166,50 @@ private struct TabRootStyle: ViewModifier {
             .allowsHitTesting(visible)
             .accessibilityHidden(!visible)
             .environment(\.tabVisible, visible)
+            .environment(\.dockTab, tab)
+    }
+}
+
+/// A tab's main page: when a page is pushed over it, the main page disappears and the
+/// tab counts as "deep" (the dock hides its tab pill). Switching tabs never fires this:
+/// hidden tabs stay on screen at zero opacity.
+private struct TabRootPresence: ViewModifier {
+    let tab: RootView.Tab
+    func body(content: Content) -> some View {
+        content
+            .onAppear { DockState.shared.deep.remove(tab) }
+            .onDisappear { DockState.shared.deep.insert(tab) }
+    }
+}
+
+/// What the dock needs to know about each tab's pages.
+@MainActor final class DockState: ObservableObject {
+    static let shared = DockState()
+    /// Tabs with a page pushed over their main page.
+    @Published var deep: Set<RootView.Tab> = []
+    /// Long Coach bars on screen per tab (pages that bring their own).
+    @Published var bars: [RootView.Tab: Int] = [:]
+
+    func bar(_ tab: RootView.Tab?, _ delta: Int) {
+        guard let tab else { return }
+        bars[tab] = max(0, (bars[tab] ?? 0) + delta)
+    }
+}
+
+private struct DockTabKey: EnvironmentKey { static let defaultValue: RootView.Tab? = nil }
+extension EnvironmentValues {
+    /// The dock tab a page belongs to (nil in sheets and covers).
+    var dockTab: RootView.Tab? {
+        get { self[DockTabKey.self] }
+        set { self[DockTabKey.self] = newValue }
     }
 }
 
 /// The floating tab pill and the round Coach button.
 struct Dock: View {
     @Binding var tab: RootView.Tab
+    /// False on a deeper page: only the Coach button stays (WHOOP).
+    var showsTabs = true
     var openCoach: () -> Void
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
@@ -175,6 +222,14 @@ struct Dock: View {
 
     var body: some View {
         HStack(spacing: 10) {
+            if showsTabs { tabPill } else { Spacer(minLength: 0) }
+            coachButton
+        }
+        .padding(.horizontal, 12)
+        .padding(.bottom, 2)
+    }
+
+    private var tabPill: some View {
             HStack(spacing: 0) {
                 ForEach(items, id: \.0) { item in
                     let on = tab == item.0
@@ -197,22 +252,16 @@ struct Dock: View {
             .padding(5)
             .background(.ultraThinMaterial, in: Capsule())
             .overlay(Capsule().stroke(Palette.separator, lineWidth: 1))
+            .transition(.opacity.combined(with: .move(edge: .bottom)))
+    }
 
+    private var coachButton: some View {
             Button(action: openCoach) {
-                // WHOOP's Coach key: a rounded square, the ring logo drawn in the AI gradient.
-                WateenMarkView(size: 38, gradient: true)
-                    .foregroundStyle(Palette.textPrimary)
-                    .frame(width: 64, height: 64)
-                    .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
-                    .overlay(RoundedRectangle(cornerRadius: 22, style: .continuous)
-                        .stroke(LinearGradient(colors: [Color.white.opacity(0.28), Color(hex: 0x8C82FF).opacity(0.25)],
-                                               startPoint: .topLeading, endPoint: .bottomTrailing), lineWidth: 1))
+                // WHOOP's Coach key: a rounded square, the ring logo in the AI gradient, a light running round it.
+                CoachKey()
             }
             .buttonStyle(.plain)
             .accessibilityLabel(tr("Coach"))
-        }
-        .padding(.horizontal, 12)
-        .padding(.bottom, 2)
     }
 }
 
