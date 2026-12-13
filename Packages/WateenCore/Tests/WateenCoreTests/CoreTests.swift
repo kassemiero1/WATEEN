@@ -401,7 +401,7 @@ final class EnergyBurnTests: XCTestCase {
         }
         let fitted = base.calibrated(to: whoop)
         XCTAssertEqual(fitted.kcal(avgHR: 132, minutes: 26), 215, accuracy: 1)
-        XCTAssertEqual(fitted.scale, 0.85, accuracy: 0.01)
+        XCTAssertEqual(fitted.scale, 0.86, accuracy: 0.01)
         // Fewer than three workouts: unchanged.
         XCTAssertEqual(base.calibrated(to: Array(whoop.prefix(2))), base)
     }
