@@ -374,62 +374,115 @@ private struct StressDial: View {
     let caption: String?
     let personal: String?
 
-    /// Arc radius and stroke; the arc runs clockwise from `start` degrees (0 = 3 o'clock).
-    private let r: CGFloat = 110
-    private let line: CGFloat = 9
+    // Measured on WHOOP's dial (screenshot 13 Dec, 10:14 PM, 3x): a 220° arc whose band is a
+    // thin bright rim on the outside with a dim shade of the same colour inside it, round
+    // ends; a white head across the rim with a tail fading in towards the middle.
+    /// Outer edge of the arc.
+    private let outer: CGFloat = 114
+    /// The bright rim and the whole band (rim + inner shade).
+    private let rim: CGFloat = 3.2, band: CGFloat = 12.2
+    /// The arc runs clockwise from `start` degrees (0 = 3 o'clock).
     private static let start = 160.0, sweep = 220.0
-    private static let teal = Color(light: 0x3FA7A6, dark: 0x5CC8C2)
-    private static let lime = Color(light: 0x9DB83A, dark: 0xC9DD7A)
+
+    /// The rim's colours from the low end to the high end, sampled along WHOOP's arc.
+    private static let stops: [Gradient.Stop] = [
+        .init(color: Color(light: 0x4F86C6, dark: 0x78ABE3), location: 0),
+        .init(color: Color(light: 0x4F86C6, dark: 0x78ABE3), location: 0.16),
+        .init(color: Color(light: 0x4D93B8, dark: 0x6FB3D8), location: 0.20),
+        .init(color: Color(light: 0x3FA3AC, dark: 0x74C4CD), location: 0.25),
+        .init(color: Color(light: 0x2FA897, dark: 0x76D7C4), location: 0.30),
+        .init(color: Color(light: 0x22A67E, dark: 0x6CE0B9), location: 0.35),
+        .init(color: Color(light: 0x1E9E5A, dark: 0x6FEFA6), location: 0.40),
+        .init(color: Color(light: 0x1E9E5A, dark: 0x6FEFA6), location: 0.61),
+        .init(color: Color(light: 0x5AA43A, dark: 0x90DD8B), location: 0.66),
+        .init(color: Color(light: 0x8AA22C, dark: 0xB0D17A), location: 0.70),
+        .init(color: Color(light: 0xB39A22, dark: 0xD4C769), location: 0.75),
+        .init(color: Color(light: 0xC98E1F, dark: 0xE3B158), location: 0.80),
+        .init(color: Color(light: 0xD9821E, dark: 0xF5AB45), location: 0.85),
+        .init(color: Color(light: 0xD9821E, dark: 0xF5AB45), location: 1),
+    ]
 
     var body: some View {
-        let w = 2 * r + 48, cx = w / 2, cy = r + line / 2 + 2
-        let drop = r * CGFloat(sin(Self.start * .pi / 180))        // how far the ends sit under the middle
-        let reach = r * CGFloat(-cos(Self.start * .pi / 180))      // how far out they sit
+        let w = 2 * outer + 48, cx = w / 2, cy = outer + 6
+        let mid = outer - band / 2, rimR = outer - rim / 2
+        let gradient = AngularGradient(stops: Self.stops, center: .center,
+                                       startAngle: .degrees(0), endAngle: .degrees(Self.sweep))
+        let s = Self.start * .pi / 180, e = (Self.start + Self.sweep) * .pi / 180
+        let at = { (r: CGFloat, a: Double) in CGPoint(x: cx + r * CGFloat(cos(a)), y: cy + r * CGFloat(sin(a))) }
+        let low = Self.stops.first!.color, high = Self.stops.last!.color
+        let drop = mid * CGFloat(sin(s))   // how far the ends sit under the middle
         ZStack(alignment: .topLeading) {
-            Circle().trim(from: 0, to: Self.sweep / 360)
-                .stroke(AngularGradient(stops: [.init(color: StressColors.low, location: 0),
-                                                .init(color: Self.teal, location: 0.22),
-                                                .init(color: StressColors.medium, location: 0.45),
-                                                .init(color: Self.lime, location: 0.72),
-                                                .init(color: StressColors.high, location: 1)],
-                                        center: .center, startAngle: .degrees(0), endAngle: .degrees(Self.sweep)),
-                        style: StrokeStyle(lineWidth: line, lineCap: .round))
-                .rotationEffect(.degrees(Self.start))
-                .opacity(value == nil ? 0.35 : 1)
-                .frame(width: 2 * r, height: 2 * r)
-                .position(x: cx, y: cy)
+            Group {
+                // The inner shade: the band in its own colours, dimmed, with round ends.
+                arc(radius: mid, width: band, gradient: gradient, centre: CGPoint(x: cx, y: cy)).opacity(0.2)
+                Circle().fill(low.opacity(0.2)).frame(width: band, height: band).position(at(mid, s))
+                Circle().fill(high.opacity(0.2)).frame(width: band, height: band).position(at(mid, e))
+                // The bright rim along the outside.
+                arc(radius: rimR, width: rim, gradient: gradient, centre: CGPoint(x: cx, y: cy))
+                Circle().fill(low).frame(width: rim, height: rim).position(at(rimR, s))
+                Circle().fill(high).frame(width: rim, height: rim).position(at(rimR, e))
+            }
+            .opacity(value == nil ? 0.35 : 1)
             if let value {
-                let a = Self.start + Self.sweep * min(3, max(0, value)) / 3
-                Capsule()
-                    .fill(LinearGradient(colors: [Color.white.opacity(0), Color.white.opacity(0.55), .white],
-                                         startPoint: .leading, endPoint: .trailing))
-                    .frame(width: 36, height: 6)
-                    .offset(x: r - 18 + line / 2 - 1)
-                    .rotationEffect(.degrees(a))
-                    .frame(width: 2 * r, height: 2 * r)
+                needle(at: Self.start + Self.sweep * min(3, max(0, value)) / 3)
+                    .frame(width: w, height: w)
                     .position(x: cx, y: cy)
-                    .shadow(color: .black.opacity(0.35), radius: 2)
                     .animation(.easeInOut(duration: 0.4), value: value)
             }
-            Text(value.map { Fmt.decimal($0) } ?? "—").font(.wNum(62, .bold)).monospacedDigit()
+            Text(value.map { Fmt.decimal($0) } ?? "—").font(.wNum(50, .bold)).monospacedDigit()
                 .foregroundStyle(value == nil ? Palette.textTertiary : Palette.textPrimary)
-                .position(x: cx, y: cy - 14)
+                .position(x: cx, y: cy - 21)
             Text(tr(value.map { StressGauge.word(StressMonitor.level($0)) } ?? "No reading yet"))
-                .homeCaps(15, color: value.map { StressColors.of($0) } ?? Palette.textSecondary)
-                .position(x: cx, y: cy + 34)
+                .homeCaps(13, color: value.map { StressColors.of($0) } ?? Palette.textSecondary)
+                .position(x: cx, y: cy + 25)
             if let caption {
-                Text(caption).font(.wNum(14)).monospacedDigit().foregroundStyle(.wText2).position(x: cx, y: cy + 60)
+                Text(caption).font(.w(12)).monospacedDigit()
+                    .foregroundStyle(Color(light: 0x6B7177, dark: 0x9DA1A4))
+                    .position(x: cx, y: cy + 48)
             }
-            Text(Fmt.decimal(0)).position(x: cx - reach, y: cy + drop + 22)
-            Text(Fmt.decimal(3)).position(x: cx + reach, y: cy + drop + 22)
+            Group {
+                Text(Fmt.decimal(0)).position(x: cx - 90.5, y: cy + 57)
+                Text(Fmt.decimal(3)).position(x: cx + 90.5, y: cy + 57)
+            }
+            .font(.wNum(15, .semibold)).foregroundStyle(Color(light: 0x8B9197, dark: 0x676C70))
         }
-        .font(.w(14, .medium)).foregroundStyle(.wText2)
-        .frame(width: w, height: cy + drop + 34)
+        .frame(width: w, height: cy + max(drop, 57) + 12)
         .environment(\.layoutDirection, .leftToRight)
         .overlay(alignment: .topTrailing) { InfoButton(id: .stress, personal: personal).offset(x: 22, y: 4) }
         .accessibilityElement(children: .contain)
         .accessibilityLabel(tr("Stress"))
         .accessibilityValue(value.map { Fmt.decimal($0) + "، " + tr(StressGauge.word(StressMonitor.level($0))) } ?? tr("No reading yet"))
+    }
+
+    /// One stroke of the arc, square-ended (the round ends are drawn as dots, so each takes
+    /// its own end colour).
+    private func arc(radius: CGFloat, width: CGFloat, gradient: AngularGradient, centre: CGPoint) -> some View {
+        Circle().trim(from: 0, to: Self.sweep / 360)
+            .stroke(gradient, style: StrokeStyle(lineWidth: width, lineCap: .butt))
+            .rotationEffect(.degrees(Self.start))
+            .frame(width: 2 * radius, height: 2 * radius)
+            .position(centre)
+    }
+
+    /// WHOOP's marker: a solid head 8 pt wide reaching 3 pt past the rim and 8 pt into the
+    /// band, then a tail of the same width fading from half to nothing over 40 pt.
+    private func needle(at degrees: Double) -> some View {
+        let ink = Palette.textPrimary
+        let head: CGFloat = 8.3, tail: CGFloat = 40, thick: CGFloat = 8
+        let tip = outer + 3
+        return ZStack(alignment: .leading) {
+            Rectangle()
+                .fill(LinearGradient(colors: [ink.opacity(0), ink.opacity(0.5)], startPoint: .leading, endPoint: .trailing))
+                .frame(width: tail, height: thick - 0.6)
+            RoundedRectangle(cornerRadius: 2.2, style: .continuous).fill(ink)
+                .frame(width: head, height: thick)
+                .offset(x: tail)
+        }
+        .frame(width: tail + head, height: thick, alignment: .leading)
+        // Its outer end sits at `tip` from the centre.
+        .offset(x: tip - (tail + head) / 2)
+        .shadow(color: .black.opacity(0.25), radius: 1.5)
+        .rotationEffect(.degrees(degrees))
     }
 }
 
