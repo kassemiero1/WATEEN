@@ -235,9 +235,8 @@ public struct AIClient: Sendable {
     public static func parseReply(provider: AIProvider, data: Data) throws -> String {
         guard let root = try JSONSerialization.jsonObject(with: data) as? [String: Any] else { throw AIError.emptyReply }
         var text: String?
-        switch provider {
         var cutOff = false
-        case_: switch provider {
+        switch provider {
         case .anthropic:
             if root["stop_reason"] as? String == "refusal" { throw AIError.refused }
             cutOff = root["stop_reason"] as? String == "max_tokens"
