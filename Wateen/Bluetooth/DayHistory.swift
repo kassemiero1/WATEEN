@@ -65,7 +65,7 @@ enum DayHistory {
         let nights = store.nights().sorted { $0.outOfBed < $1.outOfBed }
         guard let span = TrackingDay.span(label: label, nights: nights, calendar: cal, now: now) else { return nil }
         let end = span.until(now)
-        let stamp = store.recordsStamp(from: span.start, to: end) + "|\(nights.count)|\(nights.last?.outOfBed.timeIntervalSince1970 ?? 0)|\(span.end == nil ? now.timeIntervalSince1970 : 0)"
+        let stamp = store.recordsStamp(from: span.start, to: end) + "|\(nights.count)|\(nights.last?.outOfBed.timeIntervalSince1970 ?? 0)|\(span.end == nil ? now.timeIntervalSince1970 : 0)|" + WhoopTuning.current.fingerprint
         lock.lock()
         if let hit = cache[span.label], hit.stamp == stamp { lock.unlock(); return hit.day }
         lock.unlock()

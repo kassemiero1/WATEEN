@@ -1,0 +1,116 @@
+import Foundation
+import WateenCore
+
+/// Wateen's numbers tuned to the person's own Whoop export (see WhoopTuning in
+/// WateenCore; approved by Mazen, 13 Dec 2026). Tuned again after every import,
+/// then every saved band day is worked out again with the new numbers.
+/// Demo mode always uses the standard numbers.
+enum WhoopTuningStore {
+    /// Bump when the fitting changes, so every phone tunes again.
+    static let method = 1
+    private static let key = "calibration.v1"
+    private static let importSeenKey = "calibration.v1.import"
+    private static let daysKey = "calibration.v1.days"
+    /// The sleep need setting before the first tuning set it.
+    static let sleepNeedBeforeKey = "calibration.sleepNeedBefore"
+
+    /// The saved calibration, or the standard one (cheap: call at launch and when demo mode changes).
+    static func activate() {
+        guard !DemoMode.isOn, let d = UserDefaults.standard.data(forKey: key),
+              let c = try? JSONDecoder().decode(WhoopTuning.self, from: d) else { WhoopTuning.current = .standard; return }
+        WhoopTuning.current = c
+    }
+
+    /// Off the main thread: tunes when there's an import it hasn't tuned to yet, then
+    /// works saved days out again when the numbers changed. True when anything changed.
+    @discardableResult
+    static func update(age: Int, female: Bool) -> Bool {
+        guard !DemoMode.isOn else { WhoopTuning.current = .standard; return false }
+        activate()
+        var changed = false
+        let d = UserDefaults.standard
+        if let imp = BandStore.shared.savedImport() {
+            let seen = "\(method)|\(d.double(forKey: BandStore.importStampKey))"
+            if d.string(forKey: importSeenKey) != seen {
+                var c = WhoopTuningFit.fit(days: imp.days, naps: imp.naps ?? [], strain: strainPoints(imp, age: age, female: female))
+                c.fittedAt = .now
+                if let data = try? JSONEncoder().encode(c) { d.set(data, forKey: key) }
+                WhoopTuning.current = c
+                // The baseline sleep need is Whoop's for this person, as Whoop sets its own.
+                // The value it replaces is kept.
+                if let base = c.sleepBaseHours, c.needPoints >= 3 {
+                    if d.object(forKey: sleepNeedBeforeKey) == nil {
+                        d.set(d.object(forKey: SettingsKey.sleepNeed) as? Double ?? 8, forKey: sleepNeedBeforeKey)
+                    }
+                    d.set(base, forKey: SettingsKey.sleepNeed)
+                }
+                d.set(seen, forKey: importSeenKey)
+                changed = true
+            }
+        }
+        if recalculateDays() > 0 { changed = true }
+        return changed
+    }
+
+    /// Saved band days worked out again with the current numbers (once per change of
+    /// numbers), oldest first so each night's need sees the day before's new strain.
+    /// Strain and recovery change; steps, calories, imported days and days without
+    /// band records stay as they were. Returns how many days changed.
+    @discardableResult
+    static func recalculateDays() -> Int {
+        let d = UserDefaults.standard
+        let stamp = "\(method)|" + WhoopTuning.current.fingerprint
+        guard d.string(forKey: daysKey) != stamp else { return 0 }
+        let store = BandStore.shared
+        let cal = Fmt.calendar
+        let today = cal.startOfDay(for: .now)
+        var changed = 0
+        for saved in store.days().sorted(by: { $0.day < $1.day }) where saved.source == nil && saved.day < today {
+            guard let past = DayHistory.load(label: saved.day), past.measured else { continue }
+            var day = saved
+            day.strain = past.strain?.strain ?? saved.strain
+            day.recovery = past.recovery?.score ?? saved.recovery
+            if day.strain != saved.strain || day.recovery != saved.recovery {
+                store.upsert(day: day)
+                changed += 1
+            }
+        }
+        d.set(stamp, forKey: daysKey)
+        return changed
+    }
+
+    /// Whoop's day strain (each full cycle) and activity strain next to the band's TRIMP
+    /// for the same hours, where the band recorded at least 80 % of them (last 90 days).
+    static func strainPoints(_ imp: WhoopImport, age: Int, female: Bool) -> [WhoopTuningFit.StrainPoint] {
+        let store = BandStore.shared
+        let nights = store.nights().filter { !$0.isImported }.sorted { $0.outOfBed < $1.outOfBed }
+        let baseline = Baseline(history: store.nights())
+        let recent = Date.now.addingTimeInterval(-90 * 86400)
+
+        func trimp(_ from: Date, _ to: Date) -> Double? {
+            guard to > from else { return nil }
+            let epochs = Epoch.build(from: store.records(from: from, to: to)).filter { $0.start >= from && $0.start < to }
+            let beats = epochs.filter { $0.bpm != nil }.count
+            guard Double(beats) >= 0.8 * to.timeIntervalSince(from) / Epoch.length else { return nil }
+            // Rest as the app uses for strain: the night that ended in, or just before, these hours.
+            let night = nights.last { $0.outOfBed <= to && to.timeIntervalSince($0.outOfBed) < 30 * 3600 }
+            let rest = night?.effortRestHR ?? baseline.effortRestingHR ?? 60
+            let zones = ZoneSettings.zones(restingHR: (baseline.effortRestingHR ?? rest).rounded(), age: age)
+            return StrainScore(epochs: epochs, restingHR: rest, age: age, female: female, zones: zones).trimp
+        }
+
+        var out: [WhoopTuningFit.StrainPoint] = []
+        let days = imp.days.sorted { $0.cycleStart < $1.cycleStart }
+        for (i, day) in days.enumerated() where day.cycleStart > recent && i + 1 < days.count {
+            // A cycle runs to the next one's start; the last one may still be open.
+            let end = days[i + 1].cycleStart
+            guard let s = day.strain, end.timeIntervalSince(day.cycleStart) < 36 * 3600, let t = trimp(day.cycleStart, end) else { continue }
+            out.append(.init(trimp: t, whoop: s))
+        }
+        for w in imp.workouts where w.start > recent {
+            guard let s = w.strain, let end = w.end, let t = trimp(w.start, end) else { continue }
+            out.append(.init(trimp: t, whoop: s))
+        }
+        return out
+    }
+}

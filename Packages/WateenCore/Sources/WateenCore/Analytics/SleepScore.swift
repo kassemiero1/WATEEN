@@ -49,9 +49,9 @@ public struct SleepScore: Sendable, Equatable {
     }
 
     /// The score from its three parts (see the note at the top).
+    /// The floor and penalties are WhoopTuning.current's (retuned to each Whoop export).
     public static func combine(hours h: Double, regularity r: Double?, efficiency e: Double) -> Double {
-        let ceiling = 100 - 0.3 * (100 - (r ?? 100)) - 0.4 * (100 - e)
-        return max(0, min(100, min(10 + 0.9 * h, ceiling)))
+        WhoopTuning.current.sleepScore(hours: h, regularity: r, efficiency: e)
     }
 
     public var band: Band? {

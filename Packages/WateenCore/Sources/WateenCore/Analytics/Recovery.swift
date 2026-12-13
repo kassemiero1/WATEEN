@@ -71,11 +71,8 @@ public struct RecoveryScore: Sendable, Equatable {
     public let sleepPerformance: Double
     /// Skin temperature vs baseline, °C.
     public let tempDelta: Double?
+    /// Points from each part; the weights are WhoopTuning.current's (tuned to the person's Whoop export).
     let hrvPoints: Double, rhrPoints: Double, sleepPoints: Double
-    /// Points per unit: ln RMSSD above your usual, bpm above your usual, sleep performance %.
-    public static let hrvWeight = 83.5, rhrWeight = -0.5, sleepWeight = 0.82
-    /// Sleep performance that adds nothing (55 at your usual HRV and resting HR).
-    public static let sleepPivot = 65.0
     /// Wateen's own score, before any bake-off method replaced it.
     public let ownScore: Int
 
@@ -86,9 +83,10 @@ public struct RecoveryScore: Sendable, Equatable {
         rhrZ = (rhr - r.mean) / r.sd
         sleepScore = min(1, max(-2, (night.asleepMinutes / 60 / sleepNeedHours - 0.85) / 0.15))
         sleepPerformance = min(100, night.asleepMinutes / 60 / max(1, sleepNeedHours) * 100)
-        hrvPoints = Self.hrvWeight * (log(rmssd) - h.mean)
-        rhrPoints = Self.rhrWeight * (rhr - r.mean)
-        sleepPoints = Self.sleepWeight * (sleepPerformance - Self.sleepPivot)
+        let cal = WhoopTuning.current
+        hrvPoints = cal.hrvWeight * (log(rmssd) - h.mean)
+        rhrPoints = cal.rhrWeight * (rhr - r.mean)
+        sleepPoints = cal.sleepWeight * (sleepPerformance - cal.sleepPivot)
         score = Int(min(99, max(1, (Double(Self.neutral) + hrvPoints + rhrPoints + sleepPoints).rounded())))
         ownScore = score
         tempDelta = night.skinTemp.flatMap { t in baseline.skinTemp.map { t - $0 } }
@@ -144,11 +142,9 @@ public struct StrainScore: Sendable, Equatable {
     /// within about 0.8 (one very long day, 12 Dec, 2.6 low), activities within
     /// 0.3, mornings within 0.6. The small straight part keeps very long, hard
     /// days climbing toward 21 (about 18.7 at TRIMP 1200).
-    static let k = 2.55, c = 2.5, slope = 0.0025
-
+    /// The numbers are WhoopTuning.current's: these by default, retuned to each Whoop export.
     public static func fromTrimp(_ t: Double) -> Double {
-        let t = max(0, t)
-        return (min(21, k * log(1 + t / c) + slope * t) * 10).rounded() / 10
+        (min(21, WhoopTuning.current.strain(trimp: t)) * 10).rounded() / 10
     }
 
     /// TRIMP needed for a strain (inverse of fromTrimp, by bisection).
@@ -157,7 +153,7 @@ public struct StrainScore: Sendable, Equatable {
         var lo = 0.0, hi = 20_000.0
         for _ in 0..<60 {
             let mid = (lo + hi) / 2
-            if k * log(1 + mid / c) + slope * mid < s { lo = mid } else { hi = mid }
+            if WhoopTuning.current.strain(trimp: mid) < s { lo = mid } else { hi = mid }
         }
         return (lo + hi) / 2
     }

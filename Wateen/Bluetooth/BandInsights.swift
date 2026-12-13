@@ -70,6 +70,8 @@ final class BandInsights: ObservableObject {
     private var again = false
 
     private init() {
+        // The numbers tuned to the person's Whoop export, before anything is scored.
+        WhoopTuningStore.activate()
         // New band data arrives in bursts (a history sync, or the Whoop app's frames in
         // benchmark mode can be hundreds a minute): fold them into one refresh at most
         // every few seconds instead of one per frame.
@@ -176,11 +178,15 @@ final class BandInsights: ObservableObject {
         var span: TrackingDay.Span
     }
 
-    nonisolated private static func compute(now: Date, age: Int, female: Bool, baseNeed: Double, cycle: CycleModel?,
+    nonisolated private static func compute(now: Date, age: Int, female: Bool, baseNeed baseNeedSetting: Double, cycle: CycleModel?,
                                             weightKg: Double, heightCm: Double) -> Result {
         let store = BandStore.shared
         // Saved nights get the median resting HR once (see BandStore.migrateRestingHR).
         store.migrateRestingHR()
+        // Tuned to the person's Whoop export after each import; saved days worked out again (see WhoopTuningStore).
+        WhoopTuningStore.update(age: age, female: female)
+        // Tuning can set the baseline sleep need: read it again.
+        let baseNeed = UserDefaults.standard.object(forKey: SettingsKey.sleepNeed) as? Double ?? baseNeedSetting
         let cal = Fmt.calendar
         let midnight = cal.startOfDay(for: now)
         // Last night: from 18:00 yesterday until now.
