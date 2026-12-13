@@ -44,10 +44,14 @@ final class ResponsivenessTests: XCTestCase {
 
     /// Tapping "Recovery ready" opens the Recovery page.
     func testNotificationTapOpensItsPage() {
+        // A plain launch first makes the demo data (three weeks and the bake-off, slow under a flood),
+        // then a cold start from the tap, with band data pouring in.
+        let first = launch([])
+        XCTAssertTrue(tab(first, "Nutrition").waitForExistence(timeout: 240), "The dock never appeared")
+        first.terminate()
         let app = launch(["-wateen.ui.route", "recovery.ready", "-wateen.ui.flood", "1"])
         let page = app.descendants(matching: .any)["page.recovery"]
-        // The first launch makes three weeks of demo data and runs the bake-off before any page shows.
-        if !page.waitForExistence(timeout: 240) {
+        if !page.waitForExistence(timeout: 60) {
             // What was on screen instead, for the CI log.
             for line in app.debugDescription.split(separator: "\n").prefix(80) { print("TREE: " + line) }
             XCTFail("Recovery didn't open from the notification")
