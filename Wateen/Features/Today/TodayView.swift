@@ -112,118 +112,16 @@ private struct TodayContent: View {
             // sleep, My Journal, calibration, My Dashboard. Wateen's own cards follow
             // under "More from Wateen" (Mazen: same order and buttons as WHOOP).
             VStack(alignment: .leading, spacing: 0) {
-                topBar
-                wordmark.overlay(alignment: .trailing) { DemoBadge() }.padding(.top, 26)
-                rings
-                    .padding(.top, 22)
-                    .background {
-                        GeometryReader { g in
-                            Color.clear
-                                .onChange(of: g.frame(in: .named(Self.scrollSpace)).maxY < 0) { _, gone in ringsGone = gone }
-                        }
-                    }
+                // Each section is its own view behind AnyView. As one view, the page's type grew so
+                // deep that working it out overflowed the iPhone's main-thread stack at launch
+                // (build 284, 13 Dec 2026; the simulator's bigger stack hid it).
+                AnyView(headerSection)
                 if dayOffset == 0 {
-                    if !insightStack.isEmpty && HomePin.current == nil {
-                        InsightStack(cards: insightStack, refreshing: refreshing) { id in
-                            DailyInsights.dismiss(id)
-                            withAnimation(.spring(duration: 0.4)) { insightStack.removeAll { $0.0.id == id } }
-                        }
-                        .padding(.top, 27)
-                        .transition(.opacity)
-                    }
-                    HStack(spacing: 12) {
-                        healthTile
-                        stressTile
-                    }
-                    .padding(.top, insightStack.isEmpty || HomePin.current != nil ? 27 : 17)
-
-                    if !insights.baseline.isReady && !getStartedHidden && HomePin.current == nil {
-                        getStarted.padding(.top, 33)
-                    }
-
-                    WSectionTitle(title: "My Day") { plusMenu(logger: logger) }.padding(.top, 33)
-                    NavigationLink { DailyOutlookView() } label: { OutlookRow(review: false) }
-                        .buttonStyle(.plain).padding(.top, 17)
-                    activitiesCard.padding(.top, 17)
-                    tonightCard.padding(.top, 17)
-                    if !hideJournal { journalCard.padding(.top, 17) }
-
-                    if !insights.baseline.isReady {
-                        WSectionTitle(title: "Looking Ahead") { EmptyView() }.padding(.top, 27)
-                        calibrationCard.padding(.top, 8)
-                    }
-
-                    WSectionTitle(title: "My Dashboard") {
-                        Button { customizing = true } label: {
-                            HStack(spacing: 10) {
-                                Text("Customize").homeCaps(11.3)
-                                Image(systemName: "pencil").font(.w(18)).foregroundStyle(.wText)
-                            }
-                            .frame(minHeight: 36)
-                        }
-                        .buttonStyle(.plain)
-                    }
-                    .padding(.top, 26)
-                    if !insights.baseline.isReady {
-                        // REC-08: WHOOP's note while the band calibrates.
-                        VStack(alignment: .leading, spacing: 6) {
-                            Text("Personalization in progress").font(.w(16, .semibold)).foregroundStyle(.wText)
-                            Text("As your band calibrates to your body, you'll gain more insight into your trends here.")
-                                .font(.w(15)).foregroundStyle(.wBody).fixedSize(horizontal: false, vertical: true)
-                        }
-                        .padding(.top, 6)
-                    }
-                    VStack(spacing: 14) {
-                        ForEach(DashStore.metrics.filter { !HiddenMetrics.hides($0, recoverySleep: hideRecovery, weight: hideWeight) }) { m in
-                            switch m {
-                            case .stressChart: NavigationLink(value: HealthRoute.stress) { StressHomeCard() }.buttonStyle(.plain)
-                            case .strainRecoveryChart: NavigationLink(value: HealthRoute.strain) { StrainRecoveryHomeCard() }.buttonStyle(.plain)
-                            default:
-                                if let t = m.trend {
-                                    NavigationLink { TrendsView(metric: t) } label: { DashRow(metric: m, value: DashValues.value(m, entries: entries)) }.buttonStyle(.plain)
-                                } else if let k = m.zoneKind {
-                                    NavigationLink { ZoneTrendView(kind: k) } label: { DashRow(metric: m, value: DashValues.value(m, entries: entries)) }.buttonStyle(.plain)
-                                } else {
-                                    DashRow(metric: m, value: DashValues.value(m, entries: entries))
-                                }
-                            }
-                        }
-                    }
-                    .padding(.top, 8)
-
-                    // Wateen's own cards, below WHOOP's sections.
-                    WSectionTitle(title: "More from Wateen") { EmptyView() }.padding(.top, 26)
-                    VStack(alignment: .leading, spacing: 17) {
-                        dateLine
-                        if missedNight { missedNightCard }
-                        if RamadanSchedule.isActive(now: now) {
-                            // Water since the last iftar: the eating window runs past midnight.
-                            let rDay = RamadanSchedule.day(now: now)
-                            let windowStart = rDay.state == .eating ? rDay.iftar.addingTimeInterval(-86_400) : dayStart
-                            RamadanCard(now: now, waterToday: entries.filter { $0.kind == .water && $0.date >= windowStart && $0.date <= now }.reduce(0) { $0 + $1.amount })
-                        }
-                        if !hideBriefing { briefingCard(today: today, water: water, kcal: kcal) }
-                        if !hideResponses { responsesCard(today: today) }
-                        if !hideBody { bodyCard }
-                        if !hideFuel { fuelCard(kcal: kcal, protein: protein, water: water, logger: logger) }
-                        if !hideTimeline {
-                            Text("Timeline").font(.w(21, .semibold)).foregroundStyle(.wText)
-                                .accessibilityAddTraits(.isHeader).padding(.top, 9)
-                            Timeline(entries: today, now: now, responses: responses.responses, bandEvents: bandEvents(dayStart: dayStart))
-                        }
-                    }
-                    .padding(.top, 8)
+                    AnyView(myDaySection(logger: logger))
+                    AnyView(dashboardSection)
+                    AnyView(moreSection(dayStart: dayStart, today: today, kcal: kcal, protein: protein, water: water, logger: logger))
                 } else {
-                    // WHOOP's earlier day (recording 11-43-05): rings, My Day, that day's
-                    // activities sleep to sleep, and My Journal for that week.
-                    WSectionTitle(title: "My Day") { plusMenu(logger: logger) }.padding(.top, 33)
-                    if let d = pastDay {
-                        NavigationLink { DailyOutlookView(past: d) } label: { OutlookRow(review: true) }
-                            .buttonStyle(.plain).padding(.top, 17)
-                    }
-                    pastActivitiesCard.padding(.top, 17)
-                    if !hideJournal { journalCard.padding(.top, 17) }
-                    dateLine.padding(.top, 24)
+                    AnyView(pastSection(logger: logger))
                 }
             }
             .padding(.horizontal, 16)
@@ -325,6 +223,146 @@ private struct TodayContent: View {
         }
         .fullScreenCover(isPresented: $recording, onDismiss: { manual = ActivityStore.manual }) { LiveWorkoutView() }
         .fullScreenCover(isPresented: $showStrength, onDismiss: { manual = ActivityStore.manual }) { StrengthTrainerView() }
+    }
+
+    // MARK: Page sections
+
+    private var headerSection: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            topBar
+            wordmark.overlay(alignment: .trailing) { DemoBadge() }.padding(.top, 26)
+            rings
+                .padding(.top, 22)
+                .background {
+                    GeometryReader { g in
+                        Color.clear
+                            .onChange(of: g.frame(in: .named(Self.scrollSpace)).maxY < 0) { _, gone in ringsGone = gone }
+                    }
+                }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    private func myDaySection(logger: IntakeLogger) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            if !insightStack.isEmpty && HomePin.current == nil {
+                InsightStack(cards: insightStack, refreshing: refreshing) { id in
+                    DailyInsights.dismiss(id)
+                    withAnimation(.spring(duration: 0.4)) { insightStack.removeAll { $0.0.id == id } }
+                }
+                .padding(.top, 27)
+                .transition(.opacity)
+            }
+            HStack(spacing: 12) {
+                healthTile
+                stressTile
+            }
+            .padding(.top, insightStack.isEmpty || HomePin.current != nil ? 27 : 17)
+
+            if !insights.baseline.isReady && !getStartedHidden && HomePin.current == nil {
+                getStarted.padding(.top, 33)
+            }
+
+            WSectionTitle(title: "My Day") { plusMenu(logger: logger) }.padding(.top, 33)
+            NavigationLink { DailyOutlookView() } label: { OutlookRow(review: false) }
+                .buttonStyle(.plain).padding(.top, 17)
+            activitiesCard.padding(.top, 17)
+            tonightCard.padding(.top, 17)
+            if !hideJournal { journalCard.padding(.top, 17) }
+
+            if !insights.baseline.isReady {
+                WSectionTitle(title: "Looking Ahead") { EmptyView() }.padding(.top, 27)
+                calibrationCard.padding(.top, 8)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    private var dashboardSection: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            WSectionTitle(title: "My Dashboard") {
+                Button { customizing = true } label: {
+                    HStack(spacing: 10) {
+                        Text("Customize").homeCaps(11.3)
+                        Image(systemName: "pencil").font(.w(18)).foregroundStyle(.wText)
+                    }
+                    .frame(minHeight: 36)
+                }
+                .buttonStyle(.plain)
+            }
+            .padding(.top, 26)
+            if !insights.baseline.isReady {
+                // REC-08: WHOOP's note while the band calibrates.
+                VStack(alignment: .leading, spacing: 6) {
+                    Text("Personalization in progress").font(.w(16, .semibold)).foregroundStyle(.wText)
+                    Text("As your band calibrates to your body, you'll gain more insight into your trends here.")
+                        .font(.w(15)).foregroundStyle(.wBody).fixedSize(horizontal: false, vertical: true)
+                }
+                .padding(.top, 6)
+            }
+            VStack(spacing: 14) {
+                ForEach(DashStore.metrics.filter { !HiddenMetrics.hides($0, recoverySleep: hideRecovery, weight: hideWeight) }) { m in
+                    switch m {
+                    case .stressChart: NavigationLink(value: HealthRoute.stress) { StressHomeCard() }.buttonStyle(.plain)
+                    case .strainRecoveryChart: NavigationLink(value: HealthRoute.strain) { StrainRecoveryHomeCard() }.buttonStyle(.plain)
+                    default:
+                        if let t = m.trend {
+                            NavigationLink { TrendsView(metric: t) } label: { DashRow(metric: m, value: DashValues.value(m, entries: entries)) }.buttonStyle(.plain)
+                        } else if let k = m.zoneKind {
+                            NavigationLink { ZoneTrendView(kind: k) } label: { DashRow(metric: m, value: DashValues.value(m, entries: entries)) }.buttonStyle(.plain)
+                        } else {
+                            DashRow(metric: m, value: DashValues.value(m, entries: entries))
+                        }
+                    }
+                }
+            }
+            .padding(.top, 8)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    private func moreSection(dayStart: Date, today: [IntakeEntry], kcal: Double, protein: Double, water: Double, logger: IntakeLogger) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            // Wateen's own cards, below WHOOP's sections.
+            WSectionTitle(title: "More from Wateen") { EmptyView() }.padding(.top, 26)
+            VStack(alignment: .leading, spacing: 17) {
+                dateLine
+                if missedNight { missedNightCard }
+                if RamadanSchedule.isActive(now: now) {
+                    // Water since the last iftar: the eating window runs past midnight.
+                    let rDay = RamadanSchedule.day(now: now)
+                    let windowStart = rDay.state == .eating ? rDay.iftar.addingTimeInterval(-86_400) : dayStart
+                    RamadanCard(now: now, waterToday: entries.filter { $0.kind == .water && $0.date >= windowStart && $0.date <= now }.reduce(0) { $0 + $1.amount })
+                }
+                if !hideBriefing { briefingCard(today: today, water: water, kcal: kcal) }
+                if !hideResponses { responsesCard(today: today) }
+                if !hideBody { bodyCard }
+                if !hideFuel { fuelCard(kcal: kcal, protein: protein, water: water, logger: logger) }
+                if !hideTimeline {
+                    Text("Timeline").font(.w(21, .semibold)).foregroundStyle(.wText)
+                        .accessibilityAddTraits(.isHeader).padding(.top, 9)
+                    Timeline(entries: today, now: now, responses: responses.responses, bandEvents: bandEvents(dayStart: dayStart))
+                }
+            }
+            .padding(.top, 8)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    private func pastSection(logger: IntakeLogger) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            // WHOOP's earlier day (recording 11-43-05): rings, My Day, that day's
+            // activities sleep to sleep, and My Journal for that week.
+            WSectionTitle(title: "My Day") { plusMenu(logger: logger) }.padding(.top, 33)
+            if let d = pastDay {
+                NavigationLink { DailyOutlookView(past: d) } label: { OutlookRow(review: true) }
+                    .buttonStyle(.plain).padding(.top, 17)
+            }
+            pastActivitiesCard.padding(.top, 17)
+            if !hideJournal { journalCard.padding(.top, 17) }
+            dateLine.padding(.top, 24)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     private struct Milestone: Identifiable { let id: Int }
