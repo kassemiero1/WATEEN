@@ -488,10 +488,10 @@ final class WorkoutTests: XCTestCase {
         }
     }
 
-    /// A 4-minute rest in the middle of a session keeps it one activity (WHOOP's 11:00-11:39).
-    func testRestInsideStaysOneActivity() {
+    /// A rest under 3 minutes in the middle of a session keeps it one activity.
+    func testShortRestInsideStaysOneActivity() {
         let e = day { i in
-            let on = (20..<100).contains(i) && !(56..<64).contains(i)
+            let on = (20..<100).contains(i) && !(58..<63).contains(i)
             return on ? (140, 40, 0.4) : (68, 0, 0.01)
         }
         let w = WorkoutDetector.detect(e, restingHR: 55, age: 30, female: false)
@@ -499,10 +499,10 @@ final class WorkoutTests: XCTestCase {
         XCTAssertEqual(w.first?.minutes ?? 0, 40, accuracy: 1)
     }
 
-    /// Housework: 20 minutes at a third of reserve while moving counts.
-    func testMovingModerateEffortCounts() {
+    /// Moving about the house at a third of reserve isn't an activity (Mazen's still days, 11-12 Dec 2026).
+    func testModerateEffortBelowHalfReserveIsNot() {
         let e = day { i in (20..<60).contains(i) ? (100, 15, 0.2) : (68, 0, 0.01) }
-        XCTAssertEqual(WorkoutDetector.detect(e, restingHR: 55, age: 30, female: false).count, 1)
+        XCTAssertTrue(WorkoutDetector.detect(e, restingHR: 55, age: 30, female: false).isEmpty)
     }
 
     /// Sitting still with a raised heart rate (stress, caffeine) isn't a workout.

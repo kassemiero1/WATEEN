@@ -25,15 +25,22 @@ enum ActivityLog {
             .flatMap { try? JSONDecoder().decode([Entry].self, from: $0) } ?? []
     }
 
-    /// Adds or replaces activities (matched by start within 10 minutes).
-    static func note(_ entries: [Entry]) {
-        guard !entries.isEmpty else { return }
+    /// Adds or replaces activities (matched by start within 10 minutes). With `covering`, the
+    /// entries are everything found in that stretch: older ones starting inside it go, so a
+    /// day re-checked with stricter rules drops what no longer counts (13 Dec 2026).
+    static func note(_ entries: [Entry], covering: ClosedRange<Date>? = nil) {
+        guard !entries.isEmpty || covering != nil else { return }
         lock.lock(); defer { lock.unlock() }
         let current = all()
+        let stale = covering.map { r in
+            current.filter { old in r.contains(old.start) && !entries.contains { abs($0.start.timeIntervalSince(old.start)) < 600 } }
+        } ?? []
         // Nothing new: skip the write (this runs on every refresh while you train).
         let known = entries.allSatisfy { e in current.contains { $0.start == e.start && $0.strain == e.strain && $0.minutes == e.minutes && $0.kcal == e.kcal } }
-        if known { return }
-        var list = current.filter { old in !entries.contains { abs($0.start.timeIntervalSince(old.start)) < 600 } }
+        if known && stale.isEmpty { return }
+        var list = current.filter { old in
+            !entries.contains { abs($0.start.timeIntervalSince(old.start)) < 600 } && !(covering?.contains(old.start) ?? false)
+        }
         list += entries
         list.sort { $0.start < $1.start }
         if let d = try? JSONEncoder().encode(Array(list.suffix(400))) {

@@ -245,7 +245,9 @@ final class BandInsights: ObservableObject {
 
         let workouts = WorkoutDetector.detect(awakeEpochs, restingHR: resting, age: age, female: female, zones: zones)
         // Kept for each activity's "vs. 30 day average".
-        ActivityLog.note(ActivityLog.entries(workouts, epochs: awakeEpochs, zones: zones, model: burnModel))
+        if let first = awakeEpochs.first?.start, let last = awakeEpochs.last?.start {
+            ActivityLog.note(ActivityLog.entries(workouts, epochs: awakeEpochs, zones: zones, model: burnModel), covering: first...last)
+        }
         if strain != nil || recovery != nil {
             store.upsert(day: DaySummary(day: span.label, strain: strain?.strain, recovery: recovery?.score,
                                          steps: hasSteps ? stepCount : nil, kcal: burn?.totalKcal))

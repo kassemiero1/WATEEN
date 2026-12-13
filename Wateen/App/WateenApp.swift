@@ -73,7 +73,10 @@ struct RootView: View {
             tabRoot(.health) { HealthView() }
             tabRoot(.lab) { LabView() }
         }
-        .safeAreaInset(edge: .bottom, spacing: 0) {
+        // Drawn over the tabs, not as a safe-area inset: an inset set here never reached the
+        // pages inside each tab's NavigationStack, so Today's last card stayed under the dock
+        // (13 Dec 2026). Each tab's main page keeps the dock's height clear itself (TabRootPresence).
+        .overlay(alignment: .bottom) {
             // WHOOP (recordings 11-43-05, 11-27-22): the tab pill shows only on the main pages.
             // A deeper page keeps the round Coach button, or its own long Coach bar instead.
             let shown = tab == .coach ? Tab.today : tab
@@ -178,8 +181,11 @@ private struct TabRootStyle: ViewModifier {
 /// hidden tabs stay on screen at zero opacity.
 private struct TabRootPresence: ViewModifier {
     let tab: RootView.Tab
+    @ObservedObject private var dock = DockState.shared
     func body(content: Content) -> some View {
         content
+            // Room for the dock, so the page's last card scrolls clear of it.
+            .safeAreaInset(edge: .bottom, spacing: 0) { Color.clear.frame(height: dock.height) }
             .onAppear { DockState.shared.deep.remove(tab) }
             .onDisappear { DockState.shared.deep.insert(tab) }
     }
@@ -192,6 +198,8 @@ private struct TabRootPresence: ViewModifier {
     @Published var deep: Set<RootView.Tab> = []
     /// Long Coach bars on screen per tab (pages that bring their own).
     @Published var bars: [RootView.Tab: Int] = [:]
+    /// The dock's height, measured (it grows with larger text).
+    @Published var height: CGFloat = 66
 
     func bar(_ tab: RootView.Tab?, _ delta: Int) {
         guard let tab else { return }
@@ -230,6 +238,19 @@ struct Dock: View {
         }
         .padding(.horizontal, 12)
         .padding(.bottom, 2)
+        .background {
+            GeometryReader { g in
+                Color.clear
+                    .onAppear { note(g.size.height) }
+                    .onChange(of: g.size.height) { _, h in note(h) }
+            }
+        }
+    }
+
+    private func note(_ h: CGFloat) {
+        // Only the full dock sets the room pages keep; the Coach key alone is the same height or less.
+        guard showsTabs, h > 0, abs(DockState.shared.height - h) > 0.5 else { return }
+        DockState.shared.height = h
     }
 
     private var tabPill: some View {
