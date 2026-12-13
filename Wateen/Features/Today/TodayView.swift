@@ -313,10 +313,10 @@ private struct TodayContent: View {
     }
 
     private struct Milestone: Identifiable { let id: Int }
-    /// CI screen check: `-wateen.ui.dayOffset -1` opens an earlier day.
+    /// CI screen check: `-wateen.ui.daysBack 1` opens the day before (a "-1" value would read as a flag).
     private static var startOffset: Int {
         #if DEBUG
-        return min(0, Int(UITestHook.arg("dayOffset") ?? "") ?? 0)
+        return -max(0, Int(UITestHook.arg("daysBack") ?? "") ?? 0)
         #else
         return 0
         #endif
@@ -384,6 +384,8 @@ private struct TodayContent: View {
     /// The day on show. Today is the tracked day (sleep to sleep), so after midnight
     /// and before sleeping it is still the day you woke on, as in WHOOP.
     private var shownDay: Date { Fmt.calendar.date(byAdding: .day, value: dayOffset, to: insights.dayLabel) ?? now }
+    /// Today's day began on an earlier date: you're still up from yesterday (WHOOP keeps you on that day until you sleep).
+    private var spansMidnight: Bool { !Fmt.calendar.isDate(insights.dayLabel, inSameDayAs: now) }
 
     private var topBar: some View {
         ZStack {
@@ -419,9 +421,10 @@ private struct TodayContent: View {
             }
             .disabled(dayOffset <= minOffset)
             .accessibilityLabel(tr("Previous day"))
-            // WHOOP: "TODAY", else the date ("SAT, DEC 12"); tap for a calendar.
+            // WHOOP: "TODAY", "DEC 8 TO TODAY" while up past midnight (IMG_6769), else the date ("SAT, DEC 12"); tap for a calendar.
             Button { showCalendar = true } label: {
-                Text(dayOffset == 0 ? tr("Today") : shownDay.wFormatted(.dateTime.weekday(.abbreviated).month(.abbreviated).day()))
+                Text(dayOffset != 0 ? shownDay.wFormatted(.dateTime.weekday(.abbreviated).month(.abbreviated).day())
+                     : spansMidnight ? tr("%@ to Today", shownDay.wFormatted(.dateTime.month(.abbreviated).day())) : tr("Today"))
                     .homeCaps(11.5)
                     .lineLimit(1).minimumScaleFactor(0.7)
                     .padding(.horizontal, 10)
@@ -972,7 +975,7 @@ private struct TodayContent: View {
         // IMG_6380: 12 pt side padding, rows on a #3F4244 panel, two 40 pt buttons.
         return VStack(alignment: .leading, spacing: 12) {
                 HStack {
-                    Text("Today's activities").homeCaps(11.3)
+                    Text(spansMidnight ? LocalizedStringKey("Activities") : "Today's activities").homeCaps(11.3)
                     Spacer()
                     NavigationLink(value: HealthRoute.strain) {
                         Image(systemName: "arrow.down.left.and.arrow.up.right").font(.w(15, .regular)).foregroundStyle(.wText2)

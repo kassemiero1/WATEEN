@@ -33,6 +33,22 @@ struct PastDay: Sendable {
 
     var label: Date { span.label }
     var sleepPercent: Int? { sleepScore?.score.map { min(100, max(0, $0)) } }
+
+    /// The day in plain lines, for the AI (Daily Outlook, Coach on an earlier day).
+    var facts: String {
+        let p = self
+        var lines = ["Day: \(p.label.formatted(date: .complete, time: .omitted))"]
+        if let r = p.recoveryValue { lines.append("Recovery: \(r)%") }
+        if let s = p.sleepPercent { lines.append("Sleep performance: \(s)%") }
+        if let n = p.night { lines.append("Slept \(Int(n.asleepMinutes)) minutes, \(n.inBed.formatted(date: .omitted, time: .shortened)) to \(n.outOfBed.formatted(date: .omitted, time: .shortened))") }
+        if let s = p.strainValue { lines.append("Day strain: \(String(format: "%.1f", s)) of 21") }
+        for w in p.workouts {
+            lines.append("Activity \(w.start.formatted(date: .omitted, time: .shortened))-\(w.end.formatted(date: .omitted, time: .shortened)): strain \(String(format: "%.1f", w.strain)), avg HR \(Int(w.avgHR))")
+        }
+        if let k = p.kcal { lines.append("Calories burned: \(Int(k))") }
+        if let st = p.steps { lines.append("Steps: \(st)") }
+        return lines.joined(separator: "\n")
+    }
 }
 
 enum DayHistory {

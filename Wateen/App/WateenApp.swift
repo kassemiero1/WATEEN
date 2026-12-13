@@ -77,13 +77,16 @@ struct RootView: View {
             // WHOOP (recordings 11-43-05, 11-27-22): the tab pill shows only on the main pages.
             // A deeper page keeps the round Coach button, or its own long Coach bar instead.
             let shown = tab == .coach ? Tab.today : tab
-            let deep = dock.deep.contains(shown)
+            // Today's own path also counts: a page opened from a notification at launch is
+            // pushed before Today's main page ever appears, so it never "disappears".
+            let deep = dock.deep.contains(shown) || (shown == .today && !todayPath.isEmpty)
             if !(deep && (dock.bars[shown] ?? 0) > 0) {
                 Dock(tab: Binding(get: { shown }, set: { tab = $0 }), showsTabs: !deep) { coachOpen = true }
                     .transition(.opacity)
             }
         }
         .animation(reduceMotion ? nil : .easeOut(duration: 0.2), value: dock.deep)
+        .animation(reduceMotion ? nil : .easeOut(duration: 0.2), value: todayPath.isEmpty)
         .environment(\.openCoach, OpenCoachAction { coachOpen = true })
         // WHOOP: the AI key opens a panel part way up; the full Coach is one tap inside it.
         .sheet(isPresented: $coachOpen) { CoachSheet(page: .today) }

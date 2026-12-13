@@ -28,7 +28,7 @@ final class ArabicAuditTests: XCTestCase {
         ("pairing-4", ["-wateen.ui.screen", "pairing", "-wateen.ui.page", "4"]),
         ("today", ["-wateen.ui.screen", "today"]),
         ("todayWhoop", ["-wateen.ui.screen", "today", "-wateen.ui.pin", "whoop"]),
-        ("todayPast", ["-wateen.ui.screen", "today", "-wateen.ui.dayOffset", "-1"]),
+        ("todayPast", ["-wateen.ui.screen", "today", "-wateen.ui.daysBack", "1"]),
         ("tabsDeep", ["-wateen.ui.screen", "tabs", "-wateen.ui.route", "recovery.ready"]),
         ("pastSleep", ["-wateen.ui.screen", "pastSleep"]),
         ("pastRecovery", ["-wateen.ui.screen", "pastRecovery"]),

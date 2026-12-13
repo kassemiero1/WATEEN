@@ -90,7 +90,7 @@ struct RecoveryView: View {
             ToolbarItem(placement: .principal) { Text(dayTitle).homeCaps(14).accessibilityAddTraits(.isHeader) }
         }
         .modifier(PageGuideButton(label: "About recovery") { RecoveryGuideView() })
-        .pageCoach(.recovery)
+        .pageCoach(.recovery, past: past)
         .onAppear { if past == nil { insights.refresh() } }
         .task(id: insights.updated) { week = RecoveryWeek.load(now: past.map { $0.label.addingTimeInterval(12 * 3600) } ?? .now) }
     }

@@ -226,7 +226,7 @@ struct SleepView: View {
         }
         .modifier(SleepGuideButton())
         .sheet(item: $info) { SleepInfoSheet(info: $0) }
-        .pageCoach(.sleep)
+        .pageCoach(.sleep, past: past)
         .onAppear { if past == nil { insights.refresh() } }
         .task(id: night?.outOfBed) { await load() }
     }

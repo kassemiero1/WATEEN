@@ -132,7 +132,7 @@ struct StrainView: View {
             ToolbarItem(placement: .principal) { Text(dayTitle).homeCaps(14).accessibilityAddTraits(.isHeader) }
         }
         .modifier(PageGuideButton(label: "About strain") { StrainGuideView() })
-        .pageCoach(.strain)
+        .pageCoach(.strain, past: past)
         .onAppear { if past == nil { insights.refresh() } }
         .task(id: insights.updated) { await load() }
     }

@@ -32401,6 +32401,46 @@
           }
         }
       }
+    },
+    "%@ to Today": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "من %@ إلى اليوم"
+          }
+        }
+      }
+    },
+    "Not paired": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "غير مقترن"
+          }
+        }
+      }
+    },
+    "Ask Coach about %@": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اسأل المدرّب عن يوم %@"
+          }
+        }
+      }
+    },
+    "Ask Coach about this activity": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اسأل المدرّب عن هذا النشاط"
+          }
+        }
+      }
     }
   }
 }

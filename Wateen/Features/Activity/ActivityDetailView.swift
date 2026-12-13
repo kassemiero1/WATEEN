@@ -181,7 +181,7 @@ struct ActivityDetailView: View {
             }
         }
         .sheet(isPresented: $naming) { ConfirmWorkoutSheet(workout: w) { named += 1 } }
-        .pageCoach(.strain)
+        .pageCoach(.strain, text: tr("Ask Coach about this activity"))
         .task(id: w.start) {
             let zz = z
             stats = await Task.detached(priority: .userInitiated) { ActivityStats.load(w, zones: zz) }.value

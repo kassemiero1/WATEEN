@@ -28,7 +28,7 @@ struct BandView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: Spacing.m) {
-            if band.isPaired { deviceHeader }
+            if band.isPaired { deviceHeader } else { unpairedHeader }
             if let problem = band.problem {
                 Card {
                     Label { Text(tr(problem)).font(.w(.subheadline)) } icon: {
@@ -160,6 +160,25 @@ struct BandView: View {
             Button(tr("Save")) { bandName = draftName.trimmingCharacters(in: .whitespaces) }
             Button(tr("Cancel"), role: .cancel) {}
         }
+    }
+
+    /// No band yet: the band itself, and the pairing card under it.
+    private var unpairedHeader: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Text("Not paired").homeCaps(12, color: Palette.textSecondary)
+            Text(verbatim: "WHOOP 5.0").homeCaps(19)
+            // The render bleeds off the left edge in both languages, as WHOOP's does.
+            HStack(spacing: 0) {
+                Image("BandRender").resizable().scaledToFit()
+                    .frame(height: 260)
+                    .padding(.leading, -Spacing.gutter)
+                Spacer(minLength: 0)
+            }
+            .environment(\.layoutDirection, .leftToRight)
+            .padding(.top, 10)
+            .accessibilityHidden(true)
+        }
+        .padding(.top, 8)
     }
 
     private func tabButton(_ title: String, on: Bool, action: @escaping () -> Void) -> some View {

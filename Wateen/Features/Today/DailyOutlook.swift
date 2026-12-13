@@ -137,20 +137,7 @@ struct DailyOutlookView: View {
     }
 
     /// Facts about an earlier day, from what was stored, for the review.
-    private var pastFacts: String {
-        guard let p = past else { return "" }
-        var lines = ["Day: \(p.label.formatted(date: .complete, time: .omitted))"]
-        if let r = p.recoveryValue { lines.append("Recovery: \(r)%") }
-        if let s = p.sleepPercent { lines.append("Sleep performance: \(s)%") }
-        if let n = p.night { lines.append("Slept \(Int(n.asleepMinutes)) minutes, \(n.inBed.formatted(date: .omitted, time: .shortened)) to \(n.outOfBed.formatted(date: .omitted, time: .shortened))") }
-        if let s = p.strainValue { lines.append("Day strain: \(String(format: "%.1f", s)) of 21") }
-        for w in p.workouts {
-            lines.append("Activity \(w.start.formatted(date: .omitted, time: .shortened))-\(w.end.formatted(date: .omitted, time: .shortened)): strain \(String(format: "%.1f", w.strain)), avg HR \(Int(w.avgHR))")
-        }
-        if let k = p.kcal { lines.append("Calories burned: \(Int(k))") }
-        if let st = p.steps { lines.append("Steps: \(st)") }
-        return lines.joined(separator: "\n")
-    }
+    private var pastFacts: String { past?.facts ?? "" }
 
     private func generate() async {
         guard let client = AIStore.client, !working else { return }

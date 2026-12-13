@@ -127,12 +127,17 @@ extension View {
     /// Adds the Coach bar at the bottom and the first-visit tip.
     /// `bar: false` keeps the first-visit tip, sheet and toolbar but leaves out the floating Coach bar
     /// (Today has its own Coach bar in the page).
-    func pageCoach(_ page: CoachPage, bar: Bool = true) -> some View { modifier(PageCoachModifier(page: page, bar: bar)) }
+    /// `past`: an earlier day on show (the bar and Coach talk about that day). `text`: the page's own line.
+    func pageCoach(_ page: CoachPage, bar: Bool = true, past: PastDay? = nil, text: String? = nil) -> some View {
+        modifier(PageCoachModifier(page: page, bar: bar, past: past, text: text))
+    }
 }
 
 private struct PageCoachModifier: ViewModifier {
     let page: CoachPage
     var bar = true
+    var past: PastDay? = nil
+    var text: String? = nil
     @State private var open = false
     @State private var showTip = false
     @ObservedObject private var insights = BandInsights.shared
@@ -144,7 +149,8 @@ private struct PageCoachModifier: ViewModifier {
                 if bar {
                     // Recordings: the detail pages (Sleep, Recovery, Strain, Stress) keep the long bar with
                     // a line about the page; Home and Trends show only the round button.
-                    CoachPill(text: page.teaser, compact: !page.longBar) { open = true }
+                    CoachPill(text: text ?? past.map { tr("Ask Coach about %@", $0.label.wFormatted(.dateTime.weekday(.abbreviated).month(.abbreviated).day())) } ?? page.teaser,
+                              compact: !page.longBar) { open = true }
                         .padding(.horizontal, Spacing.gutter)
                         .padding(.bottom, Spacing.xs)
                         // The page brings its own Coach button: the dock steps aside on deeper pages.
@@ -161,7 +167,7 @@ private struct PageCoachModifier: ViewModifier {
                     .transition(.opacity)
                 }
             }
-            .sheet(isPresented: $open) { CoachSheet(page: page) }
+            .sheet(isPresented: $open) { CoachSheet(page: page, past: past) }
             .toolbar {
                 if let id = page.toolbarInfo {
                     ToolbarItem(placement: .topBarTrailing) { InfoButton(id: id) }
@@ -267,6 +273,8 @@ struct CoachMark: View {
 /// page, a follow-up question and quick replies.
 struct CoachSheet: View {
     let page: CoachPage
+    /// An earlier day the page shows: Coach talks about that day, not today.
+    var past: PastDay? = nil
     @Environment(\.dismiss) private var dismiss
     @AppStorage(SettingsKey.aiConnected) private var connected = false
     @Query(sort: \IntakeEntry.date) private var entries: [IntakeEntry]
@@ -421,19 +429,26 @@ struct CoachSheet: View {
 
     // MARK: Opening
 
-    private static func openingKey(_ p: CoachPage) -> String {
+    private static func openingKey(_ p: CoachPage, past: PastDay? = nil) -> String {
         "coach.opening.\(p.rawValue).\(Fmt.calendar.startOfDay(for: .now).timeIntervalSince1970)"
+            + (past.map { ".day\($0.label.timeIntervalSince1970)" } ?? "")
     }
     private static func clearOpening(_ p: CoachPage) { UserDefaults.standard.removeObject(forKey: openingKey(p)) }
 
     private func start() {
         guard connected, messages.isEmpty, !thinking else { return }
         // One opening per page per day: free models are slow, and the numbers rarely change much.
-        if let saved = UserDefaults.standard.string(forKey: Self.openingKey(page)) {
+        if let saved = UserDefaults.standard.string(forKey: Self.openingKey(page, past: past)) {
             apply(saved)
             return
         }
-        let ask = """
+        let ask = past != nil ? """
+        The person opened you from the \(page.title) page of an earlier day (in your instructions), not today, \
+        so focus on that day's \(page.title.lowercased()). Write a short, warm opening (two or three sentences) \
+        about how that day went, tied to their main goal if your memory has one. End with one short follow-up question. \
+        Then, on separate lines, give two short answers they might tap, each as [reply: text], \
+        written as the person speaking.
+        """ : """
         The person opened you from the \(page.title) page, so focus on \(page.focus). \
         Write a short, warm opening (two or three sentences) about their numbers for this today, \
         tied to their main goal if your memory has one. End with one short follow-up question. \
@@ -473,7 +488,9 @@ struct CoachSheet: View {
         thinking = true
         let system = CoachContext.systemPrompt(entries: entries) + "\n\n" + CoachMemory.promptLines
             + "\n\nWhen it helps, end with up to two lines [reply: text] the person might tap next."
+            + (past.map { "\n\nThe person is looking at an earlier day, not today. That day, from the band:\n\($0.facts)\nAnswer about that day unless they ask about today." } ?? "")
         let page = page
+        let key = Self.openingKey(page, past: past)
         request = Task {
             defer { thinking = false; request = nil }
             do {
@@ -488,7 +505,7 @@ struct CoachSheet: View {
                     return first
                 }
                 let clean = CoachMemory.extract(reply).latinDigits
-                if hidden { UserDefaults.standard.set(clean, forKey: Self.openingKey(page)) }
+                if hidden { UserDefaults.standard.set(clean, forKey: key) }
                 apply(clean)
             } catch {
                 if Task.isCancelled { self.error = tr("Stopped.") }
