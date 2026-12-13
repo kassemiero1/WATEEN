@@ -290,6 +290,7 @@ struct RangeChip: View {
         HStack(spacing: 6) {
             if let mark = tone.mark {
                 Image(systemName: mark).font(.w(10.5, .bold)).foregroundStyle(tone.color)
+                    .accessibilityHidden(true)
             } else {
                 Circle().fill(Palette.textPrimary).frame(width: 7, height: 7)
             }
@@ -415,6 +416,7 @@ private struct VitalInfoCard: View {
                     Group {
                         if let mark = tone.mark {
                             Image(systemName: mark).font(.w(10, .bold)).foregroundStyle(tone.color)
+                                .accessibilityHidden(true)
                         } else {
                             Circle().fill(Palette.textPrimary).frame(width: 6, height: 6)
                         }
