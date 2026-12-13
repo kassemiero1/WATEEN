@@ -160,7 +160,7 @@ final class ArabicAuditTests: XCTestCase {
         "Daily wear unlocks", "10 Whoop features"]
 
     static let iconNames: Set<String> = ["lungs", "dumbbell", "drop", "target", "waveform", "gearshape", "scalemass",
-        "brain", "lightbulb", "sparkle", "sparkles", "figure", "stopwatch", "hourglass", "powersleep", "flame", "bolt", "heart"]
+        "brain", "lightbulb", "sparkle", "sparkles", "figure", "stopwatch", "hourglass", "powersleep", "flame", "bolt", "heart", "exclamationmark", "checkmark"]
 
     /// Text drawn by iOS itself (emoji keyboard, share sheet), not by Wateen.
     static let systemUI = ["فئة ", "مثلاً صحن كبسة", "Search Emoji", "FREQUENTLY USED", "SMILEYS & PEOPLE", "Reminders", "Save to Files", "Save Password", "Securely store your password", "Vertical scroll bar", "Horizontal scroll bar", "App Explanation", "Allow “Wateen”", "Health Access"]
