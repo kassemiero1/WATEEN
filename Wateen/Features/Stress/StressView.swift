@@ -76,10 +76,11 @@ struct StressSpan: Sendable {
     var sleep: [ClosedRange<Date>] = []
     var activity: [ClosedRange<Date>] = []
 
-    func levels(_ part: StressPart) -> StressLevels {
+    /// - Parameter from: count only from here (today: since you fell asleep, Whoop's day).
+    func levels(_ part: StressPart, from: Date? = nil) -> StressLevels {
         var out = StressLevels()
         for p in points {
-            guard let v = p.value else { continue }
+            guard let v = p.value, from.map({ p.time >= $0 }) ?? true else { continue }
             let asleep = sleep.contains { $0.contains(p.time) }
             switch part {
             case .total: out.add(v)
@@ -92,6 +93,14 @@ struct StressSpan: Sendable {
 
     var latest: StressPoint? { points.last { $0.value != nil } }
     var average: Double? { Stats.mean(points.compactMap(\.value)) }
+
+    /// With newer live points added after the last one loaded.
+    func adding(_ live: [StressPoint]) -> StressSpan {
+        let last = points.last?.time ?? .distantPast
+        var s = self
+        s.points += live.filter { $0.time > last && $0.time >= start }
+        return s
+    }
 }
 
 enum StressLoader {
@@ -179,14 +188,15 @@ struct StressView: View {
     private var shownDay: Date { Fmt.calendar.date(byAdding: .day, value: -dayOffset, to: .now) ?? .now }
 
     @ViewBuilder private var bodyCore: some View {
-        // Today's dial matches the Home tile; an earlier day shows its average.
-        let latest = dayOffset == 0 ? (insights.stress?.latest ?? span?.latest) : nil
+        // Today's dial reads live and matches the Home tile; an earlier day shows its average.
+        let span = dayOffset == 0 ? self.span?.adding(insights.stress?.points ?? []) : self.span
+        let latest = dayOffset == 0 ? [insights.stress?.latest, span?.latest].compactMap { $0 }.max { $0.time < $1.time } : nil
         let value = dayOffset == 0 ? latest?.value : span?.average
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
                 dayBar.frame(maxWidth: .infinity).padding(.top, 2)
 
-                StressDial(value: value, caption: dayOffset == 0 ? latest.map { $0.time.wTime } : (value == nil ? nil : tr("Day average")),
+                StressDial(value: value, caption: dayOffset == 0 ? latest.map { $0.readAt().wTime } : (value == nil ? nil : tr("Day average")),
                            personal: personal)
                     .frame(maxWidth: .infinity).padding(.top, 22)
 
@@ -218,7 +228,7 @@ struct StressView: View {
 
                 VStack(spacing: 16) {
                     ForEach(StressPart.allCases) { part in
-                        StressPartCard(part: part, day: shownDay, today: span?.levels(part),
+                        StressPartCard(part: part, day: shownDay, today: span?.levels(part, from: dayOffset == 0 ? insights.day?.start : nil),
                                        before: StressLevels.average(previous.map { $0.levels(part) }))
                     }
                 }
@@ -251,6 +261,14 @@ struct StressView: View {
         .pageCoach(.stress)
         .onAppear { insights.refresh() }
         .task(id: "\(dayOffset)-\(insights.updated?.timeIntervalSince1970 ?? 0)") { await load() }
+        .task(id: dayOffset) {
+            // Live, as Whoop's: today's dial and line take a new reading every 30 seconds.
+            guard dayOffset == 0 else { return }
+            while !Task.isCancelled {
+                try? await Task.sleep(nanoseconds: 30_000_000_000)
+                insights.updateLiveStress()
+            }
+        }
     }
 
     private var personal: String? {
@@ -347,46 +365,68 @@ private struct StressSettingsButton: ViewModifier {
 
 // MARK: - Dial
 
-/// WHOOP's open dial: 0.0 at the lower left to 3.0 at the lower right, a marker at the value.
+/// WHOOP's dial (13 Dec 2026 screenshots): an arc of about 220 degrees whose ends sit just
+/// under the middle, blue through green to orange, a short white needle fading inward at
+/// the value, the number large in the middle with its level and time under it, and 0.0
+/// and 3.0 under the ends.
 private struct StressDial: View {
     let value: Double?
     let caption: String?
     let personal: String?
 
-    private let size: CGFloat = 226
-    private let line: CGFloat = 7
+    /// Arc radius and stroke; the arc runs clockwise from `start` degrees (0 = 3 o'clock).
+    private let r: CGFloat = 110
+    private let line: CGFloat = 9
+    private static let start = 160.0, sweep = 220.0
+    private static let teal = Color(light: 0x3FA7A6, dark: 0x5CC8C2)
+    private static let lime = Color(light: 0x9DB83A, dark: 0xC9DD7A)
 
     var body: some View {
-        ZStack {
-            Circle().trim(from: 0, to: 0.75)
-                .stroke(AngularGradient(stops: [.init(color: StressColors.low, location: 0), .init(color: StressColors.medium, location: 0.38),
-                                                .init(color: StressColors.medium, location: 0.55), .init(color: StressColors.high, location: 0.75)],
-                                        center: .center, startAngle: .degrees(0), endAngle: .degrees(360)),
+        let w = 2 * r + 48, cx = w / 2, cy = r + line / 2 + 2
+        let drop = r * CGFloat(sin(Self.start * .pi / 180))        // how far the ends sit under the middle
+        let reach = r * CGFloat(-cos(Self.start * .pi / 180))      // how far out they sit
+        ZStack(alignment: .topLeading) {
+            Circle().trim(from: 0, to: Self.sweep / 360)
+                .stroke(AngularGradient(stops: [.init(color: StressColors.low, location: 0),
+                                                .init(color: Self.teal, location: 0.22),
+                                                .init(color: StressColors.medium, location: 0.45),
+                                                .init(color: Self.lime, location: 0.72),
+                                                .init(color: StressColors.high, location: 1)],
+                                        center: .center, startAngle: .degrees(0), endAngle: .degrees(Self.sweep)),
                         style: StrokeStyle(lineWidth: line, lineCap: .round))
-                .rotationEffect(.degrees(135))
+                .rotationEffect(.degrees(Self.start))
                 .opacity(value == nil ? 0.35 : 1)
+                .frame(width: 2 * r, height: 2 * r)
+                .position(x: cx, y: cy)
             if let value {
-                let a = Angle.degrees(135 + 270 * min(3, max(0, value)) / 3)
-                Capsule().fill(Palette.textPrimary.opacity(0.85)).frame(width: 30, height: 5)
-                    .offset(x: size / 2 - line / 2 - 12)
-                    .rotationEffect(a)
+                let a = Self.start + Self.sweep * min(3, max(0, value)) / 3
+                Capsule()
+                    .fill(LinearGradient(colors: [Color.white.opacity(0), Color.white.opacity(0.55), .white],
+                                         startPoint: .leading, endPoint: .trailing))
+                    .frame(width: 36, height: 6)
+                    .offset(x: r - 18 + line / 2 - 1)
+                    .rotationEffect(.degrees(a))
+                    .frame(width: 2 * r, height: 2 * r)
+                    .position(x: cx, y: cy)
+                    .shadow(color: .black.opacity(0.35), radius: 2)
+                    .animation(.easeInOut(duration: 0.4), value: value)
             }
-            VStack(spacing: 2) {
-                Text(value.map { Fmt.decimal($0) } ?? "—").font(.wNum(58, .bold)).monospacedDigit()
-                    .foregroundStyle(value == nil ? Palette.textTertiary : Palette.textPrimary)
-                Text(tr(value.map { StressGauge.word(StressMonitor.level($0)) } ?? "No reading yet"))
-                    .homeCaps(15, color: value.map { StressColors.of($0) } ?? Palette.textSecondary)
-                if let caption { Text(caption).font(.wNum(13)).monospacedDigit().foregroundStyle(.wText2).padding(.top, 8) }
+            Text(value.map { Fmt.decimal($0) } ?? "—").font(.wNum(62, .bold)).monospacedDigit()
+                .foregroundStyle(value == nil ? Palette.textTertiary : Palette.textPrimary)
+                .position(x: cx, y: cy - 14)
+            Text(tr(value.map { StressGauge.word(StressMonitor.level($0)) } ?? "No reading yet"))
+                .homeCaps(15, color: value.map { StressColors.of($0) } ?? Palette.textSecondary)
+                .position(x: cx, y: cy + 34)
+            if let caption {
+                Text(caption).font(.wNum(14)).monospacedDigit().foregroundStyle(.wText2).position(x: cx, y: cy + 60)
             }
-            .offset(y: 6)
-            Text(Fmt.decimal(0)).position(x: size / 2 - size * 0.36, y: size / 2 + size * 0.5)
-            Text(Fmt.decimal(3)).position(x: size / 2 + size * 0.36, y: size / 2 + size * 0.5)
+            Text(Fmt.decimal(0)).position(x: cx - reach, y: cy + drop + 22)
+            Text(Fmt.decimal(3)).position(x: cx + reach, y: cy + drop + 22)
         }
-        .font(.w(13, .medium)).foregroundStyle(.wText2)
-        .frame(width: size, height: size)
+        .font(.w(14, .medium)).foregroundStyle(.wText2)
+        .frame(width: w, height: cy + drop + 34)
         .environment(\.layoutDirection, .leftToRight)
-        .padding(.bottom, 14)
-        .overlay(alignment: .topTrailing) { InfoButton(id: .stress, personal: personal).offset(x: 46, y: 0) }
+        .overlay(alignment: .topTrailing) { InfoButton(id: .stress, personal: personal).offset(x: 22, y: 4) }
         .accessibilityElement(children: .contain)
         .accessibilityLabel(tr("Stress"))
         .accessibilityValue(value.map { Fmt.decimal($0) + "، " + tr(StressGauge.word(StressMonitor.level($0))) } ?? tr("No reading yet"))

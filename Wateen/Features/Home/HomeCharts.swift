@@ -13,7 +13,7 @@ struct StressHomeCard: View {
             VStack(alignment: .leading, spacing: 10) {
                 WCardHeader(title: "Stress monitor")
                 HStack(alignment: .firstTextBaseline) {
-                    if let t = latest?.time {
+                    if let t = latest?.readAt() {
                         Text(tr("Last updated %@", t.wTime)).font(.w(14)).foregroundStyle(.wText2)
                     } else {
                         Text(tr("No reading yet")).font(.w(14)).foregroundStyle(.wText2)

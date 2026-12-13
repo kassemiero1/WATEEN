@@ -546,7 +546,12 @@ final class StressTests: XCTestCase {
         let d = StressMonitor.day(still + walk, restingHR: 60, baselineLnRMSSD: log(60))
         XCTAssertEqual(d.points.count, 2)
         XCTAssertNotNil(d.points[0].value)
+        XCTAssertFalse(d.points[0].active)
+        // Moving windows are scored too (WHOOP's line runs through activity), and marked.
         XCTAssertTrue(d.points[1].active)
+        XCTAssertGreaterThan(d.points[1].value ?? 0, d.points[0].value ?? 0)
+        XCTAssertEqual(d.points[1].readAt(now: start.addingTimeInterval(400)), start.addingTimeInterval(400))
+        XCTAssertEqual(d.points[0].readAt(now: start.addingTimeInterval(4000)), start.addingTimeInterval(300))
     }
 }
 

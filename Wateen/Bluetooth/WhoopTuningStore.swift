@@ -7,7 +7,7 @@ import WateenCore
 /// Demo mode always uses the standard numbers.
 enum WhoopTuningStore {
     /// Bump when the fitting changes, so every phone tunes again.
-    static let method = 2
+    static let method = 3
     private static let key = "calibration.v2"
     private static let importSeenKey = "calibration.v2.import"
     private static let daysKey = "calibration.v2.days"

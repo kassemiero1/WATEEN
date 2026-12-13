@@ -133,7 +133,8 @@ public enum BandAlertRules {
             return delta < 15
         case .stress:
             if let last = m.fired(.stress), x.now.timeIntervalSince(last) < stressCooldown { return false }
-            let scored = x.stress.filter { $0.value != nil }
+            // Exercise raises it on purpose: only still windows count.
+            let scored = x.stress.filter { $0.value != nil && !$0.active }
             guard scored.count >= stressWindows, let latest = scored.last,
                   x.now.timeIntervalSince(latest.time) < 15 * 60 else { return false }
             return scored.suffix(stressWindows).allSatisfy { ($0.value ?? 0) >= stressLevel }

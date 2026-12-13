@@ -109,3 +109,11 @@ Added on top:
 | Each night's own need | Last night's sleep % and recovery, and every past day's, are scored against that night's own need (baseline + the day before's strain + debt chained over the nights before - naps), not tonight's. | Whoop scores sleep performance against the need of the night being scored. |
 | Saved nights' resting HR | Saved band nights get the sleep median once, worked out again from their records (old value kept as `effortHR`, unused). Strain, zones, calories and activities use the same median, which the strain curve was fitted on. | Approved by Mazen. Without it, older nights kept the deep-sleep mean and the baseline mixed the two. |
 | Activity detection | The stricter rules (50 % of reserve, rests up to 3 min, bouts 8 min apart joined, 12 min minimum). | The looser rules found 96 activities over 1-13 Dec where Whoop found 13 (approved). |
+
+## 13 Dec 2026 (evening): debt limit, breathing history, live stress
+
+| What | Change | Why |
+|---|---|---|
+| Sleep debt | At most 2 h 07 m carried into a night. | Whoop's export read 126-127 min after every short night (2-13 Dec), even where half the shortfall was 2 h 45 m. 13 Dec: Wateen 3:01, Whoop 2:07. |
+| Breathing history | Once: breathing rate worked out for saved band nights from their records; Whoop nights take Whoop's number. | Recovery compares breathing with your usual, but older nights had none, so the term dropped out (13 Dec: about 8 points, Wateen 54 vs Whoop 70). |
+| Stress | Scored in every 5-minute window with heart rate, moving or not (moving windows marked, left out of alerts); Home and the Stress page add a fresh reading every minute / 30 s. The dial's time is when the reading was taken. | Whoop's line runs through the whole day and its dial is live; Wateen's showed gaps while you moved and a reading hours old. |

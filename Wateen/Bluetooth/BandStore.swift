@@ -152,6 +152,36 @@ final class BandStore: @unchecked Sendable {
         if let d = try? JSONEncoder().encode(Array(all.suffix(200))) { try? d.write(to: nightsURL, options: .atomic) }
     }
 
+    /// Once: breathing rate for nights saved before it was stored (13 Dec 2026, approved by
+    /// Mazen), so recovery can compare last night's breathing with your usual, as Whoop
+    /// does. Band nights are worked out from their own records; Whoop nights take Whoop's
+    /// number from the saved export. Nothing else in a night changes. Returns how many changed.
+    @discardableResult
+    func migrateBreathing() -> Int {
+        let key = (DemoMode.isOn ? "demo." : "") + "migration.breathing.v1"
+        guard !UserDefaults.standard.bool(forKey: key) else { return 0 }
+        let whoop = savedImport()?.days ?? []
+        var changed = 0
+        let after = nights().map { n -> SleepNight in
+            guard n.respiratoryRate == nil else { return n }
+            var m = n
+            if n.isImported {
+                m.respiratoryRate = whoop.first { d in
+                    d.wakeOnset.map { abs($0.timeIntervalSince(n.outOfBed)) < 3600 } ?? false
+                }?.respiratoryRate
+            } else {
+                m.respiratoryRate = SleepAnalyzer.respiratoryRate(of: n, epochs: Epoch.build(from: records(from: n.inBed, to: n.outOfBed)))
+            }
+            if m.respiratoryRate != nil { changed += 1 }
+            return m
+        }
+        if changed > 0 {
+            guard let d = try? JSONEncoder().encode(after), (try? d.write(to: nightsURL, options: .atomic)) != nil else { return 0 }
+        }
+        UserDefaults.standard.set(true, forKey: key)
+        return changed
+    }
+
     /// Once: resting HR became the median over the whole sleep, as WHOOP's (13 Dec 2026,
     /// approved by Mazen). Each saved band night is worked out again from its own records,
     /// with its old value kept as `effortHR`, so recovery compares like with like and

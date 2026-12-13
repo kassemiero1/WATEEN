@@ -133,13 +133,17 @@ public enum SleepDebt {
             let from = prevWake ?? n.inBed.addingTimeInterval(-86400)
             let napHours = naps.filter { $0.start >= from && $0.end <= n.inBed }.map(\.minutes).reduce(0, +) / 60
             let need = needHours + strain + debt - napHours
-            debt = 0.5 * max(0, need - n.asleepMinutes / 60)
+            debt = min(maxHours, 0.5 * max(0, need - n.asleepMinutes / 60))
             prevWake = n.outOfBed
         }
         return debt
     }
 
     /// Nights of an extra hour needed to pay it back (rounded up).
+    /// Whoop never carries more than 2 h 07 m: in Mazen's export (2-13 Dec 2026) it read
+    /// 126-127 min after every short night, even when half the shortfall was 2 h 45 m.
+    public static let maxHours = 127.0 / 60
+
     public static func nightsToRepay(_ debt: Double, extraPerNight: Double = 1) -> Int {
         debt <= 0.25 ? 0 : Int((debt / extraPerNight).rounded(.up))
     }

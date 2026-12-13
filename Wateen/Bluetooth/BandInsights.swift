@@ -65,6 +65,30 @@ final class BandInsights: ObservableObject {
         return n
     }
 
+    /// Stress for the last few minutes, folded into `stress` so the dial and the Home tile
+    /// read live, as Whoop's do. Cheap (15 minutes of records): Home and the Stress page
+    /// call it every minute. Uses the last full refresh's baseline.
+    func updateLiveStress(now: Date = .now) {
+        guard !liveStressRunning, !running, let ln = baseline.lnRMSSD?.mean else { return }
+        let rest = baseline.effortRestingHR ?? night?.effortRestHR ?? 60
+        let window = StressMonitor.window
+        let aligned = Date(timeIntervalSince1970: (now.timeIntervalSince1970 / window).rounded(.down) * window - 2 * window)
+        // Like a full refresh, the waking day's stress starts when you woke.
+        let since = max(aligned, night?.outOfBed ?? aligned)
+        liveStressRunning = true
+        Task.detached(priority: .utility) {
+            let epochs = Epoch.build(from: BandStore.shared.records(from: since, to: now)).filter { $0.start >= since }
+            let fresh = StressMonitor.day(epochs, restingHR: rest, baselineLnRMSSD: ln).points.filter { $0.value != nil }
+            await MainActor.run {
+                self.liveStressRunning = false
+                guard !fresh.isEmpty, !self.running else { return }
+                let kept = (self.stress?.points ?? []).filter { p in !fresh.contains { $0.time == p.time } }
+                self.stress = StressDay(points: (kept + fresh).sorted { $0.time < $1.time })
+            }
+        }
+    }
+    private var liveStressRunning = false
+
     private var running = false
     /// A refresh asked for while one was running (e.g. a sync finishing); run it after.
     private var again = false
@@ -183,6 +207,8 @@ final class BandInsights: ObservableObject {
         let store = BandStore.shared
         // Saved nights get the median resting HR once (see BandStore.migrateRestingHR).
         store.migrateRestingHR()
+        // ... and breathing rate once, so recovery has a breathing baseline (see BandStore.migrateBreathing).
+        store.migrateBreathing()
         // Tuned to the person's Whoop export after each import; saved days worked out again (see WhoopTuningStore).
         WhoopTuningStore.update(age: age, female: female)
         // Tuning can set the baseline sleep need: read it again.

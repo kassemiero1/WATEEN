@@ -322,6 +322,13 @@ public enum SleepAnalyzer {
         return end
     }
 
+    /// A saved night's breathing rate worked out from its records, epochs matched to its
+    /// stages by time (for nights saved before breathing was stored, 13 Dec 2026).
+    public static func respiratoryRate(of n: SleepNight, epochs: [Epoch]) -> Double? {
+        let pairs = BK.sleepEpochs(n, epochs)
+        return respiratoryRate(pairs.map(\.0), stages: pairs.map(\.1))
+    }
+
     /// A saved night's resting HR worked out again from its records, epochs matched to
     /// its stages by time (for recalculating nights saved before the median).
     public static func restingHR(of n: SleepNight, epochs: [Epoch]) -> Double? {

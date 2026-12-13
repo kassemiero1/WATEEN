@@ -174,6 +174,8 @@ private struct TodayContent: View {
             // Night 3: with the app left open all night, sleep debt and tonight's
             // need stayed on yesterday's numbers. Re-score every 10 minutes.
             if now.timeIntervalSince(insights.updated ?? .distantPast) > 600 { insights.refresh() }
+            // Stress reads live between full refreshes, as Whoop's tile does.
+            else { insights.updateLiveStress(now: now) }
             pickInsight(protein: protein)
             responses.evaluate(entries.filter { $0.kind != .water && $0.date > now.addingTimeInterval(-86400) }.map(\.date))
             if let z = insights.strain?.zoneMinutes { ZoneLog.record(z) }
@@ -865,7 +867,7 @@ private struct TodayContent: View {
                         .background(StressHomeCard.color(v).opacity(0.18), in: RoundedRectangle(cornerRadius: 6))
                     VStack(alignment: .leading, spacing: 0) {
                         Text(tr(StressGauge.word(StressMonitor.level(v)))).homeCaps(10.5, color: StressHomeCard.color(v))
-                        if let t = pin?.stressTime ?? latest?.time { Text(t.wTime).font(.w(12.5)).foregroundStyle(.wText) }
+                        if let t = pin?.stressTime ?? latest?.readAt() { Text(t.wTime).font(.w(12.5)).foregroundStyle(.wText) }
                     }
                 } else {
                     Circle().fill(Palette.textSecondary).frame(width: 7, height: 7)
