@@ -358,16 +358,79 @@ final class SleepPlanTests: XCTestCase {
 }
 
 final class EnergyBurnTests: XCTestCase {
-    /// Man, 30, 180 cm, 80 kg: BMR 1780. 30 min at 150 bpm: Keytel 14.7 kcal/min,
-    /// minus resting 1.24/min = about 404 active kcal. Resting half a day = 890.
-    func testKeytelAndResting() {
-        let start = Date(timeIntervalSince1970: 0)
-        let hard = (0..<60).map { Epoch(start: start.addingTimeInterval(Double($0) * 30), bpm: 150, rr: [], movement: nil, steps: 0, skinTemp: nil, motion: nil) }
-        let calm = (0..<60).map { Epoch(start: start.addingTimeInterval(3600 + Double($0) * 30), bpm: 70, rr: [], movement: nil, steps: 0, skinTemp: nil, motion: nil) }
-        let b = EnergyBurn(epochs: hard + calm, elapsed: 43200, restingHR: 60, age: 30, female: false, weightKg: 80, heightCm: 180)
-        XCTAssertEqual(b.activeKcal, 404, accuracy: 3)
+    private func epochs(_ bpm: Double, from: TimeInterval, count: Int, steps: Int = 0, movement: Double? = nil) -> [Epoch] {
+        (0..<count).map { Epoch(start: Date(timeIntervalSince1970: from + Double($0) * 30), bpm: bpm, rr: [],
+                                movement: movement, steps: steps, skinTemp: nil, motion: nil) }
+    }
+
+    /// Man, 30, 180 cm, 80 kg: BMR 1780. Asleep resting 60 -> awake 65, max 187.
+    /// VO₂max norm 41.6 -> 15.24 kcal/min at full reserve. 30 min at 150 bpm is 69.7 %
+    /// of reserve: about 319 active kcal. 70 bpm is under 20 %: none. Resting half a day = 890.
+    func testReserveModelAndResting() {
+        let b = EnergyBurn(epochs: epochs(150, from: 0, count: 60) + epochs(70, from: 3600, count: 60), elapsed: 43200,
+                           restingHR: 60, age: 30, female: false, weightKg: 80, heightCm: 180)
+        XCTAssertEqual(b.activeKcal, 319, accuracy: 2)
         XCTAssertEqual(b.restingKcal, 890)
         XCTAssertEqual(b.totalKcal, b.activeKcal + b.restingKcal)
+    }
+
+    /// Light effort fades in: 25 % of reserve counts far less than its share, 45 %+ in full.
+    func testLightEffortFades() {
+        XCTAssertEqual(BurnModel.effort(0.15), 0)
+        XCTAssertLessThan(BurnModel.effort(0.25), 0.25 * 0.2)
+        XCTAssertEqual(BurnModel.effort(0.6), 0.6, accuracy: 1e-9)
+    }
+
+    /// One reading spike between calm epochs isn't counted (median of neighbours).
+    func testSpikeIgnored() {
+        var e = epochs(70, from: 0, count: 10)
+        e[5].bpm = 170
+        let b = EnergyBurn(epochs: e, elapsed: 300, restingHR: 60, age: 30, female: false, weightKg: 80, heightCm: 180)
+        XCTAssertEqual(b.activeKcal, 0)
+    }
+
+    /// WHOOP's own activity: 26 min at 132 bpm = 215 kcal. With three such imported
+    /// workouts the model scales to land on WHOOP's number.
+    func testCalibratesToImportedWhoopWorkouts() {
+        let base = BurnModel(restingHR: 55, maxHR: nil, age: 25, female: false, weightKg: 75, heightCm: 180)
+        XCTAssertEqual(base.kcal(avgHR: 132, minutes: 26), 247, accuracy: 2)
+        let t = Date(timeIntervalSince1970: 1_800_000_000)
+        let whoop = (0..<3).map { i in
+            WhoopWorkout(start: t.addingTimeInterval(Double(i) * 86400), end: nil, name: "Activity", strain: 7.2, kcal: 215,
+                         avgHR: 132, maxHR: 160, durationMin: 26, zoneMinutes: nil)
+        }
+        let fitted = base.calibrated(to: whoop)
+        XCTAssertEqual(fitted.kcal(avgHR: 132, minutes: 26), 215, accuracy: 1)
+        XCTAssertEqual(fitted.scale, 0.86, accuracy: 0.01)
+        // Fewer than three workouts: unchanged.
+        XCTAssertEqual(base.calibrated(to: Array(whoop.prefix(2))), base)
+    }
+}
+
+final class StepCountTests: XCTestCase {
+    let t0 = Date(timeIntervalSince1970: 1_800_000_000)
+
+    /// The counter moves every 4 s by 8 (2 steps a second): all of them count.
+    func testJumpsEveryFewSecondsAllCount() {
+        let recs = (0..<120).map { BandRecord(time: t0.addingTimeInterval(Double($0)), bpm: 90, rr: [], steps: 1000 + ($0 / 4) * 8) }
+        let total = Epoch.build(from: recs).reduce(0) { $0 + $1.steps }
+        XCTAssertEqual(total, 29 * 8)
+    }
+
+    /// A glitch that jumps thousands in a second is held to 4 steps a second.
+    func testGlitchIsCapped() {
+        let recs = [BandRecord(time: t0, bpm: 90, rr: [], steps: 100),
+                    BandRecord(time: t0.addingTimeInterval(1), bpm: 90, rr: [], steps: 9_000)]
+        XCTAssertEqual(Epoch.build(from: recs).reduce(0) { $0 + $1.steps }, 4)
+    }
+
+    /// The u16 counter wraps past 65,535, and a restarted band counts from zero.
+    func testWrapAndRestart() {
+        let recs = [BandRecord(time: t0, bpm: 90, rr: [], steps: 65_530),
+                    BandRecord(time: t0.addingTimeInterval(4), bpm: 90, rr: [], steps: 4),
+                    BandRecord(time: t0.addingTimeInterval(8), bpm: 90, rr: [], steps: 12),
+                    BandRecord(time: t0.addingTimeInterval(12), bpm: 90, rr: [], steps: 3)]
+        XCTAssertEqual(Epoch.build(from: recs).reduce(0) { $0 + $1.steps }, 10 + 8 + 3)
     }
 }
 
@@ -501,5 +564,87 @@ final class StrainPlannerTests: XCTestCase {
         let m = StrainPlanner.minutesToReach(10, currentTrimp: 0, zone: 2, female: false)!
         let s = StrainPlanner.projected(currentTrimp: 0, minutes: m, zone: 2, restingHR: 60, maxHR: 190, female: false)
         XCTAssertEqual(s, 10, accuracy: 0.1)
+    }
+}
+
+final class NotifyOnceTests: XCTestCase {
+    /// A workout whose edges move with every refresh is still one workout.
+    func testStretchMovesWithoutRepeating() {
+        var last = 0.0
+        var sent = 0
+        // Refresh 1: workout 1000-1600. Refreshes 2-4: the same one, edges moving.
+        for (s, e) in [(1000.0, 1600.0), (990, 1650), (1010, 1700), (1005, 1720)] {
+            let r = NotifyOnce.stretch(start: s, end: e, lastEnd: last)
+            if r.send { sent += 1 }
+            last = r.lastEnd
+        }
+        XCTAssertEqual(sent, 1)
+        XCTAssertEqual(last, 1720)
+        // A later workout is new.
+        let r = NotifyOnce.stretch(start: 5000, end: 5600, lastEnd: last)
+        XCTAssertTrue(r.send)
+    }
+
+    /// Recovery ready: the night's end moves by seconds each refresh, one notification a day.
+    func testDailyOncePerDay() {
+        let day = 86_400.0 * 20_000
+        XCTAssertTrue(NotifyOnce.daily(day: day, last: 0))
+        // Already sent today (old installs stored the night's exact end time).
+        XCTAssertFalse(NotifyOnce.daily(day: day, last: day))
+        XCTAssertFalse(NotifyOnce.daily(day: day, last: day + 41_000))
+        XCTAssertTrue(NotifyOnce.daily(day: day + 86_400, last: day + 41_000))
+    }
+}
+
+final class TrackingDayTests: XCTestCase {
+    private var cal: Calendar {
+        var c = Calendar(identifier: .gregorian); c.timeZone = TimeZone(identifier: "Asia/Riyadh")!; return c
+    }
+    private func at(_ d: Int, _ h: Int, _ m: Int = 0) -> Date {
+        cal.date(from: DateComponents(year: 2026, month: 12, day: d, hour: h, minute: m))!
+    }
+    private func night(_ inBed: Date, _ out: Date) -> SleepNight {
+        SleepNight(inBed: inBed, outOfBed: out, stages: [], asleepMinutes: out.timeIntervalSince(inBed) / 60 - 20,
+                   efficiency: 0.9, latencyMinutes: 10, wakeups: 1, minutes: [:], rmssd: 50, restingHR: 55, skinTemp: nil)
+    }
+
+    /// The day starts when you fall asleep and is labelled with the day you woke.
+    func testDayStartsAtSleep() {
+        let nights = [night(at(11, 23, 30), at(12, 7, 0)), night(at(12, 23, 50), at(13, 6, 33))]
+        let span = TrackingDay.current(now: at(13, 9), nights: nights, calendar: cal)
+        XCTAssertEqual(span.label, cal.startOfDay(for: at(13, 9)))
+        XCTAssertEqual(span.start, at(13, 0, 0))    // fell asleep 23:50 + 10 min
+        XCTAssertNil(span.end)
+    }
+
+    /// Staying up past midnight keeps you on the day you woke.
+    func testUpLateStaysOnSameDay() {
+        let nights = [night(at(11, 23, 30), at(12, 11, 35))]
+        let span = TrackingDay.current(now: at(13, 2), nights: nights, calendar: cal)
+        XCTAssertEqual(span.label, cal.startOfDay(for: at(12, 12)))
+        XCTAssertEqual(span.start, at(11, 23, 40))
+    }
+
+    /// No sleep for a day (band off): back to the calendar.
+    func testNoSleepFallsBackToCalendar() {
+        let nights = [night(at(10, 23, 0), at(11, 7, 0))]
+        let span = TrackingDay.current(now: at(13, 9), nights: nights, calendar: cal)
+        XCTAssertEqual(span.label, cal.startOfDay(for: at(13, 9)))
+        XCTAssertEqual(span.start, cal.startOfDay(for: at(13, 9)))
+    }
+
+    /// A past day runs from its sleep to the next sleep, and the days meet.
+    func testPastDaysMeet() {
+        let nights = [night(at(10, 23, 0), at(11, 7, 0)), night(at(11, 22, 0), at(12, 6, 0)), night(at(13, 0, 30), at(13, 8, 0))]
+        let now = at(13, 12)
+        let d11 = TrackingDay.span(label: at(11, 12), nights: nights, calendar: cal, now: now)!
+        let d12 = TrackingDay.span(label: at(12, 12), nights: nights, calendar: cal, now: now)!
+        let d13 = TrackingDay.span(label: at(13, 12), nights: nights, calendar: cal, now: now)!
+        XCTAssertEqual(d11.start, at(10, 23, 10))
+        XCTAssertEqual(d11.end, d12.start)
+        XCTAssertEqual(d12.end, d13.start)
+        XCTAssertEqual(d13.start, at(13, 0, 40))
+        XCTAssertNil(d13.end)
+        XCTAssertNil(TrackingDay.span(label: at(14, 12), nights: nights, calendar: cal, now: now))
     }
 }

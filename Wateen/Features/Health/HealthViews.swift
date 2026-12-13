@@ -27,23 +27,75 @@ enum HealthRoute: Hashable {
 }
 
 /// Wateen Age's orb: a grey sphere with a purple rim and specks (WHOOP's Healthspan orb).
+/// Wateen Age's sphere, after WHOOP's Healthspan orb (Mazen's screenshots, 13 Dec 2026):
+/// a lit, slightly uneven sphere with speckles over its face, dark on its far side and
+/// fading into the page at its edge, with no hard outline. It melts into the
+/// background rather than sitting on it.
 struct AgeOrb: View {
     var size: CGFloat = 200
+    @Environment(\.colorScheme) private var scheme
+
     var body: some View {
-        ZStack {
-            Circle().fill(RadialGradient(colors: [Color(hex: 0x76777C), Color(hex: 0x3B3C41)], center: .init(x: 0.45, y: 0.4), startRadius: 4, endRadius: size * 0.6))
-            Canvas { c, sz in
-                for i in 0..<90 {
-                    let a = Double(i) * 2.399963, r = sqrt(Double(i) / 90) * Double(sz.width) * 0.48
-                    let p = CGPoint(x: sz.width / 2 + r * cos(a), y: sz.height / 2 + r * sin(a))
-                    let d = CGFloat(1.5 + Double(i % 4))
-                    c.fill(Path(ellipseIn: CGRect(x: p.x - d / 2, y: p.y - d / 2, width: d, height: d)), with: .color(Color(hex: 0xD36BEB).opacity(i % 3 == 0 ? 0.9 : 0.5)))
-                }
+        let dark = scheme == .dark
+        Canvas { c, sz in
+            let w = sz.width, r = w / 2
+            let center = CGPoint(x: r, y: r)
+            // Light from the upper left: bright lavender to deep plum, then into the page.
+            let body = Path(ellipseIn: CGRect(origin: .zero, size: sz).insetBy(dx: w * 0.02, dy: w * 0.02))
+            c.fill(body, with: .radialGradient(
+                Gradient(stops: [
+                    .init(color: Color(hex: dark ? 0xE7B8FF : 0xD9A2F5), location: 0),
+                    .init(color: Color(hex: dark ? 0xA45BD8 : 0xB46FE0), location: 0.28),
+                    .init(color: Color(hex: dark ? 0x5B2A86 : 0x8F52C2), location: 0.62),
+                    .init(color: Color(hex: dark ? 0x26143A : 0xC9B3DC).opacity(dark ? 0.9 : 0.8), location: 0.86),
+                    .init(color: Color(hex: dark ? 0x120A1C : 0xEEE6F5).opacity(0), location: 1),
+                ]),
+                center: CGPoint(x: w * 0.38, y: w * 0.34), startRadius: 0, endRadius: w * 0.72))
+            // Speckles on the sphere: denser and brighter where the light falls.
+            for i in 0..<340 {
+                let a = Double(i) * 2.399963
+                let d = sqrt(Double(i) / 340)
+                // Project onto a sphere so speckles crowd towards the rim.
+                let rr = sin(d * .pi / 2) * Double(r) * 0.9
+                var p = CGPoint(x: Double(center.x) + rr * cos(a), y: Double(center.y) + rr * sin(a))
+                // A little unevenness, so it isn't a perfect disc.
+                p.x += CGFloat(sin(Double(i) * 1.7)) * w * 0.006
+                let lx = (Double(p.x) / Double(w) - 0.38), ly = (Double(p.y) / Double(w) - 0.34)
+                let light = max(0, 1 - sqrt(lx * lx + ly * ly) * 1.5)
+                let dot = CGFloat(0.8 + Double(i % 5) * 0.35) * w / 200
+                let alpha = (0.15 + light * 0.75) * (1 - d * 0.55)
+                c.fill(Path(ellipseIn: CGRect(x: p.x - dot / 2, y: p.y - dot / 2, width: dot, height: dot)),
+                       with: .color(Color(hex: light > 0.45 ? 0xFFF1FF : 0xE29BFF).opacity(alpha)))
             }
-            Circle().stroke(Color(hex: 0xC85BE0), lineWidth: size * 0.025).blur(radius: 1.5)
+            // A soft rim light on the lower right, as on a lit sphere.
+            c.fill(body, with: .radialGradient(
+                Gradient(colors: [Color(hex: 0xF06BD0).opacity(0), Color(hex: 0xF06BD0).opacity(dark ? 0.22 : 0.12), Color(hex: 0xF06BD0).opacity(0)]),
+                center: CGPoint(x: w * 0.64, y: w * 0.7), startRadius: w * 0.18, endRadius: w * 0.5))
         }
         .frame(width: size, height: size)
+        // The edge dissolves into the glow behind it instead of ending in a line.
+        .mask(RadialGradient(stops: [.init(color: .black, location: 0.78), .init(color: .black.opacity(0), location: 1)],
+                             center: .center, startRadius: 0, endRadius: size / 2))
+        .background {
+            Circle().fill(Color(hex: dark ? 0x9B4DDB : 0xC489EE).opacity(dark ? 0.35 : 0.28))
+                .frame(width: size * 1.25, height: size * 1.25).blur(radius: size * 0.18)
+        }
         .accessibilityHidden(true)
+    }
+}
+
+/// The purple light behind Health's header and the Wateen Age card (WHOOP's Healthspan).
+struct HealthGlow: View {
+    @Environment(\.colorScheme) private var scheme
+    var body: some View {
+        let dark = scheme == .dark
+        Ellipse()
+            .fill(RadialGradient(colors: [Color(hex: dark ? 0x6E2FA8 : 0xD8B4F2).opacity(dark ? 0.55 : 0.6), .clear],
+                                 center: .center, startRadius: 0, endRadius: 260))
+            .frame(width: 520, height: 520)
+            .blur(radius: 40)
+            .allowsHitTesting(false)
+            .accessibilityHidden(true)
     }
 }
 
@@ -94,8 +146,16 @@ struct HealthView: View {
             }
             .padding(22)
             .frame(maxWidth: .infinity, alignment: .leading)
+            // WHOOP: a purple wash inside the card and a gradient border, with the light
+            // spilling up behind the page header.
+            .background {
+                RoundedRectangle(cornerRadius: 24, style: .continuous)
+                    .fill(LinearGradient(colors: [Color(light: 0xEBDDF7, dark: 0x2B1840).opacity(0.9), Color(light: 0xF4F1F7, dark: 0x16131C).opacity(0.6)],
+                                         startPoint: .top, endPoint: .bottom))
+            }
+            .background(alignment: .top) { HealthGlow().offset(y: -230) }
             .overlay(RoundedRectangle(cornerRadius: 24, style: .continuous)
-                .stroke(LinearGradient(colors: [.clear, Color(hex: 0xD4876F), Color(hex: 0xA64BF0)], startPoint: .top, endPoint: .bottomTrailing), lineWidth: 2))
+                .stroke(LinearGradient(colors: [Color(hex: 0xA64BF0).opacity(0.15), Color(hex: 0xD4876F), Color(hex: 0xA64BF0)], startPoint: .top, endPoint: .bottomTrailing), lineWidth: 2))
             .accessibilityElement(children: .combine)
         }
         .buttonStyle(.plain)

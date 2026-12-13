@@ -31,19 +31,27 @@ enum MorningSummary {
         let r = Record(date: .now, recovery: recovery?.score, level: recovery?.level.rawValue,
                        asleepMinutes: night?.asleepMinutes, hrv: night?.rmssd, restingHR: night?.restingHR,
                        strain: strain?.strain, notScored: night?.lowQuality ?? false)
+        if let night, let recovery { notifyIfNew(night: night, recovery: recovery) }
+        // Insights refresh every few seconds while the band streams. Write the record and
+        // reload the widget only when a number changed, not on every refresh.
+        if let old = latest, old.recovery == r.recovery, old.level == r.level, old.asleepMinutes == r.asleepMinutes,
+           old.hrv == r.hrv, old.restingHR == r.restingHR, old.strain == r.strain, old.notScored == r.notScored,
+           Fmt.calendar.isDate(old.date, inSameDayAs: r.date) { return }
         UserDefaults.standard.set(try? JSONEncoder().encode(r), forKey: key)
         BodySnapshot(date: r.date, recovery: r.recovery, asleepMinutes: r.asleepMinutes, strain: r.strain,
                      hrv: r.hrv, restingHR: r.restingHR, notScored: r.notScored).save()
         WidgetCenter.shared.reloadTimelines(ofKind: "WateenBody")
-        if let night, let recovery { notifyIfNew(night: night, recovery: recovery) }
     }
 
-    /// One notification per wake-up, only for a night Wateen measured this morning.
-    static func notifyIfNew(night: SleepNight, recovery: RecoveryScore) {
+    /// One notification per day, only for a night Wateen measured this morning.
+    /// The night's end moves by a few seconds with every refresh while the band streams,
+    /// so the guard is the day the night ended, never its exact end time (that sent the
+    /// same notification over and over, 13 Dec 2026).
+    static func notifyIfNew(night: SleepNight, recovery: RecoveryScore, now: Date = .now) {
         guard UserDefaults.standard.bool(forKey: notifyKey), !night.isImported,
-              Fmt.calendar.isDateInToday(night.outOfBed), Date.now.timeIntervalSince(night.outOfBed) < 6 * 3600 else { return }
-        let stamp = night.outOfBed.timeIntervalSince1970
-        guard UserDefaults.standard.double(forKey: lastNotifiedKey) != stamp else { return }
+              Fmt.calendar.isDate(night.outOfBed, inSameDayAs: now), now.timeIntervalSince(night.outOfBed) < 6 * 3600 else { return }
+        let stamp = Fmt.calendar.startOfDay(for: night.outOfBed).timeIntervalSince1970
+        guard NotifyOnce.daily(day: stamp, last: UserDefaults.standard.double(forKey: lastNotifiedKey)) else { return }
         UserDefaults.standard.set(stamp, forKey: lastNotifiedKey)
         let c = UNMutableNotificationContent()
         c.title = tr("Recovery ready")

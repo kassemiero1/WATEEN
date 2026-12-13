@@ -58,16 +58,40 @@ final class BandStore: @unchecked Sendable {
     }
 
     func records(from start: Date, to end: Date) -> [BandRecord] {
-        lock.lock(); defer { lock.unlock() }
-        var out: [BandRecord] = []
+        // Hold the lock only while reading the bytes: decoding a whole day takes a while,
+        // and the band's saves (on the main thread) wait on this lock.
+        var files: [Data] = []
+        lock.lock()
         var day = Fmt.calendar.startOfDay(for: start)
         while day <= end {
-            if let d = try? Data(contentsOf: url("records", day)) {
-                out += RecordCodec.decode(d).filter { $0.time >= start && $0.time <= end }
-            }
+            if let d = try? Data(contentsOf: url("records", day)) { files.append(d) }
             day = Fmt.calendar.date(byAdding: .day, value: 1, to: day)!
         }
+        lock.unlock()
+        var out: [BandRecord] = []
+        for d in files { out += RecordCodec.decode(d).filter { $0.time >= start && $0.time <= end } }
         return RecordCodec.merge(out)
+    }
+
+    /// Sizes of the record files a stretch covers, so a cached past day is rebuilt
+    /// when more of its history arrives (WHOOP's app syncs old frames late).
+    func recordsStamp(from start: Date, to end: Date) -> String {
+        var parts: [String] = []
+        var day = Fmt.calendar.startOfDay(for: start)
+        while day <= end {
+            let size = (try? FileManager.default.attributesOfItem(atPath: url("records", day).path))?[.size] as? NSNumber
+            parts.append(String(size?.intValue ?? 0))
+            day = Fmt.calendar.date(byAdding: .day, value: 1, to: day)!
+        }
+        return parts.joined(separator: ",")
+    }
+
+    /// The first day with band records.
+    func firstRecordDay() -> Date? {
+        let names = (try? FileManager.default.contentsOfDirectory(atPath: folder.path)) ?? []
+        return names.filter { $0.hasPrefix("records-") && $0.hasSuffix(".bin") }
+            .compactMap { Self.dayFormat.date(from: String($0.dropFirst(8).dropLast(4))) }
+            .min()
     }
 
     // MARK: Raw log
@@ -79,7 +103,21 @@ final class BandStore: @unchecked Sendable {
         b.append(contentsOf: UInt16(clamping: bytes.count).littleEndianArray)
         b.append(contentsOf: bytes)
         lock.lock(); rawBuffer.append(b); let big = rawBuffer.count > 64_000; lock.unlock()
-        if big { flushRaw() }
+        if big { io.async { self.flushRaw() } }
+    }
+
+    /// Disk work that nothing waits on, kept off the main thread (the band's callbacks
+    /// run there; a sync to disk per frame froze the screen, 13 Dec 2026). Serial, so
+    /// saves land in order.
+    let io = DispatchQueue(label: "wateen.band.store", qos: .utility)
+
+    /// Saves and flushes in the background, then calls `done` on the main thread.
+    func saveInBackground(_ records: [BandRecord], done: @escaping @Sendable () -> Void) {
+        io.async {
+            self.save(records)
+            self.flushRaw()
+            DispatchQueue.main.async(execute: done)
+        }
     }
 
     func flushRaw() {
@@ -104,10 +142,7 @@ final class BandStore: @unchecked Sendable {
 
     private var nightsURL: URL { folder.appendingPathComponent("nights.json") }
 
-    func nights() -> [SleepNight] {
-        guard let d = try? Data(contentsOf: nightsURL) else { return [] }
-        return (try? JSONDecoder().decode([SleepNight].self, from: d)) ?? []
-    }
+    func nights() -> [SleepNight] { cached(nightsURL, as: [SleepNight].self) ?? [] }
 
     /// Adds or replaces the night that ends on the same day.
     func upsert(_ night: SleepNight) {
@@ -121,9 +156,26 @@ final class BandStore: @unchecked Sendable {
 
     private var daysURL: URL { folder.appendingPathComponent("days.json") }
 
-    func days() -> [DaySummary] {
-        guard let d = try? Data(contentsOf: daysURL) else { return [] }
-        return (try? JSONDecoder().decode([DaySummary].self, from: d)) ?? []
+    func days() -> [DaySummary] { cached(daysURL, as: [DaySummary].self) ?? [] }
+
+    // MARK: Read cache
+
+    /// nights.json and days.json are read by many screens on every draw. Keep the last
+    /// decoded copy and read the file again only when its size or modification time
+    /// changes, so every writer (here, imports, backups, demo mode) is picked up.
+    private var cache: [URL: (stamp: String, value: Any)] = [:]
+    private let cacheLock = NSLock()
+
+    private func cached<T: Decodable>(_ url: URL, as type: T.Type) -> T? {
+        let attrs = try? FileManager.default.attributesOfItem(atPath: url.path)
+        guard let attrs else { return nil }
+        let stamp = "\((attrs[.modificationDate] as? Date)?.timeIntervalSince1970 ?? 0)|\((attrs[.size] as? NSNumber)?.intValue ?? 0)"
+        cacheLock.lock()
+        if let hit = cache[url], hit.stamp == stamp, let v = hit.value as? T { cacheLock.unlock(); return v }
+        cacheLock.unlock()
+        guard let d = try? Data(contentsOf: url), let v = try? JSONDecoder().decode(T.self, from: d) else { return nil }
+        cacheLock.lock(); cache[url] = (stamp, v); cacheLock.unlock()
+        return v
     }
 
     func upsert(day: DaySummary) {

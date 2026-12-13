@@ -126,9 +126,9 @@ struct MetricInfo {
                 title: "Calories burned",
                 line: "Energy your body used today: resting burn plus the extra from activity.",
                 science: "Resting energy can be estimated from height, weight, age and sex. Activity energy can be estimated from heart rate once it is clearly above resting. Both are estimates: the error for one person can be 10-20 % or more.",
-                method: "Resting burn uses the Mifflin-St Jeor equation spread over the day. Active burn uses Keytel's heart-rate equation only when heart rate is at least 30 % of your reserve. Without the band, Wateen shows Apple Health's numbers.",
+                method: "Resting burn uses the Mifflin-St Jeor equation spread over the day, from when you fell asleep. Active burn follows how much of your heart-rate reserve you use, worked out from fitness for your age and sex; light effort counts only partly. If you imported WHOOP's data, Wateen scales this to match WHOOP's calories on your own workouts. Without the band, Wateen shows Apple Health's numbers.",
                 evidence: .good,
-                sources: ["Mifflin MD et al. American Journal of Clinical Nutrition, 1990", "Keytel LR et al. Journal of Sports Sciences, 2005"])
+                sources: ["Mifflin MD et al. American Journal of Clinical Nutrition, 1990", "Swain DP, Leutholtz BC. Medicine & Science in Sports & Exercise, 1997"])
         case .steps:
             MetricInfo(
                 title: "Steps and distance",
@@ -278,9 +278,9 @@ struct MetricInfo {
                 title: "Activities and workouts",
                 line: "Workouts you record or that Wateen spots, with their strain, heart rate, zones and calories.",
                 science: "Heart rate rises with effort, so the time spent at each heart rate is a good guide to how hard a session was for you. Calories from heart rate are estimates: they are closest for steady cardio and can be well off for strength work. Guidelines advise at least 150 minutes of moderate or 75 of vigorous activity a week, plus strength training twice a week.",
-                method: "Start a workout to record live heart rate and, outdoors, your route from the iPhone's GPS. Wateen also spots sustained raised heart rate and suggests it as an activity. Strain is worked out from heart rate (TRIMP); calories use the Keytel formula.",
+                method: "Start a workout to record live heart rate and, outdoors, your route from the iPhone's GPS. Wateen also finds activities on its own: 10 minutes or more of moderate effort, or lighter effort while you're moving, through short rests. Strain is worked out from heart rate (TRIMP); calories from your heart-rate reserve.",
                 evidence: .good,
-                sources: ["Keytel LR et al. Journal of Sports Sciences, 2005", "Bull FC et al. British Journal of Sports Medicine, 2020"])
+                sources: ["Swain DP, Leutholtz BC. Medicine & Science in Sports & Exercise, 1997", "Bull FC et al. British Journal of Sports Medicine, 2020"])
         case .nutrition:
             MetricInfo(
                 title: "Calories and protein",

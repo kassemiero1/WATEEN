@@ -72,6 +72,8 @@ enum StrainLevel {
 }
 
 struct StrainView: View {
+    /// An earlier day from Home's day pager; nil for today.
+    var past: PastDay? = nil
     @ObservedObject private var insights = BandInsights.shared
     @State private var history: [StrainDay] = []
     @State private var strainSeries: [TrendPoint] = []
@@ -87,19 +89,25 @@ struct StrainView: View {
     /// From Recovery, else your own goal (Strain Target sheet); none when switched off.
     private var target: ClosedRange<Double>? {
         guard targetOn else { return nil }
+        if let past { return past.recoveryValue.map { StrainPlanner.target(recovery: $0) } }
         if let r = insights.recovery { return StrainPlanner.target(recovery: r.score) }
         return ownGoal > 0 ? max(0, ownGoal - 0.5)...min(21, ownGoal + 0.5) : nil
     }
 
+    private var dayTitle: String {
+        past.map { $0.label.wFormatted(.dateTime.weekday(.abbreviated).month(.abbreviated).day()) } ?? tr("Today")
+    }
+
     @ViewBuilder private var bodyCore: some View {
-        let s = insights.strain
+        let shown = past.map { $0.strainValue } ?? insights.strain?.strain
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
                 // Tap the ring for WHOOP's Strain Target sheet (REC-08).
                 Button { showTarget = true } label: {
-                    StrainRing(strain: s?.strain, target: target).frame(maxWidth: .infinity).contentShape(Circle())
+                    StrainRing(strain: shown, target: target).frame(maxWidth: .infinity).contentShape(Circle())
                 }
                 .buttonStyle(.plain)
+                .disabled(past != nil)
                 .accessibilityHint(tr("Opens Strain target"))
                 .padding(.top, 8)
                 .sheet(isPresented: $showTarget) { StrainTargetView() }
@@ -110,19 +118,55 @@ struct StrainView: View {
                     weeklyTrends.padding(.top, 10)
                 }
 
-                MoreFromWateenStrain(target: target).padding(.top, 34)
+                if let past {
+                    pastActivities(past).padding(.top, 34)
+                } else {
+                    MoreFromWateenStrain(target: target).padding(.top, 34)
+                }
             }
             .padding(.horizontal, 16).padding(.bottom, 40)
         }
         .whoopPage()
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
-            ToolbarItem(placement: .principal) { Text("Today").homeCaps(14).accessibilityAddTraits(.isHeader) }
+            ToolbarItem(placement: .principal) { Text(dayTitle).homeCaps(14).accessibilityAddTraits(.isHeader) }
         }
         .modifier(PageGuideButton(label: "About strain") { StrainGuideView() })
-        .pageCoach(.strain)
-        .onAppear { insights.refresh() }
+        .pageCoach(.strain, past: past)
+        .onAppear { if past == nil { insights.refresh() } }
         .task(id: insights.updated) { await load() }
+    }
+
+    /// An earlier day's activities, each opening its own page, and its totals.
+    private func pastActivities(_ d: PastDay) -> some View {
+        VStack(alignment: .leading, spacing: 12) {
+            WSectionTitle(title: "Activities") { EmptyView() }.padding(.horizontal, 4)
+            if d.workouts.isEmpty {
+                PendingNote(text: "No activities were detected on this day.").padding(.horizontal, 4)
+            }
+            ForEach(d.workouts) { w in
+                NavigationLink { ActivityDetailView(detected: w, zones: d.zones) } label: {
+                    HStack(spacing: 12) {
+                        Image(systemName: WorkoutTypeGuess.type(for: w).symbol).font(.w(17, .semibold)).foregroundStyle(Palette.activity)
+                            .frame(width: 28)
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(WorkoutTypeGuess.title(for: w)).homeCaps(12)
+                            Text("\(w.start.wTime) – \(w.end.wTime)".displayDigits).font(.wNum(12.5)).foregroundStyle(.wText2)
+                        }
+                        Spacer()
+                        Text(Fmt.decimal(w.strain)).font(.wNum(20, .bold)).foregroundStyle(.wText)
+                        Image(systemName: "chevron.forward").font(.w(13, .semibold)).foregroundStyle(.wText2)
+                    }
+                    .padding(14)
+                    .background(WCardFill(), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                }
+                .buttonStyle(.plain)
+            }
+            HStack(spacing: Spacing.xs) {
+                StatTile(value: d.kcal.map { Fmt.kcal($0) }, label: "Calories")
+                StatTile(value: d.steps.map { Fmt.number($0) }, label: "Steps")
+            }
+        }
     }
 
     private func load() async {
@@ -135,8 +179,12 @@ struct StrainView: View {
 
     // MARK: Values
 
-    private var todayZones: [Double]? { insights.strain?.zoneMinutes }
-    private var todayStrength: Double { StrainLoader.strengthMinutes(insights.workouts, on: .now) }
+    private var todayZones: [Double]? { past.map { $0.strain?.zoneMinutes } ?? insights.strain?.zoneMinutes }
+    private var todayStrength: Double {
+        past.map { StrainLoader.strengthMinutes($0.workouts, on: $0.label) } ?? StrainLoader.strengthMinutes(insights.workouts, on: .now)
+    }
+    private var dayHasStrain: Bool { past.map { $0.strain != nil } ?? (insights.strain != nil) }
+    private var daySteps: Int? { past.map { $0.steps } ?? insights.steps }
 
     private func avg(_ xs: [Double]) -> Double? { xs.isEmpty ? nil : xs.reduce(0, +) / Double(xs.count) }
     private func low(_ z: [Double]) -> Double { z.prefix(3).reduce(0, +) }
@@ -146,7 +194,7 @@ struct StrainView: View {
     // MARK: Contributors (WHOOP: four rows under the ring with a notch pointing at it)
 
     private var contributors: some View {
-        let today = Fmt.calendar.startOfDay(for: .now)
+        let today = past?.label ?? Fmt.calendar.startOfDay(for: .now)
         let priorSteps = stepSeries.filter { $0.day < today }.map(\.value)
         return VStack(spacing: 0) {
             row("Heart rate zones 1-3", symbol: "heart", value: todayZones.map(low),
@@ -155,12 +203,12 @@ struct StrainView: View {
             row("Heart rate zones 4-5", symbol: "heart.fill", value: todayZones.map(high),
                 avg: measured.isEmpty ? nil : avg(measured.compactMap { $0.zones.map(high) }), step: 0.5) { Fmt.clock(minutes: $0) }
             Divider().overlay(.wSeparator)
-            row("Strength activity time", symbol: "dumbbell", value: insights.strain == nil ? nil : todayStrength,
+            row("Strength activity time", symbol: "dumbbell", value: dayHasStrain ? todayStrength : nil,
                 avg: measured.isEmpty ? nil : avg(measured.map { StrainLoader.strengthMinutes($0.workouts, on: $0.day) }), step: 0.5) {
                 Fmt.clock(minutes: $0)
             }
             Divider().overlay(.wSeparator)
-            row("Steps", symbol: "shoeprints.fill", value: insights.steps.map(Double.init), avg: avg(priorSteps), step: 50) {
+            row("Steps", symbol: "shoeprints.fill", value: daySteps.map(Double.init), avg: avg(priorSteps), step: 50) {
                 Fmt.number($0)
             }
             HStack(spacing: 12) {
@@ -169,7 +217,7 @@ struct StrainView: View {
                     Image(systemName: "arrowtriangle.down.fill").foregroundStyle(SleepColors.poor)
                 }
                 .font(.w(9)).accessibilityHidden(true)
-                (Text("Today").foregroundColor(Palette.textPrimary) + Text(verbatim: " ") + Text("vs. last 30 days").foregroundColor(Palette.textBody))
+                (Text(verbatim: dayTitle).foregroundColor(Palette.textPrimary) + Text(verbatim: " ") + Text("vs. last 30 days").foregroundColor(Palette.textBody))
                     .font(.w(13))
                 Spacer(minLength: 0)
             }

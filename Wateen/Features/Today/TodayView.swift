@@ -63,12 +63,29 @@ private struct TodayContent: View {
     @State private var showStreak = false
     @State private var celebrate: Int?
     @State private var confirming: DetectedWorkout?
-    @State private var dayOffset = 0
+    @State private var dayOffset = TodayContent.startOffset
     @State private var logged = 0
     @State private var manual = ActivityStore.manual
     /// Today's insight, worked out outside body (it reads and writes UserDefaults).
     @State private var insightStack: [(DailyInsight, String)] = []
-    @State private var nightsStored = 0
+    /// Stored nights, read once per refresh, never while drawing (a disk read per draw
+    /// slowed Today down while the band streamed, 13 Dec 2026).
+    @State private var storedNights: [SleepNight] = []
+    private var nightsStored: Int { storedNights.count }
+    /// The earlier day on show (dayOffset < 0), rebuilt from stored data off the main thread.
+    @State private var pastDay: PastDay?
+    @State private var pastLoading = false
+    /// The first day with stored data: how far back the pager goes.
+    @State private var firstDay: Date?
+    @State private var showCalendar = false
+    /// Pull to refresh: the insight capsule spins, then WHOOP's "Data caught up" banner.
+    @State private var refreshing = false
+    @State private var caughtUp: Date?
+    /// Breathing rate per night, read once per refresh (Health monitor).
+    @State private var respHistory: [Date: Double] = [:]
+    /// WHOOP's own nightly breathing rate and blood oxygen from an imported export, by wake day.
+    @State private var whoopResp: [Date: Double] = [:]
+    @State private var whoopSpO2: [Date: Double] = [:]
     @ObservedObject private var insights = BandInsights.shared
     @ObservedObject private var band = BandHub.ble
     @ObservedObject private var ach = Achievements.shared
@@ -95,116 +112,46 @@ private struct TodayContent: View {
             // sleep, My Journal, calibration, My Dashboard. Wateen's own cards follow
             // under "More from Wateen" (Mazen: same order and buttons as WHOOP).
             VStack(alignment: .leading, spacing: 0) {
-                topBar
-                wordmark.overlay(alignment: .trailing) { DemoBadge() }.padding(.top, 26)
-                rings
-                    .padding(.top, 22)
-                    .background {
-                        GeometryReader { g in
-                            Color.clear
-                                .onChange(of: g.frame(in: .named(Self.scrollSpace)).maxY < 0) { _, gone in ringsGone = gone }
-                        }
-                    }
+                // Each section is its own view behind AnyView. As one view, the page's type grew so
+                // deep that working it out overflowed the iPhone's main-thread stack at launch
+                // (build 284, 13 Dec 2026; the simulator's bigger stack hid it).
+                AnyView(headerSection)
                 if dayOffset == 0 {
-                    if !insightStack.isEmpty && HomePin.current == nil {
-                        InsightStack(cards: insightStack) { id in
-                            DailyInsights.dismiss(id)
-                            withAnimation(.spring(duration: 0.4)) { insightStack.removeAll { $0.0.id == id } }
-                        }
-                        .padding(.top, 27)
-                        .transition(.opacity)
-                    }
-                    HStack(spacing: 12) {
-                        healthTile
-                        stressTile
-                    }
-                    .padding(.top, insightStack.isEmpty || HomePin.current != nil ? 27 : 17)
-
-                    if !insights.baseline.isReady && !getStartedHidden && HomePin.current == nil {
-                        getStarted.padding(.top, 33)
-                    }
-
-                    WSectionTitle(title: "My Day") { plusMenu(logger: logger) }.padding(.top, 33)
-                    askBar.padding(.top, 17)
-                    activitiesCard.padding(.top, 17)
-                    tonightCard.padding(.top, 17)
-                    if !hideJournal { journalCard.padding(.top, 17) }
-
-                    if !insights.baseline.isReady {
-                        WSectionTitle(title: "Looking Ahead") { EmptyView() }.padding(.top, 27)
-                        calibrationCard.padding(.top, 8)
-                    }
-
-                    WSectionTitle(title: "My Dashboard") {
-                        Button { customizing = true } label: {
-                            HStack(spacing: 10) {
-                                Text("Customize").homeCaps(11.3)
-                                Image(systemName: "pencil").font(.w(18)).foregroundStyle(.wText)
-                            }
-                            .frame(minHeight: 36)
-                        }
-                        .buttonStyle(.plain)
-                    }
-                    .padding(.top, 26)
-                    if !insights.baseline.isReady {
-                        // REC-08: WHOOP's note while the band calibrates.
-                        VStack(alignment: .leading, spacing: 6) {
-                            Text("Personalization in progress").font(.w(16, .semibold)).foregroundStyle(.wText)
-                            Text("As your band calibrates to your body, you'll gain more insight into your trends here.")
-                                .font(.w(15)).foregroundStyle(.wBody).fixedSize(horizontal: false, vertical: true)
-                        }
-                        .padding(.top, 6)
-                    }
-                    VStack(spacing: 14) {
-                        ForEach(DashStore.metrics.filter { !HiddenMetrics.hides($0, recoverySleep: hideRecovery, weight: hideWeight) }) { m in
-                            switch m {
-                            case .stressChart: NavigationLink(value: HealthRoute.stress) { StressHomeCard() }.buttonStyle(.plain)
-                            case .strainRecoveryChart: NavigationLink(value: HealthRoute.strain) { StrainRecoveryHomeCard() }.buttonStyle(.plain)
-                            default:
-                                if let t = m.trend {
-                                    NavigationLink { TrendsView(metric: t) } label: { DashRow(metric: m, value: DashValues.value(m, entries: entries)) }.buttonStyle(.plain)
-                                } else if let k = m.zoneKind {
-                                    NavigationLink { ZoneTrendView(kind: k) } label: { DashRow(metric: m, value: DashValues.value(m, entries: entries)) }.buttonStyle(.plain)
-                                } else {
-                                    DashRow(metric: m, value: DashValues.value(m, entries: entries))
-                                }
-                            }
-                        }
-                    }
-                    .padding(.top, 8)
-
-                    // Wateen's own cards, below WHOOP's sections.
-                    WSectionTitle(title: "More from Wateen") { EmptyView() }.padding(.top, 26)
-                    VStack(alignment: .leading, spacing: 17) {
-                        dateLine
-                        if missedNight { missedNightCard }
-                        if RamadanSchedule.isActive(now: now) {
-                            // Water since the last iftar: the eating window runs past midnight.
-                            let rDay = RamadanSchedule.day(now: now)
-                            let windowStart = rDay.state == .eating ? rDay.iftar.addingTimeInterval(-86_400) : dayStart
-                            RamadanCard(now: now, waterToday: entries.filter { $0.kind == .water && $0.date >= windowStart && $0.date <= now }.reduce(0) { $0 + $1.amount })
-                        }
-                        if !hideBriefing { briefingCard(today: today, water: water, kcal: kcal) }
-                        if !hideResponses { responsesCard(today: today) }
-                        if !hideBody { bodyCard }
-                        if !hideFuel { fuelCard(kcal: kcal, protein: protein, water: water, logger: logger) }
-                        if !hideTimeline {
-                            Text("Timeline").font(.w(21, .semibold)).foregroundStyle(.wText)
-                                .accessibilityAddTraits(.isHeader).padding(.top, 9)
-                            Timeline(entries: today, now: now, responses: responses.responses, bandEvents: bandEvents(dayStart: dayStart))
-                        }
-                    }
-                    .padding(.top, 8)
+                    AnyView(myDaySection(logger: logger))
+                    AnyView(dashboardSection)
+                    AnyView(moreSection(dayStart: dayStart, today: today, kcal: kcal, protein: protein, water: water, logger: logger))
                 } else {
-                    Text(tr("Showing %@. Swipe back to today for your day and dashboard.", shownDay.wFormatted(.dateTime.weekday(.wide).day().month(.wide))))
-                        .font(.w(.footnote)).foregroundStyle(.wText2).frame(maxWidth: .infinity).padding(.top, 20)
-                    dateLine.padding(.top, 8)
+                    AnyView(pastSection(logger: logger))
                 }
             }
             .padding(.horizontal, 16)
             .padding(.bottom, 24)
         }
         .coordinateSpace(.named(Self.scrollSpace))
+        .refreshable {
+            guard dayOffset == 0 else { await loadPast(); return }
+            refreshing = true
+            BandHub.ble.checkConnection()
+            await insights.refreshNow()
+            refreshing = false
+            withAnimation(.easeOut(duration: 0.25)) { caughtUp = band.lastSync ?? insights.updated ?? .now }
+            try? await Task.sleep(nanoseconds: 2_500_000_000)
+            withAnimation(.easeIn(duration: 0.25)) { caughtUp = nil }
+        }
+        .overlay(alignment: .top) {
+            if let t = caughtUp {
+                // WHOOP: "DATA CAUGHT UP / SYNCED TO 11:20 AM".
+                VStack(spacing: 2) {
+                    Text("Data caught up").homeCaps(11)
+                    Text(tr("Synced to %@", t.wTime)).font(.w(12)).foregroundStyle(.wText2)
+                }
+                .padding(.horizontal, 18).padding(.vertical, 8)
+                .background(.ultraThinMaterial, in: Capsule())
+                .padding(.top, 6)
+                .transition(.move(edge: .top).combined(with: .opacity))
+                .accessibilityElement(children: .combine)
+            }
+        }
         // WHOOP-005/006: once the rings scroll away, small rings stay pinned at the top.
         .overlay(alignment: .top) {
             if dayOffset == 0 && ringsGone {
@@ -217,7 +164,8 @@ private struct TodayContent: View {
         .sensoryFeedback(.success, trigger: logged)
         .onAppear {
             pickInsight(protein: protein)
-            nightsStored = BandStore.shared.nights().count
+            storedNights = BandStore.shared.nights()
+            respHistory = RespStore.all()
             responses.evaluate(entries.filter { $0.kind != .water && $0.date > now.addingTimeInterval(-86400) }.map(\.date))
             if let z = insights.strain?.zoneMinutes { ZoneLog.record(z) }
             if celebrate == nil, !Self.screenCheck, let m = StreakCelebration.due(streak: ach.streak) { celebrate = m }
@@ -230,7 +178,25 @@ private struct TodayContent: View {
             responses.evaluate(entries.filter { $0.kind != .water && $0.date > now.addingTimeInterval(-86400) }.map(\.date))
             if let z = insights.strain?.zoneMinutes { ZoneLog.record(z) }
         }
-        .onChange(of: insights.updated) { pickInsight(protein: protein); nightsStored = BandStore.shared.nights().count }
+        .onChange(of: insights.updated) {
+            pickInsight(protein: protein); storedNights = BandStore.shared.nights(); respHistory = RespStore.all()
+        }
+        .task(id: PastKey(day: shownDay, past: dayOffset < 0, updated: insights.updated)) { await loadPast() }
+        .task { firstDay = await Task.detached(priority: .utility) { DayHistory.firstDay() }.value }
+        .task {
+            // Read off the main thread: the export can be large.
+            let found = await Task.detached(priority: .utility) { () -> ([Date: Double], [Date: Double]) in
+                var resp: [Date: Double] = [:], spo2: [Date: Double] = [:]
+                for d in BandStore.shared.savedImport()?.days ?? [] {
+                    let day = Fmt.calendar.startOfDay(for: d.wakeOnset ?? d.cycleStart.addingTimeInterval(86400))
+                    if let r = d.respiratoryRate { resp[day] = r }
+                    if let o = d.spo2 { spo2[day] = o }
+                }
+                return (resp, spo2)
+            }.value
+            whoopResp = found.0; whoopSpO2 = found.1
+        }
+        .sheet(isPresented: $showCalendar) { calendarSheet }
         .onChange(of: ach.streak) { _, s in
             if celebrate == nil, !Self.screenCheck, let m = StreakCelebration.due(streak: s) { celebrate = m }
         }
@@ -259,7 +225,203 @@ private struct TodayContent: View {
         .fullScreenCover(isPresented: $showStrength, onDismiss: { manual = ActivityStore.manual }) { StrengthTrainerView() }
     }
 
+    // MARK: Page sections
+
+    private var headerSection: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            topBar
+            wordmark.overlay(alignment: .trailing) { DemoBadge() }.padding(.top, 26)
+            rings
+                .padding(.top, 22)
+                .background {
+                    GeometryReader { g in
+                        Color.clear
+                            .onChange(of: g.frame(in: .named(Self.scrollSpace)).maxY < 0) { _, gone in ringsGone = gone }
+                    }
+                }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    private func myDaySection(logger: IntakeLogger) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            if !insightStack.isEmpty && HomePin.current == nil {
+                InsightStack(cards: insightStack, refreshing: refreshing) { id in
+                    DailyInsights.dismiss(id)
+                    withAnimation(.spring(duration: 0.4)) { insightStack.removeAll { $0.0.id == id } }
+                }
+                .padding(.top, 27)
+                .transition(.opacity)
+            }
+            HStack(spacing: 12) {
+                healthTile
+                stressTile
+            }
+            .padding(.top, insightStack.isEmpty || HomePin.current != nil ? 27 : 17)
+
+            if !insights.baseline.isReady && !getStartedHidden && HomePin.current == nil {
+                getStarted.padding(.top, 33)
+            }
+
+            WSectionTitle(title: "My Day") { plusMenu(logger: logger) }.padding(.top, 33)
+            NavigationLink { DailyOutlookView() } label: { OutlookRow(review: false) }
+                .buttonStyle(.plain).padding(.top, 17)
+            activitiesCard.padding(.top, 17)
+            tonightCard.padding(.top, 17)
+            if !hideJournal { journalCard.padding(.top, 17) }
+
+            if !insights.baseline.isReady {
+                WSectionTitle(title: "Looking Ahead") { EmptyView() }.padding(.top, 27)
+                calibrationCard.padding(.top, 8)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    private var dashboardSection: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            WSectionTitle(title: "My Dashboard") {
+                Button { customizing = true } label: {
+                    HStack(spacing: 10) {
+                        Text("Customize").homeCaps(11.3)
+                        Image(systemName: "pencil").font(.w(18)).foregroundStyle(.wText)
+                    }
+                    .frame(minHeight: 36)
+                }
+                .buttonStyle(.plain)
+            }
+            .padding(.top, 26)
+            if !insights.baseline.isReady {
+                // REC-08: WHOOP's note while the band calibrates.
+                VStack(alignment: .leading, spacing: 6) {
+                    Text("Personalization in progress").font(.w(16, .semibold)).foregroundStyle(.wText)
+                    Text("As your band calibrates to your body, you'll gain more insight into your trends here.")
+                        .font(.w(15)).foregroundStyle(.wBody).fixedSize(horizontal: false, vertical: true)
+                }
+                .padding(.top, 6)
+            }
+            VStack(spacing: 14) {
+                ForEach(DashStore.metrics.filter { !HiddenMetrics.hides($0, recoverySleep: hideRecovery, weight: hideWeight) }) { m in
+                    switch m {
+                    case .stressChart: NavigationLink(value: HealthRoute.stress) { StressHomeCard() }.buttonStyle(.plain)
+                    case .strainRecoveryChart: NavigationLink(value: HealthRoute.strain) { StrainRecoveryHomeCard() }.buttonStyle(.plain)
+                    default:
+                        if let t = m.trend {
+                            NavigationLink { TrendsView(metric: t) } label: { DashRow(metric: m, value: DashValues.value(m, entries: entries)) }.buttonStyle(.plain)
+                        } else if let k = m.zoneKind {
+                            NavigationLink { ZoneTrendView(kind: k) } label: { DashRow(metric: m, value: DashValues.value(m, entries: entries)) }.buttonStyle(.plain)
+                        } else {
+                            DashRow(metric: m, value: DashValues.value(m, entries: entries))
+                        }
+                    }
+                }
+            }
+            .padding(.top, 8)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    private func moreSection(dayStart: Date, today: [IntakeEntry], kcal: Double, protein: Double, water: Double, logger: IntakeLogger) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            // Wateen's own cards, below WHOOP's sections.
+            WSectionTitle(title: "More from Wateen") { EmptyView() }.padding(.top, 26)
+            VStack(alignment: .leading, spacing: 17) {
+                dateLine
+                if missedNight { missedNightCard }
+                if RamadanSchedule.isActive(now: now) {
+                    // Water since the last iftar: the eating window runs past midnight.
+                    let rDay = RamadanSchedule.day(now: now)
+                    let windowStart = rDay.state == .eating ? rDay.iftar.addingTimeInterval(-86_400) : dayStart
+                    RamadanCard(now: now, waterToday: entries.filter { $0.kind == .water && $0.date >= windowStart && $0.date <= now }.reduce(0) { $0 + $1.amount })
+                }
+                if !hideBriefing { briefingCard(today: today, water: water, kcal: kcal) }
+                if !hideResponses { responsesCard(today: today) }
+                if !hideBody { bodyCard }
+                if !hideFuel { fuelCard(kcal: kcal, protein: protein, water: water, logger: logger) }
+                if !hideTimeline {
+                    Text("Timeline").font(.w(21, .semibold)).foregroundStyle(.wText)
+                        .accessibilityAddTraits(.isHeader).padding(.top, 9)
+                    Timeline(entries: today, now: now, responses: responses.responses, bandEvents: bandEvents(dayStart: dayStart))
+                }
+            }
+            .padding(.top, 8)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    private func pastSection(logger: IntakeLogger) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            // WHOOP's earlier day (recording 11-43-05): rings, My Day, that day's
+            // activities sleep to sleep, and My Journal for that week.
+            WSectionTitle(title: "My Day") { plusMenu(logger: logger) }.padding(.top, 33)
+            if let d = pastDay {
+                NavigationLink { DailyOutlookView(past: d) } label: { OutlookRow(review: true) }
+                    .buttonStyle(.plain).padding(.top, 17)
+            }
+            pastActivitiesCard.padding(.top, 17)
+            if !hideJournal { journalCard.padding(.top, 17) }
+            dateLine.padding(.top, 24)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
     private struct Milestone: Identifiable { let id: Int }
+    /// CI screen check: `-wateen.ui.daysBack 1` opens the day before (a "-1" value would read as a flag).
+    private static var startOffset: Int {
+        #if DEBUG
+        return -max(0, Int(UITestHook.arg("daysBack") ?? "") ?? 0)
+        #else
+        return 0
+        #endif
+    }
+    private struct PastKey: Equatable { let day: Date; let past: Bool; let updated: Date? }
+
+    private func loadPast() async {
+        guard dayOffset < 0 else { pastDay = nil; return }
+        let day = shownDay
+        if pastDay.map({ !Fmt.calendar.isDate($0.label, inSameDayAs: day) }) ?? true { pastDay = nil }
+        pastLoading = true
+        let loaded = await Task.detached(priority: .userInitiated) { DayHistory.load(label: day) }.value
+        guard Fmt.calendar.isDate(day, inSameDayAs: shownDay) else { return }
+        pastDay = loaded
+        pastLoading = false
+    }
+
+    /// How far back the pager goes: the first day with stored data (at least a week, so
+    /// the arrows behave the same before the first sync finishes).
+    private var minOffset: Int {
+        let cal = Fmt.calendar
+        guard let first = firstDay else { return -6 }
+        let back = cal.dateComponents([.day], from: cal.startOfDay(for: first), to: insights.dayLabel).day ?? 0
+        return -max(0, back)
+    }
+
+    /// WHOOP: tapping the date opens a calendar back to the first recorded day.
+    private var calendarSheet: some View {
+        let cal = Fmt.calendar
+        let today = insights.dayLabel
+        let first = cal.date(byAdding: .day, value: minOffset, to: today) ?? today
+        return NavigationStack {
+            DatePicker(tr("Day"), selection: Binding(get: { shownDay }, set: { d in
+                let off = cal.dateComponents([.day], from: today, to: cal.startOfDay(for: d)).day ?? 0
+                dayOffset = min(0, max(minOffset, off))
+                showCalendar = false
+            }), in: first...today, displayedComponents: .date)
+            .datePickerStyle(.graphical)
+            .tint(Palette.brand)
+            .padding(.horizontal, 16)
+            .navigationTitle(tr("Go to a day"))
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) { Button(tr("Close")) { showCalendar = false } }
+                if dayOffset != 0 {
+                    ToolbarItem(placement: .confirmationAction) { Button(tr("Today")) { dayOffset = 0; showCalendar = false } }
+                }
+            }
+            Spacer(minLength: 0)
+        }
+        .presentationDetents([.medium, .large])
+    }
 
     /// The CI screen check opens Today directly; the streak pop-up would cover it.
     private static var screenCheck: Bool {
@@ -272,7 +434,11 @@ private struct TodayContent: View {
 
     // MARK: Top bar
 
-    private var shownDay: Date { Fmt.calendar.date(byAdding: .day, value: dayOffset, to: Fmt.calendar.startOfDay(for: now)) ?? now }
+    /// The day on show. Today is the tracked day (sleep to sleep), so after midnight
+    /// and before sleeping it is still the day you woke on, as in WHOOP.
+    private var shownDay: Date { Fmt.calendar.date(byAdding: .day, value: dayOffset, to: insights.dayLabel) ?? now }
+    /// Today's day began on an earlier date: you're still up from yesterday (WHOOP keeps you on that day until you sleep).
+    private var spansMidnight: Bool { !Fmt.calendar.isDate(insights.dayLabel, inSameDayAs: now) }
 
     private var topBar: some View {
         ZStack {
@@ -303,16 +469,23 @@ private struct TodayContent: View {
 
     private var pager: some View {
         HStack(spacing: 0) {
-            Button { withAnimation(.snappy) { dayOffset = max(-6, dayOffset - 1) } } label: {
+            Button { withAnimation(.snappy) { dayOffset = max(minOffset, dayOffset - 1) } } label: {
                 Image(systemName: "chevron.backward").font(.w(12, .bold)).frame(width: 28, height: 30)
             }
-            .disabled(dayOffset <= -6)
+            .disabled(dayOffset <= minOffset)
             .accessibilityLabel(tr("Previous day"))
-            Text(dayOffset == 0 ? tr("Today") : dayOffset == -1 ? tr("Yesterday") : shownDay.wFormatted(.dateTime.weekday(.abbreviated).day()))
-                .homeCaps(11.5)
-                .lineLimit(1).minimumScaleFactor(0.7)
-                .frame(width: 82, height: 26)
-                .background(Color(light: 0xD5D9DC, dark: 0x454C51), in: Capsule())
+            // WHOOP: "TODAY", "DEC 8 TO TODAY" while up past midnight (IMG_6769), else the date ("SAT, DEC 12"); tap for a calendar.
+            Button { showCalendar = true } label: {
+                Text(dayOffset != 0 ? shownDay.wFormatted(.dateTime.weekday(.abbreviated).month(.abbreviated).day())
+                     : spansMidnight ? tr("%@ to Today", shownDay.wFormatted(.dateTime.month(.abbreviated).day())) : tr("Today"))
+                    .homeCaps(11.5)
+                    .lineLimit(1).minimumScaleFactor(0.7)
+                    .padding(.horizontal, 10)
+                    .frame(minWidth: 82, minHeight: 26)
+                    .background(Color(light: 0xD5D9DC, dark: 0x454C51), in: Capsule())
+            }
+            .buttonStyle(.plain)
+            .accessibilityHint(tr("Opens a calendar"))
             Button { withAnimation(.snappy) { dayOffset = min(0, dayOffset + 1) } } label: {
                 Image(systemName: "chevron.forward").font(.w(12, .bold)).frame(width: 28, height: 30)
             }
@@ -320,7 +493,7 @@ private struct TodayContent: View {
             .accessibilityLabel(tr("Next day"))
         }
         .foregroundStyle(.wText)
-        .frame(width: 138, height: 30)
+        .frame(minWidth: 138, minHeight: 30)
         .background(Color(light: 0xE6E9EB, dark: 0x31383D), in: Capsule())
     }
 
@@ -331,15 +504,16 @@ private struct TodayContent: View {
                 if let b = HomePin.current?.battery ?? band.battery {
                     Text(Fmt.percent(b)).font(.wNum(15, .medium)).monospacedDigit().foregroundStyle(.wText2)
                 }
+                // WHOOP's band seen from the side, with a green dot while connected.
                 ZStack(alignment: .topTrailing) {
-                    RoundedRectangle(cornerRadius: 3.5, style: .continuous).stroke(Palette.textSecondary, lineWidth: 1.6)
-                        .frame(width: 13, height: 22)
-                        .overlay(Rectangle().fill(Palette.textSecondary).frame(width: 7, height: 1.6))
+                    BandGlyph().stroke(Palette.textPrimary, style: StrokeStyle(lineWidth: 1.5, lineCap: .round, lineJoin: .round))
+                        .frame(width: 18, height: 23)
                     if connected {
-                        Circle().fill(Palette.recoveryHigh).frame(width: 7, height: 7)
-                            .overlay(Circle().stroke(Palette.background, lineWidth: 1.5)).offset(x: 4, y: -3)
+                        Circle().fill(Color(hex: 0x16D98A)).frame(width: 7, height: 7)
+                            .overlay(Circle().stroke(Palette.background, lineWidth: 1.2)).offset(x: 2, y: 2)
                     }
                 }
+                .environment(\.layoutDirection, .leftToRight)
             }
             .frame(minWidth: 44, minHeight: 44, alignment: .trailing)
         }
@@ -495,27 +669,14 @@ private struct TodayContent: View {
 
     // MARK: Rings
 
-    private var dayNight: SleepNight? {
-        if dayOffset == 0 { return insights.night }
-        let d = shownDay
-        return BandStore.shared.nights().last { Fmt.calendar.isDate($0.outOfBed, inSameDayAs: d) }
-    }
-
-    private var daySummary: DaySummary? {
-        insights.week.first { Fmt.calendar.isDate($0.day, inSameDayAs: shownDay) }
-    }
-
     private var rings: some View {
-        let night = dayNight
         // The ring shows the sleep score, the same number as the Sleep page. An earlier day
-        // is scored as the Trends view scores it: against the four nights before it.
+        // comes from DayHistory: scored as the Trends view scores it, against the four nights before it.
         let pin = dayOffset == 0 ? HomePin.current : nil
-        let sleepPct: Int? = pin?.sleep ?? (dayOffset == 0 ? SleepNumbers.percent(insights) : night.flatMap { n in
-            let before = BandStore.shared.nights().filter { $0.outOfBed < n.outOfBed && !$0.isImported && !$0.lowQuality }
-            return SleepScore(night: n, previous: Array(before.suffix(4)), needHours: sleepNeed).score.map { min(100, max(0, $0)) }
-        })
-        let recovery = pin?.recovery ?? (dayOffset == 0 ? insights.recovery?.score : daySummary?.recovery)
-        let strain = pin?.strain ?? (dayOffset == 0 ? insights.strain?.strain : daySummary?.strain)
+        let past = dayOffset < 0 ? pastDay : nil
+        let sleepPct: Int? = pin?.sleep ?? (dayOffset == 0 ? SleepNumbers.percent(insights) : past?.sleepPercent)
+        let recovery = pin?.recovery ?? (dayOffset == 0 ? insights.recovery?.score : past?.recoveryValue)
+        let strain = pin?.strain ?? (dayOffset == 0 ? insights.strain?.strain : past?.strainValue)
         let target = dayOffset == 0 ? StrainTarget.range(recovery: recovery)
             : (StrainTarget.isOn ? recovery.map { StrainPlanner.target(recovery: $0) } : nil)
         return HStack(alignment: .top, spacing: 0) {
@@ -553,18 +714,35 @@ private struct TodayContent: View {
     }
 
     private func ringLink<D: View>(_ route: HealthRoute, title: String, @ViewBuilder dial: () -> D) -> some View {
-        NavigationLink(value: route) {
-            VStack(spacing: 13) {
-                dial()
-                HStack(spacing: 4) {
-                    Text(tr(title)).homeCaps(11.4)
-                    Image(systemName: "chevron.forward").font(.w(10, .heavy)).foregroundStyle(.wText2)
-                }
+        let label = VStack(spacing: 13) {
+            dial()
+            HStack(spacing: 4) {
+                Text(tr(title)).homeCaps(11.4)
+                Image(systemName: "chevron.forward").font(.w(10, .heavy)).foregroundStyle(.wText2)
             }
-            .frame(maxWidth: .infinity)
+        }
+        .frame(maxWidth: .infinity)
+        return Group {
+            if dayOffset < 0 {
+                // An earlier day opens that day's page (WHOOP: "SAT, DEC 12" sleep).
+                NavigationLink { pastPage(route) } label: { label }
+                    .disabled(pastDay == nil)
+            } else {
+                NavigationLink(value: route) { label }
+            }
         }
         .buttonStyle(.plain)
         .accessibilityHint(tr("Opens %@", tr(title)))
+    }
+
+    @ViewBuilder private func pastPage(_ route: HealthRoute) -> some View {
+        if let d = pastDay {
+            switch route {
+            case .sleep: SleepView(past: d)
+            case .recovery: RecoveryView(past: d)
+            default: StrainView(past: d)
+            }
+        }
     }
 
     private func stickyItem(_ route: HealthRoute, _ title: String, _ progress: Double?, _ color: Color) -> some View {
@@ -617,6 +795,18 @@ private struct TodayContent: View {
         if n.liveOnly != true, let t = n.skinTemp, let b = insights.baseline.skinTemp {
             total += 1; if abs(t - b) <= 1 { ok += 1 }
         }
+        let night = Fmt.calendar.startOfDay(for: n.outOfBed)
+        /// Against the 30 nights before (needs 5 of them): mean ± 2 SD, at least ± `floor`.
+        func check(_ v: Double, _ history: [Date: Double], floor: Double) {
+            let prior = history.filter { $0.key < night && $0.key >= night.addingTimeInterval(-30 * 86400) }.map(\.value)
+            guard prior.count >= 5, let m = Stats.mean(prior) else { return }
+            let sd = sqrt(prior.map { ($0 - m) * ($0 - m) }.reduce(0, +) / Double(prior.count - 1))
+            total += 1; if abs(v - m) <= max(floor, 2 * sd) { ok += 1 }
+        }
+        // Breathing rate: Wateen's own nights, with WHOOP's imported ones filling the gaps.
+        if let r = insights.respiratoryRate { check(r, whoopResp.merging(respHistory) { _, own in own }, floor: 0.5) }
+        // Blood oxygen: the band doesn't share it with Wateen, so only WHOOP's imported value for this night.
+        if let o = whoopSpO2[night] { check(o, whoopSpO2, floor: 1) }
         return total == 0 ? nil : (ok, total)
     }
 
@@ -625,12 +815,18 @@ private struct TodayContent: View {
         return NavigationLink(value: HealthRoute.vitals) {
             halfCard(title: "Health monitor") {
                 if let v {
-                    // Same status square as WHOOP's "Calibrating", with the dot coloured by the result.
-                    Circle().fill(v.inRange == v.total ? Palette.recoveryHigh : Palette.caution).frame(width: 7, height: 7)
+                    // WHOOP: a tinted square with a tick, the status in coloured caps, and
+                    // how many of the night's metrics sat in your usual range.
+                    let ok = v.inRange == v.total
+                    let tint = ok ? Palette.recoveryHigh : Palette.caution
+                    Image(systemName: ok ? "checkmark" : "exclamationmark").font(.w(12, .heavy)).foregroundStyle(tint)
                         .frame(width: 24, height: 24)
-                        .background(Color(light: 0xE2E5E8, dark: 0x45494D), in: RoundedRectangle(cornerRadius: 6))
-                    Text(v.inRange == v.total ? tr("Within range") : tr("%lld outside range", v.total - v.inRange))
-                        .font(.w(12.5)).foregroundStyle(.wText2).lineLimit(1).minimumScaleFactor(0.8)
+                        .background(tint.opacity(0.18), in: RoundedRectangle(cornerRadius: 6))
+                    VStack(alignment: .leading, spacing: 0) {
+                        Text(ok ? tr("Within range") : tr("Outside range")).homeCaps(10.5, color: tint)
+                            .lineLimit(1).minimumScaleFactor(0.8)
+                        Text(tr("%lld/%lld Metrics", v.inRange, v.total).displayDigits).font(.w(12.5)).foregroundStyle(.wText)
+                    }
                 } else {
                     Circle().fill(Palette.textSecondary).frame(width: 7, height: 7)
                         .frame(width: 24, height: 24)
@@ -814,28 +1010,13 @@ private struct TodayContent: View {
         .accessibilityLabel(tr("Add to my day"))
     }
 
-    private var askBar: some View {
-        Button { openCoach() } label: {
-            HStack(spacing: 8) {
-                WateenMarkView(size: 20)
-                // WHOOP's one quiet line; Coach opens with today's summary.
-                Text("Ask a question, get support…")
-                    .font(.w(15.5)).foregroundStyle(.wText).lineLimit(1)
-                Spacer()
-                Image(systemName: "chevron.forward").font(.w(15, .medium)).foregroundStyle(.wText2)
-            }
-            .padding(.horizontal, 12).padding(.vertical, 6).frame(minHeight: 46)
-            .background(WCardFill(), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
-        }
-        .buttonStyle(.plain)
-    }
-
     private var activitiesCard: some View {
-        let todayManual = manual.filter { Fmt.calendar.isDateInToday($0.start) }
+        let dayStart = insights.day?.start ?? Fmt.calendar.startOfDay(for: now)
+        let todayManual = manual.filter { $0.start >= dayStart }
         // IMG_6380: 12 pt side padding, rows on a #3F4244 panel, two 40 pt buttons.
         return VStack(alignment: .leading, spacing: 12) {
                 HStack {
-                    Text("Today's activities").homeCaps(11.3)
+                    Text(spansMidnight ? LocalizedStringKey("Activities") : "Today's activities").homeCaps(11.3)
                     Spacer()
                     NavigationLink(value: HealthRoute.strain) {
                         Image(systemName: "arrow.down.left.and.arrow.up.right").font(.w(15, .regular)).foregroundStyle(.wText2)
@@ -859,7 +1040,7 @@ private struct TodayContent: View {
                     .buttonStyle(.plain)
                 }
                 // WHOOP lists a nap under the night, with its own reclining icon.
-                if let nap = insights.nap, Fmt.calendar.isDateInToday(nap.end) {
+                if let nap = insights.nap {
                     NavigationLink(value: HealthRoute.sleep) {
                         activityRow(symbol: "chair.lounge.fill", tint: Palette.sleep, value: Fmt.clock(minutes: nap.minutes),
                                     title: tr("Nap"), times: "\(nap.start.wTime)\n\(nap.end.wTime)", tag: nil)
@@ -868,7 +1049,8 @@ private struct TodayContent: View {
                 }
                 ForEach(insights.workouts) { w in
                     let t = WorkoutTypeGuess.type(for: w)
-                    Button { confirming = w } label: {
+                    // WHOOP opens the activity (strain, heart rate, zones); naming it is on that page.
+                    NavigationLink { ActivityDetailView(detected: w, zones: insights.zones) } label: {
                         activityRow(symbol: t.symbol, tint: Palette.activity, value: Fmt.decimal(w.strain),
                                     title: WorkoutTypeGuess.title(for: w), times: "\(w.start.wTime)\n\(w.end.wTime)",
                                     tag: WorkoutTypeGuess.isConfirmed(w) ? nil : tr("Auto-detected"))
@@ -892,6 +1074,78 @@ private struct TodayContent: View {
                     Button { showAddActivity = true } label: { Label("Add activity", systemImage: "plus") }.buttonStyle(HomeButtonStyle())
                     Button { recording = true } label: { Label("Start activity", systemImage: "stopwatch") }.buttonStyle(HomeButtonStyle())
                 }
+                .padding(.top, 8)
+        }
+        .padding(.horizontal, 12).padding(.top, 14).padding(.bottom, 16)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(WCardFill(), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+    }
+
+    /// An earlier day's activities, sleep to sleep (WHOOP recording 11-43-05: "ACTIVITIES",
+    /// the night, then each activity with its strain and times, and Add activity).
+    private var pastActivitiesCard: some View {
+        let d = pastDay
+        let end = d?.span.end ?? .distantFuture
+        let dayManual = d.map { p in manual.filter { $0.start >= p.span.start && $0.start < end } } ?? []
+        return VStack(alignment: .leading, spacing: 12) {
+            HStack {
+                Text("Activities").homeCaps(11.3)
+                Spacer()
+                if let d {
+                    NavigationLink { StrainView(past: d) } label: {
+                        Image(systemName: "arrow.down.left.and.arrow.up.right").font(.w(15, .regular)).foregroundStyle(.wText2)
+                            .frame(width: 30, height: 16).contentShape(Rectangle().inset(by: -8))
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel(tr("Strain"))
+                }
+            }
+            .padding(.horizontal, 4).padding(.top, 2)
+            if let d {
+                if let n = d.night {
+                    NavigationLink { SleepView(past: d) } label: {
+                        activityRow(symbol: "moon.fill", tint: Palette.sleep, value: Fmt.clock(minutes: n.asleepMinutes),
+                                    title: tr("Sleep"), times: "\(n.inBed.wTime)\n\(n.outOfBed.wTime)", tag: nil)
+                    }
+                    .buttonStyle(.plain)
+                }
+                if let nap = d.nap {
+                    activityRow(symbol: "chair.lounge.fill", tint: Palette.sleep, value: Fmt.clock(minutes: nap.minutes),
+                                title: tr("Nap"), times: "\(nap.start.wTime)\n\(nap.end.wTime)", tag: nil)
+                }
+                ForEach(d.workouts) { w in
+                    let t = WorkoutTypeGuess.type(for: w)
+                    NavigationLink { ActivityDetailView(detected: w, zones: d.zones) } label: {
+                        activityRow(symbol: t.symbol, tint: Palette.activity, value: Fmt.decimal(w.strain),
+                                    title: WorkoutTypeGuess.title(for: w), times: "\(w.start.wTime)\n\(w.end.wTime)", tag: nil)
+                    }
+                    .buttonStyle(.plain)
+                }
+                // Imported WHOOP workouts on days the band didn't record.
+                if !d.measured {
+                    ForEach(d.whoopWorkouts, id: \.start) { w in
+                        activityRow(symbol: "figure.mixed.cardio", tint: Palette.activity, value: w.strain.map { Fmt.decimal($0) } ?? "—",
+                                    title: w.name, times: "\(w.start.wTime)\n\((w.end ?? w.start).wTime)", tag: tr("From Whoop"))
+                    }
+                }
+                ForEach(dayManual) { m in
+                    NavigationLink { WorkoutDetailView(manual: m) } label: {
+                        activityRow(symbol: ActivityType.find(m.type)?.symbol ?? "figure.mixed.cardio", tint: Palette.activity,
+                                    value: m.strain.map { Fmt.decimal($0) } ?? "—", title: m.name,
+                                    times: "\(m.start.wTime)\n\(m.start.addingTimeInterval(m.minutes * 60).wTime)", tag: nil)
+                    }
+                    .buttonStyle(.plain)
+                }
+                if d.night == nil && d.nap == nil && d.workouts.isEmpty && dayManual.isEmpty && (d.measured || d.whoopWorkouts.isEmpty) {
+                    PendingNote(text: d.measured ? "No sleep or activities were recorded on this day."
+                                : "The band didn't record this day, so there's nothing to show.")
+                        .padding(.horizontal, 4)
+                }
+            } else if pastLoading {
+                ProgressView().frame(maxWidth: .infinity, minHeight: 56)
+            }
+            Button { showAddActivity = true } label: { Label("Add activity", systemImage: "plus") }
+                .buttonStyle(HomeButtonStyle())
                 .padding(.top, 8)
         }
         .padding(.horizontal, 12).padding(.top, 14).padding(.bottom, 16)
@@ -957,7 +1211,12 @@ private struct TodayContent: View {
                     .frame(width: 58, height: 1).padding(.top, 12)
                 VStack(spacing: 10) {
                     HStack(spacing: 8) {
-                        Image(systemName: "applewatch.radiowaves.left.and.right").font(.w(16)).foregroundStyle(.wText2)
+                        // WHOOP's alarm icon: the band buzzing, zigzags either side.
+                        BandAlarmGlyph()
+                            .stroke(Color.wText2, style: StrokeStyle(lineWidth: 1.4, lineCap: .round, lineJoin: .round))
+                            .frame(width: 30, height: 24)
+                            .environment(\.layoutDirection, .leftToRight)
+                            .accessibilityHidden(true)
                         Text(Fmt.shortTime(plan.wake)).font(.wNum(21, .bold)).monospacedDigit().foregroundStyle(.wText)
                             .accessibilityLabel(plan.wake.wTime)
                     }
@@ -986,7 +1245,8 @@ private struct TodayContent: View {
     /// today's ring still open, and Behavior insights (Wateen: Lab patterns).
     private var journalCard: some View {
         let cal = Fmt.calendar
-        let today = cal.startOfDay(for: now)
+        // The week of the day on show (WHOOP's past day keeps its own week).
+        let today = dayOffset == 0 ? cal.startOfDay(for: now) : shownDay
         let weekday = cal.component(.weekday, from: today)   // 1 = Sunday
         let sunday = cal.date(byAdding: .day, value: 1 - weekday, to: today) ?? today
         let days = (0..<7).compactMap { cal.date(byAdding: .day, value: $0, to: sunday) }
@@ -1297,5 +1557,56 @@ struct HomePin {
         #else
         return nil
         #endif
+    }
+}
+
+/// WHOOP's band outline for the top bar: the strap's loop, the sensor's slanted top
+/// and edge, and the clasp line. Drawn on a 20 x 26 grid.
+struct BandGlyph: Shape {
+    func path(in rect: CGRect) -> Path {
+        let sx = rect.width / 20, sy = rect.height / 26
+        func p(_ x: CGFloat, _ y: CGFloat) -> CGPoint { CGPoint(x: rect.minX + x * sx, y: rect.minY + y * sy) }
+        var path = Path()
+        // Strap: down the left, round the bottom, up the right to the dot.
+        path.move(to: p(5, 1.5))
+        path.addCurve(to: p(3.2, 20), control1: p(2, 6), control2: p(1.6, 15))
+        path.addCurve(to: p(8, 25), control1: p(4, 23.5), control2: p(5.5, 25))
+        path.addLine(to: p(16, 25))
+        path.addCurve(to: p(19, 21), control1: p(18, 25), control2: p(19, 23.5))
+        path.addLine(to: p(19, 14))
+        // Sensor top, slanted, and its front edge.
+        path.move(to: p(5, 1.5))
+        path.addLine(to: p(14.5, 1))
+        path.addQuadCurve(to: p(16.5, 2.5), control: p(16, 1))
+        path.move(to: p(15.2, 2))
+        path.addCurve(to: p(13.6, 19.5), control1: p(13.6, 7), control2: p(13.2, 14))
+        path.addLine(to: p(14.6, 21.5))
+        // Clasp.
+        path.move(to: p(3.2, 18))
+        path.addLine(to: p(12.5, 18))
+        return path
+    }
+}
+
+/// WHOOP's wake-alarm icon (Tonight's Sleep): the band in the middle, buzzing, with a
+/// zigzag on each side.
+struct BandAlarmGlyph: Shape {
+    func path(in rect: CGRect) -> Path {
+        var path = Path()
+        // The band, in the middle 46 % of the width.
+        let w = rect.width * 0.46
+        path.addPath(BandGlyph().path(in: CGRect(x: rect.midX - w / 2, y: rect.minY, width: w, height: rect.height)))
+        // Zigzags: five points between 25 % and 75 % of the height, close to the band.
+        func zigzag(_ x: CGFloat, _ out: CGFloat) {
+            let top = rect.minY + rect.height * 0.25, step = rect.height * 0.125
+            path.move(to: CGPoint(x: x, y: top))
+            for i in 1...4 {
+                path.addLine(to: CGPoint(x: x + (i % 2 == 1 ? out : 0), y: top + CGFloat(i) * step))
+            }
+        }
+        let gap = rect.width * 0.06, depth = rect.width * 0.09
+        zigzag(rect.midX - w / 2 - gap, -depth)
+        zigzag(rect.midX + w / 2 + gap, depth)
+        return path
     }
 }

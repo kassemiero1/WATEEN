@@ -49,15 +49,8 @@ public struct Epoch: Hashable, Sendable, Codable {
 
     /// Folds records into epochs, sorted by time.
     public static func build(from records: [BandRecord]) -> [Epoch] {
-        // Steps are a running counter: credit each increment to the epoch it lands in.
-        var stepsIn: [Date: Int] = [:]
         let sorted = records.sorted { $0.time < $1.time }
-        var last: Int?
-        for r in sorted {
-            guard let s = r.steps else { continue }
-            if let l = last { stepsIn[bucket(r.time), default: 0] += max(0, min(5, s - l)) }
-            last = s
-        }
+        let stepsIn = stepIncrements(sorted)
         let groups = Dictionary(grouping: sorted, by: { bucket($0.time) })
         return groups.keys.sorted().map { start in
             let g = groups[start]!
@@ -75,5 +68,28 @@ public struct Epoch: Hashable, Sendable, Codable {
                          skinTemp: temps.isEmpty ? nil : temps.reduce(0, +) / Double(temps.count),
                          motion: mode, peakBPM: hrs.max())
         }
+    }
+
+    /// The band's step counter is a running u16 that moves in jumps (often several seconds'
+    /// worth at once) and restarts when the band does. Each rise is credited to the epoch it
+    /// lands in, limited to 4 steps a second since the counter last moved (at most a minute's
+    /// worth), or since the last record across a gap in the data, so a glitch can't add
+    /// thousands. Until 13 Dec 2026 every rise was cut to 5 steps, which dropped real steps.
+    static func stepIncrements(_ sorted: [BandRecord]) -> [Date: Int] {
+        var out: [Date: Int] = [:]
+        var last: Int?, lastTime: Date?, lastChange: Date?
+        for r in sorted {
+            guard let s = r.steps else { continue }
+            defer { last = s; lastTime = r.time }
+            guard let l = last, let lt = lastTime else { lastChange = r.time; continue }
+            var rise = s - l
+            if rise < 0 { rise = l > 60_000 && s < 5_536 ? s + 65_536 - l : s }   // wrapped, or the band restarted
+            guard rise > 0 else { continue }
+            let gap = r.time.timeIntervalSince(lt)
+            let since = gap > 60 ? min(gap, 7_200) : min(60, max(1, r.time.timeIntervalSince(lastChange ?? lt)))
+            out[bucket(r.time), default: 0] += min(rise, Int(4 * since))
+            lastChange = r.time
+        }
+        return out
     }
 }

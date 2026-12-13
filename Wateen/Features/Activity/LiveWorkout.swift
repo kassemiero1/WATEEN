@@ -22,8 +22,8 @@ final class WorkoutRecorder: NSObject, ObservableObject, CLLocationManagerDelega
     let zones: HeartZones
     private let resting: Double
     private let female: Bool
-    private let weight: Double
     private let age: Int
+    private let burn: BurnModel
     private var timer: Timer?
     private var tick = 0
     private var last: CLLocation?
@@ -34,8 +34,8 @@ final class WorkoutRecorder: NSObject, ObservableObject, CLLocationManagerDelega
         resting = BandInsights.shared.baseline.restingHR?.mean ?? 60
         zones = ZoneSettings.zones(restingHR: resting)
         female = (d.string(forKey: SettingsKey.sex) ?? "") == Sex.woman.rawValue
-        weight = d.object(forKey: SettingsKey.weightKg) as? Double ?? 75
         age = SettingsKey.age
+        burn = BurnProfile.model(restingHR: resting, maxHR: zones.maxHR)
         super.init()
         location.delegate = self
         location.activityType = .fitness
@@ -65,7 +65,7 @@ final class WorkoutRecorder: NSObject, ObservableObject, CLLocationManagerDelega
         let share = max(0, min(1, (b - resting) / max(1, zones.maxHR - resting)))
         trimp += share * a * exp(k * share) / 60
         if let z = zones.zone(for: b) { zoneMinutes[z] += 1 / 60 }
-        kcal += (share >= 0.3 ? EnergyBurn.keytel(hr: b, weightKg: weight, age: age, female: female) : 1.2) / 60
+        kcal += (burn.bmrPerMin + burn.activePerMin(hr: b)) / 60
         tick += 1
         if tick % 10 == 0 { hr.append(b) }
         ZoneSettings.noteHighest(b)
@@ -321,7 +321,7 @@ struct WorkoutDetailView: View {
             }
             HStack(alignment: .firstTextBaseline, spacing: Spacing.xs) {
                 ClaimChip(kind: .estimate)
-                Text("Strain and calories are estimated from heart rate (Banister TRIMP and Keytel 2005).")
+                Text("Strain and calories are estimated from heart rate (Banister TRIMP and heart-rate reserve).")
                     .font(.w(.caption)).foregroundStyle(.wText3)
             }
         }
@@ -341,8 +341,10 @@ struct WorkoutDetailView: View {
         return m
     }
     private func kcal(avg: Double, minutes: Double) -> Double {
-        let d = UserDefaults.standard
-        return EnergyBurn.keytel(hr: avg, weightKg: d.object(forKey: SettingsKey.weightKg) as? Double ?? 75,
-                                 age: SettingsKey.age, female: (d.string(forKey: SettingsKey.sex) ?? "") == Sex.woman.rawValue) * minutes
+        let z = ZoneSettings.zones(restingHR: BandInsights.shared.baseline.restingHR?.mean ?? 60)
+        let model = BurnProfile.model(restingHR: z.restingHR, maxHR: z.maxHR)
+        let epochs = detectedEpochs
+        guard let d = detected, epochs.contains(where: { $0.bpm != nil }) else { return model.kcal(avgHR: avg, minutes: minutes) }
+        return BurnProfile.kcal(d, epochs: epochs, model: model)
     }
 }

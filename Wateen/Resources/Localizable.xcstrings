@@ -31881,6 +31881,566 @@
           }
         }
       }
+    },
+    "Go to a day": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "انتقل إلى يوم"
+          }
+        }
+      }
+    },
+    "Opens a calendar": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يفتح التقويم"
+          }
+        }
+      }
+    },
+    "No sleep or activities were recorded on this day.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ما انسجل نوم ولا نشاط في هذا اليوم."
+          }
+        }
+      }
+    },
+    "The band didn't record this day, so there's nothing to show.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "السوار ما سجّل هذا اليوم، فما فيه شي يُعرض."
+          }
+        }
+      }
+    },
+    "%@ vs. prior 30 days": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ مقابل آخر 30 يوم"
+          }
+        }
+      }
+    },
+    "No activities were detected on this day.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ما انرصد أي نشاط في هذا اليوم."
+          }
+        }
+      }
+    },
+    "Name this activity": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "سمِّ هذا النشاط"
+          }
+        }
+      }
+    },
+    "Zones come from your resting and max heart rate.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "النطاقات محسوبة من نبضك وقت الراحة وأعلى نبض لك."
+          }
+        }
+      }
+    },
+    "View HR settings": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "إعدادات النبض"
+          }
+        }
+      }
+    },
+    "Change activity type": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "غيّر نوع النشاط"
+          }
+        }
+      }
+    },
+    "%@ %@ to %@": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ من %2$@ إلى %3$@"
+          }
+        }
+      }
+    },
+    "Average %@, peak %@": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "المتوسط %1$@، والأعلى %2$@"
+          }
+        }
+      }
+    },
+    "Key statistics": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أهم الأرقام"
+          }
+        }
+      }
+    },
+    "Vs. 30 day average": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مقابل متوسط 30 يوم"
+          }
+        }
+      }
+    },
+    "cals": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "سعرة"
+          }
+        }
+      }
+    },
+    "No average yet": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ما فيه متوسط بعد"
+          }
+        }
+      }
+    },
+    "Above your 30-day average of %@": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أعلى من متوسطك في 30 يوم (%@)"
+          }
+        }
+      }
+    },
+    "Below your 30-day average of %@": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أقل من متوسطك في 30 يوم (%@)"
+          }
+        }
+      }
+    },
+    "How should I plan my day?": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "كيف أرتّب يومي؟"
+          }
+        }
+      }
+    },
+    "Why is my recovery where it is?": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ليش تعافيّ بهذا المستوى؟"
+          }
+        }
+      }
+    },
+    "What moved my recovery today?": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "وش اللي أثّر على تعافيّ اليوم؟"
+          }
+        }
+      }
+    },
+    "How can I recover better tonight?": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "كيف أتعافى أحسن الليلة؟"
+          }
+        }
+      }
+    },
+    "How can I sleep better tonight?": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "كيف أنام أحسن الليلة؟"
+          }
+        }
+      }
+    },
+    "When should I go to bed?": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "متى أنام؟"
+          }
+        }
+      }
+    },
+    "What counts toward my strain?": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "وش اللي يُحسب في إجهادي؟"
+          }
+        }
+      }
+    },
+    "How can I bring my stress down?": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "كيف أخفف توتري؟"
+          }
+        }
+      }
+    },
+    "What raised my stress today?": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "وش اللي رفع توتري اليوم؟"
+          }
+        }
+      }
+    },
+    "What stands out in my numbers?": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "وش اللي يلفت في أرقامي؟"
+          }
+        }
+      }
+    },
+    "%@'s Day In Review": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مراجعة يوم %@"
+          }
+        }
+      }
+    },
+    "Day In Review": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مراجعة اليوم"
+          }
+        }
+      }
+    },
+    "%@'s Daily Outlook": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "نظرة %@ لليوم"
+          }
+        }
+      }
+    },
+    "Daily Outlook": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "نظرة اليوم"
+          }
+        }
+      }
+    },
+    "Movement for today": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الحركة لليوم"
+          }
+        }
+      }
+    },
+    "How you moved": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "كيف تحركت"
+          }
+        }
+      }
+    },
+    "Commit to today": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "التزم اليوم"
+          }
+        }
+      }
+    },
+    "Written by your AI from your own numbers. It isn't medical advice.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "كتبها ذكاؤك الاصطناعي من أرقامك أنت، وما هي نصيحة طبية."
+          }
+        }
+      }
+    },
+    "Connect your AI and it will write your outlook each morning from your recovery, sleep and plans.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اربط ذكاءك الاصطناعي ويكتب لك نظرة كل صباح من تعافيك ونومك وخططك."
+          }
+        }
+      }
+    },
+    "Try again": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "حاول مرة ثانية"
+          }
+        }
+      }
+    },
+    "Writing…": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يكتب…"
+          }
+        }
+      }
+    },
+    "Committed": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "التزمت"
+          }
+        }
+      }
+    },
+    "Commit": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "التزم"
+          }
+        }
+      }
+    },
+    "%lld/%lld Metrics": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lld/%2$lld مؤشرات"
+          }
+        }
+      }
+    },
+    "%lld left": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "باقي %lld"
+          }
+        }
+      }
+    },
+    "Data caught up": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "البيانات محدّثة"
+          }
+        }
+      }
+    },
+    "Synced to %@": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "متزامنة حتى %@"
+          }
+        }
+      }
+    },
+    "%@'s WHOOP": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "WHOOP حق %@"
+          }
+        }
+      }
+    },
+    "Rename the band": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "غيّر اسم السوار"
+          }
+        }
+      }
+    },
+    "Band name": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اسم السوار"
+          }
+        }
+      }
+    },
+    "Strain and calories are estimated from heart rate (Banister TRIMP and heart-rate reserve).": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الإجهاد والسعرات تقدير من النبض (Banister TRIMP واحتياطي النبض)."
+          }
+        }
+      }
+    },
+    "Resting burn uses the Mifflin-St Jeor equation spread over the day, from when you fell asleep. Active burn follows how much of your heart-rate reserve you use, worked out from fitness for your age and sex; light effort counts only partly. If you imported WHOOP's data, Wateen scales this to match WHOOP's calories on your own workouts. Without the band, Wateen shows Apple Health's numbers.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الحرق وقت الراحة من معادلة Mifflin-St Jeor موزّع على اليوم من وقت ما نمت. والحرق من النشاط يتبع قد إيش تستخدم من احتياطي نبضك، محسوب من اللياقة المعتادة لعمرك وجنسك، والمجهود الخفيف ينحسب جزء منه بس. إذا استوردت بيانات WHOOP، وتين يضبط الرقم عشان يطابق سعرات WHOOP في تمارينك أنت. وبدون السوار، وتين يعرض أرقام Apple Health."
+          }
+        }
+      }
+    },
+    "Swain DP, Leutholtz BC. Medicine & Science in Sports & Exercise, 1997": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Swain DP, Leutholtz BC. Medicine & Science in Sports & Exercise, 1997"
+          }
+        }
+      }
+    },
+    "Start a workout to record live heart rate and, outdoors, your route from the iPhone's GPS. Wateen also finds activities on its own: 10 minutes or more of moderate effort, or lighter effort while you're moving, through short rests. Strain is worked out from heart rate (TRIMP); calories from your heart-rate reserve.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ابدأ تمرين عشان تسجّل نبضك مباشرة، وفي الأماكن المفتوحة مسارك من GPS الآيفون. ووتين يلقى الأنشطة بنفسه: 10 دقايق أو أكثر من مجهود متوسط، أو مجهود أخف وأنت تتحرك، حتى لو فيها استراحات قصيرة. الإجهاد محسوب من النبض (TRIMP)، والسعرات من احتياطي نبضك."
+          }
+        }
+      }
+    },
+    "%@ to Today": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "من %@ إلى اليوم"
+          }
+        }
+      }
+    },
+    "Not paired": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "غير مقترن"
+          }
+        }
+      }
+    },
+    "Ask Coach about %@": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اسأل المدرّب عن يوم %@"
+          }
+        }
+      }
+    },
+    "Ask Coach about this activity": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اسأل المدرّب عن هذا النشاط"
+          }
+        }
+      }
     }
   }
 }

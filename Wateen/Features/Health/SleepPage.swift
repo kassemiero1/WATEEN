@@ -159,13 +159,22 @@ struct SleepDetail: Sendable {
 // MARK: - The page
 
 struct SleepView: View {
+    /// An earlier day (WHOOP: "SAT, DEC 12" from Home's past day); nil for today.
+    var past: PastDay? = nil
     @ObservedObject private var insights = BandInsights.shared
     @State private var detail = SleepDetail()
     @State private var info: SleepInfo?
 
+    private var night: SleepNight? { past.map { $0.night } ?? insights.night }
+    private var need: Double { past.map { $0.sleepNeed ?? SleepNumbers.baseNeed } ?? SleepNumbers.need(insights) }
+    /// "Today", or the day's date for an earlier day.
+    private var dayTitle: String {
+        past.map { $0.label.wFormatted(.dateTime.weekday(.abbreviated).month(.abbreviated).day()) } ?? tr("Today")
+    }
+
     var body: some View {
-        let night = insights.night
-        let score = SleepNumbers.score(insights)
+        let night = self.night
+        let score = past.map { $0.sleepScore } ?? SleepNumbers.score(insights)
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
                 SleepRing(score: score?.score).frame(maxWidth: .infinity).padding(.top, 8)
@@ -174,13 +183,17 @@ struct SleepView: View {
                 VStack(alignment: .leading, spacing: 2) {
                     Text("Last Night's Sleep").font(.w(26, .semibold)).foregroundStyle(.wText)
                         .accessibilityAddTraits(.isHeader)
-                    Text("Today vs. prior 30 days").font(.w(15)).foregroundStyle(.wText)
+                    if past == nil {
+                        Text("Today vs. prior 30 days").font(.w(15)).foregroundStyle(.wText)
+                    } else {
+                        Text(tr("%@ vs. prior 30 days", dayTitle)).font(.w(15)).foregroundStyle(.wText)
+                    }
                 }
                 .padding(.top, 34).padding(.horizontal, 8)
 
                 if let night {
                     HoursOfSleepCard(night: night, prior: prior, hr: detail.hr, info: $info).padding(.top, 16)
-                    HoursNeededCard(night: night, need: SleepNumbers.need(insights), pct: score?.hours,
+                    HoursNeededCard(night: night, need: need, pct: score?.hours,
                                     avgPct: avg(detail.week.dropLast().compactMap(\.hoursPct)), info: $info)
                         .padding(.top, 16)
                     ConsistencyCard(week: detail.week, value: score?.regularity,
@@ -202,26 +215,31 @@ struct SleepView: View {
                     SleepWeeklyTrends(week: detail.week).padding(.top, 10)
                 }
 
-                moreFromWateen(night: night).padding(.top, 34)
+                if past == nil { moreFromWateen(night: night).padding(.top, 34) }
             }
             .padding(.horizontal, 16).padding(.bottom, 40)
         }
         .whoopPage()
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
-            ToolbarItem(placement: .principal) { Text("Today").homeCaps(14).accessibilityAddTraits(.isHeader) }
+            ToolbarItem(placement: .principal) { Text(dayTitle).homeCaps(14).accessibilityAddTraits(.isHeader) }
         }
         .modifier(SleepGuideButton())
         .sheet(item: $info) { SleepInfoSheet(info: $0) }
-        .pageCoach(.sleep)
-        .onAppear { insights.refresh() }
+        .pageCoach(.sleep, past: past)
+        .onAppear { if past == nil { insights.refresh() } }
         .task(id: night?.outOfBed) { await load() }
     }
 
+    /// The 30 nights before the one on show.
     private var prior: [SleepNight] {
-        guard let n = insights.night else { return insights.monthNights }
+        guard let n = night else { return insights.monthNights }
+        if past != nil {
+            return storedNights.filter { $0.outOfBed < n.outOfBed && $0.outOfBed > n.outOfBed.addingTimeInterval(-30 * 86400) }
+        }
         return insights.monthNights.filter { !Fmt.calendar.isDate($0.outOfBed, inSameDayAs: n.outOfBed) }
     }
+    @State private var storedNights: [SleepNight] = []
 
     /// Skin temperature against your normal, or the reading until there's a baseline.
     /// Live-only nights can't be trusted for temperature, so it's hidden there.
@@ -235,11 +253,24 @@ struct SleepView: View {
     private func highPct(_ s: (high: Double, medium: Double, low: Double)) -> Double { s.high / max(1, s.high + s.medium + s.low) * 100 }
 
     private func load() async {
-        let night = insights.night
+        let night = self.night
+        let base = SleepNumbers.baseNeed, need = self.need
+        let rhr = insights.baseline.restingHR?.mean, ln = insights.baseline.lnRMSSD?.mean
+        if let past {
+            // An earlier day: its night and the week that ended with it.
+            let label = past.label
+            let (d, stored) = await Task.detached(priority: .userInitiated) { () -> (SleepDetail, [SleepNight]) in
+                let all = BandStore.shared.nights()
+                let month = all.filter { $0.outOfBed <= label.addingTimeInterval(86400) && $0.outOfBed > label.addingTimeInterval(-31 * 86400) }
+                return (SleepDetail.load(night: night, nights: month, baseNeed: base, todayNeed: need, restingHR: rhr, lnRMSSD: ln,
+                                         now: label.addingTimeInterval(12 * 3600)), all)
+            }.value
+            storedNights = stored
+            detail = d
+            return
+        }
         var nights = insights.monthNights
         if let night, !nights.contains(where: { $0.outOfBed == night.outOfBed }) { nights.append(night) }
-        let base = SleepNumbers.baseNeed, need = SleepNumbers.need(insights)
-        let rhr = insights.baseline.restingHR?.mean, ln = insights.baseline.lnRMSSD?.mean
         let d = await Task.detached(priority: .userInitiated) {
             SleepDetail.load(night: night, nights: nights, baseNeed: base, todayNeed: need, restingHR: rhr, lnRMSSD: ln, now: .now)
         }.value
