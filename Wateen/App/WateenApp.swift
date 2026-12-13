@@ -246,6 +246,7 @@ struct Dock: View {
                     }
                     .buttonStyle(.plain)
                     .accessibilityLabel(tr(item.1))
+                    .accessibilityIdentifier("dock." + item.1)
                     .accessibilityAddTraits(on ? .isSelected : [])
                 }
             }

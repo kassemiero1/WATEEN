@@ -15,10 +15,16 @@ final class ResponsivenessTests: XCTestCase {
         return app
     }
 
+    /// The dock's own tab buttons (Home's date pill also reads "Today").
+    private func tab(_ app: XCUIApplication, _ name: String) -> XCUIElement {
+        app.buttons.matching(identifier: "dock." + name).firstMatch
+    }
+
     /// Switch tabs 12 times under a flood of band updates; none may take 5 s or more.
     func testTabsAnswerDuringDataFlood() {
         let app = launch(["-wateen.ui.flood", "1"])
-        XCTAssertTrue(app.buttons["Nutrition"].waitForExistence(timeout: 30), "The dock never appeared")
+        // The first launch makes three weeks of demo data and runs the bake-off before the dock shows.
+        XCTAssertTrue(tab(app, "Nutrition").waitForExistence(timeout: 240), "The dock never appeared")
         let tabs = ["Nutrition", "Health", "Lab", "Today"]
         var slowest = 0.0
         for i in 0..<12 {
@@ -26,28 +32,29 @@ final class ResponsivenessTests: XCTestCase {
             let start = Date()
             // XCUITest waits for the app to go idle before and after a tap, so a busy
             // main thread shows up as a slow tap.
-            app.buttons[name].tap()
-            XCTAssertTrue(app.buttons[name].waitForExistence(timeout: 3), "Tab \(name) didn't answer")
+            tab(app, name).tap()
+            XCTAssertTrue(tab(app, name).waitForExistence(timeout: 3), "Tab \(name) didn't answer")
             slowest = max(slowest, Date().timeIntervalSince(start))
         }
         // A frozen main thread makes each tap wait for the app to go idle.
         XCTAssertLessThan(slowest, 5, "A tab switch took \(slowest) s during the flood")
         app.swipeUp(); app.swipeDown()
-        XCTAssertTrue(app.buttons["Today"].isHittable)
+        XCTAssertTrue(tab(app, "Today").isHittable)
     }
 
     /// Tapping "Recovery ready" opens the Recovery page.
     func testNotificationTapOpensItsPage() {
         let app = launch(["-wateen.ui.route", "recovery.ready", "-wateen.ui.flood", "1"])
         let page = app.descendants(matching: .any)["page.recovery"]
-        if !page.waitForExistence(timeout: 30) {
+        // The first launch makes three weeks of demo data and runs the bake-off before any page shows.
+        if !page.waitForExistence(timeout: 240) {
             // What was on screen instead, for the CI log.
             for line in app.debugDescription.split(separator: "\n").prefix(80) { print("TREE: " + line) }
             XCTFail("Recovery didn't open from the notification")
         }
         // WHOOP: a deeper page hides the tab pill; the page's own long Coach bar replaces the dock.
-        XCTAssertFalse(app.buttons["Nutrition"].exists, "The tab pill still shows on a deeper page")
+        XCTAssertFalse(tab(app, "Nutrition").exists, "The tab pill still shows on a deeper page")
         app.navigationBars.buttons.element(boundBy: 0).tap()
-        XCTAssertTrue(app.buttons["Nutrition"].waitForExistence(timeout: 5), "The tab pill didn't come back on Today")
+        XCTAssertTrue(tab(app, "Nutrition").waitForExistence(timeout: 5), "The tab pill didn't come back on Today")
     }
 }
