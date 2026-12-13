@@ -16,6 +16,13 @@ enum DemoMode {
         let female = (UserDefaults.standard.string(forKey: SettingsKey.sex) ?? "") == Sex.woman.rawValue
         let need = UserDefaults.standard.object(forKey: SettingsKey.sleepNeed) as? Double ?? 8
         UserDefaults.standard.set(true, forKey: key)
+        // UI tests and screenshots skip the bake-off: in a debug build it runs for many minutes,
+        // longer than any test waits, and no screen they check needs its results.
+        #if DEBUG
+        let bakeoff = UITestHook.screen == nil
+        #else
+        let bakeoff = true
+        #endif
         await Task.detached(priority: .userInitiated) {
             let store = BandStore.shared
             store.eraseDemo()
@@ -24,7 +31,7 @@ enum DemoMode {
             store.saveImport(set.whoop)
             for s in set.screenshots { BakeoffStore.save(s) }
             seedHistory(records: set.records, age: age, female: female, need: need)
-            _ = BakeoffStore.run()
+            if bakeoff { _ = BakeoffStore.run() }
         }.value
         BandInsights.shared.refresh()
     }

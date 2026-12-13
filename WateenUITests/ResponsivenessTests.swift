@@ -34,7 +34,9 @@ final class ResponsivenessTests: XCTestCase {
             // main thread shows up as a slow tap.
             tab(app, name).tap()
             XCTAssertTrue(tab(app, name).waitForExistence(timeout: 3), "Tab \(name) didn't answer")
-            slowest = max(slowest, Date().timeIntervalSince(start))
+            let took = Date().timeIntervalSince(start)
+            print("took \(String(format: "%.2f", took)) s: \(name)")
+            slowest = max(slowest, took)
         }
         // A frozen main thread makes each tap wait for the app to go idle.
         XCTAssertLessThan(slowest, 5, "A tab switch took \(slowest) s during the flood")
