@@ -96,7 +96,9 @@ enum DayHistory {
         let recovery = night.flatMap { n -> RecoveryScore? in
             // Sleep performance against that night's own need, as Whoop scores recovery.
             let nightNeed = need?.total ?? baseNeed
-            return choice.recovery(base: RecoveryScore(night: n, baseline: baseline, sleepNeedHours: nightNeed), night: n, history: before, needHours: nightNeed)
+            return choice.recovery(base: RecoveryScore(night: n, baseline: baseline, sleepNeedHours: nightNeed,
+                                                       previous: Array(before.suffix(4))),
+                                   night: n, history: before, needHours: nightNeed)
         }
 
         // The band's records for the whole day, sleep to sleep.

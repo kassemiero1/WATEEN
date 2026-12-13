@@ -32522,12 +32522,12 @@
         }
       }
     },
-    "Hours = asleep compared with your need. Regular timing = how close your sleep and wake times were to the previous 4 nights. Efficiency = asleep ÷ in bed. As with Whoop, your hours set the score, and irregular timing or restless sleep set how high it can go. 85+ is good, 70-84 fair, under 70 low.": {
+    "Hours = asleep compared with your need. Regular timing = how close your sleep and wake times were to the previous 4 nights. Efficiency = asleep ÷ in bed. Score = about half hours, a third timing and the rest efficiency, matched to Whoop's sleep performance (and tuned to your own Whoop export when you import one). 85+ is good, 70-84 fair, under 70 low.": {
       "localizations": {
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "الساعات = نومك مقارنة باحتياجك. انتظام الوقت = قد إيش كانت أوقات نومك وصحيانك قريبة من آخر 4 ليالي. الكفاءة = النوم ÷ الوقت في السرير. مثل Whoop، ساعاتك هي اللي تحدد الدرجة، والوقت غير المنتظم أو النوم المتقطع يحددون لأي حد تقدر توصل. 85 وفوق زين، 70-84 مقبول، وتحت 70 منخفض."
+            "value": "الساعات = نومك مقارنة باحتياجك. انتظام الوقت = قد إيش كانت أوقات نومك وصحيانك قريبة من آخر 4 ليالي. الكفاءة = النوم ÷ الوقت في السرير. الدرجة = تقريباً النص من الساعات، والثلث من انتظام الوقت، والباقي من الكفاءة، مضبوطة على أداء النوم في Whoop (وتتعدل على بيانات Whoop حقتك لما تستوردها). 85 وفوق زين، 70-84 مقبول، وتحت 70 منخفض."
           }
         }
       }

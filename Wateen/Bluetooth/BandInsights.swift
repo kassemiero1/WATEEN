@@ -221,11 +221,15 @@ final class BandInsights: ObservableObject {
             let aware = Baseline.cycleAware(history: past, cycle: cycle, tonight: n.inBed)
             baseline = aware.baseline; cycleMatched = aware.matched
         }
+        // Past days' strain feeds the chained sleep debt (each night's full need).
+        let summaries = store.days()
+        let strainOfDay: (Date) -> Double? = { d in summaries.first { cal.isDate($0.day, inSameDayAs: d) }?.strain }
         // Last night's own need (Whoop's way): last night's sleep % and recovery are scored against it.
         let lastNightNeed = night.map { NightNeed.of($0, nights: history, base: baseNeed, store: store, calendar: cal) }
         let recovery = night.flatMap { n -> RecoveryScore? in
             let nightNeed = lastNightNeed?.total ?? baseNeed
-            return choice.recovery(base: RecoveryScore(night: n, baseline: baseline, sleepNeedHours: nightNeed),
+            return choice.recovery(base: RecoveryScore(night: n, baseline: baseline, sleepNeedHours: nightNeed,
+                                                       previous: Array(past.suffix(4))),
                                    night: n, history: past, needHours: nightNeed)
         }
 
@@ -255,10 +259,10 @@ final class BandInsights: ObservableObject {
         let stress: StressDay? = baseline.lnRMSSD.map { b in
             StressMonitor.day(awakeEpochs, restingHR: baseline.effortRestingHR ?? resting, baselineLnRMSSD: b.mean)
         }
-        // Tonight's need: today's strain, last night's shortfall, and today's nap (see SleepNeed).
-        let need: Double? = history.isEmpty ? nil
-            : SleepNeed.hours(base: baseNeed, strain: strain?.strain, recentNights: night.map { [$0] } ?? [],
-                              napMinutes: napFound?.minutes ?? 0)
+        let rawNeed = history.isEmpty ? nil : SleepNeed.hours(base: baseNeed, strain: strain?.strain, recentNights: history,
+                                                              strainOfDay: strainOfDay)
+        // A nap today lowers tonight's need by its length (at most 1.5 h).
+        let need = rawNeed.map { NightNeed.lessNap($0, base: baseNeed, napMinutes: napFound?.minutes ?? 0) }
 
         let workouts = WorkoutDetector.detect(awakeEpochs, restingHR: resting, age: age, female: female, zones: zones)
         // Kept for each activity's "vs. 30 day average".

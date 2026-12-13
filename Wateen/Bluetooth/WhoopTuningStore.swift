@@ -7,10 +7,10 @@ import WateenCore
 /// Demo mode always uses the standard numbers.
 enum WhoopTuningStore {
     /// Bump when the fitting changes, so every phone tunes again.
-    static let method = 1
-    private static let key = "calibration.v1"
-    private static let importSeenKey = "calibration.v1.import"
-    private static let daysKey = "calibration.v1.days"
+    static let method = 2
+    private static let key = "calibration.v2"
+    private static let importSeenKey = "calibration.v2.import"
+    private static let daysKey = "calibration.v2.days"
     /// The sleep need setting before the first tuning set it.
     static let sleepNeedBeforeKey = "calibration.sleepNeedBefore"
 

@@ -3,62 +3,47 @@ import Foundation
 // MARK: - Tuning to the person's own Whoop export (approved by Mazen, 13 Dec 2026)
 //
 // Whoop doesn't publish its formulas, so Wateen's strain, recovery, sleep score
-// and sleep need are shaped like Whoop's and then tuned to the person's own
-// Whoop export each time one is imported:
-//   Strain     the curve from TRIMP to 0-21, fitted to Whoop's day and activity
-//              strain against the band's TRIMP for the same hours.
-//   Recovery   the weights for HRV, resting HR and sleep performance, fitted to
-//              Whoop's recovery from Whoop's own HRV, resting HR and sleep
-//              performance (so the band's sensor doesn't bias the fit).
-//   Sleep      the sleep score's floor and timing/efficiency penalties, fitted to
-//              Whoop's sleep performance from Whoop's own hours vs. need,
-//              consistency and efficiency.
+// and sleep need are shaped like Whoop's (see Recovery.swift and SleepScore.swift)
+// and then tuned to the person's own Whoop export each time one is imported:
+//   Strain     k and c in strain = k × ln(1 + TRIMP / c), fitted to Whoop's day and
+//              activity strain against the band's TRIMP for the same hours.
+//   Recovery   the weights of HRV, resting HR, sleep performance and breathing,
+//              fitted to Whoop's recovery from Whoop's own HRV, resting HR, breathing
+//              rate and sleep performance (so the band's sensor doesn't bias the fit).
+//   Sleep      the weights of hours vs. need, consistency and efficiency, fitted to
+//              Whoop's sleep performance from Whoop's own parts.
 //   Need       the baseline: Whoop's need minus its debt and strain parts plus
 //              the naps it took off, the median over the export's nights.
 // Every fit is pulled toward the standard values (fitted on Mazen's export,
-// Dec 2026) and kept only when it reads closer to Whoop than they do, so a
+// 12 Dec 2026) and kept only when it reads closer to Whoop than they do, so a
 // short or odd export can't make the numbers worse. A part with too little
 // data keeps the standard values.
 
 public struct WhoopTuning: Codable, Sendable, Equatable {
-    // Strain = k × ln(1 + TRIMP / c) + slope × TRIMP, capped at 21.
-    public var strainK = 2.55, strainC = 2.5, strainSlope = 0.0025
-    // Recovery = 55 + hrv × Δln RMSSD + rhr × Δresting HR + sleep × (sleep performance − pivot).
-    public var hrvWeight = 83.5, rhrWeight = -0.5, sleepWeight = 0.82, sleepPivot = 65.0
-    // Sleep score = min(floor + (1 − floor/100) × hours, 100 − timing × (100 − regularity) − efficiency × (100 − efficiency %)).
-    public var hoursFloor = 10.0, timingPenalty = 0.3, efficiencyPenalty = 0.4
+    // Strain = k × ln(1 + TRIMP / c), capped at 21.
+    public var strainK = 2.7, strainC = 2.0
+    // Recovery = 55 + 20 × (hrv × z(ln RMSSD) − rhr × z(resting HR) + sleep × (performance − 70) / 15 − breathing × z(breathing)).
+    public var wHRV = RecoveryScore.wHRV, wRHR = RecoveryScore.wRHR, wSleep = RecoveryScore.wSleep, wBreathing = RecoveryScore.wBreathing
+    // Sleep score = hours × h + consistency × r + efficiency × e (they add up to 1).
+    public var wHours = 0.55, wRegularity = 0.30, wEfficiency = 0.15
     /// Baseline sleep need fitted from the export, in hours (nil: not fitted).
     public var sleepBaseHours: Double?
 
     /// How many Whoop days or activities each part was fitted on (0: standard values).
     public var strainPoints = 0, recoveryPoints = 0, sleepPoints = 0, needPoints = 0
-    /// Average distance from Whoop before and after tuning, for the record.
-    public var strainError: (before: Double, after: Double)? {
-        get { strainErr.count == 2 ? (strainErr[0], strainErr[1]) : nil } set { strainErr = newValue.map { [$0.before, $0.after] } ?? [] }
-    }
-    public var recoveryError: (before: Double, after: Double)? {
-        get { recoveryErr.count == 2 ? (recoveryErr[0], recoveryErr[1]) : nil } set { recoveryErr = newValue.map { [$0.before, $0.after] } ?? [] }
-    }
-    public var sleepError: (before: Double, after: Double)? {
-        get { sleepErr.count == 2 ? (sleepErr[0], sleepErr[1]) : nil } set { sleepErr = newValue.map { [$0.before, $0.after] } ?? [] }
-    }
-    var strainErr: [Double] = [], recoveryErr: [Double] = [], sleepErr: [Double] = []
+    /// Average distance from Whoop before and after tuning, for the record ([before, after]).
+    public var strainErr: [Double] = [], recoveryErr: [Double] = [], sleepErr: [Double] = []
     public var fittedAt: Date?
 
     public init() {}
 
     public static let standard = WhoopTuning()
 
-    public static func == (a: WhoopTuning, b: WhoopTuning) -> Bool {
-        a.strainK == b.strainK && a.strainC == b.strainC && a.strainSlope == b.strainSlope
-            && a.hrvWeight == b.hrvWeight && a.rhrWeight == b.rhrWeight && a.sleepWeight == b.sleepWeight && a.sleepPivot == b.sleepPivot
-            && a.hoursFloor == b.hoursFloor && a.timingPenalty == b.timingPenalty && a.efficiencyPenalty == b.efficiencyPenalty
-            && a.sleepBaseHours == b.sleepBaseHours
-    }
+    public static func == (a: WhoopTuning, b: WhoopTuning) -> Bool { a.fingerprint == b.fingerprint }
 
     /// Short text that changes whenever the numbers do (for caches and "worked out again" checks).
     public var fingerprint: String {
-        [strainK, strainC, strainSlope, hrvWeight, rhrWeight, sleepWeight, sleepPivot, hoursFloor, timingPenalty, efficiencyPenalty, sleepBaseHours ?? 0]
+        [strainK, strainC, wHRV, wRHR, wSleep, wBreathing, wHours, wRegularity, wEfficiency, sleepBaseHours ?? 0]
             .map { String(format: "%.4f", $0) }.joined(separator: ",")
     }
 
@@ -73,17 +58,23 @@ public struct WhoopTuning: Codable, Sendable, Equatable {
     // MARK: The formulas
 
     public func strain(trimp t: Double) -> Double {
-        let t = max(0, t)
-        return strainK * log(1 + t / strainC) + strainSlope * t
+        strainK * log(1 + max(0, t) / strainC)
     }
 
-    public func recovery(deltaLnRMSSD: Double, deltaRestingHR: Double, sleepPerformance: Double) -> Double {
-        Double(RecoveryScore.neutral) + hrvWeight * deltaLnRMSSD + rhrWeight * deltaRestingHR + sleepWeight * (sleepPerformance - sleepPivot)
+    /// TRIMP for a strain (inverse of `strain`).
+    public func trimp(forStrain s: Double) -> Double {
+        strainC * (exp(max(0, s) / strainK) - 1)
     }
 
+    /// Recovery before the 1-99 limits, from z-scores and sleep performance (0-100).
+    public func recovery(hrvZ: Double, rhrZ: Double, sleepPerformance: Double, breathingZ: Double?) -> Double {
+        Double(RecoveryScore.neutral) + 20 * (wHRV * hrvZ - wRHR * rhrZ + wSleep * (sleepPerformance - 70) / 15 - wBreathing * (breathingZ ?? 0))
+    }
+
+    /// With no earlier night there is no consistency: 0.8 hours + 0.2 efficiency (not tuned).
     public func sleepScore(hours h: Double, regularity r: Double?, efficiency e: Double) -> Double {
-        let ceiling = 100 - timingPenalty * (100 - (r ?? 100)) - efficiencyPenalty * (100 - e)
-        return max(0, min(100, min(hoursFloor + (1 - hoursFloor / 100) * h, ceiling)))
+        guard let r else { return 0.8 * h + 0.2 * e }
+        return wHours * h + wRegularity * r + wEfficiency * e
     }
 }
 
@@ -107,11 +98,11 @@ public enum WhoopTuningFit {
 
     static func mean(_ x: [Double]) -> Double { x.isEmpty ? 0 : x.reduce(0, +) / Double(x.count) }
 
-    // Strain: a grid over k and c (the straight part stays), at least 6 points.
+    // Strain: a grid over k and c, at least 6 points.
     static func fitStrain(_ pts: [StrainPoint], into c: inout WhoopTuning) {
         let pts = pts.filter { $0.trimp > 0 && $0.whoop > 0 }
         guard pts.count >= 6 else { return }
-        let start = c
+        let start = c, s0 = WhoopTuning.standard
         func err(_ k: Double, _ cc: Double) -> Double {
             var m = start; m.strainK = k; m.strainC = cc
             return mean(pts.map { abs(min(21, m.strain(trimp: $0.trimp)) - $0.whoop) })
@@ -121,30 +112,36 @@ public enum WhoopTuningFit {
         for k in stride(from: 1.5, through: 4.5, by: 0.05) {
             for cc in stride(from: 0.5, through: 12, by: 0.25) {
                 // A gentle pull toward the standard curve.
-                let e = err(k, cc) + 0.05 * (abs(k - WhoopTuning.standard.strainK) / WhoopTuning.standard.strainK
-                                             + abs(cc - WhoopTuning.standard.strainC) / WhoopTuning.standard.strainC)
+                let e = err(k, cc) + 0.05 * (abs(k - s0.strainK) / s0.strainK + abs(cc - s0.strainC) / s0.strainC)
                 if e < best.e { best = (e, k, cc) }
             }
         }
         let after = err(best.k, best.c)
-        guard after < before - 0.05 else { c.strainError = (before, before); return }
+        guard after < before - 0.05 else { c.strainErr = [before, before]; return }
         c.strainK = best.k; c.strainC = best.c
-        c.strainPoints = pts.count; c.strainError = (before, after)
+        c.strainPoints = pts.count; c.strainErr = [before, after]
     }
 
-    /// Rows for recovery: Whoop's own ln HRV and resting HR against the 30 days before (3+), and its sleep performance.
-    static func recoveryRows(_ days: [WhoopDay]) -> [(x: [Double], y: Double)] {
+    /// Rows for recovery: Whoop's own HRV, resting HR and breathing as z-scores against the
+    /// 30 days before (3+, with the app's SD floors), and its sleep performance.
+    static func recoveryRows(_ days: [WhoopDay]) -> [(hrvZ: Double, rhrZ: Double, perf: Double, breathingZ: Double?, y: Double)] {
         let d = days.sorted { $0.cycleStart < $1.cycleStart }
-        var rows: [(x: [Double], y: Double)] = []
+        func z(_ v: Double, _ prior: [Double], floor: Double) -> Double? {
+            guard prior.count >= 3 else { return nil }
+            let m = mean(prior)
+            let sd = sqrt(prior.map { ($0 - m) * ($0 - m) }.reduce(0, +) / Double(prior.count - 1))
+            return (v - m) / max(sd, floor)
+        }
+        var rows: [(Double, Double, Double, Double?, Double)] = []
         for i in d.indices {
             guard let y = d[i].recovery, let hrv = d[i].hrv, hrv > 0, let rhr = d[i].restingHR, let perf = d[i].sleepPerformance else { continue }
             let prior = d[max(0, i - 30)..<i]
-            let ln = prior.compactMap(\.hrv).filter { $0 > 0 }.map { log($0) }
-            let rh = prior.compactMap(\.restingHR)
-            guard ln.count >= 3, rh.count >= 3 else { continue }
-            rows.append(([log(hrv) - mean(ln), rhr - mean(rh), perf], y))
+            guard let hz = z(log(hrv), prior.compactMap(\.hrv).filter { $0 > 0 }.map { log($0) }, floor: RecoveryScore.floorLnRMSSD),
+                  let rz = z(rhr, prior.compactMap(\.restingHR), floor: RecoveryScore.floorRHR) else { continue }
+            let bz = d[i].respiratoryRate.flatMap { z($0, prior.compactMap(\.respiratoryRate), floor: RecoveryScore.floorBreathing) }
+            rows.append((hz, rz, perf, bz, y))
         }
-        return rows
+        return rows.map { (hrvZ: $0.0, rhrZ: $0.1, perf: $0.2, breathingZ: $0.3, y: $0.4) }
     }
 
     // Recovery: least squares pulled toward the standard weights (ridge), at least 8 mornings.
@@ -152,57 +149,55 @@ public enum WhoopTuningFit {
         let rows = recoveryRows(days)
         guard rows.count >= 8 else { return }
         func err(_ m: WhoopTuning) -> Double {
-            mean(rows.map { abs(min(99, max(1, m.recovery(deltaLnRMSSD: $0.x[0], deltaRestingHR: $0.x[1], sleepPerformance: $0.x[2]))) - $0.y) })
+            mean(rows.map { abs(min(99, max(1, m.recovery(hrvZ: $0.hrvZ, rhrZ: $0.rhrZ, sleepPerformance: $0.perf, breathingZ: $0.breathingZ))) - $0.y) })
         }
         let before = err(c)
-        // y - 55 = a + h x0 + r x1 + s x2, with a = -s × pivot.
+        // (y - 55) / 20 = h·hrvZ - r·rhrZ + s·(perf - 70)/15 - b·breathingZ
         let s0 = WhoopTuning.standard
-        let prior = [-s0.sleepWeight * s0.sleepPivot, s0.hrvWeight, s0.rhrWeight, s0.sleepWeight]
-        let scale = [10.0, 20, 1, 0.2]
+        let prior = [s0.wHRV, s0.wRHR, s0.wSleep, s0.wBreathing]
         let lambda = 2.0
         var ata = [[Double]](repeating: [Double](repeating: 0, count: 4), count: 4)
         var atb = [Double](repeating: 0, count: 4)
         for r in rows {
-            let v = [1, r.x[0], r.x[1], r.x[2]], t = r.y - Double(RecoveryScore.neutral)
+            let v = [r.hrvZ, -r.rhrZ, (r.perf - 70) / 15, -(r.breathingZ ?? 0)]
+            let t = (r.y - Double(RecoveryScore.neutral)) / 20
             for i in 0..<4 { atb[i] += v[i] * t; for j in 0..<4 { ata[i][j] += v[i] * v[j] } }
         }
-        for i in 0..<4 { let w = lambda / (scale[i] * scale[i]); ata[i][i] += w; atb[i] += w * prior[i] }
+        for i in 0..<4 { ata[i][i] += lambda; atb[i] += lambda * prior[i] }
         guard let th = solve(ata, atb) else { return }
         var m = c
-        m.hrvWeight = min(150, max(30, th[1]))
-        m.rhrWeight = min(0, max(-3, th[2]))
-        m.sleepWeight = min(1.2, max(0.3, th[3]))
-        m.sleepPivot = min(90, max(40, -th[0] / m.sleepWeight))
+        m.wHRV = min(1, max(0.05, th[0]))
+        m.wRHR = min(1, max(0, th[1]))
+        m.wSleep = min(1.2, max(0.1, th[2]))
+        m.wBreathing = min(1, max(0, th[3]))
         let after = err(m)
-        guard after < before - 0.1 else { c.recoveryError = (before, before); return }
-        m.recoveryPoints = rows.count; m.recoveryError = (before, after)
+        guard after < before - 0.1 else { c.recoveryErr = [before, before]; return }
+        m.recoveryPoints = rows.count; m.recoveryErr = [before, after]
         c = m
     }
 
-    // Sleep score: a grid over the floor and the two penalties, at least 7 nights.
+    // Sleep score: a grid over the three weights (adding up to 1), at least 7 nights with consistency.
     static func fitSleepScore(_ days: [WhoopDay], into c: inout WhoopTuning) {
-        let rows: [(h: Double, r: Double?, e: Double, y: Double)] = days.compactMap { d in
-            guard let y = d.sleepPerformance, let asleep = d.asleepMin, let need = d.sleepNeedMin, need > 0, let eff = d.efficiency else { return nil }
-            return (min(100, asleep / need * 100), d.sleepConsistency, eff <= 1 ? eff * 100 : eff, y)
+        let rows: [(h: Double, r: Double, e: Double, y: Double)] = days.compactMap { d in
+            guard let y = d.sleepPerformance, let asleep = d.asleepMin, let need = d.sleepNeedMin, need > 0,
+                  let eff = d.efficiency, let r = d.sleepConsistency else { return nil }
+            return (min(100, asleep / need * 100), r, eff <= 1 ? eff * 100 : eff, y)
         }
         guard rows.count >= 7 else { return }
         func err(_ m: WhoopTuning) -> Double { mean(rows.map { abs(m.sleepScore(hours: $0.h, regularity: $0.r, efficiency: $0.e) - $0.y) }) }
-        let before = err(c)
+        let before = err(c), s0 = WhoopTuning.standard
         var best = (e: Double.infinity, m: c)
-        for f in stride(from: 0.0, through: 25, by: 1) {
-            for t in stride(from: 0.1, through: 0.6, by: 0.05) {
-                for e in stride(from: 0.0, through: 1.0, by: 0.1) {
-                    var m = c; m.hoursFloor = f; m.timingPenalty = t; m.efficiencyPenalty = e
-                    let s = WhoopTuning.standard
-                    let v = err(m) + 0.05 * (abs(f - s.hoursFloor) / 10 + abs(t - s.timingPenalty) / 0.3 + abs(e - s.efficiencyPenalty) / 0.4)
-                    if v < best.e { best = (v, m) }
-                }
+        for h in stride(from: 0.30, through: 0.90, by: 0.01) {
+            for r in stride(from: 0.0, through: 0.60, by: 0.01) where h + r <= 1.0001 {
+                var m = c; m.wHours = h; m.wRegularity = r; m.wEfficiency = max(0, 1 - h - r)
+                let v = err(m) + 0.05 * (abs(h - s0.wHours) / 0.1 + abs(r - s0.wRegularity) / 0.1)
+                if v < best.e { best = (v, m) }
             }
         }
         let after = err(best.m)
-        guard after < before - 0.1 else { c.sleepError = (before, before); return }
-        c.hoursFloor = best.m.hoursFloor; c.timingPenalty = best.m.timingPenalty; c.efficiencyPenalty = best.m.efficiencyPenalty
-        c.sleepPoints = rows.count; c.sleepError = (before, after)
+        guard after < before - 0.1 else { c.sleepErr = [before, before]; return }
+        c.wHours = best.m.wHours; c.wRegularity = best.m.wRegularity; c.wEfficiency = best.m.wEfficiency
+        c.sleepPoints = rows.count; c.sleepErr = [before, after]
     }
 
     // Need: baseline = need − debt − strain part + naps since the night before, median of 3+ nights.
@@ -212,7 +207,7 @@ public enum WhoopTuningFit {
         for i in d.indices.dropFirst() {
             guard let need = d[i].sleepNeedMin, let debt = d[i].sleepDebtMin, let onset = d[i].sleepOnset,
                   d[i].cycleStart.timeIntervalSince(d[i - 1].cycleStart) < 36 * 3600 else { continue }
-            let strainPart = d[i - 1].strain.map { 1.6 * exp(min(21, max(0, $0)) / 4.6) } ?? 0
+            let strainPart = d[i - 1].strain.map { SleepNeed.strainHours($0) * 60 } ?? 0
             let since = d[i - 1].wakeOnset ?? onset.addingTimeInterval(-16 * 3600)
             let napped = naps.filter { $0.onset > since && $0.onset < onset }.compactMap(\.asleepMin).reduce(0, +)
             bases.append(need - debt - strainPart + napped)

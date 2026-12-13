@@ -2,9 +2,9 @@ import Foundation
 import WateenCore
 
 /// One night's sleep need, worked out the way Whoop does (see SleepNeed):
-/// your baseline, plus the night before's shortfall, plus the strain of the
-/// day before, minus any nap that day. Today's sleep % and every past day use
-/// the need of the night being scored, never tonight's.
+/// your baseline, plus the strain of the day before, plus the sleep debt carried
+/// in (chained over the nights before), minus any nap that day. Today's sleep %
+/// and every past day use the need of the night being scored, never tonight's.
 struct NightNeed: Sendable, Equatable {
     let base: Double
     /// Hours each part adds (strain, debt) or takes off (nap).
@@ -16,29 +16,40 @@ struct NightNeed: Sendable, Equatable {
 
     /// - Parameters:
     ///   - strain: the day before's strain.
-    ///   - previous: the night before (debt counts only if it ended within 30 hours).
-    ///   - napMinutes: minutes napped between the two nights.
-    init(base: Double, strain: Double?, previous: SleepNight?, napMinutes: Double) {
-        let p = SleepNeed.parts(base: base, strain: strain, recentNights: previous.map { [$0] } ?? [])
+    ///   - before: nights before this one (the debt chains through the last 4).
+    ///   - strainOfDay: start of a day -> that day's strain, for the debt chain.
+    ///   - napMinutes: minutes napped between the night before and this one.
+    init(base: Double, strain: Double?, before: [SleepNight], strainOfDay: ((Date) -> Double?)?, napMinutes: Double) {
+        let p = SleepNeed.parts(base: base, strain: strain, recentNights: before, strainOfDay: strainOfDay)
         self.base = base
         self.strain = p.strain
         self.debt = p.debt
-        self.nap = max(0, napMinutes) / 60
-        total = SleepNeed.hours(base: base, strain: strain, recentNights: previous.map { [$0] } ?? [], napMinutes: napMinutes)
+        let raw = SleepNeed.hours(base: base, strain: strain, recentNights: before, strainOfDay: strainOfDay)
+        total = Self.lessNap(raw, base: base, napMinutes: napMinutes)
+        nap = max(0, raw - total)
+    }
+
+    /// A nap lowers the need by its length (at most 1.5 h), never more than an hour under the baseline.
+    static func lessNap(_ need: Double, base: Double, napMinutes: Double) -> Double {
+        max(base - 1, need - min(1.5, max(0, napMinutes) / 60))
     }
 
     /// The need for `night`, from saved nights, saved day strain and the band's records.
     static func of(_ night: SleepNight, nights: [SleepNight], base: Double,
                    store: BandStore = .shared, calendar cal: Calendar = Fmt.calendar) -> NightNeed {
-        let previous = nights.filter { $0.outOfBed <= night.inBed && !cal.isDate($0.outOfBed, inSameDayAs: night.outOfBed) }
-            .max { $0.outOfBed < $1.outOfBed }
-            .flatMap { night.inBed.timeIntervalSince($0.outOfBed) < 30 * 3600 ? $0 : nil }
+        let before = nights.filter { $0.outOfBed <= night.inBed && !cal.isDate($0.outOfBed, inSameDayAs: night.outOfBed) }
+            .sorted { $0.outOfBed < $1.outOfBed }
+        // Debt counts only from a night that ended within 30 hours.
+        let previous = before.last.flatMap { night.inBed.timeIntervalSince($0.outOfBed) < 30 * 3600 ? $0 : nil }
+        let summaries = store.days()
+        let strainOfDay: (Date) -> Double? = { d in summaries.first { cal.isDate($0.day, inSameDayAs: d) }?.strain }
         let dayBefore = cal.date(byAdding: .day, value: -1, to: cal.startOfDay(for: night.outOfBed))
-        let strain = dayBefore.flatMap { d in store.days().first { cal.isDate($0.day, inSameDayAs: d) }?.strain }
+        let strain = dayBefore.flatMap(strainOfDay)
         // Naps: after the night before (half an hour on, so its tail isn't read as one) until bed.
         let from = (previous?.outOfBed ?? night.inBed.addingTimeInterval(-16 * 3600)).addingTimeInterval(1800)
         let nap = from < night.inBed ? napMinutes(from: from, to: night.inBed, store: store) : 0
-        return NightNeed(base: base, strain: strain, previous: previous, napMinutes: nap)
+        return NightNeed(base: base, strain: strain, before: previous == nil ? [] : before,
+                         strainOfDay: strainOfDay, napMinutes: nap)
     }
 
     // A day's records take a while to decode: keep each window's answer while its records don't change.

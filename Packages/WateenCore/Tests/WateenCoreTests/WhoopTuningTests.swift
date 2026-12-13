@@ -6,9 +6,13 @@ final class WhoopTuningTests: XCTestCase {
 
     func testStandardIsTheDecemberFit() {
         let s = WhoopTuning.standard
-        XCTAssertEqual(min(21, s.strain(trimp: 355)), 13.5, accuracy: 0.05)
-        XCTAssertEqual(s.sleepScore(hours: 100, regularity: 26, efficiency: 91), 74.2, accuracy: 0.1)
-        XCTAssertEqual(s.recovery(deltaLnRMSSD: 0, deltaRestingHR: 0, sleepPerformance: 65), 55, accuracy: 0.001)
+        // The 12 Dec 2026 fit: strain 2.7 ln(1 + TRIMP/2), sleep 0.55 / 0.30 / 0.15, recovery 0.30 / 0.30 / 0.50 / 0.30.
+        XCTAssertEqual(s.strain(trimp: 250), 13.05, accuracy: 0.05)
+        XCTAssertEqual(s.trimp(forStrain: s.strain(trimp: 123)), 123, accuracy: 1e-6)
+        XCTAssertEqual(s.sleepScore(hours: 100, regularity: 100, efficiency: 90), 98.5, accuracy: 0.001)
+        XCTAssertEqual(s.sleepScore(hours: 100, regularity: nil, efficiency: 90), 98, accuracy: 0.001)
+        XCTAssertEqual(s.recovery(hrvZ: 0, rhrZ: 0, sleepPerformance: 70, breathingZ: nil), 55, accuracy: 0.001)
+        XCTAssertEqual(s.recovery(hrvZ: 1, rhrZ: 0, sleepPerformance: 85, breathingZ: 1), 55 + 20 * (0.3 + 0.5 - 0.3), accuracy: 0.001)
         XCTAssertEqual(s, WhoopTuning())
         let back = try! JSONDecoder().decode(WhoopTuning.self, from: JSONEncoder().encode(s))
         XCTAssertEqual(back.fingerprint, s.fingerprint)
@@ -22,8 +26,8 @@ final class WhoopTuningTests: XCTestCase {
         let fitted = WhoopTuningFit.fit(days: [], naps: [], strain: pts)
         for t in loads { XCTAssertEqual(fitted.strain(trimp: t), truth.strain(trimp: t), accuracy: 0.35) }
         XCTAssertEqual(fitted.strainPoints, loads.count)
-        let after = try! XCTUnwrap(fitted.strainError)
-        XCTAssertLessThan(after.after, after.before)
+        XCTAssertEqual(fitted.strainErr.count, 2)
+        XCTAssertLessThan(fitted.strainErr[1], fitted.strainErr[0])
         // Too few points: the standard curve stays.
         XCTAssertEqual(WhoopTuningFit.fit(days: [], naps: [], strain: Array(pts.prefix(5))), .standard)
     }
@@ -40,7 +44,7 @@ final class WhoopTuningTests: XCTestCase {
             if i > 0 {
                 let debt = i.isMultiple(of: 2) ? 0.0 : 120
                 d.sleepDebtMin = debt
-                d.sleepNeedMin = 463 + debt + 1.6 * exp(strains[i - 1] / 4.6)
+                d.sleepNeedMin = 463 + debt + SleepNeed.strainHours(strains[i - 1]) * 60
             }
             days.append(d)
         }
@@ -53,27 +57,60 @@ final class WhoopTuningTests: XCTestCase {
         XCTAssertEqual(c.needPoints, 5)
     }
 
-    func testRecoveryKeepsTheStandardWithoutBetterEvidence() {
-        // Whoop recovery that the standard weights already explain: nothing to gain, nothing changes.
+    /// Whoop mornings from known weights; `truth` nil: the standard ones.
+    func recoveryDays(_ truth: WhoopTuning) -> [WhoopDay] {
         var days: [WhoopDay] = []
-        let hrv: [Double] = [50, 55, 48, 60, 45, 52, 58, 41, 63, 49, 54, 47]
-        let rhr: [Double] = [62, 61, 64, 60, 66, 63, 61, 67, 59, 64, 62, 65]
-        let perf: [Double] = [70, 80, 60, 90, 50, 75, 85, 45, 95, 65, 78, 55]
+        let hrv: [Double] = [50, 55, 48, 60, 45, 52, 58, 41, 63, 49, 54, 47, 57, 44, 51]
+        let rhr: [Double] = [62, 61, 64, 60, 66, 63, 61, 67, 59, 64, 62, 65, 60, 66, 63]
+        let perf: [Double] = [70, 80, 60, 90, 50, 75, 85, 45, 95, 65, 78, 55, 88, 52, 72]
+        let resp: [Double] = [15, 15.4, 14.8, 15.9, 14.6, 15.2, 15.6, 14.5, 16, 15.1, 14.9, 15.7, 15.3, 14.7, 15.5]
         for i in hrv.indices {
             var d = WhoopDay(cycleStart: t0.addingTimeInterval(Double(i) * 86400))
-            d.hrv = hrv[i]; d.restingHR = rhr[i]; d.sleepPerformance = perf[i]
-            if i >= 3 {
-                let ln = hrv[max(0, i - 30)..<i].map { log($0) }
-                let rh = rhr[max(0, i - 30)..<i]
-                d.recovery = min(99, max(1, WhoopTuning.standard.recovery(
-                    deltaLnRMSSD: log(hrv[i]) - ln.reduce(0, +) / Double(ln.count),
-                    deltaRestingHR: rhr[i] - rh.reduce(0, +) / Double(rh.count), sleepPerformance: perf[i])))
-            }
+            d.hrv = hrv[i]; d.restingHR = rhr[i]; d.sleepPerformance = perf[i]; d.respiratoryRate = resp[i]
             days.append(d)
         }
-        let c = WhoopTuningFit.fit(days: days, naps: [], strain: [])
-        XCTAssertEqual(c.hrvWeight, WhoopTuning.standard.hrvWeight)
+        // Score each morning from the same z-scores the fit sees.
+        for r in WhoopTuningFit.recoveryRows(days.map { var d = $0; d.recovery = 50; return d }).enumerated() {
+            let i = r.offset + 3
+            days[i].recovery = min(99, max(1, truth.recovery(hrvZ: r.element.hrvZ, rhrZ: r.element.rhrZ,
+                                                             sleepPerformance: r.element.perf, breathingZ: r.element.breathingZ)))
+        }
+        return days
+    }
+
+    func testRecoveryKeepsTheStandardWithoutBetterEvidence() {
+        // Whoop recovery that the standard weights already explain: nothing to gain, nothing changes.
+        let c = WhoopTuningFit.fit(days: recoveryDays(.standard), naps: [], strain: [])
+        XCTAssertEqual(c.wHRV, WhoopTuning.standard.wHRV)
         XCTAssertEqual(c.recoveryPoints, 0)
+    }
+
+    func testRecoveryMovesTowardTheExport() {
+        var truth = WhoopTuning.standard
+        truth.wHRV = 0.5; truth.wSleep = 0.7; truth.wBreathing = 0.1
+        let c = WhoopTuningFit.fit(days: recoveryDays(truth), naps: [], strain: [])
+        XCTAssertEqual(c.recoveryPoints, 12)
+        XCTAssertGreaterThan(c.wHRV, WhoopTuning.standard.wHRV)
+        XCTAssertGreaterThan(c.wSleep, WhoopTuning.standard.wSleep)
+        XCTAssertLessThan(c.recoveryErr[1], c.recoveryErr[0])
+    }
+
+    func testSleepWeightsFromTheExport() {
+        var truth = WhoopTuning.standard
+        truth.wHours = 0.7; truth.wRegularity = 0.2; truth.wEfficiency = 0.1
+        let rows: [(Double, Double, Double)] = [(43, 49, 88), (100, 26, 91), (80, 60, 85), (95, 75, 93), (60, 30, 80),
+                                                (70, 90, 95), (100, 80, 97), (55, 40, 82), (88, 20, 90)]
+        let days = rows.enumerated().map { i, r -> WhoopDay in
+            var d = WhoopDay(cycleStart: t0.addingTimeInterval(Double(i) * 86400))
+            d.sleepNeedMin = 480; d.asleepMin = 4.8 * r.0; d.sleepConsistency = r.1; d.efficiency = r.2
+            d.sleepPerformance = truth.sleepScore(hours: r.0, regularity: r.1, efficiency: r.2)
+            return d
+        }
+        let c = WhoopTuningFit.fit(days: days, naps: [], strain: [])
+        XCTAssertEqual(c.sleepPoints, rows.count)
+        XCTAssertEqual(c.wHours + c.wRegularity + c.wEfficiency, 1, accuracy: 1e-9)
+        XCTAssertGreaterThan(c.wHours, 0.6)
+        XCTAssertLessThan(c.sleepErr[1], 1)
     }
 
     func testSolve() {
