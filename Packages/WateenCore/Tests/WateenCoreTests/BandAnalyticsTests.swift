@@ -153,6 +153,35 @@ final class AnalyticsTests: XCTestCase {
         XCTAssertNil(HRV.rmssd([1000, 1010]))
     }
 
+    func testEffortBaselineKeepsTheDeepFloor() {
+        func night(_ i: Int, rest: Double, effort: Double?) -> SleepNight {
+            let out = start.addingTimeInterval(Double(i) * 86400)
+            var n = SleepNight(inBed: out.addingTimeInterval(-8 * 3600), outOfBed: out, stages: [], asleepMinutes: 450,
+                               efficiency: 0.9, latencyMinutes: 10, wakeups: 0, minutes: [:], rmssd: 50, restingHR: rest, skinTemp: nil)
+            n.effortHR = effort
+            return n
+        }
+        let b = Baseline(history: (0..<5).map { night($0, rest: 63, effort: 60) })
+        XCTAssertEqual(b.restingHR?.mean ?? 0, 63, accuracy: 0.001)
+        XCTAssertEqual(b.effortRestingHR ?? 0, 60, accuracy: 0.001)
+        // Nights saved before the change, and imported ones, fall back to their resting HR.
+        let old = Baseline(history: (0..<5).map { night($0, rest: 58, effort: nil) })
+        XCTAssertEqual(old.effortRestingHR ?? 0, 58, accuracy: 0.001)
+        // A night saved without the field still decodes.
+        let data = try! JSONEncoder().encode(night(0, rest: 58, effort: nil))
+        XCTAssertNil(try! JSONDecoder().decode(SleepNight.self, from: data).effortHR)
+    }
+
+    func testRestingHRIsTheSleepMedian() {
+        let epochs = (0..<40).map { i in
+            Epoch(start: start.addingTimeInterval(Double(i) * 30), bpm: Double(50 + i), rr: [], movement: nil, steps: 0, skinTemp: nil, motion: nil)
+        }
+        let stages: [SleepStage] = (0..<40).map { $0 < 4 ? .awake : .light }
+        // Asleep beats 54...89: the median is 71.5, awake beats left out.
+        XCTAssertEqual(SleepAnalyzer.restingHR(night: epochs, stages: stages) ?? 0, 71.5, accuracy: 0.001)
+        XCTAssertNil(SleepAnalyzer.restingHR(night: Array(epochs.prefix(10)), stages: Array(stages.prefix(10))))
+    }
+
     func testEpochsFromRecords() {
         let recs = (0..<60).map { BandRecord(time: start.addingTimeInterval(Double($0)), bpm: 60, rr: [1000], steps: $0 / 10) }
         let e = Epoch.build(from: recs)
@@ -170,7 +199,10 @@ final class AnalyticsTests: XCTestCase {
         XCTAssertEqual(night.inBed.timeIntervalSince(start), 7200, accuracy: 120)
         XCTAssertGreaterThan(night.minutes[.deep] ?? 0, 100)
         XCTAssertGreaterThan(night.minutes[.rem] ?? 0, 30)
-        XCTAssertEqual(night.restingHR ?? 0, 50, accuracy: 1)
+        // Resting HR is the median over the whole sleep (WHOOP's); the deep floor is kept for effort maths.
+        XCTAssertEqual(night.effortHR ?? 0, 50, accuracy: 1)
+        XCTAssertGreaterThan(night.restingHR ?? 0, night.effortHR ?? 0)
+        XCTAssertEqual(night.effortRestHR, night.effortHR)
         // The 50 bpm stretches are deep sleep, not light (Dec 2026 staging fix).
         let deepShare = (night.minutes[.deep] ?? 0) / night.asleepMinutes
         XCTAssertGreaterThan(deepShare, 0.25)

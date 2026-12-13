@@ -41,7 +41,8 @@ public struct SleepNight: Sendable, Equatable, Codable {
     public let wakeups: Int              // wake bouts >= 2 min after sleep onset
     public let minutes: [SleepStage: Double]
     public let rmssd: Double?            // over deep + light epochs
-    public let restingHR: Double?        // mean HR in deep sleep (see analyze)
+    /// Median heart rate over the whole sleep, as WHOOP's resting HR (see analyze).
+    public let restingHR: Double?
     public let skinTemp: Double?
     /// nil for nights Wateen measured, "whoop" for nights from a Whoop export.
     public var source: String?
@@ -51,6 +52,13 @@ public struct SleepNight: Sendable, Equatable, Codable {
     public var coverage: Double?
     /// Share of sleep epochs with usable beat-to-beat intervals (0-1).
     public var hrvCoverage: Double?
+    /// The calmer deep-sleep floor (Wateen's resting HR until 13 Dec 2026). Strain, heart-rate
+    /// zones, calories, stress and activity detection were tuned on it, so they keep using it.
+    /// nil for imported nights and nights saved before then.
+    public var effortHR: Double?
+
+    /// The resting HR that effort maths (strain, zones, calories, activities) is built on.
+    public var effortRestHR: Double? { effortHR ?? restingHR }
 
     public var fellAsleep: Date { inBed.addingTimeInterval(latencyMinutes * 60) }
     public var isImported: Bool { source != nil }
@@ -58,12 +66,12 @@ public struct SleepNight: Sendable, Equatable, Codable {
     public init(inBed: Date, outOfBed: Date, stages: [SleepStage], asleepMinutes: Double, efficiency: Double,
                 latencyMinutes: Double, wakeups: Int, minutes: [SleepStage: Double], rmssd: Double?,
                 restingHR: Double?, skinTemp: Double?, source: String? = nil, liveOnly: Bool? = nil,
-                coverage: Double? = nil, hrvCoverage: Double? = nil) {
+                coverage: Double? = nil, hrvCoverage: Double? = nil, effortHR: Double? = nil) {
         self.inBed = inBed; self.outOfBed = outOfBed; self.stages = stages; self.asleepMinutes = asleepMinutes
         self.efficiency = efficiency; self.latencyMinutes = latencyMinutes; self.wakeups = wakeups
         self.minutes = minutes; self.rmssd = rmssd; self.restingHR = restingHR; self.skinTemp = skinTemp
         self.source = source; self.liveOnly = liveOnly
-        self.coverage = coverage; self.hrvCoverage = hrvCoverage
+        self.coverage = coverage; self.hrvCoverage = hrvCoverage; self.effortHR = effortHR
     }
 }
 
@@ -213,7 +221,26 @@ public enum SleepAnalyzer {
                           stages: stages, asleepMinutes: Double(asleep) / epochsPerMinute,
                           efficiency: Double(asleep) / Double(stages.count),
                           latencyMinutes: Double(onset) / epochsPerMinute, wakeups: wakeups, minutes: mins,
-                          rmssd: HRV.rmssd(sleepRR), restingHR: lowest, skinTemp: Stats.mean(temps), liveOnly: liveOnly ? true : nil,
-                          coverage: min(1, covered), hrvCoverage: rrShare)
+                          rmssd: HRV.rmssd(sleepRR), restingHR: SleepAnalyzer.restingHR(night: night, stages: stages) ?? lowest,
+                          skinTemp: Stats.mean(temps), liveOnly: liveOnly ? true : nil,
+                          coverage: min(1, covered), hrvCoverage: rrShare, effortHR: lowest)
+    }
+
+    /// A saved night's resting HR worked out again from its records, epochs matched to
+    /// its stages by time (for recalculating nights saved before the median).
+    public static func restingHR(of n: SleepNight, epochs: [Epoch]) -> Double? {
+        let pairs = BK.sleepEpochs(n, epochs)
+        return restingHR(night: pairs.map(\.0), stages: pairs.map(\.1))
+    }
+
+    /// WHOOP's resting HR: the median heart rate over every asleep epoch. On Mazen's 10
+    /// nights with Whoop (Dec 2026) it sat 0.3 bpm above Whoop's number on average (mean
+    /// miss 0.5, Whoop rounds to whole beats); the deep-sleep mean sat 2.5-3 below.
+    /// nil with under 20 asleep readings.
+    public static func restingHR(night: [Epoch], stages: [SleepStage]) -> Double? {
+        let hr = zip(night, stages).compactMap { $0.1 == .awake ? nil : $0.0.bpm }.filter { (30...220).contains($0) }
+        guard hr.count >= 20 else { return nil }
+        let s = hr.sorted(), m = s.count / 2
+        return s.count % 2 == 1 ? s[m] : (s[m - 1] + s[m]) / 2
     }
 }

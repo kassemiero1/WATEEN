@@ -108,7 +108,7 @@ struct ActivityDetailView: View {
     @State private var naming = false
     @State private var named = 0
 
-    private var z: HeartZones { zones ?? ZoneSettings.zones(restingHR: BandInsights.shared.baseline.restingHR?.mean ?? 60) }
+    private var z: HeartZones { zones ?? ZoneSettings.zones(restingHR: BandInsights.shared.baseline.effortRestingHR ?? 60) }
     private static let blue = Palette.activity
 
     var body: some View {

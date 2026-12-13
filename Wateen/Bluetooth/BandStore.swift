@@ -152,6 +152,33 @@ final class BandStore: @unchecked Sendable {
         if let d = try? JSONEncoder().encode(Array(all.suffix(200))) { try? d.write(to: nightsURL, options: .atomic) }
     }
 
+    /// Once: resting HR became the median over the whole sleep, as WHOOP's (13 Dec 2026,
+    /// approved by Mazen). Each saved band night is worked out again from its own records,
+    /// with its old value kept as `effortHR`, so recovery compares like with like and
+    /// strain, zones and calories don't move. Imported nights and nights with no records
+    /// are left as they were. Returns how many nights changed.
+    @discardableResult
+    func migrateRestingHR() -> Int {
+        let key = (DemoMode.isOn ? "demo." : "") + "migration.restingHRMedian.v1"
+        guard !UserDefaults.standard.bool(forKey: key) else { return 0 }
+        let before = nights()
+        var changed = 0
+        let after = before.map { n -> SleepNight in
+            guard !n.isImported, n.effortHR == nil, let old = n.restingHR else { return n }
+            let epochs = Epoch.build(from: records(from: n.inBed, to: n.outOfBed))
+            guard let median = SleepAnalyzer.restingHR(of: n, epochs: epochs) else { return n }
+            var m = n.with(rmssd: n.rmssd, restingHR: median)
+            m.effortHR = old
+            changed += 1
+            return m
+        }
+        if changed > 0 {
+            guard let d = try? JSONEncoder().encode(after), (try? d.write(to: nightsURL, options: .atomic)) != nil else { return 0 }
+        }
+        UserDefaults.standard.set(true, forKey: key)
+        return changed
+    }
+
     // MARK: Days (strain and recovery per day)
 
     private var daysURL: URL { folder.appendingPathComponent("days.json") }

@@ -61,10 +61,10 @@ enum DemoMode {
             store.upsert(n); nights.append(n)
             let dayRecs = byTime.filter { $0.time >= n.outOfBed && $0.time < day.addingTimeInterval(86400) }
             let dayEpochs = Epoch.build(from: dayRecs)
-            let s = StrainScore(epochs: dayEpochs, restingHR: n.restingHR ?? 60, age: age, female: female)
+            let s = StrainScore(epochs: dayEpochs, restingHR: n.effortRestHR ?? 60, age: age, female: female)
             let rec = RecoveryHistory.scores(nights: nights, sleepNeedHours: need).last { cal.isDate($0.night.outOfBed, inSameDayAs: day) }
             let burn = EnergyBurn(epochs: Epoch.build(from: byTime.filter { $0.time >= day && $0.time < day.addingTimeInterval(86400) }),
-                                  elapsed: 86400, restingHR: n.restingHR ?? 60, age: age, female: female, weightKg: 75, heightCm: 175)
+                                  elapsed: 86400, restingHR: n.effortRestHR ?? 60, age: age, female: female, weightKg: 75, heightCm: 175)
             store.upsert(day: DaySummary(day: day, strain: s.strain, recovery: rec?.score.score,
                                          steps: dayEpochs.reduce(0) { $0 + $1.steps }, kcal: burn.totalKcal))
         }

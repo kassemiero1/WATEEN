@@ -29,7 +29,7 @@ enum StrainLoader {
 
     @MainActor static func inputs() -> Inputs {
         let i = BandInsights.shared
-        return Inputs(restingHR: i.baseline.restingHR?.mean ?? i.night?.restingHR ?? 60, age: SettingsKey.age,
+        return Inputs(restingHR: i.baseline.effortRestingHR ?? i.night?.effortRestHR ?? 60, age: SettingsKey.age,
                       female: (UserDefaults.standard.string(forKey: SettingsKey.sex) ?? "") == Sex.woman.rawValue,
                       zones: i.zones)
     }

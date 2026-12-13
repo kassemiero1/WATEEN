@@ -14,7 +14,7 @@ struct StrainPlanSheet: View {
         let trimp = insights.strain?.trimp ?? 0
         let now = StrainPlanner.strain(trimp: trimp)
         let after = StrainPlanner.projected(currentTrimp: trimp, minutes: minutes, zone: zone,
-                                            restingHR: insights.baseline.restingHR?.mean ?? 60,
+                                            restingHR: insights.baseline.effortRestingHR ?? 60,
                                             maxHR: insights.zones?.maxHR ?? 190, female: female)
         let target = insights.recovery.map { StrainPlanner.target(recovery: $0.score) }
         NavigationStack {

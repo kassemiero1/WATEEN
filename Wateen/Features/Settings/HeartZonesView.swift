@@ -10,7 +10,7 @@ struct HeartZonesView: View {
     @ObservedObject private var insights = BandInsights.shared
     @State private var bounds: [Double] = []
 
-    private var resting: Double { (insights.baseline.restingHR?.mean ?? insights.night?.restingHR ?? 60).rounded() }
+    private var resting: Double { (insights.baseline.effortRestingHR ?? insights.night?.effortRestHR ?? 60).rounded() }
     private var formulaMax: Double { HeartZones.ageMax(age: SettingsKey.age) }
     private var zones: HeartZones { ZoneSettings.zones(restingHR: resting) }
 

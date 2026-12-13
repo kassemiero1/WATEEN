@@ -130,7 +130,8 @@ enum HealthspanBuilder {
         for d in store.days() where d.day >= start {
             add(HealthspanDay(day: d.day, steps: d.steps.map(Double.init)))
         }
-        let rhrByDay = Dictionary(nights.compactMap { n in n.restingHR.map { (cal.startOfDay(for: n.outOfBed), $0) } }, uniquingKeysWith: { a, _ in a })
+        // Zone minutes keep the deep-sleep floor the zones were built on (SleepNight.effortHR).
+        let rhrByDay = Dictionary(nights.compactMap { n in n.effortRestHR.map { (cal.startOfDay(for: n.outOfBed), $0) } }, uniquingKeysWith: { a, _ in a })
         for (day, z) in zoneDays(from: start, now: now, rhr: rhrByDay, age: p.age) {
             add(HealthspanDay(day: day, zoneLowMin: z.low, zoneHighMin: z.high, maxHR: z.maxHR))
         }

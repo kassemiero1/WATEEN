@@ -24,6 +24,9 @@ public struct Baseline: Sendable, Equatable {
     public let rhrNights: Int
     public let lnRMSSD: (mean: Double, sd: Double)?
     public let restingHR: (mean: Double, sd: Double)?
+    /// Usual deep-sleep floor, for strain, zones, calories, stress and activities
+    /// (see SleepNight.effortHR). Falls back to the resting HR mean.
+    public let effortRestingHR: Double?
     public let skinTemp: Double?
 
     public static func == (a: Baseline, b: Baseline) -> Bool { a.nights == b.nights }
@@ -41,6 +44,8 @@ public struct Baseline: Sendable, Equatable {
         }
         lnRMSSD = pair(ln).map { (mean: $0.0, sd: max($0.1, 0.05)) }
         restingHR = pair(rhr).map { (mean: $0.0, sd: max($0.1, 1)) }
+        let effort = recent.compactMap(\.effortRestHR)
+        effortRestingHR = effort.count >= 3 ? Stats.mean(effort) : nil
         // Like HRV and resting HR, a temperature baseline needs 3 nights: with
         // one night the change read 0.0° (5-6 Dec 2026). Live-only nights
         // carry no band temperature, so they don't count.

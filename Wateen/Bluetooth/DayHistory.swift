@@ -99,8 +99,8 @@ enum DayHistory {
         // The band's records for the whole day, sleep to sleep.
         let epochs = Epoch.build(from: store.records(from: span.start, to: end))
         let beats = epochs.compactMap(\.bpm).count
-        let resting = night?.restingHR ?? baseline.restingHR?.mean ?? 60
-        let zones = ZoneSettings.zones(restingHR: (baseline.restingHR?.mean ?? resting).rounded(), age: age)
+        let resting = night?.effortRestHR ?? baseline.effortRestingHR ?? 60
+        let zones = ZoneSettings.zones(restingHR: (baseline.effortRestingHR ?? resting).rounded(), age: age)
         let strain: StrainScore? = beats >= 20
             ? choice.strain(base: StrainScore(epochs: epochs, restingHR: resting, age: age, female: female, zones: zones),
                             epochs: epochs, restingHR: resting, age: age, female: female) : nil

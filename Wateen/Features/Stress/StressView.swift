@@ -109,7 +109,7 @@ enum StressLoader {
     @MainActor static func inputs() -> Inputs? {
         let i = BandInsights.shared
         guard let ln = i.baseline.lnRMSSD?.mean else { return nil }
-        return Inputs(restingHR: i.baseline.restingHR?.mean ?? i.night?.restingHR ?? 60, lnRMSSD: ln, age: SettingsKey.age,
+        return Inputs(restingHR: i.baseline.effortRestingHR ?? i.night?.effortRestHR ?? 60, lnRMSSD: ln, age: SettingsKey.age,
                       female: (UserDefaults.standard.string(forKey: SettingsKey.sex) ?? "") == Sex.woman.rawValue,
                       zones: i.zones, nights: BandStore.shared.nights().filter { !$0.isImported },
                       logged: ActivityStore.manual.filter { $0.minutes > 0 }.map { $0.start...$0.start.addingTimeInterval($0.minutes * 60) })

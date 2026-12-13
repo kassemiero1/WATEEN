@@ -174,6 +174,8 @@ final class BandInsights: ObservableObject {
     nonisolated private static func compute(now: Date, age: Int, female: Bool, baseNeed: Double, cycle: CycleModel?,
                                             weightKg: Double, heightCm: Double) -> Result {
         let store = BandStore.shared
+        // Saved nights get the median resting HR once (see BandStore.migrateRestingHR).
+        store.migrateRestingHR()
         let cal = Fmt.calendar
         let midnight = cal.startOfDay(for: now)
         // Last night: from 18:00 yesterday until now.
@@ -216,7 +218,7 @@ final class BandInsights: ObservableObject {
         // Strain, steps, calories and workouts count from falling asleep (WHOOP's day).
         let dayEpochs = allEpochs.filter { $0.start >= span.start }
         let awakeEpochs = dayEpochs.filter { $0.start >= (night?.outOfBed ?? span.start) }
-        let resting = night?.restingHR ?? baseline.restingHR?.mean ?? 60
+        let resting = night?.effortRestHR ?? baseline.effortRestingHR ?? 60
         // Highest heart rate held for 2 minutes (4 epochs), so one bad beat can't raise max HR.
         let bpms = epochs.map(\.bpm)
         if bpms.count >= 4, let top = (0...(bpms.count - 4)).compactMap({ i -> Double? in
@@ -224,7 +226,7 @@ final class BandInsights: ObservableObject {
             return w.count == 4 ? w.min() : nil
         }).max() { ZoneSettings.noteHighest(top) }
         // Zones use the usual resting HR (steadier than one night's).
-        let zones = ZoneSettings.zones(restingHR: (baseline.restingHR?.mean ?? resting).rounded(), age: age)
+        let zones = ZoneSettings.zones(restingHR: (baseline.effortRestingHR ?? resting).rounded(), age: age)
         let strain: StrainScore? = dayEpochs.compactMap(\.bpm).count >= 20
             ? choice.strain(base: StrainScore(epochs: dayEpochs, restingHR: resting, age: age, female: female, zones: zones),
                             epochs: dayEpochs, restingHR: resting, age: age, female: female) : nil
@@ -237,7 +239,7 @@ final class BandInsights: ObservableObject {
         let napFound = night.flatMap { n in NapDetector.detect(allEpochs.filter { $0.start >= n.outOfBed.addingTimeInterval(1800) }) }
         // Stress is for waking hours.
         let stress: StressDay? = baseline.lnRMSSD.map { b in
-            StressMonitor.day(awakeEpochs, restingHR: baseline.restingHR?.mean ?? resting, baselineLnRMSSD: b.mean)
+            StressMonitor.day(awakeEpochs, restingHR: baseline.effortRestingHR ?? resting, baselineLnRMSSD: b.mean)
         }
         let rawNeed = history.isEmpty ? nil : SleepNeed.hours(base: baseNeed, strain: strain?.strain, recentNights: history)
         // A nap today lowers tonight's need by its length (at most 1.5 h).

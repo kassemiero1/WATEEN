@@ -159,8 +159,8 @@ enum BK {
         return SleepNight(inBed: first.start, outOfBed: last.start.addingTimeInterval(Epoch.length), stages: stages,
                           asleepMinutes: asleep, efficiency: asleep * 2 / Double(max(1, stages.count)),
                           latencyMinutes: Double(onset) / 2, wakeups: wakeups, minutes: mins, rmssd: HRV.rmssd(rr),
-                          restingHR: lowest, skinTemp: Stats.mean(e.compactMap(\.skinTemp)),
-                          liveOnly: liveOnly ? true : nil, coverage: min(1, covered), hrvCoverage: nil)
+                          restingHR: SleepAnalyzer.restingHR(night: e, stages: stages) ?? lowest, skinTemp: Stats.mean(e.compactMap(\.skinTemp)),
+                          liveOnly: liveOnly ? true : nil, coverage: min(1, covered), hrvCoverage: nil, effortHR: lowest)
     }
 }
 
@@ -212,8 +212,8 @@ public enum RHRMethods {
     public typealias Fn = @Sendable (_ night: SleepNight, _ epochs: [Epoch]) -> Double?
 
     public static let core: [(MethodInfo, Fn)] = [
-        (MethodInfo(id: "rhr.wateen.1", name: "Wateen / NOOP", version: "1",
-                    note: "Mean HR in deep sleep, last deep stretch counted twice (Dec 2026; was the lowest 5-minute mean, which NOOP ships)."),
+        (MethodInfo(id: "rhr.wateen.1", name: "Wateen", version: "2",
+                    note: "Median heart rate over the whole sleep, as Whoop (13 Dec 2026; was the deep-sleep mean, before that the lowest 5-minute mean, which NOOP ships)."),
          { n, _ in n.restingHR }),
         (MethodInfo(id: "rhr.noop.mean", name: "NOOP session mean", version: "1",
                     note: "Mean of all valid HR (30-220) over the sleep session; NOOP's shadow metric, which tracked Whoop more closely in its own test."),

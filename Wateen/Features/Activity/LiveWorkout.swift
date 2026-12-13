@@ -31,7 +31,7 @@ final class WorkoutRecorder: NSObject, ObservableObject, CLLocationManagerDelega
 
     override init() {
         let d = UserDefaults.standard
-        resting = BandInsights.shared.baseline.restingHR?.mean ?? 60
+        resting = BandInsights.shared.baseline.effortRestingHR ?? 60
         zones = ZoneSettings.zones(restingHR: resting)
         female = (d.string(forKey: SettingsKey.sex) ?? "") == Sex.woman.rawValue
         age = SettingsKey.age
@@ -122,7 +122,7 @@ final class WorkoutRecorder: NSObject, ObservableObject, CLLocationManagerDelega
         let records = BandStore.shared.records(from: start, to: start.addingTimeInterval(minutes * 60))
         let epochs = Epoch.build(from: records)
         guard epochs.compactMap(\.bpm).count >= 5 else { return nil }
-        let resting = BandInsights.shared.baseline.restingHR?.mean ?? 60
+        let resting = BandInsights.shared.baseline.effortRestingHR ?? 60
         let female = (UserDefaults.standard.string(forKey: SettingsKey.sex) ?? "") == Sex.woman.rawValue
         return StrainScore(epochs: epochs, restingHR: resting, age: SettingsKey.age, female: female,
                            zones: ZoneSettings.zones(restingHR: resting)).strain
@@ -334,14 +334,14 @@ struct WorkoutDetailView: View {
     private var detectedSeries: [Double] { detectedEpochs.compactMap(\.bpm) }
     private var detectedZones: [Double]? {
         guard detected != nil else { return nil }
-        let resting = BandInsights.shared.baseline.restingHR?.mean ?? 60
+        let resting = BandInsights.shared.baseline.effortRestingHR ?? 60
         let z = ZoneSettings.zones(restingHR: resting)
         var m = [Double](repeating: 0, count: 5)
         for e in detectedEpochs { if let b = e.bpm, let i = z.zone(for: b) { m[i] += Epoch.length / 60 } }
         return m
     }
     private func kcal(avg: Double, minutes: Double) -> Double {
-        let z = ZoneSettings.zones(restingHR: BandInsights.shared.baseline.restingHR?.mean ?? 60)
+        let z = ZoneSettings.zones(restingHR: BandInsights.shared.baseline.effortRestingHR ?? 60)
         let model = BurnProfile.model(restingHR: z.restingHR, maxHR: z.maxHR)
         let epochs = detectedEpochs
         guard let d = detected, epochs.contains(where: { $0.bpm != nil }) else { return model.kcal(avgHR: avg, minutes: minutes) }
