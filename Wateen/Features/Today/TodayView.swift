@@ -83,6 +83,9 @@ private struct TodayContent: View {
     @State private var caughtUp: Date?
     /// Breathing rate per night, read once per refresh (Health monitor).
     @State private var respHistory: [Date: Double] = [:]
+    /// WHOOP's own nightly breathing rate and blood oxygen from an imported export, by wake day.
+    @State private var whoopResp: [Date: Double] = [:]
+    @State private var whoopSpO2: [Date: Double] = [:]
     @ObservedObject private var insights = BandInsights.shared
     @ObservedObject private var band = BandHub.ble
     @ObservedObject private var ach = Achievements.shared
@@ -141,7 +144,6 @@ private struct TodayContent: View {
                     WSectionTitle(title: "My Day") { plusMenu(logger: logger) }.padding(.top, 33)
                     NavigationLink { DailyOutlookView() } label: { OutlookRow(review: false) }
                         .buttonStyle(.plain).padding(.top, 17)
-                    askBar.padding(.top, 12)
                     activitiesCard.padding(.top, 17)
                     tonightCard.padding(.top, 17)
                     if !hideJournal { journalCard.padding(.top, 17) }
@@ -283,6 +285,19 @@ private struct TodayContent: View {
         }
         .task(id: PastKey(day: shownDay, past: dayOffset < 0, updated: insights.updated)) { await loadPast() }
         .task { firstDay = await Task.detached(priority: .utility) { DayHistory.firstDay() }.value }
+        .task {
+            // Read off the main thread: the export can be large.
+            let found = await Task.detached(priority: .utility) { () -> ([Date: Double], [Date: Double]) in
+                var resp: [Date: Double] = [:], spo2: [Date: Double] = [:]
+                for d in BandStore.shared.savedImport()?.days ?? [] {
+                    let day = Fmt.calendar.startOfDay(for: d.wakeOnset ?? d.cycleStart.addingTimeInterval(86400))
+                    if let r = d.respiratoryRate { resp[day] = r }
+                    if let o = d.spo2 { spo2[day] = o }
+                }
+                return (resp, spo2)
+            }.value
+            whoopResp = found.0; whoopSpO2 = found.1
+        }
         .sheet(isPresented: $showCalendar) { calendarSheet }
         .onChange(of: ach.streak) { _, s in
             if celebrate == nil, !Self.screenCheck, let m = StreakCelebration.due(streak: s) { celebrate = m }
@@ -742,14 +757,18 @@ private struct TodayContent: View {
         if n.liveOnly != true, let t = n.skinTemp, let b = insights.baseline.skinTemp {
             total += 1; if abs(t - b) <= 1 { ok += 1 }
         }
-        // Breathing rate against the nights before (needs 5 of them).
-        if let r = insights.respiratoryRate {
-            let prior = respHistory.filter { !Fmt.calendar.isDate($0.key, inSameDayAs: n.outOfBed) }.map(\.value)
-            if prior.count >= 5, let m = Stats.mean(prior) {
-                let sd = sqrt(prior.map { ($0 - m) * ($0 - m) }.reduce(0, +) / Double(prior.count - 1))
-                total += 1; if abs(r - m) <= max(0.5, 2 * sd) { ok += 1 }
-            }
+        let night = Fmt.calendar.startOfDay(for: n.outOfBed)
+        /// Against the 30 nights before (needs 5 of them): mean ± 2 SD, at least ± `floor`.
+        func check(_ v: Double, _ history: [Date: Double], floor: Double) {
+            let prior = history.filter { $0.key < night && $0.key >= night.addingTimeInterval(-30 * 86400) }.map(\.value)
+            guard prior.count >= 5, let m = Stats.mean(prior) else { return }
+            let sd = sqrt(prior.map { ($0 - m) * ($0 - m) }.reduce(0, +) / Double(prior.count - 1))
+            total += 1; if abs(v - m) <= max(floor, 2 * sd) { ok += 1 }
         }
+        // Breathing rate: Wateen's own nights, with WHOOP's imported ones filling the gaps.
+        if let r = insights.respiratoryRate { check(r, whoopResp.merging(respHistory) { _, own in own }, floor: 0.5) }
+        // Blood oxygen: the band doesn't share it with Wateen, so only WHOOP's imported value for this night.
+        if let o = whoopSpO2[night] { check(o, whoopSpO2, floor: 1) }
         return total == 0 ? nil : (ok, total)
     }
 
@@ -951,22 +970,6 @@ private struct TodayContent: View {
                 .background(Palette.ink, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
         }
         .accessibilityLabel(tr("Add to my day"))
-    }
-
-    private var askBar: some View {
-        Button { openCoach() } label: {
-            HStack(spacing: 8) {
-                WateenMarkView(size: 20)
-                // WHOOP's one quiet line; Coach opens with today's summary.
-                Text("Ask a question, get support…")
-                    .font(.w(15.5)).foregroundStyle(.wText).lineLimit(1)
-                Spacer()
-                Image(systemName: "chevron.forward").font(.w(15, .medium)).foregroundStyle(.wText2)
-            }
-            .padding(.horizontal, 12).padding(.vertical, 6).frame(minHeight: 46)
-            .background(WCardFill(), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
-        }
-        .buttonStyle(.plain)
     }
 
     private var activitiesCard: some View {
