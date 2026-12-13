@@ -32441,6 +32441,46 @@
           }
         }
       }
+    },
+    "What was this activity?": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "وش كان هالنشاط؟"
+          }
+        }
+      }
+    },
+    "Your steps don't show what this was. Pick the type so the right name stays on your history.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "خطواتك ما توضح وش كان. اختر النوع عشان يبقى الاسم الصح في سجلك."
+          }
+        }
+      }
+    },
+    "Wateen names a walk or a run from your steps per minute. Confirming keeps the right name on your history.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "وتين يعرف المشي والجري من خطواتك بالدقيقة. التأكيد يحفظ الاسم الصح في سجلك."
+          }
+        }
+      }
+    },
+    "Choose the type": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اختر النوع"
+          }
+        }
+      }
     }
   }
 }
