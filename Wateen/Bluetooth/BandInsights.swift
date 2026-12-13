@@ -61,12 +61,33 @@ final class BandInsights: ObservableObject {
     private var again = false
 
     private init() {
-        BandHub.ble.onNewData = { [weak self] in Task { @MainActor in self?.refresh() } }
+        // New band data arrives in bursts (a history sync, or the Whoop app's frames in
+        // benchmark mode can be hundreds a minute): fold them into one refresh at most
+        // every few seconds instead of one per frame.
+        BandHub.ble.onNewData = { [weak self] in Task { @MainActor in self?.refreshSoon() } }
+    }
+
+    /// When the last refresh started, and a refresh waiting to run.
+    private var lastStart = Date.distantPast
+    private var queued: Task<Void, Never>?
+    /// The shortest gap between two refreshes asked for by new band data.
+    static let minGap: TimeInterval = 5
+
+    /// Refresh after new band data: at most one every `minGap` seconds.
+    func refreshSoon() {
+        guard queued == nil else { return }
+        let wait = max(0, Self.minGap - Date.now.timeIntervalSince(lastStart))
+        queued = Task { @MainActor [weak self] in
+            if wait > 0 { try? await Task.sleep(nanoseconds: UInt64(wait * 1_000_000_000)) }
+            self?.queued = nil
+            self?.refresh()
+        }
     }
 
     func refresh(now: Date = .now) {
         guard !running else { again = true; return }
         running = true
+        lastStart = .now
         let age = SettingsKey.age
         let female = (UserDefaults.standard.string(forKey: SettingsKey.sex) ?? "") == Sex.woman.rawValue
         let baseNeed = UserDefaults.standard.object(forKey: SettingsKey.sleepNeed) as? Double ?? 8
@@ -79,26 +100,32 @@ final class BandInsights: ObservableObject {
             let result = Self.compute(now: now, age: age, female: female, baseNeed: baseNeed, cycle: cycle,
                                       weightKg: body.weight, heightCm: body.height)
             await MainActor.run {
-                self.night = result.night
-                self.recovery = result.recovery
-                self.strain = result.strain
-                self.baseline = result.baseline
-                self.recentNights = result.nights
-                self.steps = result.steps
-                self.burn = result.burn
-                self.zones = result.zones
-                self.stress = result.stress
-                self.nap = result.nap
+                // Set only what changed: each set redraws every screen that watches the insights.
+                func put<T: Equatable>(_ kp: ReferenceWritableKeyPath<BandInsights, T>, _ v: T) {
+                    if self[keyPath: kp] != v { self[keyPath: kp] = v }
+                }
+                put(\.night, result.night)
+                put(\.recovery, result.recovery)
+                put(\.strain, result.strain)
+                put(\.baseline, result.baseline)
+                put(\.recentNights, result.nights)
+                put(\.steps, result.steps)
+                put(\.burn, result.burn)
+                put(\.zones, result.zones)
+                put(\.stress, result.stress)
+                put(\.nap, result.nap)
                 StressSummary.scheduleIfNeeded(result.stress)
-                self.sleepNeedHours = result.need
+                put(\.sleepNeedHours, result.need)
                 self.updated = now
-                self.monthNights = result.month
-                self.cycleMatched = result.cycleMatched
-                self.workouts = result.workouts
-                self.respiratoryRate = result.resp
+                put(\.monthNights, result.month)
+                put(\.cycleMatched, result.cycleMatched)
+                put(\.workouts, result.workouts)
+                put(\.respiratoryRate, result.resp)
                 if let r = result.resp, let n = result.night { RespStore.save(r, on: n.outOfBed) }
-                self.recoveryHistory = result.recoveries
-                self.week = result.week
+                if !self.recoveryHistory.elementsEqual(result.recoveries, by: { $0.day == $1.day && $0.score == $1.score }) {
+                    self.recoveryHistory = result.recoveries
+                }
+                put(\.week, result.week)
                 self.running = false
                 MorningSummary.update(night: result.night, recovery: result.recovery, strain: result.strain)
                 SmartNotices.check(self)

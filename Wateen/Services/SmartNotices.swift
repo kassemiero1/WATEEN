@@ -46,7 +46,7 @@ enum SmartNotices {
 
         // Nap: one notification per nap, while it's still fresh.
         if Kind.nap.isOn, let nap = i.nap, now.timeIntervalSince(nap.end) < 3 * 3600,
-           once("nap", stamp: nap.start.timeIntervalSince1970) {
+           onceFor("nap", start: nap.start, end: nap.end) {
             send(.nap, tr("Your %@ nap today lowered tonight's sleep need. Open Sleep to see tonight's plan.",
                           Fmt.spokenDuration(minutes: nap.minutes)))
         }
@@ -67,7 +67,7 @@ enum SmartNotices {
 
         // A workout the band found, once each, soon after it ends.
         if Kind.activity.isOn, let w = i.workouts.last(where: { now.timeIntervalSince($0.end) < 90 * 60 }),
-           once("activity", stamp: w.start.timeIntervalSince1970) {
+           onceFor("activity", start: w.start, end: w.end) {
             send(.activity, tr("%@ for %@, average heart rate %@ bpm, Strain %@. Open Wateen to see it.",
                                tr(w.guess), Fmt.spokenDuration(minutes: w.minutes), Fmt.decimal(w.avgHR, 0), Fmt.decimal(w.strain)))
         }
@@ -91,6 +91,18 @@ enum SmartNotices {
         guard b <= 20, !d.bool(forKey: armedKey) else { return }
         d.set(true, forKey: armedKey)
         send(.lowBattery, tr("%lld%% left. Charge it before bed so tonight is recorded.", Int(b.rounded())), sound: true)
+    }
+
+    /// True once per stretch of time: a nap or workout whose edges move as more data
+    /// arrives is still the same one, so it counts as new only when it starts after the
+    /// last one notified ended. (An exact start time sent repeats, 13 Dec 2026.)
+    static func onceFor(_ name: String, start: Date, end: Date, defaults: UserDefaults = .standard) -> Bool {
+        let k = "notify.smart.lastEnd." + name
+        // Older installs kept only the start time of the last one; count it as its end.
+        let last = max(defaults.double(forKey: k), defaults.double(forKey: "notify.smart.last." + name))
+        let r = NotifyOnce.stretch(start: start.timeIntervalSince1970, end: end.timeIntervalSince1970, lastEnd: last)
+        defaults.set(r.lastEnd, forKey: k)
+        return r.send
     }
 
     /// True the first time `stamp` is seen for `name`.

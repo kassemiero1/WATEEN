@@ -68,7 +68,10 @@ private struct TodayContent: View {
     @State private var manual = ActivityStore.manual
     /// Today's insight, worked out outside body (it reads and writes UserDefaults).
     @State private var insightStack: [(DailyInsight, String)] = []
-    @State private var nightsStored = 0
+    /// Stored nights, read once per refresh, never while drawing (a disk read per draw
+    /// slowed Today down while the band streamed, 13 Dec 2026).
+    @State private var storedNights: [SleepNight] = []
+    private var nightsStored: Int { storedNights.count }
     @ObservedObject private var insights = BandInsights.shared
     @ObservedObject private var band = BandHub.ble
     @ObservedObject private var ach = Achievements.shared
@@ -217,7 +220,7 @@ private struct TodayContent: View {
         .sensoryFeedback(.success, trigger: logged)
         .onAppear {
             pickInsight(protein: protein)
-            nightsStored = BandStore.shared.nights().count
+            storedNights = BandStore.shared.nights()
             responses.evaluate(entries.filter { $0.kind != .water && $0.date > now.addingTimeInterval(-86400) }.map(\.date))
             if let z = insights.strain?.zoneMinutes { ZoneLog.record(z) }
             if celebrate == nil, !Self.screenCheck, let m = StreakCelebration.due(streak: ach.streak) { celebrate = m }
@@ -230,7 +233,7 @@ private struct TodayContent: View {
             responses.evaluate(entries.filter { $0.kind != .water && $0.date > now.addingTimeInterval(-86400) }.map(\.date))
             if let z = insights.strain?.zoneMinutes { ZoneLog.record(z) }
         }
-        .onChange(of: insights.updated) { pickInsight(protein: protein); nightsStored = BandStore.shared.nights().count }
+        .onChange(of: insights.updated) { pickInsight(protein: protein); storedNights = BandStore.shared.nights() }
         .onChange(of: ach.streak) { _, s in
             if celebrate == nil, !Self.screenCheck, let m = StreakCelebration.due(streak: s) { celebrate = m }
         }
@@ -498,7 +501,7 @@ private struct TodayContent: View {
     private var dayNight: SleepNight? {
         if dayOffset == 0 { return insights.night }
         let d = shownDay
-        return BandStore.shared.nights().last { Fmt.calendar.isDate($0.outOfBed, inSameDayAs: d) }
+        return storedNights.last { Fmt.calendar.isDate($0.outOfBed, inSameDayAs: d) }
     }
 
     private var daySummary: DaySummary? {
@@ -511,7 +514,7 @@ private struct TodayContent: View {
         // is scored as the Trends view scores it: against the four nights before it.
         let pin = dayOffset == 0 ? HomePin.current : nil
         let sleepPct: Int? = pin?.sleep ?? (dayOffset == 0 ? SleepNumbers.percent(insights) : night.flatMap { n in
-            let before = BandStore.shared.nights().filter { $0.outOfBed < n.outOfBed && !$0.isImported && !$0.lowQuality }
+            let before = storedNights.filter { $0.outOfBed < n.outOfBed && !$0.isImported && !$0.lowQuality }
             return SleepScore(night: n, previous: Array(before.suffix(4)), needHours: sleepNeed).score.map { min(100, max(0, $0)) }
         })
         let recovery = pin?.recovery ?? (dayOffset == 0 ? insights.recovery?.score : daySummary?.recovery)

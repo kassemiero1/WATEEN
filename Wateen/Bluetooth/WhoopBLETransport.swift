@@ -536,7 +536,10 @@ final class WhoopBLETransport: NSObject, ObservableObject, BandTransport, @unche
             case .persist(let chunk):
                 // Benchmark: these are the Whoop app's history frames. Keep a
                 // copy, never ack (the Whoop app does that itself).
-                if benchmark { BandStore.shared.save(chunk.records); BandStore.shared.flushRaw(); onNewData?(); return }
+                if benchmark {
+                    BandStore.shared.saveInBackground(chunk.records) { [weak self] in self?.onNewData?() }
+                    return
+                }
                 // Save first; the ack lets the band delete these records.
                 guard BandStore.shared.save(chunk.records) else {
                     sync = .failed("Couldn't save to the iPhone. The band keeps the data until next time.")

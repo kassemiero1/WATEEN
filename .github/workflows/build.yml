@@ -17,7 +17,7 @@ on:
         required: false
         default: ""
       jobs:
-        description: "Which checks: audit, crawl (tap every control, en+ar), or audit,crawl"
+        description: "Which checks: audit, crawl (tap every control, en+ar), responsive (band-data flood), comma-separated"
         required: false
         default: "audit"
       crawl_matrix:
@@ -175,6 +175,32 @@ jobs:
           echo "Built from ${GITHUB_SHA::7} (${GITHUB_REF_NAME})" > README.md
           git add -A && git commit -qm "Crawl ${GITHUB_SHA::7}"
           git push -qf "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" "$BR"
+
+  responsiveness:
+    name: Responsiveness (band-data flood, notification tap)
+    if: github.event_name == 'workflow_dispatch' && contains(github.event.inputs.jobs, 'responsive')
+    runs-on: macos-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v5
+      - name: Generate Xcode project
+        run: |
+          brew install xcodegen
+          xcodegen generate
+      - name: Flood the app with band data and tap through it
+        run: |
+          SIM=$(xcrun simctl list devices available | grep -Eo "iPhone [0-9]+ Pro \(" | head -1 | sed 's/ ($//')
+          [ -z "$SIM" ] && SIM=$(xcrun simctl list devices available | grep -Eo "iPhone [^(]+\(" | head -1 | sed 's/ ($//')
+          echo "Simulator: $SIM"
+          set -o pipefail
+          xcodebuild test \
+            -project Wateen.xcodeproj -scheme Wateen \
+            -destination "platform=iOS Simulator,name=$SIM" \
+            -derivedDataPath build \
+            -skipPackagePluginValidation \
+            -only-testing:WateenUITests/ResponsivenessTests \
+            CODE_SIGN_IDENTITY=- CODE_SIGN_STYLE=Manual DEVELOPMENT_TEAM= \
+            2>&1 | tee test.log | grep -E "error:|Test Case|took|didn't|XCTAssert" 
 
   ipa:
     name: Build unsigned IPA

@@ -483,3 +483,32 @@ final class StrainPlannerTests: XCTestCase {
         XCTAssertEqual(s, 10, accuracy: 0.1)
     }
 }
+
+final class NotifyOnceTests: XCTestCase {
+    /// A workout whose edges move with every refresh is still one workout.
+    func testStretchMovesWithoutRepeating() {
+        var last = 0.0
+        var sent = 0
+        // Refresh 1: workout 1000-1600. Refreshes 2-4: the same one, edges moving.
+        for (s, e) in [(1000.0, 1600.0), (990, 1650), (1010, 1700), (1005, 1720)] {
+            let r = NotifyOnce.stretch(start: s, end: e, lastEnd: last)
+            if r.send { sent += 1 }
+            last = r.lastEnd
+        }
+        XCTAssertEqual(sent, 1)
+        XCTAssertEqual(last, 1720)
+        // A later workout is new.
+        let r = NotifyOnce.stretch(start: 5000, end: 5600, lastEnd: last)
+        XCTAssertTrue(r.send)
+    }
+
+    /// Recovery ready: the night's end moves by seconds each refresh, one notification a day.
+    func testDailyOncePerDay() {
+        let day = 86_400.0 * 20_000
+        XCTAssertTrue(NotifyOnce.daily(day: day, last: 0))
+        // Already sent today (old installs stored the night's exact end time).
+        XCTAssertFalse(NotifyOnce.daily(day: day, last: day))
+        XCTAssertFalse(NotifyOnce.daily(day: day, last: day + 41_000))
+        XCTAssertTrue(NotifyOnce.daily(day: day + 86_400, last: day + 41_000))
+    }
+}

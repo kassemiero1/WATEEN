@@ -210,17 +210,50 @@ enum NotificationAlarm {
     }
 }
 
-/// Opens the breathing check when a fallback alarm notification is tapped.
+/// Handles notification taps. Everything runs on the main thread and returns at once
+/// (the tap used to freeze Wateen while the app was busy, 13 Dec 2026); the screen to
+/// open goes to `AppRouter`, which RootView watches.
+@MainActor
 final class NotificationRouter: NSObject, UNUserNotificationCenterDelegate {
     static let shared = NotificationRouter()
 
-    func userNotificationCenter(_ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse) async {
-        if response.notification.request.identifier.hasPrefix(NotificationAlarm.prefix) {
-            await PhoneAlarm.alarmStopped()
+    nonisolated func userNotificationCenter(_ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse,
+                                            withCompletionHandler completionHandler: @escaping () -> Void) {
+        let id = response.notification.request.identifier
+        completionHandler()
+        Task { @MainActor in
+            if id.hasPrefix(NotificationAlarm.prefix) {
+                await PhoneAlarm.alarmStopped()
+            } else if let route = Self.route(for: id) {
+                AppRouter.shared.open(route)
+            }
         }
     }
 
-    func userNotificationCenter(_ center: UNUserNotificationCenter, willPresent notification: UNNotification) async -> UNNotificationPresentationOptions {
-        [.banner, .sound]
+    nonisolated func userNotificationCenter(_ center: UNUserNotificationCenter, willPresent notification: UNNotification,
+                                            withCompletionHandler completionHandler: @escaping (UNNotificationPresentationOptions) -> Void) {
+        completionHandler([.banner, .sound])
     }
+
+    /// The page each notification opens, by its identifier.
+    nonisolated static func route(for id: String) -> HealthRoute? {
+        switch id {
+        case "recovery.ready": .recovery
+        case "smart.nap": .sleep
+        case "smart.strainReached", "smart.strainOver", "smart.activity": .strain
+        case "smart.highStress", "wateen.stress.evening": .stress
+        case "smart.lowBattery", "band.offWrist": .band
+        case "wateen.winddown", "wateen.recording": .alarm
+        default: nil
+        }
+    }
+}
+
+/// A page to open from outside the app's own buttons (a notification tap).
+@MainActor
+final class AppRouter: ObservableObject {
+    static let shared = AppRouter()
+    @Published private(set) var request: (route: HealthRoute, id: UUID)?
+
+    func open(_ route: HealthRoute) { request = (route, UUID()) }
 }

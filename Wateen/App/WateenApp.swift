@@ -55,12 +55,16 @@ struct RootView: View {
     @AppStorage(SettingsKey.pendingBreathCheck) private var pendingBreathCheck = false
     @Environment(\.modelContext) private var modelContext
     @State private var coachOpen = false
+    /// Today's pages, so a notification tap can open one (AppRouter).
+    @State private var todayPath = NavigationPath()
+    @ObservedObject private var router = AppRouter.shared
 
     enum Tab: String, CaseIterable { case today, nutrition, health, lab, coach }
 
     var body: some View {
         ZStack {
-            tabRoot(.today) { TodayView() }
+            NavigationStack(path: $todayPath) { TodayView() }
+                .modifier(TabRootStyle(visible: tab == .today))
             tabRoot(.nutrition) { NutritionView() }
             tabRoot(.health) { HealthView() }
             tabRoot(.lab) { LabView() }
@@ -74,6 +78,14 @@ struct RootView: View {
                 .presentationDragIndicator(.visible)
         }
         .onAppear { if tab == .coach { tab = .today } }
+        .onChange(of: router.request?.id) {
+            // A notification was tapped: show Today with that page on top.
+            guard let r = router.request?.route else { return }
+            coachOpen = false
+            tab = .today
+            var t = Transaction(); t.disablesAnimations = true
+            withTransaction(t) { todayPath = NavigationPath([r]) }
+        }
         .preferredColorScheme(appearance.colorScheme)
         .task {
             // Reconnect to a paired band and work out the latest scores.
@@ -81,6 +93,20 @@ struct RootView: View {
             BandInsights.shared.refresh()
             SigningExpiry.reschedule()
             SleepPlanner.syncReminder()
+            #if DEBUG
+            // Responsiveness test: -wateen.ui.route <page> acts like a notification tap;
+            // -wateen.ui.flood 1 sends "new band data" 50 times a second for a minute,
+            // like the Whoop app's history frames in benchmark mode.
+            if let r = UITestHook.arg("route") { AppRouter.shared.open(NotificationRouter.route(for: r) ?? .recovery) }
+            if UITestHook.arg("flood") == "1" {
+                Task { @MainActor in
+                    for _ in 0..<3000 {
+                        BandHub.ble.onNewData?()
+                        try? await Task.sleep(nanoseconds: 20_000_000)
+                    }
+                }
+            }
+            #endif
         }
         .onChange(of: scenePhase) {
             if scenePhase == .active {
@@ -106,10 +132,19 @@ struct RootView: View {
     /// Every tab stays alive (keeps its scroll and pushed pages); only the chosen one shows.
     private func tabRoot<V: View>(_ t: Tab, @ViewBuilder _ content: () -> V) -> some View {
         NavigationStack { content() }
-            .opacity(tab == t ? 1 : 0)
-            .allowsHitTesting(tab == t)
-            .accessibilityHidden(tab != t)
-            .environment(\.tabVisible, tab == t)
+            .modifier(TabRootStyle(visible: tab == t))
+    }
+}
+
+/// Only the chosen tab shows and takes touches; the others stay alive behind it.
+private struct TabRootStyle: ViewModifier {
+    let visible: Bool
+    func body(content: Content) -> some View {
+        content
+            .opacity(visible ? 1 : 0)
+            .allowsHitTesting(visible)
+            .accessibilityHidden(!visible)
+            .environment(\.tabVisible, visible)
     }
 }
 
