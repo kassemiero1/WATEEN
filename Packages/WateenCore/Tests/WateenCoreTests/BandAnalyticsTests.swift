@@ -505,6 +505,16 @@ final class WorkoutTests: XCTestCase {
         XCTAssertTrue(WorkoutDetector.detect(e, restingHR: 55, age: 30, female: false).isEmpty)
     }
 
+    /// Two bouts 6 minutes apart are one session; an 11-minute bout alone isn't an activity.
+    func testJoinsCloseBoutsAndSkipsShortOnes() {
+        let joined = day { i in ((20..<60).contains(i) || (72..<112).contains(i)) ? (140, 40, 0.4) : (68, 0, 0.01) }
+        let w = WorkoutDetector.detect(joined, restingHR: 55, age: 30, female: false)
+        XCTAssertEqual(w.count, 1)
+        XCTAssertEqual(w.first?.minutes ?? 0, 46, accuracy: 1)
+        let short = day { i in (20..<42).contains(i) ? (140, 40, 0.4) : (68, 0, 0.01) }
+        XCTAssertTrue(WorkoutDetector.detect(short, restingHR: 55, age: 30, female: false).isEmpty)
+    }
+
     /// Sitting still with a raised heart rate (stress, caffeine) isn't a workout.
     func testStillRaisedHeartRateIsNot() {
         let e = day { i in (20..<60).contains(i) ? (112, 0, 0.0) : (68, 0, 0.01) }
