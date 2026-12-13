@@ -12,6 +12,7 @@ struct BandView: View {
     @AppStorage("band.membershipAsked") private var membershipAsked = false
     @State private var membershipStart = UnlockWindow.membershipStart ?? .now
     @State private var advanced = false
+    @Environment(\.dismiss) private var dismiss
 
     /// Why live heart rate is blank, instead of a bare dash (night 3).
     private var liveBlankReason: String? {
@@ -48,11 +49,20 @@ struct BandView: View {
         }
         .whoopPage()
         .navigationBarTitleDisplayMode(.inline)
+        // WHOOP: an X to close at the top left and an outlined (i) at the top right.
+        .navigationBarBackButtonHidden(true)
         .toolbar {
+            ToolbarItem(placement: .topBarLeading) {
+                Button { dismiss() } label: { Image(systemName: "xmark").font(.w(18, .semibold)).foregroundStyle(.wText) }
+                    .accessibilityLabel(tr("Close"))
+            }
             ToolbarItem(placement: .principal) { Text("Device settings").homeCaps(15) }
             ToolbarItem(placement: .topBarTrailing) {
-                NavigationLink { DeviceGuideView() } label: { Image(systemName: "info.circle") }
-                    .accessibilityLabel(tr("Device and battery guide"))
+                NavigationLink { DeviceGuideView() } label: {
+                    Image(systemName: "info").font(.w(15, .semibold)).foregroundStyle(.wText)
+                        .frame(width: 30, height: 30).overlay(Circle().stroke(Palette.textPrimary, lineWidth: 1.5))
+                }
+                .accessibilityLabel(tr("Device and battery guide"))
             }
         }
         .onAppear { refreshStorage() }
@@ -60,50 +70,108 @@ struct BandView: View {
 
     // MARK: WHOOP-096: connected to, last sync, Status | Advanced
 
+    /// The band's name on this page ("Mazen's WHOOP"), editable with the pencil.
+    @AppStorage("band.displayName") private var bandName = ""
+    @State private var renaming = false
+    @State private var draftName = ""
+
+    private var shownName: String {
+        if !bandName.isEmpty { return bandName }
+        let first = (UserDefaults.standard.string(forKey: SettingsKey.name) ?? "").split(separator: " ").first.map(String.init)
+        return first.map { tr("%@'s WHOOP", $0) } ?? "WHOOP"
+    }
+
+    /// WHOOP's battery colour: green when full enough, yellow in the middle, red when low.
+    private var batteryColor: Color {
+        let b = band.battery ?? 0
+        return b < 20 ? Palette.recoveryLow : b < 60 ? Color(hex: 0xF5D63D) : Palette.recoveryHigh
+    }
+
+    // WHOOP's Device Settings (Mazen's screenshot, 13 Dec 2026): CONNECTED TO and the band's
+    // name with a pencil, LAST SYNC with a cloud, STATUS | ADVANCED, then the band itself
+    // with the battery beside it.
     private var deviceHeader: some View {
-        VStack(alignment: .leading, spacing: 18) {
-            VStack(alignment: .leading, spacing: 6) {
-                Text(tr(band.phase == .connected ? "Connected to" : "Paired with"))
-                    .homeCaps(12, color: band.phase == .connected ? Palette.recoveryHigh : Palette.textSecondary)
-                Text(verbatim: "WHOOP 5.0").font(.w(22, .semibold)).foregroundStyle(.wText)
-                Text(tr("Last sync: %@", band.lastSync?.wDateTime ?? "—")).font(.w(14)).foregroundStyle(.wText2)
+        VStack(alignment: .leading, spacing: 22) {
+            HStack(alignment: .top) {
+                VStack(alignment: .leading, spacing: 6) {
+                    Text(tr(band.phase == .connected ? "Connected to" : "Paired with"))
+                        .homeCaps(12, color: band.phase == .connected ? Palette.recoveryHigh : Palette.textSecondary)
+                    Button { draftName = shownName; renaming = true } label: {
+                        HStack(spacing: 8) {
+                            Text(verbatim: shownName).homeCaps(19).lineLimit(1).minimumScaleFactor(0.7)
+                            Image(systemName: "pencil").font(.w(16)).foregroundStyle(.wText)
+                        }
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityHint(tr("Rename the band"))
+                }
+                Spacer(minLength: 8)
+                HStack(spacing: 12) {
+                    VStack(alignment: .trailing, spacing: 4) {
+                        Text("Last sync").homeCaps(11, color: Palette.textSecondary)
+                        Text((band.lastSync.map { Fmt.calendar.isDateInToday($0) ? $0.wTime : $0.wDateTime } ?? "—").displayDigits)
+                            .font(.wNum(15, .bold)).foregroundStyle(.wText)
+                    }
+                    Image(systemName: band.lastSync == nil ? "icloud.slash" : "checkmark.icloud").font(.w(26)).foregroundStyle(.wText)
+                        .accessibilityHidden(true)
+                }
+                .accessibilityElement(children: .combine)
             }
-            HStack(spacing: 0) {
+            HStack(spacing: 34) {
                 tabButton("Status", on: !advanced) { advanced = false }
                 tabButton("Advanced", on: advanced) { advanced = true }
             }
             if !advanced {
-                HStack(alignment: .bottom, spacing: 18) {
-                    Image(systemName: "applewatch.side.right").font(.w(92, .ultraLight)).foregroundStyle(.wText2)
+                HStack(alignment: .center, spacing: 0) {
+                    Image("BandRender").resizable().scaledToFit()
+                        .frame(height: 300)
+                        .padding(.leading, -Spacing.gutter)
                         .accessibilityHidden(true)
-                    VStack(alignment: .leading, spacing: 4) {
-                        Text(band.battery.map { Fmt.percent($0) } ?? "—").font(.wNum(40, .bold)).monospacedDigit().foregroundStyle(.wText)
-                        Text(tr(band.charging ? "Charging" : "Battery")).homeCaps(12, color: Palette.textSecondary)
-                    }
-                    Spacer()
-                    GeometryReader { g in
-                        Capsule().fill(Color.wRaised)
-                            .overlay(alignment: .bottom) {
-                                Capsule().fill((band.battery ?? 0) < 25 ? Palette.recoveryLow : Palette.recoveryHigh)
-                                    .frame(height: g.size.height * min(1, max(0, (band.battery ?? 0) / 100)))
+                    Spacer(minLength: 0)
+                    HStack(alignment: .bottom, spacing: 18) {
+                        VStack(alignment: .trailing, spacing: 2) {
+                            HStack(alignment: .firstTextBaseline, spacing: 1) {
+                                Text(band.battery.map { "\(Int($0.rounded()))" } ?? "—").font(.wNum(44, .bold)).monospacedDigit()
+                                if band.battery != nil { Text(verbatim: "%").font(.wNum(20, .bold)) }
                             }
+                            .foregroundStyle(.wText)
+                            Text(verbatim: band.charging ? tr("Charging") : "WHOOP 5.0").homeCaps(13, color: Palette.textSecondary)
+                        }
+                        GeometryReader { g in
+                            Capsule().fill(Palette.textTertiary.opacity(0.35))
+                                .overlay(alignment: .bottom) {
+                                    Capsule().fill(batteryColor)
+                                        .frame(height: g.size.height * min(1, max(0, (band.battery ?? 0) / 100)))
+                                }
+                        }
+                        .frame(width: 6, height: 150)
                     }
-                    .frame(width: 6, height: 110)
-                    .accessibilityHidden(true)
+                    .accessibilityElement(children: .ignore)
+                    .accessibilityLabel(tr("Battery"))
+                    .accessibilityValue(band.battery.map { Fmt.percent($0) } ?? "—")
                 }
-                .accessibilityElement(children: .combine)
+                .environment(\.layoutDirection, .leftToRight)
+                .padding(.vertical, 12)
             }
         }
         .padding(.top, 8)
+        .alert(tr("Band name"), isPresented: $renaming) {
+            TextField(tr("Band name"), text: $draftName)
+            Button(tr("Save")) { bandName = draftName.trimmingCharacters(in: .whitespaces) }
+            Button(tr("Cancel"), role: .cancel) {}
+        }
     }
 
     private func tabButton(_ title: String, on: Bool, action: @escaping () -> Void) -> some View {
         Button(action: action) {
+            // WHOOP: tabs sit at the leading edge, underlined to the word's width.
             VStack(spacing: 10) {
                 Text(tr(title)).homeCaps(13, color: on ? Palette.textPrimary : Palette.textSecondary)
+                    .fixedSize()
                 Rectangle().fill(on ? Color.wText : .clear).frame(height: 2.5)
             }
-            .frame(maxWidth: .infinity, minHeight: 44).contentShape(Rectangle())
+            .fixedSize(horizontal: true, vertical: false)
+            .frame(minHeight: 44).contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .accessibilityAddTraits(on ? .isSelected : [])

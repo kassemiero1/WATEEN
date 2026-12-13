@@ -1,4 +1,5 @@
 import SwiftUI
+import WateenCore
 
 #if DEBUG
 /// Debug-only hook for the Arabic audit UI tests (WateenUITests). Launch

@@ -32161,6 +32161,206 @@
           }
         }
       }
+    },
+    "%@'s Day In Review": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مراجعة يوم %@"
+          }
+        }
+      }
+    },
+    "Day In Review": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مراجعة اليوم"
+          }
+        }
+      }
+    },
+    "%@'s Daily Outlook": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "نظرة %@ لليوم"
+          }
+        }
+      }
+    },
+    "Daily Outlook": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "نظرة اليوم"
+          }
+        }
+      }
+    },
+    "Movement for today": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الحركة لليوم"
+          }
+        }
+      }
+    },
+    "How you moved": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "كيف تحركت"
+          }
+        }
+      }
+    },
+    "Commit to today": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "التزم اليوم"
+          }
+        }
+      }
+    },
+    "Written by your AI from your own numbers. It isn't medical advice.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "كتبها ذكاؤك الاصطناعي من أرقامك أنت، وما هي نصيحة طبية."
+          }
+        }
+      }
+    },
+    "Connect your AI and it will write your outlook each morning from your recovery, sleep and plans.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اربط ذكاءك الاصطناعي ويكتب لك نظرة كل صباح من تعافيك ونومك وخططك."
+          }
+        }
+      }
+    },
+    "Try again": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "حاول مرة ثانية"
+          }
+        }
+      }
+    },
+    "Writing…": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يكتب…"
+          }
+        }
+      }
+    },
+    "Committed": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "التزمت"
+          }
+        }
+      }
+    },
+    "Commit": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "التزم"
+          }
+        }
+      }
+    },
+    "%lld/%lld Metrics": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lld/%2$lld مؤشرات"
+          }
+        }
+      }
+    },
+    "%lld left": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "باقي %lld"
+          }
+        }
+      }
+    },
+    "Data caught up": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "البيانات محدّثة"
+          }
+        }
+      }
+    },
+    "Synced to %@": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "متزامنة حتى %@"
+          }
+        }
+      }
+    },
+    "%@'s WHOOP": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "WHOOP حق %@"
+          }
+        }
+      }
+    },
+    "Rename the band": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "غيّر اسم السوار"
+          }
+        }
+      }
+    },
+    "Band name": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اسم السوار"
+          }
+        }
+      }
     }
   }
 }

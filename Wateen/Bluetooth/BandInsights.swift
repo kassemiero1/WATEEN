@@ -90,6 +90,15 @@ final class BandInsights: ObservableObject {
         }
     }
 
+    /// Refresh and wait for it (Home's pull to refresh). Gives up after 15 seconds.
+    func refreshNow() async {
+        let before = updated
+        refresh()
+        for _ in 0..<150 where updated == before {
+            try? await Task.sleep(nanoseconds: 100_000_000)
+        }
+    }
+
     func refresh(now: Date = .now) {
         guard !running else { again = true; return }
         running = true

@@ -296,6 +296,8 @@ enum StreakMilestones {
 /// under it move up into its place.
 struct InsightStack: View {
     let cards: [(DailyInsight, String)]
+    /// Pull to refresh in progress: the capsule spins (WHOOP's W with a turning arc).
+    var refreshing = false
     let dismiss: (String) -> Void
     @State private var dx: CGFloat = 0
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -303,7 +305,8 @@ struct InsightStack: View {
     var body: some View {
         if let top = cards.first {
             VStack(spacing: 0) {
-                InsightCard(insight: top.0, arg: top.1) { fly(top.0.id, direction: 1) }
+                // WHOOP: the count is the cards left, this one included (1 = the last, no stack below).
+                InsightCard(insight: top.0, arg: top.1, remaining: cards.count, refreshing: refreshing) { fly(top.0.id, direction: 1) }
                     .id(top.0.id)
                     .offset(x: dx)
                     .rotationEffect(.degrees(reduceMotion ? 0 : Double(dx / 45)), anchor: .bottom)
@@ -353,6 +356,9 @@ struct InsightStack: View {
 struct InsightCard: View {
     let insight: DailyInsight
     let arg: String
+    /// Cards left in the stack, this one included.
+    var remaining = 1
+    var refreshing = false
     let done: () -> Void
     @AppStorage(DailyInsights.readKey) private var readCount = 0
 
@@ -369,8 +375,16 @@ struct InsightCard: View {
                 done()
             } label: {
                 VStack(spacing: 6) {
-                    Image(systemName: "checkmark").font(.w(16, .bold))
-                    Text("\(max(readCount, 1))".displayDigits).font(.w(13, .semibold))
+                    if refreshing {
+                        ZStack {
+                            WateenMarkView(size: 13)
+                            RefreshArc()
+                        }
+                        .frame(width: 22, height: 22)
+                    } else {
+                        Image(systemName: "checkmark").font(.w(16, .bold))
+                    }
+                    Text("\(remaining)".displayDigits).font(.w(13, .semibold))
                 }
                 .foregroundStyle(Palette.textPrimary)
                 .frame(width: 38, height: 58)
@@ -378,10 +392,27 @@ struct InsightCard: View {
             }
             .buttonStyle(.plain)
             .accessibilityLabel(tr("Mark as read"))
+            .accessibilityValue(tr("%lld left", remaining))
             .sensoryFeedback(.success, trigger: readCount)
         }
         .padding(16)
         .background(WCardFill(), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
         .accessibilityElement(children: .contain)
+    }
+}
+
+/// A short arc turning round the Wateen mark while Home refreshes.
+private struct RefreshArc: View {
+    @State private var turn = 0.0
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    var body: some View {
+        Circle().trim(from: 0, to: 0.28)
+            .stroke(Palette.textPrimary, style: StrokeStyle(lineWidth: 2, lineCap: .round))
+            .rotationEffect(.degrees(turn))
+            .onAppear {
+                guard !reduceMotion else { return }
+                withAnimation(.linear(duration: 0.9).repeatForever(autoreverses: false)) { turn = 360 }
+            }
+            .accessibilityHidden(true)
     }
 }

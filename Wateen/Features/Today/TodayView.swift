@@ -78,6 +78,11 @@ private struct TodayContent: View {
     /// The first day with stored data: how far back the pager goes.
     @State private var firstDay: Date?
     @State private var showCalendar = false
+    /// Pull to refresh: the insight capsule spins, then WHOOP's "Data caught up" banner.
+    @State private var refreshing = false
+    @State private var caughtUp: Date?
+    /// Breathing rate per night, read once per refresh (Health monitor).
+    @State private var respHistory: [Date: Double] = [:]
     @ObservedObject private var insights = BandInsights.shared
     @ObservedObject private var band = BandHub.ble
     @ObservedObject private var ach = Achievements.shared
@@ -116,7 +121,7 @@ private struct TodayContent: View {
                     }
                 if dayOffset == 0 {
                     if !insightStack.isEmpty && HomePin.current == nil {
-                        InsightStack(cards: insightStack) { id in
+                        InsightStack(cards: insightStack, refreshing: refreshing) { id in
                             DailyInsights.dismiss(id)
                             withAnimation(.spring(duration: 0.4)) { insightStack.removeAll { $0.0.id == id } }
                         }
@@ -134,7 +139,9 @@ private struct TodayContent: View {
                     }
 
                     WSectionTitle(title: "My Day") { plusMenu(logger: logger) }.padding(.top, 33)
-                    askBar.padding(.top, 17)
+                    NavigationLink { DailyOutlookView() } label: { OutlookRow(review: false) }
+                        .buttonStyle(.plain).padding(.top, 17)
+                    askBar.padding(.top, 12)
                     activitiesCard.padding(.top, 17)
                     tonightCard.padding(.top, 17)
                     if !hideJournal { journalCard.padding(.top, 17) }
@@ -208,6 +215,10 @@ private struct TodayContent: View {
                     // WHOOP's earlier day (recording 11-43-05): rings, My Day, that day's
                     // activities sleep to sleep, and My Journal for that week.
                     WSectionTitle(title: "My Day") { plusMenu(logger: logger) }.padding(.top, 33)
+                    if let d = pastDay {
+                        NavigationLink { DailyOutlookView(past: d) } label: { OutlookRow(review: true) }
+                            .buttonStyle(.plain).padding(.top, 17)
+                    }
                     pastActivitiesCard.padding(.top, 17)
                     if !hideJournal { journalCard.padding(.top, 17) }
                     dateLine.padding(.top, 24)
@@ -217,6 +228,30 @@ private struct TodayContent: View {
             .padding(.bottom, 24)
         }
         .coordinateSpace(.named(Self.scrollSpace))
+        .refreshable {
+            guard dayOffset == 0 else { await loadPast(); return }
+            refreshing = true
+            BandHub.ble.checkConnection()
+            await insights.refreshNow()
+            refreshing = false
+            withAnimation(.easeOut(duration: 0.25)) { caughtUp = band.lastSync ?? insights.updated ?? .now }
+            try? await Task.sleep(nanoseconds: 2_500_000_000)
+            withAnimation(.easeIn(duration: 0.25)) { caughtUp = nil }
+        }
+        .overlay(alignment: .top) {
+            if let t = caughtUp {
+                // WHOOP: "DATA CAUGHT UP / SYNCED TO 11:20 AM".
+                VStack(spacing: 2) {
+                    Text("Data caught up").homeCaps(11)
+                    Text(tr("Synced to %@", t.wTime)).font(.w(12)).foregroundStyle(.wText2)
+                }
+                .padding(.horizontal, 18).padding(.vertical, 8)
+                .background(.ultraThinMaterial, in: Capsule())
+                .padding(.top, 6)
+                .transition(.move(edge: .top).combined(with: .opacity))
+                .accessibilityElement(children: .combine)
+            }
+        }
         // WHOOP-005/006: once the rings scroll away, small rings stay pinned at the top.
         .overlay(alignment: .top) {
             if dayOffset == 0 && ringsGone {
@@ -230,6 +265,7 @@ private struct TodayContent: View {
         .onAppear {
             pickInsight(protein: protein)
             storedNights = BandStore.shared.nights()
+            respHistory = RespStore.all()
             responses.evaluate(entries.filter { $0.kind != .water && $0.date > now.addingTimeInterval(-86400) }.map(\.date))
             if let z = insights.strain?.zoneMinutes { ZoneLog.record(z) }
             if celebrate == nil, !Self.screenCheck, let m = StreakCelebration.due(streak: ach.streak) { celebrate = m }
@@ -242,7 +278,9 @@ private struct TodayContent: View {
             responses.evaluate(entries.filter { $0.kind != .water && $0.date > now.addingTimeInterval(-86400) }.map(\.date))
             if let z = insights.strain?.zoneMinutes { ZoneLog.record(z) }
         }
-        .onChange(of: insights.updated) { pickInsight(protein: protein); storedNights = BandStore.shared.nights() }
+        .onChange(of: insights.updated) {
+            pickInsight(protein: protein); storedNights = BandStore.shared.nights(); respHistory = RespStore.all()
+        }
         .task(id: PastKey(day: shownDay, past: dayOffset < 0, updated: insights.updated)) { await loadPast() }
         .task { firstDay = await Task.detached(priority: .utility) { DayHistory.firstDay() }.value }
         .sheet(isPresented: $showCalendar) { calendarSheet }
@@ -410,15 +448,16 @@ private struct TodayContent: View {
                 if let b = HomePin.current?.battery ?? band.battery {
                     Text(Fmt.percent(b)).font(.wNum(15, .medium)).monospacedDigit().foregroundStyle(.wText2)
                 }
+                // WHOOP's band seen from the side, with a green dot while connected.
                 ZStack(alignment: .topTrailing) {
-                    RoundedRectangle(cornerRadius: 3.5, style: .continuous).stroke(Palette.textSecondary, lineWidth: 1.6)
-                        .frame(width: 13, height: 22)
-                        .overlay(Rectangle().fill(Palette.textSecondary).frame(width: 7, height: 1.6))
+                    BandGlyph().stroke(Palette.textPrimary, style: StrokeStyle(lineWidth: 1.5, lineCap: .round, lineJoin: .round))
+                        .frame(width: 18, height: 23)
                     if connected {
-                        Circle().fill(Palette.recoveryHigh).frame(width: 7, height: 7)
-                            .overlay(Circle().stroke(Palette.background, lineWidth: 1.5)).offset(x: 4, y: -3)
+                        Circle().fill(Color(hex: 0x16D98A)).frame(width: 7, height: 7)
+                            .overlay(Circle().stroke(Palette.background, lineWidth: 1.2)).offset(x: 2, y: 2)
                     }
                 }
+                .environment(\.layoutDirection, .leftToRight)
             }
             .frame(minWidth: 44, minHeight: 44, alignment: .trailing)
         }
@@ -700,6 +739,14 @@ private struct TodayContent: View {
         if n.liveOnly != true, let t = n.skinTemp, let b = insights.baseline.skinTemp {
             total += 1; if abs(t - b) <= 1 { ok += 1 }
         }
+        // Breathing rate against the nights before (needs 5 of them).
+        if let r = insights.respiratoryRate {
+            let prior = respHistory.filter { !Fmt.calendar.isDate($0.key, inSameDayAs: n.outOfBed) }.map(\.value)
+            if prior.count >= 5, let m = Stats.mean(prior) {
+                let sd = sqrt(prior.map { ($0 - m) * ($0 - m) }.reduce(0, +) / Double(prior.count - 1))
+                total += 1; if abs(r - m) <= max(0.5, 2 * sd) { ok += 1 }
+            }
+        }
         return total == 0 ? nil : (ok, total)
     }
 
@@ -708,12 +755,18 @@ private struct TodayContent: View {
         return NavigationLink(value: HealthRoute.vitals) {
             halfCard(title: "Health monitor") {
                 if let v {
-                    // Same status square as WHOOP's "Calibrating", with the dot coloured by the result.
-                    Circle().fill(v.inRange == v.total ? Palette.recoveryHigh : Palette.caution).frame(width: 7, height: 7)
+                    // WHOOP: a tinted square with a tick, the status in coloured caps, and
+                    // how many of the night's metrics sat in your usual range.
+                    let ok = v.inRange == v.total
+                    let tint = ok ? Palette.recoveryHigh : Palette.caution
+                    Image(systemName: ok ? "checkmark" : "exclamationmark").font(.w(12, .heavy)).foregroundStyle(tint)
                         .frame(width: 24, height: 24)
-                        .background(Color(light: 0xE2E5E8, dark: 0x45494D), in: RoundedRectangle(cornerRadius: 6))
-                    Text(v.inRange == v.total ? tr("Within range") : tr("%lld outside range", v.total - v.inRange))
-                        .font(.w(12.5)).foregroundStyle(.wText2).lineLimit(1).minimumScaleFactor(0.8)
+                        .background(tint.opacity(0.18), in: RoundedRectangle(cornerRadius: 6))
+                    VStack(alignment: .leading, spacing: 0) {
+                        Text(ok ? tr("Within range") : tr("Outside range")).homeCaps(10.5, color: tint)
+                            .lineLimit(1).minimumScaleFactor(0.8)
+                        Text(tr("%lld/%lld Metrics", v.inRange, v.total).displayDigits).font(.w(12.5)).foregroundStyle(.wText)
+                    }
                 } else {
                     Circle().fill(Palette.textSecondary).frame(width: 7, height: 7)
                         .frame(width: 24, height: 24)
@@ -1455,5 +1508,33 @@ struct HomePin {
         #else
         return nil
         #endif
+    }
+}
+
+/// WHOOP's band outline for the top bar: the strap's loop, the sensor's slanted top
+/// and edge, and the clasp line. Drawn on a 20 x 26 grid.
+struct BandGlyph: Shape {
+    func path(in rect: CGRect) -> Path {
+        let sx = rect.width / 20, sy = rect.height / 26
+        func p(_ x: CGFloat, _ y: CGFloat) -> CGPoint { CGPoint(x: rect.minX + x * sx, y: rect.minY + y * sy) }
+        var path = Path()
+        // Strap: down the left, round the bottom, up the right to the dot.
+        path.move(to: p(5, 1.5))
+        path.addCurve(to: p(3.2, 20), control1: p(2, 6), control2: p(1.6, 15))
+        path.addCurve(to: p(8, 25), control1: p(4, 23.5), control2: p(5.5, 25))
+        path.addLine(to: p(16, 25))
+        path.addCurve(to: p(19, 21), control1: p(18, 25), control2: p(19, 23.5))
+        path.addLine(to: p(19, 14))
+        // Sensor top, slanted, and its front edge.
+        path.move(to: p(5, 1.5))
+        path.addLine(to: p(14.5, 1))
+        path.addQuadCurve(to: p(16.5, 2.5), control: p(16, 1))
+        path.move(to: p(15.2, 2))
+        path.addCurve(to: p(13.6, 19.5), control1: p(13.6, 7), control2: p(13.2, 14))
+        path.addLine(to: p(14.6, 21.5))
+        // Clasp.
+        path.move(to: p(3.2, 18))
+        path.addLine(to: p(12.5, 18))
+        return path
     }
 }
