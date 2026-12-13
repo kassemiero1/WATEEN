@@ -491,7 +491,12 @@ final class SleepScoreTests: XCTestCase {
         let same = SleepScore(night: night(3, bedHour: 23, hours: 8), previous: prev, needHours: 8)
         XCTAssertEqual(same.hours, 100, accuracy: 0.1)
         XCTAssertEqual(try XCTUnwrap(same.regularity), 100, accuracy: 0.1)
-        XCTAssertEqual(same.score, 98)
+        // Full hours, same timing, 90 % efficiency: efficiency sets the ceiling (100 - 0.4 x 10).
+        XCTAssertEqual(same.score, 96)
+        // Whoop's shape (Dec 2026): a short night scores close to its hours,
+        // a full night with irregular timing stops in the high 70s.
+        XCTAssertEqual(SleepScore.combine(hours: 43, regularity: 49, efficiency: 88), 48.7, accuracy: 0.1)   // Whoop 42
+        XCTAssertEqual(SleepScore.combine(hours: 100, regularity: 26, efficiency: 91), 74.2, accuracy: 0.1)  // Whoop 76
         let late = SleepScore(night: night(3, bedHour: 1, hours: 5), previous: prev, needHours: 8)
         XCTAssertLessThan(try XCTUnwrap(late.score), try XCTUnwrap(same.score))
         XCTAssertEqual(late.band, .low)

@@ -60,7 +60,7 @@ struct ComparisonView: View {
         }
         .navigationTitle("Wateen vs Whoop")
         .navigationBarTitleDisplayMode(.inline)
-        .task { load() }
+        .task { await load() }
     }
 
     @ViewBuilder private func pair(_ name: String, _ a: Double?, _ b: Double?, _ fmt: (Double) -> String) -> some View {
@@ -88,17 +88,24 @@ struct ComparisonView: View {
         return s
     }
 
-    private func load() {
-        let store = BandStore.shared
-        guard let imported = store.savedImport() else { hasImport = false; return }
+    private func load() async {
+        guard BandStore.shared.savedImport() != nil else { hasImport = false; return }
         hasImport = true
-        let nights = store.nights()
-        let need = UserDefaults.standard.object(forKey: SettingsKey.sleepNeed) as? Double ?? 8
-        // Wateen's own recovery: scored only on nights it measured.
-        let own = RecoveryHistory.scores(nights: nights, sleepNeedHours: need)
-            .filter { $0.night.source == nil }
-            .map { (day: $0.night.outOfBed, score: $0.score.score) }
-        rows = WhoopComparison.rows(whoop: imported.days, nights: nights, recoveries: own, days: store.days())
-        agreement = WhoopComparison.agreement(rows)
+        // Each night's own need reads that day's records for naps: off the main thread.
+        let found = await Task.detached(priority: .userInitiated) { () -> [CompareRow] in
+            let store = BandStore.shared
+            guard let imported = store.savedImport() else { return [] }
+            let nights = store.nights()
+            let need = UserDefaults.standard.object(forKey: SettingsKey.sleepNeed) as? Double ?? 8
+            // Wateen's own recovery: scored only on nights it measured, each against its own need, as Today scores it.
+            let own = RecoveryHistory.scores(nights: nights) { n in
+                n.isImported ? need : NightNeed.of(n, nights: nights, base: need, store: store).total
+            }
+                .filter { $0.night.source == nil }
+                .map { (day: $0.night.outOfBed, score: $0.score.score) }
+            return WhoopComparison.rows(whoop: imported.days, nights: nights, recoveries: own, days: store.days())
+        }.value
+        rows = found
+        agreement = WhoopComparison.agreement(found)
     }
 }

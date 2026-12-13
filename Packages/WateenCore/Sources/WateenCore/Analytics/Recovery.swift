@@ -11,8 +11,9 @@ import Foundation
 //   recovery = clamp(55 + 83.5 * (ln RMSSD - usual ln RMSSD)
 //                       - 0.5 * (resting HR - usual)
 //                       + 0.82 * (sleep performance % - 65), 1, 99)
-//   sleep performance = asleep / need, at most 100 %
-// Replayed on his band nights 6-13 Dec it missed Whoop by 9 points on average;
+//   sleep performance = asleep / that night's own need (SleepNeed), at most 100 %
+// Replayed on his band nights 6-13 Dec it missed Whoop by 6.5 points on average
+// (9 against a flat 8 h need);
 // the old z-score blend (0.55 HRV, 0.25 RHR, 0.20 sleep) missed by 14 and read
 // low most days, because it barely counted sleep.
 // Strain (0-21): Banister TRIMP (1991) per minute,
@@ -188,30 +189,49 @@ public struct StrainScore: Sendable, Equatable {
     }
 }
 
-/// Tonight's need: base + strain + part of the recent debt (estimate).
+/// A night's sleep need (estimate), shaped like Whoop's:
+///   need = baseline + debt + strain part - naps
+/// Fitted to Mazen's Whoop export (Dec 2026, 11 nights; within about a minute):
+///   strain part = 1.6 × e^(strain / 4.6) minutes for the day before the night
+///                 (about 14 min at strain 10, 33 at 14, 80 at 18),
+///   debt        = last night's shortfall against the baseline, at most 2 h 7 m
+///                 (Whoop showed 93-127 min after short nights, 0 after full ones),
+///   naps        = every minute napped that day comes off.
+/// e.g. 13 Dec: 7:43 baseline + 2:07 debt + 1:18 for strain 17.9 = 11:08 (Whoop 11:08).
+/// The need never drops more than an hour under the baseline.
 public enum SleepNeed {
-    public static func hours(base: Double, strain: Double?, recentNights: [SleepNight]) -> Double {
+    /// - Parameters:
+    ///   - strain: strain of the day before the night.
+    ///   - recentNights: nights before this one, oldest first; only the last counts for debt.
+    ///   - napMinutes: minutes napped on the day before the night.
+    public static func hours(base: Double, strain: Double?, recentNights: [SleepNight], napMinutes: Double = 0) -> Double {
         let p = parts(base: base, strain: strain, recentNights: recentNights)
-        return ((base + p.strain + p.debt) * 4).rounded() / 4
+        return max(base - 1, base + p.strain + p.debt - max(0, napMinutes) / 60)
     }
 
-    /// What the need adds to your baseline, before rounding to the quarter hour
-    /// (shown on the Sleep page's Hours vs. Needed breakdown).
+    /// What the need adds to your baseline, in hours (shown on the Sleep page's Hours vs. Needed breakdown).
     public static func parts(base: Double, strain: Double?, recentNights: [SleepNight]) -> (strain: Double, debt: Double) {
-        let s = strain.map { $0 > 10 ? ($0 - 10) * 0.05 : 0 } ?? 0          // up to ~33 min at 21
-        let debt = recentNights.suffix(3).map { max(0, base - $0.asleepMinutes / 60) }.reduce(0, +)
-        return (s, min(1.5, debt * 0.33))
+        let s = strain.map { 1.6 * exp(min(21, max(0, $0)) / 4.6) / 60 } ?? 0
+        let debt = recentNights.last.map { min(maxDebtHours, max(0, base - $0.asleepMinutes / 60)) } ?? 0
+        return (s, debt)
     }
+
+    public static let maxDebtHours = 127.0 / 60
 }
 
 /// Recovery for each night against the nights before it (needs 3 earlier nights).
 public enum RecoveryHistory {
     public static func scores(nights: [SleepNight], sleepNeedHours: Double) -> [(night: SleepNight, score: RecoveryScore)] {
+        scores(nights: nights) { _ in sleepNeedHours }
+    }
+
+    /// With each night's own sleep need (see SleepNeed), as Whoop scores it.
+    public static func scores(nights: [SleepNight], need: (SleepNight) -> Double) -> [(night: SleepNight, score: RecoveryScore)] {
         let sorted = nights.sorted { $0.outOfBed < $1.outOfBed }
         var out: [(SleepNight, RecoveryScore)] = []
         for i in sorted.indices {
             let base = Baseline(history: Array(sorted[..<i]))
-            if let s = RecoveryScore(night: sorted[i], baseline: base, sleepNeedHours: sleepNeedHours) { out.append((sorted[i], s)) }
+            if let s = RecoveryScore(night: sorted[i], baseline: base, sleepNeedHours: need(sorted[i])) { out.append((sorted[i], s)) }
         }
         return out.map { (night: $0.0, score: $0.1) }
     }

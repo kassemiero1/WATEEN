@@ -130,7 +130,7 @@ struct SleepScoreCard: View {
     @AppStorage(SettingsKey.sleepNeed) private var baseNeed = 8.0
 
     var body: some View {
-        let need = insights.sleepNeedHours ?? baseNeed
+        let need = SleepNumbers.need(insights)
         let nights = insights.recentNights
         let score = insights.night.map { SleepScore(night: $0, previous: Array(nights.dropLast()), needHours: need) }
         let naps = insights.nap.map { [$0] } ?? []

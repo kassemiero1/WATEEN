@@ -273,6 +273,23 @@ final class AnalyticsTests: XCTestCase {
     func testSleepNeed() {
         XCTAssertEqual(SleepNeed.hours(base: 8, strain: nil, recentNights: []), 8)
         XCTAssertGreaterThan(SleepNeed.hours(base: 8, strain: 18, recentNights: []), 8)
+        func slept(_ minutes: Double) -> SleepNight {
+            SleepNight(inBed: start, outOfBed: start.addingTimeInterval(minutes * 60), stages: [],
+                       asleepMinutes: minutes, efficiency: 1, latencyMinutes: 0, wakeups: 0,
+                       minutes: [:], rmssd: nil, restingHR: nil, skinTemp: nil)
+        }
+        let base = 463.0 / 60
+        // Whoop, 13 Dec 2026: 7:43 baseline, a 4:10 night before, strain 17.9 -> 11:08.
+        XCTAssertEqual(SleepNeed.hours(base: base, strain: 17.9, recentNights: [slept(250)]) * 60, 668, accuracy: 2)
+        // 11 Dec: a full night before (no debt), strain 13.9 -> 8:15 (Whoop 8:15).
+        XCTAssertEqual(SleepNeed.hours(base: base, strain: 13.9, recentNights: [slept(490)]) * 60, 495, accuracy: 2)
+        // 9 Dec: a 2:39 nap the day before takes it under the baseline -> 7:12 (Whoop 7:12).
+        XCTAssertEqual(SleepNeed.hours(base: base, strain: 13.1, recentNights: [slept(365)], napMinutes: 159) * 60, 432, accuracy: 4)
+        // Only last night's shortfall counts, and never more than 2 h 7 m.
+        XCTAssertEqual(SleepNeed.parts(base: 8, strain: nil, recentNights: [slept(60), slept(480)]).debt, 0)
+        XCTAssertEqual(SleepNeed.parts(base: 8, strain: nil, recentNights: [slept(60)]).debt, 127.0 / 60, accuracy: 0.001)
+        // A long nap never takes it more than an hour under the baseline.
+        XCTAssertEqual(SleepNeed.hours(base: 8, strain: nil, recentNights: [], napMinutes: 300), 7)
     }
 }
 

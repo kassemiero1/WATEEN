@@ -189,9 +189,8 @@ enum DashValues {
             func mins(_ x: SleepNight) -> Double { (x.minutes[.deep] ?? 0) + (x.minutes[.rem] ?? 0) }
             return .compare(n.map(mins), avg(month.map(mins)), higherIsGood: true, fmt: hm)
         case .sleepConsistency, .sleepPerformance:
-            let need = UserDefaults.standard.object(forKey: SettingsKey.sleepNeed) as? Double ?? 8
             guard let n else { return DashValue() }
-            let s = SleepScore(night: n, previous: Array(month.dropLast().suffix(4)), needHours: need)
+            let s = SleepScore(night: n, previous: Array(month.dropLast().suffix(4)), needHours: SleepNumbers.need(i))
             if m == .sleepConsistency { return DashValue(today: s.regularity.map { "\(Int($0.rounded()))%" }, normal: nil) }
             return DashValue(today: s.score.map { "\($0)%" }, normal: nil)
         case .sleepEfficiency:

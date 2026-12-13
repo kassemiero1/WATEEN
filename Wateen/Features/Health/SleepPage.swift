@@ -15,7 +15,8 @@ import WateenCore
 enum SleepNumbers {
     static var baseNeed: Double { UserDefaults.standard.object(forKey: SettingsKey.sleepNeed) as? Double ?? 8 }
 
-    @MainActor static func need(_ i: BandInsights) -> Double { i.sleepNeedHours ?? baseNeed }
+    /// Last night's need (what last night is scored against), else tonight's.
+    @MainActor static func need(_ i: BandInsights) -> Double { i.lastNightNeed?.total ?? i.sleepNeedHours ?? baseNeed }
 
     /// Last night's sleep score (same inputs as the Sleep score card has always used).
     @MainActor static func score(_ i: BandInsights) -> SleepScore? {
@@ -129,7 +130,6 @@ struct SleepDetail: Sendable {
 
         // The last 7 days, one night each (the night that ended that day).
         let all = nights.sorted { $0.outOfBed < $1.outOfBed }
-        let strainByDay = Dictionary(store.days().map { (cal.startOfDay(for: $0.day), $0.strain) }, uniquingKeysWith: { a, _ in a })
         let today = cal.startOfDay(for: now)
         let lastNightStress = out.stress
         out.week = (0..<7).reversed().compactMap { back -> SleepWeekDay? in
@@ -138,9 +138,7 @@ struct SleepDetail: Sendable {
                 return SleepWeekDay(day: day, night: nil, score: nil, hoursPct: nil, need: nil, consistency: nil, debt: nil, stress: nil)
             }
             let before = all.filter { $0.outOfBed < n.outOfBed }
-            let need = back == 0 ? todayNeed
-                : SleepNeed.hours(base: baseNeed, strain: cal.date(byAdding: .day, value: -1, to: day).flatMap { strainByDay[$0] ?? nil },
-                                  recentNights: before)
+            let need = back == 0 ? todayNeed : NightNeed.of(n, nights: all, base: baseNeed, store: store, calendar: cal).total
             let s = SleepScore(night: n, previous: Array(before.suffix(4)), needHours: need)
             var row = SleepWeekDay(day: day, night: n, score: s.score, hoursPct: s.hours, need: need,
                                    consistency: s.regularity, debt: SleepDebt.hours(nights: [n], needHours: baseNeed, count: 1))
@@ -167,6 +165,7 @@ struct SleepView: View {
 
     private var night: SleepNight? { past.map { $0.night } ?? insights.night }
     private var need: Double { past.map { $0.sleepNeed ?? SleepNumbers.baseNeed } ?? SleepNumbers.need(insights) }
+    private var needParts: NightNeed? { past.map { $0.need } ?? insights.lastNightNeed }
     /// "Today", or the day's date for an earlier day.
     private var dayTitle: String {
         past.map { $0.label.wFormatted(.dateTime.weekday(.abbreviated).month(.abbreviated).day()) } ?? tr("Today")
@@ -193,7 +192,7 @@ struct SleepView: View {
 
                 if let night {
                     HoursOfSleepCard(night: night, prior: prior, hr: detail.hr, info: $info).padding(.top, 16)
-                    HoursNeededCard(night: night, need: need, pct: score?.hours,
+                    HoursNeededCard(night: night, need: need, parts: needParts, pct: score?.hours,
                                     avgPct: avg(detail.week.dropLast().compactMap(\.hoursPct)), info: $info)
                         .padding(.top, 16)
                     ConsistencyCard(week: detail.week, value: score?.regularity,
@@ -710,23 +709,20 @@ private struct NightHRChart: View {
 private struct HoursNeededCard: View {
     let night: SleepNight
     let need: Double
+    /// The parts of this night's need (nil: the baseline alone).
+    let parts: NightNeed?
     let pct: Double?
     let avgPct: Double?
     @Binding var info: SleepInfo?
-    @ObservedObject private var insights = BandInsights.shared
 
     var body: some View {
         let hours = night.asleepMinutes / 60
-        let base = SleepNumbers.baseNeed
-        // The breakdown adds up to the need shown: Wateen rounds the need to the quarter hour,
-        // so the rounding goes into the larger part, and a nap is whatever it took off.
-        let raw = insights.recentNights.isEmpty ? nil
-            : SleepNeed.hours(base: base, strain: insights.strain?.strain, recentNights: insights.recentNights)
-        let p = SleepNeed.parts(base: base, strain: insights.strain?.strain, recentNights: insights.recentNights)
-        let extra = (raw ?? base) - base
-        let strainPart = raw == nil ? 0 : p.strain >= p.debt ? max(0, extra - p.debt) : p.strain
-        let debtPart = raw == nil ? 0 : max(0, extra - strainPart)
-        let nap = max(0, (raw ?? base) - need)
+        let base = parts?.base ?? SleepNumbers.baseNeed
+        // The breakdown adds up to the need shown: a nap is whatever it took off
+        // (the need never goes more than an hour under the baseline).
+        let strainPart = parts?.strain ?? 0
+        let debtPart = parts?.debt ?? 0
+        let nap = max(0, base + strainPart + debtPart - need)
         let scale = max(hours, need, 0.1)
         SleepCard {
             SleepCardHeader(title: "Hours vs. needed", info: .needed, open: $info)
@@ -766,7 +762,7 @@ private struct HoursNeededCard: View {
                 needRow(Palette.textPrimary.opacity(0.25), "Your baseline", Fmt.clock(minutes: base * 60))
                 if strainPart >= 1.0 / 60 { needRow(SleepColors.needBlue, "Recent strain", "+" + Fmt.clock(minutes: strainPart * 60)) }
                 if debtPart >= 1.0 / 60 { needRow(SleepColors.needBlue, "Sleep debt", "+" + Fmt.clock(minutes: debtPart * 60)) }
-                if nap >= 1.0 / 60 { needRow(Palette.sleep, "Nap today", "−" + Fmt.clock(minutes: nap * 60)) }
+                if nap >= 1.0 / 60 { needRow(Palette.sleep, "Recent nap", "−" + Fmt.clock(minutes: nap * 60)) }
             }
             .padding(16)
             .background(SleepColors.inset, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
@@ -1317,7 +1313,7 @@ enum SleepInfo: String, Identifiable {
         case .needed: [
             "How much of tonight's sleep need you actually slept, as a percentage.",
             "85% or more is optimal, 70 to 85% is enough to get by, and under 70% leaves your body less time to recover.",
-            "Your need starts from your own baseline and goes up after a hard day or a few short nights. A nap the same day brings it down.",
+            "Your need starts from your own baseline and goes up after a hard day or a short night before. A nap that day brings it down.",
         ]
         case .consistency: [
             "How close last night's bedtime and wake-up time were to the four nights before it, from 0 to 100%.",

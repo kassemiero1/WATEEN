@@ -11,7 +11,9 @@ struct PastDay: Sendable {
     /// The sleep that started the day.
     let night: SleepNight?
     let sleepScore: SleepScore?
-    let sleepNeed: Double?
+    /// The need of the night that started the day, with its parts.
+    let need: NightNeed?
+    var sleepNeed: Double? { need?.total }
     let recovery: RecoveryScore?
     /// Recovery shown that day (the saved summary), or WHOOP's for imported days.
     let recoveryValue: Int?
@@ -84,16 +86,17 @@ enum DayHistory {
         let whoopWorkouts = (store.savedImport()?.workouts ?? []).filter { $0.start >= span.start && $0.start < end }
 
         // Sleep: scored as Today scores an earlier night, against the four nights before it.
-        var need: Double?
+        var need: NightNeed?
         var sleepScore: SleepScore?
         if let n = night {
-            let prevDay = cal.date(byAdding: .day, value: -1, to: span.label)
-            let prevStrain = prevDay.flatMap { p in store.days().first { cal.isDate($0.day, inSameDayAs: p) }?.strain }
-            need = SleepNeed.hours(base: baseNeed, strain: prevStrain, recentNights: before)
-            sleepScore = SleepScore(night: n, previous: Array(before.filter { !$0.isImported && !$0.lowQuality }.suffix(4)), needHours: need ?? baseNeed)
+            let nn = NightNeed.of(n, nights: nights, base: baseNeed, store: store, calendar: cal)
+            need = nn
+            sleepScore = SleepScore(night: n, previous: Array(before.filter { !$0.isImported && !$0.lowQuality }.suffix(4)), needHours: nn.total)
         }
-        let recovery = night.flatMap { n in
-            choice.recovery(base: RecoveryScore(night: n, baseline: baseline, sleepNeedHours: baseNeed), night: n, history: before, needHours: baseNeed)
+        let recovery = night.flatMap { n -> RecoveryScore? in
+            // Sleep performance against that night's own need, as Whoop scores recovery.
+            let nightNeed = need?.total ?? baseNeed
+            return choice.recovery(base: RecoveryScore(night: n, baseline: baseline, sleepNeedHours: nightNeed), night: n, history: before, needHours: nightNeed)
         }
 
         // The band's records for the whole day, sleep to sleep.
@@ -118,7 +121,7 @@ enum DayHistory {
 
         let measuredRecovery = saved?.source == nil ? saved?.recovery : nil
         let day = PastDay(
-            span: span, night: night, sleepScore: sleepScore, sleepNeed: need, recovery: recovery,
+            span: span, night: night, sleepScore: sleepScore, need: need, recovery: recovery,
             recoveryValue: measuredRecovery ?? recovery?.score ?? saved?.recovery ?? whoopDay?.recovery.map { Int($0.rounded()) },
             strain: strain,
             strainValue: strain?.strain ?? saved?.strain ?? whoopDay?.strain,

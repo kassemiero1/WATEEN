@@ -16,7 +16,10 @@ final class BandInsights: ObservableObject {
     @Published private(set) var steps: Int?
     /// Calories burned today from the band's heart rate (estimate).
     @Published private(set) var burn: EnergyBurn?
+    /// Tonight's sleep need (today's strain, last night, today's nap).
     @Published private(set) var sleepNeedHours: Double?
+    /// Last night's need, which last night's sleep % is scored against (as Whoop does).
+    @Published private(set) var lastNightNeed: NightNeed?
     @Published private(set) var updated: Date?
     /// Last 30 nights (measured and imported), oldest first.
     @Published private(set) var monthNights: [SleepNight] = []
@@ -131,6 +134,7 @@ final class BandInsights: ObservableObject {
                 put(\.nap, result.nap)
                 StressSummary.scheduleIfNeeded(result.stress)
                 put(\.sleepNeedHours, result.need)
+                put(\.lastNightNeed, result.lastNightNeed)
                 self.updated = now
                 put(\.monthNights, result.month)
                 put(\.cycleMatched, result.cycleMatched)
@@ -162,6 +166,7 @@ final class BandInsights: ObservableObject {
         var stress: StressDay?
         var nap: Nap?
         var need: Double?
+        var lastNightNeed: NightNeed?
         var cycleMatched: Bool
         var workouts: [DetectedWorkout]
         var month: [SleepNight]
@@ -210,9 +215,12 @@ final class BandInsights: ObservableObject {
             let aware = Baseline.cycleAware(history: past, cycle: cycle, tonight: n.inBed)
             baseline = aware.baseline; cycleMatched = aware.matched
         }
-        let recovery = night.flatMap { n in
-            choice.recovery(base: RecoveryScore(night: n, baseline: baseline, sleepNeedHours: baseNeed),
-                            night: n, history: past, needHours: baseNeed)
+        // Last night's own need (Whoop's way): last night's sleep % and recovery are scored against it.
+        let lastNightNeed = night.map { NightNeed.of($0, nights: history, base: baseNeed, store: store, calendar: cal) }
+        let recovery = night.flatMap { n -> RecoveryScore? in
+            let nightNeed = lastNightNeed?.total ?? baseNeed
+            return choice.recovery(base: RecoveryScore(night: n, baseline: baseline, sleepNeedHours: nightNeed),
+                                   night: n, history: past, needHours: nightNeed)
         }
 
         // Strain, steps, calories and workouts count from falling asleep (WHOOP's day).
@@ -241,9 +249,10 @@ final class BandInsights: ObservableObject {
         let stress: StressDay? = baseline.lnRMSSD.map { b in
             StressMonitor.day(awakeEpochs, restingHR: baseline.effortRestingHR ?? resting, baselineLnRMSSD: b.mean)
         }
-        let rawNeed = history.isEmpty ? nil : SleepNeed.hours(base: baseNeed, strain: strain?.strain, recentNights: history)
-        // A nap today lowers tonight's need by its length (at most 1.5 h).
-        let need = rawNeed.map { max(baseNeed - 1, $0 - min(1.5, (napFound?.minutes ?? 0) / 60)) }
+        // Tonight's need: today's strain, last night's shortfall, and today's nap (see SleepNeed).
+        let need: Double? = history.isEmpty ? nil
+            : SleepNeed.hours(base: baseNeed, strain: strain?.strain, recentNights: night.map { [$0] } ?? [],
+                              napMinutes: napFound?.minutes ?? 0)
 
         let workouts = WorkoutDetector.detect(awakeEpochs, restingHR: resting, age: age, female: female, zones: zones)
         // Kept for each activity's "vs. 30 day average".
@@ -255,7 +264,11 @@ final class BandInsights: ObservableObject {
                                          steps: hasSteps ? stepCount : nil, kcal: burn?.totalKcal))
         }
         let month = history.filter { $0.outOfBed > now.addingTimeInterval(-30 * 86400) }
-        let recoveries = RecoveryHistory.scores(nights: history, sleepNeedHours: baseNeed)
+        // Each night against its own need, as Today's recovery is. Only the last 30 days are drawn.
+        let recoveries = RecoveryHistory.scores(nights: history) { n in
+            n.outOfBed > now.addingTimeInterval(-31 * 86400) && !n.isImported
+                ? NightNeed.of(n, nights: history, base: baseNeed, store: store, calendar: cal).total : baseNeed
+        }
             .filter { $0.night.outOfBed > now.addingTimeInterval(-30 * 86400) }
             .map { (day: cal.startOfDay(for: $0.night.outOfBed), score: $0.score.score) }
 
@@ -274,7 +287,7 @@ final class BandInsights: ObservableObject {
         }
 
         return Result(night: night, recovery: recovery, strain: strain, baseline: baseline,
-                      nights: Array(history.suffix(7)), steps: hasSteps ? stepCount : nil, burn: burn, zones: zones, stress: stress, nap: napFound, need: need,
+                      nights: Array(history.suffix(7)), steps: hasSteps ? stepCount : nil, burn: burn, zones: zones, stress: stress, nap: napFound, need: need, lastNightNeed: lastNightNeed,
                       cycleMatched: cycleMatched,
                       workouts: workouts,
                       month: month, recoveries: recoveries, week: week, resp: resp, span: span)

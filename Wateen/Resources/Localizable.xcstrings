@@ -17202,16 +17202,6 @@
         }
       }
     },
-    "Hours = asleep compared with your need. Regular timing = how close your sleep and wake times were to the previous 4 nights. Efficiency = asleep ÷ in bed. Score = half hours, a quarter timing, a quarter efficiency. 85+ is good, 70-84 fair, under 70 low.": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "الساعات = نومك مقارنة باحتياجك. انتظام الوقت = قد إيش كانت أوقات نومك وصحيانك قريبة من آخر 4 ليالي. الكفاءة = النوم ÷ الوقت في السرير. الدرجة = نصها من الساعات، وربعها من الانتظام، وربعها من الكفاءة. 85 وفوق زين، 70-84 مقبول، وتحت 70 منخفض."
-          }
-        }
-      }
-    },
     "Windred DP et al. Sleep, 2024": {
       "localizations": {
         "ar": {
@@ -24628,16 +24618,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "85% أو أكثر مثالي، ومن 70 إلى 85% يمشّي حالك، وأقل من 70% يعطي جسمك وقت أقل يتعافى."
-          }
-        }
-      }
-    },
-    "Your need starts from your own baseline and goes up after a hard day or a few short nights. A nap the same day brings it down.": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "احتياجك يبدأ من خط أساسك ويزيد بعد يوم متعب أو كم ليلة قصيرة. والقيلولة في نفس اليوم تنقصه."
           }
         }
       }
@@ -32538,6 +32518,36 @@
           "stringUnit": {
             "state": "translated",
             "value": "المعدّلات هي النص الأوسط من آخر 30 ليلة لهالشخص، مثل ما يعرضها Whoop، مو معدّلات طبية مرجعية."
+          }
+        }
+      }
+    },
+    "Hours = asleep compared with your need. Regular timing = how close your sleep and wake times were to the previous 4 nights. Efficiency = asleep ÷ in bed. As with Whoop, your hours set the score, and irregular timing or restless sleep set how high it can go. 85+ is good, 70-84 fair, under 70 low.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الساعات = نومك مقارنة باحتياجك. انتظام الوقت = قد إيش كانت أوقات نومك وصحيانك قريبة من آخر 4 ليالي. الكفاءة = النوم ÷ الوقت في السرير. مثل Whoop، ساعاتك هي اللي تحدد الدرجة، والوقت غير المنتظم أو النوم المتقطع يحددون لأي حد تقدر توصل. 85 وفوق زين، 70-84 مقبول، وتحت 70 منخفض."
+          }
+        }
+      }
+    },
+    "Your need starts from your own baseline and goes up after a hard day or a short night before. A nap that day brings it down.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "احتياجك يبدأ من خط أساسك ويزيد بعد يوم متعب أو ليلة قصيرة قبلها. والقيلولة في نفس اليوم تنقصه."
+          }
+        }
+      }
+    },
+    "Recent nap": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "القيلولة الأخيرة"
           }
         }
       }

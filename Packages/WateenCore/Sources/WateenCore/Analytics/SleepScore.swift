@@ -13,8 +13,15 @@ import Foundation
 //                In the spirit of the Sleep Regularity Index (Phillips et al.
 //                2017), not the SRI itself. Needs 1 earlier night.
 //   Efficiency:  asleep / in bed.
-// Score = 0.5 hours + 0.25 regularity + 0.25 efficiency (hours 2/3 and
-// efficiency 1/3 when there is no earlier night).
+// Score (Whoop's shape, fitted Dec 2026): the hours part sets the score, and
+// timing and efficiency set how high it can go:
+//   score = min(10 + 0.9 hours, 100 - 0.3 (100 - regularity) - 0.4 (100 - efficiency))
+// Whoop's sleep performance on Mazen's short nights sat close to hours vs.
+// need (43 % -> 42, 45 % -> 46), but full nights stopped near 76-80 with
+// irregular timing. The old blend (0.5 hours + 0.25 regularity + 0.25
+// efficiency) padded short nights by 13-16 points; over 10 nights this reads
+// within about 3.4 of Whoop (it was 6.3). With no earlier night only
+// efficiency sets the ceiling.
 
 public struct SleepScore: Sendable, Equatable {
     public let hours: Double
@@ -38,10 +45,13 @@ public struct SleepScore: Sendable, Equatable {
         } else {
             regularity = nil
         }
-        let h = hours, e = efficiency
-        let s: Double
-        if let r = regularity { s = 0.5 * h + 0.25 * r + 0.25 * e } else { s = (2 * h + e) / 3 }
-        score = Int(s.rounded())
+        score = Int(Self.combine(hours: hours, regularity: regularity, efficiency: efficiency).rounded())
+    }
+
+    /// The score from its three parts (see the note at the top).
+    public static func combine(hours h: Double, regularity r: Double?, efficiency e: Double) -> Double {
+        let ceiling = 100 - 0.3 * (100 - (r ?? 100)) - 0.4 * (100 - e)
+        return max(0, min(100, min(10 + 0.9 * h, ceiling)))
     }
 
     public var band: Band? {
