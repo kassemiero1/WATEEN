@@ -58,6 +58,8 @@ struct RootView: View {
     /// Today's pages, so a notification tap can open one (AppRouter).
     @State private var todayPath = NavigationPath()
     @ObservedObject private var router = AppRouter.shared
+    /// The last notification tap acted on, so each opens its page once.
+    @State private var handledRoute: UUID?
 
     enum Tab: String, CaseIterable { case today, nutrition, health, lab, coach }
 
@@ -77,15 +79,12 @@ struct RootView: View {
             NavigationStack { CoachView() }
                 .presentationDragIndicator(.visible)
         }
-        .onAppear { if tab == .coach { tab = .today } }
-        .onChange(of: router.request?.id) {
-            // A notification was tapped: show Today with that page on top.
-            guard let r = router.request?.route else { return }
-            coachOpen = false
-            tab = .today
-            var t = Transaction(); t.disablesAnimations = true
-            withTransaction(t) { todayPath = NavigationPath([r]) }
+        .onAppear {
+            if tab == .coach { tab = .today }
+            // A tap that launched the app arrives before this view exists.
+            openRequestedPage()
         }
+        .onChange(of: router.request?.id) { openRequestedPage() }
         .preferredColorScheme(appearance.colorScheme)
         .task {
             // Reconnect to a paired band and work out the latest scores.
@@ -97,7 +96,10 @@ struct RootView: View {
             // Responsiveness test: -wateen.ui.route <page> acts like a notification tap;
             // -wateen.ui.flood 1 sends "new band data" 50 times a second for a minute,
             // like the Whoop app's history frames in benchmark mode.
-            if let r = UITestHook.arg("route") { AppRouter.shared.open(NotificationRouter.route(for: r) ?? .recovery) }
+            if let r = UITestHook.arg("route") {
+                AppRouter.shared.open(NotificationRouter.route(for: r) ?? .recovery)
+                openRequestedPage()
+            }
             if UITestHook.arg("flood") == "1" {
                 Task { @MainActor in
                     for _ in 0..<3000 {
@@ -127,6 +129,16 @@ struct RootView: View {
             OnboardingView()
                 .preferredColorScheme(appearance.colorScheme)
         }
+    }
+
+    /// A notification was tapped: show Today with that page on top.
+    private func openRequestedPage() {
+        guard let r = router.request, r.id != handledRoute else { return }
+        handledRoute = r.id
+        coachOpen = false
+        tab = .today
+        var t = Transaction(); t.disablesAnimations = true
+        withTransaction(t) { todayPath = NavigationPath([r.route]) }
     }
 
     /// Every tab stays alive (keeps its scroll and pushed pages); only the chosen one shows.

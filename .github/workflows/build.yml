@@ -200,7 +200,7 @@ jobs:
             -skipPackagePluginValidation \
             -only-testing:WateenUITests/ResponsivenessTests \
             CODE_SIGN_IDENTITY=- CODE_SIGN_STYLE=Manual DEVELOPMENT_TEAM= \
-            2>&1 | tee test.log | grep -E "error:|Test Case|took|didn't|XCTAssert" 
+            2>&1 | tee test.log | grep -E "error:|Test Case|took|didn't|XCTAssert|TREE:" 
 
   ipa:
     name: Build unsigned IPA

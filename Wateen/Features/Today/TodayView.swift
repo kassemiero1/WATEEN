@@ -63,7 +63,7 @@ private struct TodayContent: View {
     @State private var showStreak = false
     @State private var celebrate: Int?
     @State private var confirming: DetectedWorkout?
-    @State private var dayOffset = 0
+    @State private var dayOffset = TodayContent.startOffset
     @State private var logged = 0
     @State private var manual = ActivityStore.manual
     /// Today's insight, worked out outside body (it reads and writes UserDefaults).
@@ -72,6 +72,12 @@ private struct TodayContent: View {
     /// slowed Today down while the band streamed, 13 Dec 2026).
     @State private var storedNights: [SleepNight] = []
     private var nightsStored: Int { storedNights.count }
+    /// The earlier day on show (dayOffset < 0), rebuilt from stored data off the main thread.
+    @State private var pastDay: PastDay?
+    @State private var pastLoading = false
+    /// The first day with stored data: how far back the pager goes.
+    @State private var firstDay: Date?
+    @State private var showCalendar = false
     @ObservedObject private var insights = BandInsights.shared
     @ObservedObject private var band = BandHub.ble
     @ObservedObject private var ach = Achievements.shared
@@ -199,9 +205,12 @@ private struct TodayContent: View {
                     }
                     .padding(.top, 8)
                 } else {
-                    Text(tr("Showing %@. Swipe back to today for your day and dashboard.", shownDay.wFormatted(.dateTime.weekday(.wide).day().month(.wide))))
-                        .font(.w(.footnote)).foregroundStyle(.wText2).frame(maxWidth: .infinity).padding(.top, 20)
-                    dateLine.padding(.top, 8)
+                    // WHOOP's earlier day (recording 11-43-05): rings, My Day, that day's
+                    // activities sleep to sleep, and My Journal for that week.
+                    WSectionTitle(title: "My Day") { plusMenu(logger: logger) }.padding(.top, 33)
+                    pastActivitiesCard.padding(.top, 17)
+                    if !hideJournal { journalCard.padding(.top, 17) }
+                    dateLine.padding(.top, 24)
                 }
             }
             .padding(.horizontal, 16)
@@ -234,6 +243,9 @@ private struct TodayContent: View {
             if let z = insights.strain?.zoneMinutes { ZoneLog.record(z) }
         }
         .onChange(of: insights.updated) { pickInsight(protein: protein); storedNights = BandStore.shared.nights() }
+        .task(id: PastKey(day: shownDay, past: dayOffset < 0, updated: insights.updated)) { await loadPast() }
+        .task { firstDay = await Task.detached(priority: .utility) { DayHistory.firstDay() }.value }
+        .sheet(isPresented: $showCalendar) { calendarSheet }
         .onChange(of: ach.streak) { _, s in
             if celebrate == nil, !Self.screenCheck, let m = StreakCelebration.due(streak: s) { celebrate = m }
         }
@@ -263,6 +275,62 @@ private struct TodayContent: View {
     }
 
     private struct Milestone: Identifiable { let id: Int }
+    /// CI screen check: `-wateen.ui.dayOffset -1` opens an earlier day.
+    private static var startOffset: Int {
+        #if DEBUG
+        return min(0, Int(UITestHook.arg("dayOffset") ?? "") ?? 0)
+        #else
+        return 0
+        #endif
+    }
+    private struct PastKey: Equatable { let day: Date; let past: Bool; let updated: Date? }
+
+    private func loadPast() async {
+        guard dayOffset < 0 else { pastDay = nil; return }
+        let day = shownDay
+        if pastDay.map({ !Fmt.calendar.isDate($0.label, inSameDayAs: day) }) ?? true { pastDay = nil }
+        pastLoading = true
+        let loaded = await Task.detached(priority: .userInitiated) { DayHistory.load(label: day) }.value
+        guard Fmt.calendar.isDate(day, inSameDayAs: shownDay) else { return }
+        pastDay = loaded
+        pastLoading = false
+    }
+
+    /// How far back the pager goes: the first day with stored data (at least a week, so
+    /// the arrows behave the same before the first sync finishes).
+    private var minOffset: Int {
+        let cal = Fmt.calendar
+        guard let first = firstDay else { return -6 }
+        let back = cal.dateComponents([.day], from: cal.startOfDay(for: first), to: insights.dayLabel).day ?? 0
+        return -max(0, back)
+    }
+
+    /// WHOOP: tapping the date opens a calendar back to the first recorded day.
+    private var calendarSheet: some View {
+        let cal = Fmt.calendar
+        let today = insights.dayLabel
+        let first = cal.date(byAdding: .day, value: minOffset, to: today) ?? today
+        return NavigationStack {
+            DatePicker(tr("Day"), selection: Binding(get: { shownDay }, set: { d in
+                let off = cal.dateComponents([.day], from: today, to: cal.startOfDay(for: d)).day ?? 0
+                dayOffset = min(0, max(minOffset, off))
+                showCalendar = false
+            }), in: first...today, displayedComponents: .date)
+            .datePickerStyle(.graphical)
+            .tint(Palette.brand)
+            .padding(.horizontal, 16)
+            .navigationTitle(tr("Go to a day"))
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) { Button(tr("Close")) { showCalendar = false } }
+                if dayOffset != 0 {
+                    ToolbarItem(placement: .confirmationAction) { Button(tr("Today")) { dayOffset = 0; showCalendar = false } }
+                }
+            }
+            Spacer(minLength: 0)
+        }
+        .presentationDetents([.medium, .large])
+    }
 
     /// The CI screen check opens Today directly; the streak pop-up would cover it.
     private static var screenCheck: Bool {
@@ -275,7 +343,9 @@ private struct TodayContent: View {
 
     // MARK: Top bar
 
-    private var shownDay: Date { Fmt.calendar.date(byAdding: .day, value: dayOffset, to: Fmt.calendar.startOfDay(for: now)) ?? now }
+    /// The day on show. Today is the tracked day (sleep to sleep), so after midnight
+    /// and before sleeping it is still the day you woke on, as in WHOOP.
+    private var shownDay: Date { Fmt.calendar.date(byAdding: .day, value: dayOffset, to: insights.dayLabel) ?? now }
 
     private var topBar: some View {
         ZStack {
@@ -306,16 +376,22 @@ private struct TodayContent: View {
 
     private var pager: some View {
         HStack(spacing: 0) {
-            Button { withAnimation(.snappy) { dayOffset = max(-6, dayOffset - 1) } } label: {
+            Button { withAnimation(.snappy) { dayOffset = max(minOffset, dayOffset - 1) } } label: {
                 Image(systemName: "chevron.backward").font(.w(12, .bold)).frame(width: 28, height: 30)
             }
-            .disabled(dayOffset <= -6)
+            .disabled(dayOffset <= minOffset)
             .accessibilityLabel(tr("Previous day"))
-            Text(dayOffset == 0 ? tr("Today") : dayOffset == -1 ? tr("Yesterday") : shownDay.wFormatted(.dateTime.weekday(.abbreviated).day()))
-                .homeCaps(11.5)
-                .lineLimit(1).minimumScaleFactor(0.7)
-                .frame(width: 82, height: 26)
-                .background(Color(light: 0xD5D9DC, dark: 0x454C51), in: Capsule())
+            // WHOOP: "TODAY", else the date ("SAT, DEC 12"); tap for a calendar.
+            Button { showCalendar = true } label: {
+                Text(dayOffset == 0 ? tr("Today") : shownDay.wFormatted(.dateTime.weekday(.abbreviated).month(.abbreviated).day()))
+                    .homeCaps(11.5)
+                    .lineLimit(1).minimumScaleFactor(0.7)
+                    .padding(.horizontal, 10)
+                    .frame(minWidth: 82, minHeight: 26)
+                    .background(Color(light: 0xD5D9DC, dark: 0x454C51), in: Capsule())
+            }
+            .buttonStyle(.plain)
+            .accessibilityHint(tr("Opens a calendar"))
             Button { withAnimation(.snappy) { dayOffset = min(0, dayOffset + 1) } } label: {
                 Image(systemName: "chevron.forward").font(.w(12, .bold)).frame(width: 28, height: 30)
             }
@@ -323,7 +399,7 @@ private struct TodayContent: View {
             .accessibilityLabel(tr("Next day"))
         }
         .foregroundStyle(.wText)
-        .frame(width: 138, height: 30)
+        .frame(minWidth: 138, minHeight: 30)
         .background(Color(light: 0xE6E9EB, dark: 0x31383D), in: Capsule())
     }
 
@@ -498,27 +574,14 @@ private struct TodayContent: View {
 
     // MARK: Rings
 
-    private var dayNight: SleepNight? {
-        if dayOffset == 0 { return insights.night }
-        let d = shownDay
-        return storedNights.last { Fmt.calendar.isDate($0.outOfBed, inSameDayAs: d) }
-    }
-
-    private var daySummary: DaySummary? {
-        insights.week.first { Fmt.calendar.isDate($0.day, inSameDayAs: shownDay) }
-    }
-
     private var rings: some View {
-        let night = dayNight
         // The ring shows the sleep score, the same number as the Sleep page. An earlier day
-        // is scored as the Trends view scores it: against the four nights before it.
+        // comes from DayHistory: scored as the Trends view scores it, against the four nights before it.
         let pin = dayOffset == 0 ? HomePin.current : nil
-        let sleepPct: Int? = pin?.sleep ?? (dayOffset == 0 ? SleepNumbers.percent(insights) : night.flatMap { n in
-            let before = storedNights.filter { $0.outOfBed < n.outOfBed && !$0.isImported && !$0.lowQuality }
-            return SleepScore(night: n, previous: Array(before.suffix(4)), needHours: sleepNeed).score.map { min(100, max(0, $0)) }
-        })
-        let recovery = pin?.recovery ?? (dayOffset == 0 ? insights.recovery?.score : daySummary?.recovery)
-        let strain = pin?.strain ?? (dayOffset == 0 ? insights.strain?.strain : daySummary?.strain)
+        let past = dayOffset < 0 ? pastDay : nil
+        let sleepPct: Int? = pin?.sleep ?? (dayOffset == 0 ? SleepNumbers.percent(insights) : past?.sleepPercent)
+        let recovery = pin?.recovery ?? (dayOffset == 0 ? insights.recovery?.score : past?.recoveryValue)
+        let strain = pin?.strain ?? (dayOffset == 0 ? insights.strain?.strain : past?.strainValue)
         let target = dayOffset == 0 ? StrainTarget.range(recovery: recovery)
             : (StrainTarget.isOn ? recovery.map { StrainPlanner.target(recovery: $0) } : nil)
         return HStack(alignment: .top, spacing: 0) {
@@ -556,18 +619,35 @@ private struct TodayContent: View {
     }
 
     private func ringLink<D: View>(_ route: HealthRoute, title: String, @ViewBuilder dial: () -> D) -> some View {
-        NavigationLink(value: route) {
-            VStack(spacing: 13) {
-                dial()
-                HStack(spacing: 4) {
-                    Text(tr(title)).homeCaps(11.4)
-                    Image(systemName: "chevron.forward").font(.w(10, .heavy)).foregroundStyle(.wText2)
-                }
+        let label = VStack(spacing: 13) {
+            dial()
+            HStack(spacing: 4) {
+                Text(tr(title)).homeCaps(11.4)
+                Image(systemName: "chevron.forward").font(.w(10, .heavy)).foregroundStyle(.wText2)
             }
-            .frame(maxWidth: .infinity)
+        }
+        .frame(maxWidth: .infinity)
+        return Group {
+            if dayOffset < 0 {
+                // An earlier day opens that day's page (WHOOP: "SAT, DEC 12" sleep).
+                NavigationLink { pastPage(route) } label: { label }
+                    .disabled(pastDay == nil)
+            } else {
+                NavigationLink(value: route) { label }
+            }
         }
         .buttonStyle(.plain)
         .accessibilityHint(tr("Opens %@", tr(title)))
+    }
+
+    @ViewBuilder private func pastPage(_ route: HealthRoute) -> some View {
+        if let d = pastDay {
+            switch route {
+            case .sleep: SleepView(past: d)
+            case .recovery: RecoveryView(past: d)
+            default: StrainView(past: d)
+            }
+        }
     }
 
     private func stickyItem(_ route: HealthRoute, _ title: String, _ progress: Double?, _ color: Color) -> some View {
@@ -834,7 +914,8 @@ private struct TodayContent: View {
     }
 
     private var activitiesCard: some View {
-        let todayManual = manual.filter { Fmt.calendar.isDateInToday($0.start) }
+        let dayStart = insights.day?.start ?? Fmt.calendar.startOfDay(for: now)
+        let todayManual = manual.filter { $0.start >= dayStart }
         // IMG_6380: 12 pt side padding, rows on a #3F4244 panel, two 40 pt buttons.
         return VStack(alignment: .leading, spacing: 12) {
                 HStack {
@@ -862,7 +943,7 @@ private struct TodayContent: View {
                     .buttonStyle(.plain)
                 }
                 // WHOOP lists a nap under the night, with its own reclining icon.
-                if let nap = insights.nap, Fmt.calendar.isDateInToday(nap.end) {
+                if let nap = insights.nap {
                     NavigationLink(value: HealthRoute.sleep) {
                         activityRow(symbol: "chair.lounge.fill", tint: Palette.sleep, value: Fmt.clock(minutes: nap.minutes),
                                     title: tr("Nap"), times: "\(nap.start.wTime)\n\(nap.end.wTime)", tag: nil)
@@ -871,7 +952,8 @@ private struct TodayContent: View {
                 }
                 ForEach(insights.workouts) { w in
                     let t = WorkoutTypeGuess.type(for: w)
-                    Button { confirming = w } label: {
+                    // WHOOP opens the activity (strain, heart rate, zones); naming it is on that page.
+                    NavigationLink { ActivityDetailView(detected: w, zones: insights.zones) } label: {
                         activityRow(symbol: t.symbol, tint: Palette.activity, value: Fmt.decimal(w.strain),
                                     title: WorkoutTypeGuess.title(for: w), times: "\(w.start.wTime)\n\(w.end.wTime)",
                                     tag: WorkoutTypeGuess.isConfirmed(w) ? nil : tr("Auto-detected"))
@@ -895,6 +977,78 @@ private struct TodayContent: View {
                     Button { showAddActivity = true } label: { Label("Add activity", systemImage: "plus") }.buttonStyle(HomeButtonStyle())
                     Button { recording = true } label: { Label("Start activity", systemImage: "stopwatch") }.buttonStyle(HomeButtonStyle())
                 }
+                .padding(.top, 8)
+        }
+        .padding(.horizontal, 12).padding(.top, 14).padding(.bottom, 16)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(WCardFill(), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+    }
+
+    /// An earlier day's activities, sleep to sleep (WHOOP recording 11-43-05: "ACTIVITIES",
+    /// the night, then each activity with its strain and times, and Add activity).
+    private var pastActivitiesCard: some View {
+        let d = pastDay
+        let end = d?.span.end ?? .distantFuture
+        let dayManual = d.map { p in manual.filter { $0.start >= p.span.start && $0.start < end } } ?? []
+        return VStack(alignment: .leading, spacing: 12) {
+            HStack {
+                Text("Activities").homeCaps(11.3)
+                Spacer()
+                if let d {
+                    NavigationLink { StrainView(past: d) } label: {
+                        Image(systemName: "arrow.down.left.and.arrow.up.right").font(.w(15, .regular)).foregroundStyle(.wText2)
+                            .frame(width: 30, height: 16).contentShape(Rectangle().inset(by: -8))
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel(tr("Strain"))
+                }
+            }
+            .padding(.horizontal, 4).padding(.top, 2)
+            if let d {
+                if let n = d.night {
+                    NavigationLink { SleepView(past: d) } label: {
+                        activityRow(symbol: "moon.fill", tint: Palette.sleep, value: Fmt.clock(minutes: n.asleepMinutes),
+                                    title: tr("Sleep"), times: "\(n.inBed.wTime)\n\(n.outOfBed.wTime)", tag: nil)
+                    }
+                    .buttonStyle(.plain)
+                }
+                if let nap = d.nap {
+                    activityRow(symbol: "chair.lounge.fill", tint: Palette.sleep, value: Fmt.clock(minutes: nap.minutes),
+                                title: tr("Nap"), times: "\(nap.start.wTime)\n\(nap.end.wTime)", tag: nil)
+                }
+                ForEach(d.workouts) { w in
+                    let t = WorkoutTypeGuess.type(for: w)
+                    NavigationLink { ActivityDetailView(detected: w, zones: d.zones) } label: {
+                        activityRow(symbol: t.symbol, tint: Palette.activity, value: Fmt.decimal(w.strain),
+                                    title: WorkoutTypeGuess.title(for: w), times: "\(w.start.wTime)\n\(w.end.wTime)", tag: nil)
+                    }
+                    .buttonStyle(.plain)
+                }
+                // Imported WHOOP workouts on days the band didn't record.
+                if !d.measured {
+                    ForEach(d.whoopWorkouts, id: \.start) { w in
+                        activityRow(symbol: "figure.mixed.cardio", tint: Palette.activity, value: w.strain.map { Fmt.decimal($0) } ?? "—",
+                                    title: w.name, times: "\(w.start.wTime)\n\((w.end ?? w.start).wTime)", tag: tr("From Whoop"))
+                    }
+                }
+                ForEach(dayManual) { m in
+                    NavigationLink { WorkoutDetailView(manual: m) } label: {
+                        activityRow(symbol: ActivityType.find(m.type)?.symbol ?? "figure.mixed.cardio", tint: Palette.activity,
+                                    value: m.strain.map { Fmt.decimal($0) } ?? "—", title: m.name,
+                                    times: "\(m.start.wTime)\n\(m.start.addingTimeInterval(m.minutes * 60).wTime)", tag: nil)
+                    }
+                    .buttonStyle(.plain)
+                }
+                if d.night == nil && d.nap == nil && d.workouts.isEmpty && dayManual.isEmpty && (d.measured || d.whoopWorkouts.isEmpty) {
+                    PendingNote(text: d.measured ? "No sleep or activities were recorded on this day."
+                                : "The band didn't record this day, so there's nothing to show.")
+                        .padding(.horizontal, 4)
+                }
+            } else if pastLoading {
+                ProgressView().frame(maxWidth: .infinity, minHeight: 56)
+            }
+            Button { showAddActivity = true } label: { Label("Add activity", systemImage: "plus") }
+                .buttonStyle(HomeButtonStyle())
                 .padding(.top, 8)
         }
         .padding(.horizontal, 12).padding(.top, 14).padding(.bottom, 16)
@@ -989,7 +1143,8 @@ private struct TodayContent: View {
     /// today's ring still open, and Behavior insights (Wateen: Lab patterns).
     private var journalCard: some View {
         let cal = Fmt.calendar
-        let today = cal.startOfDay(for: now)
+        // The week of the day on show (WHOOP's past day keeps its own week).
+        let today = dayOffset == 0 ? cal.startOfDay(for: now) : shownDay
         let weekday = cal.component(.weekday, from: today)   // 1 = Sunday
         let sunday = cal.date(byAdding: .day, value: 1 - weekday, to: today) ?? today
         let days = (0..<7).compactMap { cal.date(byAdding: .day, value: $0, to: sunday) }

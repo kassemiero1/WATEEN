@@ -10,6 +10,44 @@ enum UITestHook {
     static var screen: String? { arg("screen") }
 }
 
+/// An earlier day's pages, loaded the way Home loads them (CI screen check).
+private struct PastDayScreen: View {
+    let kind: String
+    @State private var day: PastDay?
+    @State private var workout: (DetectedWorkout, HeartZones)?
+    @State private var done = false
+
+    var body: some View {
+        Group {
+            switch kind {
+            case "activityDetail":
+                if let pair = workout { ActivityDetailView(detected: pair.0, zones: pair.1) } else if done { Color.clear } else { ProgressView() }
+            default:
+                if let day {
+                    switch kind {
+                    case "pastSleep": SleepView(past: day)
+                    case "pastRecovery": RecoveryView(past: day)
+                    default: StrainView(past: day)
+                    }
+                } else { ProgressView() }
+            }
+        }
+        .task {
+            let label = BandInsights.shared.dayLabel
+            let found = await Task.detached { () -> (PastDay?, (DetectedWorkout, HeartZones)?) in
+                let cal = Fmt.calendar
+                let first = cal.date(byAdding: .day, value: -1, to: label).flatMap { DayHistory.load(label: $0) }
+                for back in 0...6 {
+                    guard let d = cal.date(byAdding: .day, value: -back, to: label), let p = DayHistory.load(label: d) else { continue }
+                    if let w = p.workouts.max(by: { $0.strain < $1.strain }) { return (first, (w, p.zones)) }
+                }
+                return (first, nil)
+            }.value
+            day = found.0; workout = found.1; done = true
+        }
+    }
+}
+
 struct UITestScreen: View {
     let name: String
     @State private var ready = UITestHook.arg("demo") != "1"
@@ -129,6 +167,7 @@ struct UITestScreen: View {
                 case "healthImport": AppleHealthImportView()
                 case "replay": ReplayView()
                 case "recovery": RecoveryView()
+                case "pastSleep", "pastRecovery", "pastStrain", "activityDetail": PastDayScreen(kind: name)
                 case "stress": StressView()
                 case "stressTrends": StressTrendsView(part: .total)
                 case "vitals": VitalsView()

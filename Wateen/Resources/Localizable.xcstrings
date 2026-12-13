@@ -31881,6 +31881,186 @@
           }
         }
       }
+    },
+    "Go to a day": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "انتقل إلى يوم"
+          }
+        }
+      }
+    },
+    "Opens a calendar": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يفتح التقويم"
+          }
+        }
+      }
+    },
+    "No sleep or activities were recorded on this day.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ما انسجل نوم ولا نشاط في هذا اليوم."
+          }
+        }
+      }
+    },
+    "The band didn't record this day, so there's nothing to show.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "السوار ما سجّل هذا اليوم، فما فيه شي يُعرض."
+          }
+        }
+      }
+    },
+    "%@ vs. prior 30 days": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ مقابل آخر 30 يوم"
+          }
+        }
+      }
+    },
+    "No activities were detected on this day.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ما انرصد أي نشاط في هذا اليوم."
+          }
+        }
+      }
+    },
+    "Name this activity": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "سمِّ هذا النشاط"
+          }
+        }
+      }
+    },
+    "Zones come from your resting and max heart rate.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "النطاقات محسوبة من نبضك وقت الراحة وأعلى نبض لك."
+          }
+        }
+      }
+    },
+    "View HR settings": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "إعدادات النبض"
+          }
+        }
+      }
+    },
+    "Change activity type": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "غيّر نوع النشاط"
+          }
+        }
+      }
+    },
+    "%@ %@ to %@": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ من %2$@ إلى %3$@"
+          }
+        }
+      }
+    },
+    "Average %@, peak %@": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "المتوسط %1$@، والأعلى %2$@"
+          }
+        }
+      }
+    },
+    "Key statistics": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أهم الأرقام"
+          }
+        }
+      }
+    },
+    "Vs. 30 day average": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مقابل متوسط 30 يوم"
+          }
+        }
+      }
+    },
+    "cals": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "سعرة"
+          }
+        }
+      }
+    },
+    "No average yet": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ما فيه متوسط بعد"
+          }
+        }
+      }
+    },
+    "Above your 30-day average of %@": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أعلى من متوسطك في 30 يوم (%@)"
+          }
+        }
+      }
+    },
+    "Below your 30-day average of %@": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أقل من متوسطك في 30 يوم (%@)"
+          }
+        }
+      }
     }
   }
 }

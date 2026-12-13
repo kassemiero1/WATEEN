@@ -73,6 +73,27 @@ final class BandStore: @unchecked Sendable {
         return RecordCodec.merge(out)
     }
 
+    /// Sizes of the record files a stretch covers, so a cached past day is rebuilt
+    /// when more of its history arrives (WHOOP's app syncs old frames late).
+    func recordsStamp(from start: Date, to end: Date) -> String {
+        var parts: [String] = []
+        var day = Fmt.calendar.startOfDay(for: start)
+        while day <= end {
+            let size = (try? FileManager.default.attributesOfItem(atPath: url("records", day).path))?[.size] as? NSNumber
+            parts.append(String(size?.intValue ?? 0))
+            day = Fmt.calendar.date(byAdding: .day, value: 1, to: day)!
+        }
+        return parts.joined(separator: ",")
+    }
+
+    /// The first day with band records.
+    func firstRecordDay() -> Date? {
+        let names = (try? FileManager.default.contentsOfDirectory(atPath: folder.path)) ?? []
+        return names.filter { $0.hasPrefix("records-") && $0.hasSuffix(".bin") }
+            .compactMap { Self.dayFormat.date(from: String($0.dropFirst(8).dropLast(4))) }
+            .min()
+    }
+
     // MARK: Raw log
 
     func logRaw(_ bytes: [UInt8], channel: Channel, at time: Date = .now) {

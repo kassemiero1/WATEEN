@@ -36,6 +36,12 @@ final class BandInsights: ObservableObject {
     @Published private(set) var stress: StressDay?
     /// Today's naps (daytime sleep of 20 minutes to 3 hours).
     @Published private(set) var nap: Nap?
+    /// The day in progress, WHOOP's way: from falling asleep to falling asleep again,
+    /// labelled with the day you woke.
+    @Published private(set) var day: TrackingDay.Span?
+
+    /// The current day's label (falls back to the calendar before the first refresh).
+    var dayLabel: Date { day?.label ?? Fmt.calendar.startOfDay(for: .now) }
 
     /// Nights still needed before recovery has a baseline.
     /// 0 only once the baseline is ready (3 nights with HRV and 3 with resting HR).
@@ -126,6 +132,7 @@ final class BandInsights: ObservableObject {
                     self.recoveryHistory = result.recoveries
                 }
                 put(\.week, result.week)
+                put(\.day, result.span)
                 self.running = false
                 MorningSummary.update(night: result.night, recovery: result.recovery, strain: result.strain)
                 SmartNotices.check(self)
@@ -152,30 +159,39 @@ final class BandInsights: ObservableObject {
         var recoveries: [(day: Date, score: Int)]
         var week: [DaySummary]
         var resp: Double?
+        var span: TrackingDay.Span
     }
 
     nonisolated private static func compute(now: Date, age: Int, female: Bool, baseNeed: Double, cycle: CycleModel?,
                                             weightKg: Double, heightCm: Double) -> Result {
         let store = BandStore.shared
         let cal = Fmt.calendar
-        let dayStart = cal.startOfDay(for: now)
+        let midnight = cal.startOfDay(for: now)
         // Last night: from 18:00 yesterday until now.
-        let windowStart = dayStart.addingTimeInterval(-6 * 3600)
-        let records = store.records(from: windowStart, to: now)
-        let epochs = Epoch.build(from: records)
+        let windowStart = midnight.addingTimeInterval(-6 * 3600)
+        // The day runs from falling asleep to falling asleep (WHOOP), so it can start
+        // before the window when you stay up past midnight: read from whichever is earlier.
+        let guess = TrackingDay.current(now: now, nights: store.nights(), calendar: cal)
+        let records = store.records(from: min(windowStart, guess.start), to: now)
+        let allEpochs = Epoch.build(from: records)
+        let epochs = allEpochs.filter { $0.start >= windowStart }
 
         var history = store.nights()
-        var night: SleepNight?
         var resp: Double?
+        var detected: SleepNight?
         let choice = BakeoffStore.choice
-        if let n = choice.night(from: epochs), n.outOfBed > dayStart.addingTimeInterval(-3 * 3600) {
-            night = n
+        if let n = choice.night(from: epochs), n.outOfBed > midnight.addingTimeInterval(-3 * 3600) {
+            detected = n
             resp = choice.respiratoryRate(night: n, epochs: epochs)
             store.upsert(n)
             history = store.nights()
-        } else {
-            night = history.last.flatMap { cal.isDate($0.outOfBed, inSameDayAs: now) ? $0 : nil }
         }
+        let span = TrackingDay.current(now: now, nights: history, calendar: cal)
+        // Last night is the sleep that started this day (none when the day fell back to the calendar).
+        let night: SleepNight? = TrackingDay.night(on: span.label, nights: history, calendar: cal)
+            .flatMap { $0.outOfBed <= now && $0.fellAsleep <= span.start.addingTimeInterval(60) ? $0 : nil }
+        // Breathing rate is only known for the night just measured.
+        if detected?.outOfBed != night?.outOfBed { resp = nil }
         let past = history.filter { n in night.map { !cal.isDate(n.outOfBed, inSameDayAs: $0.outOfBed) } ?? true }
         var baseline = Baseline(history: past)
         var cycleMatched = false
@@ -188,9 +204,9 @@ final class BandInsights: ObservableObject {
                             night: n, history: past, needHours: baseNeed)
         }
 
-        // Strain counts from waking (or midnight) to now.
-        let from = max(dayStart, night?.outOfBed ?? dayStart)
-        let dayEpochs = epochs.filter { $0.start >= from }
+        // Strain, steps, calories and workouts count from falling asleep (WHOOP's day).
+        let dayEpochs = allEpochs.filter { $0.start >= span.start }
+        let awakeEpochs = dayEpochs.filter { $0.start >= (night?.outOfBed ?? span.start) }
         let resting = night?.restingHR ?? baseline.restingHR?.mean ?? 60
         // Highest heart rate held for 2 minutes (4 epochs), so one bad beat can't raise max HR.
         let bpms = epochs.map(\.bpm)
@@ -203,23 +219,27 @@ final class BandInsights: ObservableObject {
         let strain: StrainScore? = dayEpochs.compactMap(\.bpm).count >= 20
             ? choice.strain(base: StrainScore(epochs: dayEpochs, restingHR: resting, age: age, female: female, zones: zones),
                             epochs: dayEpochs, restingHR: resting, age: age, female: female) : nil
-        let stepCount = epochs.filter { $0.start >= dayStart }.reduce(0) { $0 + $1.steps }
-        // Calories from midnight; resting share of the day plus heart-rate active burn.
-        let todayEpochs = epochs.filter { $0.start >= dayStart }
-        let burn: EnergyBurn? = todayEpochs.compactMap(\.bpm).count >= 20
-            ? EnergyBurn(epochs: todayEpochs, elapsed: now.timeIntervalSince(dayStart), restingHR: resting,
+        let hasSteps = dayEpochs.contains { $0.steps > 0 } || records.contains { $0.steps != nil && $0.time >= span.start }
+        let stepCount = dayEpochs.reduce(0) { $0 + $1.steps }
+        // Calories over the day so far: resting share plus heart-rate active burn.
+        let burn: EnergyBurn? = dayEpochs.compactMap(\.bpm).count >= 20
+            ? EnergyBurn(epochs: dayEpochs, elapsed: now.timeIntervalSince(span.start), restingHR: resting,
                          age: age, female: female, weightKg: weightKg, heightCm: heightCm, maxHR: zones.maxHR) : nil
-        let napFound = night.flatMap { n in NapDetector.detect(epochs.filter { $0.start >= n.outOfBed.addingTimeInterval(1800) }) }
+        let napFound = night.flatMap { n in NapDetector.detect(allEpochs.filter { $0.start >= n.outOfBed.addingTimeInterval(1800) }) }
+        // Stress is for waking hours.
         let stress: StressDay? = baseline.lnRMSSD.map { b in
-            StressMonitor.day(dayEpochs, restingHR: baseline.restingHR?.mean ?? resting, baselineLnRMSSD: b.mean)
+            StressMonitor.day(awakeEpochs, restingHR: baseline.restingHR?.mean ?? resting, baselineLnRMSSD: b.mean)
         }
         let rawNeed = history.isEmpty ? nil : SleepNeed.hours(base: baseNeed, strain: strain?.strain, recentNights: history)
         // A nap today lowers tonight's need by its length (at most 1.5 h).
         let need = rawNeed.map { max(baseNeed - 1, $0 - min(1.5, (napFound?.minutes ?? 0) / 60)) }
 
+        let workouts = WorkoutDetector.detect(awakeEpochs, restingHR: resting, age: age, female: female, zones: zones)
+        // Kept for each activity's "vs. 30 day average".
+        ActivityLog.note(ActivityLog.entries(workouts, epochs: awakeEpochs, zones: zones))
         if strain != nil || recovery != nil {
-            store.upsert(day: DaySummary(day: dayStart, strain: strain?.strain, recovery: recovery?.score,
-                                         steps: records.contains { $0.steps != nil } ? stepCount : nil, kcal: burn?.totalKcal))
+            store.upsert(day: DaySummary(day: span.label, strain: strain?.strain, recovery: recovery?.score,
+                                         steps: hasSteps ? stepCount : nil, kcal: burn?.totalKcal))
         }
         let month = history.filter { $0.outOfBed > now.addingTimeInterval(-30 * 86400) }
         let recoveries = RecoveryHistory.scores(nights: history, sleepNeedHours: baseNeed)
@@ -236,15 +256,15 @@ final class BandInsights: ObservableObject {
         }
         for d in store.days() { byDay[cal.startOfDay(for: d.day)] = d }
         let week: [DaySummary] = (0..<7).reversed().map { i in
-            let day = cal.date(byAdding: .day, value: -i, to: dayStart)!
+            let day = cal.date(byAdding: .day, value: -i, to: span.label)!
             return byDay[day] ?? DaySummary(day: day, strain: nil, recovery: nil)
         }
 
         return Result(night: night, recovery: recovery, strain: strain, baseline: baseline,
-                      nights: Array(history.suffix(7)), steps: records.contains { $0.steps != nil } ? stepCount : nil, burn: burn, zones: zones, stress: stress, nap: napFound, need: need,
+                      nights: Array(history.suffix(7)), steps: hasSteps ? stepCount : nil, burn: burn, zones: zones, stress: stress, nap: napFound, need: need,
                       cycleMatched: cycleMatched,
-                      workouts: WorkoutDetector.detect(epochs.filter { $0.start >= dayStart }, restingHR: resting, age: age, female: female, zones: zones),
-                      month: month, recoveries: recoveries, week: week, resp: resp)
+                      workouts: workouts,
+                      month: month, recoveries: recoveries, week: week, resp: resp, span: span)
     }
 }
 

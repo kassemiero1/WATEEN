@@ -52,15 +52,22 @@ enum RecoveryColors {
 }
 
 struct RecoveryView: View {
+    /// An earlier day from Home's day pager; nil for today.
+    var past: PastDay? = nil
     @ObservedObject private var insights = BandInsights.shared
     @ObservedObject private var journal = JournalStore.shared
     @State private var week = RecoveryWeek()
 
+    private var night: SleepNight? { past.map { $0.night } ?? insights.night }
+    private var dayTitle: String {
+        past.map { $0.label.wFormatted(.dateTime.weekday(.abbreviated).month(.abbreviated).day()) } ?? tr("Today")
+    }
+
     var body: some View {
-        let r = insights.recovery
+        let score = past.map { $0.recoveryValue } ?? insights.recovery?.score
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
-                RecoveryRing(score: r?.score).frame(maxWidth: .infinity).padding(.top, 8)
+                RecoveryRing(score: score).frame(maxWidth: .infinity).padding(.top, 8)
                 contributors.padding(.top, 30)
 
                 if !behaviors.isEmpty {
@@ -72,33 +79,34 @@ struct RecoveryView: View {
                     weeklyTrends.padding(.top, 10)
                 }
 
-                moreFromWateen.padding(.top, 34)
+                if past == nil { moreFromWateen.padding(.top, 34) }
             }
             .padding(.horizontal, 16).padding(.bottom, 40)
         }
+        .accessibilityIdentifier("page.recovery")
         .whoopPage()
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
-            ToolbarItem(placement: .principal) { Text("Today").homeCaps(14).accessibilityAddTraits(.isHeader) }
+            ToolbarItem(placement: .principal) { Text(dayTitle).homeCaps(14).accessibilityAddTraits(.isHeader) }
         }
         .modifier(PageGuideButton(label: "About recovery") { RecoveryGuideView() })
         .pageCoach(.recovery)
-        .onAppear { insights.refresh() }
-        .task(id: insights.updated) { week = RecoveryWeek.load() }
+        .onAppear { if past == nil { insights.refresh() } }
+        .task(id: insights.updated) { week = RecoveryWeek.load(now: past.map { $0.label.addingTimeInterval(12 * 3600) } ?? .now) }
     }
 
     // MARK: Contributors (WHOOP: four rows under the ring with a notch pointing at it)
 
     private var contributors: some View {
-        let sleep = SleepNumbers.percent(insights).map(Double.init)
+        let sleep = (past.map { $0.sleepPercent } ?? SleepNumbers.percent(insights)).map(Double.init)
         return VStack(spacing: 0) {
-            row("Heart rate variability", symbol: "waveform.path.ecg", value: insights.night?.rmssd, avg: week.avgHRV,
+            row("Heart rate variability", symbol: "waveform.path.ecg", value: night?.rmssd, avg: week.avgHRV,
                 higherIsBetter: true, step: 0.5) { Fmt.decimal($0, 0) }
             Divider().overlay(.wSeparator)
-            row("Resting heart rate", symbol: "heart", value: insights.night?.restingHR, avg: week.avgRHR,
+            row("Resting heart rate", symbol: "heart", value: night?.restingHR, avg: week.avgRHR,
                 higherIsBetter: false, step: 0.5) { Fmt.decimal($0, 0) }
             Divider().overlay(.wSeparator)
-            row("Respiratory rate", symbol: "lungs", value: insights.respiratoryRate, avg: week.avgResp,
+            row("Respiratory rate", symbol: "lungs", value: past.map { $0.respiratoryRate } ?? insights.respiratoryRate, avg: week.avgResp,
                 higherIsBetter: false, step: 0.05) { Fmt.decimal($0, 1) }
             Divider().overlay(.wSeparator)
             row("Sleep performance", symbol: "moon", value: sleep, avg: week.avgSleep,
@@ -109,7 +117,7 @@ struct RecoveryView: View {
                     Image(systemName: "arrowtriangle.down.fill").foregroundStyle(SleepColors.poor)
                 }
                 .font(.w(9)).accessibilityHidden(true)
-                (Text("Today").foregroundColor(Palette.textPrimary) + Text(verbatim: " ") + Text("vs. last 30 days").foregroundColor(Palette.textBody))
+                (Text(verbatim: dayTitle).foregroundColor(Palette.textPrimary) + Text(verbatim: " ") + Text("vs. last 30 days").foregroundColor(Palette.textBody))
                     .font(.w(13))
                 Spacer(minLength: 0)
             }
@@ -150,9 +158,9 @@ struct RecoveryView: View {
 
     private var behaviors: [String] {
         let cal = Fmt.calendar
-        guard let yesterday = cal.date(byAdding: .day, value: -1, to: cal.startOfDay(for: .now)) else { return [] }
+        guard let yesterday = cal.date(byAdding: .day, value: -1, to: past?.label ?? insights.dayLabel) else { return [] }
         var out: [String] = []
-        if let s = insights.week.first(where: { cal.isDate($0.day, inSameDayAs: yesterday) })?.strain, s >= 10 {
+        if past == nil, let s = insights.week.first(where: { cal.isDate($0.day, inSameDayAs: yesterday) })?.strain, s >= 10 {
             out.append(tr("%@+ strain", Fmt.decimal(s >= 14 ? 14 : 10, 0)))
         }
         let answers = journal.day(yesterday).answers

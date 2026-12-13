@@ -39,7 +39,11 @@ final class ResponsivenessTests: XCTestCase {
     /// Tapping "Recovery ready" opens the Recovery page.
     func testNotificationTapOpensItsPage() {
         let app = launch(["-wateen.ui.route", "recovery.ready", "-wateen.ui.flood", "1"])
-        XCTAssertTrue(app.staticTexts["WHAT MOVED IT"].waitForExistence(timeout: 30)
-                      || app.staticTexts["What moved it"].exists, "Recovery didn't open from the notification")
+        let page = app.descendants(matching: .any)["page.recovery"]
+        if !page.waitForExistence(timeout: 30) {
+            // What was on screen instead, for the CI log.
+            for line in app.debugDescription.split(separator: "\n").prefix(80) { print("TREE: " + line) }
+            XCTFail("Recovery didn't open from the notification")
+        }
     }
 }

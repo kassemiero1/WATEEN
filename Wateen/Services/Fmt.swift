@@ -105,6 +105,12 @@ enum Fmt {
         return "\(total / 60):\(String(format: "%02d", total % 60))".displayDigits
     }
 
+    /// WHOOP's activity duration with seconds: "0:25:59".
+    static func clockSeconds(_ seconds: Double) -> String {
+        let s = max(0, Int(seconds.rounded()))
+        return "\(s / 3600):\(String(format: "%02d", s / 60 % 60)):\(String(format: "%02d", s % 60))".displayDigits
+    }
+
     /// A time with no AM/PM marker, as on WHOOP's Tonight's Sleep card: "12:33", "7:23".
     static func shortTime(_ date: Date) -> String {
         date.formatted(Date.FormatStyle(locale: locale, calendar: calendar).hour(.defaultDigits(amPM: .omitted)).minute(.twoDigits)).displayDigits

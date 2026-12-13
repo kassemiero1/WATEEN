@@ -512,3 +512,56 @@ final class NotifyOnceTests: XCTestCase {
         XCTAssertTrue(NotifyOnce.daily(day: day + 86_400, last: day + 41_000))
     }
 }
+
+final class TrackingDayTests: XCTestCase {
+    private var cal: Calendar {
+        var c = Calendar(identifier: .gregorian); c.timeZone = TimeZone(identifier: "Asia/Riyadh")!; return c
+    }
+    private func at(_ d: Int, _ h: Int, _ m: Int = 0) -> Date {
+        cal.date(from: DateComponents(year: 2026, month: 12, day: d, hour: h, minute: m))!
+    }
+    private func night(_ inBed: Date, _ out: Date) -> SleepNight {
+        SleepNight(inBed: inBed, outOfBed: out, stages: [], asleepMinutes: out.timeIntervalSince(inBed) / 60 - 20,
+                   efficiency: 0.9, latencyMinutes: 10, wakeups: 1, minutes: [:], rmssd: 50, restingHR: 55, skinTemp: nil)
+    }
+
+    /// The day starts when you fall asleep and is labelled with the day you woke.
+    func testDayStartsAtSleep() {
+        let nights = [night(at(11, 23, 30), at(12, 7, 0)), night(at(12, 23, 50), at(13, 6, 33))]
+        let span = TrackingDay.current(now: at(13, 9), nights: nights, calendar: cal)
+        XCTAssertEqual(span.label, cal.startOfDay(for: at(13, 9)))
+        XCTAssertEqual(span.start, at(13, 0, 0))    // fell asleep 23:50 + 10 min
+        XCTAssertNil(span.end)
+    }
+
+    /// Staying up past midnight keeps you on the day you woke.
+    func testUpLateStaysOnSameDay() {
+        let nights = [night(at(11, 23, 30), at(12, 11, 35))]
+        let span = TrackingDay.current(now: at(13, 2), nights: nights, calendar: cal)
+        XCTAssertEqual(span.label, cal.startOfDay(for: at(12, 12)))
+        XCTAssertEqual(span.start, at(11, 23, 40))
+    }
+
+    /// No sleep for a day (band off): back to the calendar.
+    func testNoSleepFallsBackToCalendar() {
+        let nights = [night(at(10, 23, 0), at(11, 7, 0))]
+        let span = TrackingDay.current(now: at(13, 9), nights: nights, calendar: cal)
+        XCTAssertEqual(span.label, cal.startOfDay(for: at(13, 9)))
+        XCTAssertEqual(span.start, cal.startOfDay(for: at(13, 9)))
+    }
+
+    /// A past day runs from its sleep to the next sleep, and the days meet.
+    func testPastDaysMeet() {
+        let nights = [night(at(10, 23, 0), at(11, 7, 0)), night(at(11, 22, 0), at(12, 6, 0)), night(at(13, 0, 30), at(13, 8, 0))]
+        let now = at(13, 12)
+        let d11 = TrackingDay.span(label: at(11, 12), nights: nights, calendar: cal, now: now)!
+        let d12 = TrackingDay.span(label: at(12, 12), nights: nights, calendar: cal, now: now)!
+        let d13 = TrackingDay.span(label: at(13, 12), nights: nights, calendar: cal, now: now)!
+        XCTAssertEqual(d11.start, at(10, 23, 10))
+        XCTAssertEqual(d11.end, d12.start)
+        XCTAssertEqual(d12.end, d13.start)
+        XCTAssertEqual(d13.start, at(13, 0, 40))
+        XCTAssertNil(d13.end)
+        XCTAssertNil(TrackingDay.span(label: at(14, 12), nights: nights, calendar: cal, now: now))
+    }
+}
