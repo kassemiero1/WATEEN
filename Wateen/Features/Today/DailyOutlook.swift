@@ -49,8 +49,43 @@ struct OutlookButton: View {
     var body: some View {
         Button { open = true } label: { OutlookRow(review: past != nil) }
             .buttonStyle(.plain)
-            .sheet(isPresented: $open) {
-                CoachSheet(page: .today, past: past, opening: past == nil ? .outlook : .review)
+            // WHOOP (recording 12-13 20-41-35): the outlook slides up over the whole screen,
+            // with a handle at the top; pulled down, it closes.
+            .fullScreenCover(isPresented: $open) {
+                PullDownPanel {
+                    CoachSheet(page: .today, past: past, opening: past == nil ? .outlook : .review)
+                }
             }
+    }
+}
+
+/// A full-screen panel with a handle at the top: drag it down to close (VoiceOver: escape).
+struct PullDownPanel<Content: View>: View {
+    @ViewBuilder let content: Content
+    @Environment(\.dismiss) private var dismiss
+    @State private var drag: CGFloat = 0
+
+    var body: some View {
+        content
+            .overlay(alignment: .top) {
+                Capsule().fill(Palette.textPrimary.opacity(0.3))
+                    .frame(width: 40, height: 5)
+                    .padding(.top, 5)
+                    .frame(width: 140, height: 30, alignment: .top)
+                    .contentShape(Rectangle())
+                    .gesture(DragGesture()
+                        .onChanged { drag = max(0, $0.translation.height) }
+                        .onEnded { v in
+                            if v.translation.height > 110 || v.predictedEndTranslation.height > 280 {
+                                dismiss()
+                            } else {
+                                withAnimation(.spring(response: 0.35, dampingFraction: 0.85)) { drag = 0 }
+                            }
+                        })
+                    .accessibilityHidden(true)
+            }
+            .clipShape(RoundedRectangle(cornerRadius: drag > 0 ? 28 : 0, style: .continuous))
+            .offset(y: drag)
+            .accessibilityAction(.escape) { dismiss() }
     }
 }

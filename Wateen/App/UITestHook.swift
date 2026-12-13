@@ -90,7 +90,7 @@ struct UITestScreen: View {
         case "activity": AddActivitySheet { _ in }
         case "screenshotImport": ScreenshotImportView()
         case "coachSheet": CoachSheet(page: .strain)
-        case "outlookSheet": CoachSheet(page: .today, opening: .outlook)
+        case "outlookSheet": PullDownPanel { CoachSheet(page: .today, opening: .outlook) }
         // Layout check for Coach's answers (headings, bold, bullets, the fading tail): a fixed
         // sample in the test build only, never shown in the app.
         case "coachMarkdown":
