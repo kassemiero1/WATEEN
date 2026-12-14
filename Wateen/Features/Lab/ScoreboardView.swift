@@ -217,9 +217,11 @@ struct MetricBoardView: View {
                         ForEach(board.ranked) { Text(MethodNames.versioned($0.info.name, $0.info.version)).tag($0.info.id) }
                     }
                 } footer: {
-                    Text(manualOnly ? tr("Automatic keeps Wateen's own, tuned to your Whoop numbers. Pick a version to use it instead.") : (board.winner.map { tr("Closest after %lld nights: %@.", $0.allPairs, MethodNames.display($0.info.name)) }
-                         ?? tr("Automatic keeps Wateen's own until one version has %lld nights to compare.", MetricBoard.autoPickNights))
-                         + " " + tr("Every 4th night is held out to check the pick, and when versions are within noise the simplest one wins.")))
+                    Text(manualOnly
+                         ? tr("Automatic keeps Wateen's own, tuned to your Whoop numbers. Pick a version to use it instead.")
+                         : (board.winner.map { tr("Closest after %lld nights: %@.", $0.allPairs, MethodNames.display($0.info.name)) }
+                            ?? tr("Automatic keeps Wateen's own until one version has %lld nights to compare.", MetricBoard.autoPickNights))
+                           + " " + tr("Every 4th night is held out to check the pick, and when versions are within noise the simplest one wins."))
                 }
             }
             Section(tr("Versions, closest first (%lld)", board.versions.count)) {
