@@ -46,12 +46,20 @@ enum CoachPage: String, CaseIterable, Identifiable {
         case .recovery: "today's recovery score and what moved it"
         case .sleep: "last night's sleep and tonight's sleep need"
         case .strain: "today's strain so far against today's target"
-        case .stress: "today's stress readings"
+        case .stress: "today's stress readings: where it is now, its peak and when, how long they spent in high, medium and low stress, and what to do about it"
         case .vitals: "their overnight vitals against their usual range"
         case .trends: "how their numbers have moved over recent weeks"
         case .health: "the overall picture from the band"
         case .nutrition: "what they ate and drank today against their goals"
         }
+    }
+
+    /// Other pages' topics, which this page's opening should leave alone; nil for overview pages.
+    var offTopic: String? {
+        guard ![.today, .health, .trends].contains(self) else { return nil }
+        let all: [CoachPage: String] = [.recovery: "recovery", .sleep: "sleep", .strain: "strain", .stress: "stress",
+                                        .vitals: "vitals", .nutrition: "food and drink"]
+        return all.filter { $0.key != self }.map(\.value).sorted().joined(separator: ", ")
     }
 
     /// Questions offered when the Coach panel opens from this page.

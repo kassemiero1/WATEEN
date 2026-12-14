@@ -124,3 +124,9 @@ Added on top:
 |---|---|---|
 | Stress | A reading every minute, each over the 5 minutes ending with it (same formula, same 5-minute look-back). Minutes in each level count one minute per reading. | Whoop's line has a reading every minute (screen recording, 13 Dec); Wateen's moved in 5-minute steps. |
 | High-stress buzz | Still readings of the last 5 minutes must all be 2 or more (a missing minute is fine). | With the 5-minute look-back this is the same 10 minutes of high stress as the old two 5-minute windows. |
+
+## 14 Dec 2026: stress no longer reads high all day
+
+| What | Change | Why |
+|---|---|---|
+| Stress | Heart rate counts one point per 21 bpm above resting (0.8 of that while moving); HRV counts only where it sits below your usual *awake* level (sleeping baseline minus 0.5 on the log scale), at half weight; no beat-to-beat data means heart rate alone (it used to count heart rate twice). | Awake HRV is always lower than sleeping HRV, so comparing them read high most of the day (14 Dec: Wateen 2:26 high, 1:29 medium; WHOOP 1:19 high, 3:00 medium). Fitted to WHOOP's 12 readings in the 13 Dec recording (mean miss 0.3) and its day split; sleep now sits a little above 0 as WHOOP's does. |

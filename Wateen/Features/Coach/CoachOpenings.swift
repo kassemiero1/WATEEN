@@ -106,7 +106,7 @@ final class CoachOpenings: ObservableObject {
     static func key(_ opening: CoachOpening, page: CoachPage, past: PastDay?) -> String {
         switch opening {
         case .page:
-            return "coach.opening.v2.\(page.rawValue).\(Fmt.calendar.startOfDay(for: .now).timeIntervalSince1970)"
+            return "coach.opening.v3.\(page.rawValue).\(Fmt.calendar.startOfDay(for: .now).timeIntervalSince1970)"
                 + (past.map { ".day\($0.label.timeIntervalSince1970)" } ?? "")
         case .outlook: return "outlook.v2.today.\(Int(BandInsights.shared.dayLabel.timeIntervalSince1970))"
         case .review: return "outlook.v2.review.\(Int((past?.label ?? .now).timeIntervalSince1970))"
@@ -154,6 +154,9 @@ final class CoachOpenings: ObservableObject {
         case .page:
             // The bar shows the first words, so they must say something real at once.
             let opener = "Start with one fitting emoji\(name), then go straight to what stands out."
+            let avoid = page.offTopic.map {
+                "Don't open with or dwell on other pages' numbers (" + $0 + "); mention one only in passing if it clearly explains this page's numbers. "
+            } ?? ""
             return past != nil ? """
             The person opened the \(page.title) page of an earlier day (in your instructions), not today, \
             so focus on that day's \(page.title.lowercased()). Reply in \(lang). Write a short, warm analysis \
@@ -162,8 +165,10 @@ final class CoachOpenings: ObservableObject {
             Then, on separate lines, give two short answers they might tap, each as [reply: text], \
             written as the person speaking.
             """ : """
-            The person opened the \(page.title) page, so focus on \(page.focus). Reply in \(lang). \
-            Write a short, warm analysis (two to four sentences) of their numbers for this today, with key numbers in **bold**, \
+            The person opened the \(page.title) page, so talk only about \(page.focus). \
+            \(avoid)\
+            Reply in \(lang). \
+            Write a short, warm analysis (two to four sentences) of their \(page.title.lowercased()) numbers for today, with key numbers in **bold**, \
             tied to their main goal if your memory has one. \(opener) End with one short follow-up question. \
             Then, on separate lines, give two short answers they might tap, each as [reply: text], \
             written as the person speaking.

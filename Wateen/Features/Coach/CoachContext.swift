@@ -29,8 +29,13 @@ enum CoachContext {
             out.append("Baseline: still learning (\(i.calibrationNightsLeft) more nights needed), so there is no recovery score yet.")
         }
         if let rec = i.recovery {
-            out.append("Recovery today: \(rec.score)% (estimate; HRV z \(String(format: "%.1f", rec.hrvZ)), resting HR z \(String(format: "%.1f", rec.rhrZ))).")
+            // In words, not statistics: the person never sees z-scores.
+            func vsUsual(_ z: Double, _ what: String, higherIsGood: Bool) -> String {
+                abs(z) < 1 ? "\(what) within your usual range" : (z > 0) == higherIsGood ? "\(what) better than usual" : "\(what) worse than usual"
+            }
+            out.append("Recovery today: \(rec.score)% (estimate; \(vsUsual(rec.hrvZ, "HRV", higherIsGood: true)), \(vsUsual(rec.rhrZ, "resting HR", higherIsGood: false))).")
         }
+        out += stressLines()
         if let s = i.strain {
             out.append("Strain today so far: \(String(format: "%.1f", s.strain)) of 21 (estimate), zone minutes \(s.zoneMinutes.map { String(Int($0)) }.joined(separator: "/")).")
         }
@@ -44,6 +49,28 @@ enum CoachContext {
         if band.isPaired, case .locked = band.lock {
             out.append("The band's firmware is holding back history, so only live heart rate is recorded right now.")
         }
+        return out
+    }
+
+    /// Today's stress (0-3, estimate), for the Stress page and questions about it.
+    @MainActor static func stressLines(now: Date = .now) -> [String] {
+        guard let d = BandInsights.shared.stress, let latest = d.latest, let v = latest.value else { return [] }
+        let scored = d.points.filter { $0.value != nil }
+        var out = ["Stress today (0-3 scale, estimate; low under 1, medium 1-2, high 2 or more): now \(String(format: "%.1f", v)) at \(latest.readAt(now: now).wTime)"
+            + (d.average.map { ", day average \(String(format: "%.1f", $0))" } ?? "")
+            + ", time in low \((d.lowMinutes / 60).hoursMinutes), medium \((d.mediumMinutes / 60).hoursMinutes), high \((d.highMinutes / 60).hoursMinutes)."]
+        if let peak = scored.max(by: { ($0.value ?? 0) < ($1.value ?? 0) }), let p = peak.value {
+            out.append("Today's stress peak: \(String(format: "%.1f", p)) at \(peak.readAt(now: now).wTime)\(peak.active ? " (while moving or exercising)" : "").")
+        }
+        // The last few hours, in half-hour steps, so Coach can say what changed and when.
+        let since = now.addingTimeInterval(-4 * 3600)
+        let recent = Dictionary(grouping: scored.filter { $0.time >= since }) { Int($0.time.timeIntervalSince1970 / 1800) }
+            .sorted { $0.key < $1.key }
+            .compactMap { _, ps -> String? in
+                guard let first = ps.first, let avg = Stats.mean(ps.compactMap(\.value)) else { return nil }
+                return "\(first.time.wTime) \(String(format: "%.1f", avg))\(ps.contains(where: \.active) ? " (moving)" : "")"
+            }
+        if !recent.isEmpty { out.append("Stress over the last 4 hours, half-hour averages: " + recent.joined(separator: ", ") + ".") }
         return out
     }
 
@@ -106,6 +133,7 @@ enum CoachContext {
         - Use only the facts below. Never invent numbers. If something needs band data that doesn't exist yet, say so plainly.
         - Mark claims: (measured) for logged numbers, (estimate) for model guesses like caffeine, (pattern) for something seen repeating. Patterns are likely related, not proven.
         - Be brief: a few short sentences or a short list. No headings. Metric units.
+        - Plain words: never write statistics such as z-scores, standard deviations or p-values; say "within your usual range", "higher than usual" and the like.
         - You are not a doctor. For symptoms or anything worrying, suggest seeing one.
         \(languageRules)
 

@@ -4,16 +4,19 @@ import Foundation
 //
 // Wateen's own open method. Every minute, over the 5 minutes before it
 // (WHOOP's line has a reading every minute; 13 Dec 2026 recording):
-//   A = heart rate above your resting heart rate, in steps of 15 bpm
-//   B = drop of ln RMSSD below your sleeping baseline, in steps of 0.5
-//       (0.5 on the log scale is about 40 % lower RMSSD)
-//   stress = min(3, 0.75 A + 0.75 B)
+//   A = heart rate above your resting heart rate, in steps of 21 bpm
+//       (times 0.8 while you move: exercise raises heart rate on purpose)
+//   B = how far ln RMSSD sits below your usual AWAKE level, in steps of 0.5;
+//       the awake level is your sleeping baseline minus 0.5 (HRV is lower
+//       awake than asleep for everyone, so that alone is not stress)
+//   stress = min(3, A + 0.5 B)
 // Direction from the literature (stress raises HR and lowers HRV: Kim et al.
-// 2018); the scaling is Wateen's choice, so this is an estimate, not a
-// validated scale. Every window with heart rate is scored, moving or not, as
-// WHOOP's line runs through the whole day (13 Dec 2026: its line peaked near 3
-// during the 12:52 walk, where Wateen showed a gap); moving windows are marked
-// active so alerts and notices can leave them out.
+// 2018); the scaling is Wateen's, fitted on 14 Dec 2026 to WHOOP's readings
+// in Mazen's 13 Dec recording (12 points, mean miss 0.3) and its day split
+// (about half low, 40 % medium, 9 % high). The first version compared awake
+// HRV with sleeping HRV and read high most of the day (14 Dec: 2:26 high
+// against WHOOP's 1:19). Every minute with heart rate is scored, moving or
+// not; moving minutes are marked active so alerts and notices can leave them out.
 // Bands: 0-0.9 low, 1-1.9 medium, 2-3 high.
 
 public struct StressPoint: Hashable, Sendable, Identifiable {
@@ -49,10 +52,16 @@ public enum StressMonitor {
     public enum Level: String, Sendable { case low, medium, high }
     public static func level(_ v: Double) -> Level { v >= 2 ? .high : v >= 1 ? .medium : .low }
 
-    public static func value(hr: Double, rmssd: Double?, restingHR: Double, baselineLnRMSSD: Double) -> Double {
-        let a = max(0, hr - restingHR) / 15
-        let b = rmssd.map { max(0, baselineLnRMSSD - log(max(1, $0))) / 0.5 } ?? a
-        return min(3, 0.75 * a + 0.75 * b)
+    /// Heart rate this far above resting is one point.
+    public static let hrStep = 21.0
+    /// Awake HRV sits about this much (ln RMSSD) below the sleeping baseline without any stress.
+    public static let awakeAllowance = 0.5
+
+    public static func value(hr: Double, rmssd: Double?, restingHR: Double, baselineLnRMSSD: Double, moving: Bool = false) -> Double {
+        let a = max(0, hr - restingHR) / hrStep * (moving ? 0.8 : 1)
+        // Without beat-to-beat data, heart rate alone.
+        let b = rmssd.map { max(0, baselineLnRMSSD - awakeAllowance - log(max(1, $0))) / 0.5 } ?? 0
+        return min(3, a + 0.5 * b)
     }
 
     /// Points for every minute with data in `epochs` (skip sleep: pass waking epochs only).
@@ -70,7 +79,7 @@ public enum StressMonitor {
             let moving = g.contains { ($0.movement ?? 0) > SleepAnalyzer.movementThreshold * 3 } || g.map(\.steps).reduce(0, +) > 30
             let hrs = g.compactMap(\.bpm)
             guard hrs.count >= 4, let hr = Stats.mean(hrs) else { return StressPoint(time: t, value: nil, active: moving) }
-            let v = value(hr: hr, rmssd: HRV.rmssd(g.flatMap(\.rr)), restingHR: restingHR, baselineLnRMSSD: baselineLnRMSSD)
+            let v = value(hr: hr, rmssd: HRV.rmssd(g.flatMap(\.rr)), restingHR: restingHR, baselineLnRMSSD: baselineLnRMSSD, moving: moving)
             return StressPoint(time: t, value: (v * 10).rounded() / 10, active: moving)
         }
         return StressDay(points: points)

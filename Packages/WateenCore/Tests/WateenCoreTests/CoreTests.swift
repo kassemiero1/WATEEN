@@ -586,6 +586,15 @@ final class StressTests: XCTestCase {
         let high = StressMonitor.value(hr: 90, rmssd: 20, restingHR: 60, baselineLnRMSSD: base)
         XCTAssertEqual(StressMonitor.level(high), .high)
         XCTAssertLessThanOrEqual(StressMonitor.value(hr: 180, rmssd: 5, restingHR: 60, baselineLnRMSSD: base), 3)
+        // Sitting at an everyday awake heart rate and HRV is low-to-medium, not high (14 Dec: the
+        // first version read high most of the day).
+        let sitting = StressMonitor.value(hr: 78, rmssd: 33, restingHR: 60, baselineLnRMSSD: base)
+        XCTAssertLessThan(sitting, 1.2)
+        // No beat-to-beat data: heart rate alone, not counted twice.
+        XCTAssertEqual(StressMonitor.value(hr: 81, rmssd: nil, restingHR: 60, baselineLnRMSSD: base), 1, accuracy: 0.01)
+        // Exercise raises heart rate on purpose: a walk reads lower than the same heart rate sitting.
+        XCTAssertLessThan(StressMonitor.value(hr: 120, rmssd: nil, restingHR: 60, baselineLnRMSSD: base, moving: true),
+                          StressMonitor.value(hr: 120, rmssd: nil, restingHR: 60, baselineLnRMSSD: base))
     }
 
     func testActiveWindows() {
