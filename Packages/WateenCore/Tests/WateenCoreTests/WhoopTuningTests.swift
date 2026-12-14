@@ -4,6 +4,26 @@ import XCTest
 final class WhoopTuningTests: XCTestCase {
     let t0 = Date(timeIntervalSince1970: 1_800_000_000)
 
+    /// Mazen's 10 nights with both (2-13 Dec 2026): Whoop's breathing rate vs the band's.
+    func testBreathingOffsetIsTheMedianGap() {
+        let band = [17.86, 18.08, 18.22, 18.0, 18.0, 17.41, 17.66, 16.62, 17.41, 17.11]
+        let whoop = [18.3, 18.6, 18.5, 18.6, 18.5, 17.5, 17.6, 17.1, 17.9, 17.4]
+        XCTAssertEqual(WhoopTuningFit.breathingOffset(band: band, whoop: whoop)!, 0.45, accuracy: 1e-9)
+        XCTAssertEqual(WhoopTuning.standard.breathingOffset, 0.45, accuracy: 1e-9)
+        // Too few nights: none fitted, the standard stays.
+        XCTAssertNil(WhoopTuningFit.breathingOffset(band: [17, 17], whoop: [18, 18]))
+        // Kept within ±1.5.
+        XCTAssertEqual(WhoopTuningFit.breathingOffset(band: [10, 10, 10], whoop: [18, 18, 18])!, 1.5, accuracy: 1e-9)
+        var c = WhoopTuning.standard
+        c.breathingFit = 0.3
+        XCTAssertEqual(c.breathingOffset, 0.3, accuracy: 1e-9)
+        // A tuning saved before the breathing fit still loads, with the standard offset.
+        var old = try! JSONSerialization.jsonObject(with: JSONEncoder().encode(WhoopTuning.standard)) as! [String: Any]
+        old["breathingFit"] = nil; old["breathingPairs"] = nil
+        let back = try! JSONDecoder().decode(WhoopTuning.self, from: JSONSerialization.data(withJSONObject: old))
+        XCTAssertEqual(back.breathingOffset, 0.45, accuracy: 1e-9)
+    }
+
     func testStandardIsTheDecemberFit() {
         let s = WhoopTuning.standard
         // The 12 Dec 2026 fit: strain 2.7 ln(1 + TRIMP/2), sleep 0.55 / 0.30 / 0.15, recovery 0.30 / 0.30 / 0.50 / 0.30.

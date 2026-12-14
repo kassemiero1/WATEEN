@@ -7,7 +7,8 @@ import WateenCore
 /// Demo mode always uses the standard numbers.
 enum WhoopTuningStore {
     /// Bump when the fitting changes, so every phone tunes again.
-    static let method = 3
+    /// 4 (14 Dec 2026): breathing offset fitted; day strain back to Wateen's own, so saved days are worked out again.
+    static let method = 4
     private static let key = "calibration.v2"
     private static let importSeenKey = "calibration.v2.import"
     private static let daysKey = "calibration.v2.days"
@@ -34,6 +35,9 @@ enum WhoopTuningStore {
             if d.string(forKey: importSeenKey) != seen {
                 var c = WhoopTuningFit.fit(days: imp.days, naps: imp.naps ?? [], strain: strainPoints(imp, age: age, female: female))
                 c.fittedAt = .now
+                let pairs = breathingPairs(imp)
+                c.breathingFit = WhoopTuningFit.breathingOffset(band: pairs.map(\.band), whoop: pairs.map(\.whoop))
+                c.breathingPairs = c.breathingFit == nil ? nil : pairs.count
                 if let data = try? JSONEncoder().encode(c) { d.set(data, forKey: key) }
                 WhoopTuning.current = c
                 // The baseline sleep need is Whoop's for this person, as Whoop sets its own.
@@ -77,6 +81,18 @@ enum WhoopTuningStore {
         }
         d.set(stamp, forKey: daysKey)
         return changed
+    }
+
+    /// The band's breathing rate next to Whoop's for the same night (woke within an hour
+    /// of each other), last 90 days.
+    static func breathingPairs(_ imp: WhoopImport) -> [(band: Double, whoop: Double)] {
+        let recent = Date.now.addingTimeInterval(-90 * 86400)
+        return BandStore.shared.nights().compactMap { n in
+            guard !n.isImported, n.outOfBed > recent, let band = n.respiratoryRate,
+                  let whoop = imp.days.first(where: { d in d.wakeOnset.map { abs($0.timeIntervalSince(n.outOfBed)) < 3600 } ?? false })?.respiratoryRate
+            else { return nil }
+            return (band, whoop)
+        }
     }
 
     /// Whoop's day strain (each full cycle) and activity strain next to the band's TRIMP

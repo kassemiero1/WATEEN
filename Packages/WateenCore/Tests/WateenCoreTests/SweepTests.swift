@@ -48,6 +48,23 @@ final class SweepTests: XCTestCase {
         XCTAssertEqual(board.winner?.info.id, "hrv.wateen.1")
     }
 
+    /// Day strain is never switched by the scoreboard (14 Dec 2026): a closer version
+    /// is still listed, but Wateen's own stays in use unless picked by hand.
+    func testStrainStaysWateensOwnUnlessPicked() {
+        func score(_ id: String, _ miss: Double) -> VersionScore {
+            var v = VersionScore(info: MethodInfo(id: id, name: id, version: "1", note: ""), pairs: 20, miss: miss, bias: miss, kappa: nil)
+            v.missSE = 0.05
+            return v
+        }
+        let board = MetricBoard(metric: .strain, versions: [score("strain.wateen.1", 1.9), score("strain.sweep.edwardsmax", 0.9)], nights: [])
+        XCTAssertEqual(board.winner?.info.id, "strain.sweep.edwardsmax")
+        XCTAssertEqual(board.inUse(manual: nil)?.id, "strain.wateen.1")
+        XCTAssertEqual(board.inUse(manual: "strain.sweep.edwardsmax")?.id, "strain.sweep.edwardsmax")
+        // Other metrics still follow the scoreboard.
+        let hrv = MetricBoard(metric: .hrv, versions: [score("hrv.wateen.1", 1.9), score("hrv.sweep.x", 0.9)], nights: [])
+        XCTAssertEqual(hrv.inUse(manual: nil)?.id, "hrv.sweep.x")
+    }
+
     func testScoresExportHasHeaderAndRows() {
         let day: Date = Date(timeIntervalSince1970: 1_800_000_000)
         let rows: [NightValues] = [NightValues(day: day, reference: 55, values: ["hrv.wateen.1": 57])]

@@ -17,11 +17,23 @@ struct Vital: Identifiable {
     var id: String { metric.rawValue }
 
     enum Status { case inRange, above, below, calibrating, none }
+    /// Compared as shown (whole numbers; tenths for breathing and skin temperature),
+    /// so a reading never shows as the range's own edge and is still called outside it.
     var status: Status {
         guard let latest else { return .none }
         guard let low, let high else { return .calibrating }
-        return latest > high ? .above : latest < low ? .below : .inRange
+        let v = shown(latest)
+        return v > shown(high) ? .above : v < shown(low) ? .below : .inRange
     }
+
+    private func shown(_ x: Double) -> Double {
+        metric == .respiratoryRate || metric == .skinTemp ? (x * 10).rounded() / 10 : x.rounded()
+    }
+
+    /// Skin temperature's range is widened by this on each side (°C). WHOOP measures it
+    /// from a longer history than the band has, which put WHOOP's range about 0.15 °C
+    /// above Wateen's (14 Dec 2026: WHOOP -0.1 to +0.4, Wateen to +0.3, both read +0.4).
+    static let skinTempMargin = 0.15
 
     /// Higher is the worse side for resting heart rate, breathing and skin temperature; lower for HRV.
     var worseIsHigh: Bool { metric != .hrv }
@@ -44,7 +56,8 @@ struct Vital: Identifiable {
             return Vital(metric: m, latest: latest, low: nil, high: nil, measured: measured)
         }
         let spread = max(2 * sd, m == .skinTemp ? 0.3 : m == .respiratoryRate ? 0.8 : 0)
-        return Vital(metric: m, latest: latest, low: lo, high: hi, wideLow: mean - spread, wideHigh: mean + spread, measured: measured)
+        let margin = m == .skinTemp ? skinTempMargin : 0
+        return Vital(metric: m, latest: latest, low: lo - margin, high: hi + margin, wideLow: mean - spread, wideHigh: mean + spread, measured: measured)
     }
 }
 

@@ -191,9 +191,15 @@ public struct MetricBoard: Hashable, Sendable, Identifiable {
             .min { ($0.complexity, $0.miss!, $0.info.id) < ($1.complexity, $1.miss!, $1.info.id) }
     }
 
+    /// Metrics the scoreboard never switches by itself: only a manual choice changes them.
+    /// Day strain stays Wateen's own (14 Dec 2026, approved by Mazen): the auto-picked
+    /// Edwards version read 1.9 high on full days against Whoop, Wateen's own 0.9.
+    public static let manualOnly: Set<BakeoffMetric> = [.strain]
+
     /// The version in use: a manual choice, else the winner, else Wateen's own.
     public func inUse(manual: String?) -> MethodInfo? {
         if let m = manual, let v = versions.first(where: { $0.info.id == m }) { return v.info }
+        if Self.manualOnly.contains(metric) { return versions.first?.info }
         return winner?.info ?? versions.first?.info
     }
 }

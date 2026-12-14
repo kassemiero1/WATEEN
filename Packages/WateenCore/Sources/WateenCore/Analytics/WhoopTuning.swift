@@ -28,6 +28,10 @@ public struct WhoopTuning: Codable, Sendable, Equatable {
     public var wHours = 0.55, wRegularity = 0.30, wEfficiency = 0.15
     /// Baseline sleep need fitted from the export, in hours (nil: not fitted).
     public var sleepBaseHours: Double?
+    /// Whoop's breathing rate minus the band's on the same nights, the median (nil: not
+    /// fitted, the standard is used), and how many nights it came from.
+    public var breathingFit: Double?
+    public var breathingPairs: Int?
 
     /// How many Whoop days or activities each part was fitted on (0: standard values).
     public var strainPoints = 0, recoveryPoints = 0, sleepPoints = 0, needPoints = 0
@@ -54,6 +58,13 @@ public struct WhoopTuning: Codable, Sendable, Equatable {
         get { lock.lock(); defer { lock.unlock() }; return active }
         set { lock.lock(); active = newValue; lock.unlock() }
     }
+
+    /// The band reads breathing rate lower than Whoop: on Mazen's 10 nights with both
+    /// (2-13 Dec 2026) by 0.46 a minute (median; 8 of 10 nights 0.3-0.6). Added to
+    /// what Wateen shows (14 Dec 2026, approved by Mazen). Recovery keeps the band's own
+    /// numbers: with the shift it matched Whoop's recovery less well (see ALGORITHM_CHANGES).
+    public static let standardBreathingOffset = 0.45
+    public var breathingOffset: Double { breathingFit ?? Self.standardBreathingOffset }
 
     // MARK: The formulas
 
@@ -97,6 +108,16 @@ public enum WhoopTuningFit {
     }
 
     static func mean(_ x: [Double]) -> Double { x.isEmpty ? 0 : x.reduce(0, +) / Double(x.count) }
+
+    /// Whoop's breathing rate minus the band's for the same nights: the median, to 0.05,
+    /// within ±1.5. nil under 3 nights (the standard offset stays).
+    public static func breathingOffset(band: [Double], whoop: [Double]) -> Double? {
+        let gaps = zip(band, whoop).map { $1 - $0 }.filter(\.isFinite).sorted()
+        guard gaps.count >= 3 else { return nil }
+        let mid = gaps.count / 2
+        let median = gaps.count % 2 == 1 ? gaps[mid] : (gaps[mid - 1] + gaps[mid]) / 2
+        return min(1.5, max(-1.5, (median * 20).rounded() / 20))
+    }
 
     // Strain: a grid over k and c, at least 6 points.
     static func fitStrain(_ pts: [StrainPoint], into c: inout WhoopTuning) {

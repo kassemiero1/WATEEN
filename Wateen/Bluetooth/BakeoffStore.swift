@@ -23,7 +23,12 @@ enum BakeoffStore {
 
     /// What the live analytics use. Written after each scoreboard run.
     static var choice: BakeoffChoice {
-        get { d.data(forKey: prefix + "choice").flatMap { try? JSONDecoder().decode(BakeoffChoice.self, from: $0) } ?? BakeoffChoice() }
+        get {
+            var c = d.data(forKey: prefix + "choice").flatMap { try? JSONDecoder().decode(BakeoffChoice.self, from: $0) } ?? BakeoffChoice()
+            // A pick saved (or locked in) before a metric became manual-only gives way to Wateen's own.
+            for m in MetricBoard.manualOnly where manual(m) == nil { c.ids[m] = nil; c.cal[m] = nil; c.blend[m] = nil }
+            return c
+        }
         set { d.set(try? JSONEncoder().encode(newValue), forKey: prefix + "choice") }
     }
 

@@ -29,7 +29,7 @@ enum SleepShare {
         lines.append("In bed \(clock.string(from: n.inBed)) to \(clock.string(from: n.outOfBed)), fell asleep \(clock.string(from: n.fellAsleep))")
         lines.append("Asleep \(hm(n.asleepMinutes)), efficiency \(num(n.efficiency * 100)) %, wake-ups \(n.wakeups)")
         lines.append("Light \(hm(n.minutes[.light] ?? 0)), deep \(hm(n.minutes[.deep] ?? 0)), REM \(hm(n.minutes[.rem] ?? 0)), awake \(hm(n.minutes[.awake] ?? 0))")
-        lines.append("Resting HR \(num(n.restingHR)) bpm, HRV \(num(n.rmssd)) ms, breathing \(num(n.respiratoryRate ?? i.respiratoryRate, 1)) /min")
+        lines.append("Resting HR \(num(n.restingHR)) bpm, HRV \(num(n.rmssd)) ms, breathing \(num(n.respiratoryRate.map { n.isImported ? $0 : RespStore.shown($0) } ?? i.respiratoryRate, 1)) /min")
         if let s = SleepNumbers.score(i), let score = s.score {
             lines.append("Sleep performance \(score) % (hours vs need \(num(s.hours)) %, consistency \(num(s.regularity)) %, efficiency \(num(s.efficiency)) %)")
         }

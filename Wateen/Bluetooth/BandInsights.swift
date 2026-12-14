@@ -168,7 +168,8 @@ final class BandInsights: ObservableObject {
                 put(\.monthNights, result.month)
                 put(\.cycleMatched, result.cycleMatched)
                 put(\.workouts, result.workouts)
-                put(\.respiratoryRate, result.resp)
+                // Shown on Whoop's scale; saved as the band read it (RespStore.all shifts it).
+                put(\.respiratoryRate, result.resp.map(RespStore.shown))
                 if let r = result.resp, let n = result.night { RespStore.save(r, on: n.outOfBed) }
                 if !self.recoveryHistory.elementsEqual(result.recoveries, by: { $0.day == $1.day && $0.score == $1.score }) {
                     self.recoveryHistory = result.recoveries
@@ -343,11 +344,21 @@ extension Double {
 enum RespStore {
     private static var key: String { DemoMode.isOn ? "vitals.resp.demo" : "vitals.resp" }
 
+    /// Each night's breathing rate as shown, on Whoop's scale (see `shown`).
     static func all() -> [Date: Double] {
         let raw = UserDefaults.standard.dictionary(forKey: key) as? [String: Double] ?? [:]
+        let offset = self.offset
         var out: [Date: Double] = [:]
-        for (k, v) in raw { if let t = Double(k) { out[Date(timeIntervalSince1970: t)] = v } }
+        for (k, v) in raw { if let t = Double(k) { out[Date(timeIntervalSince1970: t)] = v + offset } }
         return out
+    }
+
+    /// The band's breathing rate on Whoop's scale (see WhoopTuning.breathingOffset). Nothing
+    /// is added when the version in use is already calibrated to Whoop in the Lab.
+    static func shown(_ band: Double) -> Double { band + offset }
+
+    private static var offset: Double {
+        BakeoffStore.choice.ids[.respiratoryRate]?.hasSuffix(Calibration.suffix) == true ? 0 : WhoopTuning.current.breathingOffset
     }
 
     static func save(_ value: Double, on day: Date) {

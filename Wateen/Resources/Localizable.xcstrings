@@ -433,11 +433,23 @@
       }
     },
     "Automatic (closest to Whoop)": {
+      "extractionState": "manual",
       "localizations": {
         "ar": {
           "stringUnit": {
             "state": "translated",
             "value": "تلقائي (الأقرب لـ Whoop)"
+          }
+        }
+      }
+    },
+    "Automatic (Wateen's own)": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تلقائي (طريقة وتين)"
           }
         }
       }
@@ -7336,6 +7348,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "نزل تحت %lld ملغ، يعني ما بيأثر على نومك."
+          }
+        }
+      }
+    },
+    "Automatic keeps Wateen's own, tuned to your Whoop numbers. Pick a version to use it instead.": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "التلقائي يخلي طريقة وتين، مضبوطة على أرقام Whoop حقتك. اختر إصدار إذا تبي تستخدمه بدالها."
           }
         }
       }
