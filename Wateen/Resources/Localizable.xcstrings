@@ -732,6 +732,16 @@
         }
       }
     },
+    "Calculating": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "جاري الحساب"
+          }
+        }
+      }
+    },
     "Calories": {
       "localizations": {
         "ar": {

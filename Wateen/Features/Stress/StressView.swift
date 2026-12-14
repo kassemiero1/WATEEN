@@ -201,8 +201,11 @@ struct StressView: View {
             VStack(alignment: .leading, spacing: 0) {
                 dayBar.frame(maxWidth: .infinity).padding(.top, 2)
 
-                StressDial(value: value, caption: caption, personal: personal)
-                    .frame(maxWidth: .infinity).padding(.top, 22)
+                // Today's dial says "Calculating" while the band is sending data but the newest reading isn't in yet (WHOOP).
+                StressCalculating(latest: latest?.readAt(), active: dayOffset == 0 && picked == nil && insights.baseline.lnRMSSD != nil) { calculating in
+                    StressDial(value: calculating ? nil : value, caption: calculating ? nil : caption, personal: personal, calculating: calculating)
+                }
+                .frame(maxWidth: .infinity).padding(.top, 22)
 
                 if insights.baseline.lnRMSSD == nil {
                     PendingNote(text: insights.calibrationNightsLeft > 0
@@ -373,10 +376,34 @@ private struct StressSettingsButton: ViewModifier {
 /// under the middle, blue through green to orange, a short white needle fading inward at
 /// the value, the number large in the middle with its level and time under it, and 0.0
 /// and 3.0 under the ends.
+/// Works out whether today's newest reading is still on its way: the band is sending heart
+/// rate (or its history) but the latest reading is over 6 minutes old. Only this small view
+/// follows the band, so the chart below doesn't redraw with every heartbeat.
+private struct StressCalculating<Content: View>: View {
+    let latest: Date?
+    let active: Bool
+    @ViewBuilder let content: (Bool) -> Content
+    @ObservedObject private var band = BandHub.ble
+
+    var body: some View {
+        TimelineView(.periodic(from: .now, by: 30)) { ctx in content(on(ctx.date)) }
+    }
+
+    private func on(_ now: Date) -> Bool {
+        guard active, latest.map({ now.timeIntervalSince($0) > 6 * 60 }) ?? true else { return false }
+        if case .syncing = band.sync { return true }
+        return band.liveAt.map { now.timeIntervalSince($0) < 120 } ?? false
+    }
+}
+
 private struct StressDial: View {
     let value: Double?
     let caption: String?
     let personal: String?
+    /// WHOOP's "Calculating": the mark breathing in the middle, no needle.
+    var calculating = false
+    @State private var breathe = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     // Measured on WHOOP's dial (screenshot 13 Dec, 10:14 PM, 3x): a 220° arc whose band is a
     // thin bright rim on the outside with a dim shade of the same colour inside it, round
@@ -426,19 +453,32 @@ private struct StressDial: View {
                 Circle().fill(low).frame(width: rim, height: rim).position(at(rimR, s))
                 Circle().fill(high).frame(width: rim, height: rim).position(at(rimR, e))
             }
-            .opacity(value == nil ? 0.35 : 1)
+            .opacity(value == nil && !calculating ? 0.35 : 1)
             if let value {
                 needle(at: Self.start + Self.sweep * min(3, max(0, value)) / 3)
                     .frame(width: w, height: w)
                     .position(x: cx, y: cy)
                     .animation(.easeInOut(duration: 0.4), value: value)
             }
-            Text(value.map { Fmt.decimal($0) } ?? "—").font(.wNum(50, .bold)).monospacedDigit()
-                .foregroundStyle(value == nil ? Palette.textTertiary : Palette.textPrimary)
-                .position(x: cx, y: cy - 21)
-            Text(tr(value.map { StressGauge.word(StressMonitor.level($0)) } ?? "No reading yet"))
-                .homeCaps(13, color: value.map { StressColors.of($0) } ?? Palette.textSecondary)
-                .position(x: cx, y: cy + 25)
+            if calculating {
+                WateenMarkView(size: 34, ring: false)
+                    .foregroundStyle(Palette.textSecondary)
+                    .opacity(breathe ? 0.9 : 0.35)
+                    .position(x: cx, y: cy - 30)
+                    .onAppear {
+                        guard !reduceMotion else { breathe = true; return }
+                        withAnimation(.easeInOut(duration: 1.1).repeatForever(autoreverses: true)) { breathe = true }
+                    }
+                Text("Calculating").homeCaps(14, color: Palette.textPrimary)
+                    .position(x: cx, y: cy + 4)
+            } else {
+                Text(value.map { Fmt.decimal($0) } ?? "—").font(.wNum(50, .bold)).monospacedDigit()
+                    .foregroundStyle(value == nil ? Palette.textTertiary : Palette.textPrimary)
+                    .position(x: cx, y: cy - 21)
+                Text(tr(value.map { StressGauge.word(StressMonitor.level($0)) } ?? "No reading yet"))
+                    .homeCaps(13, color: value.map { StressColors.of($0) } ?? Palette.textSecondary)
+                    .position(x: cx, y: cy + 25)
+            }
             if let caption {
                 Text(caption).font(.w(12)).monospacedDigit()
                     .foregroundStyle(Color(light: 0x6B7177, dark: 0x9DA1A4))
@@ -455,7 +495,8 @@ private struct StressDial: View {
         .overlay(alignment: .topTrailing) { InfoButton(id: .stress, personal: personal).offset(x: 22, y: 4) }
         .accessibilityElement(children: .contain)
         .accessibilityLabel(tr("Stress"))
-        .accessibilityValue(value.map { Fmt.decimal($0) + "، " + tr(StressGauge.word(StressMonitor.level($0))) } ?? tr("No reading yet"))
+        .accessibilityValue(calculating ? tr("Calculating")
+                            : value.map { Fmt.decimal($0) + "، " + tr(StressGauge.word(StressMonitor.level($0))) } ?? tr("No reading yet"))
     }
 
     /// One stroke of the arc, square-ended (the round ends are drawn as dots, so each takes

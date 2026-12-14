@@ -4,7 +4,7 @@ import Charts
 // WHOOP's way through a chart (screen recording, 13 Dec 2026): press on the chart, then slide
 // a finger along it. A dashed line and a dot follow the finger, the rest of the line dims,
 // and the reading for that moment shows. Let go and it goes back to the latest.
-// A short hold comes first, so a quick swipe still scrolls the page.
+// A very short hold comes first, so a quick swipe still scrolls the page.
 
 extension View {
     /// Press, then slide: `x` follows the finger (in this view's space), nil once you let go.
@@ -31,7 +31,8 @@ struct ScrubGesture: ViewModifier {
         content
             .contentShape(Rectangle())
             .gesture(
-                LongPressGesture(minimumDuration: 0.15, maximumDistance: 14)
+                // A very short hold (WHOOP's starts almost on touch); a quick swipe still scrolls.
+                LongPressGesture(minimumDuration: 0.07, maximumDistance: 10)
                     .sequenced(before: DragGesture(minimumDistance: 0))
                     .onChanged { v in
                         guard case .second(true, let drag?) = v else { return }
