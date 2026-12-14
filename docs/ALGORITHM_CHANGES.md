@@ -130,3 +130,9 @@ Added on top:
 | What | Change | Why |
 |---|---|---|
 | Stress | Heart rate counts one point per 21 bpm above resting (0.8 of that while moving); HRV counts only where it sits below your usual *awake* level (sleeping baseline minus 0.5 on the log scale), at half weight; no beat-to-beat data means heart rate alone (it used to count heart rate twice). | Awake HRV is always lower than sleeping HRV, so comparing them read high most of the day (14 Dec: Wateen 2:26 high, 1:29 medium; WHOOP 1:19 high, 3:00 medium). Fitted to WHOOP's 12 readings in the 13 Dec recording (mean miss 0.3) and its day split; sleep now sits a little above 0 as WHOOP's does. |
+
+## 14 Dec 2026 (later): stress fitted to WHOOP minute by minute
+
+| What | Change | Why |
+|---|---|---|
+| Stress | Every minute, over the 5 minutes before it: 0.5 + (heart rate − resting) / 30 + (usual ln RMSSD − ln RMSSD now); without beat-to-beat data 0.5 + (heart rate − resting) / 33; kept between 0 and 3. One formula asleep, awake, still or moving (no lower reading while moving, no awake allowance). | WHOOP's stress values were read off Mazen's two screen recordings of its stress line, every minute the finger passed (about 1,000 readings, 13 Dec 01:46 to 14 Dec 11:34; the two recordings agree exactly where they overlap). Fitted on 13 Dec (630 minutes), checked on 14 Dec, which the fit never saw (153 minutes). Typical miss per minute: 0.59 before, 0.21 now on 14 Dec (0.42 to 0.19 on 13 Dec). The minute's level matched WHOOP 59 % of the time before and 80 % now. Time in each level, 13 Dec: WHOOP 10:44 low / 10:05 medium / 2:54 high; before 14:42 / 7:38 / 1:20; now 9:05 / 11:44 / 2:51. 14 Dec to 11:34: WHOOP 4:24 / 3:16 / 1:37; before 6:17 / 1:55 / 0:39; now 3:59 / 3:48 / 1:04. Tried and left out because they did not help on the unseen day: a lag, smoothing, holding the last HRV, a steps term, separate numbers while moving. |

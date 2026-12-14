@@ -4,19 +4,22 @@ import Foundation
 //
 // Wateen's own open method. Every minute, over the 5 minutes before it
 // (WHOOP's line has a reading every minute; 13 Dec 2026 recording):
-//   A = heart rate above your resting heart rate, in steps of 21 bpm
-//       (times 0.8 while you move: exercise raises heart rate on purpose)
-//   B = how far ln RMSSD sits below your usual AWAKE level, in steps of 0.5;
-//       the awake level is your sleeping baseline minus 0.5 (HRV is lower
-//       awake than asleep for everyone, so that alone is not stress)
-//   stress = min(3, A + 0.5 B)
+//   with beat-to-beat data:
+//     stress = 0.5 + (heart rate - resting heart rate) / 30
+//                  + (usual ln RMSSD - ln RMSSD now)
+//   without it (often during exercise):
+//     stress = 0.5 + (heart rate - resting heart rate) / 33
+//   kept between 0 and 3.
+// "Usual" is the sleeping baseline and resting heart rate is the usual
+// sleeping one, the same for every minute, asleep or awake, moving or not.
 // Direction from the literature (stress raises HR and lowers HRV: Kim et al.
-// 2018); the scaling is Wateen's, fitted on 14 Dec 2026 to WHOOP's readings
-// in Mazen's 13 Dec recording (12 points, mean miss 0.3) and its day split
-// (about half low, 40 % medium, 9 % high). The first version compared awake
-// HRV with sleeping HRV and read high most of the day (14 Dec: 2:26 high
-// against WHOOP's 1:19). Every minute with heart rate is scored, moving or
-// not; moving minutes are marked active so alerts and notices can leave them out.
+// 2018). The numbers are Wateen's, fitted on 14 Dec 2026 to WHOOP's own
+// minute-by-minute readings, read off Mazen's screen recordings of WHOOP's
+// stress line: fitted on 13 Dec (630 minutes), then checked on 14 Dec, which
+// the fit never saw (153 minutes): a typical miss of 0.2 a minute, against
+// 0.6 for the version before. WHOOP does not read moving minutes lower, and
+// its line runs through sleep too. Moving minutes are still marked active so
+// alerts and notices can leave them out.
 // Bands: 0-0.9 low, 1-1.9 medium, 2-3 high.
 
 public struct StressPoint: Hashable, Sendable, Identifiable {
@@ -52,16 +55,21 @@ public enum StressMonitor {
     public enum Level: String, Sendable { case low, medium, high }
     public static func level(_ v: Double) -> Level { v >= 2 ? .high : v >= 1 ? .medium : .low }
 
-    /// Heart rate this far above resting is one point.
-    public static let hrStep = 21.0
-    /// Awake HRV sits about this much (ln RMSSD) below the sleeping baseline without any stress.
-    public static let awakeAllowance = 0.5
+    /// Heart rate this far above resting adds one point (with beat-to-beat data).
+    public static let hrStep = 30.0
+    /// The same without beat-to-beat data, when heart rate is all there is.
+    public static let hrOnlyStep = 33.0
+    /// Where a minute at your resting heart rate and usual HRV sits.
+    public static let atRest = 0.5
 
-    public static func value(hr: Double, rmssd: Double?, restingHR: Double, baselineLnRMSSD: Double, moving: Bool = false) -> Double {
-        let a = max(0, hr - restingHR) / hrStep * (moving ? 0.8 : 1)
-        // Without beat-to-beat data, heart rate alone.
-        let b = rmssd.map { max(0, baselineLnRMSSD - awakeAllowance - log(max(1, $0))) / 0.5 } ?? 0
-        return min(3, a + 0.5 * b)
+    public static func value(hr: Double, rmssd: Double?, restingHR: Double, baselineLnRMSSD: Double) -> Double {
+        let v: Double
+        if let rmssd {
+            v = atRest + (hr - restingHR) / hrStep + (baselineLnRMSSD - log(max(1, rmssd)))
+        } else {
+            v = atRest + (hr - restingHR) / hrOnlyStep
+        }
+        return min(3, max(0, v))
     }
 
     /// Points for every minute with data in `epochs` (skip sleep: pass waking epochs only).
@@ -79,7 +87,7 @@ public enum StressMonitor {
             let moving = g.contains { ($0.movement ?? 0) > SleepAnalyzer.movementThreshold * 3 } || g.map(\.steps).reduce(0, +) > 30
             let hrs = g.compactMap(\.bpm)
             guard hrs.count >= 4, let hr = Stats.mean(hrs) else { return StressPoint(time: t, value: nil, active: moving) }
-            let v = value(hr: hr, rmssd: HRV.rmssd(g.flatMap(\.rr)), restingHR: restingHR, baselineLnRMSSD: baselineLnRMSSD, moving: moving)
+            let v = value(hr: hr, rmssd: HRV.rmssd(g.flatMap(\.rr)), restingHR: restingHR, baselineLnRMSSD: baselineLnRMSSD)
             return StressPoint(time: t, value: (v * 10).rounded() / 10, active: moving)
         }
         return StressDay(points: points)

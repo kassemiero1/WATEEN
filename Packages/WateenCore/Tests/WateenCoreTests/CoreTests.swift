@@ -580,21 +580,36 @@ final class SleepScoreTests: XCTestCase {
 final class StressTests: XCTestCase {
     func testScale() {
         let base = log(60.0)
-        XCTAssertEqual(StressMonitor.value(hr: 60, rmssd: 60, restingHR: 60, baselineLnRMSSD: base), 0, accuracy: 0.01)
-        let calm = StressMonitor.value(hr: 68, rmssd: 45, restingHR: 60, baselineLnRMSSD: base)
+        // At your resting heart rate and usual HRV: low, a little above 0 (as WHOOP's line sits).
+        XCTAssertEqual(StressMonitor.value(hr: 60, rmssd: 60, restingHR: 60, baselineLnRMSSD: base), 0.5, accuracy: 0.01)
+        let calm = StressMonitor.value(hr: 65, rmssd: 55, restingHR: 60, baselineLnRMSSD: base)
         XCTAssertEqual(StressMonitor.level(calm), .low)
         let high = StressMonitor.value(hr: 90, rmssd: 20, restingHR: 60, baselineLnRMSSD: base)
         XCTAssertEqual(StressMonitor.level(high), .high)
-        XCTAssertLessThanOrEqual(StressMonitor.value(hr: 180, rmssd: 5, restingHR: 60, baselineLnRMSSD: base), 3)
-        // Sitting at an everyday awake heart rate and HRV is low-to-medium, not high (14 Dec: the
-        // first version read high most of the day).
-        let sitting = StressMonitor.value(hr: 78, rmssd: 33, restingHR: 60, baselineLnRMSSD: base)
-        XCTAssertLessThan(sitting, 1.2)
-        // No beat-to-beat data: heart rate alone, not counted twice.
-        XCTAssertEqual(StressMonitor.value(hr: 81, rmssd: nil, restingHR: 60, baselineLnRMSSD: base), 1, accuracy: 0.01)
-        // Exercise raises heart rate on purpose: a walk reads lower than the same heart rate sitting.
-        XCTAssertLessThan(StressMonitor.value(hr: 120, rmssd: nil, restingHR: 60, baselineLnRMSSD: base, moving: true),
-                          StressMonitor.value(hr: 120, rmssd: nil, restingHR: 60, baselineLnRMSSD: base))
+        XCTAssertEqual(StressMonitor.value(hr: 180, rmssd: 5, restingHR: 60, baselineLnRMSSD: base), 3)
+        XCTAssertEqual(StressMonitor.value(hr: 40, rmssd: 200, restingHR: 60, baselineLnRMSSD: base), 0)
+        // No beat-to-beat data: heart rate alone, one point per 33 bpm.
+        XCTAssertEqual(StressMonitor.value(hr: 93, rmssd: nil, restingHR: 60, baselineLnRMSSD: base), 1.5, accuracy: 0.01)
+        // Lower HRV at the same heart rate reads higher.
+        XCTAssertGreaterThan(StressMonitor.value(hr: 75, rmssd: 25, restingHR: 60, baselineLnRMSSD: base),
+                             StressMonitor.value(hr: 75, rmssd: 50, restingHR: 60, baselineLnRMSSD: base))
+    }
+
+    /// Minutes from WHOOP's own stress line (Mazen's 13-14 Dec 2026 screen recordings), with his
+    /// usual resting heart rate (65) and HRV (ln RMSSD 3.98) and the band's 5-minute heart rate and RMSSD.
+    func testMatchesWhoopMinutes() {
+        let base = 3.98
+        let minutes: [(hr: Double, rmssd: Double?, whoop: Double)] = [
+            (63.6, 59.6, 0.3),   // 13 Dec 06:35, asleep
+            (70.4, 29.8, 1.1),   // 13 Dec 03:18, asleep, HRV down
+            (69.7, 38.5, 1.0),   // 14 Dec 02:47, asleep
+            (83.6, 83.3, 0.8),   // 13 Dec 20:40, moving about, HRV high
+            (88.0, nil, 1.2),    // 14 Dec 10:49, moving, no beat-to-beat data
+            (105.3, 22.4, 2.9),  // 13 Dec 23:57, evening, HRV low
+        ]
+        for m in minutes {
+            XCTAssertEqual(StressMonitor.value(hr: m.hr, rmssd: m.rmssd, restingHR: 65, baselineLnRMSSD: base), m.whoop, accuracy: 0.25)
+        }
     }
 
     func testActiveWindows() {
