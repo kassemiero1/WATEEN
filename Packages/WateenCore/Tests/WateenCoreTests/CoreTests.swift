@@ -560,8 +560,8 @@ final class SleepScoreTests: XCTestCase {
         // A nap between the nights comes off that night's need (Whoop, 14 Dec 2026):
         // night 2's need is 9 h - 1:30 nap = 7:30, 0:30 short -> 0:15.
         let n1 = night(1, bedHour: 23, hours: 6), n2 = night(2, bedHour: 23, hours: 7)
-        let nap = Nap(start: n1.outOfBed.addingTimeInterval(4 * 3600), end: n1.outOfBed.addingTimeInterval(5.5 * 3600))
-        XCTAssertEqual(SleepDebt.hours(nights: [n1, n2], needHours: 8, naps: [nap]) * 60, 15, accuracy: 0.5)
+        let between = Nap(start: n1.outOfBed.addingTimeInterval(4 * 3600), end: n1.outOfBed.addingTimeInterval(5.5 * 3600))
+        XCTAssertEqual(SleepDebt.hours(nights: [n1, n2], needHours: 8, naps: [between]) * 60, 15, accuracy: 0.5)
         // Never more than an hour under the baseline: a 3 h nap leaves a 7 h need, 0 short.
         let long = Nap(start: n1.outOfBed.addingTimeInterval(3 * 3600), end: n1.outOfBed.addingTimeInterval(6 * 3600))
         XCTAssertEqual(SleepDebt.hours(nights: [n1, n2], needHours: 8, naps: [long]), 0, accuracy: 0.001)
