@@ -16,12 +16,13 @@ import Foundation
 //                Whoop's consistency was matched within 5.2 points, 7.0
 //                without naps, and the +6 bias went away; no fitted constant).
 //   Efficiency:  asleep / in bed.
-// Score = 0.55 hours + 0.30 regularity + 0.15 efficiency (hours 0.8 and
-// efficiency 0.2 when there is no earlier night). Weights fitted to Whoop's
-// sleep performance on Mazen's nights of 4-7 Dec 2026 (76/80/53/59 %, now
-// within about 3 points; 0.5/0.25/0.25 read 4-8 points high).
-// The three weights are WhoopTuning.current's: these by default, retuned to
-// each Whoop export the person imports.
+// Score = 0.78 x min(100, hours / 0.76): Whoop's sleep % follows hours against
+// need and stops near 78 % once about three quarters of the need is slept
+// (14 Dec 2026, Mazen's 11 nights: 2.1 points from Whoop, where the earlier
+// 0.55 hours + 0.30 regularity + 0.15 efficiency was 4.1). Regularity and
+// efficiency are still shown as parts; by default they don't move the score.
+// The shape and weights are WhoopTuning.current's: these by default, retuned
+// to each Whoop export the person imports.
 
 public struct SleepScore: Sendable, Equatable {
     public let hours: Double
@@ -132,7 +133,8 @@ public enum SleepDebt {
             let strain = strainOfDay?(strainDay).map(SleepNeed.strainHours) ?? 0
             let from = prevWake ?? n.inBed.addingTimeInterval(-86400)
             let napHours = naps.filter { $0.start >= from && $0.end <= n.inBed }.map(\.minutes).reduce(0, +) / 60
-            let need = needHours + strain + debt - napHours
+            // Naps come off each night's need, never more than an hour under the baseline (as NightNeed.lessNap).
+            let need = max(needHours - 1, needHours + strain + debt - napHours)
             debt = min(maxHours, 0.5 * max(0, need - n.asleepMinutes / 60))
             prevWake = n.outOfBed
         }

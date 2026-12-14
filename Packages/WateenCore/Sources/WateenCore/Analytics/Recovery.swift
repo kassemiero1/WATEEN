@@ -226,18 +226,20 @@ public enum SleepNeed {
     /// 7:45 baseline + 0:07 strain + 2:02 debt - 1:17 naps = 8:37. To the minute,
     /// no quarter-hour rounding (Whoop shows minutes).
     public static func hours(base: Double, strain: Double?, recentNights: [SleepNight],
-                             strainOfDay: ((Date) -> Double?)? = nil) -> Double {
-        let p = parts(base: base, strain: strain, recentNights: recentNights, strainOfDay: strainOfDay)
+                             strainOfDay: ((Date) -> Double?)? = nil, naps: [Nap] = []) -> Double {
+        let p = parts(base: base, strain: strain, recentNights: recentNights, strainOfDay: strainOfDay, naps: naps)
         return ((base + p.strain + p.debt) * 60).rounded() / 60
     }
 
     /// What the need adds to your baseline (shown on the Sleep page's Hours vs. Needed breakdown).
+    /// `naps`: naps between the recent nights; each comes off its night's need in the debt
+    /// chain, as Whoop does (14 Dec 2026: without them 11 Dec read 9:38 where Whoop said 8:15).
     public static func parts(base: Double, strain: Double?, recentNights: [SleepNight],
-                             strainOfDay: ((Date) -> Double?)? = nil) -> (strain: Double, debt: Double) {
+                             strainOfDay: ((Date) -> Double?)? = nil, naps: [Nap] = []) -> (strain: Double, debt: Double) {
         let s = strain.map(strainHours) ?? 0
         // Was 1/3 of the last 3 nights' shortfall, capped at 1.5 h. Whoop adds
         // the full debt (half of last night's shortfall, see SleepDebt).
-        return (s, SleepDebt.hours(nights: recentNights, needHours: base, strainOfDay: strainOfDay))
+        return (s, SleepDebt.hours(nights: recentNights, needHours: base, naps: naps, strainOfDay: strainOfDay))
     }
 }
 

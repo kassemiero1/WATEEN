@@ -290,7 +290,7 @@ final class BandInsights: ObservableObject {
             StressMonitor.day(awakeEpochs, restingHR: baseline.effortRestingHR ?? resting, baselineLnRMSSD: b.mean)
         }
         let rawNeed = history.isEmpty ? nil : SleepNeed.hours(base: baseNeed, strain: strain?.strain, recentNights: history,
-                                                              strainOfDay: strainOfDay)
+                                                              strainOfDay: strainOfDay, naps: NightNeed.chainNaps(history, store: store))
         // A nap today lowers tonight's need by its length (see NightNeed.lessNap).
         let need = rawNeed.map { NightNeed.lessNap($0, base: baseNeed, napMinutes: napFound?.minutes ?? 0) }
 

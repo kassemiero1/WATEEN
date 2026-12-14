@@ -542,7 +542,8 @@ final class SleepScoreTests: XCTestCase {
         let same = SleepScore(night: night(3, bedHour: 23, hours: 8), previous: prev, needHours: 8)
         XCTAssertEqual(same.hours, 100, accuracy: 0.1)
         XCTAssertEqual(try XCTUnwrap(same.regularity), 100, accuracy: 0.1)
-        XCTAssertTrue((98...99).contains(same.score ?? 0))
+        // Whoop's shape: a full night reads 78 (Mazen's full nights: Whoop 76-80 %).
+        XCTAssertEqual(same.score, 78)
         let late = SleepScore(night: night(3, bedHour: 1, hours: 5), previous: prev, needHours: 8)
         XCTAssertLessThan(try XCTUnwrap(late.score), try XCTUnwrap(same.score))
         XCTAssertEqual(late.band, .low)
@@ -556,6 +557,14 @@ final class SleepScoreTests: XCTestCase {
                                        strainOfDay: { _ in 13.3 })
         // Night 1: need 8:26, 2:26 short -> 1:13 debt. Night 2: need 9:39, 2:39 short -> 1:20.
         XCTAssertEqual(strained * 60, 80, accuracy: 1)
+        // A nap between the nights comes off that night's need (Whoop, 14 Dec 2026):
+        // night 2's need is 9 h - 1:30 nap = 7:30, 0:30 short -> 0:15.
+        let n1 = night(1, bedHour: 23, hours: 6), n2 = night(2, bedHour: 23, hours: 7)
+        let nap = Nap(start: n1.outOfBed.addingTimeInterval(4 * 3600), end: n1.outOfBed.addingTimeInterval(5.5 * 3600))
+        XCTAssertEqual(SleepDebt.hours(nights: [n1, n2], needHours: 8, naps: [nap]) * 60, 15, accuracy: 0.5)
+        // Never more than an hour under the baseline: a 3 h nap leaves a 7 h need, 0 short.
+        let long = Nap(start: n1.outOfBed.addingTimeInterval(3 * 3600), end: n1.outOfBed.addingTimeInterval(6 * 3600))
+        XCTAssertEqual(SleepDebt.hours(nights: [n1, n2], needHours: 8, naps: [long]), 0, accuracy: 0.001)
         // 7 Dec 2026: 4:25 asleep against an 8:37 need, Whoop showed 2:06.
         XCTAssertEqual(SleepDebt.hours(nights: [night(7, bedHour: 2, hours: 4 + 25.0 / 60)], needHours: 8 + 37.0 / 60) * 60, 126, accuracy: 1)
         // Sleep performance weights fitted to Whoop: 4 Dec (hours 100 %, consistency 25 %, efficiency 96 %) was 76 %.
