@@ -282,16 +282,16 @@ struct MonitorTile: View {
 
 /// WHOOP's chip, measured off Mazen's screenshot (14 Dec): 18 pt tall, 5 pt in from each side,
 /// corner 4, a thin 7 x 5 pt tick, then the words in WHOOP's number face (DIN; Barlow here)
-/// at 11.5 pt. In range: mint words (#77EBAC) on dark green (#2D4B42). Yellow with "!" on the
+/// at 10.75 pt. In range: mint words (#77EBAC) on dark green (#2D4B42). Yellow with "!" on the
 /// worse side of your range, grey while the range is still being learned.
 struct RangeChip: View {
     let tile: MonitorTile.Model
 
     var body: some View {
         let tone = tile.tone
-        HStack(spacing: 5) {
+        HStack(spacing: 5.5) {
             ChipMark(tone: tone)
-            Text(tile.chip).font(.wNum(11.5, .semibold)).foregroundStyle(tone.ink)
+            Text(tile.chip).font(.wNum(10.75, .semibold)).foregroundStyle(tone.ink)
                 .lineLimit(1).minimumScaleFactor(0.8)
         }
         .padding(.horizontal, 5).frame(height: 18)
@@ -309,7 +309,7 @@ struct ChipMark: View {
             ChipTick().stroke(tone.ink, style: StrokeStyle(lineWidth: 1.5, lineCap: .round, lineJoin: .round))
                 .frame(width: 7, height: 5.5).accessibilityHidden(true)
         case .some:
-            Text(verbatim: "!").font(.wNum(11.5, .bold)).foregroundStyle(tone.ink).accessibilityHidden(true)
+            Text(verbatim: "!").font(.wNum(10.75, .bold)).foregroundStyle(tone.ink).accessibilityHidden(true)
         case nil:
             Circle().fill(tone.ink).frame(width: 5, height: 5)
         }
