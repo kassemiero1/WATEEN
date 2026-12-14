@@ -280,31 +280,71 @@ struct MonitorTile: View {
     }
 }
 
-/// WHOOP's chip: tinted green with a tick when last night is fine, yellow with "!" on the
+/// WHOOP's chip, measured off Mazen's screenshot (14 Dec): 18 pt tall, 5 pt in from each side,
+/// corner 4, a thin 7 x 5 pt tick, then the words in WHOOP's number face (DIN; Barlow here)
+/// at 11.5 pt. In range: mint words (#77EBAC) on dark green (#2D4B42). Yellow with "!" on the
 /// worse side of your range, grey while the range is still being learned.
 struct RangeChip: View {
     let tile: MonitorTile.Model
 
     var body: some View {
         let tone = tile.tone
-        HStack(spacing: 6) {
-            if let mark = tone.mark {
-                Image(systemName: mark).font(.w(10.5, .bold)).foregroundStyle(tone.color)
-                    .accessibilityHidden(true)
-            } else {
-                Circle().fill(Palette.textPrimary).frame(width: 7, height: 7)
-            }
-            Text(tile.chip).font(.w(13, .semibold)).foregroundStyle(tone.mark == nil ? Color.wText : tone.color)
+        HStack(spacing: 5) {
+            ChipMark(tone: tone)
+            Text(tile.chip).font(.wNum(11.5, .semibold)).foregroundStyle(tone.ink)
                 .lineLimit(1).minimumScaleFactor(0.8)
         }
-        .padding(.horizontal, 8).frame(height: 24)
-        .background(tone.mark == nil ? Palette.textPrimary.opacity(0.08) : tone.color.opacity(0.16),
-                    in: RoundedRectangle(cornerRadius: 5, style: .continuous))
+        .padding(.horizontal, 5).frame(height: 18)
+        .background(tone.fill, in: RoundedRectangle(cornerRadius: 4, style: .continuous))
+    }
+}
+
+/// The chip's mark: WHOOP's thin tick, "!" or a grey dot.
+struct ChipMark: View {
+    let tone: MonitorTile.Model.Tone
+
+    var body: some View {
+        switch tone.mark {
+        case "checkmark"?:
+            ChipTick().stroke(tone.ink, style: StrokeStyle(lineWidth: 1.5, lineCap: .round, lineJoin: .round))
+                .frame(width: 7, height: 5.5).accessibilityHidden(true)
+        case .some:
+            Text(verbatim: "!").font(.wNum(11.5, .bold)).foregroundStyle(tone.ink).accessibilityHidden(true)
+        case nil:
+            Circle().fill(tone.ink).frame(width: 5, height: 5)
+        }
+    }
+}
+
+struct ChipTick: Shape {
+    func path(in r: CGRect) -> Path {
+        var p = Path()
+        p.move(to: CGPoint(x: r.minX, y: r.minY + r.height * 0.55))
+        p.addLine(to: CGPoint(x: r.minX + r.width * 0.36, y: r.maxY))
+        p.addLine(to: CGPoint(x: r.maxX, y: r.minY))
+        return p
     }
 }
 
 extension MonitorTile.Model {
-    struct Tone { let color: Color; let mark: String? }
+    struct Tone {
+        let color: Color; let mark: String?
+        /// The chip's words and its fill (WHOOP's mint on dark green when in range).
+        var ink: Color {
+            switch mark {
+            case "checkmark"?: return Color(light: 0x13864E, dark: 0x77EBAC)
+            case .some: return color
+            case nil: return Palette.textPrimary
+            }
+        }
+        var fill: Color {
+            switch mark {
+            case "checkmark"?: return Color(light: 0xDDF3E7, dark: 0x2D4B42)
+            case .some: return color.opacity(0.16)
+            case nil: return Palette.textPrimary.opacity(0.08)
+            }
+        }
+    }
 
     var tone: Tone {
         if let v = vital {
@@ -412,17 +452,9 @@ private struct VitalInfoCard: View {
                     .padding(.trailing, -12)
                 }
                 HStack(alignment: .top, spacing: 10) {
-                    let tone = tile.tone
-                    Group {
-                        if let mark = tone.mark {
-                            Image(systemName: mark).font(.w(10, .bold)).foregroundStyle(tone.color)
-                                .accessibilityHidden(true)
-                        } else {
-                            Circle().fill(Palette.textPrimary).frame(width: 6, height: 6)
-                        }
-                    }
-                    .frame(width: 22, height: 22)
-                    .background(tone.mark == nil ? Palette.textPrimary.opacity(0.1) : tone.color.opacity(0.16), in: RoundedRectangle(cornerRadius: 5))
+                    ChipMark(tone: tile.tone)
+                        .frame(width: 22, height: 22)
+                        .background(tile.tone.fill, in: RoundedRectangle(cornerRadius: 4, style: .continuous))
                     VStack(alignment: .leading, spacing: 2) {
                         HStack(spacing: 8) {
                             Text(tr(tile.metric)).homeCaps(12)
