@@ -87,11 +87,21 @@ struct AchievementShape: Shape {
             p.closeSubpath()
             return p
         case .pebble:
-            return Self.polar(in: r) { t in 1 + 0.05 * cos(3 * t + 0.5) + 0.03 * cos(2 * t + 2.1) }
+            return Self.polar(in: r) { (t: CGFloat) -> CGFloat in
+                let a: CGFloat = 0.05 * cos(3 * t + 0.5)
+                let b: CGFloat = 0.03 * cos(2 * t + 2.1)
+                return 1 + a + b
+            }
         case .seal:
-            return Self.polar(in: r, samples: 312) { t in 1 - 0.05 * (0.5 + 0.5 * cos(26 * t)) }
+            return Self.polar(in: r, samples: 312) { (t: CGFloat) -> CGFloat in
+                let wave: CGFloat = 0.5 + 0.5 * cos(26 * t)
+                return 1 - 0.05 * wave
+            }
         case .clover:
-            return Self.polar(in: r) { t in 0.8 + 0.2 * pow(abs(cos(2 * t)), 0.7) }
+            return Self.polar(in: r) { (t: CGFloat) -> CGFloat in
+                let lobe: CGFloat = pow(abs(cos(2 * t)), 0.7)
+                return 0.8 + 0.2 * lobe
+            }
         }
     }
 
@@ -108,13 +118,21 @@ struct AchievementShape: Shape {
 
     /// A closed curve r(θ), scaled to fill the rect.
     static func polar(in r: CGRect, samples: Int = 144, _ f: (CGFloat) -> CGFloat) -> Path {
-        let ts = (0..<samples).map { CGFloat($0) / CGFloat(samples) * 2 * .pi - .pi / 2 }
-        let rs = ts.map(f)
-        let top = rs.max() ?? 1
+        let n = CGFloat(samples)
+        var ts: [CGFloat] = []
+        for i in 0..<samples {
+            let frac: CGFloat = CGFloat(i) / n
+            ts.append(frac * 2 * CGFloat.pi - CGFloat.pi / 2)
+        }
+        let rs: [CGFloat] = ts.map(f)
+        let top: CGFloat = rs.max() ?? 1
+        let rx: CGFloat = r.width / 2, ry: CGFloat = r.height / 2
         var p = Path()
-        for (i, t) in ts.enumerated() {
-            let q = CGPoint(x: r.midX + cos(t) * rs[i] / top * r.width / 2, y: r.midY + sin(t) * rs[i] / top * r.height / 2)
-            if i == 0 { p.move(to: q) } else { p.addLine(to: q) }
+        for i in 0..<samples {
+            let k: CGFloat = rs[i] / top
+            let x: CGFloat = r.midX + cos(ts[i]) * k * rx
+            let y: CGFloat = r.midY + sin(ts[i]) * k * ry
+            if i == 0 { p.move(to: CGPoint(x: x, y: y)) } else { p.addLine(to: CGPoint(x: x, y: y)) }
         }
         p.closeSubpath()
         return p
