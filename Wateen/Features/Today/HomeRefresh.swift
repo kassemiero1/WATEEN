@@ -64,7 +64,8 @@ struct PinnedTopBar<Content: View>: View {
                 }
                 .allowsHitTesting(false)
             }
-            .offset(y: max(0, model.pull - model.simulated))
+            // The page moves down by the pull; the bar moves back up by as much, so it stays put.
+            .offset(y: -model.pull)
             .zIndex(1)
     }
 }
