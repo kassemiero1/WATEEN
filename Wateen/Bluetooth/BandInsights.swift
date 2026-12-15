@@ -1,5 +1,6 @@
 import Foundation
 import SwiftUI
+import UIKit
 import WateenCore
 
 /// Turns stored band records into last night's sleep, recovery and today's
@@ -69,7 +70,9 @@ final class BandInsights: ObservableObject {
     /// read live, as Whoop's do. Cheap (15 minutes of records): Home and the Stress page
     /// call it every minute. Uses the last full refresh's baseline.
     func updateLiveStress(now: Date = .now) {
-        guard !liveStressRunning, !running, let ln = baseline.lnRMSSD?.mean else { return }
+        // Only for the screen: in the background it is left to the next full refresh.
+        guard UIApplication.shared.applicationState == .active,
+              !liveStressRunning, !running, let ln = baseline.lnRMSSD?.mean else { return }
         let rest = baseline.effortRestingHR ?? night?.effortRestHR ?? 60
         // Rescore the last 10 minutes; each minute looks 5 minutes back.
         let step = StressMonitor.step
@@ -110,13 +113,23 @@ final class BandInsights: ObservableObject {
     private var queued: Task<Void, Never>?
     /// The shortest gap between two refreshes asked for by new band data.
     static let minGap: TimeInterval = 5
+    /// The same while Wateen is in the background. The Whoop app's history frames keep
+    /// arriving there, and a full refresh every few seconds used more of the phone than iOS
+    /// allows in the background: from 14 Dec 2026 iOS closed Wateen about once a minute,
+    /// and the band data it missed while closed (most of the night of 15 Dec) was lost.
+    /// Nobody sees the numbers then; coming back to the app refreshes at once.
+    static let backgroundGap: TimeInterval = 10 * 60
 
-    /// Refresh after new band data: at most one every `minGap` seconds.
+    /// Refresh after new band data: at most one every `minGap` seconds (`backgroundGap`
+    /// in the background).
     func refreshSoon() {
         guard queued == nil else { return }
-        let wait = max(0, Self.minGap - Date.now.timeIntervalSince(lastStart))
+        let gap = UIApplication.shared.applicationState == .active ? Self.minGap : Self.backgroundGap
+        let wait = max(0, gap - Date.now.timeIntervalSince(lastStart))
         queued = Task { @MainActor [weak self] in
             if wait > 0 { try? await Task.sleep(nanoseconds: UInt64(wait * 1_000_000_000)) }
+            // A refresh that ran meanwhile (coming back to the app) cancels this one.
+            guard !Task.isCancelled else { return }
             self?.queued = nil
             self?.refresh()
         }
@@ -132,6 +145,8 @@ final class BandInsights: ObservableObject {
     }
 
     func refresh(now: Date = .now) {
+        // This refresh covers any one waiting for new band data.
+        queued?.cancel(); queued = nil
         guard !running else { again = true; return }
         running = true
         lastStart = .now

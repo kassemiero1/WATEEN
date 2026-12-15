@@ -16,6 +16,8 @@ struct WateenApp: App {
         BandHub.ble.resume()
         BandAlertCenter.shared.start()
         OffWristReminder.shared.start()
+        // iOS's reasons for closing Wateen, into the connection log (see ExitReports).
+        ExitReports.shared.start()
     }
 
     var body: some Scene {
