@@ -76,7 +76,10 @@ private struct TodayContent: View {
     @State private var showCalendar = false
     /// Pull to refresh: the insight capsule spins, then WHOOP's "Data caught up" banner.
     @State private var refreshing = false
-    @State private var caughtUp: Date?
+    @State private var caughtUp: Date? = TodayContent.testCaughtUp
+    /// The pull past the top (WHOOP's arrow and logo). Held, not watched: a scroll frame
+    /// redraws only the arrow, the logo and the top bar.
+    @State private var pull = HomePull()
     /// Breathing rate per night, read once per refresh (Health monitor).
     @State private var respHistory: [Date: Double] = [:]
     /// WHOOP's own nightly breathing rate and blood oxygen from an imported export, by wake day.
@@ -121,31 +124,28 @@ private struct TodayContent: View {
                 }
             }
             .padding(.horizontal, 16)
+            .padding(.top, pull.simulated)
             .padding(.bottom, 24)
+            .background { SystemRefreshSpinnerHider().frame(width: 0, height: 0) }
         }
         .coordinateSpace(.named(Self.scrollSpace))
+        .trackHomePull(pull)
         .refreshable {
             guard dayOffset == 0 else { await loadPast(); return }
             refreshing = true
+            pull.refreshing = true
             BandHub.ble.checkConnection()
             await insights.refreshNow()
+            pull.refreshing = false
             refreshing = false
-            withAnimation(.easeOut(duration: 0.25)) { caughtUp = band.lastSync ?? insights.updated ?? .now }
-            try? await Task.sleep(nanoseconds: 2_500_000_000)
-            withAnimation(.easeIn(duration: 0.25)) { caughtUp = nil }
-        }
-        .overlay(alignment: .top) {
-            if let t = caughtUp {
-                // WHOOP: "DATA CAUGHT UP / SYNCED TO 11:20 AM".
-                VStack(spacing: 2) {
-                    Text("Data caught up").homeCaps(11)
-                    Text(tr("Synced to %@", t.wTime)).font(.w(12)).foregroundStyle(.wText2)
-                }
-                .padding(.horizontal, 18).padding(.vertical, 8)
-                .background(.ultraThinMaterial, in: Capsule())
-                .padding(.top, 6)
-                .transition(.move(edge: .top).combined(with: .opacity))
-                .accessibilityElement(children: .combine)
+            let synced = band.lastSync ?? insights.updated ?? .now
+            // WHOOP: the page springs back first, then the banner opens under the top bar,
+            // stays a moment and closes.
+            Task {
+                try? await Task.sleep(nanoseconds: 450_000_000)
+                withAnimation(.easeOut(duration: 0.3)) { caughtUp = synced }
+                try? await Task.sleep(nanoseconds: 1_600_000_000)
+                withAnimation(.easeInOut(duration: 0.3)) { caughtUp = nil }
             }
         }
         // WHOOP-005/006: once the rings scroll away, small rings stay pinned at the top.
@@ -227,8 +227,17 @@ private struct TodayContent: View {
 
     private var headerSection: some View {
         VStack(alignment: .leading, spacing: 0) {
-            topBar
-            wordmark.overlay(alignment: .trailing) { DemoBadge() }.padding(.top, 26)
+            PinnedTopBar(model: pull) { topBar }
+            if let t = caughtUp, dayOffset == 0 {
+                // WHOOP: 31.3 pt under the top bar, pushing the page down while it shows.
+                CaughtUpBanner(time: t)
+                    .padding(.top, 31.3)
+                    .transition(.opacity)
+            }
+            wordmark
+                .overlay(alignment: .trailing) { DemoBadge() }
+                .overlay { PullLogo(model: pull).offset(y: -HomePull.M.logoAboveWordmark) }
+                .padding(.top, 26)
             rings
                 .padding(.top, 22)
                 .background {
@@ -417,6 +426,14 @@ private struct TodayContent: View {
             Spacer(minLength: 0)
         }
         .presentationDetents([.medium, .large])
+    }
+
+    /// Screen checks: the "Data caught up" banner on show.
+    private static var testCaughtUp: Date? {
+        #if DEBUG
+        if UITestHook.arg("caughtUp") == "1" { return Fmt.calendar.date(bySettingHour: 15, minute: 43, second: 0, of: .now) }
+        #endif
+        return nil
     }
 
     /// The CI screen check opens Today directly; the streak pop-up would cover it.

@@ -28,6 +28,11 @@ final class ArabicAuditTests: XCTestCase {
         ("pairing-4", ["-wateen.ui.screen", "pairing", "-wateen.ui.page", "4"]),
         ("today", ["-wateen.ui.screen", "today"]),
         ("todayWhoop", ["-wateen.ui.screen", "today", "-wateen.ui.pin", "whoop"]),
+        // Pull to refresh as WHOOP's: the arrow, the logo drawn by the pull, loading, the banner.
+        ("todayPull", ["-wateen.ui.screen", "today", "-wateen.ui.pull", "45"]),
+        ("todayPullLogo", ["-wateen.ui.screen", "today", "-wateen.ui.pull", "90"]),
+        ("todayRefreshing", ["-wateen.ui.screen", "today", "-wateen.ui.pull", "70", "-wateen.ui.refreshing", "1"]),
+        ("todayCaughtUp", ["-wateen.ui.screen", "today", "-wateen.ui.caughtUp", "1"]),
         ("todayPast", ["-wateen.ui.screen", "today", "-wateen.ui.daysBack", "1"]),
         ("tabsDeep", ["-wateen.ui.screen", "tabs", "-wateen.ui.route", "recovery.ready"]),
         ("pastSleep", ["-wateen.ui.screen", "pastSleep"]),

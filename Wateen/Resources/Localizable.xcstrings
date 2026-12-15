@@ -33708,6 +33708,17 @@
           }
         }
       }
+    },
+    "Synced to": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "متزامنة حتى"
+          }
+        }
+      }
     }
   }
 }
