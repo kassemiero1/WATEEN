@@ -4,12 +4,18 @@ import UserNotifications
 
 // MARK: - Off-wrist reminder (WHOOP's "band is off your body" notification)
 //
-// While the band is connected, every real heartbeat (25-230 bpm) pushes a pending
-// phone notification 10 minutes into the future (WHOOP's off-body time). If beats stop because the band is
-// off the wrist, nothing pushes it again and it shows once. It's taken back when the
-// band starts charging or disconnects (out of range isn't off the wrist), and it
-// can't repeat until a heartbeat is seen again. Silent, so it never wakes anyone.
-// On by default; Settings > Band alerts turns it off.
+// Shown only on proof, never on silence. The band has to keep sending heart-rate frames
+// that carry no pulse (outside 25-230 bpm) for 10 minutes straight, with no frame more
+// than 2 minutes after the one before, while Wateen is running to see them. Then the
+// notification goes out at once, and not again until a pulse is seen.
+//
+// Until 15 Dec 2026 it was a timer that every heartbeat pushed 10 minutes ahead, so it
+// went off whenever the beats stopped reaching Wateen: iOS closing Wateen in the
+// background did that with the band on Mazen's wrist. Silence says nothing about the
+// wrist, so it no longer counts.
+//
+// Charging or disconnecting starts over. Silent, so it never wakes anyone. On by
+// default; Settings > Band alerts turns it off.
 
 @MainActor
 final class OffWristReminder {
@@ -17,6 +23,8 @@ final class OffWristReminder {
     static let key = "offWrist.reminder"
     static let id = "band.offWrist"
     static let delay: TimeInterval = 10 * 60
+    /// The most time between two frames that still counts as watching the band throughout.
+    static let maxGap: TimeInterval = 2 * 60
 
     static var isOn: Bool {
         get { UserDefaults.standard.object(forKey: key) as? Bool ?? true }
@@ -24,14 +32,19 @@ final class OffWristReminder {
     }
 
     private var bag: Set<AnyCancellable> = []
-    private var lastPush: Date?
+    /// Start of the current unbroken run of pulseless frames.
+    private var noPulseSince: Date?
+    private var lastFrame: Date?
+    private var shown = false
     private var asked = false
 
     func start() {
         guard bag.isEmpty else { return }
+        // The old version queued the notification ahead of time; one may still be waiting.
+        UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: [Self.id])
         let ble = BandHub.ble
         ble.$liveAt.compactMap { $0 }
-            .sink { [weak self] _ in self?.beat(bpm: ble.liveBPM, charging: ble.charging) }
+            .sink { [weak self] _ in self?.frame(bpm: ble.liveBPM, charging: ble.charging) }
             .store(in: &bag)
         ble.$charging.removeDuplicates().filter { $0 }
             .sink { [weak self] _ in self?.cancel() }
@@ -41,11 +54,24 @@ final class OffWristReminder {
             .store(in: &bag)
     }
 
-    private func beat(bpm: Int?, charging: Bool, now: Date = .now) {
-        guard Self.isOn, !charging, let bpm, (25...230).contains(bpm) else { return }
-        // Once a minute is plenty: the reminder lands 10 minutes after the last beat, give or take one.
-        if let last = lastPush, now.timeIntervalSince(last) < 60 { return }
-        lastPush = now
+    private func frame(bpm: Int?, charging: Bool, now: Date = .now) {
+        guard Self.isOn, !charging else { return cancel() }
+        defer { lastFrame = now }
+        if let bpm, (25...230).contains(bpm) {
+            noPulseSince = nil
+            shown = false
+            return
+        }
+        // A gap means Wateen wasn't watching: the 10 minutes start again.
+        if let last = lastFrame, now.timeIntervalSince(last) > Self.maxGap { noPulseSince = nil }
+        let since = noPulseSince ?? now
+        noPulseSince = since
+        guard !shown, now.timeIntervalSince(since) >= Self.delay else { return }
+        shown = true
+        post()
+    }
+
+    private func post() {
         let center = UNUserNotificationCenter.current()
         if !asked {
             asked = true
@@ -55,12 +81,13 @@ final class OffWristReminder {
         c.title = tr("Your band is off your wrist")
         c.body = tr("Put it back on so tonight's sleep and tomorrow's recovery stay complete.")
         c.sound = nil
-        let trigger = UNTimeIntervalNotificationTrigger(timeInterval: Self.delay, repeats: false)
-        center.add(UNNotificationRequest(identifier: Self.id, content: c, trigger: trigger))
+        center.add(UNNotificationRequest(identifier: Self.id, content: c, trigger: nil))
     }
 
+    /// Starts over; `shown` stays, so the same stretch off the wrist isn't announced twice.
     func cancel() {
-        lastPush = nil
+        noPulseSince = nil
+        lastFrame = nil
         UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: [Self.id])
     }
 }

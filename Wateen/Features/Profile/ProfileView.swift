@@ -134,12 +134,11 @@ struct ProfileView: View {
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .principal) { Text("Profile").homeCaps(13) }
-            // WHOOP: a bare gear, no bubble behind it.
-            ToolbarItem(placement: .topBarTrailing) {
-                Button { SettingsPresenter.shared.isOpen = true } label: { Image(systemName: "gearshape").font(.w(22, .light)) }
-                    .accessibilityLabel(tr("Settings"))
-            }
-            .sharedBackgroundVisibility(.hidden)
+        }
+        // WHOOP: a bare gear, no bubble behind it.
+        .bareToolbarItem(.topBarTrailing) {
+            Button { SettingsPresenter.shared.isOpen = true } label: { Image(systemName: "gearshape").font(.w(22, .light)) }
+                .accessibilityLabel(tr("Settings"))
         }
         .tint(.wText)
         .onAppear { a.refresh() }

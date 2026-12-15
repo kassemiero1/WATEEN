@@ -95,3 +95,23 @@ struct ProfilePhotoButton: View {
         }
     }
 }
+
+/// A toolbar button drawn bare, as WHOOP's are: no iOS 26 glass bubble behind it.
+struct BareToolbarItem<Label: View>: ViewModifier {
+    let placement: ToolbarItemPlacement
+    let label: () -> Label
+
+    func body(content: Content) -> some View {
+        if #available(iOS 26, *) {
+            content.toolbar { ToolbarItem(placement: placement) { label() }.sharedBackgroundVisibility(.hidden) }
+        } else {
+            content.toolbar { ToolbarItem(placement: placement) { label() } }
+        }
+    }
+}
+
+extension View {
+    func bareToolbarItem<L: View>(_ placement: ToolbarItemPlacement, @ViewBuilder _ label: @escaping () -> L) -> some View {
+        modifier(BareToolbarItem(placement: placement, label: label))
+    }
+}

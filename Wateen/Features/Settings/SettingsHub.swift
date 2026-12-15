@@ -33,13 +33,12 @@ struct SettingsView: View {
         .whoopPage()
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
-            // WHOOP: a bare X, no bubble behind it.
-            ToolbarItem(placement: .cancellationAction) {
-                Button { dismiss() } label: { Image(systemName: "xmark").font(.w(19, .regular)) }
-                    .accessibilityLabel(tr("Close"))
-            }
-            .sharedBackgroundVisibility(.hidden)
             ToolbarItem(placement: .principal) { Text("Settings").homeCaps(13) }
+        }
+        // WHOOP: a bare X, no bubble behind it.
+        .bareToolbarItem(.cancellationAction) {
+            Button { dismiss() } label: { Image(systemName: "xmark").font(.w(19, .regular)) }
+                .accessibilityLabel(tr("Close"))
         }
         .tint(.wText)
     }
