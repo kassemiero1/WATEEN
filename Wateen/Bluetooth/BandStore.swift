@@ -269,10 +269,8 @@ final class BandStore: @unchecked Sendable {
         (try? FileManager.default.attributesOfItem(atPath: importURL.path))?[.modificationDate] as? Date
     }
 
-    func savedImport() -> WhoopImport? {
-        guard let d = try? Data(contentsOf: importURL) else { return nil }
-        return try? JSONDecoder().decode(WhoopImport.self, from: d)
-    }
+    /// Read once and kept until the file changes: screens ask for it while drawing.
+    func savedImport() -> WhoopImport? { cached(importURL, as: WhoopImport.self) }
 
     func removeImport() {
         try? FileManager.default.removeItem(at: importURL)
@@ -299,10 +297,8 @@ final class BandStore: @unchecked Sendable {
 
     var hasAppleImport: Bool { FileManager.default.fileExists(atPath: appleURL.path) }
 
-    func savedAppleImport() -> AppleHealthImport? {
-        guard let d = try? Data(contentsOf: appleURL) else { return nil }
-        return try? JSONDecoder().decode(AppleHealthImport.self, from: d)
-    }
+    /// Read once and kept until the file changes: screens ask for it while drawing.
+    func savedAppleImport() -> AppleHealthImport? { cached(appleURL, as: AppleHealthImport.self) }
 
     func removeAppleImport() {
         try? FileManager.default.removeItem(at: appleURL)
