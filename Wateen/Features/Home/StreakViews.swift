@@ -9,12 +9,13 @@ private let streakArticle = URL(string: "https://www.whoop.com/thelocker/daily-w
 /// Top-bar pill: flame and the current streak.
 struct StreakPill: View {
     @ObservedObject private var ach = Achievements.shared
-    /// Without its own capsule, for Home where it shares one with the profile picture.
+    /// Without its own capsule, for Home where it lies over the profile picture.
     var bare = false
     var body: some View {
         let streak = HomePin.current?.streak ?? ach.streak
-        HStack(spacing: 4) {
-            Flame(size: 15, lit: streak > 0)
+        // Bare (Home's pill over the profile picture): WHOOP's 18 pt flame, 12 pt from the number.
+        HStack(spacing: bare ? 12 : 4) {
+            Flame(size: bare ? 18 : 15, lit: streak > 0)
             Text("\(streak)".displayDigits).font(.wNum(15, .bold)).monospacedDigit().foregroundStyle(.wText)
         }
         .padding(.horizontal, bare ? 0 : 10).frame(height: 32)

@@ -32674,6 +32674,314 @@
           }
         }
       }
+    },
+    "Profile picture": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "صورة الملف الشخصي"
+          }
+        }
+      }
+    },
+    "Remove photo": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "احذف الصورة"
+          }
+        }
+      }
+    },
+    "1M": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "شهر"
+          }
+        }
+      }
+    },
+    "3M": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "3 أشهر"
+          }
+        }
+      }
+    },
+    "Data Highlights": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أبرز البيانات"
+          }
+        }
+      }
+    },
+    "Best Sleep": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أفضل نوم"
+          }
+        }
+      }
+    },
+    "Peak Recovery": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أعلى تعافي"
+          }
+        }
+      }
+    },
+    "Max Strain": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أعلى إجهاد"
+          }
+        }
+      }
+    },
+    "Streaks": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أيام متتالية"
+          }
+        }
+      }
+    },
+    "70%+ Sleep": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "نوم 70%+"
+          }
+        }
+      }
+    },
+    "Green Recovery": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تعافي أخضر"
+          }
+        }
+      }
+    },
+    "10+ Strain": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "إجهاد 10+"
+          }
+        }
+      }
+    },
+    "Notable stats": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أرقام بارزة"
+          }
+        }
+      }
+    },
+    "Lowest RHR": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أقل نبض راحة"
+          }
+        }
+      }
+    },
+    "Highest RHR": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أعلى نبض راحة"
+          }
+        }
+      }
+    },
+    "Max Heart Rate": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أعلى نبض"
+          }
+        }
+      }
+    },
+    "Longest Sleep": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أطول نوم"
+          }
+        }
+      }
+    },
+    "Lowest Recovery": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أقل تعافي"
+          }
+        }
+      }
+    },
+    "%lld Day": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld يوم"
+          }
+        }
+      }
+    },
+    "%lld Days": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld أيام"
+          }
+        }
+      }
+    },
+    "Activity Summary": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ملخص الأنشطة"
+          }
+        }
+      }
+    },
+    "Total activities": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مجموع الأنشطة"
+          }
+        }
+      }
+    },
+    "Activity | Avg. strain": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "النشاط | متوسط الإجهاد"
+          }
+        }
+      }
+    },
+    "Activities the band finds, and ones you log, are counted here.": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الأنشطة اللي يلقاها السوار، واللي تسجلها بنفسك، تنحسب هنا."
+          }
+        }
+      }
+    },
+    "Member since": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "عضو من"
+          }
+        }
+      }
+    },
+    "%lld Recovery": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld تعافي"
+          }
+        }
+      }
+    },
+    "%lld Recoveries": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld تعافي"
+          }
+        }
+      }
+    },
+    "%lld more days to unlock your personal Wateen Age.": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "باقي %lld يوم ويفتح عمر وتين حقك."
+          }
+        }
+      }
     }
   }
 }

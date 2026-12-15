@@ -16,7 +16,7 @@ struct SettingsView: View {
                 SettingsHeader(title: "Account & settings")
                 VStack(spacing: 12) {
                     SettingsRow(title: "My account", symbol: "person.crop.circle") { SettingsForm(page: .account) }
-                    SettingsRow(title: "Device settings", symbol: "applewatch.radiowaves.left.and.right") { BandView() }
+                    SettingsRow(title: "Device settings", symbol: "applewatch", icon: AnyView(DeviceSettingsIcon(size: 28))) { BandView() }
                     SettingsRow(title: "App settings", symbol: "list.clipboard") { AppSettingsView() }
                     SettingsRow(title: "Privacy settings", symbol: "eye") { PrivacySettingsView() }
                 }
@@ -164,13 +164,18 @@ struct SettingsRow<Destination: View>: View {
     let title: String
     var detail: String? = nil
     let symbol: String
+    /// Drawn in place of the symbol (Device settings: WHOOP's band with a gear).
+    var icon: AnyView? = nil
     @ViewBuilder let destination: () -> Destination
 
     var body: some View {
         NavigationLink { destination() } label: {
             HStack(spacing: 18) {
-                Image(systemName: symbol).font(.w(22, .light)).foregroundStyle(.wText2).accessibilityHidden(true)
-                    .frame(width: 32).accessibilityHidden(true)
+                Group {
+                    if let icon { icon } else { Image(systemName: symbol).font(.w(22, .light)) }
+                }
+                .foregroundStyle(.wText2)
+                .frame(width: 32).accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 4) {
                     Text(tr(title)).homeCaps(14)
                     if let detail { Text(tr(detail)).font(.w(15)).foregroundStyle(.wText2) }
@@ -182,5 +187,67 @@ struct SettingsRow<Destination: View>: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
+    }
+}
+
+/// WHOOP's Device settings icon: the band seen from the side, at an angle (the wide front
+/// of the strap with the clasp, the back of the loop curving away) and a solid gear at the
+/// bottom right. Traced from WHOOP's settings list (15 Dec 2026) on a 24 x 24 grid.
+struct DeviceSettingsIcon: View {
+    var size: CGFloat = 28
+
+    var body: some View {
+        ZStack {
+            BandSideGlyph().stroke(style: StrokeStyle(lineWidth: size * 0.052, lineCap: .round, lineJoin: .round))
+            GearGlyph().fill(style: FillStyle(eoFill: true))
+        }
+        .frame(width: size, height: size)
+    }
+}
+
+/// The band from the side, for DeviceSettingsIcon (24 x 24 grid).
+struct BandSideGlyph: Shape {
+    func path(in rect: CGRect) -> Path {
+        let sx = rect.width / 24, sy = rect.height / 24
+        func p(_ x: CGFloat, _ y: CGFloat) -> CGPoint { CGPoint(x: rect.minX + x * sx, y: rect.minY + y * sy) }
+        var path = Path()
+        // The front of the strap: outer edge, top edge running into the back of the loop.
+        path.move(to: p(5.3, 19.4))
+        path.addCurve(to: p(5.3, 4.2), control1: p(3.6, 13.5), control2: p(3.9, 6.5))
+        path.addCurve(to: p(11.8, 4.3), control1: p(7, 4.1), control2: p(10, 4.1))
+        path.addCurve(to: p(13.9, 12.4), control1: p(13.4, 4.6), control2: p(14.2, 8))
+        // Inner edge of the front, and its bottom.
+        path.move(to: p(10.6, 4.6))
+        path.addCurve(to: p(10.4, 19.4), control1: p(9.2, 7.5), control2: p(8.6, 13))
+        path.addLine(to: p(5.3, 19.4))
+        // The clasp: two edges and the slot between them.
+        path.move(to: p(4.3, 13.6)); path.addLine(to: p(9.0, 13.6))
+        path.move(to: p(4.5, 16.0)); path.addLine(to: p(9.4, 16.0))
+        path.move(to: p(5.6, 14.8)); path.addLine(to: p(8.0, 14.8))
+        return path
+    }
+}
+
+/// A six-tooth gear with a round hole (fill even-odd), at the bottom right of a 24 x 24 grid.
+struct GearGlyph: Shape {
+    func path(in rect: CGRect) -> Path {
+        let sx = rect.width / 24, sy = rect.height / 24
+        let cx = 16.3, cy = 17.4, outer = 4.3, root = 3.1, hole = 1.25
+        func p(_ r: Double, _ a: Double) -> CGPoint {
+            CGPoint(x: rect.minX + (cx + r * cos(a)) * sx, y: rect.minY + (cy + r * sin(a)) * sy)
+        }
+        var path = Path()
+        var first = true
+        for i in 0..<6 {
+            let a = Double(i) * .pi / 3 - .pi / 2
+            for (d, r) in [(-22.0, root), (-12.0, outer), (12.0, outer), (22.0, root)] {
+                let pt = p(r, a + d * .pi / 180)
+                if first { path.move(to: pt); first = false } else { path.addLine(to: pt) }
+            }
+        }
+        path.closeSubpath()
+        path.addEllipse(in: CGRect(x: rect.minX + (cx - hole) * sx, y: rect.minY + (cy - hole) * sy,
+                                   width: 2 * hole * sx, height: 2 * hole * sy))
+        return path
     }
 }

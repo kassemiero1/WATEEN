@@ -1,10 +1,12 @@
 import SwiftUI
 import WateenCore
 
-/// Profile, laid out like WHOOP's (WHOOP-102…106): avatar, name and Edit, "With Wateen
-/// since", Level and Wateen Age cards, Day streak, My memory, Achievements, Data highlights.
+/// Profile, laid out like WHOOP's (Mazen's recording, 15 Dec 2026, measured): a page pushed
+/// from Home's picture, with a back arrow and a gear that opens Settings over everything.
+/// Picture, name and Edit, "Member since", Level and Wateen Age cards, Day streak, My memory,
+/// Achievements, Data Highlights and Activity Summary. WHOOP's Referrals have no Wateen
+/// equivalent and are left out.
 struct ProfileView: View {
-    @Environment(\.dismiss) private var dismiss
     @ObservedObject private var a = Achievements.shared
     @ObservedObject private var age = HealthspanModel.shared
     @AppStorage(SettingsKey.name) private var name = ""
@@ -13,58 +15,57 @@ struct ProfileView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
-                Text(String((name.isEmpty ? "و" : name).prefix(1)))
-                    .font(.w(54, .semibold)).foregroundStyle(.white.opacity(0.85))
-                    .frame(width: 140, height: 140)
-                    .background(Color(hex: 0x050505), in: Circle())
-                    .accessibilityHidden(true)
-                    .padding(.top, 12)
+                ProfilePhotoButton(size: 100).padding(.top, 14)
 
                 HStack(alignment: .center) {
-                    VStack(alignment: .leading, spacing: 6) {
-                        Text(name.isEmpty ? tr("You") : name).font(.w(32, .semibold)).foregroundStyle(.wText)
-                        Text(tr("%lld years", SettingsKey.age)).font(.w(17)).foregroundStyle(.wText2)
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text(name.isEmpty ? tr("You") : name).font(.w(28, .semibold)).foregroundStyle(.wText)
+                            .lineLimit(1).minimumScaleFactor(0.7)
+                        Text(subtitle).font(.w(14.5)).foregroundStyle(.wText2)
                     }
                     Spacer()
                     NavigationLink { SettingsForm(page: .account) } label: {
-                        HStack(spacing: 10) {
-                            Image(systemName: "pencil").font(.w(17))
-                            Text("Edit").homeCaps(13)
+                        HStack(spacing: 8) {
+                            Image(systemName: "pencil").font(.w(15))
+                            Text("Edit").homeCaps(12.5)
                         }
-                        .padding(.horizontal, 20).frame(minHeight: 48)
-                        .background(Color(light: 0xE8EAED, dark: 0x2E3237), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                        .padding(.horizontal, 16).frame(minHeight: 38)
+                        .background(Color(light: 0xE8EAED, dark: 0x2B3035), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
                     }
                     .buttonStyle(.plain)
                 }
-                .padding(.top, 22)
+                .padding(.top, 20)
 
                 if let f = a.firstNight {
-                    HStack(spacing: 14) {
-                        WateenMarkView(size: 22)
-                        Text("With Wateen since").font(.w(16)).foregroundStyle(.wText2)
-                        Text(Fmt.format(f, .dateTime.month(.wide).year())).font(.w(16, .semibold)).foregroundStyle(.wText)
+                    HStack(spacing: 10) {
+                        WateenMarkView(size: 16)
+                        Text("Member since").font(.w(14)).foregroundStyle(.wText2)
+                        Text(Fmt.format(f, .dateTime.month(.wide).year())).font(.w(14, .semibold)).foregroundStyle(.wText)
                         Spacer()
+                        Text(tr(a.level.tier)).homeCaps(11.5, color: Palette.textSecondary)
+                            .tracking(2)
+                            .padding(.horizontal, 8).frame(minHeight: 22)
+                            .background(Color(light: 0xE6E9EB, dark: 0x252A2E), in: RoundedRectangle(cornerRadius: 5, style: .continuous))
                     }
-                    .padding(.horizontal, 16).frame(minHeight: 50)
-                    .background(Color(light: 0xF0F1F3, dark: 0x1D2125), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                    .padding(.leading, 12).padding(.trailing, 6).frame(minHeight: 34)
+                    .background(Color(light: 0xF0F1F3, dark: 0x1A1E22), in: RoundedRectangle(cornerRadius: 8, style: .continuous))
                     .accessibilityElement(children: .combine)
-                    .padding(.top, 18)
+                    .padding(.top, 10)
                 }
 
                 HStack(spacing: 12) {
                     NavigationLink { LevelsView() } label: {
                         bigCard {
-                            LevelPlate(number: a.level.number, size: 40)
-                        } title: { tr("Level %lld", a.level.number) } detail: { tr(a.nightsWorn == 1 ? "%lld night" : "%lld nights", a.nightsWorn) }
+                            LevelPlate(number: a.level.number, size: 23)
+                        } title: { tr("Level %lld", a.level.number) } detail: { tr(a.nightsWorn == 1 ? "%lld Recovery" : "%lld Recoveries", a.nightsWorn) }
                     }
                     if !hideAge {
                         NavigationLink { WateenAgeDetailView() } label: {
                             bigCard {
-                                Circle().fill(RadialGradient(colors: [Color(hex: 0x6D6E74), Color(hex: 0x3A3B40)], center: .center, startRadius: 2, endRadius: 46))
-                                    .overlay(Circle().stroke(Color(hex: 0xC85BE0), lineWidth: 2.5)).frame(width: 84, height: 84)
+                                AgeOrb(size: 60)
                             } title: { tr("Wateen Age") } detail: {
                                 if let r = age.age { return tr("%@ years", Fmt.decimal(r.age)) }
-                                return tr("%lld more days to unlock your Wateen Age.", max(0, WateenAge.minDays - age.dataDays))
+                                return tr("%lld more days to unlock your personal Wateen Age.", max(0, WateenAge.minDays - age.dataDays))
                             }
                         }
                     }
@@ -73,69 +74,68 @@ struct ProfileView: View {
                 .padding(.top, 34)
 
                 NavigationLink { StreakInfoView() } label: {
-                    HStack {
-                        Text("Day streak").homeCaps(14)
+                    HStack(spacing: 8) {
+                        Text("Day streak").homeCaps(13)
                         Spacer()
-                        Image(systemName: "flame.fill").foregroundStyle(.orange).accessibilityHidden(true)
-                        Text(tr(a.streak == 1 ? "%lld day" : "%lld days", a.streak)).font(.w(18)).foregroundStyle(.wText)
-                        Image(systemName: "chevron.forward").font(.w(15, .medium)).foregroundStyle(.wText2).padding(.leading, 8)
+                        Flame(size: 16, lit: a.streak > 0)
+                        Text(tr(a.streak == 1 ? "%lld Day" : "%lld Days", a.streak)).font(.w(16)).foregroundStyle(.wText)
+                        Image(systemName: "chevron.forward").font(.w(14, .medium)).foregroundStyle(.wText2).padding(.leading, 6)
                     }
-                    .padding(.horizontal, 22).frame(minHeight: 72)
-                    .background(WCardFill(), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+                    .padding(.horizontal, 16).frame(minHeight: 50)
+                    .background(WCardFill(), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
                     .accessibilityElement(children: .combine)
                 }
                 .buttonStyle(.plain)
-                .padding(.top, 18)
+                .padding(.top, 13)
 
                 NavigationLink { CoachMemoryView() } label: {
-                    HStack(spacing: 18) {
-                        Image(systemName: "lightbulb").font(.w(22)).foregroundStyle(Color(hex: 0x6F7BFF)).accessibilityHidden(true)
-                        Text("My memory").homeCaps(14, color: .white)
+                    HStack(spacing: 14) {
+                        Image(systemName: "lightbulb").font(.w(19)).foregroundStyle(Color(hex: 0x7B86FF)).accessibilityHidden(true)
+                        Text("My memory").homeCaps(13, color: .white)
                         Spacer()
-                        Image(systemName: "chevron.forward").font(.w(15, .medium)).foregroundStyle(.white.opacity(0.7))
+                        Image(systemName: "chevron.forward").font(.w(14, .medium)).foregroundStyle(.white.opacity(0.7))
                     }
-                    .padding(.horizontal, 22).frame(minHeight: 72)
-                    .background(LinearGradient(colors: [Color(hex: 0x2B2A48), Color(hex: 0x1F3640)], startPoint: .leading, endPoint: .trailing),
-                                in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+                    .padding(.horizontal, 16).frame(minHeight: 55)
+                    .background(LinearGradient(colors: [Color(hex: 0x262746), Color(hex: 0x1E2D3D)], startPoint: .leading, endPoint: .trailing),
+                                in: RoundedRectangle(cornerRadius: 12, style: .continuous))
                 }
                 .buttonStyle(.plain)
-                .padding(.top, 18)
+                .padding(.top, 13)
 
-                HStack {
-                    Text("Achievements").font(.w(28, .semibold)).foregroundStyle(.wText).accessibilityAddTraits(.isHeader)
+                HStack(alignment: .firstTextBaseline) {
+                    (Text("Achievements").foregroundStyle(.wText)
+                     + Text(verbatim: " (" + Fmt.number(a.badges.filter { $0.count > 0 }.count) + ")").foregroundStyle(.wText2))
+                        .font(.w(24, .semibold)).accessibilityAddTraits(.isHeader)
                     Spacer()
                     NavigationLink { AchievementsView() } label: {
                         HStack(spacing: 8) {
-                            Text("View all").homeCaps(13)
-                            Image(systemName: "arrow.forward").font(.w(15, .semibold)).foregroundStyle(.wText)
+                            Text("View all").homeCaps(12)
+                            Image(systemName: "arrow.forward").font(.w(14, .semibold)).foregroundStyle(.wText)
                         }
                         .frame(minHeight: 44)
                     }
                     .buttonStyle(.plain)
                 }
-                .padding(.top, 40)
+                .padding(.top, 34)
                 ScrollView(.horizontal, showsIndicators: false) {
-                    HStack(spacing: 22) {
-                        ForEach(a.badges.sorted { $0.count > $1.count }.prefix(6)) { b in BadgeView(badge: b, size: 96) }
+                    HStack(alignment: .top, spacing: 12) {
+                        ForEach(a.badges.sorted { $0.count > $1.count }.prefix(6)) { b in BadgeView(badge: b, size: 74) }
                     }
                     .padding(.vertical, 6)
                 }
-                .padding(.top, 12)
+                .padding(.top, 6)
 
-                HighlightsSection().padding(.top, 34)
+                DataHighlightsCard().padding(.top, 34)
+                ActivitySummaryCard().padding(.top, 40)
             }
-            .padding(.horizontal, 20).padding(.bottom, 40)
+            .padding(.horizontal, 16).padding(.bottom, 40)
         }
         .whoopPage()
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
-            ToolbarItem(placement: .cancellationAction) {
-                Button { dismiss() } label: { Image(systemName: "xmark").font(.w(17, .semibold)) }
-                    .accessibilityLabel(tr("Close"))
-            }
             ToolbarItem(placement: .principal) { Text("Profile").homeCaps(15) }
             ToolbarItem(placement: .topBarTrailing) {
-                NavigationLink { SettingsView() } label: { Image(systemName: "gearshape").font(.w(19)) }
+                Button { SettingsPresenter.shared.isOpen = true } label: { Image(systemName: "gearshape").font(.w(21, .light)) }
                     .accessibilityLabel(tr("Settings"))
             }
         }
@@ -144,18 +144,23 @@ struct ProfileView: View {
         .task { await age.refresh() }
     }
 
+    /// WHOOP: "@handle • 18 • SA". Wateen has no handle: age and the iPhone's region.
+    private var subtitle: String {
+        [Fmt.number(SettingsKey.age), Locale.current.region?.identifier].compactMap { $0 }.joined(separator: " • ")
+    }
+
     private func bigCard<Art: View>(@ViewBuilder art: () -> Art, title: () -> String, detail: () -> String) -> some View {
-        VStack(spacing: 12) {
-            HStack { Spacer(); Image(systemName: "chevron.forward").font(.w(15, .medium)).foregroundStyle(.wText2) }
-            art().frame(height: 90)
-            Text(title()).homeCaps(14).padding(.top, 12)
-            Text(detail()).font(.w(16)).foregroundStyle(.wText2).multilineTextAlignment(.center)
-                .fixedSize(horizontal: false, vertical: true)
+        VStack(spacing: 0) {
+            HStack { Spacer(); Image(systemName: "chevron.forward").font(.w(14, .medium)).foregroundStyle(.wText2) }
+            art().frame(height: 64).padding(.top, 2)
+            Text(title()).homeCaps(13).padding(.top, 18)
+            Text(detail()).font(.w(14.5)).foregroundStyle(.wText2).multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true).padding(.top, 4)
             Spacer(minLength: 0)
         }
-        .padding(18)
-        .frame(maxWidth: .infinity, minHeight: 250)
-        .background(WCardFill(), in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+        .padding(14)
+        .frame(maxWidth: .infinity, minHeight: 205)
+        .background(WCardFill(), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
         .accessibilityElement(children: .combine)
     }
 }

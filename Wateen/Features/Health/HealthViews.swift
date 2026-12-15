@@ -9,7 +9,7 @@ import WateenCore
 // track and a dash, never a fake zero.
 
 enum HealthRoute: Hashable {
-    case recovery, sleep, strain, alarm, band, trends, stress, vitals, calibration
+    case recovery, sleep, strain, alarm, band, trends, stress, vitals, calibration, profile
 
     @MainActor @ViewBuilder var destination: some View {
         switch self {
@@ -22,6 +22,7 @@ enum HealthRoute: Hashable {
         case .strain: StrainView()
         case .alarm: SleepPlannerView()
         case .band: BandView()
+        case .profile: ProfileView()
         }
     }
 }

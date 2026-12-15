@@ -30,6 +30,11 @@ enum ActivityStore {
         (d.dictionary(forKey: "activities.names") as? [String: String])?[key(w.start)]
     }
 
+    /// The name given to a detected activity that started at `start`, if any.
+    static func name(startingAt start: Date) -> String? {
+        (d.dictionary(forKey: "activities.names") as? [String: String])?[key(start)]
+    }
+
     static func setName(_ name: String, for w: DetectedWorkout) {
         var all = (d.dictionary(forKey: "activities.names") as? [String: String]) ?? [:]
         all[key(w.start)] = name

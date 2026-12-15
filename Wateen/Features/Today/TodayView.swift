@@ -8,19 +8,17 @@ import WateenCore
 /// My day (ask bar, activities, tonight's sleep); My dashboard.
 struct TodayView: View {
     @AppStorage(SettingsKey.hijriAdjustment) private var hijriAdjustment = 0
-    // Scene storage: switching the language rebuilds the views, and Settings must stay open.
-    @SceneStorage("today.showSettings") private var showSettings = false
-    @State private var showProfile = false
+    // Settings opens over everything from Profile's gear (WHOOP). It is held here, not on the
+    // Profile page: switching the language rebuilds the views, and Settings must stay open.
+    @ObservedObject private var settings = SettingsPresenter.shared
 
     var body: some View {
         TimelineView(.everyMinute) { context in
-            TodayContent(clock: context.date, hijri: HijriDate(context.date, adjustmentDays: hijriAdjustment),
-                         showSettings: $showSettings, showProfile: $showProfile)
+            TodayContent(clock: context.date, hijri: HijriDate(context.date, adjustmentDays: hijriAdjustment))
         }
         .navigationDestination(for: HealthRoute.self) { $0.destination }
         .toolbar(.hidden, for: .navigationBar)
-        .sheet(isPresented: $showSettings) { NavigationStack { SettingsView() } }
-        .sheet(isPresented: $showProfile) { NavigationStack { ProfileView() } }
+        .fullScreenCover(isPresented: $settings.isOpen) { NavigationStack { SettingsView() } }
     }
 }
 
@@ -29,8 +27,6 @@ private struct TodayContent: View {
     /// The timeline ticks once a minute; a drink logged since must still count.
     var now: Date { max(clock, Date.now) }
     let hijri: HijriDate
-    @Binding var showSettings: Bool
-    @Binding var showProfile: Bool
     @Environment(\.modelContext) private var context
     @Environment(\.openCoach) private var openCoach
     @Query(sort: \IntakeEntry.date) private var entries: [IntakeEntry]
@@ -443,22 +439,20 @@ private struct TodayContent: View {
     private var topBar: some View {
         ZStack {
         HStack(spacing: 8) {
-            // WHOOP (IMG_6380): the profile picture sits inside the left end of the streak pill.
-            HStack(spacing: 0) {
-                Menu {
-                    Button(tr("Profile"), systemImage: "person.crop.circle") { showProfile = true }
-                    Button(tr("Settings"), systemImage: "gearshape") { showSettings = true }
-                } label: {
-                    Image(systemName: "person.fill").font(.w(13)).foregroundStyle(.wText2)
-                        .frame(width: 28, height: 28)
-                        .background(Color(light: 0xD3D7DA, dark: 0x0B0C0D), in: Circle())
-                }
-                .accessibilityLabel(tr("Profile and settings"))
-                Button { showStreak = true } label: { StreakPill(bare: true).padding(.leading, 8).padding(.trailing, 12).frame(height: 32) }
+            // WHOOP (recording, 15 Dec 2026): the profile picture (32 pt) with the streak pill
+            // laid over its right side, cutting about 5 pt off it; tapping the picture opens
+            // Profile as a page, whose gear opens Settings.
+            ZStack(alignment: .leading) {
+                NavigationLink(value: HealthRoute.profile) { ProfileAvatar(size: 32) }
                     .buttonStyle(.plain)
+                    .accessibilityLabel(tr("Profile"))
+                Button { showStreak = true } label: {
+                    StreakPill(bare: true).padding(.leading, 16).padding(.trailing, 10).frame(height: 32)
+                        .background(Color(light: 0xE4E7EA, dark: 0x282F34), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                }
+                .buttonStyle(.plain)
+                .padding(.leading, 27)
             }
-            .padding(.leading, 2)
-            .background(Palette.textPrimary.opacity(0.08), in: Capsule())
             Spacer(minLength: 4)
             batteryView
         }
