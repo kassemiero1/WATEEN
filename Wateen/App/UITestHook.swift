@@ -151,6 +151,13 @@ struct UITestScreen: View {
                 case "profile": ProfileView()
                 case "levels": LevelsView()
                 case "achievements": AchievementsView()
+                case "achievement": AchievementDetailView(id: "sleep-specialist")
+                case "achievementEarned":
+                    // A sample earned badge, to see the lit art and Milestones in UI tests.
+                    AchievementDetailView(id: "", preview: Achievements.Badge(
+                        id: "steady-stepper", title: "Steady Stepper", detail: "Total days with 10,000+ steps", symbol: "shoeprints.fill",
+                        tag: "10K", category: .strain, outline: .diamond,
+                        dates: (0..<7).map { Calendar.current.date(byAdding: .day, value: -12 + $0, to: .now)! }, count: 7))
                 case "appSettings": AppSettingsView()
                 case "settingsAccount": SettingsForm(page: .account)
                 case "settingsPersonalise": SettingsForm(page: .personalise)

@@ -104,7 +104,7 @@ struct ProfileView: View {
 
                 HStack(alignment: .firstTextBaseline) {
                     (Text("Achievements").foregroundStyle(.wText)
-                     + Text(verbatim: " (" + Fmt.number(a.badges.filter { $0.count > 0 }.count) + ")").foregroundStyle(.wText2))
+                     + Text(verbatim: " (" + Fmt.number(a.uniqueEarned) + ")").foregroundStyle(.wText2))
                         .font(.w(24, .semibold)).accessibilityAddTraits(.isHeader)
                     Spacer()
                     NavigationLink { AchievementsView() } label: {
@@ -118,11 +118,18 @@ struct ProfileView: View {
                 }
                 .padding(.top, 34)
                 ScrollView(.horizontal, showsIndicators: false) {
-                    HStack(alignment: .top, spacing: 12) {
-                        ForEach(a.badges.sorted { $0.count > $1.count }.prefix(6)) { b in BadgeView(badge: b, size: 74) }
+                    HStack(alignment: .top, spacing: 0) {
+                        // Earned first, then the closest to their next milestone.
+                        ForEach(a.badges.sorted { ($0.times, $0.count) > ($1.times, $1.count) }.prefix(6)) { b in
+                            NavigationLink { AchievementDetailView(id: b.id) } label: { AchievementCell(badge: b) }
+                                .buttonStyle(.plain)
+                                .frame(width: 112)
+                        }
                     }
                     .padding(.vertical, 6)
                 }
+                .padding(.horizontal, -16)
+                .contentMargins(.horizontal, 10, for: .scrollContent)
                 .padding(.top, 6)
 
                 DataHighlightsCard().padding(.top, 34)
@@ -176,135 +183,4 @@ struct ProfileView: View {
     }
 }
 
-/// A badge in WHOOP's shapes: sleep hexagon, recovery shield, strain diamond, habits round.
-/// Locked badges are dark with a padlock; the count sits on the bottom edge.
-struct BadgeView: View {
-    let badge: Achievements.Badge
-    var size: CGFloat = 84
-    var showTitle = true
-
-    private var stops: [Color] {
-        switch badge.category {
-        case .sleep: CategoryGradient.sleep
-        case .recovery: CategoryGradient.recovery
-        case .strain: CategoryGradient.activity
-        case .habits: CategoryGradient.ai
-        }
-    }
-
-    var body: some View {
-        let on = badge.count > 0
-        VStack(spacing: 10) {
-            ZStack(alignment: .bottom) {
-                ZStack {
-                    BadgeShape(kind: badge.category)
-                        .fill(on ? AnyShapeStyle(CategoryGradient.diagonal(stops)) : AnyShapeStyle(Color(hex: 0x0B0C0D)))
-                    BadgeShape(kind: badge.category).stroke(.white.opacity(on ? 0.5 : 0.35), lineWidth: 1.2)
-                    Image(systemName: on ? badge.symbol : "lock.fill")
-                        .font(.w(size * 0.26, .semibold))
-                        .foregroundStyle(on ? .white : Color(hex: 0x6B6F74))
-                }
-                .frame(width: size * 0.8, height: size * 0.8)
-                Text(Fmt.number(badge.count)).font(.wNum(size * 0.32, .bold)).monospacedDigit()
-                    .foregroundStyle(on ? Palette.textPrimary : Color(hex: 0x8B8F94))
-                    .offset(y: size * 0.16)
-            }
-            .frame(width: size, height: size)
-            if showTitle {
-                VStack(spacing: 2) {
-                    Text(tr(badge.title)).font(.w(15, .medium)).foregroundStyle(.wText)
-                        .lineLimit(2).multilineTextAlignment(.center)
-                    if on { Text(tr("%lld of %lld", badge.count, badge.next)).font(.w(14)).foregroundStyle(.wText2) }
-                }
-                .frame(width: size + 30)
-            }
-        }
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(tr(badge.title))
-        .accessibilityValue(tr("%lld times", badge.count))
-    }
-}
-
-struct BadgeShape: Shape {
-    let kind: Achievements.Badge.Category
-    func path(in r: CGRect) -> Path {
-        var p = Path()
-        let w = r.width, h = r.height
-        switch kind {
-        case .sleep:   // hexagon, point up
-            let pts = (0..<6).map { i -> CGPoint in
-                let a = Double(i) * .pi / 3 - .pi / 2
-                return CGPoint(x: r.midX + w / 2 * cos(a), y: r.midY + h / 2 * sin(a))
-            }
-            p.addLines(pts); p.closeSubpath()
-        case .recovery:   // shield
-            p.move(to: CGPoint(x: r.minX + w * 0.12, y: r.minY))
-            p.addLine(to: CGPoint(x: r.maxX - w * 0.12, y: r.minY))
-            p.addQuadCurve(to: CGPoint(x: r.maxX, y: r.minY + h * 0.12), control: CGPoint(x: r.maxX, y: r.minY))
-            p.addLine(to: CGPoint(x: r.maxX, y: r.minY + h * 0.55))
-            p.addQuadCurve(to: CGPoint(x: r.midX, y: r.maxY), control: CGPoint(x: r.maxX, y: r.maxY * 0.92))
-            p.addQuadCurve(to: CGPoint(x: r.minX, y: r.minY + h * 0.55), control: CGPoint(x: r.minX, y: r.maxY * 0.92))
-            p.addLine(to: CGPoint(x: r.minX, y: r.minY + h * 0.12))
-            p.addQuadCurve(to: CGPoint(x: r.minX + w * 0.12, y: r.minY), control: CGPoint(x: r.minX, y: r.minY))
-            p.closeSubpath()
-        case .strain:   // diamond
-            p.addLines([CGPoint(x: r.midX, y: r.minY), CGPoint(x: r.maxX, y: r.midY), CGPoint(x: r.midX, y: r.maxY), CGPoint(x: r.minX, y: r.midY)])
-            p.closeSubpath()
-        case .habits:   // soft blob
-            p.addEllipse(in: r.insetBy(dx: w * 0.04, dy: 0))
-        }
-        return p
-    }
-}
-
-/// WHOOP-124…126: filter chips, then each category's badges in a 3-column grid.
-struct AchievementsView: View {
-    @ObservedObject private var a = Achievements.shared
-    @State private var category: Achievements.Badge.Category?
-
-    var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 0) {
-                ScrollView(.horizontal, showsIndicators: false) {
-                    HStack(spacing: 10) {
-                        chip(nil, "All")
-                        ForEach(Achievements.Badge.Category.allCases, id: \.self) { chip($0, $0.rawValue) }
-                    }
-                    .padding(.horizontal, 20)
-                }
-                ForEach(Achievements.Badge.Category.allCases.filter { category == nil || $0 == category }, id: \.self) { c in
-                    HStack(spacing: 14) {
-                        Text(tr(c.rawValue)).homeCaps(13, color: Palette.textSecondary).accessibilityAddTraits(.isHeader)
-                        Rectangle().fill(.wSeparator).frame(height: 1)
-                    }
-                    .padding(.horizontal, 20).padding(.top, 40)
-                    LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: 3), alignment: .center, spacing: 30) {
-                        ForEach(a.badges.filter { $0.category == c }) { b in
-                            BadgeView(badge: b, size: 96)
-                                .accessibilityHint(tr(b.detail))
-                        }
-                    }
-                    .padding(.horizontal, 12).padding(.top, 28)
-                }
-            }
-            .padding(.top, 14).padding(.bottom, 40)
-        }
-        .whoopPage()
-        .navigationBarTitleDisplayMode(.inline)
-        .toolbar { ToolbarItem(placement: .principal) { Text("Achievements").homeCaps(15) } }
-        .onAppear { a.refresh() }
-    }
-
-    private func chip(_ c: Achievements.Badge.Category?, _ title: String) -> some View {
-        let on = category == c
-        return Button { withAnimation(.easeOut(duration: 0.2)) { category = c } } label: {
-            Text(tr(title)).font(.w(18, .medium))
-                .foregroundStyle(on ? Color.black : Palette.textPrimary)
-                .padding(.horizontal, 18).frame(minHeight: 46)
-                .background(on ? Color.white : Color(light: 0xE8EAED, dark: 0x2E3237), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
-        }
-        .buttonStyle(.plain)
-        .accessibilityAddTraits(on ? .isSelected : [])
-    }
-}
 

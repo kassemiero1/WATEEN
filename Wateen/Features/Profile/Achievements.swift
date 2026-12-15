@@ -6,19 +6,55 @@ import WateenCore
 final class Achievements: ObservableObject {
     static let shared = Achievements()
 
+    /// WHOOP's achievements (15 Dec 2026 recording). Milestone ones count up through 5, 10, 25...;
+    /// "times" ones count each time they happen; Healthspan ones are on while that input takes
+    /// years off your Wateen Age.
     struct Badge: Identifiable, Hashable {
-        enum Category: String, CaseIterable { case sleep = "Sleep", recovery = "Recovery", strain = "Strain", habits = "Habits" }
+        enum Category: String, CaseIterable { case sleep = "Sleep", recovery = "Recovery", strain = "Strain", healthspan = "Healthspan", other = "Other", activities = "Activities" }
+        enum Kind: Hashable { case milestones, times, state }
+        /// WHOOP's badge outlines: sleep hexagon, recovery shield, strain diamond, healthspan
+        /// pebble, activities seal; Other mixes diamond and clover.
+        enum Outline: Hashable { case hexagon, shield, diamond, pebble, seal, clover }
+
         let id: String
+        /// English key, shown through tr() (activities: the activity's name).
         let title: String
         let detail: String
+        /// Fills %@ in `detail` (activities: the activity's name, translated).
+        var detailArg: String? = nil
         let symbol: String
+        /// Short text on the earned art ("10K", "85%").
+        var tag: String? = nil
         let category: Category
+        var kind: Kind = .milestones
+        let outline: Outline
+        /// Each time it happened, oldest first (empty where Wateen keeps no dates).
+        var dates: [Date] = []
         var count = 0
+        /// Healthspan: years this input takes off (negative) or adds to your Wateen Age.
+        var years: Double? = nil
 
-        static let steps = [1, 5, 10, 25, 50, 100, 250, 500]
+        static let steps = [5, 10, 25, 50, 100, 250, 500, 1000]
+        /// The milestone reached (0 before the first); for "times" badges, the count.
+        var reached: Int { kind == .milestones ? (Self.steps.last { $0 <= count } ?? 0) : count }
         /// The next milestone above the count.
-        var next: Int { Self.steps.first { $0 > count } ?? (count + 100) }
-        var reached: Int { Self.steps.last { $0 <= count } ?? 0 }
+        var next: Int { Self.steps.first { $0 > count } ?? (count / 1000 + 1) * 1000 }
+        var stepsReached: [Int] { Self.steps.filter { $0 <= count } }
+        var earned: Bool { kind == .state ? (years ?? 0) < 0 : reached > 0 }
+        /// Coloured (glow, bar) once there is any progress.
+        var active: Bool { kind == .state ? earned : count > 0 }
+        /// How many it adds to the Total: milestones reached, times done, or 1.
+        var times: Int {
+            switch kind {
+            case .milestones: stepsReached.count
+            case .times: count
+            case .state: earned ? 1 : 0
+            }
+        }
+        var shownTitle: String { tr(title) }
+        var shownDetail: String { detailArg.map { tr(detail, tr($0)) } ?? tr(detail) }
+        /// The day the n-th one happened, when Wateen has it.
+        func date(_ n: Int) -> Date? { n >= 1 && dates.count >= n ? dates[n - 1] : nil }
     }
 
     /// WHOOP's 30 levels (15 Dec 2026 recording), by Recoveries: nights slept with the band.
@@ -80,32 +116,110 @@ final class Achievements: ObservableObject {
         }
         bestStreak = max(best, run)
 
-        // Badge counts.
-        let scores = nights.enumerated().map { i, n in SleepScore(night: n, previous: Array(nights[..<i].suffix(4)), needHours: need) }
-        let recs = days.compactMap(\.recovery)
-        var greenWeeks = 0, greenRun = 0
-        for r in days.sorted(by: { $0.day < $1.day }).map(\.recovery) {
-            if let r, r >= 67 { greenRun += 1; if greenRun == 7 { greenWeeks += 1; greenRun = 0 } } else { greenRun = 0 }
-        }
-        let journal = JournalStore.shared.days.values.filter { !$0.answers.isEmpty }.count
+        // Badges: the day of each time it happened, oldest first.
+        let day = { (d: Date) in cal.startOfDay(for: d) }
+        let scored = nights.enumerated()
+            .map { i, n in (day: day(n.outOfBed), score: SleepScore(night: n, previous: Array(nights[..<i].suffix(4)), needHours: need)) }
+            .sorted { $0.day < $1.day }
+        let sortedDays = days.sorted { $0.day < $1.day }
+        func consecutive(_ a: Date, _ b: Date) -> Bool { cal.dateComponents([.day], from: a, to: b).day == 1 }
 
-        func b(_ id: String, _ title: String, _ detail: String, _ symbol: String, _ c: Badge.Category, _ count: Int) -> Badge {
-            Badge(id: id, title: title, detail: detail, symbol: symbol, category: c, count: count)
+        // Human Metronome: 7 nights in a row of 90 %+ consistency averaging 70 %+ performance.
+        var metronome: [Date] = [], mRun: [(day: Date, score: SleepScore)] = []
+        for s in scored {
+            if let last = mRun.last?.day {
+                if last == s.day { continue }
+                if !consecutive(last, s.day) { mRun = [] }
+            }
+            guard (s.score.regularity ?? 0) >= 90 else { mRun = []; continue }
+            mRun.append(s)
+            if mRun.count == 7 {
+                let avg = Double(mRun.compactMap { $0.score.score }.reduce(0, +)) / 7
+                if avg >= 70 { metronome.append(s.day); mRun = [] } else { mRun.removeFirst() }
+            }
         }
-        badges = [
-            b("full-tank", "Full tank", "Nights with all the sleep you needed", "battery.100", .sleep, nights.filter { $0.asleepMinutes / 60 >= need }.count),
-            b("seven-plus", "Seven plus", "Nights with 7 hours of sleep or more", "moon.zzz.fill", .sleep, nights.filter { $0.asleepMinutes >= 420 }.count),
-            b("clockwork", "Like clockwork", "Nights within 20 minutes of your usual times", "clock.badge.checkmark", .sleep, scores.filter { ($0.regularity ?? 0) >= 83 }.count),
-            b("good-sleep", "Sound sleeper", "Nights with a sleep score of 85 or more", "sparkles", .sleep, scores.filter { ($0.score ?? 0) >= 85 }.count),
-            b("in-the-green", "In the green", "Days with recovery of 67 % or more", "leaf.fill", .recovery, recs.filter { $0 >= 67 }.count),
-            b("green-week", "Green week", "7 green days in a row", "calendar.badge.checkmark", .recovery, greenWeeks),
-            b("peak-day", "Peak day", "Days with recovery of 90 % or more", "mountain.2.fill", .recovery, recs.filter { $0 >= 90 }.count),
-            b("big-day", "Big day", "Days with strain of 14 or more", "flame.fill", .strain, days.filter { ($0.strain ?? 0) >= 14 }.count),
-            b("all-out", "All out", "Days with strain of 18 or more", "bolt.fill", .strain, days.filter { ($0.strain ?? 0) >= 18 }.count),
-            b("ten-k", "10,000 steps", "Days with 10,000 steps or more", "figure.walk", .strain, days.filter { ($0.steps ?? 0) >= 10_000 }.count),
-            b("journal", "Journal keeper", "Days you filled in the journal", "book.closed.fill", .habits, journal),
-            b("breath", "Deep breather", "Breathing sessions finished", "wind", .habits, UserDefaults.standard.integer(forKey: Self.breathKey)),
-            b("streak", "Never off", "Your longest run of days wearing the band", "flame", .habits, bestStreak),
+        // Green Week: 7 green days in a row.
+        var greenWeeks: [Date] = [], greenRun = 0, prevDay: Date?
+        for d in sortedDays {
+            let k = day(d.day)
+            if let p = prevDay, !consecutive(p, k) { greenRun = 0 }
+            prevDay = k
+            if let r = d.recovery, r >= 67 { greenRun += 1; if greenRun == 7 { greenWeeks.append(k); greenRun = 0 } } else { greenRun = 0 }
+        }
+        // Peak Day: 90 %+ recovery after a night of 100 % sleep performance.
+        var bestScore: [Date: Int] = [:]
+        for s in scored { if let v = s.score.score { bestScore[s.day] = max(bestScore[s.day] ?? 0, v) } }
+        let peak = sortedDays.filter { ($0.recovery ?? 0) >= 90 && (bestScore[day($0.day)] ?? 0) >= 100 }.map { day($0.day) }
+
+        // Activities by type: typed ones you logged, and found ones you named after a type.
+        var byType: [String: [Date]] = [:]
+        func typeOf(_ name: String?) -> ActivityType? { name.flatMap { n in ActivityType.all.first { $0.name == n } } }
+        for m in ActivityStore.manual {
+            if let t = ActivityType.find(m.type) ?? typeOf(m.name), t.id != "nap" { byType[t.id, default: []].append(m.start) }
+        }
+        for e in ActivityLog.all() {
+            if let t = typeOf(ActivityStore.name(startingAt: e.start)), t.id != "nap" { byType[t.id, default: []].append(e.start) }
+        }
+        let firstOfType = byType.values.compactMap { $0.min() }.sorted()
+        let journalDays = JournalStore.shared.days.values.filter { !$0.answers.isEmpty }.map(\.day).sorted()
+        let breaths = UserDefaults.standard.integer(forKey: Self.breathKey)
+
+        // Healthspan: what each input does to your Wateen Age now.
+        let age = HealthspanModel.shared.age
+        func years(_ i: HealthspanInput) -> Double? { age?.contributions.first { $0.input == i }?.years }
+
+        func b(_ id: String, _ title: String, _ detail: String, _ symbol: String, _ tag: String?, _ c: Badge.Category,
+               _ outline: Badge.Outline, _ kind: Badge.Kind = .milestones, dates: [Date]) -> Badge {
+            Badge(id: id, title: title, detail: detail, symbol: symbol, tag: tag, category: c, kind: kind, outline: outline,
+                  dates: dates.sorted(), count: dates.count)
+        }
+        func h(_ id: String, _ title: String, _ detail: String, _ symbol: String, _ y: Double?) -> Badge {
+            Badge(id: id, title: title, detail: detail, symbol: symbol, category: .healthspan, kind: .state, outline: .pebble, years: y)
+        }
+        let ar = AppLanguage.isArabic
+        var list: [Badge] = [
+            b("sleep-specialist", "Sleep Specialist", "Total nights of 85%+ Sleep Performance", "moon.stars.fill", "85%", .sleep, .hexagon,
+              dates: scored.filter { ($0.score.score ?? 0) >= 85 }.map { $0.day }),
+            b("sandman", "Sandman", "Total days with 100% Sleep Performance", "moon.zzz.fill", "100%", .sleep, .hexagon,
+              dates: scored.filter { ($0.score.score ?? 0) >= 100 }.map { $0.day }),
+            b("human-metronome", "Human Metronome", "7-day streak of 90%+ Sleep Consistency and 70%+ Avg Sleep Performance",
+              "metronome.fill", "7", .sleep, .hexagon, .times, dates: metronome),
+            b("green-monster", "Green Monster", "Total green Recoveries", "leaf.fill", "67%", .recovery, .shield,
+              dates: sortedDays.filter { ($0.recovery ?? 0) >= 67 }.map { day($0.day) }),
+            b("green-week", "Green Week", "7-day Green Recovery streak", "calendar", "7", .recovery, .shield, .times, dates: greenWeeks),
+            b("peak-day", "Peak Day", "Logged 90%+ Recovery and 100% Sleep Performance", "mountain.2.fill", "90%", .recovery, .shield, .times, dates: peak),
+            b("steady-stepper", "Steady Stepper", "Total days with 10,000+ steps", "shoeprints.fill", ar ? "10 آلاف" : "10K", .strain, .diamond,
+              dates: sortedDays.filter { ($0.steps ?? 0) >= 10_000 }.map { day($0.day) }),
+            b("strain-seeker", "Strain Seeker", "Total days hitting 15+ Strain", "flame.fill", "15+", .strain, .diamond,
+              dates: sortedDays.filter { ($0.strain ?? 0) >= 15 }.map { day($0.day) }),
+            b("all-out-day", "All Out Day", "Hit a Day Strain of 20+", "bolt.fill", "20+", .strain, .diamond, .times,
+              dates: sortedDays.filter { ($0.strain ?? 0) >= 20 }.map { day($0.day) }),
+            h("healthspan", "Healthspan", "Earn this achievement when your Wateen Age is younger than your age.", "hourglass", age.map { $0.gap }),
+            h("cardio-crusher", "Cardio Crusher", "Earn this achievement when your Zone 1–3 training improves your Wateen Age.", "heart.fill", years(.zoneLow)),
+            h("circadian-slumber", "Circadian Slumber", "Earn this achievement when your Sleep Consistency improves your Wateen Age.", "clock.fill", years(.sleepRegularity)),
+            h("dream-chaser", "Dream Chaser", "Earn this achievement when your sleep duration improves your Wateen Age.", "bed.double.fill", years(.sleepHours)),
+            h("intensity-junkie", "Intensity Junkie", "Earn this achievement when your Zone 4–5 training improves your Wateen Age.", "bolt.heart.fill", years(.zoneHigh)),
+            h("lean-and-mean", "Lean and Mean", "Earn this achievement when your Lean Body Mass improves your Wateen Age.", "figure.arms.open", years(.leanMass)),
+            h("stepping-it-up", "Stepping It Up", "Earn this achievement when your daily step count improves your Wateen Age.", "figure.walk", years(.steps)),
+            h("strong-suit", "Strong Suit", "Earn this achievement when your Strength Activity Time improves your Wateen Age.", "dumbbell.fill", years(.strength)),
+            h("vo2-riser", "VO₂ Riser", "Earn this achievement when your VO₂ Max improves your Wateen Age.", "lungs.fill", years(.vo2max)),
+            h("zen-seeker", "Zen Seeker", "Earn this achievement when your Resting Heart Rate improves your Wateen Age.", "heart.circle.fill", years(.restingHR)),
+            b("jack-of-all-trades", "Jack of All Trades", "Total activity types logged", "square.grid.2x2.fill", nil, .other, .diamond, dates: firstOfType),
+            b("journal-keeper", "Journal Keeper", "Total days you filled in the journal", "book.closed.fill", nil, .other, .clover, dates: journalDays),
+            Badge(id: "deep-breather", title: "Deep Breather", detail: "Total breathing sessions finished", symbol: "wind",
+                  category: .other, outline: .diamond, count: breaths),
         ]
+        // One per activity you've logged, most logged first.
+        for (id, dates) in byType.sorted(by: { $0.value.count != $1.value.count ? $0.value.count > $1.value.count : $0.key < $1.key }) {
+            guard let t = ActivityType.find(id) else { continue }
+            var a = b("activity-" + id, t.name, "Total %@ activities logged", t.symbol, nil, .activities, .seal, dates: dates)
+            a.detailArg = t.name
+            list.append(a)
+        }
+        badges = list
     }
+
+    /// WHOOP's Total: every milestone and time earned. Unique: achievements earned at least once.
+    var totalEarned: Int { badges.reduce(0) { $0 + $1.times } }
+    var uniqueEarned: Int { badges.filter(\.earned).count }
 }
