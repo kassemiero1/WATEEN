@@ -123,17 +123,23 @@ final class BandInsights: ObservableObject {
     /// Refresh after new band data: at most one every `minGap` seconds (`backgroundGap`
     /// in the background).
     func refreshSoon() {
-        guard queued == nil else { return }
-        let gap = UIApplication.shared.applicationState == .active ? Self.minGap : Self.backgroundGap
-        let wait = max(0, gap - Date.now.timeIntervalSince(lastStart))
+        let active = UIApplication.shared.applicationState == .active
+        if queued != nil {
+            // Back in the app: a refresh waiting out the background gap comes sooner.
+            guard queuedInBackground, active else { return }
+            queued?.cancel()
+            queued = nil
+        }
+        let wait = max(0, (active ? Self.minGap : Self.backgroundGap) - Date.now.timeIntervalSince(lastStart))
+        queuedInBackground = !active
         queued = Task { @MainActor [weak self] in
             if wait > 0 { try? await Task.sleep(nanoseconds: UInt64(wait * 1_000_000_000)) }
-            // A refresh that ran meanwhile (coming back to the app) cancels this one.
             guard !Task.isCancelled else { return }
             self?.queued = nil
             self?.refresh()
         }
     }
+    private var queuedInBackground = false
 
     /// Refresh and wait for it (Home's pull to refresh). Gives up after 15 seconds.
     func refreshNow() async {
@@ -145,8 +151,6 @@ final class BandInsights: ObservableObject {
     }
 
     func refresh(now: Date = .now) {
-        // This refresh covers any one waiting for new band data.
-        queued?.cancel(); queued = nil
         guard !running else { again = true; return }
         running = true
         lastStart = .now
