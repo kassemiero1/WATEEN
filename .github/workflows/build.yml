@@ -238,13 +238,17 @@ jobs:
             -only-testing:WateenUITests/ProfileTests \
             CODE_SIGN_IDENTITY=- CODE_SIGN_STYLE=Manual DEVELOPMENT_TEAM= > test.log 2>&1 &
           TEST=$!
-          for i in $(seq 1 200); do [ -f "$READY" ] && break; sleep 3; done
-          ls -la "$HOME/wateen-profile" || true
-          PID=$(pgrep -f "/Wateen.app/Wateen$" | head -1)
-          [ -z "$PID" ] && PID=$(pgrep -f "Wateen.app/Wateen" | grep -v Runner | head -1)
+          # Sample from the moment the app is running: the stall comes as the data loads.
+          PID=""
+          for i in $(seq 1 600); do
+            for p in $(pgrep -f "Wateen.app/Wateen"); do
+              ps -p "$p" -o command= | grep -q "Runner" || { PID=$p; break; }
+            done
+            [ -n "$PID" ] && break; sleep 0.5
+          done
           echo "App pid: $PID"; ps -p "$PID" -o pid,command | cut -c1-200
           # macOS's sampler: the app's call stacks every millisecond, all threads.
-          sample "$PID" 110 1 -mayDie -file sample.txt > /dev/null 2>&1 || echo "sample failed"
+          sample "$PID" 150 1 -mayDie -file sample.txt > sample.log 2>&1 || { echo "sample failed"; tail -5 sample.log; }
           wait $TEST || true
           grep -E "PROFILE:|Test Case|error" test.log | head -80
           if [ -f sample.txt ]; then
