@@ -188,7 +188,7 @@ final class Achievements: ObservableObject {
               dates: sortedDays.filter { ($0.recovery ?? 0) >= 67 }.map { day($0.day) }),
             b("green-week", "Green Week", "7-day Green Recovery streak", "calendar", "7", .recovery, .shield, .times, dates: greenWeeks),
             b("peak-day", "Peak Day", "Logged 90%+ Recovery and 100% Sleep Performance", "mountain.2.fill", "90%", .recovery, .shield, .times, dates: peak),
-            b("steady-stepper", "Steady Stepper", "Total days with 10,000+ steps", "shoeprints.fill", ar ? "10 آلاف" : "10K", .strain, .diamond,
+            b("steady-stepper", "Steady Stepper", "Total days with 10,000+ steps", "shoeprints.fill", ar ? "10 آلاف" : "10k", .strain, .diamond,
               dates: sortedDays.filter { ($0.steps ?? 0) >= 10_000 }.map { day($0.day) }),
             b("strain-seeker", "Strain Seeker", "Total days hitting 15+ Strain", "flame.fill", "15+", .strain, .diamond,
               dates: sortedDays.filter { ($0.strain ?? 0) >= 15 }.map { day($0.day) }),

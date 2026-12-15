@@ -215,8 +215,8 @@ struct AchievementArt: View {
                 }
                 .frame(width: w, height: h)
                 .clipShape(inset(3))
-                shape.stroke(a, lineWidth: max(0.8, 0.95 * u)).shadow(color: a.opacity(0.7), radius: 2.5 * u)
-                inset(2.7).stroke(a.opacity(0.85), lineWidth: max(0.6, 0.6 * u))
+                shape.stroke(a, lineWidth: max(0.8, 0.7 * u)).shadow(color: a.opacity(0.55), radius: 1.6 * u)
+                inset(2.7).stroke(a.opacity(0.8), lineWidth: max(0.5, 0.45 * u))
                 PennantArt(badge: badge, u: u, color: a)
             } else {
                 shape.fill(Color(hex: 0x0E0F11)).shadow(color: .black.opacity(0.55), radius: 3 * u, y: 2 * u)
@@ -239,14 +239,14 @@ private struct PennantArt: View {
     let color: Color
 
     var body: some View {
-        let bw = 17.3 * u, bh = 26.8 * u
+        let bw = 15.4 * u, bh = 27.6 * u
         ZStack {
             PennantShape()
                 .fill(LinearGradient(colors: [Color(hex: 0x4B4E52), Color(hex: 0x33363A)], startPoint: .top, endPoint: .bottom))
                 .frame(width: bw, height: bh)
             PennantShape().stroke(Color(hex: 0x8E9195).opacity(0.55), lineWidth: max(0.3, 0.35 * u))
                 .frame(width: bw * 0.8, height: bh * 0.86).offset(y: bh * 0.03)
-            Capsule().fill(Color(hex: 0x5A5D61)).frame(width: bw * 1.12, height: max(0.6, 1.1 * u)).offset(y: -bh / 2)
+            Capsule().fill(Color(hex: 0x5A5D61)).frame(width: bw * 1.15, height: max(0.6, 1.1 * u)).offset(y: -bh / 2)
             HStack(spacing: 2.2 * u) {
                 ForEach(0..<3, id: \.self) { _ in Circle().fill(Color(hex: 0x6E7175)).frame(width: 0.7 * u, height: 0.7 * u) }
             }
@@ -258,7 +258,7 @@ private struct PennantArt: View {
                 }
                 .font(.wNum(8.6 * u, .bold))
                 .lineLimit(1).minimumScaleFactor(0.4)
-                .frame(width: bw * 1.25)
+                .frame(width: bw * 1.4)
                 .offset(y: -bh * 0.1)
                 Circle().fill(Color(hex: 0x2E3134)).frame(width: 8.4 * u, height: 8.4 * u).offset(y: bh * 0.24)
                 Image(systemName: badge.symbol).font(.system(size: 4.3 * u, weight: .semibold)).foregroundStyle(color)
@@ -347,7 +347,8 @@ struct AchievementsView: View {
     var body: some View {
         ScrollView {
             VStack(spacing: 0) {
-                stats.padding(.top, 21.7)
+                // WHOOP's spacing less the 9 pt that iOS 26's taller bar adds (CI screenshots).
+                stats.padding(.top, 12.7)
                 chips.padding(.top, 24.9).padding(.bottom, 8)
                 ForEach(categories.filter { category == nil || $0 == category }, id: \.self) { c in
                     section(c)
@@ -471,7 +472,7 @@ struct AchievementDetailView: View {
                                 .padding(.top, 173.4)
                         }
                     }
-                    .padding(.top, 38.5)
+                    .padding(.top, 29.6)
                 Text(b.shownTitle).font(.w(23.3, .semibold)).foregroundStyle(Palette.textPrimary)
                     .multilineTextAlignment(.center)
                     .padding(.top, 42.9)
