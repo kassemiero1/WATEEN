@@ -9,6 +9,9 @@ struct WateenApp: App {
     @AppStorage(AppDigits.key) private var digitsRaw = ""
 
     init() {
+        #if DEBUG && arch(arm64)
+        MainThreadSampler.startIfAsked()
+        #endif
         UNUserNotificationCenter.current().delegate = NotificationRouter.shared
         // Create the Bluetooth central at launch, not when the first screen
         // appears: when iOS relaunches Wateen in the background overnight for

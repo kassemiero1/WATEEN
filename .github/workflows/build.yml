@@ -203,7 +203,7 @@ jobs:
             2>&1 | tee test.log | grep -E "error:|Test Case|took|didn't|XCTAssert|TREE:" 
 
   profile:
-    name: Profile (Time Profiler while scrolling and switching tabs)
+    name: Profile (main thread while scrolling and switching tabs)
     if: github.event_name == 'workflow_dispatch' && contains(github.event.inputs.jobs, 'profile')
     runs-on: macos-latest
     timeout-minutes: 60
@@ -227,35 +227,21 @@ jobs:
             SWIFT_OPTIMIZATION_LEVEL=-O SWIFT_COMPILATION_MODE=wholemodule \
             CODE_SIGN_IDENTITY=- CODE_SIGN_STYLE=Manual DEVELOPMENT_TEAM= \
             2>&1 | grep -E "error:|BUILD" | tail -20
-      - name: Drive the app and record Time Profiler
+      - name: Drive the app and record its main thread
         run: |
-          sudo DevToolsSecurity -enable || true
-          READY="$HOME/wateen-profile/ready"; rm -f "$READY"
+          OUT="$HOME/wateen-profile"; rm -rf "$OUT"
           xcodebuild test-without-building \
             -project Wateen.xcodeproj -scheme Wateen \
             -destination "platform=iOS Simulator,name=$SIM" \
             -derivedDataPath build -skipPackagePluginValidation \
             -only-testing:WateenUITests/ProfileTests \
-            CODE_SIGN_IDENTITY=- CODE_SIGN_STYLE=Manual DEVELOPMENT_TEAM= > test.log 2>&1 &
-          TEST=$!
-          # Sample from the moment the app is running: the stall comes as the data loads.
-          PID=""
-          for i in $(seq 1 600); do
-            for p in $(pgrep -f "Wateen.app/Wateen"); do
-              ps -p "$p" -o command= | grep -q "Runner" || { PID=$p; break; }
-            done
-            [ -n "$PID" ] && break; sleep 0.5
-          done
-          echo "App pid: $PID"; ps -p "$PID" -o pid,command | cut -c1-200
-          # macOS's sampler: the app's call stacks every millisecond, all threads.
-          sudo sample "$PID" 150 1 -mayDie -file sample.txt > sample.log 2>&1 || { echo "sample failed"; tail -5 sample.log; }
-          sudo chmod a+r sample.txt || true
-          head -40 sample.log; head -30 sample.txt | cut -c1-160
-          wait $TEST || true
+            CODE_SIGN_IDENTITY=- CODE_SIGN_STYLE=Manual DEVELOPMENT_TEAM= > test.log 2>&1 || true
           grep -E "PROFILE:|Test Case|error" test.log | head -80
-          if [ -f sample.txt ]; then
-            wc -l sample.txt
-            python3 Tools/sample_summary.py sample.txt | tee profile.txt
+          ls -la "$OUT" || true
+          cp "$OUT/stacks.txt" "$OUT/marks.txt" . 2>/dev/null || true
+          if [ -f stacks.txt ]; then
+            wc -l stacks.txt
+            python3 Tools/stacks_summary.py stacks.txt marks.txt | tee profile.txt
           fi
       - name: Keep the results
         if: always()
@@ -265,7 +251,8 @@ jobs:
           path: |
             profile.txt
             test.log
-            sample.txt
+            stacks.txt
+            marks.txt
 
   ipa:
     name: Build unsigned IPA

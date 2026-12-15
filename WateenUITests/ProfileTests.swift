@@ -10,32 +10,46 @@ final class ProfileTests: XCTestCase {
         let app = XCUIApplication()
         app.launchArguments = ["-wateen.ui.screen", "tabs", "-wateen.ui.demo", "1", "-onboarding.done", "YES",
                                "-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
-        app.launch()
-        let today = app.buttons.matching(identifier: "dock.Today").firstMatch
-        XCTAssertTrue(today.waitForExistence(timeout: 240), "The dock never appeared")
-        // Tell CI the app is up (prints reach its log only at the end): it attaches the profiler now.
+        // The app's own main-thread recorder (MainThreadSampler) writes here.
         let home = ProcessInfo.processInfo.environment["SIMULATOR_HOST_HOME"] ?? NSTemporaryDirectory()
         let dir = URL(fileURLWithPath: home).appendingPathComponent("wateen-profile")
         try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
-        try? Data().write(to: dir.appendingPathComponent("ready"))
+        try? FileManager.default.removeItem(at: dir.appendingPathComponent("stop"))
+        try? FileManager.default.removeItem(at: dir.appendingPathComponent("stacks.txt"))
+        app.launchEnvironment["WATEEN_PROFILE_DIR"] = dir.path
+        app.launch()
+        let today = app.buttons.matching(identifier: "dock.Today").firstMatch
+        XCTAssertTrue(today.waitForExistence(timeout: 240), "The dock never appeared")
         print("PROFILE: ready")
-        // Time for the profiler to attach.
-        sleep(20)
+        // Let the data finish loading, as when Mazen opens the app.
+        sleep(10)
         print("PROFILE: start")
+        // When each step happened, to line up with the recorder's timeline.
+        var marks = ""
+        func mark(_ label: String) { marks += "\(Date().timeIntervalSince1970) \(label)\n" }
         for round in 0..<2 {
             for name in ["Today", "Health", "Lab", "Nutrition"] {
                 let tab = app.buttons.matching(identifier: "dock." + name).firstMatch
                 let start = Date()
+                mark("\(name) tab")
                 if tab.exists { tab.tap() }
                 print("PROFILE: \(name) tab \(String(format: "%.2f", Date().timeIntervalSince(start))) s (round \(round))")
                 for _ in 0..<3 {
                     let s = Date()
+                    mark("\(name) swipe up")
                     app.swipeUp(velocity: .fast)
                     print("PROFILE: \(name) swipe \(String(format: "%.2f", Date().timeIntervalSince(s))) s")
                 }
+                mark("\(name) swipes down")
                 for _ in 0..<3 { app.swipeDown(velocity: .fast) }
             }
         }
+        mark("done")
         print("PROFILE: done")
+        try? marks.write(to: dir.appendingPathComponent("marks.txt"), atomically: true, encoding: .utf8)
+        try? Data().write(to: dir.appendingPathComponent("stop"))
+        let stacks = dir.appendingPathComponent("stacks.txt")
+        for _ in 0..<120 where !FileManager.default.fileExists(atPath: stacks.path) { sleep(1) }
+        print("PROFILE: stacks \(FileManager.default.fileExists(atPath: stacks.path))")
     }
 }
