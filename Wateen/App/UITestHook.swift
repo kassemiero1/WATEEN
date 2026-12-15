@@ -158,6 +158,7 @@ struct UITestScreen: View {
                         id: "steady-stepper", title: "Steady Stepper", detail: "Total days with 10,000+ steps", symbol: "shoeprints.fill",
                         tag: AppLanguage.isArabic ? "10 آلاف" : "10k", category: .strain, outline: .diamond,
                         dates: (0..<7).map { Calendar.current.date(byAdding: .day, value: -12 + $0, to: .now)! }, count: 7))
+                case "achievementGallery": AchievementGallery()
                 case "appSettings": AppSettingsView()
                 case "settingsAccount": SettingsForm(page: .account)
                 case "settingsPersonalise": SettingsForm(page: .personalise)
@@ -221,6 +222,48 @@ extension UITestHook {
         - **Yoga** 🧘 – Gentle yoga helps you settle down later tonight.
         Let me know which one you want to lean into, and I'll help you shape the rest of the day.
         """
+    }
+}
+/// Every achievement drawn unlocked, two to a row (UI tests: to see the earned art).
+struct AchievementGallery: View {
+    private var badges: [Achievements.Badge] {
+        var list = Achievements.shared.badges.map { b -> Achievements.Badge in
+            var e = b
+            if e.kind == .state { e.years = -1.2 } else { e.count = max(e.count, 5) }
+            return e
+        }
+        if !list.contains(where: { $0.category == .activities }), let t = ActivityType.find("padel") {
+            var a = Achievements.Badge(id: "activity-padel", title: t.name, detail: "Total %@ activities logged", symbol: t.symbol,
+                                       category: .activities, outline: .seal, count: 5)
+            a.detailArg = t.name
+            list.append(a)
+        }
+        return list
+    }
+
+    var body: some View {
+        ScrollView {
+            LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 34) {
+                ForEach(badges) { b in
+                    VStack(spacing: 0) {
+                        AchievementArt(badge: b, scale: 2.1)
+                            .frame(height: 150)
+                            .overlay(alignment: .top) {
+                                if b.kind != .state {
+                                    Text(Fmt.number(b.reached)).font(.wNum(56, .bold)).foregroundStyle(Palette.textPrimary)
+                                        .shadow(color: .black.opacity(0.7), radius: 3).fixedSize().padding(.top, 108)
+                                }
+                            }
+                        Text(b.shownTitle).font(.w(15, .semibold)).foregroundStyle(Palette.textPrimary)
+                            .multilineTextAlignment(.center).padding(.top, 34)
+                        Text(tr(b.category.rawValue)).homeCaps(10.5, color: Palette.textSecondary).padding(.top, 4)
+                    }
+                }
+            }
+            .padding(.horizontal, 12).padding(.vertical, 24)
+        }
+        .background(AchievementsView.background.ignoresSafeArea())
+        .navigationTitle(Text(verbatim: ""))
     }
 }
 #endif
