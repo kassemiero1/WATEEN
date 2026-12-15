@@ -175,7 +175,10 @@ struct SettingsRow<Destination: View>: View {
             // title at 63 pt, in 12.5 pt capitals.
             HStack(spacing: 19) {
                 Group {
-                    if let icon { icon.accessibilityHidden(true) } else { Image(systemName: symbol).font(.w(21, .light)).accessibilityHidden(true) }
+                    if let icon { icon.accessibilityHidden(true) } else { Image(systemName: symbol).font(.w(21, .light))
+                        // Decorative: without an empty label, test tools still list the symbol's
+                        // English name (graduationcap is "Itunes U").
+                        .accessibilityLabel(Text(verbatim: "")).accessibilityHidden(true) }
                 }
                 .foregroundStyle(.wText2)
                 .frame(width: 28).accessibilityHidden(true)
