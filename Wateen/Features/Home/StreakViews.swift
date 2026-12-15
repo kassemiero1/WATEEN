@@ -13,10 +13,11 @@ struct StreakPill: View {
     var bare = false
     var body: some View {
         let streak = HomePin.current?.streak ?? ach.streak
-        // Bare (Home's pill over the profile picture): WHOOP's 18 pt flame, 12 pt from the number.
+        // Bare (Home's pill over the profile picture), from Mazen's WHOOP screenshot measured
+        // against the 32 pt picture: a 19.5 pt flame, 12 pt from 13.5 pt bold digits.
         HStack(spacing: bare ? 12 : 4) {
-            Flame(size: bare ? 18 : 15, lit: streak > 0)
-            Text("\(streak)".displayDigits).font(.wNum(15, .bold)).monospacedDigit().foregroundStyle(.wText)
+            Flame(size: bare ? 19.5 : 15, lit: streak > 0)
+            Text("\(streak)".displayDigits).font(.wNum(bare ? 13.5 : 15, .bold)).monospacedDigit().foregroundStyle(.wText)
         }
         .padding(.horizontal, bare ? 0 : 10).frame(height: 32)
         .background(bare ? Color.clear : Palette.textPrimary.opacity(0.08), in: Capsule())
