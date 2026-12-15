@@ -17,7 +17,7 @@ on:
         required: false
         default: ""
       jobs:
-        description: "Which checks: audit, crawl (tap every control, en+ar), responsive (band-data flood), comma-separated"
+        description: "Which checks: audit, crawl (tap every control, en+ar), responsive (band-data flood), profile (Time Profiler while scrolling), comma-separated"
         required: false
         default: "audit"
       crawl_matrix:
@@ -201,6 +201,65 @@ jobs:
             -only-testing:WateenUITests/ResponsivenessTests \
             CODE_SIGN_IDENTITY=- CODE_SIGN_STYLE=Manual DEVELOPMENT_TEAM= \
             2>&1 | tee test.log | grep -E "error:|Test Case|took|didn't|XCTAssert|TREE:" 
+
+  profile:
+    name: Profile (Time Profiler while scrolling and switching tabs)
+    if: github.event_name == 'workflow_dispatch' && contains(github.event.inputs.jobs, 'profile')
+    runs-on: macos-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v5
+      - name: Generate Xcode project
+        run: |
+          brew install xcodegen
+          xcodegen generate
+      - name: Build optimised for the simulator
+        run: |
+          SIM=$(xcrun simctl list devices available | grep -Eo "iPhone [0-9]+ Pro \(" | head -1 | sed 's/ ($//')
+          [ -z "$SIM" ] && SIM=$(xcrun simctl list devices available | grep -Eo "iPhone [^(]+\(" | head -1 | sed 's/ ($//')
+          echo "SIM=$SIM" >> "$GITHUB_ENV"
+          set -o pipefail
+          # Debug (for the demo-data hook) but optimised like the release, so the timings are real.
+          xcodebuild build-for-testing \
+            -project Wateen.xcodeproj -scheme Wateen \
+            -destination "platform=iOS Simulator,name=$SIM" \
+            -derivedDataPath build -skipPackagePluginValidation \
+            SWIFT_OPTIMIZATION_LEVEL=-O SWIFT_COMPILATION_MODE=wholemodule \
+            CODE_SIGN_IDENTITY=- CODE_SIGN_STYLE=Manual DEVELOPMENT_TEAM= \
+            2>&1 | grep -E "error:|BUILD" | tail -20
+      - name: Drive the app and record Time Profiler
+        run: |
+          sudo DevToolsSecurity -enable || true
+          READY="$HOME/wateen-profile/ready"; rm -f "$READY"
+          xcodebuild test-without-building \
+            -project Wateen.xcodeproj -scheme Wateen \
+            -destination "platform=iOS Simulator,name=$SIM" \
+            -derivedDataPath build -skipPackagePluginValidation \
+            -only-testing:WateenUITests/ProfileTests \
+            CODE_SIGN_IDENTITY=- CODE_SIGN_STYLE=Manual DEVELOPMENT_TEAM= > test.log 2>&1 &
+          TEST=$!
+          for i in $(seq 1 200); do [ -f "$READY" ] && break; sleep 3; done
+          ls -la "$HOME/wateen-profile" || true
+          PID=$(pgrep -f "Wateen.app/Wateen" | head -1)
+          echo "App pid: $PID"
+          xcrun xctrace record --template 'Time Profiler' --attach "$PID" --time-limit 100s --output prof.trace --no-prompt 2>&1 | tail -5 || true
+          wait $TEST || true
+          grep -E "PROFILE:|Test Case|error" test.log | head -80
+          if [ -d prof.trace ]; then
+            xcrun xctrace export --input prof.trace --toc > toc.xml
+            xcrun xctrace export --input prof.trace --xpath '/trace-toc/run[@number="1"]/data/table[@schema="time-profile"]' > tp.xml
+            ls -la tp.xml
+            python3 Tools/profile_summary.py tp.xml | tee profile.txt
+          fi
+      - name: Keep the results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: profile
+          path: |
+            profile.txt
+            test.log
+            toc.xml
 
   ipa:
     name: Build unsigned IPA
