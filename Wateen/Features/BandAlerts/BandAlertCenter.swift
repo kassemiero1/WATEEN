@@ -103,7 +103,7 @@ final class BandAlertCenter: ObservableObject {
         started = true
         let ble = BandHub.ble
         // Each live heart-rate beat: check at most once a minute.
-        ble.$liveAt.compactMap { $0 }
+        ble.pulse.$at.compactMap { $0 }
             .sink { [weak self] _ in self?.tick() }
             .store(in: &bag)
         ble.$battery.compactMap { $0 }

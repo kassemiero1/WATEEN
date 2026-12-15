@@ -43,7 +43,7 @@ final class OffWristReminder {
         // The old version queued the notification ahead of time; one may still be waiting.
         UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: [Self.id])
         let ble = BandHub.ble
-        ble.$liveAt.compactMap { $0 }
+        ble.pulse.$at.compactMap { $0 }
             .sink { [weak self] _ in self?.frame(bpm: ble.liveBPM, charging: ble.charging) }
             .store(in: &bag)
         ble.$charging.removeDuplicates().filter { $0 }

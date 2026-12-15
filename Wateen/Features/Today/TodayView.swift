@@ -625,15 +625,12 @@ private struct TodayContent: View {
 
     /// Live heart rate (resting HR when not live), HRV and the usual range.
     private var bodyCard: some View {
-        let live = band.liveBPM
-        return NavigationLink(value: HealthRoute.vitals) {
+        NavigationLink(value: HealthRoute.vitals) {
             WCard {
                 VStack(alignment: .leading, spacing: 10) {
                     HStack(alignment: .top) {
-                        VStack(alignment: .leading, spacing: 4) {
-                            Text(tr(live == nil ? "Resting HR" : "Heart rate")).trackedCaps(11, color: .wText2)
-                            bodyValue(live.map(String.init) ?? insights.night?.restingHR.map { "\(Int($0.rounded()))" }, unit: tr("bpm"))
-                        }
+                        // Its own view: each beat redraws this number, not the whole page.
+                        TodayLiveHR(resting: insights.night?.restingHR)
                         Spacer()
                         VStack(alignment: .trailing, spacing: 4) {
                             Text(tr("HRV")).trackedCaps(11, color: .wText2)
@@ -1602,5 +1599,25 @@ struct BandAlarmGlyph: Shape {
         zigzag(rect.midX - w / 2 - gap, -depth)
         zigzag(rect.midX + w / 2 + gap, depth)
         return path
+    }
+}
+
+/// Today's live heart rate (resting HR when the band isn't streaming). It watches the beat
+/// itself, so the rest of Today redraws only when its own data changes (lag, 15 Dec 2026).
+private struct TodayLiveHR: View {
+    @ObservedObject private var pulse = BandHub.ble.pulse
+    let resting: Double?
+
+    var body: some View {
+        let live = pulse.bpm
+        let value = live.map(String.init) ?? resting.map { "\(Int($0.rounded()))" }
+        VStack(alignment: .leading, spacing: 4) {
+            Text(tr(live == nil ? "Resting HR" : "Heart rate")).trackedCaps(11, color: .wText2)
+            HStack(alignment: .lastTextBaseline, spacing: 3) {
+                Text((value ?? "—").displayDigits).font(.wNum(22, .bold)).monospacedDigit()
+                    .foregroundStyle(value == nil ? Palette.textTertiary : Palette.textPrimary)
+                Text(tr("bpm")).font(.w(12)).foregroundStyle(.wText2)
+            }
+        }
     }
 }

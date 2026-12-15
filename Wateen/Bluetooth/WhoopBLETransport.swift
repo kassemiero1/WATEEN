@@ -56,8 +56,11 @@ final class WhoopBLETransport: NSObject, ObservableObject, BandTransport, @unche
     @Published private(set) var serialSuffix: String?
     @Published private(set) var battery: Double?
     @Published private(set) var charging = false
-    @Published private(set) var liveBPM: Int?
-    @Published private(set) var liveAt: Date?
+    /// Live heart rate, about once a second, in its own object: each beat redraws only the views
+    /// that show it, not every page watching the band (the whole app lagged, 15 Dec 2026).
+    let pulse = LivePulse()
+    var liveBPM: Int? { pulse.bpm }
+    var liveAt: Date? { pulse.at }
     @Published private(set) var lock: LockDetector.State = .unknown
     @Published private(set) var sync: SyncStatus = .idle
     @Published private(set) var problem: String?
@@ -65,6 +68,8 @@ final class WhoopBLETransport: NSObject, ObservableObject, BandTransport, @unche
     @Published private(set) var savedID: UUID? = UserDefaults.standard.string(forKey: Keys.peripheral).flatMap(UUID.init)
 
     var isPaired: Bool { savedID != nil }
+    /// When the sync count on screen last moved.
+    private var syncShown = Date.distantPast
 
     /// Benchmark mode (the Whoop membership month): Wateen only listens. It
     /// writes nothing to the band (no hello, no history request, no ack, no
@@ -244,7 +249,7 @@ final class WhoopBLETransport: NSObject, ObservableObject, BandTransport, @unche
             peripheral = nil
             savedID = nil
             UserDefaults.standard.removeObject(forKey: Keys.peripheral)
-            firmware = nil; model = nil; serialSuffix = nil; battery = nil; liveBPM = nil
+            firmware = nil; model = nil; serialSuffix = nil; battery = nil; pulse.clear()
             lock = .unknown; problem = nil
             phase = .idle
             stateOut.yield(.unpaired)
@@ -416,10 +421,14 @@ final class WhoopBLETransport: NSObject, ObservableObject, BandTransport, @unche
     /// value disagrees by more than 15 points (night 2: 10% vs the real 95%).
     private var standardBattery: Double?
     private func setBattery(_ v: Double, standard: Bool) {
-        if standard { standardBattery = v; battery = v; return }
-        if let s = standardBattery, abs(v - s) > 15 { battery = s; return }
-        battery = v
+        if standard { standardBattery = v; showBattery(v); return }
+        if let s = standardBattery, abs(v - s) > 15 { showBattery(s); return }
+        showBattery(v)
     }
+    /// Battery and charging change rarely but arrive often: publish a change only, since each
+    /// publish redraws every page that watches the band.
+    private func showBattery(_ v: Double) { if battery != v { battery = v } }
+    private func showCharging(_ c: Bool) { if charging != c { charging = c } }
 
     private func tick() {
         let now = Date()
@@ -429,7 +438,8 @@ final class WhoopBLETransport: NSObject, ObservableObject, BandTransport, @unche
             lock = state
             if case .locked = state, !isFake { UserDefaults.standard.set(true, forKey: "band.wasLocked") }
         }
-        if case .locked = state, case .syncing(let n) = sync {
+        if case .locked = state, case .syncing = sync {
+            let n = offload.totalRecords  // the count on screen can lag half a second behind
             // Night 3: a band the Whoop app had just synced sent nothing new and
             // looked "locked". If history came through recently on this
             // firmware, silence most likely means nothing new, not a lock.
@@ -439,8 +449,8 @@ final class WhoopBLETransport: NSObject, ObservableObject, BandTransport, @unche
                 sync = .failed("The band didn't send history. Live heart rate still works.")
             }
         }
-        if case .syncing(let n) = sync, offload.isIdle(now: now) {
-            finishSync(records: n)
+        if case .syncing = sync, offload.isIdle(now: now) {
+            finishSync(records: offload.totalRecords)
         }
         flushLive()
     }
@@ -486,7 +496,7 @@ final class WhoopBLETransport: NSObject, ObservableObject, BandTransport, @unche
         if isFake {
             // Test band: show live heart rate and battery only.
             if p.kind == .realtimeHR, let beat = HeartRateDecoder.realtime(p) { lastType40 = .now; live(beat) }
-            if p.kind == .event, let e = BatteryEvent(p) { battery = e.percent; charging = e.charging }
+            if p.kind == .event, let e = BatteryEvent(p) { showBattery(e.percent); showCharging(e.charging) }
             return
         }
         if !isHello && p.kind != .console { BandStore.shared.logRaw(p.raw, channel: channel) }
@@ -521,10 +531,11 @@ final class WhoopBLETransport: NSObject, ObservableObject, BandTransport, @unche
             }
             detector.sawHistoryData()
             UnlockWindow.sawUnlocked()
-            lock = .unlocked
+            // Hundreds of history frames a second: a change only, or every page redraws each frame.
+            if lock != .unlocked { lock = .unlocked }
             _ = offload.handle(p)
         case .event:
-            if let e = BatteryEvent(p) { setBattery(e.percent, standard: false); charging = e.charging }
+            if let e = BatteryEvent(p) { setBattery(e.percent, standard: false); showCharging(e.charging) }
         case .console:
             if let text = ConsoleDecoder.text(p) { detector.console(text) }
         default:
@@ -547,7 +558,9 @@ final class WhoopBLETransport: NSObject, ObservableObject, BandTransport, @unche
                 }
                 BandStore.shared.flushRaw()
                 if let ack = offload.saved(token: chunk.token) { fire(ack) }
-                sync = .syncing(records: offload.totalRecords)
+                // The count on screen moves at most twice a second; each publish redraws every page watching the band.
+                let now = Date()
+                if now.timeIntervalSince(syncShown) >= 0.5 { syncShown = now; sync = .syncing(records: offload.totalRecords) }
                 onNewData?()
             case .finished(let total):
                 finishSync(records: total)
@@ -556,8 +569,7 @@ final class WhoopBLETransport: NSObject, ObservableObject, BandTransport, @unche
     }
 
     private func live(_ beat: HeartBeat) {
-        liveBPM = beat.bpm
-        liveAt = beat.time
+        pulse.beat(beat.bpm, at: beat.time)
         sampleOut.yield(.heartRate(bpm: beat.bpm, at: beat.time))
         if !beat.rr.isEmpty { sampleOut.yield(.rrIntervals(milliseconds: beat.rr, at: beat.time)) }
         if (25...230).contains(beat.bpm) {
@@ -642,7 +654,7 @@ extension WhoopBLETransport: CBCentralManagerDelegate {
         pending.removeAll()
         if case .syncing = sync { sync = .failed("The band disconnected. Sync resumes next time.") }
         helloSent = false
-        liveBPM = nil
+        pulse.clear()
         phase = .idle
         stateOut.yield(.disconnected(reason: error?.localizedDescription))
         // Stay connected: queue a reconnect unless the person disconnected.
@@ -790,5 +802,20 @@ enum ConnectionLog {
     static func describe(_ error: Error?) -> String {
         guard let e = error as NSError? else { return "no error" }
         return "\(e.domain) \(e.code) \(e.localizedDescription)"
+    }
+}
+
+/// The band's live heart rate. Views that show it watch this; the rest watch the band.
+final class LivePulse: ObservableObject {
+    @Published fileprivate(set) var bpm: Int?
+    @Published fileprivate(set) var at: Date?
+
+    fileprivate func beat(_ bpm: Int, at time: Date) {
+        if self.bpm != bpm { self.bpm = bpm }
+        at = time
+    }
+
+    fileprivate func clear() {
+        if bpm != nil { bpm = nil }
     }
 }

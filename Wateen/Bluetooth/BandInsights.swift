@@ -113,6 +113,10 @@ final class BandInsights: ObservableObject {
     private var queued: Task<Void, Never>?
     /// The shortest gap between two refreshes asked for by new band data.
     static let minGap: TimeInterval = 5
+    /// The same in benchmark mode, where the Whoop app's frames never stop: a full refresh every
+    /// 5 seconds kept the phone busy and redrew every page each time, so the whole app lagged
+    /// (15 Dec 2026). Pull to refresh still updates at once.
+    static let streamingGap: TimeInterval = 30
     /// The same while Wateen is in the background. The Whoop app's history frames keep
     /// arriving there, and a full refresh every few seconds used more of the phone than iOS
     /// allows in the background: from 14 Dec 2026 iOS closed Wateen about once a minute,
@@ -130,7 +134,8 @@ final class BandInsights: ObservableObject {
             queued?.cancel()
             queued = nil
         }
-        let wait = max(0, (active ? Self.minGap : Self.backgroundGap) - Date.now.timeIntervalSince(lastStart))
+        let gap = !active ? Self.backgroundGap : BandHub.ble.benchmark ? Self.streamingGap : Self.minGap
+        let wait = max(0, gap - Date.now.timeIntervalSince(lastStart))
         queuedInBackground = !active
         queued = Task { @MainActor [weak self] in
             if wait > 0 { try? await Task.sleep(nanoseconds: UInt64(wait * 1_000_000_000)) }

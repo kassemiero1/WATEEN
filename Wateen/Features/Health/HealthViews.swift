@@ -434,6 +434,8 @@ struct AlarmLinkRow: View {
 /// Compact band status; opens the Band screen.
 struct BandStatusRow: View {
     @ObservedObject private var band = BandHub.ble
+    /// Live heart rate lives apart from the band; this page shows it beat by beat.
+    @ObservedObject private var pulse = BandHub.ble.pulse
 
     var body: some View {
         HStack(spacing: Spacing.s) {

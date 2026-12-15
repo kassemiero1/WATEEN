@@ -132,6 +132,8 @@ final class WorkoutRecorder: NSObject, ObservableObject, CLLocationManagerDelega
 struct LiveWorkoutView: View {
     @StateObject private var rec = WorkoutRecorder()
     @ObservedObject private var band = BandHub.ble
+    /// Live heart rate lives apart from the band; this page shows it beat by beat.
+    @ObservedObject private var pulse = BandHub.ble.pulse
     @Environment(\.dismiss) private var dismiss
     @State private var type: String? = "walk"
     @State private var wear = WearLocation.wrist

@@ -67,6 +67,8 @@ struct Vital: Identifiable {
 /// (Worth a look, health report) follow below.
 struct VitalsView: View {
     @ObservedObject private var band = BandHub.ble
+    /// Live heart rate lives apart from the band; this page shows it beat by beat.
+    @ObservedObject private var pulse = BandHub.ble.pulse
     @ObservedObject private var insights = BandInsights.shared
     @State private var vitals: [Vital] = []
     @State private var spo2: Double?

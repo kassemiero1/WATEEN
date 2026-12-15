@@ -9,6 +9,8 @@ struct StrengthSessionView: View {
     @Environment(\.dismiss) private var dismiss
     @ObservedObject private var band = BandHub.ble
     @State var session: StrengthSession
+    /// Live heart rate lives apart from the band; this page shows it beat by beat.
+    @ObservedObject private var pulse = BandHub.ble.pulse
     /// WHOOP's 3, 2, 1 before the clock starts (REC-13).
     var countdown = false
     @State private var counting = false
