@@ -103,7 +103,7 @@ struct DataHighlightsCard: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            Text("Data Highlights").font(.w(24, .semibold)).foregroundStyle(.wText).accessibilityAddTraits(.isHeader)
+            Text("Data Highlights").font(.w(20.5, .semibold)).foregroundStyle(.wText).accessibilityAddTraits(.isHeader)
             VStack(spacing: 0) {
                 ProfileSpanPicker(span: $span)
                 if let s, !s.isEmpty {
@@ -117,21 +117,21 @@ struct DataHighlightsCard: View {
 
                     header("Streaks").padding(.top, 30)
                     HStack(alignment: .top, spacing: 0) {
-                        streak(s.sleepStreak, "70%+ Sleep", .sleep, "moon", Palette.sleep)
-                        streak(s.greenStreak, "Green Recovery", .recovery, "plus", Palette.recoveryHigh)
-                        streak(s.strainStreak, "10+ Strain", .strain, "bolt", Palette.strain)
+                        streak(s.sleepStreak, "70%+ Sleep", SealSymbol(main: "moon"), Palette.sleep)
+                        streak(s.greenStreak, "Green Recovery", SealSymbol(main: "figure.mind.and.body"), Palette.recoveryHigh)
+                        streak(s.strainStreak, "10+ Strain", SealSymbol(main: "figure.strengthtraining.traditional"), Palette.strain)
                     }
                     .padding(.top, 18)
 
                     header("Notable stats").padding(.top, 30)
                     VStack(spacing: 0) {
-                        stat("Lowest RHR", "heart", s.lowestRHR, unit: tr("bpm"))
-                        stat("Highest RHR", "heart", s.highestRHR, unit: tr("bpm"))
-                        stat("Lowest HRV", "waveform.path.ecg", s.lowestHRV, unit: tr("ms"))
-                        stat("Highest HRV", "waveform.path.ecg", s.highestHRV, unit: tr("ms"))
-                        stat("Max Heart Rate", "heart.circle", s.maxHR, unit: tr("bpm"))
-                        stat("Longest Sleep", "moon", s.longestSleep, unit: tr("hr"), hours: true)
-                        stat("Lowest Recovery", "plus", s.lowestRecovery, unit: "%", last: true)
+                        stat("Lowest RHR", SealSymbol(main: "heart", arrow: "arrow.down"), s.lowestRHR, unit: tr("bpm"))
+                        stat("Highest RHR", SealSymbol(main: "heart", arrow: "arrow.up"), s.highestRHR, unit: tr("bpm"))
+                        stat("Lowest HRV", SealSymbol(main: "waveform.path", arrow: "arrow.down"), s.lowestHRV, unit: tr("ms"))
+                        stat("Highest HRV", SealSymbol(main: "waveform.path", arrow: "arrow.up"), s.highestHRV, unit: tr("ms"))
+                        stat("Max Heart Rate", SealSymbol(main: "heart", arrow: "arrow.up"), s.maxHR, unit: tr("bpm"))
+                        stat("Longest Sleep", SealSymbol(main: "moon"), s.longestSleep, unit: tr("hr"), hours: true)
+                        stat("Lowest Recovery", SealSymbol(main: "figure.mind.and.body"), s.lowestRecovery, unit: "%", last: true)
                     }
                     .padding(.top, 6)
                 } else {
@@ -149,7 +149,7 @@ struct DataHighlightsCard: View {
 
     private func ring(_ progress: Double?, _ color: Color, _ value: String?, _ label: String) -> some View {
         VStack(spacing: 10) {
-            WDial(progress: progress, color: color, size: 74, lineWidth: 3.5) {
+            WDial(progress: progress, color: color, size: 70, lineWidth: 3.5) {
                 Text(value ?? "–").font(.wNum(19, .bold)).foregroundStyle(.wText).monospacedDigit()
                     .minimumScaleFactor(0.7).lineLimit(1)
             }
@@ -167,14 +167,10 @@ struct DataHighlightsCard: View {
         .accessibilityAddTraits(.isHeader)
     }
 
-    private func streak(_ days: Int, _ label: String, _ shape: Achievements.Badge.Category, _ symbol: String, _ color: Color) -> some View {
+    private func streak(_ days: Int, _ label: String, _ symbol: SealSymbol, _ color: Color) -> some View {
         VStack(spacing: 4) {
-            ZStack {
-                BadgeShape(kind: shape).stroke(color, lineWidth: 1.5)
-                Image(systemName: symbol).font(.w(11, .semibold)).foregroundStyle(color)
-            }
-            .frame(width: 26, height: 26)
-            .padding(.bottom, 6)
+            SealIcon(symbol: symbol, color: color, size: 34)
+                .padding(.bottom, 4)
             Text(tr(days == 1 ? "%lld Day" : "%lld Days", days)).font(.w(17, .medium)).foregroundStyle(.wText)
             Text(tr(label)).font(.w(13)).foregroundStyle(.wText2)
         }
@@ -182,15 +178,11 @@ struct DataHighlightsCard: View {
         .accessibilityElement(children: .combine)
     }
 
-    private func stat(_ label: String, _ symbol: String, _ value: Double?, unit: String, hours: Bool = false, last: Bool = false) -> some View {
+    private func stat(_ label: String, _ symbol: SealSymbol, _ value: Double?, unit: String, hours: Bool = false, last: Bool = false) -> some View {
         VStack(spacing: 0) {
             HStack(spacing: 14) {
-                ZStack {
-                    BadgeShape(kind: .sleep).stroke(Self.gold, lineWidth: 1.3)
-                    Image(systemName: symbol).font(.w(11, .semibold)).foregroundStyle(Self.gold)
-                }
-                .frame(width: 28, height: 28)
-                Text(tr(label)).font(.w(16.5)).foregroundStyle(.wText)
+                SealIcon(symbol: symbol, color: Self.gold, size: 30)
+                Text(tr(label)).font(.w(15, .medium)).foregroundStyle(.wText)
                 Spacer()
                 if let value {
                     HStack(alignment: .firstTextBaseline, spacing: 4) {
@@ -229,7 +221,7 @@ struct ActivitySummaryCard: View {
         let total = rows.reduce(0) { $0 + $1.count }
         let top = max(1, rows.map(\.count).max() ?? 1)
         VStack(alignment: .leading, spacing: 0) {
-            Text("Activity Summary").font(.w(24, .semibold)).foregroundStyle(.wText).accessibilityAddTraits(.isHeader)
+            Text("Activity Summary").font(.w(20.5, .semibold)).foregroundStyle(.wText).accessibilityAddTraits(.isHeader)
             VStack(alignment: .leading, spacing: 0) {
                 ProfileSpanPicker(span: $span)
                 Text(Fmt.number(total) + "x").font(.wNum(30, .bold)).foregroundStyle(.wText).padding(.top, 26)
@@ -306,5 +298,55 @@ struct ActivitySummaryCard: View {
             Row(name: k, symbol: v.symbol, count: v.count, avgStrain: v.strains.isEmpty ? nil : v.strains.reduce(0, +) / Double(v.strains.count))
         }
         .sorted { $0.count != $1.count ? $0.count > $1.count : $0.name < $1.name }
+    }
+}
+
+/// What sits inside a seal: a symbol, and for highs and lows a small arrow beside it.
+struct SealSymbol {
+    let main: String
+    var arrow: String? = nil
+}
+
+/// WHOOP's stat icon (15 Dec 2026 recording): a wavy seal of twelve scallops in the
+/// colour, with the symbol inside; highs and lows get an arrow at the symbol's right.
+struct SealIcon: View {
+    let symbol: SealSymbol
+    let color: Color
+    var size: CGFloat = 30
+
+    var body: some View {
+        ZStack {
+            SealShape().stroke(LinearGradient(colors: [color.opacity(0.95), color.opacity(0.55)], startPoint: .top, endPoint: .bottom),
+                               lineWidth: max(1, size * 0.045))
+            if let arrow = symbol.arrow {
+                ZStack {
+                    Image(systemName: symbol.main).font(.w(size * 0.36, .regular)).offset(x: -size * 0.07, y: -size * 0.03)
+                    Image(systemName: arrow).font(.w(size * 0.26, .semibold)).offset(x: size * 0.17, y: size * 0.06)
+                }
+            } else {
+                Image(systemName: symbol.main).font(.w(size * 0.4, .regular))
+            }
+        }
+        .foregroundStyle(color)
+        .frame(width: size, height: size)
+        .environment(\.layoutDirection, .leftToRight)
+        .accessibilityHidden(true)
+    }
+}
+
+/// A circle with twelve shallow scallops round its edge.
+struct SealShape: Shape {
+    func path(in r: CGRect) -> Path {
+        var p = Path()
+        let c = CGPoint(x: r.midX, y: r.midY), R = min(r.width, r.height) / 2
+        let amp = R * 0.05, base = R - amp
+        for i in 0...240 {
+            let a = Double(i) / 240 * 2 * .pi
+            let rr = base + amp * CGFloat(cos(12 * a))
+            let pt = CGPoint(x: c.x + rr * CGFloat(cos(a)), y: c.y + rr * CGFloat(sin(a)))
+            i == 0 ? p.move(to: pt) : p.addLine(to: pt)
+        }
+        p.closeSubpath()
+        return p
     }
 }

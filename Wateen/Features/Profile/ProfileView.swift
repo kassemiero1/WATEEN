@@ -56,7 +56,7 @@ struct ProfileView: View {
                 HStack(spacing: 12) {
                     NavigationLink { LevelsView() } label: {
                         bigCard {
-                            LevelPlate(number: a.level.number, size: 23)
+                            LevelPlate(number: a.level.number, size: 24)
                         } title: { tr("Level %lld", a.level.number) } detail: { tr(a.nightsWorn == 1 ? "%lld Recovery" : "%lld Recoveries", a.nightsWorn) }
                     }
                     if !hideAge {
@@ -132,6 +132,10 @@ struct ProfileView: View {
         }
         .whoopPage()
         .navigationBarTitleDisplayMode(.inline)
+        // WHOOP: a solid bar in the page's top colour; the page scrolls under it out of sight.
+        .toolbarBackground(LinearGradient(colors: [Color(light: 0xEEF0F2, dark: 0x2B3237), Color(light: 0xEFF1F3, dark: 0x262E33)],
+                                          startPoint: .top, endPoint: .bottom), for: .navigationBar)
+        .toolbarBackground(.visible, for: .navigationBar)
         .toolbar {
             ToolbarItem(placement: .principal) { Text("Profile").homeCaps(13) }
         }
@@ -169,50 +173,6 @@ struct ProfileView: View {
         .frame(maxWidth: .infinity, minHeight: 205)
         .background(WCardFill(), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
         .accessibilityElement(children: .combine)
-    }
-}
-
-/// WHOOP's level plate: a little band-shaped block with the level number.
-struct LevelPlate: View {
-    let number: Int
-    var size: CGFloat = 40
-    var locked = false
-
-    var body: some View {
-        ZStack {
-            RoundedRectangle(cornerRadius: size * 0.18, style: .continuous)
-                .fill(LinearGradient(colors: locked ? [Color(hex: 0x3A3F46), Color(hex: 0x2C3035)] : Self.metal(number), startPoint: .top, endPoint: .bottom))
-                .overlay(alignment: .bottom) {
-                    if !locked {
-                        Rectangle().fill(.white.opacity(0.25)).frame(height: size * 0.22)
-                            .clipShape(UnevenRoundedRectangle(bottomLeadingRadius: size * 0.18, bottomTrailingRadius: size * 0.18, style: .continuous))
-                    }
-                }
-            if locked {
-                Image(systemName: "lock").font(.w(size * 0.42, .light)).foregroundStyle(.white.opacity(0.85))
-            } else {
-                Text(verbatim: "\(number)").font(.w(size * 0.62, .bold)).foregroundStyle(.white).offset(y: -size * 0.1)
-            }
-        }
-        .frame(width: size * 1.1, height: size * 1.45)
-        .shadow(color: .black.opacity(0.35), radius: 4, y: 3)
-        .accessibilityHidden(true)
-    }
-
-    /// Colour of each tier of three levels (Wateen's tiers, WHOOP's look).
-    static func metal(_ n: Int) -> [Color] {
-        switch (n - 1) / 3 {
-        case 0: [Color(hex: 0x2B2D30), Color(hex: 0x141517)]
-        case 1: [Color(hex: 0x5A5E63), Color(hex: 0x33363A)]
-        case 2: [Color(hex: 0x8A8F95), Color(hex: 0x55595E)]
-        case 3: [Color(hex: 0xB0703F), Color(hex: 0x6E4122)]
-        case 4: [Color(hex: 0x9C6A3E), Color(hex: 0x5A3A20)]
-        case 5: [Color(hex: 0xC9CDD2), Color(hex: 0x80858B)]
-        case 6: [Color(hex: 0xE2BC5C), Color(hex: 0x9A7728)]
-        case 7: [Color(hex: 0xE9E3D6), Color(hex: 0xA69E8E)]
-        case 8: [Color(hex: 0x3CC48A), Color(hex: 0x1D7A52)]
-        default: [Color(hex: 0x7FE3F0), Color(hex: 0x2E9AAE)]
-        }
     }
 }
 
@@ -348,71 +308,3 @@ struct AchievementsView: View {
     }
 }
 
-/// WHOOP-107…110: the current level big, progress to the next, then every level in a grid.
-/// Wateen's levels go up with nights worn (each night gives a recovery).
-struct LevelsView: View {
-    @ObservedObject private var a = Achievements.shared
-    @State private var info = false
-
-    var body: some View {
-        let lv = a.level
-        ScrollView {
-            VStack(spacing: 0) {
-                VStack(spacing: 0) {
-                    LevelPlate(number: lv.number, size: 120).padding(.top, 40)
-                    Text(tr(lv.tier)).homeCaps(15, color: Palette.textSecondary).padding(.top, 56)
-                    Text(tr("Level %lld", lv.number)).homeCaps(24).padding(.top, 8)
-                    if let next = lv.nextNeeded {
-                        HStack(spacing: 14) {
-                            LevelPlate(number: lv.number, size: 16)
-                            GeometryReader { g in
-                                Capsule().fill(Color.black.opacity(0.6)).overlay(Capsule().stroke(.white.opacity(0.08)))
-                                    .overlay(alignment: .leading) {
-                                        Capsule().fill(.white)
-                                            .frame(width: g.size.width * min(1, Double(a.nightsWorn - lv.needed) / Double(max(1, next - lv.needed))))
-                                    }
-                            }
-                            .frame(height: 10)
-                            LevelPlate(number: lv.number + 1, size: 16)
-                        }
-                        .padding(.horizontal, 30).padding(.top, 18)
-                        Text(tr(next - a.nightsWorn == 1 ? "%lld more night to level %lld" : "%lld more nights to level %lld", next - a.nightsWorn, lv.number + 1))
-                            .font(.w(16)).foregroundStyle(.wText2).padding(.top, 12)
-                    }
-                }
-                .frame(maxWidth: .infinity).padding(.bottom, 26)
-                .background(Color(light: 0xF3F4F6, dark: 0x1A1F24))
-
-                LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: 3), spacing: 34) {
-                    ForEach(1...30, id: \.self) { n in
-                        let l = Achievements.Level(number: n)
-                        let done = n <= lv.number
-                        VStack(spacing: 6) {
-                            LevelPlate(number: n, size: 36, locked: !done).frame(height: 70)
-                            Text(tr(l.tier)).homeCaps(12, color: Palette.textSecondary).padding(.top, 14)
-                            Text(tr("Level %lld", n)).homeCaps(14, color: done ? Palette.textPrimary : Palette.textSecondary)
-                            Text(n == 1 ? tr("First night") : tr("%lld nights", l.needed)).font(.w(15)).foregroundStyle(.wText2)
-                        }
-                        .opacity(done ? 1 : 0.75)
-                        .accessibilityElement(children: .combine)
-                    }
-                }
-                .padding(.horizontal, 12).padding(.top, 30).padding(.bottom, 40)
-            }
-        }
-        .whoopPage()
-        .navigationBarTitleDisplayMode(.inline)
-        .toolbar {
-            ToolbarItem(placement: .principal) {
-                HStack(spacing: 10) {
-                    Text("Levels").homeCaps(15)
-                    Button { info = true } label: { Image(systemName: "questionmark.circle").font(.w(17)) }
-                        .accessibilityLabel(tr("About levels"))
-                }
-            }
-        }
-        .alert(tr("Levels"), isPresented: $info) { Button(tr("OK")) {} } message: {
-            Text("Levels go up with every night you sleep with the band. They reward wearing it, not hard training.")
-        }
-    }
-}

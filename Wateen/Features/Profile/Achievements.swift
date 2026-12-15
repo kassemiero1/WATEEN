@@ -21,13 +21,18 @@ final class Achievements: ObservableObject {
         var reached: Int { Self.steps.last { $0 <= count } ?? 0 }
     }
 
-    /// 30 levels in 10 tiers, by nights worn.
+    /// WHOOP's 30 levels (15 Dec 2026 recording), by Recoveries: nights slept with the band.
+    /// Carbon, Iron, Steel, Gunmetal and Titanium are one level each; Bronze, Silver, Gold,
+    /// Platinum and Diamond five each.
     struct Level {
-        static let tiers = ["Sand", "Stone", "Clay", "Copper", "Bronze", "Silver", "Gold", "Pearl", "Emerald", "Diamond"]
-        static let thresholds = [0, 3, 7, 12, 18, 25, 33, 42, 52, 63, 75, 90, 105, 120, 140, 160, 185, 210, 240, 270, 300, 350, 400, 460, 520, 600, 700, 800, 900, 1000]
+        static let tiers = ["Carbon", "Iron", "Steel", "Gunmetal", "Titanium", "Bronze", "Silver", "Gold", "Platinum", "Diamond"]
+        static let thresholds = [0, 4, 7, 14, 21, 30, 40, 50, 65, 80, 100, 125, 150, 200, 250,
+                                 300, 400, 500, 650, 800, 1000, 1200, 1400, 1600, 1800, 2000, 2250, 2500, 2750, 3000]
 
         let number: Int   // 1-30
-        var tier: String { Self.tiers[(number - 1) / 3] }
+        var tier: String { Self.tiers[Self.tierIndex(number)] }
+        /// 0-4 for levels 1-5, then 5 (Bronze) to 9 (Diamond).
+        static func tierIndex(_ n: Int) -> Int { n <= 5 ? n - 1 : 5 + (n - 6) / 5 }
         var needed: Int { Self.thresholds[number - 1] }
         var nextNeeded: Int? { number < 30 ? Self.thresholds[number] : nil }
 

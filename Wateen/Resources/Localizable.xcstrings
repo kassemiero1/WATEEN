@@ -32982,6 +32982,116 @@
           }
         }
       }
+    },
+    "Carbon": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "كربون"
+          }
+        }
+      }
+    },
+    "Iron": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "حديد"
+          }
+        }
+      }
+    },
+    "Steel": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "فولاذ"
+          }
+        }
+      }
+    },
+    "Gunmetal": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "رصاصي"
+          }
+        }
+      }
+    },
+    "Titanium": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تيتانيوم"
+          }
+        }
+      }
+    },
+    "Platinum": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "بلاتين"
+          }
+        }
+      }
+    },
+    "From day one": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "من أول يوم"
+          }
+        }
+      }
+    },
+    "%lld more Recoveries to Level %lld": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "باقي %lld تعافي للمستوى %lld"
+          }
+        }
+      }
+    },
+    "%lld more Recovery to Level %lld": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "باقي %lld تعافي للمستوى %lld"
+          }
+        }
+      }
+    },
+    "Every night you sleep with the band is a Recovery, and Recoveries raise your level. Levels reward wearing the band, not hard training.": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "كل ليلة تنامها والسوار عليك تنحسب تعافي، والتعافيات ترفع مستواك. المستويات تكافئ لبس السوار، مو التمرين القوي."
+          }
+        }
+      }
     }
   }
 }
