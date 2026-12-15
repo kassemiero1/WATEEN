@@ -256,7 +256,7 @@ private struct PennantArt: View {
                     Text(verbatim: tag).foregroundStyle(color.opacity(0.45)).offset(x: 0.45 * u, y: 0.55 * u)
                     Text(verbatim: tag).foregroundStyle(LinearGradient(colors: [color.opacity(0.75), color], startPoint: .top, endPoint: .bottom))
                 }
-                .font(.wNum(8.6 * u, .bold))
+                .font(.wNum(10.5 * u, .bold))
                 .lineLimit(1).minimumScaleFactor(0.4)
                 .frame(width: bw * 1.4)
                 .offset(y: -bh * 0.1)
@@ -333,7 +333,8 @@ struct AchievementsView: View {
 
     /// WHOOP's page: charcoal at the top to near black (sampled down the recording).
     static let background = LinearGradient(stops: [
-        .init(color: Color(light: 0xEEF0F2, dark: 0x212A2E), location: 0),
+        .init(color: Color(light: 0xEEF0F2, dark: 0x20292D), location: 0),
+        .init(color: Color(light: 0xEFF1F3, dark: 0x1D262A), location: 0.16),
         .init(color: Color(light: 0xF2F4F5, dark: 0x1A1D23), location: 0.33),
         .init(color: Color(light: 0xF6F7F8, dark: 0x13161C), location: 0.55),
         .init(color: Color(light: 0xF8F9FA, dark: 0x101319), location: 0.78),
@@ -359,7 +360,7 @@ struct AchievementsView: View {
         .scrollIndicators(.hidden)
         .background(Self.background.ignoresSafeArea())
         .navigationBarTitleDisplayMode(.inline)
-        .toolbarBackground(Color(light: 0xEEF0F2, dark: 0x20292D), for: .navigationBar)
+        .toolbarBackground(Color(light: 0xEEF0F2, dark: 0x1F282C), for: .navigationBar)
         .toolbarBackground(.visible, for: .navigationBar)
         .toolbar { ToolbarItem(placement: .principal) { Text("Achievements").homeCaps(13) } }
         .tint(.wText)
