@@ -21,7 +21,9 @@ def load(path):
     with open(path, errors="replace") as f:
         for line in f:
             line = line.rstrip("\n")
-            if line.startswith("START "):
+            if line.startswith("NOTE "):
+                print(line)
+            elif line.startswith("START "):
                 start = float(line.split()[1])
             elif line.startswith("A "):
                 head, _, name = line.partition("\t")
@@ -145,6 +147,21 @@ def main():
             chain = " < ".join(clean(names[a][1])[:60] for a in st[:8])
             mid[chain] += 1
     report("No-app-frame busy stacks (top 8 frames)", mid, 25)
+
+    # Whole-stack view, all code: busy samples under each function (once per stack).
+    # The UI test's own queries run on the app's main thread too (XCT...); shown apart.
+    xct = 0
+    sysinc = collections.Counter()
+    for ms, sid in busy:
+        st = stacks[sid]
+        fns = [clean(names[a][1])[:110] for a in st]
+        if any("XCT" in f or "XCElement" in f for f in fns):
+            xct += 1
+            continue
+        for f in set(fns):
+            sysinc[f] += 1
+    print(f"\nBusy samples that are the UI test reading the screen (not the app): {xct}")
+    report("Busy time under each function, whole stack (test work left out)", sysinc, 90)
 
 
 if __name__ == "__main__":

@@ -1,13 +1,14 @@
 #if DEBUG && arch(arm64)
 import Darwin
 import Foundation
+import ObjectiveC
 
 /// Test builds only: records what the main thread is doing every millisecond, for the
 /// CI "profile" job (macOS's own samplers could not read the simulator app's stacks).
 /// Started by the launch environment WATEEN_PROFILE_DIR; stops when the test writes
 /// `stop` there, then writes `stacks.txt` (raw addresses; CI turns them into names).
 enum MainThreadSampler {
-    private static let maxFrames = 128
+    private static let maxFrames = 256
 
     /// Call on the main thread at launch.
     static func startIfAsked() {
@@ -82,6 +83,15 @@ enum MainThreadSampler {
 
     private static func write(stacks: [[UInt]], samples: [(ms: UInt32, id: Int32)], dir: String, start: Date) {
         var out = "WATEEN-STACKS 1\nSTART \(start.timeIntervalSince1970)\n"
+        // Which translation lookups go through LocalizedLookupCache, and which exist.
+        out += "NOTE text cache on: \(LocalizedLookupCache.active.joined(separator: " "))\n"
+        var n: UInt32 = 0
+        if let list = class_copyMethodList(Bundle.self, &n) {
+            let names = (0..<Int(n)).map { NSStringFromSelector(method_getName(list[$0])) }
+                .filter { $0.lowercased().contains("localiz") && $0.contains("ForKey") }
+            free(list)
+            out += "NOTE bundle lookups: \(names.sorted().joined(separator: " "))\n"
+        }
         // Every address once: its image (path and load address) and the nearest exported name.
         var seen = Set<UInt>()
         for stack in stacks { for a in stack where seen.insert(a).inserted {

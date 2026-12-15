@@ -12,6 +12,7 @@ struct WateenApp: App {
         #if DEBUG && arch(arm64)
         MainThreadSampler.startIfAsked()
         #endif
+        LocalizedLookupCache.install()
         UNUserNotificationCenter.current().delegate = NotificationRouter.shared
         // Create the Bluetooth central at launch, not when the first screen
         // appears: when iOS relaunches Wateen in the background overnight for
@@ -425,9 +426,12 @@ enum ArabicCount {
 }
 
 enum L10n {
-    static var bundle: Bundle {
-        let code = AppLanguage.isArabic ? "ar" : "en"
-        return Bundle.main.path(forResource: code, ofType: "lproj").flatMap(Bundle.init(path:)) ?? .main
+    /// The language folder of the app's text, found once per language (tr() runs for most labels).
+    static var bundle: Bundle { AppLanguage.isArabic ? arabic : english }
+    private static let arabic = folder("ar")
+    private static let english = folder("en")
+    private static func folder(_ code: String) -> Bundle {
+        Bundle.main.path(forResource: code, ofType: "lproj").flatMap(Bundle.init(path:)) ?? .main
     }
     static var locale: Locale {
         AppLanguage.formattingLocale(raw: UserDefaults.standard.string(forKey: AppLanguage.key) ?? "")
