@@ -230,7 +230,7 @@ struct LevelsView: View {
         ScrollView {
             VStack(spacing: 0) {
                 VStack(spacing: 0) {
-                    LevelPlate(number: lv.number, size: 57).padding(.top, 68)
+                    LevelPlate(number: lv.number, size: 57).padding(.top, 59)
                     Text(tr(lv.tier)).homeCaps(12, color: Color(hex: 0x595C60)).padding(.top, 49)
                     Text(tr("Level %lld", lv.number)).homeCaps(17).padding(.top, 6)
                     if let next = lv.nextNeeded {
@@ -247,13 +247,13 @@ struct LevelsView: View {
                             .frame(height: 8)
                             LevelPlate(number: lv.number + 1, size: 13)
                         }
-                        .padding(.horizontal, 49).padding(.top, 12)
+                        .padding(.horizontal, 49).padding(.top, 4)
                         Text(tr(next - a.nightsWorn == 1 ? "%lld more Recovery to Level %lld" : "%lld more Recoveries to Level %lld",
                                 next - a.nightsWorn, lv.number + 1))
-                            .font(.w(13)).foregroundStyle(Color(hex: 0x888B8F)).padding(.top, 8)
+                            .font(.w(13)).foregroundStyle(Color(hex: 0x888B8F)).padding(.top, 3)
                     }
                 }
-                .frame(maxWidth: .infinity).padding(.bottom, 20)
+                .frame(maxWidth: .infinity).padding(.bottom, 14)
                 // The header's colour carries on above it, behind the bar and any pull-down.
                 .background(alignment: .bottom) { Self.header.frame(height: 2000) }
 
@@ -271,7 +271,7 @@ struct LevelsView: View {
                         .accessibilityElement(children: .combine)
                     }
                 }
-                .padding(.top, 24).padding(.bottom, 60)
+                .padding(.top, 11).padding(.bottom, 60)
             }
         }
         .background(Self.grid.ignoresSafeArea())
