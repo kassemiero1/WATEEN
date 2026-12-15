@@ -248,7 +248,9 @@ jobs:
           done
           echo "App pid: $PID"; ps -p "$PID" -o pid,command | cut -c1-200
           # macOS's sampler: the app's call stacks every millisecond, all threads.
-          sample "$PID" 150 1 -mayDie -file sample.txt > sample.log 2>&1 || { echo "sample failed"; tail -5 sample.log; }
+          sudo sample "$PID" 150 1 -mayDie -file sample.txt > sample.log 2>&1 || { echo "sample failed"; tail -5 sample.log; }
+          sudo chmod a+r sample.txt || true
+          head -40 sample.log; head -30 sample.txt | cut -c1-160
           wait $TEST || true
           grep -E "PROFILE:|Test Case|error" test.log | head -80
           if [ -f sample.txt ]; then
