@@ -240,16 +240,16 @@ jobs:
           TEST=$!
           for i in $(seq 1 200); do [ -f "$READY" ] && break; sleep 3; done
           ls -la "$HOME/wateen-profile" || true
-          PID=$(pgrep -f "Wateen.app/Wateen" | head -1)
-          echo "App pid: $PID"
-          xcrun xctrace record --template 'Time Profiler' --attach "$PID" --time-limit 100s --output prof.trace --no-prompt 2>&1 | tail -5 || true
+          PID=$(pgrep -f "/Wateen.app/Wateen$" | head -1)
+          [ -z "$PID" ] && PID=$(pgrep -f "Wateen.app/Wateen" | grep -v Runner | head -1)
+          echo "App pid: $PID"; ps -p "$PID" -o pid,command | cut -c1-200
+          # macOS's sampler: the app's call stacks every millisecond, all threads.
+          sample "$PID" 110 1 -mayDie -file sample.txt > /dev/null 2>&1 || echo "sample failed"
           wait $TEST || true
           grep -E "PROFILE:|Test Case|error" test.log | head -80
-          if [ -d prof.trace ]; then
-            xcrun xctrace export --input prof.trace --toc > toc.xml
-            xcrun xctrace export --input prof.trace --xpath '/trace-toc/run[@number="1"]/data/table[@schema="time-profile"]' > tp.xml
-            ls -la tp.xml
-            python3 Tools/profile_summary.py tp.xml | tee profile.txt
+          if [ -f sample.txt ]; then
+            wc -l sample.txt
+            python3 Tools/sample_summary.py sample.txt | tee profile.txt
           fi
       - name: Keep the results
         if: always()
@@ -259,7 +259,7 @@ jobs:
           path: |
             profile.txt
             test.log
-            toc.xml
+            sample.txt
 
   ipa:
     name: Build unsigned IPA
