@@ -448,7 +448,7 @@ private struct TodayContent: View {
                     .accessibilityLabel(tr("Profile"))
                 Button { showStreak = true } label: {
                     StreakPill(bare: true).padding(.leading, 16).padding(.trailing, 10).frame(height: 32)
-                        .background(Color(light: 0xE4E7EA, dark: 0x282F34), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                        .background(Color(light: 0xE4E7EA, dark: 0x2F373C), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
                 }
                 .buttonStyle(.plain)
                 .padding(.leading, 27)

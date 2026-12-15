@@ -47,8 +47,8 @@ struct ProfileView: View {
                             .padding(.horizontal, 8).frame(minHeight: 22)
                             .background(Color(light: 0xE6E9EB, dark: 0x252A2E), in: RoundedRectangle(cornerRadius: 5, style: .continuous))
                     }
-                    .padding(.leading, 12).padding(.trailing, 6).frame(minHeight: 34)
-                    .background(Color(light: 0xF0F1F3, dark: 0x1A1E22), in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+                    .padding(.leading, 12).padding(.trailing, 6).frame(minHeight: 36)
+                    .background(Color(light: 0xF0F1F3, dark: 0x16191D), in: RoundedRectangle(cornerRadius: 8, style: .continuous))
                     .accessibilityElement(children: .combine)
                     .padding(.top, 10)
                 }
@@ -133,11 +133,13 @@ struct ProfileView: View {
         .whoopPage()
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
-            ToolbarItem(placement: .principal) { Text("Profile").homeCaps(15) }
+            ToolbarItem(placement: .principal) { Text("Profile").homeCaps(13) }
+            // WHOOP: a bare gear, no bubble behind it.
             ToolbarItem(placement: .topBarTrailing) {
-                Button { SettingsPresenter.shared.isOpen = true } label: { Image(systemName: "gearshape").font(.w(21, .light)) }
+                Button { SettingsPresenter.shared.isOpen = true } label: { Image(systemName: "gearshape").font(.w(22, .light)) }
                     .accessibilityLabel(tr("Settings"))
             }
+            .sharedBackgroundVisibility(.hidden)
         }
         .tint(.wText)
         .onAppear { a.refresh() }
@@ -146,7 +148,13 @@ struct ProfileView: View {
 
     /// WHOOP: "@handle • 18 • SA". Wateen has no handle: age and the iPhone's region.
     private var subtitle: String {
-        [Fmt.number(SettingsKey.age), Locale.current.region?.identifier].compactMap { $0 }.joined(separator: " • ")
+        [Fmt.number(SettingsKey.age), region].compactMap { $0 }.joined(separator: " • ")
+    }
+
+    /// WHOOP shows the country code (SA); Arabic has no Latin letters, so it gets the name.
+    private var region: String? {
+        guard let id = Locale.current.region?.identifier else { return nil }
+        return AppLanguage.isArabic ? Locale(identifier: "ar").localizedString(forRegionCode: id) : id
     }
 
     private func bigCard<Art: View>(@ViewBuilder art: () -> Art, title: () -> String, detail: () -> String) -> some View {

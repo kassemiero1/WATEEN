@@ -14,16 +14,16 @@ struct SettingsView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
                 SettingsHeader(title: "Account & settings")
-                VStack(spacing: 12) {
+                VStack(spacing: 10) {
                     SettingsRow(title: "My account", symbol: "person.crop.circle") { SettingsForm(page: .account) }
                     SettingsRow(title: "Device settings", symbol: "applewatch", icon: AnyView(DeviceSettingsIcon(size: 28))) { BandView() }
                     SettingsRow(title: "App settings", symbol: "list.clipboard") { AppSettingsView() }
                     SettingsRow(title: "Privacy settings", symbol: "eye") { PrivacySettingsView() }
                 }
                 SettingsHeader(title: "Support").padding(.top, 36)
-                VStack(spacing: 12) {
+                VStack(spacing: 10) {
                     SettingsRow(title: "Tutorials", symbol: "graduationcap") { TutorialsView() }
-                    SettingsRow(title: "About", detail: "Version, install and demo data", symbol: "info.circle") { SettingsForm(page: .about) }
+                    SettingsRow(title: "About", symbol: "info.circle", icon: AnyView(WateenMarkView(size: 19, ring: false))) { SettingsForm(page: .about) }
                 }
                 Text(tr("App version: %@ (build %@)", Self.version, Self.build))
                     .homeCaps(12).frame(maxWidth: .infinity).padding(.top, 44)
@@ -33,11 +33,13 @@ struct SettingsView: View {
         .whoopPage()
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
+            // WHOOP: a bare X, no bubble behind it.
             ToolbarItem(placement: .cancellationAction) {
-                Button { dismiss() } label: { Image(systemName: "xmark").font(.w(17, .semibold)) }
+                Button { dismiss() } label: { Image(systemName: "xmark").font(.w(19, .regular)) }
                     .accessibilityLabel(tr("Close"))
             }
-            ToolbarItem(placement: .principal) { Text("Settings").homeCaps(15) }
+            .sharedBackgroundVisibility(.hidden)
+            ToolbarItem(placement: .principal) { Text("Settings").homeCaps(13) }
         }
         .tint(.wText)
     }
@@ -153,7 +155,7 @@ struct TutorialsView: View {
 struct SettingsHeader: View {
     let title: String
     var body: some View {
-        Text(tr(title)).homeCaps(14, color: Palette.textSecondary).padding(.bottom, 14).padding(.leading, 2)
+        Text(tr(title)).homeCaps(11.5, color: Palette.textSecondary).padding(.bottom, 14).padding(.leading, 2)
             .frame(maxWidth: .infinity, alignment: .leading)
             .accessibilityAddTraits(.isHeader)
     }
@@ -170,19 +172,21 @@ struct SettingsRow<Destination: View>: View {
 
     var body: some View {
         NavigationLink { destination() } label: {
-            HStack(spacing: 18) {
+            // WHOOP (15 Dec 2026): rows 56 pt tall, 10 pt apart; the icon 16 pt in, the
+            // title at 63 pt, in 12.5 pt capitals.
+            HStack(spacing: 19) {
                 Group {
-                    if let icon { icon } else { Image(systemName: symbol).font(.w(22, .light)) }
+                    if let icon { icon.accessibilityHidden(true) } else { Image(systemName: symbol).font(.w(21, .light)).accessibilityHidden(true) }
                 }
                 .foregroundStyle(.wText2)
-                .frame(width: 32).accessibilityHidden(true)
-                VStack(alignment: .leading, spacing: 4) {
-                    Text(tr(title)).homeCaps(14)
-                    if let detail { Text(tr(detail)).font(.w(15)).foregroundStyle(.wText2) }
+                .frame(width: 28).accessibilityHidden(true)
+                VStack(alignment: .leading, spacing: 3) {
+                    Text(tr(title)).homeCaps(12.5)
+                    if let detail { Text(tr(detail)).font(.w(13)).foregroundStyle(.wText2) }
                 }
                 Spacer()
             }
-            .padding(.horizontal, 20).frame(minHeight: 64)
+            .padding(.horizontal, 16).frame(minHeight: 56)
             .background(Color(light: 0xF0F1F3, dark: 0x2E3237), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
             .contentShape(Rectangle())
         }
