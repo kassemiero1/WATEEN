@@ -12,7 +12,7 @@ struct WateenApp: App {
         #if DEBUG && arch(arm64)
         MainThreadSampler.startIfAsked()
         #endif
-        LocalizedLookupCache.install()
+        // LocalizedLookupCache.install()  // TEMP: audit without the cache
         UNUserNotificationCenter.current().delegate = NotificationRouter.shared
         // Create the Bluetooth central at launch, not when the first screen
         // appears: when iOS relaunches Wateen in the background overnight for
