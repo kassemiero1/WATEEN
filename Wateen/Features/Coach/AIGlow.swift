@@ -2,13 +2,34 @@ import SwiftUI
 
 /// WHOOP's AI button (recordings 11-27-22, 11-43-05): a soft light runs round its
 /// edge. A gradient spins behind a thin outline of the button's shape, with a
-/// faint blurred copy for the glow. Core Animation drives the spin, so it costs
-/// the main thread nothing. Static with Reduce Motion.
+/// faint blurred copy for the glow. Static with Reduce Motion.
 struct AIGlow<S: Shape>: ViewModifier {
     let shape: S
     var lineWidth: CGFloat = 1.4
     /// Off: no light (WHOOP's bar glows only while the AI works).
     var active = true
+
+    func body(content: Content) -> some View {
+        content
+            .overlay {
+                // Only there while on: a spin left running under a hidden light still
+                // redrew the app every frame (found 15 Dec 2026 while chasing lag).
+                ZStack {
+                    if active {
+                        AIGlowRing(shape: shape, lineWidth: lineWidth).transition(.opacity)
+                    }
+                }
+                .animation(.easeOut(duration: 0.5), value: active)
+                .allowsHitTesting(false)
+                .accessibilityHidden(true)
+            }
+    }
+}
+
+/// The light itself: a gradient spinning behind a thin outline, with a faint blurred copy.
+private struct AIGlowRing<S: Shape>: View {
+    let shape: S
+    let lineWidth: CGFloat
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.colorScheme) private var scheme
     @State private var spin = 0.0
@@ -28,20 +49,13 @@ struct AIGlow<S: Shape>: ViewModifier {
         }
     }
 
-    func body(content: Content) -> some View {
-        content
-            .overlay {
-                ZStack {
-                    ring.mask(shape.stroke(lineWidth: lineWidth * 4)).blur(radius: 5).opacity(scheme == .dark ? 0.55 : 0.35)
-                    ring.mask(shape.stroke(lineWidth: lineWidth))
-                }
-                .opacity(active ? 1 : 0)
-                .animation(.easeOut(duration: 0.5), value: active)
-                .allowsHitTesting(false)
-                .accessibilityHidden(true)
-            }
-            .onAppear { start() }
-            .onChange(of: reduceMotion) { start() }
+    var body: some View {
+        ZStack {
+            ring.mask(shape.stroke(lineWidth: lineWidth * 4)).blur(radius: 5).opacity(scheme == .dark ? 0.55 : 0.35)
+            ring.mask(shape.stroke(lineWidth: lineWidth))
+        }
+        .onAppear { start() }
+        .onChange(of: reduceMotion) { start() }
     }
 
     private func start() {
