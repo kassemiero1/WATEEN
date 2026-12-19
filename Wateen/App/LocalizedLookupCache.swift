@@ -11,7 +11,7 @@ import ObjectiveC
 /// runs, so the first answer for a key, table and language is kept and given again.
 enum LocalizedLookupCache {
     private struct Key: Hashable {
-        let bundle: ObjectIdentifier
+        let bundle: String
         let key: String
         let value: String
         let table: String
@@ -21,6 +21,7 @@ enum LocalizedLookupCache {
     private static let lock = NSLock()
     private static var store: [Key: AnyObject] = [:]
     private static var installed = false
+    private static let appPath = Bundle.main.bundlePath
 
     /// The lookups by language that iOS doesn't keep (NSBundle).
     private static let selectors = [
@@ -48,7 +49,12 @@ enum LocalizedLookupCache {
             let original = unsafeBitCast(method_getImplementation(method), to: Lookup.self)
             let cached: @convention(block) (AnyObject, AnyObject?, AnyObject?, AnyObject?, AnyObject?) -> AnyObject? = {
                 bundle, key, value, table, localization in
-                let k = Key(bundle: ObjectIdentifier(bundle), key: text(key), value: text(value),
+                // Only Wateen's own text. iOS's (such as the names it reads out for icons) is
+                // left as it was: keeping those changed which language some of them came in.
+                guard let path = (bundle as? Bundle)?.bundlePath, path.hasPrefix(appPath) else {
+                    return original(bundle, sel, key, value, table, localization)
+                }
+                let k = Key(bundle: path, key: text(key), value: text(value),
                             table: text(table), localization: text(localization))
                 lock.lock()
                 if let hit = store[k] { lock.unlock(); return hit }
