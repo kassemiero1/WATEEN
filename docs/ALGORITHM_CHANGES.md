@@ -185,3 +185,11 @@ was closer to WHOOP on nights or days it was not fitted on.
 | Sleep start | 5 minutes before the first 10 minutes of unbroken sleep (lying awake before that is left out). | Start 11 → 6 min; time in bed 15 → 8 min (bias +10 → +0.5); time asleep 10 min either way. |
 | Day strain | Minutes under 25 % of heart-rate reserve add nothing; curve 3.1 × ln(1 + TRIMP / 3) (was 2.7 × ln(1 + TRIMP / 2), every minute). Saved days are worked out again; the per-export tuning runs again (method 5). | Held out (each day or activity scored with a curve fitted on the rest): days 0.96 → 0.55, activities 0.28 → 0.26. 12 Dec: 14.8 → 15.3 (WHOOP 17.9); 9 Dec: 13.4 → 12.9 (12.1). A 30 % floor fitted days better (0.32) but activities worse (0.42). |
 | Already close, unchanged | Resting HR 0.6 bpm, skin temperature 0.13 °C, time asleep 10 min, sleep end 5.5 min. | - |
+
+## 19 Dec 2026 (night): deep, REM and light shaped like WHOOP's
+
+Mazen: "Make deep and light sleep closer to whoop".
+
+| What | Change | Average miss against WHOOP per night |
+|---|---|---|
+| Stage minutes | Deep = 47 + 0.235 × minutes asleep, REM = −28 + 0.319 × minutes asleep, light the rest (fitted on his 18 WHOOP nights, 2-19 Dec 2026). The band's signal places them: deep on the calmest, most vagal, earliest stretches; REM on the liveliest later ones (rarely in the first hour). Awake time is the band's. HRV, resting HR and breathing keep the band's own stages. Saved nights keep their stages. | Each night scored with the lines fitted on the other nights: deep 19 → 18 min, REM 11 → 8.5, light 24 → 16 (all three 54 → 42). WHOOP's deep sleep moved with the night's length (short nights mostly deep) far more than with anything the band measured: a constant share of the night already did better on light (18) than the band's own stages (24), and letting the band's stage minutes pull on the lines made them worse. |

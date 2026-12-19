@@ -248,8 +248,11 @@ public enum SleepAnalyzer {
         for s in stages[onset...] {
             if s == .awake { run += 1 } else { if run >= 1 { wakeups += 1 }; run = 0 }
         }
+        // What the app shows: WHOOP's split of the sleep (see whoopSplit). HRV, resting HR and
+        // breathing below keep the band's own stages, which they were checked on.
+        let shown = Self.whoopSplit(night, stages)
         var mins: [SleepStage: Double] = [:]
-        for s in SleepStage.allCases { mins[s] = Double(stages.filter { $0 == s }.count) / epochsPerMinute }
+        for s in SleepStage.allCases { mins[s] = Double(shown.filter { $0 == s }.count) / epochsPerMinute }
 
         let sleepRR = zip(night, stages).filter { $0.1 == .deep || $0.1 == .light }.flatMap { $0.0.rr }
         // The night's HRV: RMSSD in each 5-minute stretch (10 epochs) that is mostly light or deep
@@ -308,12 +311,68 @@ public enum SleepAnalyzer {
             ? nil : Double(withRR) / Double(sleepEpochs.count)
 
         return SleepNight(inBed: inBed, outOfBed: outOfBed,
-                          stages: stages, asleepMinutes: Double(asleep) / epochsPerMinute,
+                          stages: shown, asleepMinutes: Double(asleep) / epochsPerMinute,
                           efficiency: Double(asleep) / Double(stages.count),
                           latencyMinutes: Double(onset) / epochsPerMinute, wakeups: wakeups, minutes: mins,
                           rmssd: nightRMSSD, restingHR: lowest, skinTemp: Stats.mean(temps), liveOnly: liveOnly ? true : nil,
                           coverage: min(1, covered), hrvCoverage: rrShare,
                           respiratoryRate: respiratoryRate(night, stages: stages))
+    }
+
+    /// Deep and REM minutes as WHOOP gives them for a sleep of this length, placed on the
+    /// band's signal. On Mazen's 18 WHOOP nights (2-19 Dec 2026) WHOOP's deep sleep was
+    /// 47 + 0.235 × minutes asleep (short nights mostly deep, as slow-wave sleep comes first)
+    /// and REM −28 + 0.319 × minutes asleep. Tested on Wateen's own nights, each with the two
+    /// lines fitted on the other nights: deep 19 → 18 min a night from WHOOP, REM 11 → 8.5,
+    /// light 24 → 16. Letting the band's own stage minutes pull on these made it worse, so the
+    /// band decides only which minutes they are: deep goes to the calmest, most vagal and
+    /// earliest stretches (high 5-minute HRV, low heart rate), REM to the liveliest later ones
+    /// (heart rate and its swing above the night's usual, rarely in the first hour), the rest
+    /// is light. Awake time is the band's and isn't touched.
+    static func whoopSplit(_ night: [Epoch], _ stages: [SleepStage]) -> [SleepStage] {
+        let n = night.count
+        let asleep = stages.indices.filter { stages[$0] != .awake }
+        guard asleep.count >= 20 else { return stages }
+        let a = Double(asleep.count) / epochsPerMinute
+        let deepN = Int((epochsPerMinute * min(a, max(0, 47 + 0.235 * a))).rounded())
+        let remN = Int((epochsPerMinute * min(a - Double(deepN) / epochsPerMinute, max(0, -28 + 0.319 * a))).rounded())
+        let usual = Stats.percentile(night.compactMap(\.bpm), 50) ?? 60
+        let epochRMSSD = night.map { HRV.rmssd($0.rr) }
+        var smoothHR = [Double](repeating: usual, count: n), swing = [Double](repeating: 0, count: n)
+        var smoothLn = [Double?](repeating: nil, count: n)
+        for i in 0..<n {
+            let lo = max(0, i - 5), hi = min(n - 1, i + 5)
+            let w = night[lo...hi].compactMap(\.bpm)
+            smoothHR[i] = Stats.mean(w) ?? usual
+            swing[i] = Stats.sd(w) ?? 0
+            smoothLn[i] = Stats.mean(epochRMSSD[lo...hi].compactMap { $0 }.filter { $0 > 0 }.map { log($0) })
+        }
+        func zScore(_ pop: [Double]) -> (Double) -> Double {
+            let m = Stats.mean(pop) ?? 0, sd = max(1e-6, Stats.sd(pop) ?? 1)
+            return { ($0 - m) / sd }
+        }
+        let zHR = zScore(asleep.map { smoothHR[$0] })
+        let lnPop = asleep.compactMap { smoothLn[$0] }
+        let zLn = zScore(lnPop)
+        let zBeat = zScore(asleep.map { night[$0].bpm ?? usual })
+        let zSwing = zScore(asleep.map { swing[$0] })
+        func deepScore(_ i: Int) -> Double {
+            var v = -zHR(smoothHR[i]) - Double(i) / Double(n)
+            if lnPop.count > 10, let l = smoothLn[i] { v += zLn(l) }
+            return v
+        }
+        func remScore(_ i: Int) -> Double {
+            zBeat(night[i].bpm ?? usual) + zSwing(swing[i]) + Double(i) / Double(n) - (i <= 120 ? 3 : 0)
+        }
+        var out = stages.map { $0 == .awake ? SleepStage.awake : .light }
+        for i in asleep.sorted(by: { deepScore($0) > deepScore($1) }).prefix(deepN) { out[i] = .deep }
+        let rest = asleep.filter { out[$0] == .light }
+        for i in rest.sorted(by: { remScore($0) > remScore($1) }).prefix(remN) { out[i] = .rem }
+        // Smooth isolated epochs (never across awake time).
+        for i in 1..<max(1, n - 1) where out[i - 1] == out[i + 1] && out[i] != out[i - 1] && out[i] != .awake && out[i - 1] != .awake {
+            out[i] = out[i - 1]
+        }
+        return out
     }
 
     /// Breaths per minute while asleep. Breathing speeds the heart up on the
