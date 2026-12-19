@@ -28,25 +28,11 @@ struct StressHomeCard: View {
                     }
                 }
                 if pts.count >= 2 {
-                    Chart(pts) { p in
-                        AreaMark(x: .value("Time", p.time), y: .value("Stress", p.value ?? 0))
-                            .foregroundStyle(LinearGradient(colors: [Palette.recoveryHigh.opacity(0.35), Palette.recoveryHigh.opacity(0)], startPoint: .top, endPoint: .bottom))
-                            .interpolationMethod(.monotone)
-                        LineMark(x: .value("Time", p.time), y: .value("Stress", p.value ?? 0))
-                            .foregroundStyle(Palette.recoveryHigh)
-                            .lineStyle(StrokeStyle(lineWidth: 1.4))
-                            .interpolationMethod(.monotone)
-                        if let picked, picked.id == p.id, let v = picked.value {
-                            ScrubMark(x: picked.time, y: v, color: StressHomeCard.color(v))
-                        }
-                    }
-                    .chartScrub($scrub)
-                    .chartYScale(domain: 0...3)
-                    .chartYAxis { AxisMarks(values: [0, 1, 2, 3]) { _ in AxisGridLine().foregroundStyle(Palette.separator); AxisValueLabel() } }
-                    .chartXAxis { AxisMarks(values: .automatic(desiredCount: 4)) { _ in AxisValueLabel(format: .dateTime.hour()) } }
-                    .frame(height: 130)
-                    .environment(\.layoutDirection, .leftToRight)
-                    .accessibilityLabel(tr("Stress through the day"))
+                    // Drawn from 5-minute means: a minute-by-minute line (about 1,000 points by
+                    // evening) took up to 1.5 s to draw and stuttered Today's scrolling (found
+                    // 19 Dec 2026). The header still reads the minute under your finger.
+                    StressLine(points: StressLine.thinned(pts), picked: picked, scrub: $scrub)
+                        .equatable()
                 } else {
                     PendingNote(text: "Stress shows here once the band has a few minutes of still heart rate today.")
                 }
@@ -61,6 +47,62 @@ struct StressHomeCard: View {
     static func color(_ v: Double) -> Color {
         // Same as the Stress Monitor page, as on WHOOP: low blue, medium green, high orange.
         StressColors.of(v)
+    }
+}
+
+/// The Home stress line. Redrawn only when its points or the pressed minute change, not
+/// each time something else on the page does.
+private struct StressLine: View, Equatable {
+    let points: [StressPoint]
+    let picked: StressPoint?
+    @Binding var scrub: Date?
+
+    static func == (a: StressLine, b: StressLine) -> Bool { a.points == b.points && a.picked == b.picked }
+
+    /// One point per 5 minutes (the mean of its readings), at the block's last reading.
+    static func thinned(_ pts: [StressPoint]) -> [StressPoint] {
+        guard pts.count > 300 else { return pts }
+        var out: [StressPoint] = []
+        var block: [StressPoint] = []
+        var key = -1
+        func flush() {
+            guard let last = block.last else { return }
+            let vals = block.compactMap(\.value)
+            out.append(StressPoint(time: last.time, value: vals.isEmpty ? nil : vals.reduce(0, +) / Double(vals.count),
+                                   active: block.contains(where: \.active)))
+        }
+        for p in pts {
+            let k = Int(p.time.timeIntervalSince1970 / 300)
+            if k != key { flush(); block = []; key = k }
+            block.append(p)
+        }
+        flush()
+        return out
+    }
+
+    var body: some View {
+        Chart {
+            ForEach(points) { p in
+                AreaMark(x: .value("Time", p.time), y: .value("Stress", p.value ?? 0))
+                    .foregroundStyle(LinearGradient(colors: [Palette.recoveryHigh.opacity(0.35), Palette.recoveryHigh.opacity(0)], startPoint: .top, endPoint: .bottom))
+                    .interpolationMethod(.monotone)
+                LineMark(x: .value("Time", p.time), y: .value("Stress", p.value ?? 0))
+                    .foregroundStyle(Palette.recoveryHigh)
+                    .lineStyle(StrokeStyle(lineWidth: 1.4))
+                    .interpolationMethod(.monotone)
+            }
+            // The dot sits on the drawn line (its nearest 5-minute point); its colour is the minute's.
+            if let picked, let v = picked.value, let on = nearest(points, to: picked.time, by: { $0.time }), let y = on.value {
+                ScrubMark(x: on.time, y: y, color: StressHomeCard.color(v))
+            }
+        }
+        .chartScrub($scrub)
+        .chartYScale(domain: 0...3)
+        .chartYAxis { AxisMarks(values: [0, 1, 2, 3]) { _ in AxisGridLine().foregroundStyle(Palette.separator); AxisValueLabel() } }
+        .chartXAxis { AxisMarks(values: .automatic(desiredCount: 4)) { _ in AxisValueLabel(format: .dateTime.hour()) } }
+        .frame(height: 130)
+        .environment(\.layoutDirection, .leftToRight)
+        .accessibilityLabel(tr("Stress through the day"))
     }
 }
 

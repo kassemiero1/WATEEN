@@ -400,11 +400,19 @@ enum ArabicCount {
         ("تمرين", "تمرينين", "تمارين"), ("مرة", "مرتين", "مرات"),
     ]
 
+    /// Built once: making them for every label with a number took most of the time of
+    /// Today's stutters in Arabic (19 Dec 2026).
+    private static let rules: [(regex: NSRegularExpression, one: String, two: String, few: String)] = nouns.compactMap { one, two, few in
+        let pattern = "(?<![0-9.,])([0-9]+) (\(one)|\(few))(?![\\p{L}])"
+        return (try? NSRegularExpression(pattern: pattern)).map { ($0, one, two, few) }
+    }
+
     static func fix(_ text: String) -> String {
+        // Only text with a digit followed by a counted noun needs any work.
+        guard text.contains(where: { $0.isASCII && $0.isNumber }),
+              nouns.contains(where: { text.contains($0.0) || text.contains($0.2) }) else { return text }
         var out = text
-        for (one, two, few) in nouns {
-            let pattern = "(?<![0-9.,])([0-9]+) (\(one)|\(few))(?![\\p{L}])"
-            guard let regex = try? NSRegularExpression(pattern: pattern) else { continue }
+        for (regex, one, two, few) in rules {
             let ns = out as NSString
             var result = ""
             var last = 0

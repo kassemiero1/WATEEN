@@ -90,9 +90,9 @@ private struct TodayContent: View {
     @ObservedObject private var ach = Achievements.shared
     @ObservedObject private var responses = ResponseCenter.shared
     @ObservedObject private var journal = JournalStore.shared
-    /// True once the big rings have scrolled off the top: shows the pinned mini rings.
-    /// A Bool, so the page only redraws when it flips, not on every scroll frame.
-    @State private var ringsGone = false
+    /// Whether the big rings have scrolled away; watched only by the small pinned rings, so
+    /// crossing that point no longer redraws the whole page (a stutter, 19 Dec 2026).
+    @State private var sticky = StickyRingsState()
     private static let scrollSpace = "home.scroll"
 
     var body: some View {
@@ -150,11 +150,8 @@ private struct TodayContent: View {
         }
         // WHOOP-005/006: once the rings scroll away, small rings stay pinned at the top.
         .overlay(alignment: .top) {
-            if dayOffset == 0 && ringsGone {
-                stickyRings.transition(.opacity)
-            }
+            StickyRingsOverlay(state: sticky, shown: dayOffset == 0) { stickyRings }
         }
-        .animation(.easeOut(duration: 0.18), value: ringsGone)
         .whoopPage()
         .pageCoach(.today, bar: false)
         .sensoryFeedback(.success, trigger: logged)
@@ -243,7 +240,7 @@ private struct TodayContent: View {
                 .background {
                     GeometryReader { g in
                         Color.clear
-                            .onChange(of: g.frame(in: .named(Self.scrollSpace)).maxY < 0) { _, gone in ringsGone = gone }
+                            .onChange(of: g.frame(in: .named(Self.scrollSpace)).maxY < 0) { _, gone in if sticky.gone != gone { sticky.gone = gone } }
                     }
                 }
         }
@@ -1636,5 +1633,24 @@ private struct TodayLiveHR: View {
                 Text(tr("bpm")).font(.w(12)).foregroundStyle(.wText2)
             }
         }
+    }
+}
+
+/// Whether Today's big rings have scrolled off the top.
+final class StickyRingsState: ObservableObject {
+    @Published var gone = false
+}
+
+/// WHOOP-005/006: once the rings scroll away, small rings stay pinned at the top.
+private struct StickyRingsOverlay<Content: View>: View {
+    @ObservedObject var state: StickyRingsState
+    let shown: Bool
+    @ViewBuilder var content: Content
+
+    var body: some View {
+        ZStack {
+            if shown && state.gone { content.transition(.opacity) }
+        }
+        .animation(.easeOut(duration: 0.18), value: state.gone)
     }
 }
