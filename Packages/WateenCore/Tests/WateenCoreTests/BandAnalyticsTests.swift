@@ -625,6 +625,15 @@ final class WorkoutTests: XCTestCase {
         XCTAssertTrue(WorkoutDetector.detect(short, restingHR: 55, age: 30, female: false).isEmpty)
     }
 
+    /// 13 minutes walking about at just over half of reserve (19 Dec 2026, 9:02-9:15) isn't
+    /// an activity on WHOOP; the same 13 minutes held at 140 is.
+    func testShortLightBoutIsNot() {
+        let light = day { i in (20..<46).contains(i) ? ((i - 20) % 3 == 2 ? 112.0 : 131.0, 30, 0.3) : (68, 0, 0.01) }
+        XCTAssertTrue(WorkoutDetector.detect(light, restingHR: 64, age: 18, female: false).isEmpty)
+        let hard = day { i in (20..<46).contains(i) ? (140, 30, 0.3) : (68, 0, 0.01) }
+        XCTAssertEqual(WorkoutDetector.detect(hard, restingHR: 64, age: 18, female: false).count, 1)
+    }
+
     /// Sitting still with a raised heart rate (stress, caffeine) isn't a workout.
     func testStillRaisedHeartRateIsNot() {
         let e = day { i in (20..<60).contains(i) ? (112, 0, 0.0) : (68, 0, 0.01) }

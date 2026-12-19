@@ -80,29 +80,102 @@ private struct StressLine: View, Equatable {
         return out
     }
 
+    // Hand-drawn (19 Dec 2026): Swift Charts spent up to 0.8 s working out this chart's axes each
+    // time it scrolled into view (_Charts_getAxisMarkWitnessTable in the Today profile), the
+    // biggest stutter left on Today. Same look: 0-3 grid with labels on the right, hours below,
+    // a smooth line over a fading fill, and press-and-slide.
+    @State private var finger: CGFloat?
+
     var body: some View {
-        Chart {
-            ForEach(points) { p in
-                AreaMark(x: .value("Time", p.time), y: .value("Stress", p.value ?? 0))
-                    .foregroundStyle(LinearGradient(colors: [Palette.recoveryHigh.opacity(0.35), Palette.recoveryHigh.opacity(0)], startPoint: .top, endPoint: .bottom))
-                    .interpolationMethod(.monotone)
-                LineMark(x: .value("Time", p.time), y: .value("Stress", p.value ?? 0))
-                    .foregroundStyle(Palette.recoveryHigh)
-                    .lineStyle(StrokeStyle(lineWidth: 1.4))
-                    .interpolationMethod(.monotone)
+        let start = points.first?.time ?? .now
+        let end = max(points.last?.time ?? .now, start.addingTimeInterval(60))
+        let span = end.timeIntervalSince(start)
+        GeometryReader { g in
+            let labelW: CGFloat = 20, axisH: CGFloat = 20
+            let w = max(1, g.size.width - labelW), h = max(1, g.size.height - axisH)
+            let x = { (t: Date) -> CGFloat in w * CGFloat(t.timeIntervalSince(start) / span) }
+            let y = { (v: Double) -> CGFloat in h * CGFloat(1 - min(3, max(0, v)) / 3) }
+            let pts = points.map { CGPoint(x: x($0.time), y: y($0.value ?? 0)) }
+            let line = Self.smooth(pts)
+            ZStack(alignment: .topLeading) {
+                ForEach(0..<4, id: \.self) { i in
+                    Path { p in p.move(to: CGPoint(x: 0, y: y(Double(i)))); p.addLine(to: CGPoint(x: w, y: y(Double(i)))) }
+                        .stroke(Palette.separator, lineWidth: 0.5)
+                    Text("\(i)".displayDigits).font(.w(10)).foregroundStyle(.wText2)
+                        .position(x: w + labelW / 2 + 2, y: y(Double(i)))
+                }
+                ForEach(Self.hourTicks(start, end), id: \.self) { t in
+                    Text(Fmt.format(t, .dateTime.hour())).font(.w(10)).foregroundStyle(.wText2).fixedSize()
+                        .position(x: x(t), y: h + axisH / 2 + 2)
+                }
+                if let first = pts.first, let last = pts.last {
+                    Self.closed(line, from: first.x, to: last.x, floor: h).fill(LinearGradient(colors: [Palette.recoveryHigh.opacity(0.35), Palette.recoveryHigh.opacity(0)],
+                                             startPoint: .top, endPoint: .bottom))
+                    line.stroke(Palette.recoveryHigh, style: StrokeStyle(lineWidth: 1.4, lineCap: .round, lineJoin: .round))
+                }
+                // The dot sits on the drawn line (its nearest 5-minute point); its colour is the minute's.
+                if let picked, let v = picked.value, let on = nearest(points, to: picked.time, by: { $0.time }), let ov = on.value {
+                    ScrubMarker(x: x(on.time), y: y(ov), top: 0, bottom: h, color: StressHomeCard.color(v))
+                }
+                Color.clear.frame(width: w, height: h).scrubbing($finger)
             }
-            // The dot sits on the drawn line (its nearest 5-minute point); its colour is the minute's.
-            if let picked, let v = picked.value, let on = nearest(points, to: picked.time, by: { $0.time }), let y = on.value {
-                ScrubMark(x: on.time, y: y, color: StressHomeCard.color(v))
+            .onChange(of: finger) { _, f in
+                scrub = f.map { start.addingTimeInterval(span * Double(min(max($0, 0), w) / w)) }
             }
         }
-        .chartScrub($scrub)
-        .chartYScale(domain: 0...3)
-        .chartYAxis { AxisMarks(values: [0, 1, 2, 3]) { _ in AxisGridLine().foregroundStyle(Palette.separator); AxisValueLabel() } }
-        .chartXAxis { AxisMarks(values: .automatic(desiredCount: 4)) { _ in AxisValueLabel(format: .dateTime.hour()) } }
         .frame(height: 130)
         .environment(\.layoutDirection, .leftToRight)
+        .accessibilityElement(children: .ignore)
         .accessibilityLabel(tr("Stress through the day"))
+    }
+
+    /// Whole hours between start and end, about four of them (as Swift Charts' automatic axis).
+    static func hourTicks(_ start: Date, _ end: Date) -> [Date] {
+        let hours = end.timeIntervalSince(start) / 3600
+        let step = [1, 2, 3, 4, 6, 12].first { hours / Double($0) <= 4.5 } ?? 24
+        let cal = Fmt.calendar
+        guard var t = cal.dateInterval(of: .hour, for: start)?.end else { return [] }
+        var out: [Date] = []
+        while t <= end, out.count < 8 {
+            if cal.component(.hour, from: t) % step == 0 { out.append(t) }
+            t = t.addingTimeInterval(3600)
+        }
+        return out
+    }
+
+    /// The line closed down to the floor, for the fill under it.
+    static func closed(_ line: Path, from x0: CGFloat, to x1: CGFloat, floor: CGFloat) -> Path {
+        var p = line
+        p.addLine(to: CGPoint(x: x1, y: floor)); p.addLine(to: CGPoint(x: x0, y: floor)); p.closeSubpath()
+        return p
+    }
+
+    /// A smooth line that never overshoots between points (monotone cubic, Fritsch-Carlson),
+    /// as Swift Charts' .monotone.
+    static func smooth(_ p: [CGPoint]) -> Path {
+        var path = Path()
+        guard let first = p.first else { return path }
+        path.move(to: first)
+        guard p.count > 2 else { if p.count == 2 { path.addLine(to: p[1]) }; return path }
+        let n = p.count
+        var d = [CGFloat](repeating: 0, count: n - 1), m = [CGFloat](repeating: 0, count: n)
+        for i in 0..<(n - 1) {
+            let dx = p[i + 1].x - p[i].x
+            d[i] = dx > 0 ? (p[i + 1].y - p[i].y) / dx : 0
+        }
+        m[0] = d[0]; m[n - 1] = d[n - 2]
+        for i in 1..<(n - 1) { m[i] = d[i - 1] * d[i] <= 0 ? 0 : (d[i - 1] + d[i]) / 2 }
+        for i in 0..<(n - 1) where d[i] == 0 { m[i] = 0; m[i + 1] = 0 }
+        for i in 0..<(n - 1) where d[i] != 0 {
+            let a = m[i] / d[i], b = m[i + 1] / d[i], s = a * a + b * b
+            if s > 9 { let t = 3 / s.squareRoot(); m[i] = t * a * d[i]; m[i + 1] = t * b * d[i] }
+        }
+        for i in 0..<(n - 1) {
+            let dx = (p[i + 1].x - p[i].x) / 3
+            path.addCurve(to: p[i + 1], control1: CGPoint(x: p[i].x + dx, y: p[i].y + m[i] * dx),
+                          control2: CGPoint(x: p[i + 1].x - dx, y: p[i + 1].y - m[i + 1] * dx))
+        }
+        return path
     }
 }
 

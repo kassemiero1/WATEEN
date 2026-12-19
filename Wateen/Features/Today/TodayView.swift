@@ -1044,31 +1044,33 @@ private struct TodayContent: View {
                     }
                     .buttonStyle(.plain)
                 }
-                // WHOOP lists a nap under the night, with its own reclining icon.
-                if let nap = insights.nap {
-                    NavigationLink(value: HealthRoute.sleep) {
-                        activityRow(symbol: "chair.lounge.fill", tint: Palette.sleep, value: Fmt.clock(minutes: nap.minutes),
-                                    title: tr("Nap"), times: "\(nap.start.wTime)\n\(nap.end.wTime)", tag: nil)
+                // After the night, naps and activities in the order they happened (19 Dec 2026: a
+                // 9 AM walk listed under a 5 PM nap read as if it happened during that sleep).
+                ForEach(dayRows(todayManual)) { row in
+                    switch row {
+                    case .nap(let nap):
+                        NavigationLink(value: HealthRoute.sleep) {
+                            activityRow(symbol: "chair.lounge.fill", tint: Palette.sleep, value: Fmt.clock(minutes: nap.minutes),
+                                        title: tr("Nap"), times: "\(nap.start.wTime)\n\(nap.end.wTime)", tag: nil)
+                        }
+                        .buttonStyle(.plain)
+                    case .detected(let w):
+                        let t = WorkoutTypeGuess.type(for: w)
+                        // WHOOP opens the activity (strain, heart rate, zones); naming it is on that page.
+                        NavigationLink { ActivityDetailView(detected: w, zones: insights.zones) } label: {
+                            activityRow(symbol: t.symbol, tint: Palette.activity, value: Fmt.decimal(w.strain),
+                                        title: WorkoutTypeGuess.title(for: w), times: "\(w.start.wTime)\n\(w.end.wTime)",
+                                        tag: WorkoutTypeGuess.isConfirmed(w) ? nil : tr("Auto-detected"))
+                        }
+                        .buttonStyle(.plain)
+                    case .manual(let m):
+                        NavigationLink { WorkoutDetailView(manual: m) } label: {
+                            activityRow(symbol: ActivityType.find(m.type)?.symbol ?? "figure.mixed.cardio", tint: Palette.activity,
+                                        value: m.strain.map { Fmt.decimal($0) } ?? "—", title: m.name,
+                                        times: "\(m.start.wTime)\n\(m.start.addingTimeInterval(m.minutes * 60).wTime)", tag: nil)
+                        }
+                        .buttonStyle(.plain)
                     }
-                    .buttonStyle(.plain)
-                }
-                ForEach(insights.workouts) { w in
-                    let t = WorkoutTypeGuess.type(for: w)
-                    // WHOOP opens the activity (strain, heart rate, zones); naming it is on that page.
-                    NavigationLink { ActivityDetailView(detected: w, zones: insights.zones) } label: {
-                        activityRow(symbol: t.symbol, tint: Palette.activity, value: Fmt.decimal(w.strain),
-                                    title: WorkoutTypeGuess.title(for: w), times: "\(w.start.wTime)\n\(w.end.wTime)",
-                                    tag: WorkoutTypeGuess.isConfirmed(w) ? nil : tr("Auto-detected"))
-                    }
-                    .buttonStyle(.plain)
-                }
-                ForEach(todayManual) { m in
-                    NavigationLink { WorkoutDetailView(manual: m) } label: {
-                        activityRow(symbol: ActivityType.find(m.type)?.symbol ?? "figure.mixed.cardio", tint: Palette.activity,
-                                    value: m.strain.map { Fmt.decimal($0) } ?? "—", title: m.name,
-                                    times: "\(m.start.wTime)\n\(m.start.addingTimeInterval(m.minutes * 60).wTime)", tag: nil)
-                    }
-                    .buttonStyle(.plain)
                 }
                 }
                 if HomePin.current == nil && insights.night == nil && insights.nap == nil && insights.workouts.isEmpty && todayManual.isEmpty {
@@ -1084,6 +1086,27 @@ private struct TodayContent: View {
         .padding(.horizontal, 12).padding(.top, 14).padding(.bottom, 16)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(WCardFill(), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+    }
+
+    private enum DayRow: Identifiable {
+        case nap(Nap), detected(DetectedWorkout), manual(ActivityStore.Manual)
+        var start: Date {
+            switch self { case .nap(let n): n.start; case .detected(let w): w.start; case .manual(let m): m.start }
+        }
+        var id: String {
+            switch self {
+            case .nap(let n): "n\(n.start.timeIntervalSince1970)"
+            case .detected(let w): "d\(w.start.timeIntervalSince1970)"
+            case .manual(let m): "m\(m.id)"
+            }
+        }
+    }
+
+    /// Today's nap, detected activities and logged ones, earliest first.
+    private func dayRows(_ manual: [ActivityStore.Manual], nap: Nap? = nil, workouts: [DetectedWorkout]? = nil, today: Bool = true) -> [DayRow] {
+        let n = today ? insights.nap : nap
+        let naps: [DayRow] = n.map { [.nap($0)] } ?? []
+        return (naps + (workouts ?? insights.workouts).map(DayRow.detected) + manual.map(DayRow.manual)).sorted { $0.start < $1.start }
     }
 
     /// An earlier day's activities, sleep to sleep (WHOOP recording 11-43-05: "ACTIVITIES",
@@ -1114,17 +1137,26 @@ private struct TodayContent: View {
                     }
                     .buttonStyle(.plain)
                 }
-                if let nap = d.nap {
-                    activityRow(symbol: "chair.lounge.fill", tint: Palette.sleep, value: Fmt.clock(minutes: nap.minutes),
-                                title: tr("Nap"), times: "\(nap.start.wTime)\n\(nap.end.wTime)", tag: nil)
-                }
-                ForEach(d.workouts) { w in
-                    let t = WorkoutTypeGuess.type(for: w)
-                    NavigationLink { ActivityDetailView(detected: w, zones: d.zones) } label: {
-                        activityRow(symbol: t.symbol, tint: Palette.activity, value: Fmt.decimal(w.strain),
-                                    title: WorkoutTypeGuess.title(for: w), times: "\(w.start.wTime)\n\(w.end.wTime)", tag: nil)
+                ForEach(dayRows(dayManual, nap: d.nap, workouts: d.workouts, today: false)) { row in
+                    switch row {
+                    case .nap(let nap):
+                        activityRow(symbol: "chair.lounge.fill", tint: Palette.sleep, value: Fmt.clock(minutes: nap.minutes),
+                                    title: tr("Nap"), times: "\(nap.start.wTime)\n\(nap.end.wTime)", tag: nil)
+                    case .detected(let w):
+                        let t = WorkoutTypeGuess.type(for: w)
+                        NavigationLink { ActivityDetailView(detected: w, zones: d.zones) } label: {
+                            activityRow(symbol: t.symbol, tint: Palette.activity, value: Fmt.decimal(w.strain),
+                                        title: WorkoutTypeGuess.title(for: w), times: "\(w.start.wTime)\n\(w.end.wTime)", tag: nil)
+                        }
+                        .buttonStyle(.plain)
+                    case .manual(let m):
+                        NavigationLink { WorkoutDetailView(manual: m) } label: {
+                            activityRow(symbol: ActivityType.find(m.type)?.symbol ?? "figure.mixed.cardio", tint: Palette.activity,
+                                        value: m.strain.map { Fmt.decimal($0) } ?? "—", title: m.name,
+                                        times: "\(m.start.wTime)\n\(m.start.addingTimeInterval(m.minutes * 60).wTime)", tag: nil)
+                        }
+                        .buttonStyle(.plain)
                     }
-                    .buttonStyle(.plain)
                 }
                 // Imported WHOOP workouts on days the band didn't record.
                 if !d.measured {
@@ -1132,14 +1164,6 @@ private struct TodayContent: View {
                         activityRow(symbol: "figure.mixed.cardio", tint: Palette.activity, value: w.strain.map { Fmt.decimal($0) } ?? "—",
                                     title: w.name, times: "\(w.start.wTime)\n\((w.end ?? w.start).wTime)", tag: tr("From Whoop"))
                     }
-                }
-                ForEach(dayManual) { m in
-                    NavigationLink { WorkoutDetailView(manual: m) } label: {
-                        activityRow(symbol: ActivityType.find(m.type)?.symbol ?? "figure.mixed.cardio", tint: Palette.activity,
-                                    value: m.strain.map { Fmt.decimal($0) } ?? "—", title: m.name,
-                                    times: "\(m.start.wTime)\n\(m.start.addingTimeInterval(m.minutes * 60).wTime)", tag: nil)
-                    }
-                    .buttonStyle(.plain)
                 }
                 if d.night == nil && d.nap == nil && d.workouts.isEmpty && dayManual.isEmpty && (d.measured || d.whoopWorkouts.isEmpty) {
                     PendingNote(text: d.measured ? "No sleep or activities were recorded on this day."

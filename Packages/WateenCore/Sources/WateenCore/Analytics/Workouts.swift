@@ -4,7 +4,7 @@ import Foundation
 //
 // A workout is heart rate at or above 50 % of heart-rate reserve (Karvonen),
 // allowing dips of up to 3 minutes; bouts up to 8 minutes apart are one session,
-// and a session counts from 12 minutes. Walking vs running is guessed from step
+// and a session counts from 12 minutes with a TRIMP of 10 (minTRIMP). Walking vs running is guessed from step
 // cadence when the band reports steps.
 //
 // 13 Dec 2026: looser rules (40 % of reserve, or 30 % with any movement, rests
@@ -33,6 +33,12 @@ public enum WorkoutDetector {
     /// Bouts this close together are one session (WHOOP's 12:48-13:48 on 12 Dec 2026 was
     /// two bouts 8 minutes apart in the band's data).
     public static let joinGap: TimeInterval = 8 * 60
+    /// The least effort (Banister TRIMP) a session needs to be logged by itself, about 4.8 strain
+    /// on the standard curve. Replayed on Mazen's 2-19 Dec 2026 band data against WHOOP's own
+    /// activity list: WHOOP's activities Wateen found were all 10.6 or more (4.96 strain and up);
+    /// 4 of the 9 Wateen found that WHOOP never logged were under it (walking about at just over
+    /// half of reserve, 13-15 min, e.g. 19 Dec 9:02 at 9.3), and none of WHOOP's were lost.
+    public static let minTRIMP = 10.0
 
     public static func detect(_ epochs: [Epoch], restingHR: Double, age: Int, female: Bool,
                               minMinutes: Double = 12, zones: HeartZones? = nil) -> [DetectedWorkout] {
@@ -67,6 +73,7 @@ public enum WorkoutDetector {
             guard mins >= minMinutes, !hrs.isEmpty else { return nil }
             let steps = bout.reduce(0) { $0 + $1.steps }
             let s = StrainScore(epochs: bout, restingHR: restingHR, age: age, female: female, zones: zones)
+            guard s.trimp >= minTRIMP else { return nil }
             return DetectedWorkout(start: start, end: end, avgHR: Epoch.averageHR(bout) ?? hrs.reduce(0, +) / Double(hrs.count),
                                    maxHR: bout.compactMap(\.topBPM).max() ?? hrs.max() ?? 0,
                                    strain: s.strain, stepsPerMinute: steps > 0 ? Double(steps) / mins : nil)
