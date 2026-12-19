@@ -256,12 +256,24 @@ final class BandInsights: ObservableObject {
         var resp: Double?
         var detected: SleepNight?
         let choice = BakeoffStore.choice
-        if let n = choice.night(from: epochs), n.outOfBed > midnight.addingTimeInterval(-3 * 3600) {
-            detected = n
-            resp = choice.respiratoryRate(night: n, epochs: epochs)
-            store.upsert(n)
-            history = store.nights()
+        // The longest sleep in the window, then any long sleep after it: the morning after
+        // an evening sleep (19 Dec 2026, 5:25-11:20 PM), the window holds both, and the
+        // night's own sleep was missed when the evening one was longer.
+        var rest = epochs
+        for _ in 0..<3 {
+            guard let n = choice.night(from: rest) else { break }
+            rest = rest.filter { $0.start >= n.outOfBed.addingTimeInterval(30 * 60) }
+            guard n.outOfBed > midnight.addingTimeInterval(-3 * 3600) else { continue }
+            // Cut off by the window's start (it began before 6 PM): keep the whole one saved.
+            let clipped = n.inBed <= windowStart.addingTimeInterval(60)
+                && history.contains { $0.inBed < windowStart && $0.outOfBed > n.inBed }
+            if !clipped { store.upsert(n) }
+            if detected.map({ n.outOfBed > $0.outOfBed }) ?? true {
+                detected = clipped ? nil : n
+                resp = clipped ? nil : choice.respiratoryRate(night: n, epochs: epochs)
+            }
         }
+        history = store.nights()
         let span = TrackingDay.current(now: now, nights: history, calendar: cal)
         // Last night is the sleep that started this day (none when the day fell back to the calendar).
         let night: SleepNight? = TrackingDay.night(on: span.label, nights: history, calendar: cal)

@@ -103,26 +103,46 @@ public enum SleepAnalyzer {
         let liveOnly = !e.contains { $0.motion != nil || $0.movement != nil }
         let threshold = liveOnly ? (Stats.percentile(hrs, 60) ?? medianHR) : medianHR + 2
         func sleepy(_ x: Epoch) -> Bool { still(x) && (x.bpm ?? medianHR) <= threshold }
+        // The band's "up" flag with a still wrist and a sleeping heart rate. In Mazen's
+        // sleep (19 Dec 2026, 8:45-9:45 PM, HR 61-63) the band gave it for an hour, which
+        // ended the run and split a 6-hour sleep in two; Whoop counted it all as sleep.
+        // Across his 18 nights the flag in sleep came with almost no movement (median
+        // 0.007 g, as in sleep), awake with real movement (0.08 g). It keeps a run going
+        // but can't make it longer at the end: after it, the run grows again only once
+        // 10 minutes of sleep follow (else waking up, lying still, stretched the morning).
+        func bridges(_ x: Epoch) -> Bool {
+            x.motion == .up && (x.movement.map { $0 < movementThreshold } ?? false) && (x.bpm ?? medianHR) <= threshold
+        }
 
         // Longest run of sleepy epochs, bridging gaps up to 20 min (40 epochs).
         var best: Range<Int>?, runStart: Int?, gap = 0, lastSleepy = -1
+        var bridged = false, sleepyAfter = 0
         for i in e.indices {
             // More than 20 minutes without data (band off, or out of range) ends a run.
             if i > 0, e[i].start.timeIntervalSince(e[i - 1].start) > 20 * 60, let s = runStart, lastSleepy >= s {
                 let r = s..<(lastSleepy + 1)
                 if best == nil || r.count > best!.count { best = r }
-                runStart = nil; gap = 0
+                runStart = nil; gap = 0; bridged = false
             }
             if sleepy(e[i]) {
                 if runStart == nil { runStart = i }
-                gap = 0; lastSleepy = i
+                gap = 0
+                if bridged {
+                    sleepyAfter += 1
+                    if sleepyAfter >= 20 { bridged = false; lastSleepy = i }
+                } else {
+                    lastSleepy = i
+                }
+            } else if runStart != nil, bridges(e[i]) {
+                gap = 0
+                if !bridged { bridged = true; sleepyAfter = 0 }
             } else if let s = runStart {
                 gap += 1
                 // A gap in time (missing data) also counts.
                 if gap > 40 {
                     let r = s..<(lastSleepy + 1)
                     if best == nil || r.count > best!.count { best = r }
-                    runStart = nil; gap = 0
+                    runStart = nil; gap = 0; bridged = false
                 }
             }
         }
@@ -177,7 +197,7 @@ public enum SleepAnalyzer {
         var stages: [SleepStage] = night.indices.map { i in
             let x = night[i]
             let hr = x.bpm ?? nightMedian
-            if !still(x) || hr > nightMedian + 10 { return .awake }
+            if !(still(x) || bridges(x)) || hr > nightMedian + 10 { return .awake }
             // Rolling 5-minute HR swing.
             let lo = max(0, i - 5), hi = min(night.count - 1, i + 5)
             let window = night[lo...hi].compactMap(\.bpm)

@@ -144,9 +144,16 @@ final class BandStore: @unchecked Sendable {
 
     func nights() -> [SleepNight] { cached(nightsURL, as: [SleepNight].self) ?? [] }
 
-    /// Adds or replaces the night that ends on the same day.
+    /// Saves a night: the same sleep found again (it overlaps) replaces itself. One main
+    /// night per wake-up date, as before, but a shorter sleep no longer replaces a longer
+    /// one that day (19 Dec 2026: a 6-hour evening sleep after a 3.6-hour morning one;
+    /// Whoop keeps the longer one as the night and the morning one as a nap).
     func upsert(_ night: SleepNight) {
-        var all = nights().filter { !Fmt.calendar.isDate($0.outOfBed, inSameDayAs: night.outOfBed) }
+        let current = nights()
+        func overlaps(_ n: SleepNight) -> Bool { n.inBed < night.outOfBed && night.inBed < n.outOfBed }
+        let sameDay = current.filter { Fmt.calendar.isDate($0.outOfBed, inSameDayAs: night.outOfBed) && !overlaps($0) }
+        if sameDay.contains(where: { $0.asleepMinutes > night.asleepMinutes }) { return }
+        var all = current.filter { !overlaps($0) && !Fmt.calendar.isDate($0.outOfBed, inSameDayAs: night.outOfBed) }
         all.append(night)
         all.sort { $0.outOfBed < $1.outOfBed }
         if let d = try? JSONEncoder().encode(Array(all.suffix(200))) { try? d.write(to: nightsURL, options: .atomic) }

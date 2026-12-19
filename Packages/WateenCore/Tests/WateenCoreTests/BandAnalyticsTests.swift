@@ -249,6 +249,35 @@ final class AnalyticsTests: XCTestCase {
         XCTAssertEqual(rate, 15, accuracy: 1)
     }
 
+    /// 19 Dec 2026: a 3.6-hour morning sleep, a day awake, then a 6-hour evening sleep with an
+    /// hour in the middle that the band flagged "up" though the wrist was still and the heart
+    /// slow. The flagged hour keeps the evening sleep whole, so it is the longest; and the flag
+    /// alone after a sleep ends doesn't stretch it.
+    func testStillUpFlagKeepsASleepWhole() throws {
+        var e: [Epoch] = []
+        func add(_ minutes: Int, bpm: Double, motion: MotionState, movement: Double) {
+            for _ in 0..<(minutes * 2) {
+                e.append(Epoch(start: start.addingTimeInterval(Double(e.count) * 30), bpm: bpm, rr: [],
+                               movement: movement, steps: 0, skinTemp: nil, motion: motion))
+            }
+        }
+        add(60, bpm: 95, motion: .wake, movement: 0.2)
+        add(216, bpm: 64, motion: .sleep, movement: 0.007)     // morning sleep, 3.6 h
+        add(600, bpm: 100, motion: .wake, movement: 0.2)       // the day
+        add(200, bpm: 63, motion: .sleep, movement: 0.007)
+        add(60, bpm: 62, motion: .up, movement: 0.007)         // flagged "up", still and slow
+        add(90, bpm: 62, motion: .sleep, movement: 0.007)
+        add(25, bpm: 66, motion: .up, movement: 0.007)         // awake in bed: flag only
+        add(60, bpm: 100, motion: .wake, movement: 0.2)
+        let night = try XCTUnwrap(SleepAnalyzer.analyze(e))
+        let eveningStart = start.addingTimeInterval(Double(60 + 216 + 600) * 60)
+        XCTAssertEqual(night.inBed.timeIntervalSince(eveningStart), 0, accuracy: 60)
+        // Ends with the last real sleep, not after the flagged minutes in bed.
+        XCTAssertEqual(night.outOfBed.timeIntervalSince(eveningStart) / 60, 350, accuracy: 1)
+        // The flagged hour counts as sleep.
+        XCTAssertGreaterThan(night.asleepMinutes, 300)
+    }
+
     func testNoSleepWhenAwake() {
         let day = (0..<1000).map { Epoch(start: start.addingTimeInterval(Double($0) * 30), bpm: 90, rr: [], movement: 0.3, steps: 4, skinTemp: nil, motion: .wake) }
         XCTAssertNil(SleepAnalyzer.analyze(day))
