@@ -639,7 +639,7 @@ public enum CalorieMethods {
                     note: "Same, but only minutes at 40 %+ of heart-rate reserve count as active."),
          { e, mins, rest, p in total(e, mins, rest, p, activeFrom: 0.40) }),
         (MethodInfo(id: "kcal.hrr.1", name: "Heart-rate reserve", version: "1",
-                    note: "Wateen's model from 13 Dec 2026: share of heart-rate reserve × VO₂ reserve (ACSM norm for age and sex), faded in between 20 % and 45 % of reserve."),
+                    note: "Wateen's model from 13 Dec 2026: share of heart-rate reserve × VO₂ reserve (ACSM norm for age and sex), faded in between 25 % and 50 % of reserve (20-45 % until 19 Dec 2026)."),
          { e, mins, rest, p in
              guard let w = p.weightKg, let h = p.heightCm, e.compactMap(\.bpm).count >= 120 else { return nil }
              let m = BurnModel(restingHR: rest, maxHR: nil, age: p.age, female: p.female, weightKg: w, heightCm: h)

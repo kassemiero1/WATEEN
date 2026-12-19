@@ -10,9 +10,13 @@ import Foundation
 // so each minute adds  share of HR reserve × (VO₂max − 3.5) × weight × 5 kcal/L.
 // VO₂max is the person's own when known, else the ACSM norm for age and sex.
 // Below moderate effort heart rate also rises from posture, food, heat and
-// stress, not work, so the share is faded in between 20 % and 45 % of reserve
+// stress, not work, so the share is faded in between 25 % and 50 % of reserve
 // instead of counted in full (Keytel 2005, used before 13 Dec 2026, runs high
 // there: Wateen read 3,666 kcal on a day WHOOP read 2,050).
+// 19 Dec 2026: the fade was 20-45 %. Replayed on Mazen's 10 full WHOOP cycles (7-18 Dec,
+// band on 94 %+ of the time) it read 23 % high every day (16-34 %), 10 % high even after
+// calibrating to his WHOOP workouts: walking about the house counted as work. With 25-50 %
+// it reads 4 % high (0-15 %), 2 % calibrated (scale 0.90), and the workouts still match.
 //
 // When WHOOP's own workouts have been imported, the active part is scaled by
 // the median ratio between WHOOP's calories and this model on those
@@ -60,9 +64,9 @@ public struct BurnModel: Sendable, Equatable {
         min(1, max(0, (hr - restingHR) / (maxHR - restingHR)))
     }
 
-    /// How much of a reserve share counts as work: none below 20 %, all of it from 45 %.
+    /// How much of a reserve share counts as work: none below 25 %, all of it from 50 %.
     public static func effort(_ f: Double) -> Double {
-        let t = min(1, max(0, (f - 0.2) / 0.25))
+        let t = min(1, max(0, (f - 0.25) / 0.25))
         return f * t * t * (3 - 2 * t)
     }
 

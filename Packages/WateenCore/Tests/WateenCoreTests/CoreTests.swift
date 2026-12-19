@@ -423,10 +423,12 @@ final class EnergyBurnTests: XCTestCase {
         XCTAssertEqual(b.totalKcal, b.activeKcal + b.restingKcal)
     }
 
-    /// Light effort fades in: 25 % of reserve counts far less than its share, 45 %+ in full.
+    /// Light effort fades in: nothing under 25 % of reserve, 30 % counts far less than its share, 50 %+ in full.
     func testLightEffortFades() {
         XCTAssertEqual(BurnModel.effort(0.15), 0)
-        XCTAssertLessThan(BurnModel.effort(0.25), 0.25 * 0.2)
+        XCTAssertEqual(BurnModel.effort(0.25), 0)
+        XCTAssertLessThan(BurnModel.effort(0.3), 0.3 * 0.2)
+        XCTAssertEqual(BurnModel.effort(0.5), 0.5, accuracy: 1e-9)
         XCTAssertEqual(BurnModel.effort(0.6), 0.6, accuracy: 1e-9)
     }
 
