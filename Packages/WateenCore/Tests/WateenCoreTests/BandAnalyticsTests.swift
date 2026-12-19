@@ -311,10 +311,13 @@ final class AnalyticsTests: XCTestCase {
         XCTAssertLessThan(StrainScore(epochs: rest, restingHR: 55, age: 30, female: false).strain, 0.5)
         let run = (0..<120).map { Epoch(start: start.addingTimeInterval(Double($0) * 30), bpm: 160, rr: [], movement: 0.5, steps: 5, skinTemp: nil, motion: .wake) }
         let s = StrainScore(epochs: run, restingHR: 55, age: 30, female: false)
-        // Curve fitted to Whoop (12 Dec 2026): a full day at TRIMP 250 was
-        // Whoop 13.1-13.9; a 35-min walk-pace workout at TRIMP 29 was 7.5.
-        XCTAssertEqual(StrainScore.fromTrimp(250), 13.1, accuracy: 0.05)
+        // Curve fitted to Whoop (19 Dec 2026, minutes over 25 % of reserve): full days at TRIMP
+        // 180-230 were Whoop 12.7-14.7; a 35-min walk-pace workout at TRIMP 29 was 7.5.
+        XCTAssertEqual(StrainScore.fromTrimp(200), 13.1, accuracy: 0.05)
         XCTAssertEqual(StrainScore.fromTrimp(29.4), 7.4, accuracy: 0.1)
+        // Sitting at a fifth of reserve all day adds nothing.
+        let sitting = (0..<2880).map { Epoch(start: start.addingTimeInterval(Double($0) * 30), bpm: 81, rr: [], movement: 0, steps: 0, skinTemp: nil, motion: .still) }
+        XCTAssertEqual(StrainScore(epochs: sitting, restingHR: 55, age: 30, female: false).strain, 0)
         XCTAssertEqual(StrainScore.fromTrimp(10_000), 21)
         XCTAssertEqual(StrainScore.fromTrimp(StrainScore.trimp(forStrain: 10)), 10, accuracy: 0.05)
         // An hour at ~80 % of reserve on its own.

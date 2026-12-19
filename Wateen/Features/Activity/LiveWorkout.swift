@@ -61,9 +61,8 @@ final class WorkoutRecorder: NSObject, ObservableObject, CLLocationManagerDelega
         elapsed += 1
         bpm = BandHub.ble.liveBPM
         guard let b = bpm.map(Double.init) else { return }
-        let a = female ? 0.86 : 0.64, k = female ? 1.67 : 1.92
         let share = max(0, min(1, (b - resting) / max(1, zones.maxHR - resting)))
-        trimp += share * a * exp(k * share) / 60
+        trimp += StrainScore.trimpPerMinute(share: share, female: female) / 60
         if let z = zones.zone(for: b) { zoneMinutes[z] += 1 / 60 }
         kcal += (burn.bmrPerMin + burn.activePerMin(hr: b)) / 60
         tick += 1

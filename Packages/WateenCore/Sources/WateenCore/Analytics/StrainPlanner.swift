@@ -12,9 +12,8 @@ public enum StrainPlanner {
     public static func projected(currentTrimp: Double, minutes: Double, zone: Int,
                                  restingHR: Double, maxHR: Double, female: Bool) -> Double {
         let mid = [0.55, 0.65, 0.75, 0.85, 0.95][min(4, max(0, zone))]
-        let a = female ? 0.86 : 0.64, b = female ? 1.67 : 1.92
         _ = restingHR; _ = maxHR   // TRIMP is per heart-rate reserve, so only the share matters
-        let added = minutes * mid * a * exp(b * mid)
+        let added = minutes * StrainScore.trimpPerMinute(share: mid, female: female)
         return strain(trimp: currentTrimp + added)
     }
 
@@ -23,8 +22,7 @@ public enum StrainPlanner {
         guard goal < 21, strain(trimp: currentTrimp) < goal else { return nil }
         let targetTrimp = StrainScore.trimp(forStrain: goal)
         let mid = [0.55, 0.65, 0.75, 0.85, 0.95][min(4, max(0, zone))]
-        let a = female ? 0.86 : 0.64, b = female ? 1.67 : 1.92
-        let m = (targetTrimp - currentTrimp) / (mid * a * exp(b * mid))
+        let m = (targetTrimp - currentTrimp) / StrainScore.trimpPerMinute(share: mid, female: female)
         return m <= 240 ? m : nil
     }
 

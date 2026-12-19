@@ -21,8 +21,9 @@ import Foundation
 // data keeps the standard values.
 
 public struct WhoopTuning: Codable, Sendable, Equatable {
-    // Strain = k × ln(1 + TRIMP / c), capped at 21.
-    public var strainK = 2.7, strainC = 2.0
+    // Strain = k × ln(1 + TRIMP / c), capped at 21. 3.1 and 3 since 19 Dec 2026 (TRIMP without
+    // the minutes under 25 % of reserve, StrainScore.restFloor); 2.7 and 2 before.
+    public var strainK = 3.1, strainC = 3.0
     // Recovery = 55 + 20 × (hrv × z(ln RMSSD) − rhr × z(resting HR) + sleep × (performance − 70) / 15 − breathing × z(breathing)).
     public var wHRV = RecoveryScore.wHRV, wRHR = RecoveryScore.wRHR, wSleep = RecoveryScore.wSleep, wBreathing = RecoveryScore.wBreathing
     // Sleep score = hours × min(100, hours vs. need / full) + consistency × r + efficiency × e.

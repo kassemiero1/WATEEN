@@ -42,7 +42,7 @@ public struct SleepNight: Sendable, Equatable, Codable {
     public let latencyMinutes: Double    // in bed -> first 10 min of sleep
     public let wakeups: Int              // wake bouts >= 2 min after sleep onset
     public let minutes: [SleepStage: Double]
-    public let rmssd: Double?            // over deep + light epochs
+    public let rmssd: Double?            // over deep + light epochs (log-mean of 5-min stretches)
     public let restingHR: Double?        // median HR while asleep (see analyze)
     public let skinTemp: Double?
     /// Breaths per minute while asleep, from breathing's rhythm in the R-R
@@ -224,6 +224,15 @@ public enum SleepAnalyzer {
         if end < stages.count {
             stages = Array(stages[..<end]); night = Array(night[..<end])
         }
+        // The night starts 5 minutes before the first 10 minutes of unbroken sleep, as WHOOP's
+        // does: lying still but awake before that isn't in bed. On Mazen's 15 nights (2-19 Dec
+        // 2026) Wateen's start had been 9 min before WHOOP's on average, up to 45 (9 Dec), and
+        // time in bed 10 min long; now start 6 min from WHOOP's (was 11), in bed 8 (was 15),
+        // with time asleep unchanged.
+        if let first = stages.indices.first(where: { i in
+            i + 20 <= stages.count && stages[i..<(i + 20)].allSatisfy { $0 != .awake } }), first > 10 {
+            stages = Array(stages[(first - 10)...]); night = Array(night[(first - 10)...])
+        }
 
         let asleep = stages.filter { $0 != .awake }.count
         // Latency: first epoch that starts 10 minutes (20 epochs) of sleep.
@@ -243,6 +252,20 @@ public enum SleepAnalyzer {
         for s in SleepStage.allCases { mins[s] = Double(stages.filter { $0 == s }.count) / epochsPerMinute }
 
         let sleepRR = zip(night, stages).filter { $0.1 == .deep || $0.1 == .light }.flatMap { $0.0.rr }
+        // The night's HRV: RMSSD in each 5-minute stretch (10 epochs) that is mostly light or deep
+        // sleep (8+ epochs), averaged on the log scale. Pooling every beat of the night into one
+        // RMSSD was 1.7 ms from WHOOP on Mazen's 15 nights (2-19 Dec 2026), up to 8 ms on 19 Dec
+        // (53 vs 61); 5-minute stretches, the standard short-term HRV window (Task Force 1996),
+        // are 1.2 ms (19 Dec: 58), with no constant fitted. A night with under 3 such stretches
+        // keeps the pooled RMSSD.
+        var windowLn: [Double] = []
+        var w = 0
+        while w + 10 <= night.count {
+            let idx = (w..<(w + 10)).filter { stages[$0] == .light || stages[$0] == .deep }
+            if idx.count >= 8, let r = HRV.rmssd(idx.flatMap { night[$0].rr }), r > 0 { windowLn.append(log(r)) }
+            w += 10
+        }
+        let nightRMSSD = windowLn.count >= 3 ? Stats.mean(windowLn).map { exp($0) } : HRV.rmssd(sleepRR)
         // Fallback for short nights (see below): mean heart rate during deep (slow-wave)
         // sleep, with the night's last deep stretch counted twice. The lowest
         // 5-minute window read 4-5 bpm under Whoop; the calmest third of
@@ -288,7 +311,7 @@ public enum SleepAnalyzer {
                           stages: stages, asleepMinutes: Double(asleep) / epochsPerMinute,
                           efficiency: Double(asleep) / Double(stages.count),
                           latencyMinutes: Double(onset) / epochsPerMinute, wakeups: wakeups, minutes: mins,
-                          rmssd: HRV.rmssd(sleepRR), restingHR: lowest, skinTemp: Stats.mean(temps), liveOnly: liveOnly ? true : nil,
+                          rmssd: nightRMSSD, restingHR: lowest, skinTemp: Stats.mean(temps), liveOnly: liveOnly ? true : nil,
                           coverage: min(1, covered), hrvCoverage: rrShare,
                           respiratoryRate: respiratoryRate(night, stages: stages))
     }

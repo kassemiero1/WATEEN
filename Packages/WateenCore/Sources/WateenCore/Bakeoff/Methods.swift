@@ -502,7 +502,7 @@ public enum StrainMethods {
 
     public static let core: [(MethodInfo, Fn)] = [
         (MethodInfo(id: "strain.wateen.1", name: "Wateen", version: "1",
-                    note: "Banister TRIMP per minute; 2.7 x ln(1 + TRIMP/2), capped at 21 (fitted to Whoop, 12 Dec 2026)."),
+                    note: "Banister TRIMP per minute above 25 % of reserve; 3.1 x ln(1 + TRIMP/3), capped at 21 (fitted to Whoop, 19 Dec 2026; every minute and 2.7 x ln(1 + TRIMP/2) from 12 Dec)."),
          { e, r, a, f in e.compactMap(\.bpm).count >= 20 ? StrainScore(epochs: e, restingHR: r, age: a, female: f).strain : nil }),
         (MethodInfo(id: "strain.noop.1", name: "NOOP", version: "1",
                     note: "Edwards-style zones on % heart-rate reserve (50/60/70/80/90 % weigh 1-5) x minutes; 21 x ln(TRIMP+1) / ln 7201."),

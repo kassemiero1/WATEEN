@@ -22,8 +22,9 @@ import Foundation
 // Strain (0-21): Banister TRIMP (1991) per minute,
 //   TRIMP = sum(minutes * HRr * a * e^(b * HRr)), HRr = (HR - rest)/(max - rest)
 //   a, b = 0.64, 1.92 for men; 0.86, 1.67 for women
-// mapped to 0-21 on a log curve, strain = 2.7 * ln(1 + TRIMP / 2) (retuned
-// to each Whoop export too); see StrainScore.fromTrimp. Max HR and
+// mapped to 0-21 on a log curve, strain = 3.1 * ln(1 + TRIMP / 3) (retuned
+// to each Whoop export too); see StrainScore.fromTrimp. Minutes under 25 % of
+// reserve add nothing (StrainScore.restFloor, 19 Dec 2026). Max HR and
 // zones come from HeartZones (Karvonen; the user's max HR, else Tanaka).
 
 public struct Baseline: Sendable, Equatable {
@@ -169,7 +170,8 @@ public struct StrainScore: Sendable, Equatable {
     public let zoneMinutes: [Double]
     public let maxHR: Double
     public let zones: HeartZones
-    /// Strain from Banister TRIMP: 2.7 × ln(1 + TRIMP / 2), capped at 21.
+    /// Strain from Banister TRIMP: 3.1 × ln(1 + TRIMP / 3), capped at 21 (19 Dec 2026, with
+    /// restFloor; was 2.7 × ln(1 + TRIMP / 2) on every minute, the notes below).
     ///
     /// Whoop describes strain as logarithmic. Fitted 12 Dec 2026 on Mazen's
     /// backup against Whoop's own numbers: 5 full days (Whoop 12.1-13.9, TRIMP
@@ -183,6 +185,21 @@ public struct StrainScore: Sendable, Equatable {
         (min(21, WhoopTuning.current.strain(trimp: t)) * 10).rounded() / 10
     }
 
+    /// Heart-rate reserve under which a minute adds no strain (sitting, standing, pottering about).
+    /// 19 Dec 2026: replayed on Mazen's 10 full WHOOP cycles and 14 WHOOP activities (2-18 Dec),
+    /// each scored with a curve fitted on all the others: day strain 0.96 off WHOOP with every
+    /// minute counted, 0.55 with this floor; activities 0.28 and 0.26. Without it the quiet
+    /// hours of a day added up, so easy days read high (12.1 as 13.4) and the hardest low (17.9
+    /// as 14.8). The same 25 % starts the calorie model's work (BurnModel.effort).
+    public static let restFloor = 0.25
+
+    /// Banister TRIMP for one minute at a share of heart-rate reserve (0 under restFloor).
+    public static func trimpPerMinute(share: Double, female: Bool) -> Double {
+        guard share >= restFloor else { return 0 }
+        let a = female ? 0.86 : 0.64, b = female ? 1.67 : 1.92
+        return share * a * exp(b * share)
+    }
+
     /// TRIMP needed for a strain (inverse of fromTrimp).
     public static func trimp(forStrain s: Double) -> Double {
         WhoopTuning.current.trimp(forStrain: min(21, max(0, s)))
@@ -194,14 +211,13 @@ public struct StrainScore: Sendable, Equatable {
         let hrMax = z.maxHR
         maxHR = hrMax
         self.zones = z
-        let a = female ? 0.86 : 0.64, b = female ? 1.67 : 1.92
         var t = 0.0
         var mins = [Double](repeating: 0, count: 5)
         for e in epochs {
             guard let hr = e.bpm else { continue }
             let minutes = Epoch.length / 60
             let hrr = max(0, min(1, (hr - restingHR) / max(1, hrMax - restingHR)))
-            t += minutes * hrr * a * exp(b * hrr)
+            t += minutes * Self.trimpPerMinute(share: hrr, female: female)
             if let i = z.zone(for: hr) { mins[i] += minutes }
         }
         trimp = t

@@ -171,3 +171,17 @@ Mazen: "I dont know what whoop did but am gonna give you both exports and you ju
 | Calories | Heart-rate reserve counts as work from 25 % (fully from 50 %), was 20 % (45 %). | On the 10 full WHOOP cycles (band on 94 %+ of the time) Wateen read 23 % high every day (16-34 %), 10 % high after calibrating to his WHOOP workouts. Now 4 % (0-15 %), 2 % calibrated; the workouts still land on WHOOP's numbers (calibration 0.90). Saved days keep their calories, as before. |
 | Sleep stages | Unchanged. | Tested the awake heart-rate limit (night median + 8 to + 18) and the deep-sleep cut-offs. +12 and a 60th-percentile calm cut-off removed the averages' bias within WHOOP's windows (stage miss 63 to 58 min a night), but with Wateen's own sleep window asleep time moved 6 min high and deep sleep's per-night miss grew (19 to 21 min). No clear gain. |
 | Recovery | Unchanged. | On WHOOP's own inputs Wateen's formula is 5.1 points from WHOOP's recovery over 15 days. Refitted weights: 7.1 on held-out days; a stretched or S-shaped scale: 4.5-6.3. 14 and 16 Dec had nearly the same inputs (HRV, resting HR, breathing, sleep %) and WHOOP said 50 % and 77 %, so part of WHOOP's number comes from something the band doesn't report. To look at again with more weeks. |
+
+## 19 Dec 2026 (later): heart rate variability, sleep start, day strain
+
+Mazen: "Improve the algorithm using the data i gave you and the previous datas. I want it to
+be as close as possible to whoops data". Every number in his WHOOP export was compared with
+Wateen's, worked out again from the band's records (1-19 Dec). A change was kept only where it
+was closer to WHOOP on nights or days it was not fitted on.
+
+| What | Change | Before → after (average miss against WHOOP) |
+|---|---|---|
+| Heart rate variability | RMSSD of each 5-minute stretch of light or deep sleep (8 of 10 epochs), averaged on the log scale; under 3 stretches keeps the pooled RMSSD. No fitted constant. | 1.7 → 1.2 ms over 15 nights; largest miss 8 → 3 ms (19 Dec: 53 → 58, WHOOP 61). Window length 3-10 min gave 1.1-1.4, so the choice isn't fragile. |
+| Sleep start | 5 minutes before the first 10 minutes of unbroken sleep (lying awake before that is left out). | Start 11 → 6 min; time in bed 15 → 8 min (bias +10 → +0.5); time asleep 10 min either way. |
+| Day strain | Minutes under 25 % of heart-rate reserve add nothing; curve 3.1 × ln(1 + TRIMP / 3) (was 2.7 × ln(1 + TRIMP / 2), every minute). Saved days are worked out again; the per-export tuning runs again (method 5). | Held out (each day or activity scored with a curve fitted on the rest): days 0.96 → 0.55, activities 0.28 → 0.26. 12 Dec: 14.8 → 15.3 (WHOOP 17.9); 9 Dec: 13.4 → 12.9 (12.1). A 30 % floor fitted days better (0.32) but activities worse (0.42). |
+| Already close, unchanged | Resting HR 0.6 bpm, skin temperature 0.13 °C, time asleep 10 min, sleep end 5.5 min. | - |

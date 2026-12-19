@@ -8,7 +8,9 @@ import WateenCore
 enum WhoopTuningStore {
     /// Bump when the fitting changes, so every phone tunes again.
     /// 4 (14 Dec 2026): breathing offset fitted; day strain back to Wateen's own, so saved days are worked out again.
-    static let method = 4
+    /// 5 (19 Dec 2026): strain leaves out minutes under 25 % of reserve and its standard curve is
+    /// 3.1 ln(1 + TRIMP / 3), so the strain fit runs again and saved days are worked out again.
+    static let method = 5
     private static let key = "calibration.v2"
     private static let importSeenKey = "calibration.v2.import"
     private static let daysKey = "calibration.v2.days"

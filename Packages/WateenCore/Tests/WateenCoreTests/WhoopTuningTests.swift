@@ -26,8 +26,8 @@ final class WhoopTuningTests: XCTestCase {
 
     func testStandardIsTheDecemberFit() {
         let s = WhoopTuning.standard
-        // The 12 Dec 2026 fit: strain 2.7 ln(1 + TRIMP/2), sleep 0.55 / 0.30 / 0.15, recovery 0.30 / 0.30 / 0.50 / 0.30.
-        XCTAssertEqual(s.strain(trimp: 250), 13.05, accuracy: 0.05)
+        // Strain 3.1 ln(1 + TRIMP/3) (19 Dec 2026), recovery 0.30 / 0.30 / 0.50 / 0.30 (12 Dec 2026).
+        XCTAssertEqual(s.strain(trimp: 200), 13.07, accuracy: 0.05)
         XCTAssertEqual(s.trimp(forStrain: s.strain(trimp: 123)), 123, accuracy: 1e-6)
         // Sleep, Whoop's shape (14 Dec 2026): 0.78 x min(100, hours / 0.76).
         XCTAssertEqual(s.sleepScore(hours: 100, regularity: 100, efficiency: 90), 78, accuracy: 0.001)
