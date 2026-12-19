@@ -234,7 +234,7 @@ jobs:
             -project Wateen.xcodeproj -scheme Wateen \
             -destination "platform=iOS Simulator,name=$SIM" \
             -derivedDataPath build -skipPackagePluginValidation \
-            -only-testing:WateenUITests/ProfileTests \
+            -only-testing:WateenUITests/ProfileTests/testTodayAutoscroll \
             CODE_SIGN_IDENTITY=- CODE_SIGN_STYLE=Manual DEVELOPMENT_TEAM= > test.log 2>&1 || true
           grep -E "PROFILE:|Test Case|error" test.log | head -80
           ls -la "$OUT" || true

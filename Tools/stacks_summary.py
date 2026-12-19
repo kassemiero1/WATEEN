@@ -16,6 +16,9 @@ IDLE = ("mach_msg", "__CFRunLoopServiceMachPort", "__CFRunLoopRun", "semaphore_w
         "__psynch_cvwait", "kevent")
 
 
+SELF_MARKS, LATE = [], []
+
+
 def load(path):
     addrs, stacks, samples, start = {}, {}, [], 0.0
     with open(path, errors="replace") as f:
@@ -23,6 +26,12 @@ def load(path):
             line = line.rstrip("\n")
             if line.startswith("NOTE "):
                 print(line)
+            elif line.startswith("M "):
+                _, ms, label = line.split(" ", 2)
+                SELF_MARKS.append((int(ms), label))
+            elif line.startswith("F "):
+                _, ms, dur = line.split()
+                LATE.append((int(ms), int(dur)))
             elif line.startswith("START "):
                 start = float(line.split()[1])
             elif line.startswith("A "):
@@ -73,7 +82,7 @@ def clean(fn):
 def main():
     addrs, stacks, samples, start = load(sys.argv[1])
     names = symbolicate(addrs)
-    marks = []
+    marks = list(SELF_MARKS)
     if len(sys.argv) > 2 and os.path.exists(sys.argv[2]):
         for line in open(sys.argv[2]):
             t, _, label = line.strip().partition(" ")
@@ -130,6 +139,37 @@ def main():
         t = f"{names[st[0]][0]}: {clean(names[st[0]][1])}"
         top[t] += 1
         top_under[owner][t] += 1
+
+    if LATE:
+        print("\n== Late frames (stutters) per step: count, total ms late, worst ms ==")
+        edges = [(0, "launch + loading")] + sorted(marks)
+        for i, (t, label) in enumerate(edges):
+            end = edges[i + 1][0] if i + 1 < len(edges) else 10**12
+            fs = [d for ms, d in LATE if t <= ms < end]
+            print(f"  {t/1000:7.1f}s  {label:24s} {len(fs):4d} late, {sum(fs):6d} ms, worst {max(fs) if fs else 0} ms")
+        print("\n== The 25 worst stutters: when, how long, what the main thread ran ==")
+        for ms, dur in sorted(LATE, key=lambda x: -x[1])[:25]:
+            inside = [sid for t, sid in busy if ms <= t < ms + dur]
+            owners = collections.Counter()
+            for sid in inside:
+                st = stacks[sid]
+                app = [clean(names[a][1])[:90] for a in st if is_app(a)]
+                owners[app[0] if app else "(no app frame) " + clean(names[st[min(6, len(st)-1)]][1])[:70]] += 1
+            print(f"  at {ms/1000:7.2f}s  {dur:4d} ms late; busy {len(inside)} ms: " +
+                  "; ".join(f"{n} {o}" for o, n in owners.most_common(4)))
+        # All work inside stutters, whole stack, once per stack.
+        hit = collections.Counter()
+        appin = collections.Counter()
+        windows = sorted(LATE)
+        for t, sid in busy:
+            if any(ms <= t < ms + d for ms, d in windows):
+                st = stacks[sid]
+                for f in set(clean(names[a][1])[:110] for a in st):
+                    hit[f] += 1
+                for f in set(clean(names[a][1])[:110] for a in st if is_app(a)):
+                    appin[f] += 1
+        report("App functions inside stutters (whole stack)", appin, 60)
+        report("All functions inside stutters (whole stack)", hit, 80)
 
     report("Busy time owned by the nearest app function (top of app code)", deepest, 70)
     report("Busy time inclusive under app functions", inclusive, 70)

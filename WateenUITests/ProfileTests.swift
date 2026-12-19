@@ -52,4 +52,23 @@ final class ProfileTests: XCTestCase {
         for _ in 0..<120 where !FileManager.default.fileExists(atPath: stacks.path) { sleep(1) }
         print("PROFILE: stacks \(FileManager.default.fileExists(atPath: stacks.path))")
     }
+
+    /// Today alone, scrolled by the app itself (MainThreadSampler's AutoScroller), so the
+    /// recording holds only the app's own work and every frame that came late.
+    func testTodayAutoscroll() {
+        let app = XCUIApplication()
+        app.launchArguments = ["-wateen.ui.screen", "tabs", "-wateen.ui.demo", "1", "-onboarding.done", "YES",
+                               "-AppleLanguages", "(ar)", "-AppleLocale", "ar_SA", "-app.language", "arabic"]
+        let home = ProcessInfo.processInfo.environment["SIMULATOR_HOST_HOME"] ?? NSTemporaryDirectory()
+        let dir = URL(fileURLWithPath: home).appendingPathComponent("wateen-profile")
+        try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        for f in ["stop", "stacks.txt", "marks.txt"] { try? FileManager.default.removeItem(at: dir.appendingPathComponent(f)) }
+        app.launchEnvironment["WATEEN_PROFILE_DIR"] = dir.path
+        app.launchEnvironment["WATEEN_PROFILE_AUTOSCROLL"] = "1"
+        app.launch()
+        // No queries while it runs: the app scrolls itself and writes stacks.txt when done.
+        let stacks = dir.appendingPathComponent("stacks.txt")
+        for _ in 0..<240 where !FileManager.default.fileExists(atPath: stacks.path) { sleep(1) }
+        print("PROFILE: stacks \(FileManager.default.fileExists(atPath: stacks.path))")
+    }
 }
