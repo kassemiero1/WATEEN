@@ -173,8 +173,8 @@ struct ActivityTypePicker: View {
                     ForEach(items) { t in
                         Button { selection = t.id; dismiss() } label: {
                             HStack(spacing: 18) {
-                                Image(systemName: t.symbol).font(.w(24)).foregroundStyle(.wText2).frame(width: 34).accessibilityHidden(true)
-                                    .accessibilityHidden(true)
+                                Image(systemName: t.symbol).font(.w(24)).foregroundStyle(.wText2).frame(width: 34)
+                                    .accessibilityLabel(tr(t.name)).accessibilityHidden(true)
                                 Text(tr(t.name)).homeCaps(14).multilineTextAlignment(.leading)
                                 Spacer()
                                 if selection == t.id {

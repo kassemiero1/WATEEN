@@ -262,10 +262,12 @@ private struct PennantArt: View {
                 .offset(y: -bh * 0.1)
                 Circle().fill(Color(hex: 0x2E3134)).frame(width: 8.4 * u, height: 8.4 * u).offset(y: bh * 0.24)
                 Image(systemName: badge.symbol).font(.system(size: 4.3 * u, weight: .semibold)).foregroundStyle(color)
+                    .accessibilityLabel(badge.shownTitle).accessibilityHidden(true)
                     .offset(y: bh * 0.24)
             } else {
                 Circle().fill(Color(hex: 0x2E3134)).frame(width: 12 * u, height: 12 * u).offset(y: bh * 0.02)
                 Image(systemName: badge.symbol).font(.system(size: 6.4 * u, weight: .semibold)).foregroundStyle(color)
+                    .accessibilityLabel(badge.shownTitle).accessibilityHidden(true)
                     .offset(y: bh * 0.02)
             }
         }
