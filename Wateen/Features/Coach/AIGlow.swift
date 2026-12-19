@@ -8,6 +8,9 @@ struct AIGlow<S: Shape>: ViewModifier {
     var lineWidth: CGFloat = 1.4
     /// Off: no light (WHOOP's bar glows only while the AI works).
     var active = true
+    /// The light runs round only while the Coach thinks; otherwise it holds still
+    /// (Mazen, 19 Dec 2026).
+    var spinning = true
 
     func body(content: Content) -> some View {
         content
@@ -16,7 +19,7 @@ struct AIGlow<S: Shape>: ViewModifier {
                 // redrew the app every frame (found 15 Dec 2026 while chasing lag).
                 ZStack {
                     if active {
-                        AIGlowRing(shape: shape, lineWidth: lineWidth).transition(.opacity)
+                        AIGlowRing(shape: shape, lineWidth: lineWidth, spinning: spinning).transition(.opacity)
                     }
                 }
                 .animation(.easeOut(duration: 0.5), value: active)
@@ -30,6 +33,7 @@ struct AIGlow<S: Shape>: ViewModifier {
 private struct AIGlowRing<S: Shape>: View {
     let shape: S
     let lineWidth: CGFloat
+    let spinning: Bool
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.colorScheme) private var scheme
     @State private var spin = 0.0
@@ -56,10 +60,11 @@ private struct AIGlowRing<S: Shape>: View {
         }
         .onAppear { start() }
         .onChange(of: reduceMotion) { start() }
+        .onChange(of: spinning) { start() }
     }
 
     private func start() {
-        guard !reduceMotion else {
+        guard spinning, !reduceMotion else {
             var t = Transaction(); t.disablesAnimations = true
             withTransaction(t) { spin = 0 }
             return
@@ -70,13 +75,15 @@ private struct AIGlowRing<S: Shape>: View {
 }
 
 extension View {
-    func aiGlow<S: Shape>(_ shape: S, lineWidth: CGFloat = 1.4, active: Bool = true) -> some View {
-        modifier(AIGlow(shape: shape, lineWidth: lineWidth, active: active))
+    func aiGlow<S: Shape>(_ shape: S, lineWidth: CGFloat = 1.4, active: Bool = true, spinning: Bool = true) -> some View {
+        modifier(AIGlow(shape: shape, lineWidth: lineWidth, active: active, spinning: spinning))
     }
 }
 
 /// The square Coach key used in the dock and on pages without the long bar.
 struct CoachKey: View {
+    /// The light runs round only while the Coach is thinking; otherwise it's still.
+    var thinking = false
     var body: some View {
         let shape = RoundedRectangle(cornerRadius: 22, style: .continuous)
         WateenMarkView(size: 38, gradient: true)
@@ -84,7 +91,7 @@ struct CoachKey: View {
             .frame(width: 64, height: 64)
             .background(.ultraThinMaterial, in: shape)
             .overlay(shape.stroke(Color.white.opacity(0.12), lineWidth: 1))
-            .aiGlow(shape)
+            .aiGlow(shape, spinning: thinking)
             .contentShape(shape)
     }
 }
