@@ -261,16 +261,29 @@ final class BandInsights: ObservableObject {
         // night's own sleep was missed when the evening one was longer.
         var rest = epochs
         for _ in 0..<3 {
-            guard let n = choice.night(from: rest) else { break }
+            guard var n = choice.night(from: rest) else { break }
             rest = rest.filter { $0.start >= n.outOfBed.addingTimeInterval(30 * 60) }
             guard n.outOfBed > midnight.addingTimeInterval(-3 * 3600) else { continue }
-            // Cut off by the window's start (it began before 6 PM): keep the whole one saved.
-            let clipped = n.inBed <= windowStart.addingTimeInterval(60)
+            // Began before 6 PM: after midnight the window cut it there (19 Dec 2026,
+            // asleep 5:25-11:20 PM showed 6:00-11:21 PM, 40 minutes short, which took
+            // sleep % and recovery down). Read up to 6 more hours back for the whole sleep.
+            var nightEpochs = epochs
+            var whole = false
+            if n.inBed <= windowStart.addingTimeInterval(60) {
+                let early = Epoch.build(from: store.records(from: windowStart.addingTimeInterval(-6 * 3600),
+                                                            to: n.outOfBed.addingTimeInterval(30 * 60)))
+                if let full = choice.night(from: early), full.inBed < n.inBed, full.outOfBed > n.inBed,
+                   full.outOfBed >= n.outOfBed.addingTimeInterval(-30 * 60) {
+                    n = full; nightEpochs = early; whole = true
+                }
+            }
+            // Still cut off by the window's start: keep the whole one saved.
+            let clipped = !whole && n.inBed <= windowStart.addingTimeInterval(60)
                 && history.contains { $0.inBed < windowStart && $0.outOfBed > n.inBed }
             if !clipped { store.upsert(n) }
             if detected.map({ n.outOfBed > $0.outOfBed }) ?? true {
                 detected = clipped ? nil : n
-                resp = clipped ? nil : choice.respiratoryRate(night: n, epochs: epochs)
+                resp = clipped ? nil : choice.respiratoryRate(night: n, epochs: nightEpochs)
             }
         }
         history = store.nights()

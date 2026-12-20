@@ -193,3 +193,11 @@ Mazen: "Make deep and light sleep closer to whoop".
 | What | Change | Average miss against WHOOP per night |
 |---|---|---|
 | Stage minutes | Deep = 47 + 0.235 × minutes asleep, REM = −28 + 0.319 × minutes asleep, light the rest (fitted on his 18 WHOOP nights, 2-19 Dec 2026). The band's signal places them: deep on the calmest, most vagal, earliest stretches; REM on the liveliest later ones (rarely in the first hour). Awake time is the band's. HRV, resting HR and breathing keep the band's own stages. Saved nights keep their stages. | Each night scored with the lines fitted on the other nights: deep 19 → 18 min, REM 11 → 8.5, light 24 → 16 (all three 54 → 42). WHOOP's deep sleep moved with the night's length (short nights mostly deep) far more than with anything the band measured: a constant share of the night already did better on light (18) than the band's own stages (24), and letting the band's stage minutes pull on the lines made them worse. |
+
+## 20 Dec 2026: an evening sleep that began before 6 PM
+
+After midnight the app looks for last night's sleep from 6 PM the day before, so a sleep
+that began earlier was cut at 6 PM. On 19 Dec WHOOP had 5:25-11:20 PM (5:41 asleep) and
+Wateen showed 6:00-11:21 PM (5:01): sleep 65 % vs 76 %, recovery 61 vs 85. When the sleep
+found starts at the window's edge, the app now reads up to 6 more hours back and keeps the
+whole sleep (the band data gives 5:19-11:22 PM for that night). Nothing else changes.
