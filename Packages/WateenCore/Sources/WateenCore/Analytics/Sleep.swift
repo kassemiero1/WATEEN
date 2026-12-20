@@ -405,8 +405,11 @@ public enum SleepAnalyzer {
     /// Where the night ends: at the start of the last awake stretch of `awake` epochs or
     /// more when under `tail` epochs come after it (sleep-looking minutes, awake blips),
     /// repeatedly. On Mazen's nights 2-12 Dec it changed nothing; 13 Dec ended at 11:10
-    /// (Whoop 11:07) instead of 11:55.
-    static func lastWakeUp(_ stages: [SleepStage], tail: Int = 30, awake: Int = 30) -> Int {
+    /// (Whoop 11:07) instead of 11:55. `tail` 40 (20 min; was 30): on 20 Dec 2026 he woke at
+    /// 10:37 PM, was up and about from 10:44, then lay down again with 17 minutes of dozing
+    /// spread over 11:02-11:19, and Wateen ended the night at 11:19 (WHOOP 10:37). Nothing
+    /// else changed on his 16 nights (end now 5.5 min from WHOOP's, was 7.7).
+    static func lastWakeUp(_ stages: [SleepStage], tail: Int = 40, awake: Int = 30) -> Int {
         var end = stages.count
         while end > 0 {
             var i = end

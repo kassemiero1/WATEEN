@@ -86,7 +86,7 @@ struct MetricInfo {
                 title: "Sleep need and sleep debt",
                 line: "How much sleep tonight would cover your usual need, a hard day and any recent shortfall.",
                 science: "Losing sleep adds up: in controlled studies, several nights of short sleep steadily worsened attention, even when people felt they had adapted. One long night only partly repays it. Regular sleep and wake times matter too.",
-                method: "Your baseline need (set in Settings, or Whoop's own when you import a Whoop export), plus extra after a harder day, plus the sleep debt carried from recent nights, minus any nap that day. Never more than an hour under your baseline.",
+                method: "Your baseline need (set in Settings, or Whoop's own when you import a Whoop export), plus extra after a harder day, plus the sleep debt carried from recent nights, minus your naps that day in full, as Whoop does.",
                 evidence: .good,
                 sources: ["Van Dongen HPA et al. Sleep, 2003", "Watson NF et al. Sleep, 2015", "Phillips AJK et al. Scientific Reports, 2017"])
         case .strain:

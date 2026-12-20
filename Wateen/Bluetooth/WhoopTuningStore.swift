@@ -10,7 +10,9 @@ enum WhoopTuningStore {
     /// 4 (14 Dec 2026): breathing offset fitted; day strain back to Wateen's own, so saved days are worked out again.
     /// 5 (19 Dec 2026): strain leaves out minutes under 25 % of reserve and its standard curve is
     /// 3.1 ln(1 + TRIMP / 3), so the strain fit runs again and saved days are worked out again.
-    static let method = 5
+    /// 6 (20 Dec 2026): recovery on an S-curve, sleep need without the floor an hour under the
+    /// baseline and with 0.8 of each shortfall as debt, every nap counted: tuned and worked out again.
+    static let method = 6
     private static let key = "calibration.v2"
     private static let importSeenKey = "calibration.v2.import"
     private static let daysKey = "calibration.v2.days"

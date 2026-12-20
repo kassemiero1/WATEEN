@@ -419,7 +419,7 @@ public enum RecoveryMethods {
 
     public static let core: [(MethodInfo, Fn)] = [
         (MethodInfo(id: "rec.wateen.1", name: "Wateen", version: "1",
-                    note: "Whoop's four inputs as z-scores: ln RMSSD 0.30, resting HR 0.30, breathing 0.30, sleep performance 0.50 ((perf - 70) / 15); 55 + 20 z."),
+                    note: "Whoop's four inputs as z-scores: ln RMSSD 0.30, resting HR 0.30, breathing 0.30, sleep performance 0.50 ((perf - 70) / 15); S-curve 100 / (1 + e^-(0.35 + 0.9 z))."),
          { t, h, need in wateen(t, h, need) }),
         (MethodInfo(id: "rec.noop.1", name: "NOOP", version: "1",
                     note: "HRV 0.55, resting HR 0.20, sleep 0.15 (centre 85 %, scale 0.12), skin temp 0.05; z with spread x 1.253; logistic k 1.6, offset -0.2 (z 0 is about 58 %). 4+ nights. Respiration left out."),
@@ -444,7 +444,7 @@ public enum RecoveryMethods {
             bz = (v - m) / max(sd, RecoveryScore.floorBreathing)
         }
         let z = RecoveryScore.wHRV * hz - RecoveryScore.wRHR * rz + RecoveryScore.wSleep * sleep - RecoveryScore.wBreathing * bz
-        return min(99, max(1, 55 + 20 * z))
+        return min(99, max(1, RecoveryScore.curve(z)))
     }
 
     static func noop(_ t: RecoveryInput, _ h: [RecoveryInput], _ need: Double) -> Double? {

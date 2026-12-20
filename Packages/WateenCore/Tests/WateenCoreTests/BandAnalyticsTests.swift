@@ -185,6 +185,9 @@ final class AnalyticsTests: XCTestCase {
         // A short wake in the night, or a long sleep after a long wake, stays.
         XCTAssertEqual(SleepAnalyzer.lastWakeUp(sleep + Array(awake.prefix(20)) + tail), 632)
         XCTAssertEqual(SleepAnalyzer.lastWakeUp(sleep + awake + sleep), 1280)
+        // 20 Dec 2026: up for 18 minutes, then dozes and wakes for 17 more: the night ends at the first wake.
+        let dozing: [SleepStage] = Array(repeating: .light, count: 8) + Array(repeating: .awake, count: 12) + Array(repeating: .rem, count: 14)
+        XCTAssertEqual(SleepAnalyzer.lastWakeUp(sleep + Array(awake.prefix(36)) + dozing), 600)
     }
 
     func testRestingHRIsTheSleepMedian() {

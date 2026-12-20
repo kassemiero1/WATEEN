@@ -201,3 +201,29 @@ that began earlier was cut at 6 PM. On 19 Dec WHOOP had 5:25-11:20 PM (5:41 asle
 Wateen showed 6:00-11:21 PM (5:01): sleep 65 % vs 76 %, recovery 61 vs 85. When the sleep
 found starts at the window's edge, the app now reads up to 6 more hours back and keeps the
 whole sleep (the band data gives 5:19-11:22 PM for that night). Nothing else changes.
+
+## 20 Dec 2026 (later): recovery curve, sleep need, naps, end of the night
+
+Checked on Mazen's band data and WHOOP export, 2-20 Dec 2026 (16 scored days).
+
+- **Recovery** is now an S-curve of the same blend, 100 / (1 + e^-(0.35 + 0.9 z)), in place
+  of the straight line 55 + 20 z. A normal day reads 59. Wateen's own measurements came 6.0
+  points from WHOOP's recovery on average (7.3 with the line; 5.8 with the curve fitted with
+  each day held out), WHOOP's own inputs 4.9 (5.4). Refitting the four weights did not help
+  on held-out days, so they stay. The per-person tuning fits its weights on the same curve.
+- **Sleep need**: no floor an hour under the baseline (WHOOP's need was 4:19 after a 4-hour
+  nap on 19 Dec; Wateen's floor said 6:45), and 0.8 of each night's shortfall carried as debt
+  (was 0.5). With WHOOP's naps, need came 17 min from WHOOP's on held-out nights (31 before);
+  with the naps Wateen finds, 39 (49).
+- **Naps**: up to 4.5 h in bed (WHOOP's 19 Dec nap ran 3:43-7:55 AM), and every nap between
+  two nights, not just the longest; extra ones need 45 minutes asleep. Nap minutes came 26 min
+  from WHOOP's per gap, 48 before.
+- **End of the night**: after a 15-minute wake, under 20 minutes of dozing (was 15) no longer
+  keeps the night going. 20 Dec ended at 11:19 PM, WHOOP 10:37; now 10:44. End 5.5 min from
+  WHOOP's on average (7.7); no other night changed.
+- Checked and left as they are: deep/REM targets (refit no better held out), HRV (1.2 ms),
+  resting HR (0.6 bpm), day strain (0.6 held out), activity strain (0.3), calories (4 %).
+
+Last night (20 Dec) end to end: sleep % about 64 (WHOOP 63, Wateen showed 54); recovery about
+36 (WHOOP 51, Wateen showed 28). The rest is breathing: the band read 0.2 above WHOOP where it
+usually reads 0.3 below, which takes 8 points off.

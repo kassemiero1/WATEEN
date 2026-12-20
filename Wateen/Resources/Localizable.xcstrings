@@ -16845,16 +16845,6 @@
         }
       }
     },
-    "Your baseline need (set in Settings, or Whoop's own when you import a Whoop export), plus extra after a harder day, plus the sleep debt carried from recent nights, minus any nap that day. Never more than an hour under your baseline.": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "احتياجك الأساسي (من الإعدادات، أو نفس اللي في Whoop لما تستورد بياناته)، وزيادة بعد اليوم المجهد، وزيادة على دَين النوم من الليالي الأخيرة، وتنقص بقدر القيلولة في نفس اليوم. وما ينزل أكثر من ساعة تحت احتياجك الأساسي."
-          }
-        }
-      }
-    },
     "Van Dongen HPA et al. Sleep, 2003": {
       "localizations": {
         "ar": {
@@ -33816,6 +33806,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "%@ +%lld"
+          }
+        }
+      }
+    },
+    "Your baseline need (set in Settings, or Whoop's own when you import a Whoop export), plus extra after a harder day, plus the sleep debt carried from recent nights, minus your naps that day in full, as Whoop does.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "احتياجك الأساسي (من الإعدادات، أو نفس اللي في Whoop لما تستورد بياناته)، وزيادة بعد اليوم المجهد، وزيادة على دَين النوم من الليالي الأخيرة، وتنقص بكامل قيلولاتك في نفس اليوم، مثل Whoop."
           }
         }
       }

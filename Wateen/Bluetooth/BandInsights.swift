@@ -333,15 +333,17 @@ final class BandInsights: ObservableObject {
         let burnModel = BurnProfile.model(restingHR: resting, maxHR: zones.maxHR)
         let burn: EnergyBurn? = dayEpochs.compactMap(\.bpm).count >= 20
             ? EnergyBurn(epochs: dayEpochs, elapsed: now.timeIntervalSince(span.start), model: burnModel) : nil
-        let napFound = night.flatMap { n in NapDetector.detect(allEpochs.filter { $0.start >= n.outOfBed.addingTimeInterval(1800) }) }
+        let napsToday = night.map { n in NapDetector.all(allEpochs.filter { $0.start >= n.outOfBed.addingTimeInterval(1800) }) } ?? []
+        // Shown: the longest of today's naps.
+        let napFound = napsToday.max { $0.minutes < $1.minutes }
         // Stress is for waking hours.
         let stress: StressDay? = baseline.lnRMSSD.map { b in
             StressMonitor.day(awakeEpochs, restingHR: baseline.effortRestingHR ?? resting, baselineLnRMSSD: b.mean)
         }
         let rawNeed = history.isEmpty ? nil : SleepNeed.hours(base: baseNeed, strain: strain?.strain, recentNights: history,
                                                               strainOfDay: strainOfDay, naps: NightNeed.chainNaps(history, store: store))
-        // A nap today lowers tonight's need by its length (see NightNeed.lessNap).
-        let need = rawNeed.map { NightNeed.lessNap($0, base: baseNeed, napMinutes: napFound?.minutes ?? 0) }
+        // Naps today lower tonight's need by their length (see NightNeed.lessNap).
+        let need = rawNeed.map { NightNeed.lessNap($0, base: baseNeed, napMinutes: napsToday.map(\.minutes).reduce(0, +)) }
 
         let workouts = WorkoutDetector.detect(awakeEpochs, restingHR: resting, age: age, female: female, zones: zones)
         // Kept for each activity's "vs. 30 day average".

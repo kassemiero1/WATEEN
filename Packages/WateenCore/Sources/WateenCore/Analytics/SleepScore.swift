@@ -112,7 +112,7 @@ public struct SleepScore: Sendable, Equatable {
 public enum SleepDebt {
     /// Sleep debt carried into tonight, in hours, counting naps.
     ///
-    /// Whoop's rule, checked on Mazen's days (1-12 Dec 2026): half of last
+    /// Whoop's rule, checked on Mazen's days (1-12 Dec 2026): part (`share`) of last
     /// night's shortfall against last night's FULL need (baseline + strain +
     /// the debt carried into it - naps). It doesn't pile up nights directly,
     /// but a short night raises the next night's need, so it carries a little.
@@ -133,9 +133,9 @@ public enum SleepDebt {
             let strain = strainOfDay?(strainDay).map(SleepNeed.strainHours) ?? 0
             let from = prevWake ?? n.inBed.addingTimeInterval(-86400)
             let napHours = naps.filter { $0.start >= from && $0.end <= n.inBed }.map(\.minutes).reduce(0, +) / 60
-            // Naps come off each night's need, never more than an hour under the baseline (as NightNeed.lessNap).
-            let need = max(needHours - 1, needHours + strain + debt - napHours)
-            debt = min(maxHours, 0.5 * max(0, need - n.asleepMinutes / 60))
+            // Naps come off each night's need in full (as NightNeed.lessNap).
+            let need = max(minNeedHours, needHours + strain + debt - napHours)
+            debt = min(maxHours, share * max(0, need - n.asleepMinutes / 60))
             prevWake = n.outOfBed
         }
         return debt
@@ -145,6 +145,14 @@ public enum SleepDebt {
     /// Whoop never carries more than 2 h 07 m: in Mazen's export (2-13 Dec 2026) it read
     /// 126-127 min after every short night, even when half the shortfall was 2 h 45 m.
     public static let maxHours = 127.0 / 60
+
+    /// Share of a night's shortfall carried as debt. Was 0.5 with the need never more than an
+    /// hour under the baseline. On Mazen's 16 nights (2-20 Dec 2026) WHOOP's need went as low
+    /// as 4:19 after a long nap (19 Dec) and its debt ran above half the shortfall: with no
+    /// such floor and 0.8, need came 17 min from WHOOP's on nights held out (31 before).
+    public static let share = 0.8
+    /// The lowest a night's need goes, however long the naps before it.
+    public static let minNeedHours = 1.0
 
     public static func nightsToRepay(_ debt: Double, extraPerNight: Double = 1) -> Int {
         debt <= 0.25 ? 0 : Int((debt / extraPerNight).rounded(.up))
@@ -161,13 +169,27 @@ public struct Nap: Codable, Hashable, Sendable {
 }
 
 public enum NapDetector {
-    /// A daytime sleep of 20 minutes to 4 hours in `epochs` (after the main night), if any.
-    public static func detect(_ epochs: [Epoch]) -> Nap? {
+    /// A daytime sleep of 20 minutes (`minMinutes`) to 4.5 hours in bed in `epochs` (after the main night), if any.
+    public static func detect(_ epochs: [Epoch], minMinutes: Double = 20) -> Nap? {
         guard let n = SleepAnalyzer.analyze(epochs, minHours: 1.0 / 3) else { return nil }
         let asleep = n.asleepMinutes
-        // Up to 4 h in bed: Mazen's 2:39 nap on 8 Dec spanned 3 h 03 min of
-        // still time and was dropped by the old 3-hour limit.
-        guard asleep >= 20, n.outOfBed.timeIntervalSince(n.inBed) <= 4 * 3600 else { return nil }
+        // Up to 4.5 h in bed: Mazen's 2:39 nap on 8 Dec spanned 3 h 03 min of
+        // still time and was dropped by the old 3-hour limit; WHOOP's nap on
+        // 19 Dec 2026 ran 3:43-7:55 AM, past the old 4 hours.
+        guard asleep >= minMinutes, n.outOfBed.timeIntervalSince(n.inBed) <= 4.5 * 3600 else { return nil }
         return Nap(start: n.fellAsleep, end: n.outOfBed)
+    }
+
+    /// Every nap in `epochs`, oldest first: the longest, then more before and after it
+    /// (half an hour clear of it). Those extra ones need 45 minutes asleep: WHOOP's naps
+    /// between Mazen's nights (2-20 Dec 2026) were all over an hour, and shorter still
+    /// spells it didn't count were 37-46 min. Nap minutes came 26 min from WHOOP's
+    /// between nights, 48 with one nap per gap (18-19 Dec had two: 2:20 PM and 3:43 AM).
+    public static func all(_ epochs: [Epoch], depth: Int = 0) -> [Nap] {
+        guard depth <= 3, epochs.count >= 40,
+              let n = detect(epochs, minMinutes: depth == 0 ? 20 : 45) else { return [] }
+        let before = epochs.filter { $0.start < n.start.addingTimeInterval(-1800) }
+        let after = epochs.filter { $0.start > n.end.addingTimeInterval(1800) }
+        return all(before, depth: depth + 1) + [n] + all(after, depth: depth + 1)
     }
 }

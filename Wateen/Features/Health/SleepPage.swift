@@ -731,7 +731,7 @@ private struct HoursNeededCard: View {
         let hours = night.asleepMinutes / 60
         let base = parts?.base ?? SleepNumbers.baseNeed
         // The breakdown adds up to the need shown: a nap is whatever it took off
-        // (the need never goes more than an hour under the baseline).
+        // (naps come off in full).
         let strainPart = parts?.strain ?? 0
         let debtPart = parts?.debt ?? 0
         let nap = max(0, base + strainPart + debtPart - need)

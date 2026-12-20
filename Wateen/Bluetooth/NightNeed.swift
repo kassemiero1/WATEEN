@@ -11,7 +11,7 @@ struct NightNeed: Sendable, Equatable {
     let strain: Double
     let debt: Double
     let nap: Double
-    /// The need (never more than an hour under the baseline).
+    /// The need, naps taken off.
     let total: Double
 
     /// - Parameters:
@@ -31,11 +31,12 @@ struct NightNeed: Sendable, Equatable {
         nap = max(0, raw - total)
     }
 
-    /// A nap lowers the need by its whole length, never more than an hour under the baseline.
-    /// Whoop's export (Dec 2026) took 2:23 and 2:39 naps off in full: with them added back,
-    /// need - debt - strain part came to 7:45 on 11 of 12 nights (a 1.5 h cap read an hour high).
+    /// A nap lowers the need by its whole length. Whoop's export (Dec 2026) took 2:23 and 2:39
+    /// naps off in full: with them added back, need - debt - strain part came to 7:45 on 11 of
+    /// 12 nights (a 1.5 h cap read an hour high). It has no floor an hour under the baseline
+    /// either: after a 4-hour nap on 19 Dec 2026 its need was 4:19 (Wateen's floor said 6:45).
     static func lessNap(_ need: Double, base: Double, napMinutes: Double) -> Double {
-        max(base - 1, need - max(0, napMinutes) / 60)
+        max(SleepDebt.minNeedHours, need - max(0, napMinutes) / 60)
     }
 
     /// The need for `night`, from saved nights, saved day strain and the band's records.
@@ -61,30 +62,31 @@ struct NightNeed: Sendable, Equatable {
     /// (14 Dec 2026, approved by Mazen).
     static func chainNaps(_ nights: [SleepNight], store: BandStore = .shared) -> [Nap] {
         let sorted = nights.sorted { $0.outOfBed < $1.outOfBed }
-        return sorted.indices.suffix(4).compactMap { i -> Nap? in
+        return sorted.indices.suffix(4).flatMap { i -> [Nap] in
             let n = sorted[i]
             let from = (i > 0 ? sorted[i - 1].outOfBed : n.inBed.addingTimeInterval(-16 * 3600)).addingTimeInterval(1800)
-            return from < n.inBed ? nap(from: from, to: n.inBed, store: store) : nil
+            return from < n.inBed ? naps(from: from, to: n.inBed, store: store) : []
         }
     }
 
     // A day's records take a while to decode: keep each window's answer while its records don't change.
-    private static var napCache: [String: Nap?] = [:]
+    private static var napCache: [String: [Nap]] = [:]
     private static let lock = NSLock()
 
     static func napMinutes(from: Date, to: Date, store: BandStore = .shared) -> Double {
-        nap(from: from, to: to, store: store)?.minutes ?? 0
+        naps(from: from, to: to, store: store).map(\.minutes).reduce(0, +)
     }
 
-    static func nap(from: Date, to: Date, store: BandStore = .shared) -> Nap? {
+    /// Every nap in the window (see NapDetector.all).
+    static func naps(from: Date, to: Date, store: BandStore = .shared) -> [Nap] {
         let key = "\(from.timeIntervalSince1970)-\(to.timeIntervalSince1970)|" + store.recordsStamp(from: from, to: to)
         lock.lock()
         if let hit = napCache[key] { lock.unlock(); return hit }
         lock.unlock()
-        let found = NapDetector.detect(Epoch.build(from: store.records(from: from, to: to)))
+        let found = NapDetector.all(Epoch.build(from: store.records(from: from, to: to)))
         lock.lock()
         if napCache.count > 64 { napCache.removeAll() }
-        napCache[key] = .some(found)
+        napCache[key] = found
         lock.unlock()
         return found
     }

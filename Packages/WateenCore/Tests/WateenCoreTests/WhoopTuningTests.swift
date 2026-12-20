@@ -35,8 +35,11 @@ final class WhoopTuningTests: XCTestCase {
         XCTAssertEqual(s.sleepScore(hours: 38, regularity: nil, efficiency: 90), 39, accuracy: 0.001)
         // Mazen's 11 Dec: 349 of 495 min (70.5 %) -> 72; Whoop said 71.
         XCTAssertEqual(s.sleepScore(hours: 70.5, regularity: 25, efficiency: 98), 72.4, accuracy: 0.1)
-        XCTAssertEqual(s.recovery(hrvZ: 0, rhrZ: 0, sleepPerformance: 70, breathingZ: nil), 55, accuracy: 0.001)
-        XCTAssertEqual(s.recovery(hrvZ: 1, rhrZ: 0, sleepPerformance: 85, breathingZ: 1), 55 + 20 * (0.3 + 0.5 - 0.3), accuracy: 0.001)
+        // Recovery's S-curve (20 Dec 2026): a normal day 58.7, blend 0.5 -> 69.0.
+        XCTAssertEqual(s.recovery(hrvZ: 0, rhrZ: 0, sleepPerformance: 70, breathingZ: nil), 58.66, accuracy: 0.01)
+        XCTAssertEqual(s.recovery(hrvZ: 1, rhrZ: 0, sleepPerformance: 85, breathingZ: 1), RecoveryScore.curve(0.3 + 0.5 - 0.3), accuracy: 0.001)
+        XCTAssertEqual(RecoveryScore.curve(0.5), 69.0, accuracy: 0.1)
+        XCTAssertEqual(RecoveryScore.blend(forScore: RecoveryScore.curve(-1.2)), -1.2, accuracy: 1e-9)
         XCTAssertEqual(s, WhoopTuning())
         let back = try! JSONDecoder().decode(WhoopTuning.self, from: JSONEncoder().encode(s))
         XCTAssertEqual(back.fingerprint, s.fingerprint)

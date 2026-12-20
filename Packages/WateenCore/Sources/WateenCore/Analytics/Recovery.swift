@@ -11,7 +11,8 @@ import Foundation
 // HRV-guided training literature (Kiviniemi 2007, Plews 2013):
 //   z = 0.30 z(lnRMSSD) - 0.30 z(resting HR) - 0.30 z(breathing)
 //       + 0.50 (sleep performance - 70) / 15
-//   recovery = clamp(55 + 20 z, 1, 99)
+//   recovery = clamp(100 / (1 + e^-(0.35 + 0.9 z)), 1, 99)
+// (an S-curve; was 55 + 20 z, see RecoveryScore.curve).
 // SD floors: ln RMSSD 0.15, resting HR 2 bpm, breathing 0.3 /min. Weights
 // fitted 12 Dec 2026 on Mazen's 8 scorable Whoop days and tested leave-one-
 // day-out: 3.6 points average miss on Whoop's inputs, 3.9 end to end on
@@ -93,6 +94,8 @@ public struct RecoveryScore: Sendable, Equatable {
     let weights: (hrv: Double, rhr: Double, sleep: Double, breathing: Double)
     /// Wateen's own score, before any bake-off method replaced it.
     public let ownScore: Int
+    /// The weighted sum of the parts that `curve` turns into the score.
+    let blend: Double
 
     /// - Parameters:
     ///   - previous: earlier nights, for sleep consistency (up to 4 are used).
@@ -110,7 +113,8 @@ public struct RecoveryScore: Sendable, Equatable {
         let t = WhoopTuning.current
         weights = (t.wHRV, t.wRHR, t.wSleep, t.wBreathing)
         let z = weights.hrv * hrvZ - weights.rhr * rhrZ + weights.sleep * sleepScore - weights.breathing * (breathingZ ?? 0)
-        score = Int(min(99, max(1, (55 + 20 * z).rounded())))
+        blend = z
+        score = Int(min(99, max(1, Self.curve(z).rounded())))
         ownScore = score
         tempDelta = night.skinTemp.flatMap { t in baseline.skinTemp.map { t - $0 } }
     }
@@ -120,8 +124,8 @@ public struct RecoveryScore: Sendable, Equatable {
         var c = self; c.score = min(99, max(1, s)); return c
     }
 
-    /// What moved the score, in points around the neutral 55 (Wateen's own method).
-    /// The points add up to ownScore - 55 (before the 1-99 limits).
+    /// What moved the score, in points around a normal day's `neutral` (Wateen's own method).
+    /// The points add up to the score less the curve's middle (before the 1-99 limits).
     public struct Driver: Sendable, Equatable, Identifiable {
         public enum Kind: String, Sendable { case hrv, restingHR, sleep }
         public let kind: Kind
@@ -132,7 +136,25 @@ public struct RecoveryScore: Sendable, Equatable {
         public var id: String { kind.rawValue }
     }
 
-    public static let neutral = 55
+    /// A normal day's score: the curve's middle, 100 / (1 + e^-0.35) = 58.7.
+    public static let neutral = 59
+
+    /// The score for a blend of the parts. An S-curve, steeper in the middle than the old
+    /// straight line 55 + 20 z and flatter near 1 and 99 (20 Dec 2026). On Mazen's 16 days
+    /// (5-20 Dec) Wateen's own measurements came 6.0 points from WHOOP's recovery on average
+    /// (7.3 with the line; 5.8 with the curve fitted with each day held out), WHOOP's own
+    /// inputs 4.9 (5.4). The line read too low on WHOOP's high days: 16 Dec 61 vs 77,
+    /// 19 Dec 69 vs 85.
+    public static func curve(_ blend: Double) -> Double {
+        100 / (1 + exp(-(curveMiddle + curveSlope * blend)))
+    }
+    public static let curveMiddle = 0.35, curveSlope = 0.9
+
+    /// The blend that gives a score (inverse of `curve`; the score is held within 2-98).
+    public static func blend(forScore y: Double) -> Double {
+        let p = min(98, max(2, y)) / 100
+        return (log(p / (1 - p)) - curveMiddle) / curveSlope
+    }
     /// Standard weights of HRV, resting HR, sleep performance and breathing (see the note at the top;
     /// scores use WhoopTuning.current's, which start as these).
     public static let wHRV = 0.30, wRHR = 0.30, wSleep = 0.50, wBreathing = 0.30
@@ -141,15 +163,23 @@ public struct RecoveryScore: Sendable, Equatable {
 
     /// HRV, resting HR and sleep. Breathing is apart (breathingPoints) so the
     /// app's three driver rows stay as they are; drivers + breathingPoints
-    /// add up to ownScore - 55.
+    /// add up to the score less the curve's middle. Each part's share of the
+    /// curve's move is its share of the blend.
     public var drivers: [Driver] {
-        [Driver(kind: .hrv, points: 20 * weights.hrv * hrvZ, z: hrvZ),
-         Driver(kind: .restingHR, points: -20 * weights.rhr * rhrZ, z: rhrZ),
-         Driver(kind: .sleep, points: 20 * weights.sleep * sleepScore, z: sleepScore)]
+        [Driver(kind: .hrv, points: pointsPerUnit * weights.hrv * hrvZ, z: hrvZ),
+         Driver(kind: .restingHR, points: -pointsPerUnit * weights.rhr * rhrZ, z: rhrZ),
+         Driver(kind: .sleep, points: pointsPerUnit * weights.sleep * sleepScore, z: sleepScore)]
     }
 
     /// Points from breathing rate vs baseline (faster than usual takes points off); nil without a baseline.
-    public var breathingPoints: Double? { breathingZ.map { -20 * weights.breathing * $0 } }
+    public var breathingPoints: Double? { breathingZ.map { -pointsPerUnit * weights.breathing * $0 } }
+
+    /// Points for one unit of the blend: the curve's move from its middle over the blend
+    /// (its slope there, about 21.8, when the blend is about 0).
+    private var pointsPerUnit: Double {
+        let mid = Self.curve(0) / 100
+        return abs(blend) < 1e-6 ? 100 * Self.curveSlope * mid * (1 - mid) : (Self.curve(blend) - Self.curve(0)) / blend
+    }
 
     /// True when the shown score is Wateen's own method (so the drivers explain it exactly).
     public var isOwnMethod: Bool { score == ownScore }
@@ -233,8 +263,7 @@ public struct StrainScore: Sendable, Equatable {
 
 /// A night's sleep need (estimate), shaped like Whoop's:
 ///   need = baseline + strain part + debt - naps
-/// (strain part: strainHours; debt: SleepDebt; naps are taken off by the caller,
-/// never more than an hour under the baseline). The baseline is the person's
+/// (strain part: strainHours; debt: SleepDebt; naps are taken off in full by the caller). The baseline is the person's
 /// setting, which a Whoop import sets to Whoop's own (see WhoopTuning).
 public enum SleepNeed {
     /// Tonight's need, Whoop-style: baseline + recent strain + sleep debt

@@ -24,7 +24,7 @@ public struct WhoopTuning: Codable, Sendable, Equatable {
     // Strain = k × ln(1 + TRIMP / c), capped at 21. 3.1 and 3 since 19 Dec 2026 (TRIMP without
     // the minutes under 25 % of reserve, StrainScore.restFloor); 2.7 and 2 before.
     public var strainK = 3.1, strainC = 3.0
-    // Recovery = 55 + 20 × (hrv × z(ln RMSSD) − rhr × z(resting HR) + sleep × (performance − 70) / 15 − breathing × z(breathing)).
+    // Recovery = RecoveryScore.curve(hrv × z(ln RMSSD) − rhr × z(resting HR) + sleep × (performance − 70) / 15 − breathing × z(breathing)).
     public var wHRV = RecoveryScore.wHRV, wRHR = RecoveryScore.wRHR, wSleep = RecoveryScore.wSleep, wBreathing = RecoveryScore.wBreathing
     // Sleep score = hours × min(100, hours vs. need / full) + consistency × r + efficiency × e.
     // Shaped like Whoop's (14 Dec 2026, approved by Mazen): on Mazen's 11 nights (2-14 Dec)
@@ -89,7 +89,7 @@ public struct WhoopTuning: Codable, Sendable, Equatable {
 
     /// Recovery before the 1-99 limits, from z-scores and sleep performance (0-100).
     public func recovery(hrvZ: Double, rhrZ: Double, sleepPerformance: Double, breathingZ: Double?) -> Double {
-        Double(RecoveryScore.neutral) + 20 * (wHRV * hrvZ - wRHR * rhrZ + wSleep * (sleepPerformance - 70) / 15 - wBreathing * (breathingZ ?? 0))
+        RecoveryScore.curve(wHRV * hrvZ - wRHR * rhrZ + wSleep * (sleepPerformance - 70) / 15 - wBreathing * (breathingZ ?? 0))
     }
 
     /// Sleep performance (0-100) from hours vs. need, consistency and efficiency (each 0-100).
@@ -189,7 +189,7 @@ public enum WhoopTuningFit {
             mean(rows.map { abs(min(99, max(1, m.recovery(hrvZ: $0.hrvZ, rhrZ: $0.rhrZ, sleepPerformance: $0.perf, breathingZ: $0.breathingZ))) - $0.y) })
         }
         let before = err(c)
-        // (y - 55) / 20 = h·hrvZ - r·rhrZ + s·(perf - 70)/15 - b·breathingZ
+        // blend(y) = h·hrvZ - r·rhrZ + s·(perf - 70)/15 - b·breathingZ (blend: the inverse of RecoveryScore.curve)
         let s0 = WhoopTuning.standard
         let prior = [s0.wHRV, s0.wRHR, s0.wSleep, s0.wBreathing]
         let lambda = 2.0
@@ -197,7 +197,7 @@ public enum WhoopTuningFit {
         var atb = [Double](repeating: 0, count: 4)
         for r in rows {
             let v = [r.hrvZ, -r.rhrZ, (r.perf - 70) / 15, -(r.breathingZ ?? 0)]
-            let t = (r.y - Double(RecoveryScore.neutral)) / 20
+            let t = RecoveryScore.blend(forScore: r.y)
             for i in 0..<4 { atb[i] += v[i] * t; for j in 0..<4 { ata[i][j] += v[i] * v[j] } }
         }
         for i in 0..<4 { ata[i][i] += lambda; atb[i] += lambda * prior[i] }
