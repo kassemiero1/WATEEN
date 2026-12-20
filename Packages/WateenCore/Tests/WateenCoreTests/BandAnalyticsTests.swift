@@ -338,11 +338,12 @@ final class AnalyticsTests: XCTestCase {
         XCTAssertEqual(SleepNeed.strainHours(8.0) * 60, 7, accuracy: 0.6)
         XCTAssertEqual(SleepNeed.strainHours(12.1) * 60, 20, accuracy: 0.6)
         XCTAssertEqual(SleepNeed.strainHours(13.9) * 60, 30, accuracy: 0.8)
-        // Whoop adds the whole debt: 7:45 baseline after a 3:56 night needs 7:45 + 1:54.
+        // Whoop adds the whole debt: 7:45 baseline after a 3:56 night needs 7:45 + 0.8 x 3:49,
+        // held at WHOOP's 2:07 most.
         let short = SleepNight(inBed: Date(timeIntervalSince1970: 0), outOfBed: Date(timeIntervalSince1970: 4 * 3600),
                                stages: [], asleepMinutes: 236, efficiency: 0.98, latencyMinutes: 0, wakeups: 0,
                                minutes: [:], rmssd: nil, restingHR: nil, skinTemp: nil)
-        XCTAssertEqual(SleepNeed.hours(base: 7.75, strain: nil, recentNights: [short]) * 60, 465 + 114.5, accuracy: 1)
+        XCTAssertEqual(SleepNeed.hours(base: 7.75, strain: nil, recentNights: [short]) * 60, 465 + 127, accuracy: 1)
     }
 }
 
