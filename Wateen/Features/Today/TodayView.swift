@@ -85,6 +85,8 @@ private struct TodayContent: View {
     /// WHOOP's own nightly breathing rate and blood oxygen from an imported export, by wake day.
     @State private var whoopResp: [Date: Double] = [:]
     @State private var whoopSpO2: [Date: Double] = [:]
+    /// Health Monitor's vitals with their ranges, so the Home tile says what the page says.
+    @State private var healthVitals: [Vital] = []
     @ObservedObject private var insights = BandInsights.shared
     @ObservedObject private var band = BandHub.ble
     @ObservedObject private var ach = Achievements.shared
@@ -177,6 +179,12 @@ private struct TodayContent: View {
             pickInsight(protein: protein); storedNights = BandStore.shared.nights(); respHistory = RespStore.all()
         }
         .task(id: PastKey(day: shownDay, past: dayOffset < 0, updated: insights.updated)) { await loadPast() }
+        .task(id: insights.updated) {
+            // Off the main thread: each vital reads 30 days of nights and the Whoop export.
+            healthVitals = await Task.detached(priority: .utility) {
+                [TrendMetric.respiratoryRate, .restingHR, .hrv, .skinTemp].map { Vital.make($0, measured: $0 != .respiratoryRate) }
+            }.value
+        }
         .task { firstDay = await Task.detached(priority: .utility) { DayHistory.firstDay() }.value }
         .task {
             // Read off the main thread: the export can be large.
@@ -787,9 +795,18 @@ private struct TodayContent: View {
 
     // MARK: Monitors
 
-    /// Vitals inside your usual range (mean ± 2 SD of the last 30 nights).
+    /// Vitals inside your usual range: Health Monitor's ranges once it has them, before that
+    /// mean ± 2 SD of the last 30 nights.
     private var vitalsInRange: (inRange: Int, total: Int)? {
         guard let n = insights.night else { return nil }
+        // Once Health Monitor has ranges (7 nights), count as its page does.
+        let judged = healthVitals.filter { $0.status != .calibrating && $0.status != .none }
+        if !judged.isEmpty {
+            let o = whoopSpO2[Fmt.calendar.startOfDay(for: n.outOfBed)]
+            let total = judged.count + (o == nil ? 0 : 1)
+            let off = judged.filter { $0.flagWord != nil }.count + ((o ?? 100) < 90 ? 1 : 0)
+            return (total - off, total)
+        }
         var total = 0, ok = 0
         if let b = insights.baseline.lnRMSSD, let v = n.rmssd, v > 0 {
             total += 1; if abs(log(v) - b.mean) <= 2 * b.sd { ok += 1 }
@@ -815,11 +832,34 @@ private struct TodayContent: View {
         return total == 0 ? nil : (ok, total)
     }
 
+    /// WHOOP's Home tile when a vital is off (Mazen's screenshot, 19 Dec 2026): the state in
+    /// coloured caps and the vital's name under it, "VERY ELEVATED / Skin Temperature", red
+    /// past your usual ± 2 SD, yellow otherwise. Judged as the Health Monitor page judges it.
+    /// With several off, the worst is named and the rest counted ("Skin Temperature +1").
+    private var healthFlag: (word: String, name: String, severe: Bool)? {
+        guard HomePin.current == nil, let n = insights.night else { return nil }
+        var off = healthVitals.filter { $0.flagWord != nil }.map { (word: $0.flagWord!, name: $0.homeName, severe: $0.severe) }
+        // Blood oxygen: only WHOOP's imported value for this night, low under 90 % as on the page.
+        if let o = whoopSpO2[Fmt.calendar.startOfDay(for: n.outOfBed)], o < 90 { off.append((word: "Low", name: "Blood Oxygen", severe: false)) }
+        guard let worst = off.first(where: { $0.severe }) ?? off.first else { return nil }
+        let name = off.count > 1 ? tr("%@ +%lld", tr(worst.name), off.count - 1).displayDigits : tr(worst.name)
+        return (tr(worst.word), name, worst.severe)
+    }
+
     private var healthTile: some View {
         let v = HomePin.current == nil ? vitalsInRange : nil
         return NavigationLink(value: HealthRoute.vitals) {
             halfCard(title: "Health monitor") {
-                if let v {
+                if let f = healthFlag {
+                    let tint = f.severe ? Palette.alert : Palette.caution
+                    Image(systemName: "exclamationmark").font(.w(12, .heavy)).foregroundStyle(tint)
+                        .frame(width: 24, height: 24)
+                        .background(tint.opacity(0.18), in: RoundedRectangle(cornerRadius: 6))
+                    VStack(alignment: .leading, spacing: 0) {
+                        Text(f.word).homeCaps(10.5, color: tint).lineLimit(1).minimumScaleFactor(0.8)
+                        Text(f.name).font(.w(12.5)).foregroundStyle(.wText).lineLimit(1).minimumScaleFactor(0.8)
+                    }
+                } else if let v {
                     // WHOOP: a tinted square with a tick, the status in coloured caps, and
                     // how many of the night's metrics sat in your usual range.
                     let ok = v.inRange == v.total

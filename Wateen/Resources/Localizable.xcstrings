@@ -33719,6 +33719,106 @@
           }
         }
       }
+    },
+    "Very elevated": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مرتفع جدًا"
+          }
+        }
+      }
+    },
+    "Very low": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "منخفض جدًا"
+          }
+        }
+      }
+    },
+    "very elevated > %@": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أعلى بكثير من %@"
+          }
+        }
+      }
+    },
+    "very low < %@": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أقل بكثير من %@"
+          }
+        }
+      }
+    },
+    "Skin Temperature": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "حرارة الجلد"
+          }
+        }
+      }
+    },
+    "Resting Heart Rate": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "نبض الراحة"
+          }
+        }
+      }
+    },
+    "Heart Rate Variability": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تقلب نبض القلب"
+          }
+        }
+      }
+    },
+    "Respiratory Rate": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "معدل التنفس"
+          }
+        }
+      }
+    },
+    "Blood Oxygen": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أكسجين الدم"
+          }
+        }
+      }
+    },
+    "%@ +%lld": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ +%lld"
+          }
+        }
+      }
     }
   }
 }

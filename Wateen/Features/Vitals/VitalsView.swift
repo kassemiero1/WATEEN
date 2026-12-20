@@ -41,10 +41,33 @@ struct Vital: Identifiable {
     /// Outside the range on the worse side. WHOOP shows the other side with a green tick.
     var concern: Bool { status == (worseIsHigh ? .above : .below) }
 
-    /// Outside your average ± 2 SD on the worse side.
+    /// Outside your average ± 2 SD on the worse side (compared as shown, like `status`).
     var unusual: Bool {
         guard let latest, let wideLow, let wideHigh else { return false }
-        return worseIsHigh ? latest > wideHigh : latest < wideLow
+        return worseIsHigh ? shown(latest) > shown(wideHigh) : shown(latest) < shown(wideLow)
+    }
+
+    /// WHOOP's red "very elevated": outside the range and outside your average ± 2 SD,
+    /// both on the worse side (Mazen's screenshot, 19 Dec 2026: skin temperature +1.5,
+    /// "very elevated > +1.1").
+    var severe: Bool { concern && unusual }
+
+    /// The state as WHOOP's Home tile says it ("Very elevated", "High", "Low"), untranslated;
+    /// nil unless the night is outside the range on the worse side.
+    var flagWord: String? {
+        guard concern else { return nil }
+        return status == .above ? (severe ? "Very elevated" : "High") : (severe ? "Very low" : "Low")
+    }
+
+    /// The vital's full name as WHOOP's Home tile writes it, untranslated.
+    var homeName: String {
+        switch metric {
+        case .respiratoryRate: "Respiratory Rate"
+        case .restingHR: "Resting Heart Rate"
+        case .hrv: "Heart Rate Variability"
+        case .skinTemp: "Skin Temperature"
+        default: metric.rawValue
+        }
     }
 
     static func make(_ m: TrendMetric, measured: Bool = true) -> Vital {
@@ -298,7 +321,8 @@ struct MonitorTile: View {
 /// WHOOP's chip, measured off Mazen's screenshot (14 Dec): 18 pt tall, 5 pt in from each side,
 /// corner 4, a thin 7 x 5 pt tick, then the words in WHOOP's number face (DIN; Barlow here)
 /// at 10.75 pt. In range: mint words (#77EBAC) on dark green (#2D4B42). Yellow with "!" on the
-/// worse side of your range, grey while the range is still being learned.
+/// worse side of your range, red ("very elevated") past your average ± 2 SD there too, grey
+/// while the range is still being learned.
 struct RangeChip: View {
     let tile: MonitorTile.Model
 
@@ -365,7 +389,9 @@ extension MonitorTile.Model {
         if let v = vital {
             switch v.status {
             case .calibrating, .none: return Tone(color: Palette.textPrimary, mark: nil)
-            default: return v.concern ? Tone(color: Palette.caution, mark: "exclamationmark") : Tone(color: Palette.recoveryHigh, mark: "checkmark")
+            default:
+                if v.severe { return Tone(color: Palette.alert, mark: "exclamationmark") }
+                return v.concern ? Tone(color: Palette.caution, mark: "exclamationmark") : Tone(color: Palette.recoveryHigh, mark: "checkmark")
             }
         }
         guard let spo2 else { return Tone(color: Palette.textPrimary, mark: nil) }
@@ -378,8 +404,8 @@ extension MonitorTile.Model {
         if let v = vital {
             switch v.status {
             case .inRange: return tr("within %@", range)
-            case .above: return tr("high > %@", ltr(num(v.high)))
-            case .below: return tr("low < %@", ltr(num(v.low)))
+            case .above: return v.severe ? tr("very elevated > %@", ltr(num(v.wideHigh))) : tr("high > %@", ltr(num(v.high)))
+            case .below: return v.severe ? tr("very low < %@", ltr(num(v.wideLow))) : tr("low < %@", ltr(num(v.low)))
             case .calibrating, .none: return tr("Calibrating range")
             }
         }
