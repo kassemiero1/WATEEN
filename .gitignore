@@ -13,3 +13,8 @@ xcodebuild.log
 .DS_Store
 xcuserdata/
 
+
+# Analysis data (personal health data, never commit)
+Tools/analysis/data/
+Tools/analysis/**/*.pkl
+Tools/analysis/__pycache__/
