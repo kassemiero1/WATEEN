@@ -150,7 +150,7 @@ struct MetricInfo {
                 title: "Sleep score",
                 line: "One number for last night, built from three parts you can see: hours, regular timing and efficiency.",
                 science: "Getting enough sleep matters most, but timing matters too: large studies link irregular sleep and wake times with worse health, even at the same total sleep. Efficiency (time asleep out of time in bed) shows how broken the night was.",
-                method: "Hours = asleep compared with your need. Regular timing = how close your sleep and wake times were to the previous 4 nights. Efficiency = asleep ÷ in bed. Score = about half hours, a third timing and the rest efficiency, matched to Whoop's sleep performance (and tuned to your own Whoop export when you import one). 85+ is good, 70-84 fair, under 70 low.",
+                method: "Hours = asleep compared with your need. Regular timing = how close your sleep and wake times were to the previous 4 nights. Efficiency = asleep ÷ in bed. Hours count most: the score climbs quickly until you've slept about three quarters of your need, then levels off, as Whoop's does. Regular timing and efficiency add a little. 85+ is good, 70-84 fair, under 70 low.",
                 evidence: .good,
                 sources: ["Phillips AJK et al. Scientific Reports, 2017", "Windred DP et al. Sleep, 2024", "Watson NF et al. Sleep, 2015"])
         case .strainTarget:

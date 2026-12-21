@@ -10,9 +10,8 @@ import Foundation
 //   Recovery   the weights of HRV, resting HR, sleep performance and breathing,
 //              fitted to Whoop's recovery from Whoop's own HRV, resting HR, breathing
 //              rate and sleep performance (so the band's sensor doesn't bias the fit).
-//   Sleep      where "hours vs. need" counts as full and the weights of hours,
-//              consistency and efficiency, fitted to Whoop's sleep performance from
-//              Whoop's own parts.
+//   Sleep      not fitted since 21 Dec 2026: one S-curve shape (see sleepScore) read
+//              closer to Whoop on Mazen's nights than any weights the old fit could find.
 //   Need       the baseline: Whoop's need minus its debt and strain parts plus
 //              the naps it took off, the median over the export's nights.
 // Every fit is pulled toward the standard values (fitted on Mazen's export,
@@ -26,15 +25,10 @@ public struct WhoopTuning: Codable, Sendable, Equatable {
     public var strainK = 3.1, strainC = 3.0
     // Recovery = RecoveryScore.curve(hrv × z(ln RMSSD) − rhr × z(resting HR) + sleep × (performance − 70) / 15 − breathing × z(breathing)).
     public var wHRV = RecoveryScore.wHRV, wRHR = RecoveryScore.wRHR, wSleep = RecoveryScore.wSleep, wBreathing = RecoveryScore.wBreathing
-    // Sleep score = hours × min(100, hours vs. need / full) + consistency × r + efficiency × e.
-    // Shaped like Whoop's (14 Dec 2026, approved by Mazen): on Mazen's 11 nights (2-14 Dec)
-    // Whoop's sleep % followed hours slept against need and stopped near 78 % once about three
-    // quarters of the need was slept (full nights read 76-80 %); consistency and efficiency
-    // barely moved it. 0.78 × min(100, hours / 0.76) is 2.1 points from Whoop on Whoop's own
-    // numbers, where the old 0.55 / 0.30 / 0.15 split was 4.1 (3.7 as tuned).
+    // The sleep score's weights before 21 Dec 2026 (hours × min(100, hours vs. need / full) +
+    // consistency × r + efficiency × e). Kept so saved tunings still load; the score no
+    // longer reads them (see sleepScore).
     public var wHours = 0.78, wRegularity = 0.0, wEfficiency = 0.0
-    /// The share of the need that counts as full hours (nil: a tuning saved before 14 Dec 2026,
-    /// read the old way, where hours count in full at 100 %).
     public var hoursFull: Double? = 0.76
     /// Baseline sleep need fitted from the export, in hours (nil: not fitted).
     public var sleepBaseHours: Double?
@@ -69,11 +63,12 @@ public struct WhoopTuning: Codable, Sendable, Equatable {
         set { lock.lock(); active = newValue; lock.unlock() }
     }
 
-    /// The band reads breathing rate lower than Whoop: on Mazen's 10 nights with both
-    /// (2-13 Dec 2026) by 0.46 a minute (median; 8 of 10 nights 0.3-0.6). Added to
-    /// what Wateen shows (14 Dec 2026, approved by Mazen). Recovery keeps the band's own
-    /// numbers: with the shift it matched Whoop's recovery less well (see ALGORITHM_CHANGES).
-    public static let standardBreathingOffset = 0.45
+    /// Whoop's breathing rate minus the band's, added to what Wateen shows (14 Dec 2026,
+    /// approved by Mazen). 0 since 21 Dec 2026: the band's breathing is put on Whoop's scale
+    /// where it is measured (SleepAnalyzer.breathingLevel), so recovery and the screens see
+    /// the same number; before, the band read about 0.45 a minute low and this made it up.
+    /// A fit from the person's own export still overrides it.
+    public static let standardBreathingOffset = 0.0
     public var breathingOffset: Double { breathingFit ?? Self.standardBreathingOffset }
 
     // MARK: The formulas
@@ -92,16 +87,20 @@ public struct WhoopTuning: Codable, Sendable, Equatable {
         RecoveryScore.curve(wHRV * hrvZ - wRHR * rhrZ + wSleep * (sleepPerformance - 70) / 15 - wBreathing * (breathingZ ?? 0))
     }
 
-    /// Sleep performance (0-100) from hours vs. need, consistency and efficiency (each 0-100).
-    /// With no earlier night there is no consistency: its weight goes to hours.
+    /// Sleep performance (0-100) from hours vs. need, consistency and efficiency (each 0-100):
+    /// 71 / (1 + e^(-8.35 × (hours vs. need - 0.449))) + 0.19 × consistency + 0.37 × efficiency - 33.8,
+    /// hours vs. need as a share capped at 1. The S-curve rises steeply through half the need
+    /// and flattens near three quarters, as Whoop's does; regular sleep times and little time
+    /// awake in bed add a little. Shape and numbers from the open-source whoop-formulas project
+    /// (github.com/majcheradam/whoop-formulas, MIT licence; fitted there to one Whoop member's
+    /// 2025-26 export). On Mazen's nights (Dec 2026) it read 1.2 points from Whoop's sleep % on
+    /// Whoop's own parts (Wateen's old 0.78 × min(100, hours / 0.76): 2.5) and 4.0 from the band's
+    /// parts (old: 4.9), with no refitting. With no earlier night there is no consistency: 45,
+    /// a middling night, stands in. Approved by Mazen, 21 Dec 2026.
     public func sleepScore(hours h: Double, regularity r: Double?, efficiency e: Double) -> Double {
-        guard let full = hoursFull else {
-            // The old way, for a tuning saved before 14 Dec 2026 until it is tuned again.
-            guard let r else { return 0.8 * h + 0.2 * e }
-            return wHours * h + wRegularity * r + wEfficiency * e
-        }
-        let hours = min(100, h / max(0.3, full))
-        return wHours * hours + wRegularity * (r ?? hours) + wEfficiency * e
+        let share = min(1, max(0, h / 100))
+        let curve = 71 / (1 + exp(-8.35 * (share - 0.449)))
+        return min(100, max(0, curve + 0.19 * (r ?? 45) + 0.37 * min(100, max(0, e)) - 33.8))
     }
 }
 
@@ -213,36 +212,17 @@ public enum WhoopTuningFit {
         c = m
     }
 
-    // Sleep score: a grid over the three weights (adding up to 1), at least 7 nights with consistency.
+    // Sleep score: not fitted (21 Dec 2026, see WhoopTuning.sleepScore); how far the shape reads
+    // from Whoop on the export's own parts is kept for the record.
     static func fitSleepScore(_ days: [WhoopDay], into c: inout WhoopTuning) {
         let rows: [(h: Double, r: Double, e: Double, y: Double)] = days.compactMap { d in
             guard let y = d.sleepPerformance, let asleep = d.asleepMin, let need = d.sleepNeedMin, need > 0,
                   let eff = d.efficiency, let r = d.sleepConsistency else { return nil }
             return (min(100, asleep / need * 100), r, eff <= 1 ? eff * 100 : eff, y)
         }
-        guard rows.count >= 7 else { return }
-        func err(_ m: WhoopTuning) -> Double { mean(rows.map { abs(m.sleepScore(hours: $0.h, regularity: $0.r, efficiency: $0.e) - $0.y) }) }
-        let before = err(c), s0 = WhoopTuning.standard, full0 = s0.hoursFull ?? 1
-        var best = (e: Double.infinity, m: c)
-        for f in stride(from: 0.60, through: 1.0001, by: 0.02) {
-            for h in stride(from: 0.40, through: 1.0001, by: 0.02) {
-                for r in stride(from: 0.0, through: 0.4001, by: 0.02) where h + r <= 1.0001 {
-                    for e in stride(from: 0.0, through: 0.2001, by: 0.02) where h + r + e <= 1.0001 {
-                        var m = c; m.hoursFull = f; m.wHours = h; m.wRegularity = r; m.wEfficiency = e
-                        // A gentle pull toward the standard shape.
-                        let v = err(m) + 0.05 * (abs(f - full0) + abs(h - s0.wHours) + abs(r - s0.wRegularity) + abs(e - s0.wEfficiency)) / 0.1
-                        if v < best.e { best = (v, m) }
-                    }
-                }
-            }
-        }
-        let after = err(best.m)
-        // Kept only when clearly closer: on Mazen's 11 nights a fit 0.4 closer than the standard
-        // was no closer on nights it hadn't seen.
-        guard after < before - 0.5 else { c.sleepErr = [before, before]; return }
-        c.hoursFull = best.m.hoursFull
-        c.wHours = best.m.wHours; c.wRegularity = best.m.wRegularity; c.wEfficiency = best.m.wEfficiency
-        c.sleepPoints = rows.count; c.sleepErr = [before, after]
+        guard !rows.isEmpty else { return }
+        let e = mean(rows.map { abs(c.sleepScore(hours: $0.h, regularity: $0.r, efficiency: $0.e) - $0.y) })
+        c.sleepPoints = rows.count; c.sleepErr = [e, e]
     }
 
     // Need: baseline = need − debt − strain part + naps since the night before, median of 3+ nights.

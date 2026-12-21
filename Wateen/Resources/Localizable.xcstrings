@@ -32555,16 +32555,6 @@
         }
       }
     },
-    "Hours = asleep compared with your need. Regular timing = how close your sleep and wake times were to the previous 4 nights. Efficiency = asleep ÷ in bed. Score = about half hours, a third timing and the rest efficiency, matched to Whoop's sleep performance (and tuned to your own Whoop export when you import one). 85+ is good, 70-84 fair, under 70 low.": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "الساعات = نومك مقارنة باحتياجك. انتظام الوقت = قد إيش كانت أوقات نومك وصحيانك قريبة من آخر 4 ليالي. الكفاءة = النوم ÷ الوقت في السرير. الدرجة = تقريباً النص من الساعات، والثلث من انتظام الوقت، والباقي من الكفاءة، مضبوطة على أداء النوم في Whoop (وتتعدل على بيانات Whoop حقتك لما تستوردها). 85 وفوق زين، 70-84 مقبول، وتحت 70 منخفض."
-          }
-        }
-      }
-    },
     "Your need starts from your own baseline and goes up after a hard day or a short night before. A nap that day brings it down.": {
       "localizations": {
         "ar": {
@@ -33816,6 +33806,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "احتياجك الأساسي (من الإعدادات، أو نفس اللي في Whoop لما تستورد بياناته)، وزيادة بعد اليوم المجهد، وزيادة على دَين النوم من الليالي الأخيرة، وتنقص بكامل قيلولاتك في نفس اليوم، مثل Whoop."
+          }
+        }
+      }
+    },
+    "Hours = asleep compared with your need. Regular timing = how close your sleep and wake times were to the previous 4 nights. Efficiency = asleep ÷ in bed. Hours count most: the score climbs quickly until you've slept about three quarters of your need, then levels off, as Whoop's does. Regular timing and efficiency add a little. 85+ is good, 70-84 fair, under 70 low.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الساعات = نومك مقارنة باحتياجك. انتظام الوقت = قد إيش كانت أوقات نومك وصحيانك قريبة من آخر 4 ليالي. الكفاءة = النوم ÷ الوقت في السرير. الساعات هي الأهم: الدرجة ترتفع بسرعة لين تنام تقريباً ثلاث أرباع احتياجك، وبعدها تثبت، مثل Whoop. انتظام الوقت والكفاءة يضيفون شوي. 85 وفوق زين، 70-84 مقبول، وتحت 70 منخفض."
           }
         }
       }

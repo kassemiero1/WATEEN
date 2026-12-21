@@ -235,7 +235,8 @@ final class AnalyticsTests: XCTestCase {
         XCTAssertGreaterThan(night.efficiency, 0.9)
     }
 
-    /// Breathing read from R-R: a heart rate swinging 15 times a minute is 15 breaths.
+    /// Breathing read from R-R: a heart rate swinging 15 times a minute is 15 breaths
+    /// (before the shift onto Whoop's scale).
     func testRespiratoryRate() throws {
         var epochs: [Epoch] = []
         var t = 0.0
@@ -249,7 +250,7 @@ final class AnalyticsTests: XCTestCase {
             epochs.append(Epoch(start: start.addingTimeInterval(Double(k) * 30), bpm: 60, rr: rr, movement: 0.004, steps: 0, skinTemp: nil, motion: .sleep))
         }
         let rate = try XCTUnwrap(SleepAnalyzer.respiratoryRate(epochs, stages: Array(repeating: .light, count: epochs.count)))
-        XCTAssertEqual(rate, 15, accuracy: 1)
+        XCTAssertEqual(rate + SleepAnalyzer.breathingLevel, 15, accuracy: 1)
     }
 
     /// 19 Dec 2026: a 3.6-hour morning sleep, a day awake, then a 6-hour evening sleep with an

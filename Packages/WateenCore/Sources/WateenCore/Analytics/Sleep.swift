@@ -378,11 +378,8 @@ public enum SleepAnalyzer {
     /// Breaths per minute while asleep. Breathing speeds the heart up on the
     /// in-breath and slows it on the out-breath (respiratory sinus
     /// arrhythmia), so each breath leaves one bump in the R-R intervals.
-    /// Sleep epochs in blocks of 5 minutes; per block: Malik-cleaned R-R
-    /// (120+ beats), minus a 7-beat moving mean, bumps over 2 ms counted per
-    /// minute of beats; median of blocks in 6-30 /min. No fitted constants.
-    /// Whoop's respiratory rate on Mazen's 9 nights (Dec 2026): 0.4 /min
-    /// average miss, never more than 0.6.
+    /// Sleep epochs in blocks of 5 minutes; per block `breaths(_:)`; median of
+    /// blocks in 6-30 /min, minus `breathingLevel`.
     public static func respiratoryRate(_ night: [Epoch], stages: [SleepStage]) -> Double? {
         let asleep = zip(night, stages).filter { $0.1 != .awake }.map(\.0)
         var rates: [Double] = []
@@ -390,17 +387,31 @@ public enum SleepAnalyzer {
         while k + 10 <= asleep.count {
             let rr = HRV.clean(asleep[k..<(k + 10)].flatMap(\.rr))
             k += 10
-            guard rr.count >= 120 else { continue }
-            var d: [Double] = []
-            for i in 3..<(rr.count - 3) { d.append(rr[i] - rr[(i - 3)...(i + 3)].reduce(0, +) / 7) }
-            var count = 0
-            for i in 1..<(d.count - 1) where d[i] > d[i - 1] && d[i] >= d[i + 1] && d[i] > 2 { count += 1 }
-            let minutes = rr.reduce(0, +) / 60000
-            let r = Double(count) / max(0.1, minutes)
-            if (6...30).contains(r) { rates.append(r) }
+            if let r = breaths(rr) { rates.append(r) }
         }
-        return Stats.percentile(rates, 50)
+        return Stats.percentile(rates, 50).map { $0 - breathingLevel }
     }
+
+    /// Breaths per minute in one block of Malik-cleaned R-R (nil under 120 beats or
+    /// outside 6-30): R-R minus a 5-beat moving mean, bumps over 3 ms counted per minute
+    /// of beats. Steadier than the 7-beat mean and 2 ms bumps used until 21 Dec 2026: on
+    /// Mazen's 16 nights (2-20 Dec) it followed Whoop's night-to-night breathing within
+    /// 0.13 a minute on nights it wasn't tuned on (the old way 0.28), and recovery from
+    /// the band read 5.3 points from Whoop's instead of 6.1 (with the new sleep score).
+    public static func breaths(_ rr: [Double]) -> Double? {
+        guard rr.count >= 120 else { return nil }
+        var d: [Double] = []
+        for i in 2..<(rr.count - 2) { d.append(rr[i] - rr[(i - 2)...(i + 2)].reduce(0, +) / 5) }
+        var count = 0
+        for i in 1..<(d.count - 1) where d[i] > d[i - 1] && d[i] >= d[i + 1] && d[i] > 3 { count += 1 }
+        let r = Double(count) / max(0.1, rr.reduce(0, +) / 60000)
+        return (6...30).contains(r) ? r : nil
+    }
+
+    /// The bump count reads about half a breath a minute above Whoop's breathing rate
+    /// (Mazen's 16 nights, Dec 2026: median 0.52), so it is taken off and the band's
+    /// numbers sit on Whoop's scale, next to nights imported from Whoop.
+    public static let breathingLevel = 0.5
 
     /// Where the night ends: at the start of the last awake stretch of `awake` epochs or
     /// more when under `tail` epochs come after it (sleep-looking minutes, awake blips),

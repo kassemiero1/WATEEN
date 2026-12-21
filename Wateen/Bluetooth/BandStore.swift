@@ -189,6 +189,36 @@ final class BandStore: @unchecked Sendable {
         return changed
     }
 
+    /// Once (21 Dec 2026, approved by Mazen): breathing worked out again the steadier way
+    /// (SleepAnalyzer.breaths), on Whoop's scale. Band nights are worked out from their own
+    /// records; a band night whose records are gone keeps its number, moved by what the
+    /// screens added to it before, so it sits on the same scale. Whoop nights stay. The
+    /// breathing saved for the screens (RespStore) moves the same way. Returns how many
+    /// nights changed.
+    @discardableResult
+    func migrateBreathingSteady() -> Int {
+        let key = (DemoMode.isOn ? "demo." : "") + "migration.breathing.v2"
+        guard !UserDefaults.standard.bool(forKey: key) else { return 0 }
+        let shift = RespStore.offset
+        var byDay: [Date: Double] = [:]
+        var changed = 0
+        let after = nights().map { n -> SleepNight in
+            guard !n.isImported, let old = n.respiratoryRate else { return n }
+            var m = n
+            let epochs = Epoch.build(from: records(from: n.inBed, to: n.outOfBed))
+            m.respiratoryRate = SleepAnalyzer.respiratoryRate(of: n, epochs: epochs) ?? old + shift
+            byDay[Fmt.calendar.startOfDay(for: n.outOfBed)] = m.respiratoryRate
+            changed += 1
+            return m
+        }
+        if changed > 0 {
+            guard let d = try? JSONEncoder().encode(after), (try? d.write(to: nightsURL, options: .atomic)) != nil else { return 0 }
+        }
+        RespStore.rework { day, saved in byDay[day] ?? saved + shift }
+        UserDefaults.standard.set(true, forKey: key)
+        return changed
+    }
+
     /// Once: resting HR became the median over the whole sleep, as WHOOP's (13 Dec 2026,
     /// approved by Mazen). Each saved band night is worked out again from its own records,
     /// with its old value kept as `effortHR`, so recovery compares like with like and

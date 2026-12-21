@@ -12,7 +12,9 @@ enum WhoopTuningStore {
     /// 3.1 ln(1 + TRIMP / 3), so the strain fit runs again and saved days are worked out again.
     /// 6 (20 Dec 2026): recovery on an S-curve, sleep need without the floor an hour under the
     /// baseline and with 0.8 of each shortfall as debt, every nap counted: tuned and worked out again.
-    static let method = 6
+    /// 7 (21 Dec 2026): breathing the steadier way on Whoop's scale (saved nights redone, so the
+    /// breathing offset is fitted again) and the sleep score's S-curve: tuned and worked out again.
+    static let method = 7
     private static let key = "calibration.v2"
     private static let importSeenKey = "calibration.v2.import"
     private static let daysKey = "calibration.v2.days"

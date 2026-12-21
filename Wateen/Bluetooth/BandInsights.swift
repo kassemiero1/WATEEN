@@ -237,6 +237,8 @@ final class BandInsights: ObservableObject {
         store.migrateRestingHR()
         // ... and breathing rate once, so recovery has a breathing baseline (see BandStore.migrateBreathing).
         store.migrateBreathing()
+        // ... and once more the steadier way, on Whoop's scale (see BandStore.migrateBreathingSteady).
+        store.migrateBreathingSteady()
         // Tuned to the person's Whoop export after each import; saved days worked out again (see WhoopTuningStore).
         WhoopTuningStore.update(age: age, female: female)
         // Tuning can set the baseline sleep need: read it again.
@@ -408,8 +410,19 @@ enum RespStore {
     /// is added when the version in use is already calibrated to Whoop in the Lab.
     static func shown(_ band: Double) -> Double { band + offset }
 
-    private static var offset: Double {
+    static var offset: Double {
         BakeoffStore.choice.ids[.respiratoryRate]?.hasSuffix(Calibration.suffix) == true ? 0 : WhoopTuning.current.breathingOffset
+    }
+
+    /// Every saved number replaced by `f(day, number as saved)` (BandStore.migrateBreathingSteady).
+    static func rework(_ f: (Date, Double) -> Double) {
+        let raw = UserDefaults.standard.dictionary(forKey: key) as? [String: Double] ?? [:]
+        var out: [String: Double] = [:]
+        for (k, v) in raw {
+            guard let t = Double(k) else { continue }
+            out[k] = (f(Date(timeIntervalSince1970: t), v) * 10).rounded() / 10
+        }
+        UserDefaults.standard.set(out, forKey: key)
     }
 
     static func save(_ value: Double, on day: Date) {

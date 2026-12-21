@@ -544,8 +544,9 @@ final class SleepScoreTests: XCTestCase {
         let same = SleepScore(night: night(3, bedHour: 23, hours: 8), previous: prev, needHours: 8)
         XCTAssertEqual(same.hours, 100, accuracy: 0.1)
         XCTAssertEqual(try XCTUnwrap(same.regularity), 100, accuracy: 0.1)
-        // Whoop's shape: a full night reads 78 (Mazen's full nights: Whoop 76-80 %).
-        XCTAssertEqual(same.score, 78)
+        // The S-curve (21 Dec 2026): a full night at perfectly regular times, 90 % efficient,
+        // reads 89; Mazen's full nights, at 20-50 % consistency, read 76-80 as Whoop's did.
+        XCTAssertEqual(same.score, 89)
         let late = SleepScore(night: night(3, bedHour: 1, hours: 5), previous: prev, needHours: 8)
         XCTAssertLessThan(try XCTUnwrap(late.score), try XCTUnwrap(same.score))
         XCTAssertEqual(late.band, .low)

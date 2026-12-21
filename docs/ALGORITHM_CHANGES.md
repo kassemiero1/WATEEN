@@ -227,3 +227,33 @@ Checked on Mazen's band data and WHOOP export, 2-20 Dec 2026 (16 scored days).
 Last night (20 Dec) end to end: sleep % about 64 (WHOOP 63, Wateen showed 54); recovery about
 36 (WHOOP 51, Wateen showed 28). The rest is breathing: the band read 0.2 above WHOOP where it
 usually reads 0.3 below, which takes 8 points off.
+
+## 21 Dec 2026: steadier breathing, sleep score S-curve (approved by Mazen)
+
+Checked on Mazen's band data and WHOOP export, 2-20 Dec 2026 (16 band nights, 14 with
+Wateen's own sleep score and recovery end to end). Background: a review of what is public
+about WHOOP's formulas (its support pages, patents, and outside attempts such as the
+whoop-formulas project) found no published weights; the outside copies all use an S-curve
+around HRV against your own normal.
+
+- **Breathing rate**: each 5-minute block of R-R now has a 5-beat moving mean taken off (was
+  7) and counts bumps over 3 ms (was 2). Night to night it followed WHOOP's breathing within
+  0.13 a minute on nights it wasn't tuned on (0.28 before). It reads about half a breath above
+  WHOOP's, so 0.5 is taken off where it is measured: the band's numbers sit on WHOOP's scale,
+  next to nights imported from WHOOP, and the screens no longer add the 0.45 offset (a fit
+  from the person's own export still can). Saved band nights are worked out again once from
+  their records (BandStore.migrateBreathingSteady); a night whose records are gone moves by
+  the offset the screens added before.
+- **Sleep score**: 71 / (1 + e^(-8.35 (share - 0.449))) + 0.19 consistency + 0.37 efficiency
+  - 33.8, where share is asleep / need capped at 1 (shape and numbers from
+  github.com/majcheradam/whoop-formulas, MIT licence). On WHOOP's own parts it read 1.2 points
+  from WHOOP's sleep % on nights with a consistency (the old 0.78 x min(100, hours / 0.76):
+  2.5); from the band's parts 4.0 (4.9). It is no longer fitted per person.
+- **Recovery** from the band, both together: 5.3 points from WHOOP on average (6.1 before).
+  With WHOOP's exact HRV, resting HR and breathing it would be 4.9, so most of what can be
+  closed from the band's side is closed. Tried and left out: comparing HRV with both the last
+  week and the last month, a one-sided breathing penalty, a steeper rise above baseline, and
+  refitting the weights (6.4 on held-out days).
+
+20 Dec stays the hard day: about 40 (WHOOP 51). Even WHOOP's own inputs give about 43 with
+Wateen's formula; the rest is WHOOP's unpublished formula.

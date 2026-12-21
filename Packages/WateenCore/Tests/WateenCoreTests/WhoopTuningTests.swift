@@ -9,7 +9,8 @@ final class WhoopTuningTests: XCTestCase {
         let band = [17.86, 18.08, 18.22, 18.0, 18.0, 17.41, 17.66, 16.62, 17.41, 17.11]
         let whoop = [18.3, 18.6, 18.5, 18.6, 18.5, 17.5, 17.6, 17.1, 17.9, 17.4]
         XCTAssertEqual(WhoopTuningFit.breathingOffset(band: band, whoop: whoop)!, 0.45, accuracy: 1e-9)
-        XCTAssertEqual(WhoopTuning.standard.breathingOffset, 0.45, accuracy: 1e-9)
+        // Nothing added by default since 21 Dec 2026: the band's breathing is on Whoop's scale.
+        XCTAssertEqual(WhoopTuning.standard.breathingOffset, 0, accuracy: 1e-9)
         // Too few nights: none fitted, the standard stays.
         XCTAssertNil(WhoopTuningFit.breathingOffset(band: [17, 17], whoop: [18, 18]))
         // Kept within ±1.5.
@@ -21,7 +22,7 @@ final class WhoopTuningTests: XCTestCase {
         var old = try! JSONSerialization.jsonObject(with: JSONEncoder().encode(WhoopTuning.standard)) as! [String: Any]
         old["breathingFit"] = nil; old["breathingPairs"] = nil
         let back = try! JSONDecoder().decode(WhoopTuning.self, from: JSONSerialization.data(withJSONObject: old))
-        XCTAssertEqual(back.breathingOffset, 0.45, accuracy: 1e-9)
+        XCTAssertEqual(back.breathingOffset, 0, accuracy: 1e-9)
     }
 
     func testStandardIsTheDecemberFit() {
@@ -29,12 +30,15 @@ final class WhoopTuningTests: XCTestCase {
         // Strain 3.1 ln(1 + TRIMP/3) (19 Dec 2026), recovery 0.30 / 0.30 / 0.50 / 0.30 (12 Dec 2026).
         XCTAssertEqual(s.strain(trimp: 200), 13.07, accuracy: 0.05)
         XCTAssertEqual(s.trimp(forStrain: s.strain(trimp: 123)), 123, accuracy: 1e-6)
-        // Sleep, Whoop's shape (14 Dec 2026): 0.78 x min(100, hours / 0.76).
-        XCTAssertEqual(s.sleepScore(hours: 100, regularity: 100, efficiency: 90), 78, accuracy: 0.001)
-        XCTAssertEqual(s.sleepScore(hours: 76, regularity: 20, efficiency: 80), 78, accuracy: 0.001)
-        XCTAssertEqual(s.sleepScore(hours: 38, regularity: nil, efficiency: 90), 39, accuracy: 0.001)
-        // Mazen's 11 Dec: 349 of 495 min (70.5 %) -> 72; Whoop said 71.
-        XCTAssertEqual(s.sleepScore(hours: 70.5, regularity: 25, efficiency: 98), 72.4, accuracy: 0.1)
+        // Sleep, the S-curve (21 Dec 2026): 71 / (1 + e^(-8.35 (share - 0.449))) + 0.19 r + 0.37 e - 33.8.
+        XCTAssertEqual(s.sleepScore(hours: 100, regularity: 100, efficiency: 90), 88.79, accuracy: 0.01)
+        XCTAssertEqual(s.sleepScore(hours: 76, regularity: 20, efficiency: 80), 65.68, accuracy: 0.01)
+        // No consistency yet: 45 stands in.
+        XCTAssertEqual(s.sleepScore(hours: 38, regularity: nil, efficiency: 90), 33.60, accuracy: 0.01)
+        // Over the need counts as the need.
+        XCTAssertEqual(s.sleepScore(hours: 130, regularity: 40, efficiency: 95), s.sleepScore(hours: 100, regularity: 40, efficiency: 95), accuracy: 1e-9)
+        // Mazen's 11 Dec on Whoop's parts: 349 of 495 min (70.5 %), consistency 25, efficiency 98 -> 70.7; Whoop said 71.
+        XCTAssertEqual(s.sleepScore(hours: 70.5, regularity: 25, efficiency: 98), 70.72, accuracy: 0.01)
         // Recovery's S-curve (20 Dec 2026): a normal day 58.7, blend 0.5 -> 69.0.
         XCTAssertEqual(s.recovery(hrvZ: 0, rhrZ: 0, sleepPerformance: 70, breathingZ: nil), 58.66, accuracy: 0.01)
         XCTAssertEqual(s.recovery(hrvZ: 1, rhrZ: 0, sleepPerformance: 85, breathingZ: 1), RecoveryScore.curve(0.3 + 0.5 - 0.3), accuracy: 0.001)
@@ -122,18 +126,17 @@ final class WhoopTuningTests: XCTestCase {
         XCTAssertLessThan(c.recoveryErr[1], c.recoveryErr[0])
     }
 
-    /// A tuning saved before the sleep shape changed reads the old way until it is tuned again.
-    func testOldSavedTuningKeepsItsSleepShape() {
+    /// A tuning saved with the old sleep weights still loads, and scores sleep on the S-curve.
+    func testOldSavedTuningUsesTheSleepCurve() {
         var old = try! JSONSerialization.jsonObject(with: JSONEncoder().encode(WhoopTuning.standard)) as! [String: Any]
         old["hoursFull"] = nil; old["wHours"] = 0.59; old["wRegularity"] = 0.32; old["wEfficiency"] = 0.09
         let back = try! JSONDecoder().decode(WhoopTuning.self, from: JSONSerialization.data(withJSONObject: old))
         XCTAssertNil(back.hoursFull)
-        XCTAssertEqual(back.sleepScore(hours: 100, regularity: 50, efficiency: 90), 59 + 16 + 8.1, accuracy: 0.001)
-        XCTAssertEqual(back.sleepScore(hours: 100, regularity: nil, efficiency: 90), 98, accuracy: 0.001)
-        XCTAssertNotEqual(back.fingerprint, WhoopTuning.standard.fingerprint)
+        XCTAssertEqual(back.sleepScore(hours: 100, regularity: 50, efficiency: 90), 79.29, accuracy: 0.01)
+        XCTAssertEqual(back.sleepScore(hours: 100, regularity: nil, efficiency: 90), 78.34, accuracy: 0.01)
     }
 
-    func testSleepWeightsFromTheExport() {
+    func testSleepIsOnlyScoredFromTheExport() {
         var truth = WhoopTuning.standard
         truth.hoursFull = 0.9; truth.wHours = 0.7; truth.wRegularity = 0.2; truth.wEfficiency = 0.1
         let rows: [(Double, Double, Double)] = [(43, 49, 88), (100, 26, 91), (80, 60, 85), (95, 75, 93), (60, 30, 80),
@@ -144,12 +147,13 @@ final class WhoopTuningTests: XCTestCase {
             d.sleepPerformance = truth.sleepScore(hours: r.0, regularity: r.1, efficiency: r.2)
             return d
         }
+        // Not fitted since 21 Dec 2026: the export's nights are only scored, for the record.
         let c = WhoopTuningFit.fit(days: days, naps: [], strain: [])
         XCTAssertEqual(c.sleepPoints, rows.count)
-        XCTAssertGreaterThan(c.wHours, 0.6)
-        XCTAssertGreaterThan(c.wRegularity, 0.1)
-        XCTAssertEqual(c.hoursFull ?? 0, 0.9, accuracy: 0.1)
-        XCTAssertLessThan(c.sleepErr[1], 1)
+        XCTAssertEqual(c.sleepErr.count, 2)
+        XCTAssertEqual(c.sleepErr[0], c.sleepErr[1])
+        XCTAssertEqual(c.wHours, WhoopTuning.standard.wHours)
+        XCTAssertEqual(c.hoursFull, WhoopTuning.standard.hoursFull)
     }
 
     func testSolve() {

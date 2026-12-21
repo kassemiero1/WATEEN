@@ -555,15 +555,16 @@ public enum RespMethods {
     public typealias Fn = @Sendable (_ night: SleepNight, _ epochs: [Epoch]) -> Double?
 
     public static let core: [(MethodInfo, Fn)] = [
-        (MethodInfo(id: "resp.wateen.peaks", name: "Wateen peaks", version: "1",
-                    note: "Breathing speeds and slows the heart (RSA). R-R detrended by a 7-beat mean; peaks counted per 5-min sleep window; median of windows."),
-         { n, e in rate(n, e, zeroCrossings: false) }),
+        (MethodInfo(id: "resp.wateen.peaks", name: "Wateen peaks", version: "2",
+                    note: "Breathing speeds and slows the heart (RSA). R-R detrended by a 5-beat mean; bumps over 3 ms counted per 5-min sleep window; median of windows, put on Whoop's scale (21 Dec 2026; was a 7-beat mean and 2 ms)."),
+         { n, e in SleepAnalyzer.respiratoryRate(of: n, epochs: e) }),
         (MethodInfo(id: "resp.wateen.zc", name: "Wateen crossings", version: "1",
                     note: "Same RSA signal, counting zero crossings (two per breath) instead of peaks."),
-         { n, e in rate(n, e, zeroCrossings: true) }),
+         { n, e in crossings(n, e) }),
     ]
 
-    static func rate(_ n: SleepNight, _ e: [Epoch], zeroCrossings: Bool) -> Double? {
+    /// Zero crossings of the 7-beat-detrended R-R, two per breath, per 5-min sleep window.
+    static func crossings(_ n: SleepNight, _ e: [Epoch]) -> Double? {
         let sleep = BK.sleepEpochs(n, e).filter { $0.1 != .awake }.map(\.0)
         let rates: [Double] = BK.windows(sleep, seconds: 300).compactMap { w in
             let rr = BK.malik(w.flatMap(\.rr))
@@ -571,12 +572,8 @@ public enum RespMethods {
             var d: [Double] = []
             for i in 3..<(rr.count - 3) { d.append(rr[i] - rr[(i - 3)...(i + 3)].reduce(0, +) / 7) }
             var count = 0
-            if zeroCrossings {
-                for i in 1..<d.count where (d[i - 1] < 0) != (d[i] < 0) { count += 1 }
-                count /= 2
-            } else {
-                for i in 1..<(d.count - 1) where d[i] > d[i - 1] && d[i] >= d[i + 1] && d[i] > 2 { count += 1 }
-            }
+            for i in 1..<d.count where (d[i - 1] < 0) != (d[i] < 0) { count += 1 }
+            count /= 2
             let minutes = rr.reduce(0, +) / 60000
             let r = Double(count) / max(0.1, minutes)
             return (6...30).contains(r) ? r : nil
