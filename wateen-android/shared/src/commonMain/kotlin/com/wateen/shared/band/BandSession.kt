@@ -144,8 +144,8 @@ class BandSession(
         val recentlyOpen = memory.lastUnlocked?.let { now.since(it) < 3 * 86400 } ?: false
         val lock = detector.evaluate(now, FirmwareVersion.parse(status.firmware))
         if (lock is LockDetector.State.Locked) {
-            // A band that gave its history in the last three days most likely has nothing new. The iPhone still
-            // notes it as locked, so its next history wrongly reads as a new WHOOP membership; not copied here.
+            // A band that gave its history in the last three days most likely has nothing new. Noting it as
+            // locked would make its next history look like a new WHOOP membership.
             if (!recentlyOpen) memory.wasLocked = true
             if (status.sync is SyncStatus.Syncing) {
                 if (recentlyOpen) finishSync(offload.totalRecords, now)

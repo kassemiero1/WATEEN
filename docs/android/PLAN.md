@@ -184,7 +184,7 @@ The band proof moves up because everything else depends on it.
 - **Storage:** `files/band/*.sealed`, append-only blocks under AES-256-GCM. The key is locked by the Android Keystore; if it can't be opened nothing is saved or replaced, and the band keeps its data. Uninstalling removes everything; there's no backup on Android yet.
 - **Background:** a `connectedDevice` foreground service with a quiet notice. The companion route in section 6 was not used, because it shows Android's own pairing window instead of the iPhone's look.
 - **Signing key:** new, kept by Mazen, not in the repository. Builds read `WATEEN_KEY_FILE` and `WATEEN_KEY_PASSWORD`. Without the same key a new version can't be installed over the old one.
-- **Found in the iPhone app:** when a band has nothing new for 45 seconds, `tick()` notes it as locked even if it gave history that day. The next history then reads as a new WHOOP membership and switches the iPhone to listening mode. Android skips the note for three days after history came; the iPhone fix waits for Mazen.
+- **Found in the iPhone app:** when a band has nothing new for 45 seconds, `tick()` noted it as locked even if it gave history that day. The next history then read as a new WHOOP membership and switched the iPhone to listening mode. Neither app notes it now within three days of history (iPhone fixed 22 Dec, approved by Mazen).
 - **Device settings, still missing:** device guide, band alerts, membership calendar, exporting and replaying raw files, nights recorded. Not yet compared with an iPhone picture, because the picture run hasn't delivered one.
 - **Next:** the night on Mazen's phone; then the rest of Home.
 

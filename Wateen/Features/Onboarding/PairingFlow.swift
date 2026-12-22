@@ -12,6 +12,7 @@ struct PairingFlow: View {
     var onFinish: () -> Void
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.colorScheme) private var scheme
     @State private var page: Int = {
         #if DEBUG
         if let p = UITestHook.arg("page").flatMap(Int.init) { return p }
@@ -101,6 +102,7 @@ struct PairingFlow: View {
         }
         .background(Color(hex: 0x13171A).ignoresSafeArea())
         .environment(\.colorScheme, .dark)
+        .statusBarHidden(scheme == .light)   // its clock would be black on black
         .task(id: page) { await runRing() }
         .onChange(of: page) {
             if page == Self.pages.count - 1 { band.startScanning() } else if band.phase == .scanning { band.stopScanning() }
