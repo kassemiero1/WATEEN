@@ -6,6 +6,7 @@ import com.wateen.app.band.BandStore
 import com.wateen.app.band.ConnectionLog
 import com.wateen.app.band.Memory
 import com.wateen.app.design.Words
+import com.wateen.app.home.Insights
 import java.io.File
 
 class WateenApp : Application() {
@@ -13,6 +14,7 @@ class WateenApp : Application() {
     val log by lazy { ConnectionLog(File(folder, "connection-log.txt")) }
     val memory by lazy { Memory(getSharedPreferences("band", MODE_PRIVATE)) }
     val store by lazy { BandStore(folder, log::add) }
-    val band by lazy { BandRadio(this, memory, store, log) }
+    val insights by lazy { Insights(store, { memory.listenOnly }, log::add).also { store.onSaved = it::soon } }
+    val band by lazy { insights; BandRadio(this, memory, store, log) }
     val words: Words get() = Words.load(this, resources.configuration.locales[0].language == "ar")
 }

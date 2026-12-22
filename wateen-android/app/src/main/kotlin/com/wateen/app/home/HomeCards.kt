@@ -141,12 +141,18 @@ fun CustomizeButton() = Row(Modifier.height(36.dp).tap {}, Arrangement.spacedBy(
 }
 
 @Composable
-fun Dashboard(items: List<DashItem>, calibrating: Boolean) {
-    if (calibrating) Column(Modifier.padding(top = 6.dp), Arrangement.spacedBy(6.dp)) {
+fun Dashboard(items: List<DashItem>, nightsLeft: Int, stress: StressChart?, days: List<WeekDay>) {
+    if (nightsLeft > 0) Column(Modifier.padding(top = 6.dp), Arrangement.spacedBy(6.dp)) {
         W(tr("Personalization in progress"), 16.0, FontWeight.SemiBold)
         W(tr("As your band calibrates to your body, you'll gain more insight into your trends here."), 15.0, color = Palette.body)
     }
-    Column(Modifier.padding(top = 8.dp), Arrangement.spacedBy(14.dp)) { items.forEach { DashRow(it) } }
+    Column(Modifier.padding(top = 8.dp), Arrangement.spacedBy(14.dp)) {
+        for (item in items) {
+            DashRow(item)
+            // The two charts sit after Calories.
+            if (item.metric == DashMetric.CALORIES) { stress?.let { StressCard(it, nightsLeft) }; if (days.isNotEmpty()) WeekCard(days) }
+        }
+    }
 }
 
 @Composable

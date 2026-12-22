@@ -1,0 +1,107 @@
+package com.wateen.app.home
+
+import com.wateen.app.band.BandStore
+import com.wateen.app.design.Icon
+import com.wateen.app.design.Words
+import com.wateen.shared.band.BandRecord
+import com.wateen.shared.band.MotionState
+import com.wateen.shared.health.*
+import com.wateen.shared.time.Cal
+import com.wateen.shared.time.Moment
+import java.io.File
+import java.security.GeneralSecurityException
+import javax.crypto.KeyGenerator
+import kotlin.math.PI
+import kotlin.math.sin
+import kotlin.random.Random
+import kotlinx.coroutines.Dispatchers
+import org.junit.Assert.*
+import org.junit.Rule
+import org.junit.Test
+import org.junit.rules.TemporaryFolder
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+
+/** Made-up seconds through the real sealed files to what Home shows. */
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [36])
+class HomeFromBandTest {
+    @get:Rule val temp = TemporaryFolder()
+    private val folder by lazy { File(temp.root, "band") }
+    private val master = KeyGenerator.getInstance("AES").apply { init(256) }.generateKey()
+    private val said = mutableListOf<String>()
+    private fun store() = BandStore(folder, { said += it }) { master }
+    private val cal = Cal()
+    private val day0 = cal.startOfDay(Moment(1_792_900_000.0))
+    private fun at(day: Int, hour: Double) = day0 + day * 86400.0 + hour * 3600
+
+    private fun band(from: Moment, to: Moment): List<BandRecord> {
+        val random = Random(3); var steps = 0
+        return generateSequence(from.t) { it + 5 }.takeWhile { it < to.t }.map { t ->
+            val h = (t - day0.t) / 3600 % 24; val asleep = h < 6.5 || h >= 23; val run = h in 17.0..17.7
+            val bpm = (if (asleep) 54.0 else if (run) 150.0 else 78.0) + random.nextDouble(-2.0, 2.0)
+            if (run) steps += 14 else if (!asleep && random.nextInt(4) == 0) steps += 1
+            BandRecord(Moment(t), bpm.toInt(), List(5) { 60000 / bpm + 45 * sin(2 * PI * (t + it) / 4) }, steps, 0, if (asleep) 34.5 else 32.0,
+                if (asleep) MotionState.SLEEP else MotionState.WAKE, if (asleep) 0.004 else if (run) 0.5 else 0.12)
+        }.toList()
+    }
+
+    @Test fun fourNightsFillHome() {
+        val store = store()
+        assertTrue(store.save(band(at(0, 0.0), at(4, 0.0))))
+        val insights = Insights(store, { false }, { said += it }, Dispatchers.Unconfined)
+        for (d in 0..3) insights.compute(at(d, 20.0))
+        val now = at(3, 20.0)
+        val words = Words(false, emptyMap())
+        val s = homeState(insights.today.value, insights.person(now), now, words, cal)
+        assertTrue("sleep ${s.sleep}", s.sleep!! in 50..100)
+        assertTrue("recovery ${s.recovery}", s.recovery!! in 1..99)
+        assertTrue("strain ${s.strain}", s.strain!! in 5.0..21.0)
+        assertEquals(0, s.nightsLeft); assertNotNull(s.target); assertNotNull(s.stress); assertTrue(s.health is HealthCheck.Range)
+        assertEquals("Sleep", s.activities.first().title); assertEquals("6:30 AM", s.activities.first().end)
+        val run = s.activities.single { it.icon == Icon.RUN }
+        assertEquals("Run", run.title); assertEquals("Auto-detected", run.tag)
+        assertEquals(listOf(DashMetric.VO2), s.dashboard.filter { it.value == null }.map { it.metric })
+        assertEquals(listOf(false, false, false, true, true, true, false), s.days.map { it.strain != null })
+        assertTrue(s.stressChart!!.points.size > 300)
+        // The same after the app is closed and opened again, from disk alone.
+        val again = Insights(store(), { false }, { said += it }, Dispatchers.Unconfined).apply { compute(now) }
+        assertEquals(s, homeState(again.today.value, again.person(now), now, words, cal))
+        assertEquals(emptyList<String>(), said)
+
+        insights.eraseAll()
+        assertNull(insights.today.value); assertTrue(store.nights().isEmpty() && store().days().isEmpty() && store().highestSeen == null)
+    }
+
+    @Test fun beforeAnyDataThereAreNoNumbers() {
+        val now = at(0, 9.0)
+        val s = homeState(null, Person(31), now, Words(false, emptyMap()), cal)
+        assertTrue(s.sleep == null && s.recovery == null && s.strain == null && s.dashboard.all { it.value == null }); assertEquals(3, s.nightsLeft)
+    }
+
+    private fun night(day: Int) = SleepNight(at(day, -1.0), at(day, 7.0), listOf(SleepStage.LIGHT, SleepStage.DEEP), 460.0, 0.95, 5.0, 1, mapOf(SleepStage.DEEP to 80.0), 50.0, 54.0, 34.0)
+
+    @Test fun oldNightsMoveAsideAndNoneIsLost() {
+        val s = store(); for (d in 0 until 203) assertTrue(s.save(night(d), cal))
+        assertEquals((3 until 203).map(::night), store().nights())
+        assertTrue(File(folder, "nights-archive.sealed").length() > 0)
+        assertFalse(File(folder, "nights.sealed").readBytes().toString(Charsets.ISO_8859_1).contains("LIGHT"))
+    }
+
+    @Test fun aListThatCantBeOpenedIsNeverSavedOver() {
+        store().save(night(0), cal); val before = File(folder, "nights.sealed").readBytes()
+        val locked = BandStore(folder, { said += it }) { throw GeneralSecurityException("keystore") }
+        assertFalse(locked.save(night(1), cal)); assertTrue(locked.nights().isEmpty())
+        assertArrayEquals(before, File(folder, "nights.sealed").readBytes())
+        assertEquals(listOf(night(0)), store().nights())
+    }
+
+    @Test fun aDamagedListIsCopiedAsideFirst() {
+        store().save(night(0), cal)
+        val file = File(folder, "nights.sealed"); val bad = file.readBytes().also { it[40] = (it[40] + 1).toByte() }; file.writeBytes(bad)
+        val s = store(); assertTrue(s.save(night(1), cal))
+        assertEquals(listOf(night(1)), store().nights())
+        assertArrayEquals(bad, folder.listFiles()!!.single { "damaged" in it.name }.readBytes())
+    }
+}

@@ -4,6 +4,11 @@ import com.wateen.shared.band.BandRecord
 import com.wateen.shared.band.BandVault
 import com.wateen.shared.band.Channel
 import com.wateen.shared.band.RecordCodec
+import com.wateen.shared.health.DayStore
+import com.wateen.shared.health.DaySummary
+import com.wateen.shared.health.SleepNight
+import com.wateen.shared.health.Upsert
+import com.wateen.shared.health.ZoneDay
 import com.wateen.shared.time.Cal
 import com.wateen.shared.time.Moment
 import java.io.File
@@ -14,13 +19,19 @@ import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 import javax.crypto.SecretKey
+import kotlinx.serialization.KSerializer
+import kotlinx.serialization.builtins.serializer
 
 /**
  * The band's data, as on the iPhone (BandStore.swift) but sealed:
  *   records-YYYYMMDD.sealed  decoded seconds (RecordCodec), one block per save
  *   raw-YYYYMMDD.sealed      every received frame: u64 ms, u8 channel, u16 length, bytes
+ *   nights / days / zones / highest.sealed   what was worked out from them, for baselines
+ *   (the newest 200 nights and 400 days; older ones move to nights-archive and days-archive)
  */
-class BandStore(private val folder: File, private val log: (String) -> Unit = {}, private val master: () -> SecretKey = ::keystoreKey) : BandVault {
+class BandStore(private val folder: File, private val log: (String) -> Unit = {}, private val master: () -> SecretKey = ::keystoreKey) : BandVault, DayStore {
+    /** Told after records are saved. */
+    @Volatile var onSaved: () -> Unit = {}
     private var key: SecretKey? = null
     private var raw = java.io.ByteArrayOutputStream()
 
@@ -34,9 +45,10 @@ class BandStore(private val folder: File, private val log: (String) -> Unit = {}
     @Synchronized override fun save(records: List<BandRecord>): Boolean = attempt("records") {
         val cal = Cal()
         for ((day, list) in records.groupBy { cal.startOfDay(it.time) }) file("records", day).append(RecordCodec.encode(list))
+        onSaved()
     }
 
-    fun records(from: Moment, to: Moment): List<BandRecord> {
+    override fun records(from: Moment, to: Moment): List<BandRecord> {
         val cal = Cal()
         val files = synchronized(this) {
             if (!File(folder, "key.bin").exists()) return emptyList()
@@ -44,6 +56,37 @@ class BandStore(private val folder: File, private val log: (String) -> Unit = {}
             generateSequence(cal.startOfDay(from)) { cal.startOfDay(it, 1) }.takeWhile { it <= to }.map { file("records", it) }.toList()
         }
         return RecordCodec.merge(files.flatMap { it.blocks() }.flatMap(RecordCodec::decode).filter { it.time >= from && it.time <= to })
+    }
+
+    override fun stamp(from: Moment, to: Moment): String {
+        val cal = Cal()
+        return generateSequence(cal.startOfDay(from)) { cal.startOfDay(it, 1) }.takeWhile { it <= to }.joinToString(",") { File(folder, name("records", it)).length().toString() }
+    }
+
+    private fun <T> list(name: String, type: KSerializer<T>) = SealedList(File(folder, "$name.sealed"), type, { synchronized(this) { key() } }, log)
+    private val nights = list("nights", SleepNight.serializer())
+    private val oldNights = list("nights-archive", SleepNight.serializer())
+    private val days = list("days", DaySummary.serializer())
+    private val oldDays = list("days-archive", DaySummary.serializer())
+    private val zones = list("zones", ZoneDay.serializer())
+    private val highest = list("highest", Double.serializer())
+
+    override fun nights() = nights.read()
+    override fun days() = days.read()
+    override fun zones() = zones.read()
+    override fun save(night: SleepNight, cal: Cal) = nights.change { all -> Upsert.night(all, night, cal)?.let { archive(it, 200, oldNights) { a, b -> a.inBed < b.outOfBed && b.inBed < a.outOfBed } } }
+    override fun save(day: DaySummary, cal: Cal) = days.change { all -> archive(Upsert.day(all, day, cal), 400, oldDays) { a, b -> cal.sameDay(a.day, b.day) } }
+    override fun save(zones: ZoneDay, cal: Cal) = this.zones.change { Upsert.zones(it, zones, cal) }
+    /** The highest heart rate seen, held for 2 minutes. */
+    var highestSeen: Double?
+        get() = highest.read().lastOrNull()
+        set(v) { highest.change { listOfNotNull(v) } }
+
+    /** Moves what's past the newest [keep] to the archive; if that can't be saved now, everything stays. */
+    private fun <T> archive(all: List<T>, keep: Int, to: SealedList<T>, same: (T, T) -> Boolean): List<T> {
+        if (all.size <= keep) return all
+        val old = all.dropLast(keep)
+        return if (to.change { kept -> kept.filter { k -> old.none { same(k, it) } } + old }) all.takeLast(keep) else all
     }
 
     @Synchronized override fun logRaw(bytes: ByteArray, channel: Channel, at: Moment) {
@@ -63,8 +106,11 @@ class BandStore(private val folder: File, private val log: (String) -> Unit = {}
     @get:Synchronized val bytes: Long get() = folder.listFiles().orEmpty().sumOf { it.length() }
 
     /** Only when asked. The key stays. */
-    @Synchronized fun eraseAll() {
-        raw = java.io.ByteArrayOutputStream()
-        folder.listFiles().orEmpty().filter { it.name.endsWith(".sealed") }.forEach { it.delete() }
+    fun eraseAll() {
+        synchronized(this) {
+            raw = java.io.ByteArrayOutputStream()
+            folder.listFiles().orEmpty().filter { it.name.endsWith(".sealed") || it.name.endsWith(".tmp") }.forEach { it.delete() }
+        }
+        listOf(nights, oldNights, days, oldDays, zones, highest).forEach { it.forget() }
     }
 }

@@ -1,0 +1,68 @@
+package com.wateen.shared.health
+
+import com.wateen.shared.time.Cal
+import com.wateen.shared.time.Moment
+
+/** One night's sleep need: baseline, the day before's strain, the debt carried in, less naps. Port of NightNeed.swift. */
+data class NightNeed(val base: Double, val strain: Double, val debt: Double, val nap: Double, val total: Double) {
+    companion object {
+        /** A nap lowers the need by its whole length. */
+        fun lessNap(need: Double, napMinutes: Double): Double = maxOf(SleepDebt.MIN_NEED_HOURS, need - maxOf(0.0, napMinutes) / 60)
+
+        fun of(night: SleepNight, nights: List<SleepNight>, base: Double, strainOfDay: (Moment) -> Double?, naps: NapFinder, cal: Cal): NightNeed {
+            val earlier = nights.filter { it.outOfBed <= night.inBed && !cal.sameDay(it.outOfBed, night.outOfBed) }.sortedBy { it.outOfBed.t }
+            // A long sleep close to a longer one is a nap (MainSleep).
+            val split = MainSleep.split(earlier + night)
+            val before = split.mains.filter { it != night }
+            val napped = split.naps.filter { it != night }
+            // Debt counts only when the last sleep ended within 30 hours.
+            val recent = earlier.lastOrNull()?.let { night.inBed.since(it.outOfBed) < 30 * 3600 } ?: false
+            val previous = if (recent) before.lastOrNull() else null
+            val chain = if (previous == null) emptyList() else before
+            val chainNaps = if (previous == null) emptyList() else naps.chain(before, napped)
+            val strain = strainOfDay(cal.startOfDay(night.outOfBed, -1))
+            // After the night before (half an hour on, so its tail isn't read as a nap) until bed.
+            val from = (previous?.outOfBed ?: (night.inBed - 16 * 3600.0)) + 1800.0
+            val nap = naps.between(from, night.inBed, napped).sumOf { it.minutes }
+            val parts = SleepNeed.parts(base, strain, chain, chainNaps, cal, strainOfDay)
+            val raw = SleepNeed.hours(base, strain, chain, chainNaps, cal, strainOfDay)
+            val total = lessNap(raw, nap)
+            return NightNeed(base, parts.strain, parts.debt, maxOf(0.0, raw - total), total)
+        }
+    }
+}
+
+/** Naps in any stretch of the saved records. A day takes a while to read, so each answer is kept until its records change. */
+class NapFinder(private val store: DayStore) {
+    private val found = LinkedHashMap<String, List<Nap>>()
+
+    private fun detect(from: Moment, to: Moment): List<Nap> {
+        val key = "${from.t}-${to.t}|" + store.stamp(from, to)
+        return found[key] ?: NapDetector.all(Epoch.build(store.records(from, to))).also {
+            if (found.size > 64) found.clear()
+            found[key] = it
+        }
+    }
+
+    /** The saved [sleeps] that count as naps, and what the detector finds around them. */
+    fun between(from: Moment, to: Moment, sleeps: List<SleepNight>): List<Nap> {
+        val out = mutableListOf<Nap>()
+        var start = from
+        for (s in sleeps.sortedBy { it.inBed.t }) if (s.inBed >= from - 1800.0 && s.outOfBed <= to) {
+            if (start < s.inBed) out += detect(start, s.inBed)
+            out += s.asNap
+            start = s.outOfBed + 1800.0
+        }
+        if (start < to) out += detect(start, to)
+        return out
+    }
+
+    /** Naps before each of the last 4 nights, for the debt chain. */
+    fun chain(nights: List<SleepNight>, sleeps: List<SleepNight>): List<Nap> {
+        val sorted = nights.sortedBy { it.outOfBed.t }
+        return sorted.indices.toList().takeLast(4).flatMap { i ->
+            val from = (if (i > 0) sorted[i - 1].outOfBed else sorted[i].inBed - 16 * 3600.0) + 1800.0
+            between(from, sorted[i].inBed, sleeps)
+        }
+    }
+}

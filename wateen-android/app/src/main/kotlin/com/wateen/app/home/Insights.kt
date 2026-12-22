@@ -1,0 +1,66 @@
+package com.wateen.app.home
+
+import android.os.SystemClock
+import com.wateen.app.band.BandStore
+import com.wateen.shared.health.NapFinder
+import com.wateen.shared.health.Person
+import com.wateen.shared.health.Today
+import com.wateen.shared.time.Cal
+import com.wateen.shared.time.Moment
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
+import kotlinx.datetime.toLocalDateTime
+import kotlin.time.Instant
+
+/** Works today out again when the band's data changes, one at a time (BandInsights.swift). */
+class Insights(private val store: BandStore, private val listening: () -> Boolean, private val log: (String) -> Unit, on: CoroutineDispatcher = Dispatchers.Default) {
+    private val current = MutableStateFlow<Today?>(null)
+    val today: StateFlow<Today?> = current
+    /** The app is on screen. */
+    @Volatile var active = false
+        set(v) { field = v; if (v) refresh() }
+
+    private val asked = Channel<Unit>(Channel.CONFLATED)
+    private val hurry = Channel<Unit>(Channel.CONFLATED)
+    private val naps = NapFinder(store)
+
+    init {
+        CoroutineScope(SupervisorJob() + on).launch {
+            var last = -GAP_BACKGROUND
+            for (x in asked) {
+                // New data comes in bursts: one pass every few seconds, and rarely while nobody is looking.
+                val gap = if (!active) GAP_BACKGROUND else if (listening()) GAP_LISTENING else GAP
+                val wait = last + gap - SystemClock.elapsedRealtime()
+                if (wait > 0) withTimeoutOrNull(wait) { hurry.receive() }
+                hurry.tryReceive()
+                last = SystemClock.elapsedRealtime()
+                try { compute(Moment.now()) } catch (e: Exception) { log("today couldn't be worked out: ${e.javaClass.simpleName}") }
+            }
+        }
+    }
+
+    /** After new band data. */
+    fun soon() { asked.trySend(Unit) }
+    fun refresh() { hurry.trySend(Unit); asked.trySend(Unit) }
+
+    /** The iPhone's starting values (born 1995, 75 kg, 175 cm, 8 hours) until Android has a profile. */
+    fun person(now: Moment) = Person(Instant.fromEpochSeconds(now.t.toLong()).toLocalDateTime(Cal().zone).year - 1995, highestSeen = store.highestSeen)
+
+    @Synchronized fun compute(now: Moment) {
+        val t = Today.of(store, naps, person(now), now, Cal())
+        if (t.highestSeen != store.highestSeen) store.highestSeen = t.highestSeen
+        current.value = t
+    }
+
+    /** Waits for a pass that is running, so it can't save what was just erased. */
+    @Synchronized fun eraseAll() { store.eraseAll(); current.value = null }
+
+    private companion object { const val GAP = 5_000L; const val GAP_LISTENING = 30_000L; const val GAP_BACKGROUND = 600_000L }
+}

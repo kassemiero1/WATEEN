@@ -38,9 +38,9 @@ class PicturesTest(private val arabic: Boolean, private val dark: Boolean) {
     @Test fun home() = picture("home") { w -> HomeScreen(homeState(w)) }
 
     /** The whole page at once, and as it is before the first night. */
-    @Test @Config(qualifiers = "w402dp-h2100dp-480dpi") fun homeWhole() = picture("home-whole") { w -> HomeScreen(homeState(w)) }
-    @Test @Config(qualifiers = "w402dp-h2100dp-480dpi") fun homeNew() = picture("home-new") { w ->
-        HomeScreen(HomeState("و", null, 0, 95, true, null, null, null, null, null, null, emptyList(), Tonight("10:45", "07:00"), week(Moment(1_798_000_000.0), w.arabic), DashMetric.entries.map { DashItem(it) }, 3))
+    @Test @Config(qualifiers = "w402dp-h2700dp-480dpi") fun homeWhole() = picture("home-whole") { w -> HomeScreen(homeState(w)) }
+    @Test @Config(qualifiers = "w402dp-h2700dp-480dpi") fun homeNew() = picture("home-new") { w ->
+        HomeScreen(HomeState("و", null, 0, 95, true, null, null, null, null, null, null, emptyList(), Tonight("10:45", "07:00"), week(Moment(1_798_000_000.0), w.arabic), DashMetric.entries.map { DashItem(it) }, 3, stressChart = StressChart(emptyList(), Moment(0.0)), days = listOf(WeekDay("", "", null, null, true))))
     }
 
     private fun homeState(w: Words): HomeState {
@@ -50,7 +50,26 @@ class PicturesTest(private val arabic: Boolean, private val dark: Boolean) {
             ActivityRow(Icon.ARMCHAIR, "1:17", w.tr("Nap"), time("3:46", true), time("5:09", true))), Tonight("11:57", "07:00"), week(Moment(1_797_930_000.0), arabic), listOf(
             DashItem(DashMetric.HRV, "49", "46", Trend.UP, true), DashItem(DashMetric.RESTING_HR, "57", "58"), DashItem(DashMetric.STEPS, null, "9,452"),
             DashItem(DashMetric.ZONES_LOW, "0:22", "0:22"), DashItem(DashMetric.ZONES_HIGH, "0:30", "0:30"), DashItem(DashMetric.STRENGTH, "0:00", "0:00"),
-            DashItem(DashMetric.VO2), DashItem(DashMetric.CALORIES, "2,263", "1,970", Trend.UP)))
+            DashItem(DashMetric.VO2), DashItem(DashMetric.CALORIES, "2,263", "1,970", Trend.UP), DashItem(DashMetric.SLEEP_DEBT, "1:24", "0:12", Trend.UP, false)),
+            stressChart = stress(), days = listOf(81 to 11.3, 87 to 11.3, 67 to 10.8, 66 to 8.3, 53 to 12.1, 82 to 12.2, 82 to null).mapIndexed { i, (r, s) ->
+                val day = Moment(1_797_930_000.0) + (i - 6) * 86400.0; WeekDay(weekday(day, arabic, true), dayNumber(day), s, r, i == 6) })
+    }
+
+    private fun stress(): StressChart {
+        val start = 1_797_915_600.0
+        return StressChart((0 until 1140).map { i ->
+            val v = if (i % 130 in 20..30) 2.9 else if (i < 1000) 1.7 + 0.15 * kotlin.math.sin(i / 7.0) else 0.6 + 0.4 * kotlin.math.sin(i / 20.0)
+            com.wateen.shared.health.StressPoint(Moment(start + i * 60), v, false)
+        }, Moment(start + 1140 * 60))
+    }
+
+    /** Scrolled past the rings: they stay at the top, small. The iPhone's "todayWhoop" page 4. */
+    @Test fun homeScrolled() = picture("home-scrolled") { w -> HomeScreen(homeState(w), androidx.compose.foundation.ScrollState(4278)) }
+
+    @Test fun homeActivities() = picture("home-activities") { w ->
+        fun row(i: Icon, name: String) = ActivityRow(i, "11.4", w.tr(name), "4:03 PM", "4:53 PM", Palette.activity, w.tr("Auto-detected"))
+        HomeScreen(homeState(w).copy(health = com.wateen.shared.health.HealthCheck.Flag("Very elevated", com.wateen.shared.health.Vital.Kind.SKIN_TEMP, 1, true), overMidnight = true,
+            activities = listOf(ActivityRow(Icon.PERSON, "11.4", w.tr("Activity"), "4:03 PM", "4:53 PM", Palette.activity), row(Icon.WALK, "Walk"), row(Icon.RUN, "Run"), row(Icon.HIKE, "Hiking"))), androidx.compose.foundation.ScrollState(500))
     }
 
     private fun device(state: BandState, night: Coverage? = null, ask: Boolean = false) = DeviceInfo(state, null, ask, "", night)

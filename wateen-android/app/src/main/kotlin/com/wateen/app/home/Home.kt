@@ -1,5 +1,10 @@
 package com.wateen.app.home
 
+import androidx.compose.animation.core.EaseOut
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.snap
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -20,10 +25,18 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.onPlaced
+import androidx.compose.ui.layout.positionInParent
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -31,12 +44,12 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.wateen.app.design.*
-import com.wateen.shared.health.StressMonitor
+import com.wateen.shared.health.HealthCheck
 import java.util.Locale
 
 // The iPhone's Home (TodayView.swift), section by section, with its sizes.
 
-data class ActivityRow(val icon: Icon, val value: String, val title: String, val start: String, val end: String, val tint: Tone = Palette.sleep)
+data class ActivityRow(val icon: Icon, val value: String, val title: String, val start: String, val end: String, val tint: Tone = Palette.sleep, val tag: String? = null)
 
 /** What Home shows. Null means there's no reading, never a zero. */
 data class HomeState(
@@ -46,18 +59,23 @@ data class HomeState(
     val tonight: Tonight? = null, val week: List<JournalDay> = emptyList(), val dashboard: List<DashItem> = emptyList(),
     /** Nights still needed before Recovery is personal; 0 once ready. */
     val nightsLeft: Int = 0,
+    val health: HealthCheck? = null,
+    val stressChart: StressChart? = null, val days: List<WeekDay> = emptyList(),
+    /** The day began before midnight and is still going. */
+    val overMidnight: Boolean = false,
 )
 
 @Composable
-fun HomeScreen(s: HomeState, openBand: () -> Unit = {}) = Page {
-    Column(Modifier.verticalScroll(rememberScrollState()).belowStatusBar().padding(horizontal = 16.dp).padding(bottom = 24.dp)) {
+fun HomeScreen(s: HomeState, scroll: ScrollState = rememberScrollState(), openBand: () -> Unit = {}) = Page {
+    var ringsEnd by remember { mutableIntStateOf(Int.MAX_VALUE) }
+    val pinned by remember { derivedStateOf { scroll.value > ringsEnd } }
+    Column(Modifier.verticalScroll(scroll).belowStatusBar().padding(horizontal = 16.dp).padding(bottom = 24.dp)) {
         TopBar(s, openBand)
         Wordmark(Modifier.padding(top = 26.dp))
-        Rings(s, Modifier.padding(top = 22.dp))
+        Rings(s, Modifier.onPlaced { ringsEnd = (it.positionInParent().y + it.size.height).toInt() }.padding(top = 22.dp))
         Row(Modifier.padding(top = 27.dp), Arrangement.spacedBy(12.dp)) {
             HalfCard(tr("Health monitor")) {
-                NoReading()
-                W(tr("Calibrating"), 12.5, color = Palette.text2)
+                HealthReading(s)
             }
             HalfCard(tr("Stress monitor")) { StressReading(s) }
         }
@@ -76,9 +94,11 @@ fun HomeScreen(s: HomeState, openBand: () -> Unit = {}) = Page {
         }
         if (s.dashboard.isNotEmpty()) {
             SectionTitle(tr("My Dashboard"), Modifier.padding(top = 26.dp)) { CustomizeButton() }
-            Dashboard(s.dashboard, s.nightsLeft > 0)
+            Dashboard(s.dashboard, s.nightsLeft, s.stressChart, s.days)
         }
     }
+    val fade by animateFloatAsState(if (pinned) 1f else 0f, if (LocalStill.current) snap() else tween(180, easing = EaseOut), label = "rings")
+    if (fade > 0) PinnedRings(s, Modifier.alpha(fade))
 }
 
 private val pagerFill = Tone(0xE6E9EB, 0x31383D)
@@ -156,6 +176,24 @@ private fun RowScope.Ring(title: String, dial: @Composable () -> Unit) {
     }
 }
 
+/** Small rings that stay at the top once the big ones scroll away. */
+@Composable
+private fun PinnedRings(s: HomeState, modifier: Modifier) {
+    val top = Palette.pageTop.now
+    Row(modifier.fillMaxWidth().background(Brush.verticalGradient(0f to top, 0.78f to top, 1f to top.copy(alpha = 0f))).belowStatusBar().padding(start = 16.dp, end = 40.dp, bottom = 28.dp)) {
+        PinnedRing(tr("Sleep"), s.sleep?.let { it / 100.0 }, Palette.sleep)
+        PinnedRing(tr("Recovery"), s.recovery?.let { it / 100.0 }, s.recovery?.let(Palette::recovery) ?: Palette.recoveryHigh)
+        PinnedRing(tr("Strain"), s.strain?.let { it / 21 }, Palette.activity)
+    }
+}
+
+@Composable
+private fun RowScope.PinnedRing(title: String, progress: Double?, color: Tone) =
+    Row(Modifier.weight(1f).height(40.dp).tap(tr("Opens %@", title)) {}, Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally), Alignment.CenterVertically) {
+        Dial(progress, color, 24.dp, 2.5.dp)
+        Caps(title, 11.0, lines = 1)
+    }
+
 /** Half of the row under the rings: a heading, then one line at the bottom. */
 @Composable
 private fun RowScope.HalfCard(title: String, content: @Composable RowScope.() -> Unit) =
@@ -174,13 +212,25 @@ private val quiet = Tone(0xE2E5E8, 0x45494D)
 private fun NoReading() = Box(Modifier.size(24.dp).background(quiet.now, RoundedCornerShape(6.dp)), Alignment.Center) { Box(Modifier.size(7.dp).background(Palette.text2.now, CircleShape)) }
 
 @Composable
+private fun HealthReading(s: HomeState) {
+    val ok = (s.health as? HealthCheck.Range)?.let { it.inRange == it.total } ?: false
+    val (word, detail) = when (val h = s.health) {
+        null -> { NoReading(); return W(tr(if (s.nightsLeft == 0) "No night yet" else "Calibrating"), 12.5, color = Palette.text2) }
+        is HealthCheck.Flag -> tr(h.word) to tr(h.kind.title).let { if (h.more > 0) tr("%@ +%lld", it, h.more) else it }
+        is HealthCheck.Range -> tr(if (ok) "Within range" else "Outside range") to tr("%lld/%lld Metrics", h.inRange, h.total)
+    }
+    val tone = if (ok) Palette.recoveryHigh else if ((s.health as? HealthCheck.Flag)?.severe == true) Palette.alert else Palette.caution
+    Box(Modifier.size(24.dp).background(tone.now.copy(alpha = 0.18f), RoundedCornerShape(6.dp)), Alignment.Center) { Glyph(if (ok) Icon.CHECK else Icon.ALERT, 13.dp, tone, 2.4.dp) }
+    Column {
+        Caps(word, 10.5, tone, lines = 1, shrinkTo = 0.8)
+        W(detail, 12.5, lines = 1, shrinkTo = 0.8)
+    }
+}
+
+@Composable
 private fun StressReading(s: HomeState) {
     if (s.stress == null) { NoReading(); return W(tr("No reading yet"), 12.5, color = Palette.text2) }
-    val (word, tone) = when (StressMonitor.level(s.stress)) {
-        StressMonitor.Level.LOW -> "Low" to Tone(0x4F86C6, 0x6FA8DC)
-        StressMonitor.Level.MEDIUM -> "Medium" to Tone(0x1E9E5A, 0x6EEDA5)
-        StressMonitor.Level.HIGH -> "High" to Tone(0xD9821E, 0xF5A73B)
-    }
+    val (word, tone) = stressLook(s.stress)
     Box(Modifier.size(24.dp).background(tone.now.copy(alpha = 0.18f), RoundedCornerShape(6.dp)), Alignment.Center) { W(one(s.stress), 14.0, FontWeight.Bold, tone, face = Face.NUMBER, lines = 1) }
     Column {
         Caps(tr(word), 10.5, tone)
@@ -213,7 +263,7 @@ private val buttonFill = Tone(0xE4E7E9, 0x3E4143)
 private fun Activities(s: HomeState, modifier: Modifier) =
     Column(modifier.fillMaxWidth().card().padding(start = 12.dp, end = 12.dp, top = 14.dp, bottom = 16.dp), Arrangement.spacedBy(12.dp)) {
         Row(Modifier.fillMaxWidth().padding(start = 4.dp, end = 4.dp, top = 2.dp), Arrangement.SpaceBetween, Alignment.CenterVertically) {
-            Caps(tr("Today's activities"), 11.3)
+            Caps(tr(if (s.overMidnight) "Activities" else "Today's activities"), 11.3)
             Box(Modifier.size(30.dp, 16.dp).tap(tr("Strain")) {}, Alignment.Center) { Glyph(Icon.EXPAND, 19.dp, weight = 1.3.dp, modifier = Modifier.offset(y = (-1).dp)) }
         }
         s.activities.forEach { Activity(it) }
@@ -234,7 +284,10 @@ private fun Activity(a: ActivityRow) =
             Glyph(a.icon, 19.dp, Tone(Color.White, Color.White))
             W(a.value, 17.0, FontWeight.Bold, face = Face.NUMBER, tint = Color.White)
         }
-        Caps(a.title, 12.0, modifier = Modifier.padding(start = 16.dp).weight(1f))
+        Column(Modifier.padding(start = 16.dp).weight(1f), Arrangement.spacedBy(2.dp)) {
+            Caps(a.title, 12.0, lines = 1)
+            a.tag?.let { Caps(it, 9.5, Palette.brand, lines = 1) }
+        }
         W(a.start + "\n" + a.end, 12.0, FontWeight.SemiBold, Palette.text2, face = Face.NUMBER, align = TextAlign.End, lineSpacing = 4.0)
         Box(Modifier.padding(start = 8.dp).size(2.dp, 27.dp).background(a.tint.now, CircleShape))
     }
@@ -246,4 +299,4 @@ fun HomeButton(icon: Icon, title: String, modifier: Modifier) =
         Caps(title, 11.0, lines = 1)
     }
 
-private fun one(v: Double) = String.format(Locale.ROOT, "%.1f", v)
+internal fun one(v: Double) = String.format(Locale.ROOT, "%.1f", v)

@@ -24,5 +24,9 @@ fun dateTimeText(m: Moment, arabic: Boolean): String =
 
 /** A clock time without AM or PM, as Tonight's sleep shows it: 11:57, 07:00. */
 fun shortTime(m: Moment): String = SimpleDateFormat("hh:mm", locale(false)).format(Date((m.t * 1000).toLong()))
+/** An hour under a chart: 12 PM / 12 م. */
+fun hour(m: Moment, arabic: Boolean): String = clean(SimpleDateFormat("h a", locale(arabic)).format(Date((m.t * 1000).toLong())))
 /** Weekday name, short (SUN) or in full (Sunday). Arabic has no short form that reads well, so it stays whole, as on the iPhone. */
 fun weekday(m: Moment, arabic: Boolean, short: Boolean): String = SimpleDateFormat(if (short) "EEE" else "EEEE", locale(arabic)).format(Date((m.t * 1000).toLong()))
+/** The day of the month: 22. */
+fun dayNumber(m: Moment): String = SimpleDateFormat("d", locale(false)).format(Date((m.t * 1000).toLong()))

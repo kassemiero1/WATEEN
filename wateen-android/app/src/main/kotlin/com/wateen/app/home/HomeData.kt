@@ -6,12 +6,25 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import com.wateen.app.design.Icon
+import com.wateen.app.design.Palette
+import com.wateen.app.design.Words
+import com.wateen.app.design.dayNumber
 import com.wateen.app.design.shortTime
+import com.wateen.app.design.timeText
 import com.wateen.app.design.weekday
+import com.wateen.shared.health.Compared
+import com.wateen.shared.health.DashboardValues
+import com.wateen.shared.health.DetectedWorkout
+import com.wateen.shared.health.Person
+import com.wateen.shared.health.StrainPlanner
+import com.wateen.shared.health.Today
 import com.wateen.shared.intake.CaffeineModel
 import com.wateen.shared.intake.SleepPlan
 import com.wateen.shared.time.Cal
 import com.wateen.shared.time.Moment
+import com.wateen.shared.time.roundedInt
+import java.util.Locale
 import kotlinx.coroutines.delay
 
 /** The time, moving on once a minute while Home is open. */
@@ -30,4 +43,58 @@ fun week(now: Moment, arabic: Boolean, cal: Cal = Cal()): List<JournalDay> {
     val today = cal.startOfDay(now)
     val sunday = cal.addingDays(today, 1 - cal.weekday(today))
     return (0..6).map { cal.addingDays(sunday, it) }.map { JournalDay(weekday(it, arabic, true), weekday(it, arabic, false), false, it == today) }
+}
+
+/** Minutes as WHOOP writes them: 7:43. */
+private fun clock(minutes: Double): String = maxOf(0, minutes.roundedInt()).let { "${it / 60}:${"%02d".format(Locale.ROOT, it % 60)}" }
+
+/** Only what the steps make plain (WorkoutTypeGuess.swift); anything else is "Activity". */
+internal fun kind(w: DetectedWorkout): Pair<Icon, String> {
+    val pace = w.stepsPerMinute ?: 0.0
+    return when {
+        pace >= 140 -> Icon.RUN to if (w.minutes < 15 && w.maxHR - w.avgHR > 30) "Sprints" else "Run"
+        pace >= 80 -> if (w.minutes >= 75) Icon.HIKE to "Hiking" else Icon.WALK to "Walk"
+        else -> Icon.PERSON to "Activity"
+    }
+}
+
+/** Home from the band's data. The battery and connection come from the band itself. */
+fun homeState(t: Today?, person: Person, now: Moment, words: Words, cal: Cal = Cal()): HomeState {
+    fun time(m: Moment) = timeText(m, words.arabic)
+    val empty = HomeState("و", null, 0, null, false, null, null, null, null, null, null, emptyList(), tonight(now), week(now, words.arabic, cal))
+    if (t == null) return empty.copy(dashboard = DashMetric.entries.map { DashItem(it) }, nightsLeft = 3)
+
+    val night = t.night?.let { ActivityRow(Icon.MOON, clock(it.asleepMinutes), words.tr("Sleep"), time(it.inBed), time(it.outOfBed)) }
+    val rest = listOfNotNull(t.nap?.let { it.start to ActivityRow(Icon.ARMCHAIR, clock(it.minutes), words.tr("Nap"), time(it.start), time(it.end)) }) +
+        t.workouts.map { w -> val (icon, name) = kind(w); w.start to ActivityRow(icon, one(w.strain), words.tr(name), time(w.start), time(w.end), Palette.activity, words.tr("Auto-detected")) }
+    val stress = t.stress?.latest
+
+    val d = DashboardValues(t, person, now, cal)
+    fun item(m: DashMetric, c: Compared, text: (Double) -> String) =
+        DashItem(m, c.value?.let(text), c.usual?.let(text), if (c.direction > 0) Trend.UP else if (c.direction < 0) Trend.DOWN else Trend.FLAT, c.good)
+    fun whole(v: Double) = "${v.roundedInt()}"
+    fun grouped(v: Double) = "%,d".format(Locale.ROOT, v.roundedInt())
+    val rows = DashMetric.entries.map { m -> when (m) {
+        DashMetric.HRV -> item(m, d.hrv, ::whole)
+        DashMetric.RESTING_HR -> item(m, d.restingHR, ::whole)
+        DashMetric.STEPS -> item(m, d.steps, ::grouped)
+        DashMetric.ZONES_LOW -> item(m, d.zonesLow, ::clock)
+        DashMetric.ZONES_HIGH -> item(m, d.zonesHigh, ::clock)
+        DashMetric.STRENGTH -> DashItem(m, "0:00", "0:00")   // nothing can be logged on Android yet
+        DashMetric.VO2 -> DashItem(m)
+        DashMetric.CALORIES -> item(m, d.calories, ::grouped)
+        DashMetric.SLEEP_DEBT -> item(m, d.sleepDebt, ::clock)
+    } }
+    val today = cal.startOfDay(now)
+    val days = (6 downTo 0).map { back ->
+        val day = cal.startOfDay(today, -back)
+        val saved = t.days.firstOrNull { cal.sameDay(it.day, day) }
+        // Today's strain is still growing, so only its recovery is drawn.
+        WeekDay(weekday(day, words.arabic, true), dayNumber(day), if (back == 0) null else saved?.strain, if (back == 0) t.recovery?.score else saved?.recovery, back == 0)
+    }
+    return empty.copy(
+        sleep = t.sleepPercent, recovery = t.recovery?.score, strain = t.strain?.strain, target = t.recovery?.let { StrainPlanner.target(it.score) },
+        stress = stress?.value, stressTime = stress?.let { time(it.readAt(now)) }, activities = listOfNotNull(night) + rest.sortedBy { it.first.t }.map { it.second },
+        dashboard = rows, nightsLeft = t.nightsLeft, health = t.health, stressChart = StressChart(t.stress?.points.orEmpty(), now), days = days,
+        overMidnight = !cal.sameDay(t.day.label, now))
 }

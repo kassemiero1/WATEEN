@@ -50,7 +50,8 @@ class MainActivity : ComponentActivity() {
         if (savedInstanceState == null) wateen.band.resume()
     }
 
-    override fun onStart() { super.onStart(); wateen.band.check() }
+    override fun onStart() { super.onStart(); wateen.band.check(); wateen.insights.active = true }
+    override fun onStop() { super.onStop(); wateen.insights.active = false }
 
     @Composable
     private fun App(words: Words) {
@@ -63,8 +64,11 @@ class MainActivity : ComponentActivity() {
         }
         if (!device) {
             val now = everyMinute()
-            HomeScreen(HomeState("و", null, 0, state.band.battery?.roundedInt(), state.phase == Phase.Connected, null, null, null, null, null, null, emptyList(),
-                tonight(now), week(now, words.arabic), DashMetric.entries.map { DashItem(it) }, 3)) { device = true }
+            val today by wateen.insights.today.collectAsState()
+            // Left open: worked out again at least every 10 minutes.
+            LaunchedEffect(now) { if (today.let { it == null || now.since(it.at) > 600 }) wateen.insights.refresh() }
+            val home = remember(today, now, words.arabic) { homeState(today, wateen.insights.person(now), now, words) }
+            HomeScreen(home.copy(battery = state.band.battery?.roundedInt(), connected = state.phase == Phase.Connected)) { device = true }
             return
         }
         var name by remember { mutableStateOf(wateen.memory.bandName) }
@@ -90,7 +94,7 @@ class MainActivity : ComponentActivity() {
             sync = band::sync,
             listenOnly = band::listenOnly,
             forget = band::forget,
-            erase = { Thread { wateen.store.eraseAll(); runOnUiThread { changes++ } }.start() },
+            erase = { Thread { wateen.insights.eraseAll(); runOnUiThread { changes++ } }.start() },
             rename = { name = it.ifEmpty { null }; wateen.memory.bandName = name },
             shareLog = { startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, wateen.log.text().takeLast(60_000)), null)) },
             answerMembership = { band.listenOnly(it); wateen.memory.membershipAsked = true; asked = true },

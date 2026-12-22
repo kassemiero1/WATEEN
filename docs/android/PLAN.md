@@ -187,8 +187,13 @@ The band proof moves up because everything else depends on it.
 - **Found in the iPhone app:** when a band has nothing new for 45 seconds, `tick()` noted it as locked even if it gave history that day. The next history then read as a new WHOOP membership and switched the iPhone to listening mode. Neither app notes it now within three days of history (iPhone fixed 22 Dec, approved by Mazen).
 - **Device settings, still missing:** device guide, band alerts, membership calendar, exporting and replaying raw files, nights recorded. Not yet compared with an iPhone picture, because the picture run hasn't delivered one.
 - **Home, part 2:** Tonight's sleep, My Journal, Looking Ahead and the My Dashboard rows are drawn, and compared with the iPhone's English light pictures; Arabic and dark were checked by eye only. On a phone the rows stay empty until scores are worked out on it. Tonight's sleep uses the starting settings (wake 7:00, 8 hours). The buttons don't open anything yet.
-- **Home, still missing:** scores from band data, the two dashboard charts, More from Wateen, the pinned small rings, earlier days, pull to refresh, daily insights, the dock.
-- **Next:** the night on Mazen's phone; scores on Home from the band's records.
+- **Home, scores from the band:** the day is worked out on the phone from the band's records: sleep, recovery, strain, stress, health, activities and the dashboard. Nights and days are saved encrypted. A list that can't be opened is never saved over, and a damaged one is copied aside first. The Stress and Strain & recovery charts and the pinned small rings are drawn and compared with the iPhone's English light picture; Arabic and dark were checked by eye only.
+- **Not checked against the iPhone automatically:** the step that puts the day together (`Today.kt`). On the iPhone it sits in the app, not in WateenCore, so there is no fixture for it. It is tested on made-up days; the single calculations it calls are the ones already matched. No real band has fed it yet.
+- **Assumed until Android has setup:** born 1995, not a woman, 75 kg, 175 cm, 8 hours of sleep (the iPhone's starting values). Strain, calories and heart rate zones depend on these.
+- **Known difference:** Android files zone minutes under the Wateen day. The iPhone uses the calendar date, which can count minutes twice when awake past midnight.
+- **Found in the iPhone app, not changed:** the usual value under Sleep debt is last night's debt divided by 7, not an average of the week (`SleepDebt.hours` ignores `count`). Android copies it until Mazen decides.
+- **Home, still missing:** More from Wateen, earlier days, pull to refresh, daily insights, Get started and missed-night cards, the dock.
+- **Next:** the night on Mazen's phone; the rest of Home; then setup.
 
 ## Sources
 
