@@ -173,8 +173,9 @@ The band proof moves up because everything else depends on it.
 
 ## Progress
 
-- **Phase 3, part 1:** heart signals, sleep, naps, need, recovery, strain, activities, stress, calories, cycle, tuning, band messages, band alarms and band alerts are ported to `wateen-android/shared`. `parity/run.sh` runs the same 10 made-up days through both cores in two time zones; the `Android core` check on GitHub compares every result whenever either side changes.
-- **Next:** food, caffeine, Hijri and Ramadan, Wateen Age, backup.
+- **Phase 3, part 1:** heart signals, sleep, naps, need, recovery, strain, activities, stress, calories, cycle, tuning, band messages, band alarms and alerts, caffeine, water, food, sleep plan, calorie target, Wateen Age, VO2 max, patterns, experiments, Hijri dates and Ramadan are ported to `wateen-android/shared`. `parity/run.sh` runs the same 10 made-up days through both cores in two time zones; the `Android core` check on GitHub compares every result whenever either side changes.
+- **Found in the iPhone app:** when two of the band's movement flags tie within a 30-second block, `Epoch.build` picks one at random, so the same night can be read slightly differently on two launches. Kotlin takes the flag seen first. The iPhone fix changes a calculation and waits for Mazen.
+- **Next:** WHOOP import, backup, and the old Bluetooth code; then the band proof.
 
 ## Sources
 

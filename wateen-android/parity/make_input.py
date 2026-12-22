@@ -73,6 +73,25 @@ for s in range(5400):
                     "temp": 31 + R.random() if s % 5 == 0 else None, "motion": R.choices([0, 1, 2, 3], [9, 3, 1, 1])[0] if s % 3 else None,
                     "accel": R.random() / 5})
 
+# Swift picks at random when two flags tie in a block (docs/android/PLAN.md), so there are no ties here.
+for b in range(T0 // 30, T0 // 30 + 181):
+    block = [r for r in records if r["t"] // 30 == b and r["motion"] is not None]
+    top = sorted((sum(r["motion"] == m for r in block) for m in range(4)), reverse=True)
+    if top[0] and top[0] == top[1]: block[0]["motion"] = None
+    top = sorted((sum(r["motion"] == m for r in block) for m in range(4)), reverse=True)
+    assert not top[0] or top[0] > top[1]
+
+# 200 days for Wateen Age, with gaps; two hours of rest around a coffee; journal answers.
+life = []
+for d in range(200):
+    bed = T0 - (200 - d) * 86400 + 20 * 3600 + R.randint(-4000, 4000)
+    maybe = lambda v: None if R.random() < 0.12 else v
+    life.append({"day": T0 - (199 - d) * 86400, "sleepHours": maybe(R.uniform(5, 9)), "sleepOnset": bed, "wake": maybe(bed + R.randint(20000, 31000)),
+                 "restingHR": maybe(R.uniform(50, 62)), "steps": maybe(R.uniform(2500, 13000)), "zoneLowMin": maybe(R.choice([0, 0, 25, 50])),
+                 "zoneHighMin": maybe(R.choice([0, 0, 0, 12])), "strengthMin": maybe(R.choice([0, 0, 45])), "maxHR": maybe(R.uniform(120, 184))})
+rest = [{"t": T0 + s, "bpm": 62 + (6 if 5400 < s < 7000 else 0) + R.randint(-2, 2), "rr": [R.randint(900, 1000)], "steps": None, "temp": None,
+         "motion": 1 if s % 50 else 0, "accel": None} for s in range(9600)]
+
 whoop = []
 for d in range(24):
     asleep, need = R.uniform(280, 520), R.uniform(460, 560)
@@ -122,5 +141,5 @@ while i < len(stream):
     n = R.randint(1, 180); chunks.append(stream[i:i + n].hex()); i += n
 standard = ["0048", "0148 01".replace(" ", ""), "1048000400 03".replace(" ", ""), "184a10270005", "00"]
 
-json.dump({"chunks": chunks, "standardHR": standard, "restingHR": 53.0, "age": 34, "weightKg": 78.0, "heightCm": 179.0, "days": DAYS, "t0": T0, "epochs": epochs, "records": records,
+json.dump({"life": life, "rest": rest, "chunks": chunks, "standardHR": standard, "restingHR": 53.0, "age": 34, "weightKg": 78.0, "heightCm": 179.0, "days": DAYS, "t0": T0, "epochs": epochs, "records": records,
            "whoop": whoop, "whoopNaps": [{"onset": T0 + 5 * 86400 + 50000, "asleepMin": 61.0}], "strain": strain}, open(sys.argv[1], "w"))

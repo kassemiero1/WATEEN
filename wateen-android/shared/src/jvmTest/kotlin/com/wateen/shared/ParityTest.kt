@@ -1,11 +1,14 @@
 package com.wateen.shared
 
+import com.wateen.shared.age.*
 import com.wateen.shared.band.*
 import com.wateen.shared.cycle.CycleModel
+import com.wateen.shared.faith.*
 import com.wateen.shared.health.*
 import com.wateen.shared.imports.WhoopDay
 import com.wateen.shared.imports.WhoopNap
 import com.wateen.shared.imports.WhoopWorkout
+import com.wateen.shared.intake.*
 import com.wateen.shared.time.Cal
 import com.wateen.shared.time.Moment
 import java.io.File
@@ -24,7 +27,7 @@ class ParityTest {
     @Serializable class P(val trimp: Double, val whoop: Double)
     @Serializable class Input(val restingHR: Double, val age: Int, val weightKg: Double, val heightCm: Double, val days: Int, val t0: Double,
         val epochs: List<E>, val records: List<R>, val whoop: List<WhoopDay>, val whoopNaps: List<WhoopNap>, val strain: List<P>,
-        val chunks: List<String>, val standardHR: List<String>)
+        val chunks: List<String>, val standardHR: List<String>, val life: List<HealthspanDay>, val rest: List<R>)
 
     private val out = LinkedHashMap<String, Double?>()
     private fun put(k: String, v: Double?) { check(k !in out) { "twice: $k" }; out[k] = v }
@@ -108,6 +111,68 @@ class ParityTest {
             if (kind != null) put("alert.$i", listOf("bedtime", "stress", "strainTarget", "workout", "lowBattery").indexOf(kind.key))
         }
         put("tap.learn", TapLearner.learn(listOf("event 5"), listOf("event 5", "event 5", "event 17", "event 17", "event 4"))?.length)
+    }
+
+    private fun life(x: Input, nights: List<SleepNight>, cal: Cal) {
+        // Wateen Age and VO2 max.
+        for (sex in Sex.entries) for (lean in listOf(null, 74.0)) for (refs in listOf(emptyList(), listOf(VO2Reference(Moment(x.t0 - 20 * 86400.0), 46.0, VO2Reference.Kind.LAB)))) {
+            val k = "age.${sex.ordinal}.${lean != null}.${refs.size}"
+            val p = HealthspanProfile(x.age, sex, x.heightCm, x.weightKg, lean)
+            val (a, v) = WateenAge.compute(x.life, p, Moment(x.t0), refs, cal)
+            put("$k.age", a?.age); put("$k.range", a?.range); put("$k.pace", a?.pace); put("$k.days", a?.days)
+            a?.contributions?.forEachIndexed { i, c -> put("$k.years$i", c.years); put("$k.value$i", c.value); put("$k.target$i", c.target) }
+            put("$k.vo2", v?.value); put("$k.error", v?.error); put("$k.uth", v?.uth); put("$k.shift", v?.calibration); put("$k.index", v?.activityIndex)
+        }
+        put("age.few", WateenAge.compute(x.life.takeLast(10), HealthspanProfile(50, Sex.MALE, 170.0, 70.0), Moment(x.t0), cal = cal).first != null)
+
+        // Caffeine, water, tonight's plan, calories.
+        val doses = listOf(95.0 to 7, 63.0 to 13, 200.0 to 15).map { (mg, h) -> CaffeineDose(mg, Moment(x.t0 + h * 3600)) }
+        for (half in listOf(3.0, 5.0, 7.5)) {
+            val m = CaffeineModel(half)
+            put("caffeine.$half.back", m.lookback); put("caffeine.$half.below", m.timeBelow(50.0, Moment(x.t0 + 14 * 3600.0), doses))
+            m.curve(Moment(x.t0), Moment(x.t0 + 90000.0), 3600.0, doses).forEachIndexed { i, c -> put("caffeine.$half.$i", c.milligrams) }
+            for (h in 0..23 step 5) {
+                val p = SleepPlan.of(Moment(x.t0 + 7 * 86400.0 + h * 3600), 390, 7.9, m, doses.map { it.copy(time = it.time + 7 * 86400.0) }, 40.0, cal = cal)
+                put("plan.$half.$h.wake", p.wake); put("plan.$half.$h.bed", p.bedtime); put("plan.$half.$h.wind", p.windDown); put("plan.$half.$h.meal", p.lastMeal)
+                put("plan.$half.$h.coffee", p.coffeeCutoff); put("plan.$half.$h.left", p.caffeineAtBedtime)
+            }
+        }
+        Hydration.dailyTotals(x.life.takeLast(20).map { WaterEntry(250.0, it.sleepOnset!!) }, Moment(x.t0), 9, cal).forEachIndexed { i, (d, ml) -> put("water.$i.day", d); put("water.$i.ml", ml) }
+        for (sex in Sex.entries) for (a in ActivityLevel.entries) for (g in WeightGoal.entries) EnergyTarget.of(sex, x.age, x.heightCm, x.weightKg, a, g).let {
+            put("energy.${sex.ordinal}.${a.key}.${g.key}", it.kcal * 1e9 + it.proteinG * 1e6 + it.carbsG * 1e3 + it.fatG)
+        }
+
+        // Hijri dates over ten years, and a day of fasting.
+        for (d in 0 until 3650 step 7) HijriDate.of(Moment(x.t0 - 5 * 365 * 86400.0 + d * 86400), d % 5 - 2, cal).let { put("hijri.$d", it.year * 10000 + it.month * 100 + it.day) }
+        for (i in 0 until 72) FastingDay.of(Moment(x.t0 + 6 * 86400.0 + i * 1800), 291, 1068, cal).let {
+            put("fast.$i.fasting", it.state == FastingDay.State.FASTING); put("fast.$i.start", it.fastStart); put("fast.$i.iftar", it.iftar); put("fast.$i.next", it.nextChange); put("fast.$i.progress", it.progress)
+        }
+
+        // Food.
+        FoodLibrary.load(File("../../Packages/WateenCore/Sources/WateenCore/Nutrition/FoodLibraryData.swift").readText())
+        put("food.count", FoodLibrary.all.size); put("food.categories", FoodLibrary.categories.size)
+        FoodLibrary.all.forEachIndexed { i, f -> put("food.$i", f.kcal * 1e6 + f.protein * 1e4 + f.carbs * 100 + f.fat + (f.caffeine ?: 0.0) * 1e8); put("food.$i.id", (f.id + f.arabicName + f.arabicServing + f.brand.orEmpty() + f.category).encodeToByteArray().sumOf { it.toInt() and 0xFF }) }
+        listOf("coffee", "EGG", "قهوه", "أرز", "كبسة", "Café", "zz").forEachIndexed { q, t ->
+            val hits = FoodLibrary.search(t); put("search.$q", hits.size); hits.take(5).forEachIndexed { i, f -> put("search.$q.$i", FoodLibrary.all.indexOf(f)) }
+        }
+        listOf("""{"status":1,"product":{"product_name":"Laban","brands":" Test, B","serving_quantity":"200","nutriments":{"energy-kcal_serving":120.6,"proteins_serving":"6.5","fat_serving":3}}}""",
+            """{"status":"success","product":{"product_name_ar":"لبن","nutriments":{"energy_100g":500,"carbohydrates_100g":4.7}}}""", """{"status":0}""", "x").forEachIndexed { i, j ->
+            val f = OpenFoodFacts.parse(j, "6281000000000")
+            put("off.$i", f?.let { it.kcal * 1e6 + it.protein * 1e4 + it.carbs * 100 + it.fat }); put("off.$i.text", f?.let { it.name + "|" + it.serving + "|" + it.brand.orEmpty() }?.encodeToByteArray()?.sumOf { it.toInt() and 0xFF })
+        }
+
+        // Patterns, experiments, response to a coffee.
+        val many = (0 until 4).flatMap { w -> nights.map { n -> val by = w * 10 * 86400.0; n.copy(inBed = n.inBed + by, outOfBed = n.outOfBed + by, rmssd = n.rmssd?.plus(w * 1.7)) } }
+        val events = many.flatMapIndexed { i, n -> listOf(PatternEngine.Event(PatternEngine.Event.Kind.MEAL, n.inBed - (if (i % 3 == 0) 2.0 else 5.0) * 3600), PatternEngine.Event(PatternEngine.Event.Kind.CAFFEINE, n.inBed - (if (i % 2 == 0) 4.0 else 14.0) * 3600)) }
+        val days = many.mapIndexed { i, n -> DaySummary(cal.startOfDay(n.inBed - 21600.0), if (i % 9 == 4) null else 6.0 + (i * 7) % 11, null) }
+        val answers = many.mapIndexed { i, n -> cal.startOfDay(n.inBed - 21600.0) to mapOf("a" to (i % 2 == 0), "b" to (i % 5 < 2)) }.toMap()
+        val found = PatternEngine.run(many, events, days, cal) + PatternEngine.journal(many, listOf(PatternEngine.Habit("a", "A"), PatternEngine.Habit("b", "B")), answers, cal) +
+            Experiment.Metric.entries.mapNotNull { Experiment("X", "Test", it, Moment(x.t0 + 20 * 86400.0), 14).result(many, cal) }
+        put("patterns", found.size)
+        found.forEachIndexed { i, r -> put("pattern.$i.p", r.pValue); put("pattern.$i.delta", r.delta); put("pattern.$i.hit", r.hitRate); put("pattern.$i.strength", r.strength); put("pattern.$i.n", r.exposedCount * 1000 + r.controlCount); put("pattern.$i.id", r.id.length) }
+        InstantResponse.evaluate(Moment(x.t0 + 3600.0), x.rest.map { BandRecord(Moment(it.t), it.bpm, it.rr, motion = it.motion?.let(MotionState::of)) }).let {
+            put("response.before", it?.beforeBPM); put("response.after", it?.afterBPM); put("response.peak", it?.peakMinutes); put("response.rmssd", it?.afterRMSSD)
+        }
     }
 
     @Test fun writeResults() {
@@ -209,6 +274,7 @@ class ParityTest {
             .calibrated(listOf(120.0 to 400.0, 135.0 to 610.0, 150.0 to 600.0).map { (hr, k) -> WhoopWorkout(Moment(x.t0), name = "Run", kcal = k, avgHR = hr, durationMin = 50.0) })
         put("burn.scale", burn.scale); put("burn.kcal", burn.kcal(140.0, 45.0))
 
+        life(x, nights, cal)
         File(dir, "kotlin.json").writeText(Json.encodeToString(out as Map<String, Double?>))
     }
 }

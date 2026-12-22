@@ -11,7 +11,7 @@ final class AndroidParityTests: XCTestCase {
     struct Input: Decodable {
         let restingHR: Double, age: Int, weightKg: Double, heightCm: Double, days: Int, t0: Double
         let epochs: [E], records: [R], whoop: [WhoopDay], whoopNaps: [WhoopNap], strain: [P]
-        let chunks: [String], standardHR: [String]
+        let chunks: [String], standardHR: [String], life: [HealthspanDay], rest: [R]
     }
 
     private var out: [String: Double?] = [:]
@@ -120,6 +120,119 @@ final class AndroidParityTests: XCTestCase {
             if let kind = BandAlertRules.due(inputs, enabled: Set(kinds), memory: &memory, calendar: cal) { put("alert.\(i)", kinds.firstIndex(of: kind)) }
         }
         put("tap.learn", TapLearner.learn(still: ["event 5"], tapping: ["event 5", "event 5", "event 17", "event 17", "event 4"])?.count)
+    }
+
+    private func life(_ x: Input, _ nights: [SleepNight], _ cal: Calendar) {
+        func at(_ t: Double) -> Date { Date(timeIntervalSince1970: t) }
+        func sum(_ t: String) -> Int { t.utf8.reduce(0) { $0 + Int($1) } }
+
+        // Wateen Age and VO2 max.
+        let lab = VO2Reference(date: at(x.t0 - 20 * 86400), value: 46, kind: .lab)
+        for (si, sex) in [BiologicalSex.male, .female].enumerated() {
+            for lean in [nil, 74.0] as [Double?] {
+                for refs in [[], [lab]] {
+                    let k = "age.\(si).\(lean != nil).\(refs.count)"
+                    let p = HealthspanProfile(age: x.age, sex: sex, heightCm: x.heightCm, weightKg: x.weightKg, leanMassPct: lean)
+                    let r = WateenAge.compute(days: x.life, profile: p, asOf: at(x.t0), refs: refs, calendar: cal)
+                    let a = r.age, v = r.vo2
+                    put("\(k).age", a?.age); put("\(k).range", a?.range); put("\(k).pace", a?.pace); put("\(k).days", a?.days)
+                    for (i, c) in (a?.contributions ?? []).enumerated() { put("\(k).years\(i)", c.years); put("\(k).value\(i)", c.value); put("\(k).target\(i)", c.target) }
+                    put("\(k).vo2", v?.value); put("\(k).error", v?.error); put("\(k).uth", v?.uth); put("\(k).shift", v?.calibration); put("\(k).index", v?.activityIndex)
+                }
+            }
+        }
+        let few = WateenAge.compute(days: Array(x.life.suffix(10)), profile: HealthspanProfile(age: 50, sex: .male, heightCm: 170, weightKg: 70), asOf: at(x.t0), calendar: cal)
+        put("age.few", few.age != nil)
+
+        // Caffeine, water, tonight's plan, calories.
+        let cups: [(Double, Double)] = [(95, 7), (63, 13), (200, 15)]
+        let doses = cups.map { CaffeineDose(milligrams: $0.0, time: at(x.t0 + $0.1 * 3600)) }
+        let later = cups.map { CaffeineDose(milligrams: $0.0, time: at(x.t0 + 7 * 86400 + $0.1 * 3600)) }
+        for half in [3.0, 5.0, 7.5] {
+            let m = CaffeineModel(halfLifeHours: half)
+            put("caffeine.\(half).back", m.lookback); put("caffeine.\(half).below", m.timeBelow(50, after: at(x.t0 + 14 * 3600), doses: doses))
+            for (i, c) in m.curve(from: at(x.t0), to: at(x.t0 + 90000), step: 3600, doses: doses).enumerated() { put("caffeine.\(half).\(i)", c.milligrams) }
+            for h in stride(from: 0, through: 23, by: 5) {
+                let p = SleepPlan(now: at(x.t0 + 7 * 86400 + Double(h) * 3600), wakeMinutes: 390, needHours: 7.9, caffeine: m, doses: later, threshold: 40, calendar: cal)
+                let k = "plan.\(half).\(h)"
+                put("\(k).wake", p.wake); put("\(k).bed", p.bedtime); put("\(k).wind", p.windDown); put("\(k).meal", p.lastMeal)
+                put("\(k).coffee", p.coffeeCutoff); put("\(k).left", p.caffeineAtBedtime)
+            }
+        }
+        let water = x.life.suffix(20).map { WaterEntry(milliliters: 250, time: $0.sleepOnset!) }
+        for (i, d) in Hydration.dailyTotals(water, endingOn: at(x.t0), days: 9, calendar: cal).enumerated() { put("water.\(i).day", d.day); put("water.\(i).ml", d.milliliters) }
+        for (si, sex) in [BiologicalSex.male, .female].enumerated() {
+            for a in ActivityLevel.allCases {
+                for g in WeightGoal.allCases {
+                    let e = EnergyTarget(sex: sex, age: x.age, heightCm: x.heightCm, weightKg: x.weightKg, activity: a, goal: g)
+                    let packed: Double = e.kcal * 1e9 + e.proteinG * 1e6
+                    put("energy.\(si).\(a.rawValue).\(g.rawValue)", packed + e.carbsG * 1e3 + e.fatG)
+                }
+            }
+        }
+
+        // Hijri dates over ten years, and a day of fasting.
+        for d in stride(from: 0, to: 3650, by: 7) {
+            let h = HijriDate(at(x.t0 - 5 * 365 * 86400 + Double(d) * 86400), adjustmentDays: d % 5 - 2)
+            put("hijri.\(d)", h.year * 10000 + h.month * 100 + h.day)
+        }
+        for i in 0..<72 {
+            let f = FastingDay(now: at(x.t0 + 6 * 86400 + Double(i) * 1800), suhoorEndMinutes: 291, iftarMinutes: 1068, calendar: cal)
+            put("fast.\(i).fasting", f.state == .fasting); put("fast.\(i).start", f.fastStart); put("fast.\(i).iftar", f.iftar)
+            put("fast.\(i).next", f.nextChange); put("fast.\(i).progress", f.progress)
+        }
+
+        // Food.
+        put("food.count", FoodLibrary.all.count); put("food.categories", FoodLibrary.categories.count)
+        for (i, f) in FoodLibrary.all.enumerated() {
+            let packed: Double = f.kcal * 1e6 + f.protein * 1e4 + f.carbs * 100
+            put("food.\(i)", packed + f.fat + (f.caffeine ?? 0) * 1e8)
+            let words = [f.id, f.arabicName!, f.arabicServing!, f.brand ?? "", f.category!]
+            put("food.\(i).id", sum(words.joined()))
+        }
+        for (q, t) in ["coffee", "EGG", "قهوه", "أرز", "كبسة", "Café", "zz"].enumerated() {
+            let hits = FoodLibrary.search(t)
+            put("search.\(q)", hits.count)
+            for (i, f) in hits.prefix(5).enumerated() { put("search.\(q).\(i)", FoodLibrary.all.firstIndex(of: f)) }
+        }
+        let products = [
+            #"{"status":1,"product":{"product_name":"Laban","brands":" Test, B","serving_quantity":"200","nutriments":{"energy-kcal_serving":120.6,"proteins_serving":"6.5","fat_serving":3}}}"#,
+            #"{"status":"success","product":{"product_name_ar":"لبن","nutriments":{"energy_100g":500,"carbohydrates_100g":4.7}}}"#, #"{"status":0}"#, "x",
+        ]
+        for (i, j) in products.enumerated() {
+            let f = OpenFoodFacts.parse(Data(j.utf8), barcode: "6281000000000")
+            put("off.\(i)", f.map { (f: FoodItem) -> Double in let a: Double = f.kcal * 1e6 + f.protein * 1e4; return a + f.carbs * 100 + f.fat })
+            put("off.\(i).text", f.map { (f: FoodItem) -> Int in sum([f.name, f.serving, f.brand ?? ""].joined(separator: "|")) })
+        }
+
+        // Patterns, experiments, response to a coffee.
+        var many: [SleepNight] = [], events: [PatternEngine.Event] = [], days: [DaySummary] = [], answers: [Date: [String: Bool]] = [:]
+        for w in 0..<4 {
+            for n in nights {
+                let by = Double(w) * 10 * 86400, i = many.count
+                let m = SleepNight(inBed: n.inBed.addingTimeInterval(by), outOfBed: n.outOfBed.addingTimeInterval(by), stages: n.stages, asleepMinutes: n.asleepMinutes,
+                                   efficiency: n.efficiency, latencyMinutes: n.latencyMinutes, wakeups: n.wakeups, minutes: n.minutes, rmssd: n.rmssd.map { $0 + Double(w) * 1.7 },
+                                   restingHR: n.restingHR, skinTemp: n.skinTemp, source: n.source, liveOnly: n.liveOnly, coverage: n.coverage, hrvCoverage: n.hrvCoverage)
+                many.append(m)
+                let meal: Double = i % 3 == 0 ? 2 : 5, coffee: Double = i % 2 == 0 ? 4 : 14
+                events.append(.init(kind: .meal, time: m.inBed.addingTimeInterval(-meal * 3600)))
+                events.append(.init(kind: .caffeine, time: m.inBed.addingTimeInterval(-coffee * 3600)))
+                let day = cal.startOfDay(for: m.inBed.addingTimeInterval(-21600))
+                days.append(DaySummary(day: day, strain: i % 9 == 4 ? nil : 6 + Double((i * 7) % 11), recovery: nil))
+                answers[day] = ["a": i % 2 == 0, "b": i % 5 < 2]
+            }
+        }
+        var found = PatternEngine.run(nights: many, events: events, days: days, calendar: cal)
+        found += PatternEngine.journal(nights: many, habits: [(id: "a", title: "A"), (id: "b", title: "B")], answers: answers, calendar: cal)
+        found += Experiment.Metric.allCases.compactMap { Experiment(name: "Test", metric: $0, start: at(x.t0 + 20 * 86400), days: 14).result(nights: many) }
+        put("patterns", found.count)
+        for (i, r) in found.enumerated() {
+            put("pattern.\(i).p", r.pValue); put("pattern.\(i).delta", r.delta); put("pattern.\(i).hit", r.hitRate); put("pattern.\(i).strength", r.strength)
+            put("pattern.\(i).n", r.exposedCount * 1000 + r.controlCount); put("pattern.\(i).id", r.id.count > 30 ? 1 : r.id.count)   // experiments: a random id
+        }
+        let rest = x.rest.map { BandRecord(time: at($0.t), bpm: $0.bpm, rr: $0.rr, motion: $0.motion.flatMap(MotionState.init(rawValue:))) }
+        let e = InstantResponse.evaluate(at: at(x.t0 + 3600), records: rest)
+        put("response.before", e?.beforeBPM); put("response.after", e?.afterBPM); put("response.peak", e?.peakMinutes); put("response.rmssd", e?.afterRMSSD)
     }
 
     func testWriteResults() throws {
@@ -250,6 +363,7 @@ final class AndroidParityTests: XCTestCase {
         let burn = BurnModel(restingHR: x.restingHR, maxHR: nil, age: x.age, female: false, weightKg: x.weightKg, heightCm: x.heightCm).calibrated(to: runs)
         put("burn.scale", burn.scale); put("burn.kcal", burn.kcal(avgHR: 140, minutes: 45))
 
+        life(x, nights, cal)
         try JSONEncoder().encode(out).write(to: folder.appendingPathComponent("swift.json"))
     }
 }
