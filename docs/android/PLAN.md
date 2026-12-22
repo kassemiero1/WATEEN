@@ -140,7 +140,7 @@ Android builds run on GitHub's Linux machines. This cloud session can't reach Go
 
 ## 9. Risks
 
-1. **Real phone testing** depends on Mazen's Android phone; its model and Android version are still to be noted.
+1. **Real phone testing** depends on Mazen's Android phone; a Galaxy S21 FE (Android version not noted yet).
 2. **WHOOP's firmware** can block the unofficial history at any time.
 3. **Legal:** the look follows WHOOP's app. A second platform increases exposure. Needs a lawyer.
 4. **Installing outside Google Play:** Google's developer verification started in four countries in September 2026 and is due worldwide in 2027 [web].
@@ -179,7 +179,14 @@ The band proof moves up because everything else depends on it.
 - **App:** `wateen-android/app` builds (`com.wateen.app`, Android 10 and up). Its words and fonts come from the iPhone's own files at build time. The first part of Home is drawn and matches the iPhone picture in light and dark, English; Arabic has no iPhone picture to compare with yet. Buttons don't open anything yet.
 - **Pictures:** `./gradlew :app:testDebugUnitTest -Proborazzi.test.record=true`, then `parity/side.py iphone.png android.png out.png`.
 - **Known difference:** Arabic uses Android's Arabic font, because Apple's may only be used on Apple devices. The icons are redrawn for the same reason.
-- **Next:** Bluetooth, encrypted storage and the new signing key for the band proof on Mazen's phone; then the rest of Home.
+- **Phase 4, band proof (built, not proven):** connect, pair, sync, encrypted storage, the background service and the Device settings screen. Tested only with made-up frames and Android's simulated Bluetooth (Android 10, 12 and 16). **No real band or phone has been tried yet.** The phase ends when one full night arrives whole; the temporary "Test night" card shows it, and goes afterwards.
+- **What the band is told:** as on the iPhone, history is acknowledged only after it is saved to disk; listen-only is on until the person turns it off. When Wateen on Android downloads history, the band deletes it, so the iPhone won't get those hours.
+- **Storage:** `files/band/*.sealed`, append-only blocks under AES-256-GCM. The key is locked by the Android Keystore; if it can't be opened nothing is saved or replaced, and the band keeps its data. Uninstalling removes everything; there's no backup on Android yet.
+- **Background:** a `connectedDevice` foreground service with a quiet notice. The companion route in section 6 was not used, because it shows Android's own pairing window instead of the iPhone's look.
+- **Signing key:** new, kept by Mazen, not in the repository. Builds read `WATEEN_KEY_FILE` and `WATEEN_KEY_PASSWORD`. Without the same key a new version can't be installed over the old one.
+- **Found in the iPhone app:** when a band has nothing new for 45 seconds, `tick()` notes it as locked even if it gave history that day. The next history then reads as a new WHOOP membership and switches the iPhone to listening mode. Android skips the note for three days after history came; the iPhone fix waits for Mazen.
+- **Device settings, still missing:** device guide, band alerts, membership calendar, exporting and replaying raw files, nights recorded. Not yet compared with an iPhone picture, because the picture run hasn't delivered one.
+- **Next:** the night on Mazen's phone; then the rest of Home.
 
 ## Sources
 

@@ -4,20 +4,27 @@ import android.content.Context
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.staticCompositionLocalOf
+import com.wateen.shared.band.Note
 import java.util.Locale
 import kotlinx.serialization.json.Json
 
 /** The app's words in one language. Keys are the English text, as on the iPhone (tr() in WateenApp.swift). */
 class Words(val arabic: Boolean, private val table: Map<String, String>) {
     fun tr(key: String, vararg args: Any): String {
-        val format = if (arabic) table[key] ?: key else key
+        val format = here(if (arabic) table[key] ?: key else key)
         if (args.isEmpty()) return format
         // Swift's %lld and %@ are Java's %d and %s.
         val text = format.replace("lld", "d").replace("%@", "%s").replace("\$@", "\$s").let { String.format(Locale.ROOT, it, *args) }
         return if (arabic) count(text) else text
     }
 
+    /** A key with its own fillers, which may be words too. */
+    fun tr(note: Note): String = tr(note.key, *note.args.map { if (it is Note) tr(it) else it }.toTypedArray())
+
     companion object {
+        /** The iPhone's sentences, said about this phone. */
+        fun here(text: String): String = text.replace("آيفون", "جوال").replace("iPhone", "phone")
+
         fun load(context: Context, arabic: Boolean) = Words(arabic,
             if (arabic) context.assets.open("ar.json").use { Json.decodeFromString(it.reader().readText()) } else emptyMap())
 

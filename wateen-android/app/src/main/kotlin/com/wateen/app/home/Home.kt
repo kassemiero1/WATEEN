@@ -46,9 +46,9 @@ data class HomeState(
 )
 
 @Composable
-fun HomeScreen(s: HomeState) = Page {
+fun HomeScreen(s: HomeState, openBand: () -> Unit = {}) = Page {
     Column(Modifier.verticalScroll(rememberScrollState()).belowStatusBar().padding(horizontal = 16.dp).padding(bottom = 24.dp)) {
-        TopBar(s)
+        TopBar(s, openBand)
         Wordmark(Modifier.padding(top = 26.dp))
         Rings(s, Modifier.padding(top = 22.dp))
         Row(Modifier.padding(top = 27.dp), Arrangement.spacedBy(12.dp)) {
@@ -73,7 +73,7 @@ private val pagerDay = Tone(0xD5D9DC, 0x454C51)
 private val streakFill = Tone(0xE4E7EA, 0x2F373C)
 
 @Composable
-private fun TopBar(s: HomeState) = Box(Modifier.fillMaxWidth().height(32.dp)) {
+private fun TopBar(s: HomeState, openBand: () -> Unit) = Box(Modifier.fillMaxWidth().height(32.dp)) {
     Box(Modifier.align(Alignment.CenterStart)) {
         Box(Modifier.size(32.dp).background(hex(0x050505), CircleShape).tap(tr("Profile")) {}, Alignment.Center) {
             W(s.initial, 12.8, FontWeight.SemiBold, tint = Color.White.copy(alpha = 0.85f))
@@ -96,7 +96,7 @@ private fun TopBar(s: HomeState) = Box(Modifier.fillMaxWidth().height(32.dp)) {
         Arrow(Icon.FORWARD, tr("Next day"))
     }
     val status = tr(if (s.connected) "Band connected" else "Band not connected")
-    Row(Modifier.align(Alignment.CenterEnd).tap {}.clearAndSetSemantics { contentDescription = status }, Arrangement.spacedBy(5.dp), Alignment.CenterVertically) {
+    Row(Modifier.align(Alignment.CenterEnd).clearAndSetSemantics { contentDescription = status }.tap(onClick = openBand), Arrangement.spacedBy(5.dp), Alignment.CenterVertically) {
         s.battery?.let { LeftToRight { W("$it%", 15.0, FontWeight.Medium, Palette.text2, face = Face.NUMBER) } }
         LeftToRight {
             Box {

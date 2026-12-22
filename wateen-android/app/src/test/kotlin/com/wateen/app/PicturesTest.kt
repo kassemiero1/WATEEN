@@ -6,9 +6,13 @@ import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.unit.dp
 import com.github.takahirom.roborazzi.captureRoboImage
+import com.wateen.app.band.*
 import com.wateen.app.design.*
 import com.wateen.app.home.*
+import com.wateen.app.settings.*
+import com.wateen.shared.band.*
 import com.wateen.shared.health.StrainPlanner
+import com.wateen.shared.time.Moment
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -37,6 +41,21 @@ class PicturesTest(private val arabic: Boolean, private val dark: Boolean) {
             ActivityRow(Icon.MOON, "3:56", w.tr("Sleep"), time("2:50", false), time("6:51", false)),
             ActivityRow(Icon.ARMCHAIR, "1:17", w.tr("Nap"), time("3:46", true), time("5:09", true)))))
     }
+
+    private fun device(state: BandState, night: Coverage? = null, ask: Boolean = false) = DeviceInfo(state, null, ask, "", night)
+    private val paired = BandState(Phase.Connected, savedId = "x", band = BandStatus("50.42.1.0", "1A2B", 95.0, false, 62, LockDetector.State.Unlocked, listenOnly = false))
+
+    @Test fun device() = picture("device") { DeviceSettings(device(paired), DeviceActions()) }
+    @Test fun deviceAdvanced() = picture("device-advanced") { DeviceSettings(device(paired), DeviceActions(), startAdvanced = true) }
+    @Test fun devicePairing() = picture("device-pairing") { DeviceSettings(device(BandState(Phase.Scanning, listOf(Found("a", "WHOOP 5A00", -50)))), DeviceActions()) }
+
+    /** The whole page at once, with everything that can show. */
+    @Test @Config(qualifiers = "w402dp-h1700dp-480dpi") fun deviceWhole() = picture("device-whole") {
+        val start = Moment(1_790_000_000.0)
+        val night = Coverage((0L until 28_000L).map { BandRecord(start + it.toDouble(), 55, motion = MotionState.of(0)) }, start, start + 86400.0)
+        DeviceSettings(device(paired.copy(band = paired.band.copy(problem = Note("The band disconnected. Sync resumes next time."), sync = SyncStatus.Syncing(12480), lastSync = start)), night, ask = true), DeviceActions())
+    }
+    @Test fun question() = picture("question") { Question("Forget this band?", "Your data stays on this phone. To pair again, also unpair it in the phone's Bluetooth settings.", "Forget", true, {}) {} }
 
     companion object {
         @JvmStatic @ParameterizedRobolectricTestRunner.Parameters(name = "arabic {0}, dark {1}")

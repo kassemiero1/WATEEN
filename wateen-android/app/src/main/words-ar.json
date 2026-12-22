@@ -1,0 +1,19 @@
+{
+  "Band connection": "اتصال السوار",
+  "Keeps the band connected so nights and live heart rate are saved.": "يخلي السوار متصل عشان تنحفظ الليالي والنبض المباشر.",
+  "Wateen is keeping your band connected": "وتين مخلي سوارك متصل",
+  "Bluetooth is off. Turn it on in Quick Settings.": "البلوتوث مطفأ. شغّله من الإعدادات السريعة.",
+  "Bluetooth is off for Wateen. Allow Nearby devices for Wateen in Settings.": "وتين ما عنده إذن البلوتوث. اسمح لوتين بـ \"الأجهزة القريبة\" من الإعدادات.",
+  "Couldn't search for bands. Turn Bluetooth off and on, then try again.": "ما قدرنا ندوّر على السوار. طفّ البلوتوث وشغّله، وجرّب مرة ثانية.",
+  "The band and this phone are out of step. In Settings > Connections > Bluetooth, unpair the band. Make sure no other app or phone is using it, then pair again here.": "السوار وهالجوال مو متوافقين. من الإعدادات > الاتصالات > البلوتوث، ألغِ إقران السوار. تأكد إن ما فيه تطبيق أو جوال ثاني يستخدمه، وبعدها اقرنه هنا من جديد.",
+  "Forget the band on this phone. Your data stays. To pair again, also unpair it in the phone's Bluetooth settings.": "احذف السوار من هالجوال. بياناتك تبقى. عشان تقرنه من جديد، ألغِ إقرانه من إعدادات البلوتوث بعد.",
+  "Your data stays on this phone. To pair again, also unpair it in the phone's Bluetooth settings.": "بياناتك تبقى على هالجوال. عشان تقرنه من جديد، ألغِ إقرانه من إعدادات البلوتوث بعد.",
+  "Test night": "ليلة التجربة",
+  "The last 24 hours saved on this phone. For the first test only.": "آخر 24 ساعة محفوظة على هالجوال. للتجربة الأولى فقط.",
+  "From the band's memory": "من ذاكرة السوار",
+  "Seconds with a pulse": "ثواني فيها نبض",
+  "First": "الأول",
+  "Last": "الأخير",
+  "Missing in gaps": "الناقص في الفجوات",
+  "Connection log": "سجل الاتصال"
+}

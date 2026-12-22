@@ -1,22 +1,121 @@
 package com.wateen.app
 
+import android.annotation.SuppressLint
+import android.content.Intent
+import android.net.Uri
 import android.os.Bundle
+import android.os.PowerManager
+import android.provider.Settings
 import androidx.activity.ComponentActivity
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import com.wateen.app.band.BandRadio
+import com.wateen.app.band.BandService
+import com.wateen.app.band.Phase
 import com.wateen.app.design.WateenTheme
 import com.wateen.app.design.Words
 import com.wateen.app.home.HomeScreen
 import com.wateen.app.home.HomeState
+import com.wateen.app.settings.DeviceActions
+import com.wateen.app.settings.DeviceInfo
+import com.wateen.app.settings.DeviceSettings
+import com.wateen.shared.band.Coverage
+import com.wateen.shared.band.SyncStatus
+import com.wateen.shared.time.Moment
+import com.wateen.shared.time.roundedInt
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 class MainActivity : ComponentActivity() {
+    private val wateen get() = application as WateenApp
+    private var allowed: (() -> Unit)? = null
+    private val permission = registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { allowed?.invoke(); allowed = null }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
-        val words = Words.load(this, resources.configuration.locales[0].language == "ar")
-        // No band yet: every reading is empty until phase 4.
-        val empty = HomeState("و", null, 0, null, false, null, null, null, null, null, null, emptyList())
-        setContent { WateenTheme(words, isSystemInDarkTheme()) { HomeScreen(empty) } }
+        val words = wateen.words
+        setContent { WateenTheme(words, isSystemInDarkTheme()) { App(words) } }
+        if (savedInstanceState == null) wateen.band.resume()
     }
+
+    override fun onStart() { super.onStart(); wateen.band.check() }
+
+    @Composable
+    private fun App(words: Words) {
+        val band = wateen.band
+        val state by band.current.collectAsState()
+        var device by rememberSaveable { mutableStateOf(false) }
+        LaunchedEffect(state.savedId) {
+            BandService.update(this@MainActivity)
+            if (state.savedId != null) askToKeepRunning()
+        }
+        if (!device) {
+            HomeScreen(HomeState("و", null, 0, state.band.battery?.roundedInt(), state.phase == Phase.Connected, null, null, null, null, null, null, emptyList())) { device = true }
+            return
+        }
+        var name by remember { mutableStateOf(wateen.memory.bandName) }
+        var asked by remember { mutableStateOf(wateen.memory.membershipAsked) }
+        var changes by remember { mutableIntStateOf(0) }
+        var night by remember { mutableStateOf<Coverage?>(null) }
+        var bytes by remember { mutableStateOf(0L) }
+        LaunchedEffect(state.band.lastSync, state.band.sync is SyncStatus.Syncing, changes) {
+            withContext(Dispatchers.IO) {
+                val now = Moment.now()
+                night = Coverage(wateen.store.records(now - 86400.0, now), now - 86400.0, now)
+                bytes = wateen.store.bytes
+            }
+        }
+        val close = { band.stopSearch(); device = false }
+        BackHandler(onBack = close)
+        DeviceSettings(DeviceInfo(state, name, !asked, if (bytes == 0L) "" else words.tr("Using %@.", size(bytes, words.arabic)), night), DeviceActions(
+            close = close,
+            search = { withPermission(band::search) },
+            pair = band::pair,
+            connect = { withPermission(band::resume) },
+            disconnect = band::disconnect,
+            sync = band::sync,
+            listenOnly = band::listenOnly,
+            forget = band::forget,
+            erase = { Thread { wateen.store.eraseAll(); runOnUiThread { changes++ } }.start() },
+            rename = { name = it.ifEmpty { null }; wateen.memory.bandName = name },
+            shareLog = { startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, wateen.log.text().takeLast(60_000)), null)) },
+            answerMembership = { band.listenOnly(it); wateen.memory.membershipAsked = true; asked = true },
+        ))
+    }
+
+    private fun withPermission(then: () -> Unit) {
+        if (BandRadio.allowed(this)) return then()
+        allowed = then
+        // A refusal still runs it: the page then says why Bluetooth can't be used.
+        permission.launch(BandRadio.permissions)
+    }
+
+    /** Without this, Samsung and others put the app to sleep at night. Asked once, by Android's own question. */
+    @SuppressLint("BatteryLife")
+    private fun askToKeepRunning() {
+        if (wateen.memory.batteryAsked || getSystemService(PowerManager::class.java).isIgnoringBatteryOptimizations(packageName)) return
+        wateen.memory.batteryAsked = true
+        runCatching { startActivity(Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, Uri.parse("package:$packageName"))) }
+    }
+}
+
+/** Fmt.bytes on the iPhone. */
+private fun size(bytes: Long, arabic: Boolean): String {
+    val units = if (arabic) listOf("بايت", "كيلوبايت", "ميجابايت", "جيجابايت") else listOf("bytes", "KB", "MB", "GB")
+    var v = bytes.toDouble(); var i = 0
+    while (v >= 1000 && i < 3) { v /= 1000; i++ }
+    return (if (i > 0 && v < 10) "%.1f" else "%.0f").format(java.util.Locale.ROOT, v) + " " + units[i]
 }
