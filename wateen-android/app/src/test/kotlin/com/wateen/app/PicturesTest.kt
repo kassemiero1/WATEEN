@@ -35,11 +35,22 @@ class PicturesTest(private val arabic: Boolean, private val dark: Boolean) {
     }
 
     /** The iPhone's fixed Home numbers (HomePin). */
-    @Test fun home() = picture("home") { w ->
+    @Test fun home() = picture("home") { w -> HomeScreen(homeState(w)) }
+
+    /** The whole page at once, and as it is before the first night. */
+    @Test @Config(qualifiers = "w402dp-h2100dp-480dpi") fun homeWhole() = picture("home-whole") { w -> HomeScreen(homeState(w)) }
+    @Test @Config(qualifiers = "w402dp-h2100dp-480dpi") fun homeNew() = picture("home-new") { w ->
+        HomeScreen(HomeState("و", null, 0, 95, true, null, null, null, null, null, null, emptyList(), Tonight("10:45", "07:00"), week(Moment(1_798_000_000.0), w.arabic), DashMetric.entries.map { DashItem(it) }, 3))
+    }
+
+    private fun homeState(w: Words): HomeState {
         fun time(t: String, pm: Boolean) = if (arabic) t + " " + (if (pm) "م" else "ص") else t + " " + (if (pm) "PM" else "AM")
-        HomeScreen(HomeState("S", "Sara", 6, 95, true, 53, 45, 8.0, StrainPlanner.target(45), 0.6, time("11:36", true), listOf(
+        return HomeState("S", "Sara", 6, 95, true, 53, 45, 8.0, StrainPlanner.target(45), 0.6, time("11:36", true), listOf(
             ActivityRow(Icon.MOON, "3:56", w.tr("Sleep"), time("2:50", false), time("6:51", false)),
-            ActivityRow(Icon.ARMCHAIR, "1:17", w.tr("Nap"), time("3:46", true), time("5:09", true)))))
+            ActivityRow(Icon.ARMCHAIR, "1:17", w.tr("Nap"), time("3:46", true), time("5:09", true))), Tonight("11:57", "07:00"), week(Moment(1_797_930_000.0), arabic), listOf(
+            DashItem(DashMetric.HRV, "49", "46", Trend.UP, true), DashItem(DashMetric.RESTING_HR, "57", "58"), DashItem(DashMetric.STEPS, null, "9,452"),
+            DashItem(DashMetric.ZONES_LOW, "0:22", "0:22"), DashItem(DashMetric.ZONES_HIGH, "0:30", "0:30"), DashItem(DashMetric.STRENGTH, "0:00", "0:00"),
+            DashItem(DashMetric.VO2), DashItem(DashMetric.CALORIES, "2,263", "1,970", Trend.UP)))
     }
 
     private fun device(state: BandState, night: Coverage? = null, ask: Boolean = false) = DeviceInfo(state, null, ask, "", night)

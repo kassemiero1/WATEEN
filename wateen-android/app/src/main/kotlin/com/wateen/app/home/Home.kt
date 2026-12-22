@@ -43,6 +43,9 @@ data class HomeState(
     val initial: String, val name: String?, val streak: Int, val battery: Int?, val connected: Boolean,
     val sleep: Int?, val recovery: Int?, val strain: Double?, val target: ClosedFloatingPointRange<Double>?,
     val stress: Double?, val stressTime: String?, val activities: List<ActivityRow>,
+    val tonight: Tonight? = null, val week: List<JournalDay> = emptyList(), val dashboard: List<DashItem> = emptyList(),
+    /** Nights still needed before Recovery is personal; 0 once ready. */
+    val nightsLeft: Int = 0,
 )
 
 @Composable
@@ -65,6 +68,16 @@ fun HomeScreen(s: HomeState, openBand: () -> Unit = {}) = Page {
         }
         Outlook(s, Modifier.padding(top = 17.dp))
         Activities(s, Modifier.padding(top = 17.dp))
+        s.tonight?.let { TonightCard(it, Modifier.padding(top = 17.dp)) }
+        if (s.week.isNotEmpty()) JournalCard(s.week, Modifier.padding(top = 17.dp))
+        if (s.nightsLeft > 0) {
+            SectionTitle(tr("Looking Ahead"), Modifier.padding(top = 27.dp))
+            CalibrationCard(s.nightsLeft, Modifier.padding(top = 8.dp))
+        }
+        if (s.dashboard.isNotEmpty()) {
+            SectionTitle(tr("My Dashboard"), Modifier.padding(top = 26.dp)) { CustomizeButton() }
+            Dashboard(s.dashboard, s.nightsLeft > 0)
+        }
     }
 }
 
@@ -204,6 +217,10 @@ private fun Activities(s: HomeState, modifier: Modifier) =
             Box(Modifier.size(30.dp, 16.dp).tap(tr("Strain")) {}, Alignment.Center) { Glyph(Icon.EXPAND, 19.dp, weight = 1.3.dp, modifier = Modifier.offset(y = (-1).dp)) }
         }
         s.activities.forEach { Activity(it) }
+        if (s.activities.isEmpty()) Row(Modifier.padding(start = 4.dp, end = 4.dp, top = 8.dp), Arrangement.spacedBy(8.dp)) {
+            Glyph(Icon.WAVES, 22.dp, weight = 1.2.dp)
+            W(tr("Workouts are detected from heart rate and steps, and named by type. You can also add one or start one live."), 13.0, color = Palette.body)
+        }
         Row(Modifier.padding(top = 8.dp), Arrangement.spacedBy(12.dp)) {
             HomeButton(Icon.PLUS, tr("Add activity"), Modifier.weight(1f))
             HomeButton(Icon.STOPWATCH, tr("Start activity"), Modifier.weight(1f))
@@ -223,9 +240,9 @@ private fun Activity(a: ActivityRow) =
     }
 
 @Composable
-private fun HomeButton(icon: Icon, title: String, modifier: Modifier) =
+fun HomeButton(icon: Icon, title: String, modifier: Modifier) =
     Row(modifier.height(40.dp).tap {}.background(buttonFill.now, RoundedCornerShape(8.dp)).padding(horizontal = 10.dp), Arrangement.spacedBy(10.dp, Alignment.CenterHorizontally), Alignment.CenterVertically) {
-        Glyph(icon, if (icon == Icon.PLUS) 17.dp else 19.dp, Palette.text, 1.4.dp)
+        Glyph(icon, when (icon) { Icon.PLUS -> 17.dp; Icon.PENCIL_SOLID -> 15.dp; Icon.BULB -> 20.dp; else -> 19.dp }, Palette.text, 1.4.dp)
         Caps(title, 11.0, lines = 1)
     }
 

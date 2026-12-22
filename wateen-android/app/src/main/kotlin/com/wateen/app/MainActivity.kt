@@ -26,8 +26,7 @@ import com.wateen.app.band.BandService
 import com.wateen.app.band.Phase
 import com.wateen.app.design.WateenTheme
 import com.wateen.app.design.Words
-import com.wateen.app.home.HomeScreen
-import com.wateen.app.home.HomeState
+import com.wateen.app.home.*
 import com.wateen.app.settings.DeviceActions
 import com.wateen.app.settings.DeviceInfo
 import com.wateen.app.settings.DeviceSettings
@@ -63,7 +62,9 @@ class MainActivity : ComponentActivity() {
             if (state.savedId != null) askToKeepRunning()
         }
         if (!device) {
-            HomeScreen(HomeState("و", null, 0, state.band.battery?.roundedInt(), state.phase == Phase.Connected, null, null, null, null, null, null, emptyList())) { device = true }
+            val now = everyMinute()
+            HomeScreen(HomeState("و", null, 0, state.band.battery?.roundedInt(), state.phase == Phase.Connected, null, null, null, null, null, null, emptyList(),
+                tonight(now), week(now, words.arabic), DashMetric.entries.map { DashItem(it) }, 3)) { device = true }
             return
         }
         var name by remember { mutableStateOf(wateen.memory.bandName) }

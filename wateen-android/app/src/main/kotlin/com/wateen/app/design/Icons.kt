@@ -34,6 +34,21 @@ enum class Icon(val line: String = "", val fill: String = "", val mirrors: Boole
     CLOSE("M5 5 L19 19 M19 5 L5 19"),
     INFO("M12 7.4 V7.6 M12 11 V17.5"),
     PENCIL("M4 20 L5.2 15 L16.6 3.6 Q18 2.4 19.4 3.6 L20.4 4.6 Q21.6 6 20.4 7.4 L9 18.8 Z M14.6 5.6 L18.4 9.4"),
+    PENCIL_SOLID(fill = "M3 21.4 L4.3 16.9 L15.9 5.3 L18.9 8.3 L7.3 19.9 Z M17 4.2 L18.3 2.9 Q19.3 2.1 20.3 3 L21.3 4 Q22 4.9 21.2 5.8 L19.9 7.1 Z"),
+    SUNSET("M1.6 20.4 H22.4 M6.9 17 A5.1 5.1 0 0 1 17.1 17 M2.6 15.8 H4.3 M19.7 15.8 H21.4 M5.3 9.2 L6.6 10.5 M18.7 9.2 L17.4 10.5 M12 2.2 V8.6 M9.4 6.2 L12 8.8 L14.6 6.2"),
+    BULB("M9.6 17.2 C9.6 14.6 7.2 13.7 7.2 10.4 A4.8 4.8 0 0 1 16.8 10.4 C16.8 13.7 14.4 14.6 14.4 17.2 Z M9.8 19.6 H14.2 M10.8 21.8 H13.2 M12 .9 V2.5 M4.9 3.6 L6.1 4.8 M19.1 3.6 L17.9 4.8 M1.8 10.6 H3.6 M20.4 10.6 H22.2"),
+    PULSE("M1.6 12.6 H5.6 L7.6 8.6 L10.2 21 L13.4 2.6 L16 16.6 L17.6 12.6 H22.4"),
+    HEART_LINE("M12 20.6 C6.2 16.4 2.2 13 2.2 8.8 C2.2 5.7 4.5 3.6 7.2 3.6 C9.2 3.6 11 4.6 12 6.4 C13 4.6 14.8 3.6 16.8 3.6 C19.5 3.6 21.8 5.7 21.8 8.8 C21.8 13 17.8 16.4 12 20.6 Z"),
+    STEPS(fill = "M6.6 1.8 C9 1.8 10.4 4.4 10.4 7.4 C10.4 9.6 9.6 11 9.2 12.8 L4.6 13.2 C4 11.2 2.6 9.6 2.6 6.8 C2.6 4 4.2 1.8 6.6 1.8 Z M4.9 14.7 L9 14.3 C9.4 16.4 8.8 18 7.2 18.2 C5.6 18.3 4.9 16.8 4.9 14.7 Z " +
+        "M17.6 5.8 C20 5.8 21.6 8 21.6 10.8 C21.6 13.6 20.2 15.2 19.6 17.2 L15 16.8 C14.6 15 13.8 13.6 13.8 11.4 C13.8 8.4 15.2 5.8 17.6 5.8 Z M15.2 18.3 L19.3 18.7 C19.3 20.8 18.6 22.3 17 22.2 C15.4 22 14.8 20.4 15.2 18.3 Z"),
+    HEART_CARD("M5.4 2.8 H18.6 Q21.2 2.8 21.2 5.4 V18.6 Q21.2 21.2 18.6 21.2 H5.4 Q2.8 21.2 2.8 18.6 V5.4 Q2.8 2.8 5.4 2.8 Z M14.6 9.4 H17.4 M6.6 13.6 H17.4 M6.6 17 H17.4",
+        "M9.2 11.4 C7.4 10.1 6.4 9.2 6.4 8 C6.4 7 7.1 6.4 7.9 6.4 C8.5 6.4 8.9 6.7 9.2 7.2 C9.5 6.7 9.9 6.4 10.5 6.4 C11.3 6.4 12 7 12 8 C12 9.2 11 10.1 9.2 11.4 Z"),
+    DUMBBELL("M8.6 12 H15.4 M5.2 5.8 H7 Q8.6 5.8 8.6 7.4 V16.6 Q8.6 18.2 7 18.2 H5.2 Q3.6 18.2 3.6 16.6 V7.4 Q3.6 5.8 5.2 5.8 Z M17 5.8 H18.8 Q20.4 5.8 20.4 7.4 V16.6 Q20.4 18.2 18.8 18.2 H17 Q15.4 18.2 15.4 16.6 V7.4 Q15.4 5.8 17 5.8 Z M3.4 8.6 H2.4 Q.8 8.6 .8 10.2 V13.8 Q.8 15.4 2.4 15.4 H3.4 M20.6 8.6 H21.6 Q23.2 8.6 23.2 10.2 V13.8 Q23.2 15.4 21.6 15.4 H20.6"),
+    LUNGS("M12 2.6 V10.4 M12 10.4 L8.6 13 M12 10.4 L15.4 13 M9.4 6.4 C9.4 4.4 7.4 4 6 5.8 C3.2 9.4 1.4 14 1.4 18.6 C1.4 21 3 21.6 5 20.8 L8 19.6 Q9.4 19 9.4 17.4 Z M14.6 6.4 C14.6 4.4 16.6 4 18 5.8 C20.8 9.4 22.6 14 22.6 18.6 C22.6 21 21 21.6 19 20.8 L16 19.6 Q14.6 19 14.6 17.4 Z"),
+    FLAME_LINE("M10.6 1.8 C16 4.6 19.8 9.6 19.8 14.4 C19.8 19 16.6 22 12 22 C7.4 22 4.2 19 4.2 14.8 C4.2 12.2 5.2 9.8 6.8 8.2 C7.2 9.8 7.8 10.6 8.8 11 C10.8 8.4 11.6 5 10.6 1.8 Z M12 21.6 C9.8 21.6 8.6 20.2 8.6 18.4 C8.6 16.4 10.6 15.2 11.4 12.8 C13.8 14 15.4 16.2 15.4 18.2 C15.4 20.2 14.2 21.6 12 21.6 Z"),
+    MOON_SLEEP("M9.6 4.4 C5 5.6 2 9 2 13.2 C2 18 5.8 21.6 10.6 21.6 C14.6 21.6 17.8 19.4 19 16 C13.4 17.6 8 13.8 8.2 8.6 C8.3 7 8.8 5.6 9.6 4.4 Z M13.6 9.4 H17 L13.6 13.4 H17 M17.8 2.4 H22.2 L17.8 7.6 H22.2"),
+    UP(fill = "M12 3 L22.4 21 H1.6 Z"),
+    DOWN(fill = "M12 21 L22.4 3 H1.6 Z"),
     CLOUD_CHECK("M6.6 18.8 A4.8 4.8 0 0 1 5.9 9.3 A6.2 6.2 0 0 1 17.8 8.6 A5.1 5.1 0 0 1 17.6 18.8 Z M8.8 13.6 L11.2 16 L15.4 11.2"),
     CLOUD_OFF("M6.6 18.8 A4.8 4.8 0 0 1 5.9 9.3 A6.2 6.2 0 0 1 17.8 8.6 A5.1 5.1 0 0 1 17.6 18.8 Z M4 3.5 L20.5 21"),
     WAVES("M8.4 8.4 A5 5 0 0 0 8.4 15.6 M15.6 8.4 A5 5 0 0 1 15.6 15.6 M5.4 5.4 A9.3 9.3 0 0 0 5.4 18.6 M18.6 5.4 A9.3 9.3 0 0 1 18.6 18.6", "M12 10 A2 2 0 1 1 11.99 10 Z"),
@@ -105,14 +120,36 @@ fun Flame(size: Dp, lit: Boolean = true) = Canvas(Modifier.size(size * 0.56f, si
         if (lit) fade(0xEFA86E, 0xF3BC84) else fade(0xD5D8DB, 0xA9AEB3), Offset((this.size.width - inner.width) / 2, h * 0.97f - inner.height), inner)
 }
 
+private const val bandShape = "M5 1.5 C2 6 1.6 15 3.2 20 C4 23.5 5.5 25 8 25 L16 25 C18 25 19 23.5 19 21 L19 14 M5 1.5 L14.5 1 Q16 1 16.5 2.5 M15.2 2 C13.6 7 13.2 14 13.6 19.5 L14.6 21.5 M3.2 18 L12.5 18"
+
 /** The band from the side, on a 20 x 26 grid. */
 @Composable
 fun BandGlyph(modifier: Modifier = Modifier) {
     val c = Palette.text.now
     Canvas(modifier.size(18.dp, 23.dp)) {
         val m = androidx.compose.ui.graphics.Matrix().apply { scale(size.width / 20, size.height / 26) }
-        val p = PathParser().parsePathString("M5 1.5 C2 6 1.6 15 3.2 20 C4 23.5 5.5 25 8 25 L16 25 C18 25 19 23.5 19 21 L19 14 M5 1.5 L14.5 1 Q16 1 16.5 2.5 M15.2 2 C13.6 7 13.2 14 13.6 19.5 L14.6 21.5 M3.2 18 L12.5 18").toPath()
+        val p = PathParser().parsePathString(bandShape).toPath()
         p.transform(m)
         drawPath(p, c, style = Stroke(1.5.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round))
+    }
+}
+
+/** The band buzzing, zigzags either side: the alarm. */
+@Composable
+fun BandAlarmGlyph() {
+    val c = Palette.text2.now
+    Canvas(Modifier.size(30.dp, 24.dp)) {
+        val w = size.width * 0.46f
+        val m = androidx.compose.ui.graphics.Matrix().apply { translate((size.width - w) / 2, 0f); scale(w / 20, size.height / 26) }
+        val p = PathParser().parsePathString(bandShape).toPath().apply { transform(m) }
+        fun zigzag(x: Float, out: Float) {
+            p.moveTo(x, size.height * 0.25f)
+            for (i in 1..4) p.lineTo(x + if (i % 2 == 1) out else 0f, size.height * (0.25f + 0.125f * i))
+        }
+        val gap = size.width * 0.06f
+        val depth = size.width * 0.09f
+        zigzag((size.width - w) / 2 - gap, -depth)
+        zigzag((size.width + w) / 2 + gap, depth)
+        drawPath(p, c, style = Stroke(1.4.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round))
     }
 }
