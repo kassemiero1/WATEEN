@@ -21,7 +21,7 @@ on the Mac (access outside the connected folder was refused).
 | # | Problem | Severity | Status |
 |---|---|---|---|
 | A1 | A bad `nights.json`/`days.json` read leads to overwriting all saved nights/days | Critical | Fixed on the work branch, not published |
-| A2 | Nights are cut to the latest 200 (days 400), WHOOP imports included | High, not urgent | re-checked [code]; his phone holds about 20 nights |
+| A2 | Nights are cut to the latest 200 (days 400), WHOOP imports included | High, not urgent | Fixed on the work branch: older entries go to an archive file |
 | A3 | A nap is shown while it is still going on | High | Fixed on the work branch, not published |
 | A4 | Health Monitor flags "High" too easily (range = middle half of 30 days) | High | Skin temperature fixed on the work branch, not published; the other vitals open |
 | A5 | 21 Dec: sleep 57 vs 76, recovery 49 vs 77 (sleep need after an evening sleep) | High | Cause found; fixed on the work branch, not published |
@@ -233,6 +233,7 @@ Still to cover: Lab experiments (`PatternViews.swift`, a text setting).
 | A6 | `1c2ab5c`, not published | Not in WHOOP 7 -> 5, none of WHOOP's lost. One confirmed example only |
 | A4 (skin temperature) | `1c2ab5c`, not published | Matches the three WHOOP readings there are: thin evidence |
 | A1, A8, A24, A26 | `SafeFile`, `SafeDefaults`; not published | `StorageTests`: missing, damaged, cut-off, older-format and unreadable files. The app's own stores are checked by reading and compiling only |
+| A1, A2 (nights and days) and two saves at once | `SavedList`, made on `claude/brave-gauss-2pllkh` and merged into `claude/affectionate-volta-6ppec5`; not published | `SavedListTests`. Nights past 200 and days past 400 go to `nights-archive.json` / `days-archive.json`; no screen reads those yet. The breathing store and the activity log still have their own limits |
 | A25 | `FolderSwap`, `Backup.restore`; not published | `StorageTests`: a failed write, a failed swap and the app closing mid-swap all keep the old folder |
 | A27 | `DemoMode` reloads the Journal; not published | By reading |
 | A12 | `Tools/analysis/scorecard.py` | Still missing: stages, strain, calories, sleep times, Health Monitor flags, held-out runs |
