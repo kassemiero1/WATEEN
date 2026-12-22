@@ -13,4 +13,4 @@ dependencyResolutionManagement {
     }
 }
 rootProject.name = "wateen-android"
-include(":shared")
+include(":shared", ":app")

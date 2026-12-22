@@ -1,0 +1,232 @@
+package com.wateen.app.home
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import com.wateen.app.design.*
+import com.wateen.shared.health.StressMonitor
+import java.util.Locale
+
+// The iPhone's Home (TodayView.swift), section by section, with its sizes.
+
+data class ActivityRow(val icon: Icon, val value: String, val title: String, val start: String, val end: String, val tint: Tone = Palette.sleep)
+
+/** What Home shows. Null means there's no reading, never a zero. */
+data class HomeState(
+    val initial: String, val name: String?, val streak: Int, val battery: Int?, val connected: Boolean,
+    val sleep: Int?, val recovery: Int?, val strain: Double?, val target: ClosedFloatingPointRange<Double>?,
+    val stress: Double?, val stressTime: String?, val activities: List<ActivityRow>,
+)
+
+@Composable
+fun HomeScreen(s: HomeState) = Page {
+    Column(Modifier.verticalScroll(rememberScrollState()).belowStatusBar().padding(horizontal = 16.dp).padding(bottom = 24.dp)) {
+        TopBar(s)
+        Wordmark(Modifier.padding(top = 26.dp))
+        Rings(s, Modifier.padding(top = 22.dp))
+        Row(Modifier.padding(top = 27.dp), Arrangement.spacedBy(12.dp)) {
+            HalfCard(tr("Health monitor")) {
+                NoReading()
+                W(tr("Calibrating"), 12.5, color = Palette.text2)
+            }
+            HalfCard(tr("Stress monitor")) { StressReading(s) }
+        }
+        SectionTitle(tr("My Day"), Modifier.padding(top = 33.dp)) {
+            Box(Modifier.size(32.dp).background(Palette.ink.now, RoundedCornerShape(8.dp)).tap(tr("Add to my day")) {}, Alignment.Center) {
+                Glyph(Icon.PLUS, 16.dp, Palette.onInk, 2.3.dp)
+            }
+        }
+        Outlook(s, Modifier.padding(top = 17.dp))
+        Activities(s, Modifier.padding(top = 17.dp))
+    }
+}
+
+private val pagerFill = Tone(0xE6E9EB, 0x31383D)
+private val pagerDay = Tone(0xD5D9DC, 0x454C51)
+private val streakFill = Tone(0xE4E7EA, 0x2F373C)
+
+@Composable
+private fun TopBar(s: HomeState) = Box(Modifier.fillMaxWidth().height(32.dp)) {
+    Box(Modifier.align(Alignment.CenterStart)) {
+        Box(Modifier.size(32.dp).background(hex(0x050505), CircleShape).tap(tr("Profile")) {}, Alignment.Center) {
+            W(s.initial, 12.8, FontWeight.SemiBold, tint = Color.White.copy(alpha = 0.85f))
+        }
+        val days = tr("Day streak, %lld days", s.streak)
+        Row(
+            Modifier.padding(start = 27.dp).height(32.dp).background(streakFill.now, RoundedCornerShape(12.dp)).tap {}.padding(start = 16.dp, end = 10.dp)
+                .clearAndSetSemantics { contentDescription = days },
+            Arrangement.spacedBy(12.dp), Alignment.CenterVertically,
+        ) {
+            Flame(19.5.dp, s.streak > 0)
+            W("${s.streak}", 13.5, FontWeight.Bold, face = Face.NUMBER)
+        }
+    }
+    Row(Modifier.align(Alignment.Center).widthIn(min = 138.dp).height(30.dp).background(pagerFill.now, CircleShape), verticalAlignment = Alignment.CenterVertically) {
+        Arrow(Icon.BACK, tr("Previous day"))
+        Box(Modifier.widthIn(min = 82.dp).height(26.dp).background(pagerDay.now, CircleShape).tap(tr("Opens a calendar")) {}.padding(horizontal = 10.dp), Alignment.Center) {
+            Caps(tr("Today"), 11.5, lines = 1)
+        }
+        Arrow(Icon.FORWARD, tr("Next day"))
+    }
+    val status = tr(if (s.connected) "Band connected" else "Band not connected")
+    Row(Modifier.align(Alignment.CenterEnd).tap {}.clearAndSetSemantics { contentDescription = status }, Arrangement.spacedBy(5.dp), Alignment.CenterVertically) {
+        s.battery?.let { LeftToRight { W("$it%", 15.0, FontWeight.Medium, Palette.text2, face = Face.NUMBER) } }
+        LeftToRight {
+            Box {
+                BandGlyph()
+                if (s.connected) Box(Modifier.align(Alignment.TopEnd).offset(2.6.dp, 1.4.dp).size(8.2.dp).background(hex(0x16D98A), CircleShape).border(1.2.dp, Palette.background.now, CircleShape))
+            }
+        }
+    }
+}
+
+@Composable
+private fun Arrow(icon: Icon, label: String) = Box(Modifier.size(28.dp, 30.dp).tap(label) {}, Alignment.Center) { Glyph(icon, 12.dp, Palette.text, 2.2.dp, Modifier.offset(if (icon == Icon.BACK) 2.5.dp else (-2.5).dp)) }
+
+@Composable
+private fun Wordmark(modifier: Modifier) = LeftToRight {
+    Row(modifier.fillMaxWidth().clearAndSetSemantics { contentDescription = "Wateen" }, Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally), Alignment.CenterVertically) {
+        WateenMark(14.dp)
+        W("وتين", 14.0, FontWeight.Bold, face = Face.LOGO)
+    }
+}
+
+@Composable
+private fun Rings(s: HomeState, modifier: Modifier) = Row(modifier.fillMaxWidth()) {
+    Ring(tr("Sleep")) { Dial(s.sleep?.let { it / 100.0 }, Palette.sleep, 82.dp, 6.dp) { DialNumber(s.sleep?.toString(), "%", 27.0) } }
+    Ring(tr("Recovery")) {
+        Dial(s.recovery?.let { it / 100.0 }, s.recovery?.let(Palette::recovery) ?: Palette.recoveryHigh, 82.dp, 6.dp) { DialNumber(s.recovery?.toString(), "%", 27.0) }
+    }
+    Ring(tr("Strain")) {
+        Dial(s.strain?.let { it / 21 }, Palette.activity, 82.dp, 6.dp, s.target?.let { it.start / 21..it.endInclusive / 21 }, s.target?.let { (it.start + it.endInclusive) / 42 }) {
+            DialNumber(s.strain?.let(::one), size = 27.0)
+        }
+    }
+}
+
+@Composable
+private fun RowScope.Ring(title: String, dial: @Composable () -> Unit) {
+    val hint = tr("Opens %@", title)
+    Column(Modifier.weight(1f).tap(hint) {}, Arrangement.spacedBy(13.dp), Alignment.CenterHorizontally) {
+        dial()
+        Row(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
+            Caps(title, 11.4)
+            Glyph(Icon.FORWARD, 11.dp, weight = 1.3.dp, modifier = Modifier.offset((-2.5).dp))
+        }
+    }
+}
+
+/** Half of the row under the rings: a heading, then one line at the bottom. */
+@Composable
+private fun RowScope.HalfCard(title: String, content: @Composable RowScope.() -> Unit) =
+    Column(Modifier.weight(1f).height(92.dp).tap {}.card().padding(horizontal = 16.dp, vertical = 18.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Caps(title, 11.3, modifier = Modifier.weight(1f), lines = 1, shrinkTo = 0.7)
+            Glyph(Icon.FORWARD, 14.dp)
+        }
+        Spacer(Modifier.weight(1f))
+        Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically, content = content)
+    }
+
+private val quiet = Tone(0xE2E5E8, 0x45494D)
+
+@Composable
+private fun NoReading() = Box(Modifier.size(24.dp).background(quiet.now, RoundedCornerShape(6.dp)), Alignment.Center) { Box(Modifier.size(7.dp).background(Palette.text2.now, CircleShape)) }
+
+@Composable
+private fun StressReading(s: HomeState) {
+    if (s.stress == null) { NoReading(); return W(tr("No reading yet"), 12.5, color = Palette.text2) }
+    val (word, tone) = when (StressMonitor.level(s.stress)) {
+        StressMonitor.Level.LOW -> "Low" to Tone(0x4F86C6, 0x6FA8DC)
+        StressMonitor.Level.MEDIUM -> "Medium" to Tone(0x1E9E5A, 0x6EEDA5)
+        StressMonitor.Level.HIGH -> "High" to Tone(0xD9821E, 0xF5A73B)
+    }
+    Box(Modifier.size(24.dp).background(tone.now.copy(alpha = 0.18f), RoundedCornerShape(6.dp)), Alignment.Center) { W(one(s.stress), 14.0, FontWeight.Bold, tone, face = Face.NUMBER, lines = 1) }
+    Column {
+        Caps(tr(word), 10.5, tone)
+        s.stressTime?.let { W(it, 12.5) }
+    }
+}
+
+@Composable
+private fun SectionTitle(title: String, modifier: Modifier, trailing: @Composable () -> Unit = {}) =
+    Row(modifier.fillMaxWidth().height(36.dp), Arrangement.SpaceBetween, Alignment.CenterVertically) { W(title, 21.0, FontWeight.SemiBold); trailing() }
+
+private val outlookFrom = Tone(0xE9DCC6, 0x6E604E)
+private val outlookTo = Tone(0xD5DCE3, 0x3A434B)
+
+@Composable
+private fun Outlook(s: HomeState, modifier: Modifier) {
+    val ends = listOf(outlookFrom.now, outlookTo.now).let { if (isArabic) it.reversed() else it }
+    Row(modifier.fillMaxWidth().height(46.dp).tap {}.background(Brush.horizontalGradient(ends), RoundedCornerShape(12.dp)).padding(horizontal = 16.dp),
+        Arrangement.spacedBy(10.dp), Alignment.CenterVertically) {
+        Glyph(Icon.SUN, 20.5.dp, Palette.text, 1.4.dp)
+        W(s.name?.let { tr("%@'s Daily Outlook", it) } ?: tr("Daily Outlook"), 15.5, FontWeight.Medium, modifier = Modifier.weight(1f), lines = 1)
+        Glyph(Icon.FORWARD, 16.dp)
+    }
+}
+
+private val rowFill = Tone(0xE9EBED, 0x3F4244)
+private val buttonFill = Tone(0xE4E7E9, 0x3E4143)
+
+@Composable
+private fun Activities(s: HomeState, modifier: Modifier) =
+    Column(modifier.fillMaxWidth().card().padding(start = 12.dp, end = 12.dp, top = 14.dp, bottom = 16.dp), Arrangement.spacedBy(12.dp)) {
+        Row(Modifier.fillMaxWidth().padding(start = 4.dp, end = 4.dp, top = 2.dp), Arrangement.SpaceBetween, Alignment.CenterVertically) {
+            Caps(tr("Today's activities"), 11.3)
+            Box(Modifier.size(30.dp, 16.dp).tap(tr("Strain")) {}, Alignment.Center) { Glyph(Icon.EXPAND, 19.dp, weight = 1.3.dp, modifier = Modifier.offset(y = (-1).dp)) }
+        }
+        s.activities.forEach { Activity(it) }
+        Row(Modifier.padding(top = 8.dp), Arrangement.spacedBy(12.dp)) {
+            HomeButton(Icon.PLUS, tr("Add activity"), Modifier.weight(1f))
+            HomeButton(Icon.STOPWATCH, tr("Start activity"), Modifier.weight(1f))
+        }
+    }
+
+@Composable
+private fun Activity(a: ActivityRow) =
+    Row(Modifier.fillMaxWidth().height(56.dp).background(rowFill.now, RoundedCornerShape(10.dp)).padding(start = 8.dp, end = 12.dp).semantics(mergeDescendants = true) {}, verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.size(95.dp, 38.dp).background(a.tint.now, RoundedCornerShape(8.dp)), Arrangement.spacedBy(10.dp, Alignment.CenterHorizontally), Alignment.CenterVertically) {
+            Glyph(a.icon, 19.dp, Tone(Color.White, Color.White))
+            W(a.value, 17.0, FontWeight.Bold, face = Face.NUMBER, tint = Color.White)
+        }
+        Caps(a.title, 12.0, modifier = Modifier.padding(start = 16.dp).weight(1f))
+        W(a.start + "\n" + a.end, 12.0, FontWeight.SemiBold, Palette.text2, face = Face.NUMBER, align = TextAlign.End, lineSpacing = 4.0)
+        Box(Modifier.padding(start = 8.dp).size(2.dp, 27.dp).background(a.tint.now, CircleShape))
+    }
+
+@Composable
+private fun HomeButton(icon: Icon, title: String, modifier: Modifier) =
+    Row(modifier.height(40.dp).tap {}.background(buttonFill.now, RoundedCornerShape(8.dp)).padding(horizontal = 10.dp), Arrangement.spacedBy(10.dp, Alignment.CenterHorizontally), Alignment.CenterVertically) {
+        Glyph(icon, if (icon == Icon.PLUS) 17.dp else 19.dp, Palette.text, 1.4.dp)
+        Caps(title, 11.0, lines = 1)
+    }
+
+private fun one(v: Double) = String.format(Locale.ROOT, "%.1f", v)

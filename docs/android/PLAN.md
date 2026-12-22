@@ -175,7 +175,11 @@ The band proof moves up because everything else depends on it.
 
 - **Phase 3, part 1:** heart signals, sleep, naps, need, recovery, strain, activities, stress, calories, cycle, tuning, band messages, band alarms and alerts, caffeine, water, food, sleep plan, calorie target, Wateen Age, VO2 max, patterns, experiments, Hijri dates and Ramadan are ported to `wateen-android/shared`. `parity/run.sh` runs the same 10 made-up days through both cores in two time zones; the `Android core` check on GitHub compares every result whenever either side changes.
 - **Found in the iPhone app:** when two of the band's movement flags tie within a 30-second block, `Epoch.build` picks one at random, so the same night can be read slightly differently on two launches. Kotlin takes the flag seen first. The iPhone fix changes a calculation and waits for Mazen.
-- **Next:** WHOOP import, backup, and the old Bluetooth code; then the band proof.
+- **Calculations:** Swift and Kotlin gave the same 84,307 results on GitHub (22 Dec), in Riyadh and New York time.
+- **App:** `wateen-android/app` builds (`com.wateen.app`, Android 10 and up). Its words and fonts come from the iPhone's own files at build time. The first part of Home is drawn and matches the iPhone picture in light and dark, English; Arabic has no iPhone picture to compare with yet. Buttons don't open anything yet.
+- **Pictures:** `./gradlew :app:testDebugUnitTest -Proborazzi.test.record=true`, then `parity/side.py iphone.png android.png out.png`.
+- **Known difference:** Arabic uses Android's Arabic font, because Apple's may only be used on Apple devices. The icons are redrawn for the same reason.
+- **Next:** Bluetooth, encrypted storage and the new signing key for the band proof on Mazen's phone; then the rest of Home.
 
 ## Sources
 
