@@ -11,6 +11,7 @@ final class AndroidParityTests: XCTestCase {
     struct Input: Decodable {
         let restingHR: Double, age: Int, weightKg: Double, heightCm: Double, days: Int, t0: Double
         let epochs: [E], records: [R], whoop: [WhoopDay], whoopNaps: [WhoopNap], strain: [P]
+        let chunks: [String], standardHR: [String]
     }
 
     private var out: [String: Double?] = [:]
@@ -26,6 +27,94 @@ final class AndroidParityTests: XCTestCase {
         put("\(k).coverage", n.coverage); put("\(k).hrvCoverage", n.hrvCoverage); put("\(k).liveOnly", n.liveOnly == true); put("\(k).lowQuality", n.lowQuality)
         for (i, s) in n.stages.enumerated() { put("\(k).stage.\(i)", s.rawValue) }
         for s in SleepStage.allCases { put("\(k).minutes.\(s.rawValue)", n.minutes[s]) }
+    }
+
+    private func unhex(_ s: String) -> [UInt8] {
+        let c = Array(s)
+        return stride(from: 0, to: c.count, by: 2).map { UInt8(String(c[$0...($0 + 1)]), radix: 16)! }
+    }
+    /// Bytes as numbers, six at a time (exact in a Double).
+    private func put(_ k: String, bytes b: [UInt8]) {
+        put("\(k).size", b.count)
+        for (i, from) in stride(from: 0, to: b.count, by: 6).enumerated() {
+            put("\(k).\(i)", b[from..<min(b.count, from + 6)].reduce(0.0) { $0 * 256 + Double($1) })
+        }
+    }
+    private func putRecord(_ k: String, _ r: BandRecord) {
+        put("\(k).time", r.time); put("\(k).bpm", r.bpm); put("\(k).rr", r.rr.reduce(0, +)); put("\(k).steps", r.steps); put("\(k).activity", r.activity)
+        put("\(k).temp", r.skinTemp); put("\(k).motion", r.motion?.rawValue); put("\(k).accel", r.accel)
+    }
+
+    private func band(_ x: Input, _ records: [BandRecord], _ cal: Calendar) {
+        func at(_ t: Double) -> Date { Date(timeIntervalSince1970: t) }
+        var assembler = FrameAssembler(), offload = HistoryOffload()
+        var n = 0, chunk = 0
+        for c in x.chunks {
+            for p in assembler.feed(unhex(c)) {
+                let k = "band.\(n)"; n += 1
+                put("\(k).type", Int(p.type)); put("\(k).seq", Int(p.seq))
+                if let h = HeartRateDecoder.realtime(p) { put("\(k).hr", h.bpm); put("\(k).hrTime", h.time); put("\(k).hrRR", h.rr.reduce(0, +)) }
+                if let b = BatteryEvent(p) { put("\(k).battery", b.percent); put("\(k).mv", b.millivolts); put("\(k).charging", b.charging) }
+                if let t = ConsoleDecoder.text(p) { put("\(k).text", bytes: Array(t.utf8)) }
+                put("\(k).tap", TapLearner.signature(p)?.count)
+                if let r = CommandResponse(p) {
+                    put("\(k).result", Int(r.resultByte)); let h = HelloInfo(body: r.body)
+                    put("\(k).helloBattery", h.batteryPercent); put("\(k).helloTime", h.bandTime)
+                    put("\(k).firmware", h.firmware.flatMap { FirmwareVersion($0) }?.mayNeedToken == true)
+                }
+                switch offload.handle(p, now: at(0)) {
+                case .persist(let c):
+                    put("offload.\(chunk).frames", c.rawFrames.count); put("offload.\(chunk).ack", bytes: offload.saved(token: c.token)!.frame(sequence: 7))
+                    for (i, r) in c.records.enumerated() { putRecord("offload.\(chunk).\(i)", r) }
+                    chunk += 1
+                case .finished(let total): put("offload.total", total)
+                case nil: break
+                }
+            }
+        }
+        put("band.dropped", assembler.droppedBytes); put("band.bad", assembler.badFrames); put("band.unknown", offload.unknownLayouts)
+        for (i, h) in x.standardHR.enumerated() {
+            let b = HeartRateDecoder.standard(unhex(h), at: at(0))
+            put("standard.hr\(i).bpm", b?.bpm); put("standard.hr\(i).rr", b?.rr.reduce(0, +))
+        }
+
+        // What the app sends.
+        let alarm = BandAlarmRecord(id: 2, fireAt: at(x.t0 + 0.9), duration: 45, crescendo: true)
+        let commands: [BandCommand] = [.setAlarm(alarm), .readAlarm(id: 1), .disableAlarm(id: 3), .disableAllAlarms, .runHaptics(.gentle),
+                                       .stopHaptics, .hello, .battery, .dataRange, .startHistory, .realtimeHR(on: true)]
+        for (i, c) in commands.enumerated() { put("send.\(i)", bytes: c.frame(sequence: UInt8(200 + i))) }
+        for d in 0..<10 {
+            for w in [Set<Int>(), [2, 6]] {
+                for (h, m) in [(6, 45), (2, 30), (0, 0)] {
+                    let a = WakeAlarm(hour: h, minute: m, weekdays: w)
+                    put("alarm.\(d).\(w.count).\(h)", a.nextOccurrence(after: at(x.t0 + Double(d) * 86400 + 20000), calendar: cal))
+                    put("alarm.spring.\(d).\(w.count).\(h)", a.nextOccurrence(after: at(1772928000 + Double(d) * 43200), calendar: cal))   // March's clock change
+                }
+            }
+        }
+
+        // The file on disk.
+        let file = RecordCodec.encode(Array(records.prefix(500)))
+        put("file", bytes: Array(file))
+        let again = RecordCodec.decode(file)
+        put("file.records", again.count); putRecord("file.last", again.last!)
+        let live = again.map { r -> BandRecord in var c = r; c.motion = nil; return c }
+        put("file.merged", RecordCodec.merge(again + live + Array(records.dropFirst(400).prefix(300))).count)
+
+        // Alerts over a day, one check a minute.
+        var memory = BandAlertMemory()
+        let points = (0..<600).map { i in
+            StressPoint(time: at(x.t0 + Double(i) * 60), value: i % 41 == 0 ? nil : i % 200 > 150 ? 2.4 : 1.1, active: i % 97 == 0)
+        }
+        let workout = DetectedWorkout(start: at(x.t0 + 6000), end: at(x.t0 + 9000), avgHR: 130, maxHR: 150, strain: 8, stepsPerMinute: nil)
+        let kinds: [BandAlertKind] = [.bedtime, .stress, .strainTarget, .workout, .lowBattery]
+        for i in 0..<600 {
+            let inputs = BandAlertInputs(now: at(x.t0 + Double(i) * 60 + 5), windDownMinutes: 1290, stress: Array(points.prefix(i + 1)), strain: Double(i) / 40,
+                                         strainTarget: 9...12, workouts: i > 151 ? [workout] : [], battery: i < 300 ? 40 - Double(i) / 10 : 25,
+                                         charging: (280...290).contains(i), quiet: (100...130).contains(i))
+            if let kind = BandAlertRules.due(inputs, enabled: Set(kinds), memory: &memory, calendar: cal) { put("alert.\(i)", kinds.firstIndex(of: kind)) }
+        }
+        put("tap.learn", TapLearner.learn(still: ["event 5"], tapping: ["event 5", "event 5", "event 17", "event 17", "event 4"])?.count)
     }
 
     func testWriteResults() throws {
@@ -46,6 +135,7 @@ final class AndroidParityTests: XCTestCase {
             BandRecord(time: at($0.t), bpm: $0.bpm, rr: $0.rr, steps: $0.steps, activity: nil, skinTemp: $0.temp,
                        motion: $0.motion.flatMap(MotionState.init(rawValue:)), accel: $0.accel)
         }
+        band(x, records, cal)
         for (i, e) in Epoch.build(from: records).enumerated() {
             put("build.\(i).start", e.start); put("build.\(i).bpm", e.bpm); put("build.\(i).rr", e.rr.reduce(0, +)); put("build.\(i).movement", e.movement)
             put("build.\(i).steps", e.steps); put("build.\(i).temp", e.skinTemp); put("build.\(i).motion", e.motion?.rawValue); put("build.\(i).peak", e.peakBPM)

@@ -1,7 +1,6 @@
 package com.wateen.shared
 
-import com.wateen.shared.band.BandRecord
-import com.wateen.shared.band.MotionState
+import com.wateen.shared.band.*
 import com.wateen.shared.cycle.CycleModel
 import com.wateen.shared.health.*
 import com.wateen.shared.imports.WhoopDay
@@ -24,7 +23,8 @@ class ParityTest {
     @Serializable class R(val t: Double, val bpm: Int?, val rr: List<Double>, val steps: Int?, val temp: Double?, val motion: Int?, val accel: Double?)
     @Serializable class P(val trimp: Double, val whoop: Double)
     @Serializable class Input(val restingHR: Double, val age: Int, val weightKg: Double, val heightCm: Double, val days: Int, val t0: Double,
-        val epochs: List<E>, val records: List<R>, val whoop: List<WhoopDay>, val whoopNaps: List<WhoopNap>, val strain: List<P>)
+        val epochs: List<E>, val records: List<R>, val whoop: List<WhoopDay>, val whoopNaps: List<WhoopNap>, val strain: List<P>,
+        val chunks: List<String>, val standardHR: List<String>)
 
     private val out = LinkedHashMap<String, Double?>()
     private fun put(k: String, v: Double?) { check(k !in out) { "twice: $k" }; out[k] = v }
@@ -41,6 +41,75 @@ class ParityTest {
         for (s in SleepStage.entries) put("$k.minutes.${s.raw}", n.minutes[s])
     }
 
+    private fun unhex(s: String) = s.chunked(2).map { it.toInt(16).toByte() }.toByteArray()
+    /** Bytes as numbers, six at a time (exact in a Double). */
+    private fun put(k: String, b: ByteArray) { put("$k.size", b.size); b.toList().chunked(6).forEachIndexed { i, c -> put("$k.$i", c.fold(0.0) { a, v -> a * 256 + (v.toInt() and 0xFF) }) } }
+
+    private fun putRecord(k: String, r: BandRecord) {
+        put("$k.time", r.time); put("$k.bpm", r.bpm); put("$k.rr", r.rr.sum()); put("$k.steps", r.steps); put("$k.activity", r.activity)
+        put("$k.temp", r.skinTemp); put("$k.motion", r.motion?.raw); put("$k.accel", r.accel)
+    }
+
+    private fun band(x: Input, records: List<BandRecord>, cal: Cal) {
+        val assembler = FrameAssembler()
+        val offload = HistoryOffload()
+        var n = 0
+        var chunk = 0
+        for (c in x.chunks) for (p in assembler.feed(unhex(c))) {
+            val k = "band.$n"; n += 1
+            put("$k.type", p.type); put("$k.seq", p.seq)
+            HeartRateDecoder.realtime(p)?.let { put("$k.hr", it.bpm); put("$k.hrTime", it.timeUnix.toDouble()); put("$k.hrRR", it.rrMs.sum()) }
+            BatteryEvent.from(p)?.let { put("$k.battery", it.percent); put("$k.mv", it.millivolts); put("$k.charging", it.charging) }
+            ConsoleDecoder.text(p)?.let { put("$k.text", it.encodeToByteArray()) }
+            put("$k.tap", TapLearner.signature(p)?.length)
+            CommandResponse.from(p)?.let { r ->
+                put("$k.result", r.result); val h = HelloInfo(r.body)
+                put("$k.helloBattery", h.batteryPercent); put("$k.helloTime", h.bandTimeUnix?.toDouble()); put("$k.firmware", FirmwareVersion.parse(h.firmware)?.mayNeedToken == true)
+            }
+            when (val e = offload.handle(p, Moment(0.0))) {
+                is HistoryOffload.Event.Persist -> {
+                    put("offload.$chunk.frames", e.chunk.rawFrames.size); put("offload.$chunk.ack", offload.saved(e.chunk.token)!!.frame(7))
+                    e.chunk.records.forEachIndexed { i, r -> putRecord("offload.$chunk.$i", r) }
+                    chunk += 1
+                }
+                is HistoryOffload.Event.Finished -> put("offload.total", e.totalRecords)
+                null -> {}
+            }
+        }
+        put("band.dropped", assembler.droppedBytes); put("band.bad", assembler.badFrames); put("band.unknown", offload.unknownLayouts)
+        x.standardHR.forEachIndexed { i, h -> HeartRateDecoder.standard(unhex(h), 0).let { put("standard.hr$i.bpm", it?.bpm); put("standard.hr$i.rr", it?.rrMs?.sum()) } }
+
+        // What the app sends.
+        val alarm = BandAlarmRecord(id = 2, fireAt = Moment(x.t0 + 0.9), duration = 45, crescendo = true)
+        listOf(BandCommand.SetAlarm(alarm), BandCommand.ReadAlarm(1), BandCommand.DisableAlarm(3), BandCommand.DisableAllAlarms, BandCommand.RunHaptics(HapticPattern.gentle),
+            BandCommand.StopHaptics, BandCommand.Hello, BandCommand.Battery, BandCommand.DataRange, BandCommand.StartHistory, BandCommand.RealtimeHR(true))
+            .forEachIndexed { i, c -> put("send.$i", c.frame(200 + i)) }
+        for (d in 0 until 10) for (w in listOf(emptySet(), setOf(2, 6))) for ((h, m) in listOf(6 to 45, 2 to 30, 0 to 0)) {
+            put("alarm.$d.${w.size}.$h", WakeAlarm(h, m, w).nextOccurrence(Moment(x.t0 + d * 86400 + 20000), cal))
+            put("alarm.spring.$d.${w.size}.$h", WakeAlarm(h, m, w).nextOccurrence(Moment(1772928000.0 + d * 43200), cal))   // March's clock change
+        }
+
+        // The file on disk.
+        val file = RecordCodec.encode(records.take(500))
+        put("file", file)
+        val again = RecordCodec.decode(file)
+        put("file.records", again.size); putRecord("file.last", again.last())
+        put("file.merged", RecordCodec.merge(again + again.map { it.copy(motion = null) } + records.drop(400).take(300)).size)
+
+        // Alerts over a day, one check a minute.
+        var memory = BandAlertMemory()
+        val points = (0 until 600).map { StressPoint(Moment(x.t0 + it * 60), if (it % 41 == 0) null else if (it % 200 > 150) 2.4 else 1.1, it % 97 == 0) }
+        val workout = DetectedWorkout(Moment(x.t0 + 6000), Moment(x.t0 + 9000), 130.0, 150.0, 8.0, null)
+        for (i in 0 until 600) {
+            val now = Moment(x.t0 + i * 60 + 5)
+            val (kind, next) = BandAlertRules.due(BandAlertInputs(now, 1290, points.take(i + 1), i / 40.0, 9.0..12.0, if (i > 151) listOf(workout) else emptyList(),
+                if (i < 300) 40 - i / 10.0 else 25.0, i in 280..290, i in 100..130), BandAlertKind.entries.toSet(), memory, cal)
+            memory = next
+            if (kind != null) put("alert.$i", listOf("bedtime", "stress", "strainTarget", "workout", "lowBattery").indexOf(kind.key))
+        }
+        put("tap.learn", TapLearner.learn(listOf("event 5"), listOf("event 5", "event 5", "event 17", "event 17", "event 4"))?.length)
+    }
+
     @Test fun writeResults() {
         val dir = System.getenv("WATEEN_PARITY_DIR") ?: return
         val x = Json { ignoreUnknownKeys = true }.decodeFromString<Input>(File(dir, "input.json").readText())
@@ -48,8 +117,9 @@ class ParityTest {
         val cal = Cal()
 
         // Seconds into 30-second blocks.
-        Epoch.build(x.records.map { BandRecord(Moment(it.t), it.bpm, it.rr, it.steps, null, it.temp, it.motion?.let(MotionState::of), it.accel) })
-            .forEachIndexed { i, e ->
+        val records = x.records.map { BandRecord(Moment(it.t), it.bpm, it.rr, it.steps, null, it.temp, it.motion?.let(MotionState::of), it.accel) }
+        band(x, records, cal)
+        Epoch.build(records).forEachIndexed { i, e ->
                 put("build.$i.start", e.start); put("build.$i.bpm", e.bpm); put("build.$i.rr", e.rr.sum()); put("build.$i.movement", e.movement)
                 put("build.$i.steps", e.steps); put("build.$i.temp", e.skinTemp); put("build.$i.motion", e.motion?.raw); put("build.$i.peak", e.peakBPM)
             }

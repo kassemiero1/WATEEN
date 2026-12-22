@@ -4,7 +4,7 @@
 live heart rate only, one without beats, one with an hour of the band's "up"
 flag, lying awake in the morning, naps, workouts, and New York's clock change.
 """
-import json, math, random, sys
+import json, math, random, struct, sys, zlib
 
 R = random.Random(20261222)
 DAYS = 10
@@ -82,5 +82,45 @@ for d in range(24):
                   "respiratoryRate": None if d == 9 else R.uniform(13, 17), "sleepPerformance": min(100, asleep / need * 95), "sleepConsistency": R.uniform(40, 90)})
 strain = [{"trimp": x, "whoop": 4.0 * math.log(1 + x / 8) + R.gauss(0, 0.3)} for x in [3, 8, 14, 22, 40, 75, 120, 180, 240, 330]]
 
-json.dump({"restingHR": 53.0, "age": 34, "weightKg": 78.0, "heightCm": 179.0, "days": DAYS, "t0": T0, "epochs": epochs, "records": records,
+
+def crc16(b):
+    c = 0xFFFF
+    for x in b:
+        c ^= x
+        for _ in range(8): c = (c >> 1) ^ 0xA001 if c & 1 else c >> 1
+    return c
+
+
+def frame(kind, seq, body):
+    """A band message with valid checksums; the content is random."""
+    inner = bytes([kind, seq]) + body
+    inner += bytes(-len(inner) % 4)
+    head = b"\xaa\x01" + (len(inner) + 4).to_bytes(2, "little") + b"\x00\x01"
+    return head + crc16(head).to_bytes(2, "little") + inner + zlib.crc32(inner).to_bytes(4, "little")
+
+
+def second(t):
+    b = bytearray(R.randbytes(120))                        # b[0] is byte 10 of the message
+    b[5:9] = t.to_bytes(4, "little"); b[12] = R.choice([0, 20, 55, 72, 140, 240]); b[13] = R.randint(0, 6)
+    b[31:35] = struct.pack("<f", R.choice([0.01, -0.4, 30.0, float("nan"), R.random()])); b[63:65] = R.randint(300, 5000).to_bytes(2, "little")
+    return bytes(b)
+
+
+stream = b"\x00\x17"                                      # stray bytes first
+for i in range(60):
+    if i % 20 == 0: stream += frame(49, i, bytes([1]) + bytes(24))
+    f = frame(47, 18 if i % 9 else 24, second(T0 + i - (i % 13 == 0)))
+    if i % 17 == 5: f = f[:40] + bytes([f[40] ^ 1]) + f[41:]  # damaged on the way
+    stream += f
+    if i % 20 == 19: stream += frame(49, i, bytes([2]) + R.randbytes(24))
+    if i % 10 == 3: stream += frame(40, i, (T0 + i).to_bytes(4, "little") + bytes([0, 0, 66, 2]) + R.randbytes(4) + bytes(4))
+    if i % 10 == 6: stream += frame(48, i, bytes([R.choice([3, 17])]) + R.randbytes(30))
+    if i % 10 == 8: stream += frame(50, i, b"double TAP id=" + b"abcdefghijklmnopqrstuv\x01 done\n")
+stream += frame(49, 1, bytes([3]) + bytes(24)) + frame(36, 5, bytes([145, 1, 1, 1, 0x20, 3]) + R.randbytes(120))
+chunks, i = [], 0
+while i < len(stream):
+    n = R.randint(1, 180); chunks.append(stream[i:i + n].hex()); i += n
+standard = ["0048", "0148 01".replace(" ", ""), "1048000400 03".replace(" ", ""), "184a10270005", "00"]
+
+json.dump({"chunks": chunks, "standardHR": standard, "restingHR": 53.0, "age": 34, "weightKg": 78.0, "heightCm": 179.0, "days": DAYS, "t0": T0, "epochs": epochs, "records": records,
            "whoop": whoop, "whoopNaps": [{"onset": T0 + 5 * 86400 + 50000, "asleepMin": 61.0}], "strain": strain}, open(sys.argv[1], "w"))

@@ -3,7 +3,7 @@ import json, re, sys
 
 swift, kotlin = (json.load(open(f"{sys.argv[1]}/{n}.json")) for n in ("swift", "kotlin"))
 # Shown scores, stages, times and counts: no difference at all.
-EXACT = re.compile(r"\.(stage|minutes|stress|moving|start|end|inBed|outOfBed|asleep|latency|wakeups|sleep|recovery|steps|motion|strain(Of)?|kcal|label|day|phase|next)(\.|$)|^history")
+EXACT = re.compile(r"\.(stage|minutes|stress|moving|start|end|inBed|outOfBed|asleep|latency|wakeups|sleep|recovery|steps|motion|strain(Of)?|kcal|label|day|phase|next)(\.|$)|^(history|band|offload|send|alarm|alert|file)")
 bad = []
 for k in sorted(set(swift) | set(kotlin)):
     if (k in swift) != (k in kotlin):

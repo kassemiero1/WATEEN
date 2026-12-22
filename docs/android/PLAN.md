@@ -173,8 +173,8 @@ The band proof moves up because everything else depends on it.
 
 ## Progress
 
-- **Phase 3, part 1:** heart signals, sleep, naps, need, recovery, strain, activities, stress, calories, cycle and tuning are ported to `wateen-android/shared`. `parity/run.sh` runs the same 10 made-up days through both cores in two time zones; the `Android core` check on GitHub compares every result whenever either side changes.
-- **Next:** band messages, then food, caffeine, Hijri and Ramadan, Wateen Age, backup.
+- **Phase 3, part 1:** heart signals, sleep, naps, need, recovery, strain, activities, stress, calories, cycle, tuning, band messages, band alarms and band alerts are ported to `wateen-android/shared`. `parity/run.sh` runs the same 10 made-up days through both cores in two time zones; the `Android core` check on GitHub compares every result whenever either side changes.
+- **Next:** food, caffeine, Hijri and Ramadan, Wateen Age, backup.
 
 ## Sources
 
