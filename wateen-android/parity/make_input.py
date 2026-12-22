@@ -92,6 +92,22 @@ for d in range(200):
 rest = [{"t": T0 + s, "bpm": 62 + (6 if 5400 < s < 7000 else 0) + R.randint(-2, 2), "rr": [R.randint(900, 1000)], "steps": None, "temp": None,
          "motion": 1 if s % 50 else 0, "accel": None} for s in range(9600)]
 
+CSV = {
+    "x/physiological_cycles.csv": """\ufeffCycle start time,Cycle end time,Recovery score %,Resting heart rate (bpm),Heart rate variability (ms),Skin temp (celsius),Blood oxygen %,Day Strain,Energy burned (cal),Max HR (bpm),Average HR (bpm),Sleep onset,Wake onset,Sleep performance %,Respiratory rate (rpm),Asleep duration (min),In bed duration (min),Light sleep duration (min),Deep (SWS) duration (min),REM duration (min),Awake duration (min),Sleep need (min),Sleep debt (min),Sleep efficiency %,Sleep consistency %
+2026-10-24 23:10:05,2026-10-25 23:40:00,61,54,48,33.4,96.2,11.3,2310,161,71,2026-10-24 23:10:05,2026-10-25 07:02:00,81,14.8,421,472,210,90,121,51,488,30,89,74
+2026-10-25 23:40:00,,,,,,,8.1,,,,,,,,,,,,,,,,,
+""",
+    "x/sleeps.csv": """Cycle start time,Cycle end time,Sleep onset,Wake onset,Sleep performance %,Respiratory rate (rpm),Asleep duration (min),In bed duration (min),Light sleep duration (min),Deep (SWS) duration (min),REM duration (min),Awake duration (min),Sleep need (min),Sleep debt (min),Sleep efficiency %,Sleep consistency %,Nap\r
+2026-10-25 23:40:00,,2026-10-25 23:40:00,2026-10-26 06:30,70,15.1,360,410,190,70,100,50,480,41,88,70,false\r
+2026-10-25 23:40:00,,2026-10-26T14:00:00,2026-10-26 14:50:00,,,41,50,30,0,11,9,,,,,true\r
+""",
+    "x/workouts.csv": """Workout start time,Workout end time,Duration (min),Activity name,Activity Strain,Energy burned (cal),Max HR (bpm),Average HR (bpm),HR Zone 1 %,HR Zone 2 %,HR Zone 3 %,HR Zone 4 %,HR Zone 5 %
+2026-10-25 17:00:00,2026-10-25 18:05:00,65,"Lifting, ""heavy""\nlegs",9.8,420,160,118,20,30,25,,5
+2026-10-26T17:00:00+0300,2026-10-26 23:30:00,,,4,,,,,,,,
+""",
+    "x/journal_entries.csv": "Cycle start time,Question text,Answered yes\n2026-10-25 23:40:00,Late meal,true\n",
+}
+
 whoop = []
 for d in range(24):
     asleep, need = R.uniform(280, 520), R.uniform(460, 560)
@@ -141,5 +157,5 @@ while i < len(stream):
     n = R.randint(1, 180); chunks.append(stream[i:i + n].hex()); i += n
 standard = ["0048", "0148 01".replace(" ", ""), "1048000400 03".replace(" ", ""), "184a10270005", "00"]
 
-json.dump({"life": life, "rest": rest, "chunks": chunks, "standardHR": standard, "restingHR": 53.0, "age": 34, "weightKg": 78.0, "heightCm": 179.0, "days": DAYS, "t0": T0, "epochs": epochs, "records": records,
+json.dump({"csv": CSV, "life": life, "rest": rest, "chunks": chunks, "standardHR": standard, "restingHR": 53.0, "age": 34, "weightKg": 78.0, "heightCm": 179.0, "days": DAYS, "t0": T0, "epochs": epochs, "records": records,
            "whoop": whoop, "whoopNaps": [{"onset": T0 + 5 * 86400 + 50000, "asleepMin": 61.0}], "strain": strain}, open(sys.argv[1], "w"))

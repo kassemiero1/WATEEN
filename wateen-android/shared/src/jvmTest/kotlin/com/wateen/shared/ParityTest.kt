@@ -5,6 +5,7 @@ import com.wateen.shared.band.*
 import com.wateen.shared.cycle.CycleModel
 import com.wateen.shared.faith.*
 import com.wateen.shared.health.*
+import com.wateen.shared.imports.WhoopExport
 import com.wateen.shared.imports.WhoopDay
 import com.wateen.shared.imports.WhoopNap
 import com.wateen.shared.imports.WhoopWorkout
@@ -27,7 +28,7 @@ class ParityTest {
     @Serializable class P(val trimp: Double, val whoop: Double)
     @Serializable class Input(val restingHR: Double, val age: Int, val weightKg: Double, val heightCm: Double, val days: Int, val t0: Double,
         val epochs: List<E>, val records: List<R>, val whoop: List<WhoopDay>, val whoopNaps: List<WhoopNap>, val strain: List<P>,
-        val chunks: List<String>, val standardHR: List<String>, val life: List<HealthspanDay>, val rest: List<R>)
+        val chunks: List<String>, val standardHR: List<String>, val life: List<HealthspanDay>, val rest: List<R>, val csv: Map<String, String>)
 
     private val out = LinkedHashMap<String, Double?>()
     private fun put(k: String, v: Double?) { check(k !in out) { "twice: $k" }; out[k] = v }
@@ -159,6 +160,20 @@ class ParityTest {
             """{"status":"success","product":{"product_name_ar":"لبن","nutriments":{"energy_100g":500,"carbohydrates_100g":4.7}}}""", """{"status":0}""", "x").forEachIndexed { i, j ->
             val f = OpenFoodFacts.parse(j, "6281000000000")
             put("off.$i", f?.let { it.kcal * 1e6 + it.protein * 1e4 + it.carbs * 100 + it.fat }); put("off.$i.text", f?.let { it.name + "|" + it.serving + "|" + it.brand.orEmpty() }?.encodeToByteArray()?.sumOf { it.toInt() and 0xFF })
+        }
+
+        // A made-up WHOOP export.
+        val w = WhoopExport.parse(x.csv, cal)
+        put("whoop.journal", w.journalRows)
+        w.days.forEachIndexed { i, d ->
+            listOf(d.cycleStart.t, d.recovery, d.restingHR, d.hrv, d.skinTemp, d.spo2, d.strain, d.kcal, d.maxHR, d.avgHR, d.sleepOnset?.t, d.wakeOnset?.t, d.asleepMin, d.inBedMin, d.lightMin, d.deepMin,
+                d.remMin, d.awakeMin, d.sleepNeedMin, d.efficiency, d.respiratoryRate, d.sleepPerformance, d.sleepDebtMin, d.sleepConsistency).forEachIndexed { j, v -> put("whoop.day.$i.$j", v) }
+        }
+        w.nights.forEachIndexed { i, n -> put("whoop.night.$i.asleep", n.asleepMinutes); put("whoop.night.$i.eff", n.efficiency); put("whoop.night.$i.deep", n.minutes[SleepStage.DEEP]); put("whoop.night.$i.out", n.outOfBed) }
+        w.naps.orEmpty().forEachIndexed { i, n -> put("whoop.nap.$i.on", n.onset); put("whoop.nap.$i.wake", n.wake); put("whoop.nap.$i.asleep", n.asleepMin) }
+        w.workouts.forEachIndexed { i, o ->
+            put("whoop.workout.$i.start", o.start); put("whoop.workout.$i.name", o.name.length); put("whoop.workout.$i.min", o.durationMin); put("whoop.workout.$i.strain", o.strain)
+            for (z in 0 until 5) put("whoop.workout.$i.zone$z", o.zoneMinutes?.get(z))
         }
 
         // Patterns, experiments, response to a coffee.

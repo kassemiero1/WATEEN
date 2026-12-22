@@ -11,7 +11,7 @@ final class AndroidParityTests: XCTestCase {
     struct Input: Decodable {
         let restingHR: Double, age: Int, weightKg: Double, heightCm: Double, days: Int, t0: Double
         let epochs: [E], records: [R], whoop: [WhoopDay], whoopNaps: [WhoopNap], strain: [P]
-        let chunks: [String], standardHR: [String], life: [HealthspanDay], rest: [R]
+        let chunks: [String], standardHR: [String], life: [HealthspanDay], rest: [R], csv: [String: String]
     }
 
     private var out: [String: Double?] = [:]
@@ -203,6 +203,27 @@ final class AndroidParityTests: XCTestCase {
             let f = OpenFoodFacts.parse(Data(j.utf8), barcode: "6281000000000")
             put("off.\(i)", f.map { (f: FoodItem) -> Double in let a: Double = f.kcal * 1e6 + f.protein * 1e4; return a + f.carbs * 100 + f.fat })
             put("off.\(i).text", f.map { (f: FoodItem) -> Int in sum([f.name, f.serving, f.brand ?? ""].joined(separator: "|")) })
+        }
+
+        // A made-up WHOOP export.
+        if let w = try? WhoopExport.parse(files: x.csv.mapValues { Data($0.utf8) }) {
+            put("whoop.journal", w.journalRows)
+            for (i, d) in w.days.enumerated() {
+                var v: [Double?] = [d.cycleStart.timeIntervalSince1970, d.recovery, d.restingHR, d.hrv, d.skinTemp, d.spo2, d.strain, d.kcal, d.maxHR, d.avgHR]
+                v += [d.sleepOnset?.timeIntervalSince1970, d.wakeOnset?.timeIntervalSince1970, d.asleepMin, d.inBedMin, d.lightMin, d.deepMin]
+                v += [d.remMin, d.awakeMin, d.sleepNeedMin, d.efficiency, d.respiratoryRate, d.sleepPerformance, d.sleepDebtMin, d.sleepConsistency]
+                for (j, n) in v.enumerated() { put("whoop.day.\(i).\(j)", n) }
+            }
+            for (i, n) in w.nights.enumerated() {
+                put("whoop.night.\(i).asleep", n.asleepMinutes); put("whoop.night.\(i).eff", n.efficiency)
+                put("whoop.night.\(i).deep", n.minutes[.deep]); put("whoop.night.\(i).out", n.outOfBed)
+            }
+            for (i, n) in (w.naps ?? []).enumerated() { put("whoop.nap.\(i).on", n.onset); put("whoop.nap.\(i).wake", n.wake); put("whoop.nap.\(i).asleep", n.asleepMin) }
+            for (i, o) in w.workouts.enumerated() {
+                put("whoop.workout.\(i).start", o.start); put("whoop.workout.\(i).name", o.name.count)
+                put("whoop.workout.\(i).min", o.durationMin); put("whoop.workout.\(i).strain", o.strain)
+                for z in 0..<5 { put("whoop.workout.\(i).zone\(z)", o.zoneMinutes?[z]) }
+            }
         }
 
         // Patterns, experiments, response to a coffee.

@@ -8,6 +8,7 @@ import kotlin.time.Clock
 import kotlin.time.Instant
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalDate
+import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.TimeZoneContext
 import kotlinx.datetime.TransitionHandler
@@ -45,8 +46,8 @@ fun Double.rounded(): Double {
 }
 fun Double.roundedInt(): Int = rounded().toInt()
 
-@OptIn(ExperimentalTransitionHandlerApi::class)
 /** Calendar maths in one time zone (Swift's Calendar). */
+@OptIn(ExperimentalTransitionHandlerApi::class)
 class Cal(val zone: TimeZone = TimeZoneContext.System.currentTimeZone()) {
     private fun date(m: Moment): LocalDate = m.instant.toLocalDateTime(zone).date
     fun startOfDay(m: Moment): Moment = start(date(m))
@@ -56,15 +57,15 @@ class Cal(val zone: TimeZone = TimeZoneContext.System.currentTimeZone()) {
     /** The same clock time, [n] days later. */
     fun addingDays(m: Moment, n: Int): Moment {
         val local = m.instant.toLocalDateTime(zone)
-        return local.date.plus(n, DateTimeUnit.DAY).atTime(local.time).toInstant(zone, TransitionHandler.FIND_EARLIEST_VALID_TIME).let { Moment(it.epochSeconds + it.nanosecondsOfSecond / 1e9) }
+        return moment(local.date.plus(n, DateTimeUnit.DAY).atTime(local.time))
     }
     fun daysBetween(a: Moment, b: Moment): Int = date(a).daysUntil(date(b))
     fun minuteOfDay(m: Moment): Int = m.instant.toLocalDateTime(zone).let { it.hour * 60 + it.minute }
     /** 1 = Sunday ... 7 = Saturday. */
     fun weekday(m: Moment): Int = date(m).dayOfWeek.isoDayNumber % 7 + 1
     /** A clock time, [plusDays] days after the day of [m]. A time the clocks skip becomes the moment they jump, as in Swift. */
-    fun at(m: Moment, plusDays: Int, hour: Int, minute: Int): Moment =
-        Moment(date(m).plus(plusDays, DateTimeUnit.DAY).atTime(hour, minute)
-            .toInstant(zone, TransitionHandler.FIND_EARLIEST_VALID_TIME).epochSeconds.toDouble())
+    fun at(m: Moment, plusDays: Int, hour: Int, minute: Int): Moment = moment(date(m).plus(plusDays, DateTimeUnit.DAY).atTime(hour, minute))
+    internal fun moment(local: LocalDateTime): Moment =
+        local.toInstant(zone, TransitionHandler.FIND_EARLIEST_VALID_TIME).let { Moment(it.epochSeconds + it.nanosecondsOfSecond / 1e9) }
     private fun start(d: LocalDate) = Moment(d.atStartOfDayIn(zone).epochSeconds.toDouble())
 }

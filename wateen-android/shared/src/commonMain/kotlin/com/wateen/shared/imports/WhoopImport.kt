@@ -1,5 +1,7 @@
 package com.wateen.shared.imports
 
+import com.wateen.shared.health.SleepNight
+import com.wateen.shared.health.SleepStage
 import com.wateen.shared.time.Moment
 import kotlinx.serialization.Serializable
 
@@ -57,3 +59,23 @@ data class WhoopWorkout(
     val durationMin: Double? = null,
     val zoneMinutes: List<Double>? = null,
 )
+
+@Serializable
+data class WhoopImport(val days: List<WhoopDay>, val workouts: List<WhoopWorkout>, val journalRows: Int, val naps: List<WhoopNap>? = null) {
+    /** Nights for baselines; they need a sleep window. */
+    val nights: List<SleepNight>
+        get() = days.mapNotNull { d ->
+            val onset = d.sleepOnset ?: return@mapNotNull null
+            val wake = d.wakeOnset?.takeIf { it > onset } ?: return@mapNotNull null
+            val inBed = d.inBedMin ?: (wake.since(onset) / 60)
+            val asleep = d.asleepMin ?: inBed
+            SleepNight(
+                inBed = onset, outOfBed = wake, stages = emptyList(), asleepMinutes = asleep,
+                efficiency = d.efficiency?.let { if (it > 1) it / 100 else it } ?: if (inBed > 0) asleep / inBed else 0.0,
+                latencyMinutes = 0.0, wakeups = 0,
+                minutes = listOf(SleepStage.LIGHT to d.lightMin, SleepStage.DEEP to d.deepMin, SleepStage.REM to d.remMin, SleepStage.AWAKE to d.awakeMin)
+                    .mapNotNull { (k, v) -> v?.let { k to it } }.toMap(),
+                rmssd = d.hrv, restingHR = d.restingHR, skinTemp = d.skinTemp, source = "whoop", respiratoryRate = d.respiratoryRate,
+            )
+        }.sortedBy { it.outOfBed }
+}
