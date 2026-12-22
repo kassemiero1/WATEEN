@@ -130,18 +130,14 @@ private fun StartCard(title: String, text: String, link: String, outlined: Boole
 /** "Go to a day": a month at a time, back to the first day with anything saved. */
 @Composable
 fun DayCalendar(shown: Moment, first: Moment, today: Moment, pick: (Moment) -> Unit, close: () -> Unit) {
-    BackHandler(onBack = close)
     val cal = remember { Cal() }
     val arabic = isArabic
     var month by remember { mutableStateOf(cal.addingDays(shown, 1 - dayNumber(shown).toInt())) }
     val lead = cal.weekday(month) - 1
     val next = cal.addingDays(month, 32).let { cal.addingDays(it, 1 - dayNumber(it).toInt()) }
     val count = cal.daysBetween(month, next)
-    val still = LocalStill.current
-    val up = remember { Animatable(if (still) 0f else 1f) }
-    LaunchedEffect(Unit) { up.animateTo(0f, spring(0.9f, 400f)) }
-    Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.3f)).clickable(null, null, onClick = close), Alignment.BottomCenter) {
-        Column(Modifier.graphicsLayer { translationY = size.height * up.value }.fillMaxWidth().background(sheet.now, RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp)).clickable(null, null) {}.padding(horizontal = 16.dp).aboveNavigation().padding(bottom = 16.dp)) {
+    Sheet(close) {
+        Column {
             Box(Modifier.fillMaxWidth().height(60.dp)) {
                 Box(Modifier.align(Alignment.CenterStart).tap(onClick = close).padding(8.dp)) { W(tr("Close"), 16.0, FontWeight.Medium, Palette.brand) }
                 W(tr("Go to a day"), 17.0, FontWeight.SemiBold, modifier = Modifier.align(Alignment.Center))
@@ -172,4 +168,3 @@ fun DayCalendar(shown: Moment, first: Moment, today: Moment, pick: (Moment) -> U
         }
     }
 }
-private val sheet = Tone(0xFFFFFF, 0x1E2225)

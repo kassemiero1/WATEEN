@@ -22,6 +22,12 @@ class Memory(private val prefs: SharedPreferences) : BandMemory {
     var getStartedHidden by Flag("home.getStarted.hidden", false)
     var batteryAsked by Flag("band.batteryAsked", false)
 
+    /** Setup was finished. */
+    var onboarded by Flag("app.onboarded", false)
+    /** "english" or "arabic"; null follows the phone. */
+    var language by Text("app.language")
+    var arabicDigits by Flag("app.digits.arabic", false)
+
     private inner class Flag(val key: String, val start: Boolean) : ReadWriteProperty<Any?, Boolean> {
         override fun getValue(thisRef: Any?, property: KProperty<*>) = prefs.getBoolean(key, start)
         // Written before going on: a flag that protects WHOOP's history must survive a crash.

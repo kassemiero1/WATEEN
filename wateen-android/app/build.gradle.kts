@@ -4,6 +4,7 @@ import groovy.json.JsonSlurper
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.plugin.compose")
+    id("org.jetbrains.kotlin.plugin.serialization")
     id("io.github.takahirom.roborazzi")
 }
 
@@ -56,6 +57,7 @@ abstract class SharedAssets : DefaultTask() {
         dir.resolve("ar.json").writeText(JsonOutput.toJson(arabic))
         ios.dir("Fonts").get().asFile.listFiles()!!.forEach { it.copyTo(dir.resolve("fonts/${it.name}"), overwrite = true) }
         ios.dir("Assets.xcassets/BandRender.imageset").get().asFile.listFiles { f -> f.extension == "png" }!!.single().copyTo(dir.resolve("band.png"), overwrite = true)
+        ios.dir("Pairing").get().asFile.listFiles()!!.forEach { it.copyTo(dir.resolve("pairing/${it.name}"), overwrite = true) }
     }
 }
 val sharedAssets = tasks.register<SharedAssets>("sharedAssets") {

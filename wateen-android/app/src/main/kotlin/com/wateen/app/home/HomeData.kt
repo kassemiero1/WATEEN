@@ -72,16 +72,19 @@ private fun rows(night: SleepNight?, nap: Nap?, workouts: List<DetectedWorkout>,
     return listOfNotNull(night?.let { ActivityRow(Icon.MOON, clock(it.asleepMinutes), words.tr("Sleep"), time(it.inBed), time(it.outOfBed)) }) + rest.sortedBy { it.first.t }.map { it.second }
 }
 
+/** What the round profile picture shows: the name's first letter. */
+private fun initial(name: String) = name.ifEmpty { "و" }.let { it.substring(0, it.offsetByCodePoints(0, 1)) }
+
 /** Home on an earlier day; [p] is null while it loads. */
-fun pastState(p: PastDay?, day: Moment, now: Moment, words: Words, cal: Cal = Cal()): HomeState =
-    HomeState("و", null, 0, null, false, p?.sleepPercent, p?.recovery, p?.strain, p?.recovery?.let(StrainPlanner::target), null, null,
+fun pastState(p: PastDay?, day: Moment, now: Moment, words: Words, cal: Cal = Cal(), name: String = ""): HomeState =
+    HomeState(initial(name), null, 0, null, false, p?.sleepPercent, p?.recovery, p?.strain, p?.recovery?.let(StrainPlanner::target), null, null,
         p?.let { rows(it.night, it.nap, it.workouts, words, false) }.orEmpty(), week = week(day, words.arabic, cal),
         dayTitle = dayTitle(day, words.arabic), past = PastView(p?.measured, bothDates(day, words.arabic)))
 
 /** Home from the band's data. The battery and connection come from the band itself. */
-fun homeState(t: Today?, person: Person, now: Moment, words: Words, cal: Cal = Cal()): HomeState {
+fun homeState(t: Today?, person: Person, now: Moment, words: Words, cal: Cal = Cal(), name: String = ""): HomeState {
     fun time(m: Moment) = timeText(m, words.arabic)
-    val empty = HomeState("و", null, 0, null, false, null, null, null, null, null, null, emptyList(), tonight(now), week(now, words.arabic, cal))
+    val empty = HomeState(initial(name), null, 0, null, false, null, null, null, null, null, null, emptyList(), tonight(now), week(now, words.arabic, cal))
     if (t == null) return empty.copy(dashboard = DashMetric.entries.map { DashItem(it) }, nightsLeft = 3)
 
     val stress = t.stress?.latest

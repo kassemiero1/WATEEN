@@ -64,8 +64,8 @@ class DeviceActions(
     val shareLog: () -> Unit = {}, val answerMembership: (listen: Boolean) -> Unit = {},
 )
 
-/** [night] is what the last 24 hours hold, for the first test. */
-data class DeviceInfo(val state: BandState, val name: String?, val askMembership: Boolean, val storage: String, val night: Coverage?)
+/** [night] is what the last 24 hours hold, for the first test. [owner] is the person's first name. */
+data class DeviceInfo(val state: BandState, val name: String?, val askMembership: Boolean, val storage: String, val night: Coverage?, val owner: String? = null)
 
 private enum class Asking { FORGET, ERASE, NAME }
 
@@ -123,7 +123,7 @@ private fun Header(d: DeviceInfo, advanced: Boolean, open: (Boolean) -> Unit, re
         Column(Modifier.weight(1f), Arrangement.spacedBy(6.dp)) {
             Caps(tr(if (on) "Connected to" else "Paired with"), 12.0, if (on) Palette.recoveryHigh else Palette.text2)
             Row(Modifier.tap(tr("Rename the band"), onClick = rename), Arrangement.spacedBy(8.dp), Alignment.CenterVertically) {
-                Caps(d.name ?: "WHOOP", 19.0, lines = 1, shrinkTo = 0.7)
+                Caps(d.name ?: d.owner?.let { tr("%@'s WHOOP", it) } ?: "WHOOP", 19.0, lines = 1, shrinkTo = 0.7)
                 Glyph(Icon.PENCIL, 17.dp, Palette.text)
             }
         }
@@ -210,7 +210,7 @@ private fun Status(d: DeviceInfo, act: DeviceActions) {
     Card {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f), Arrangement.spacedBy(2.dp)) { W(tr("Benchmark mode"), 15.0, FontWeight.SemiBold); W(tr("For the Whoop membership month"), 12.0, color = Palette.text2) }
-            Switch(b.listenOnly, act.listenOnly)
+            Switch(b.listenOnly, change = act.listenOnly)
         }
         W(tr(if (b.listenOnly) "Wateen only listens: it records live heart rate next to the Whoop app and sends nothing to the band. It never downloads or clears history, so Whoop scores every night and you can compare. Turn on \"Broadcast Heart Rate\" in the Whoop app so the live stream is available."
             else "Wateen talks to the band itself and downloads history, which removes it from the band. Don't use this while the Whoop app is scoring your nights."), 12.0, color = Palette.text2)

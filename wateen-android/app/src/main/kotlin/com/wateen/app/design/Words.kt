@@ -9,7 +9,10 @@ import java.util.Locale
 import kotlinx.serialization.json.Json
 
 /** The app's words in one language. Keys are the English text, as on the iPhone (tr() in WateenApp.swift). */
-class Words(val arabic: Boolean, private val table: Map<String, String>) {
+class Words(val arabic: Boolean, private val table: Map<String, String>, digits: Boolean = false) {
+    /** Numbers show as ١٢٣. Only ever in Arabic, and only when chosen. */
+    val arabicDigits = arabic && digits
+
     fun tr(key: String, vararg args: Any): String {
         val format = here(if (arabic) table[key] ?: key else key)
         if (args.isEmpty()) return format
@@ -25,8 +28,8 @@ class Words(val arabic: Boolean, private val table: Map<String, String>) {
         /** The iPhone's sentences, said about this phone. */
         fun here(text: String): String = text.replace("آيفون", "جوال").replace("iPhone", "phone").replace("Apple Health", "Health Connect")
 
-        fun load(context: Context, arabic: Boolean) = Words(arabic,
-            if (arabic) context.assets.open("ar.json").use { Json.decodeFromString(it.reader().readText()) } else emptyMap())
+        fun load(context: Context, arabic: Boolean, digits: Boolean = false) = Words(arabic,
+            if (arabic) context.assets.open("ar.json").use { Json.decodeFromString(it.reader().readText()) } else emptyMap(), digits)
 
         private val nouns = listOf(
             Triple("يوم", "يومين", "أيام"), Triple("ليلة", "ليلتين", "ليالي"), Triple("ساعة", "ساعتين", "ساعات"), Triple("دقيقة", "دقيقتين", "دقائق"),

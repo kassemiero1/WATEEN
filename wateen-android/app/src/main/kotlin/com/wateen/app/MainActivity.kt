@@ -32,6 +32,9 @@ import com.wateen.app.home.*
 import com.wateen.app.settings.DeviceActions
 import com.wateen.app.settings.DeviceInfo
 import com.wateen.app.settings.DeviceSettings
+import com.wateen.app.settings.Profile
+import com.wateen.app.setup.Setup
+import com.wateen.app.setup.SetupActions
 import com.wateen.shared.band.Coverage
 import com.wateen.shared.band.SyncStatus
 import com.wateen.app.design.timeText
@@ -42,7 +45,9 @@ import com.wateen.shared.health.Today
 import com.wateen.shared.time.Cal
 import com.wateen.shared.time.Moment
 import com.wateen.shared.time.roundedInt
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
@@ -54,23 +59,47 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
-        val words = wateen.words
-        setContent { WateenTheme(words, isSystemInDarkTheme()) { App(words) } }
+        setContent {
+            var words by remember { mutableStateOf(wateen.words) }
+            WateenTheme(words, isSystemInDarkTheme()) { App(words) { words = wateen.words } }
+        }
         if (savedInstanceState == null) wateen.band.resume()
     }
 
     override fun onStart() { super.onStart(); wateen.band.check(); wateen.insights.active = true }
-    override fun onStop() { super.onStop(); wateen.insights.active = false }
+    override fun onStop() { super.onStop(); wateen.insights.active = false; keepProfile() }
+
+    /** Setup's answers while it is open; saved at each step and when the app is left. */
+    private var draft by mutableStateOf<Profile?>(null)
+    private val saving = CoroutineScope(SupervisorJob() + Dispatchers.IO.limitedParallelism(1))
+    private fun keepProfile(then: (Boolean) -> Unit = {}) { draft?.let { p -> saving.launch { val saved = wateen.profiles.save(p); withContext(Dispatchers.Main) { then(saved) } } } }
 
     @Composable
-    private fun App(words: Words) {
+    private fun SetupPages(state: BandState, reword: () -> Unit, done: () -> Unit) {
+        val memory = wateen.memory
+        LaunchedEffect(Unit) { if (draft == null) draft = withContext(Dispatchers.IO) { wateen.profiles.read() } }
+        Setup(draft ?: return, state, SetupActions(
+            change = { draft = it },
+            keep = { keepProfile() },
+            // If the answers couldn't be saved, setup comes back at the next start.
+            finish = { keepProfile { saved -> if (saved) memory.onboarded = true; wateen.insights.refresh() }; done() },
+            arabic = { memory.language = if (it) "arabic" else "english"; reword() },
+            arabicDigits = { memory.arabicDigits = it; reword() },
+            search = { withPermission(wateen.band::search) }, stopSearch = wateen.band::stopSearch, pair = wateen.band::pair,
+        ))
+    }
+
+    @Composable
+    private fun App(words: Words, reword: () -> Unit) {
         val band = wateen.band
         val state by band.current.collectAsState()
         var device by rememberSaveable { mutableStateOf(false) }
-        LaunchedEffect(state.savedId) {
+        var setup by rememberSaveable { mutableStateOf(!wateen.memory.onboarded) }
+        LaunchedEffect(state.savedId, setup) {
             BandService.update(this@MainActivity)
-            if (state.savedId != null) askToKeepRunning()
+            if (state.savedId != null && !setup) askToKeepRunning()
         }
+        if (setup) return SetupPages(state, reword) { setup = false }
         if (!device) {
             val now = everyMinute()
             val today by wateen.insights.today.collectAsState()
@@ -84,16 +113,18 @@ class MainActivity : ComponentActivity() {
         var changes by remember { mutableIntStateOf(0) }
         var night by remember { mutableStateOf<Coverage?>(null) }
         var bytes by remember { mutableStateOf(0L) }
+        var owner by remember { mutableStateOf<String?>(null) }
         LaunchedEffect(state.band.lastSync, state.band.sync is SyncStatus.Syncing, changes) {
             withContext(Dispatchers.IO) {
                 val now = Moment.now()
                 night = Coverage(wateen.store.records(now - 86400.0, now), now - 86400.0, now)
                 bytes = wateen.store.bytes
+                owner = wateen.profiles.read().name.substringBefore(' ').ifEmpty { null }
             }
         }
         val close = { band.stopSearch(); device = false }
         BackHandler(onBack = close)
-        DeviceSettings(DeviceInfo(state, name, !asked, if (bytes == 0L) "" else words.tr("Using %@.", size(bytes, words.arabic)), night), DeviceActions(
+        DeviceSettings(DeviceInfo(state, name, !asked, if (bytes == 0L) "" else words.tr("Using %@.", size(bytes, words.arabic)), night, owner), DeviceActions(
             close = close,
             search = { withPermission(band::search) },
             pair = band::pair,
@@ -118,13 +149,14 @@ class MainActivity : ComponentActivity() {
         var cards by remember { mutableStateOf(emptyList<InsightCard>()) }
         var past by remember { mutableStateOf<PastDay?>(null) }
         var first by remember { mutableStateOf<Moment?>(null) }
+        var name by remember { mutableStateOf(draft?.name.orEmpty()) }
         val cal = remember(now) { Cal() }
         val label = today?.day?.label ?: cal.startOfDay(now)
         val shown = cal.startOfDay(label, offset)
         // Until something is saved the arrows go a week back, as on the iPhone.
         val back = first?.let { minOf(0, cal.daysBetween(label, it)) } ?: -6
         LaunchedEffect(today) {
-            withContext(Dispatchers.IO) { first = wateen.store.firstDay(Cal()); cards = today?.let { insights.cards(it, now, words.arabic) }.orEmpty() }
+            withContext(Dispatchers.IO) { if (draft == null) name = wateen.profiles.read().name; first = wateen.store.firstDay(Cal()); cards = today?.let { insights.cards(it, now, words.arabic) }.orEmpty() }
         }
         LaunchedEffect(shown, offset < 0, today?.at) {
             if (offset >= 0) { past = null; return@LaunchedEffect }
@@ -132,8 +164,8 @@ class MainActivity : ComponentActivity() {
             past = withContext(Dispatchers.Default) { insights.past(shown, now) }
         }
         BackHandler(offset < 0) { offset = 0 }
-        val home = remember(today, now, words.arabic, past, shown, offset < 0) {
-            if (offset < 0) pastState(past?.takeIf { cal.sameDay(it.span.label, shown) }, shown, now, words) else homeState(today, insights.person(now), now, words)
+        val home = remember(today, now, words.arabic, past, shown, offset < 0, name) {
+            if (offset < 0) pastState(past?.takeIf { cal.sameDay(it.span.label, shown) }, shown, now, words, name = name) else homeState(today, insights.person(now), now, words, name = name)
         }
         val scope = rememberCoroutineScope()
         HomeScreen(

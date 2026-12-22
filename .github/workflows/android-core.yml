@@ -9,6 +9,7 @@ on:
       - "Packages/WateenCore/**"
       - "Wateen/Resources/*.xcstrings"
       - "Wateen/Resources/Fonts/**"
+      - "Wateen/Resources/Pairing/**"
       - ".github/workflows/android-core.yml"
   workflow_dispatch:
 

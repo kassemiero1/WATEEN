@@ -1,7 +1,9 @@
 package com.wateen.app.design
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -22,11 +24,14 @@ import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -60,12 +65,26 @@ fun SecondaryButton(title: String, enabled: Boolean = true, onClick: () -> Unit)
 
 private val switchOff = Tone(0x787880, 0x787880, 0.16f, 0.32f)
 
-/** The iPhone's switch. */
+/** The iPhone's switch. With no [change] the row around it does the switching. */
 @Composable
-fun Switch(on: Boolean, change: (Boolean) -> Unit) {
+fun Switch(on: Boolean, color: Tone = Palette.brand, change: ((Boolean) -> Unit)?) {
     val place by animateFloatAsState(if (on) 1f else 0f, label = "switch")
-    Box(Modifier.size(51.dp, 31.dp).toggleable(on, null, null, role = Role.Switch, onValueChange = change).background(if (on) Palette.brand.now else switchOff.now, CircleShape)) {
+    Box(Modifier.size(51.dp, 31.dp).then(if (change == null) Modifier else Modifier.toggleable(on, null, null, role = Role.Switch, onValueChange = change)).background(if (on) color.now else switchOff.now, CircleShape)) {
         Box(Modifier.padding(2.dp).offset(x = 20.dp * place).size(27.dp).background(Color.White, CircleShape))
+    }
+}
+
+private val sheet = Tone(0xFFFFFF, 0x1E2225)
+
+/** A page that comes up from the bottom; a tap beside it or going back closes it. */
+@Composable
+fun Sheet(close: () -> Unit, content: @Composable () -> Unit) {
+    BackHandler(onBack = close)
+    val still = LocalStill.current
+    val up = remember { Animatable(if (still) 0f else 1f) }
+    LaunchedEffect(Unit) { up.animateTo(0f, spring(0.9f, 400f)) }
+    Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.3f)).clickable(null, null, onClick = close), Alignment.BottomCenter) {
+        Box(Modifier.graphicsLayer { translationY = size.height * up.value }.fillMaxWidth().background(sheet.now, RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp)).clickable(null, null) {}.padding(horizontal = 16.dp).aboveNavigation().padding(bottom = 16.dp)) { content() }
     }
 }
 

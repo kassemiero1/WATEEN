@@ -10,6 +10,7 @@ import com.wateen.app.band.*
 import com.wateen.app.design.*
 import com.wateen.app.home.*
 import com.wateen.app.settings.*
+import com.wateen.app.setup.*
 import com.wateen.shared.band.*
 import com.wateen.shared.health.StrainPlanner
 import com.wateen.shared.time.Moment
@@ -108,6 +109,22 @@ class PicturesTest(private val arabic: Boolean, private val dark: Boolean) {
         DeviceSettings(device(paired.copy(band = paired.band.copy(problem = Note("The band disconnected. Sync resumes next time."), sync = SyncStatus.Syncing(12480), lastSync = start)), night, ask = true), DeviceActions())
     }
     @Test fun question() = picture("question") { Question("Forget this band?", "Your data stays on this phone. To pair again, also unpair it in the phone's Bluetooth settings.", "Forget", true, {}) {} }
+
+    // Setup, as the iPhone's "onboarding" and "pairing" pictures: the starting profile, nothing chosen yet.
+    private fun setup(name: String, step: SetupStep, page: Int = 0, profile: Profile = Profile(), band: BandState = BandState()) = picture(name) { Setup(profile, band, SetupActions(), step, page) }
+    @Test fun setupWelcome() = setup("setup-0", SetupStep.WELCOME)
+    @Test fun setupAbout() = setup("setup-1", SetupStep.SEX)
+    @Test fun setupAboutChosen() = setup("setup-1-chosen", SetupStep.SEX, profile = Profile("Sara", "woman"))
+    @Test fun setupFeatures() = setup("setup-2", SetupStep.FEATURES)
+    @Test fun setupBody() = setup("setup-4", SetupStep.BODY)
+    @Test fun setupGoals() = setup("setup-5", SetupStep.GOALS, profile = Profile().withTarget(Moment.now()).copy(waterGoal = 2750.0))
+    @Test fun setupDone() = setup("setup-9", SetupStep.DONE)
+    @Test fun setupBand0() = setup("setup-band-0", SetupStep.BAND, 0)
+    @Test fun setupBand1() = setup("setup-band-1", SetupStep.BAND, 1)
+    @Test fun setupBand2() = setup("setup-band-2", SetupStep.BAND, 2)
+    @Test fun setupBand3() = setup("setup-band-3", SetupStep.BAND, 3)
+    @Test fun setupBand4() = setup("setup-band-4", SetupStep.BAND, 4)
+    @Test fun setupBandFound() = setup("setup-band-found", SetupStep.BAND, 4, band = BandState(Phase.Scanning, listOf(Found("a", "WHOOP 5AG0012345", -50), Found("b", "WHOOP 5AG0067890", -70))))
 
     companion object {
         @JvmStatic @ParameterizedRobolectricTestRunner.Parameters(name = "arabic {0}, dark {1}")

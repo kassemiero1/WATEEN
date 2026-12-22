@@ -34,13 +34,14 @@ val LocalFonts = staticCompositionLocalOf<Fonts> { error("Wrap the page in Watee
 
 enum class Face { TEXT, NUMBER, LOGO }
 
-/** Text at an exact size: like the iPhone's fixedSize fonts it ignores the phone's font scale. [shrinkTo] matches minimumScaleFactor. */
+/** Text at an exact size: like the iPhone's fixedSize fonts it ignores the phone's font scale. [asTyped] keeps its own digits. [shrinkTo] matches minimumScaleFactor. */
 @Composable
 fun W(
     text: String, size: Double, weight: FontWeight = FontWeight.Normal, color: Tone = Palette.text, modifier: Modifier = Modifier, face: Face = Face.TEXT,
-    tracking: Double = 0.0, lines: Int = Int.MAX_VALUE, align: TextAlign = TextAlign.Unspecified, lineSpacing: Double = 0.0, shrinkTo: Double = 1.0, tint: Color? = null,
+    tracking: Double = 0.0, lines: Int = Int.MAX_VALUE, align: TextAlign = TextAlign.Unspecified, lineSpacing: Double = 0.0, shrinkTo: Double = 1.0, tint: Color? = null, asTyped: Boolean = false,
 ) {
     val fonts = LocalFonts.current
+    val shown = if (LocalWords.current.arabicDigits && !asTyped) arabicIndic(text) else text
     val scale = LocalDensity.current.fontScale
     fun pt(v: Double): TextUnit = (v / scale).sp
 
@@ -53,7 +54,7 @@ fun W(
         fontFeatureSettings = if (face == Face.NUMBER) "tnum" else null,
         lineHeight = if (lineSpacing > 0) pt(size * 1.2 + lineSpacing) else TextUnit.Unspecified,
     )
-    BasicText(text, modifier, style, maxLines = lines, overflow = if (shrinkTo < 1) TextOverflow.Clip else TextOverflow.Ellipsis, softWrap = lines > 1,
+    BasicText(shown, modifier, style, maxLines = lines, overflow = if (shrinkTo < 1) TextOverflow.Clip else TextOverflow.Ellipsis, softWrap = lines > 1,
         autoSize = if (shrinkTo < 1) TextAutoSize.StepBased(pt(size * shrinkTo), pt(size), pt(0.25)) else null)
 }
 

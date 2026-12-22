@@ -58,7 +58,39 @@ class HomeTouchTest {
 class WholeAppTest {
     @get:Rule val rule = createAndroidComposeRule<MainActivity>()
 
+    /** Through setup by hand, without a band. */
+    private fun setUp() {
+        rule.onNodeWithText("GET STARTED").performClick()
+        rule.onNodeWithText("CONTINUE").assertIsNotEnabled()
+        rule.onNodeWithText("Your first name", useUnmergedTree = true).assertExists()
+        rule.onNode(hasSetTextAction()).performTextInput("Sara")
+        rule.onNodeWithText("FEMALE").performClick()
+        for (title in listOf("Your features", "Body basics", "Daily goals", "Unbox your band")) { rule.onNodeWithText("CONTINUE").performClick(); rule.waitForIdle(); rule.onNodeWithText(title).assertExists() }
+        rule.onNodeWithText("PAIR LATER").performClick(); rule.waitForIdle()
+        rule.onNodeWithText("You're set").assertExists()
+        rule.onNodeWithText("OPEN WATEEN").performClick(); rule.waitForIdle()
+    }
+
+    @Test fun setupThenHomeWithTheirLetter() { setUp(); rule.onNodeWithText("S").assertExists(); rule.onNodeWithText("TODAY").assertExists() }
+
+    @Test fun goingBackInSetup() {
+        rule.onNodeWithText("GET STARTED").performClick(); rule.waitForIdle()
+        rule.activityRule.scenario.onActivity { it.onBackPressedDispatcher.onBackPressed() }; rule.waitForIdle()
+        rule.onNodeWithText("GET STARTED").assertExists()
+    }
+
+    @Test fun languageAndDigitsChangeAtOnce() {
+        rule.onNodeWithText("العربية").performClick(); rule.waitForIdle()
+        rule.onNodeWithText("ابدأ").assertExists()
+        rule.onNodeWithText("١٢٣").performClick(); rule.waitForIdle()
+        rule.onNodeWithText("ابدأ").performClick(); rule.waitForIdle()
+        rule.onNodeWithText("١", useUnmergedTree = true).assertExists()
+        rule.activityRule.scenario.recreate(); rule.waitForIdle()
+        rule.onNodeWithText("١", useUnmergedTree = true).assertExists()
+    }
+
     @Test fun backADayAndToTodayAgain() {
+        setUp()
         val cal = Cal()
         val yesterday = dayTitle(cal.startOfDay(Moment.now(), -1), false).uppercase()
         rule.onNodeWithText("GET STARTED", ignoreCase = true).assertExists()

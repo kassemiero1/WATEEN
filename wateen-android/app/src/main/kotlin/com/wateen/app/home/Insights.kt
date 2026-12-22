@@ -3,6 +3,7 @@ package com.wateen.app.home
 import android.os.SystemClock
 import com.wateen.app.band.BandStore
 import com.wateen.app.design.duration
+import com.wateen.app.settings.Profile
 import com.wateen.shared.faith.HijriDate
 import com.wateen.shared.health.DailyInsights
 import com.wateen.shared.health.InsightCard
@@ -23,11 +24,10 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
-import kotlinx.datetime.toLocalDateTime
-import kotlin.time.Instant
 
 /** Works today out again when the band's data changes, one at a time (BandInsights.swift). */
-class Insights(private val store: BandStore, private val listening: () -> Boolean, private val log: (String) -> Unit, on: CoroutineDispatcher = Dispatchers.Default) {
+class Insights(private val store: BandStore, private val listening: () -> Boolean, private val log: (String) -> Unit, on: CoroutineDispatcher = Dispatchers.Default,
+               private val profile: () -> Profile = { Profile() }) {
     private val current = MutableStateFlow<Today?>(null)
     val today: StateFlow<Today?> = current
     /** The app is on screen. */
@@ -57,8 +57,8 @@ class Insights(private val store: BandStore, private val listening: () -> Boolea
     fun soon() { asked.trySend(Unit) }
     fun refresh() { hurry.trySend(Unit); asked.trySend(Unit) }
 
-    /** The iPhone's starting values (born 1995, 75 kg, 175 cm, 8 hours) until Android has a profile. */
-    fun person(now: Moment) = Person(Instant.fromEpochSeconds(now.t.toLong()).toLocalDateTime(Cal().zone).year - 1995, highestSeen = store.highestSeen)
+    /** From setup; the iPhone's starting values (born 1995, 75 kg, 175 cm) until it's done. */
+    fun person(now: Moment): Person = profile().person(now, store.highestSeen)
 
     @Synchronized fun compute(now: Moment) {
         val t = Today.of(store, naps, person(now), now, Cal())
