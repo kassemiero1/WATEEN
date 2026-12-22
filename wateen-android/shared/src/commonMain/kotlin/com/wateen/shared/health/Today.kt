@@ -11,7 +11,9 @@ import com.wateen.shared.time.rounded
 data class Person(
     val age: Int, val female: Boolean = false, val weightKg: Double = 75.0, val heightCm: Double = 175.0, val sleepNeed: Double = 8.0,
     val maxHR: Double? = null, val highestSeen: Double? = null, val zoneBounds: List<Double>? = null, val cycle: CycleModel? = null,
-)
+) {
+    fun zones(resting: Double, highest: Double?) = HeartZones(resting.rounded(), HeartZones.maxHR(age, maxHR, highest), zoneBounds)
+}
 
 /** Everything Home shows about today. Null means there's no reading. */
 data class Today(
@@ -59,7 +61,7 @@ data class Today(
             val awake = dayEpochs.filter { it.start >= (night?.outOfBed ?: span.start) }
             val resting = night?.effortRestHR ?: baseline.effortRestingHR ?: 60.0
             val highest = highest(epochs, person.highestSeen)
-            val zones = HeartZones((baseline.effortRestingHR ?: resting).rounded(), HeartZones.maxHR(person.age, person.maxHR, highest), person.zoneBounds)
+            val zones = person.zones(baseline.effortRestingHR ?: resting, highest)
             val worn = dayEpochs.count { it.bpm != null } >= 20
             val strain = if (worn) StrainScore.of(dayEpochs, resting, person.age, person.female, zones) else null
             val hasSteps = dayEpochs.any { it.steps > 0 } || records.any { it.steps != null && it.time >= span.start }

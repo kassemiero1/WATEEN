@@ -67,6 +67,12 @@ enum class Icon(val line: String = "", val fill: String = "", val mirrors: Boole
     WALK("M12.4 8.4 L11.4 14 L14.8 17 L15.6 22 M11.4 14 L10.2 17.8 L7.4 21.8 M12.4 8.4 L8.4 10.4 L7.4 14 M12.6 8.6 L14.8 11.6 L18 12.8", "M13.4 1.4 A2.4 2.4 0 1 1 13.39 1.4 Z", mirrors = true),
     RUN("M13.2 7.6 L10.4 13.4 L14.4 16.2 L13 21.8 M10.4 13.4 L8.6 17.2 L3.4 17.6 M13.2 7.6 L8.4 7.4 L5.8 10.8 M13.2 7.8 L15.8 11.4 L19.8 10.8", "M15.6 1.4 A2.4 2.4 0 1 1 15.59 1.4 Z", mirrors = true),
     HIKE("M12 8.4 L11 14 L14 17 L14.8 22 M11 14 L9.8 17.8 L7 21.8 M12.2 8.8 L14.6 12 L18 12.4 M18 9.6 V22 M8.6 8.2 L7 13.4", "M13 1.4 A2.4 2.4 0 1 1 12.99 1.4 Z", mirrors = true),
+    ARROW("M3.5 12 H20.5 M13.5 5 L20.5 12 L13.5 19", mirrors = true),
+    CLOUD("M6.6 18.8 A4.8 4.8 0 0 1 5.9 9.3 A6.2 6.2 0 0 1 17.8 8.6 A5.1 5.1 0 0 1 17.6 18.8 Z"),
+    HOUSE("M2.6 11.4 L12 3.2 L21.4 11.4 M5.2 9.4 V19 Q5.2 20.8 7 20.8 H17 Q18.8 20.8 18.8 19 V9.4 M9.6 20.6 V14.6 H14.4 V20.6"),
+    FORK("M6 2.8 V8.4 Q6 11.4 8.4 11.4 Q10.8 11.4 10.8 8.4 V2.8 M8.4 2.8 V21.2 M16 21.2 V2.8 Q19.4 5 19.4 9.8 Q19.4 13 16 13.4"),
+    HEART_BOOK("M6 2.8 H18 Q20.6 2.8 20.6 5.4 V18.6 Q20.6 21.2 18 21.2 H6 Q3.4 21.2 3.4 18.6 V5.4 Q3.4 2.8 6 2.8 Z M7 17.4 H17", "M12 14.4 C9.2 12.4 7.6 11 7.6 9.2 C7.6 7.7 8.7 6.7 10 6.7 C10.9 6.7 11.6 7.2 12 7.9 C12.4 7.2 13.1 6.7 14 6.7 C15.3 6.7 16.4 7.7 16.4 9.2 C16.4 11 14.8 12.4 12 14.4 Z"),
+    BARS("M2.6 20.6 H21.4 M4.8 12.6 H7 V17.6 H4.8 Z M10.9 4 H13.1 V17.6 H10.9 Z M17 8.6 H19.2 V17.6 H17 Z"),
     MOON(fill = "M9.6 1.6 C5 3 1.8 7.2 1.8 12.1 C1.8 17.8 6.4 22.3 12.2 22.3 C17 22.3 21 19.3 22.3 15 C16 17.4 9 14.6 7.9 8.8 C7.4 6.2 8.1 3.7 9.6 1.6 Z"),
     ARMCHAIR(fill = "M6 8.8 C5.5 5.3 6.3 3.6 9 3.6 H15 C17.7 3.6 18.5 5.3 18 8.8 C16.9 9.5 16.4 10.4 16.4 11.8 V13 H7.6 V11.8 C7.6 10.4 7.1 9.5 6 8.8 Z " +
         "M1.4 12 C1.4 10.6 2.4 9.7 3.8 9.7 C5.2 9.7 6.2 10.6 6.2 12 V14.6 H17.8 V12 C17.8 10.6 18.8 9.7 20.2 9.7 C21.6 9.7 22.6 10.6 22.6 12 V17.4 C22.6 18.7 21.9 19.4 20.6 19.4 H19.8 V20.4 C19.8 21.8 16.8 21.8 16.8 20.4 V19.4 H7.2 V20.4 C7.2 21.8 4.2 21.8 4.2 20.4 V19.4 H3.4 C2.1 19.4 1.4 18.7 1.4 17.4 Z"),
@@ -85,9 +91,19 @@ fun Glyph(icon: Icon, size: Dp, color: Tone = Palette.text2, weight: Dp = 1.5.dp
     }
 }
 
+/** The و, on a 100-unit box. */
+fun wateenPath(u: Float) = Path().apply {
+    moveTo(71 * u, 38 * u)
+    cubicTo(71 * u, 30.27f * u, 64.73f * u, 24 * u, 57 * u, 24 * u)
+    cubicTo(49.27f * u, 24 * u, 43 * u, 30.27f * u, 43 * u, 38 * u)
+    cubicTo(43 * u, 45.73f * u, 49.27f * u, 52 * u, 57 * u, 52 * u)
+    cubicTo(64.73f * u, 52 * u, 71 * u, 45.73f * u, 71 * u, 38 * u)
+    cubicTo(71 * u, 66 * u, 55 * u, 82 * u, 29 * u, 84 * u)
+}
+
 /** The approved mark: a thin ring with the و inside, never mirrored. */
 @Composable
-fun WateenMark(size: Dp, color: Tone = Palette.text, ring: Boolean = true) {
+fun WateenMark(size: Dp, color: Tone = Palette.text, ring: Boolean = true, gradient: Brush? = null) {
     val c = color.now
     Canvas(Modifier.size(size)) {
         val s = this.size.width
@@ -95,15 +111,8 @@ fun WateenMark(size: Dp, color: Tone = Palette.text, ring: Boolean = true) {
         if (ring) drawCircle(c, s / 2 - s * 0.06f, style = Stroke(maxOf(1.dp.toPx(), s * 0.045f)))
         translate((s - box) / 2 + if (ring) s * 0.01f else 0f, (s - box) / 2 + if (ring) s * 0.03f else 0f) {
             val u = box / 100
-            val p = Path().apply {
-                moveTo(71 * u, 38 * u)
-                cubicTo(71 * u, 30.27f * u, 64.73f * u, 24 * u, 57 * u, 24 * u)
-                cubicTo(49.27f * u, 24 * u, 43 * u, 30.27f * u, 43 * u, 38 * u)
-                cubicTo(43 * u, 45.73f * u, 49.27f * u, 52 * u, 57 * u, 52 * u)
-                cubicTo(64.73f * u, 52 * u, 71 * u, 45.73f * u, 71 * u, 38 * u)
-                cubicTo(71 * u, 66 * u, 55 * u, 82 * u, 29 * u, 84 * u)
-            }
-            drawPath(p, c, style = Stroke(if (ring) s * 0.068f else s / 10, cap = StrokeCap.Round))
+            val p = wateenPath(u)
+            drawPath(p, gradient ?: androidx.compose.ui.graphics.SolidColor(c), style = Stroke(if (ring) s * 0.068f else s / 10, cap = StrokeCap.Round))
         }
     }
 }

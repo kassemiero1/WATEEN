@@ -19,6 +19,7 @@ class Memory(private val prefs: SharedPreferences) : BandMemory {
     var address by Text("band.peripheralID")
     var membershipAsked by Flag("band.membershipAsked", false)
     var bandName by Text("band.displayName")
+    var getStartedHidden by Flag("home.getStarted.hidden", false)
     var batteryAsked by Flag("band.batteryAsked", false)
 
     private inner class Flag(val key: String, val start: Boolean) : ReadWriteProperty<Any?, Boolean> {

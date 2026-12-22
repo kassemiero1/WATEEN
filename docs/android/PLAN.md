@@ -192,8 +192,12 @@ The band proof moves up because everything else depends on it.
 - **Assumed until Android has setup:** born 1995, not a woman, 75 kg, 175 cm, 8 hours of sleep (the iPhone's starting values). Strain, calories and heart rate zones depend on these.
 - **Known difference:** Android files zone minutes under the Wateen day. The iPhone uses the calendar date, which can count minutes twice when awake past midnight.
 - **Found in the iPhone app, not changed:** the usual value under Sleep debt is last night's debt divided by 7, not an average of the week (`SleepDebt.hours` ignores `count`). Android copies it until Mazen decides.
-- **Home, still missing:** More from Wateen, earlier days, pull to refresh, daily insights, Get started and missed-night cards, the dock.
-- **Next:** the night on Mazen's phone; the rest of Home; then setup.
+- **Home, part 3:** earlier days with the calendar, the daily insight cards, the day streak, Get Started, pull to refresh with the "Data caught up" banner, and the bottom bar. Earlier days and the new-account page are compared with the iPhone's English light pictures. The bottom bar, the calendar and the pull have no iPhone picture yet; they follow the Swift sizes. In the bottom bar only Today is built; the other tabs and Coach don't open.
+- **Insight cards:** 39 of the iPhone's 41. The water and protein cards wait for Nutrition. On Android the "spotted a workout" card stays for the whole day; on the iPhone it goes at the next refresh. Which cards were shown is saved encrypted.
+- **Found in the iPhone app, not changed:** the insight cards about minutes "this week" in heart rate zones count today only. Android copies it until Mazen decides.
+- **Home, still missing:** More from Wateen (the date, missed night, briefing, body and fuel cards), and the pages behind the buttons.
+- **Setup:** waiting. Mazen is considering a new setup design to match the rest of the app (22 Dec), so Android's isn't built until that's settled.
+- **Next:** the night on Mazen's phone; More from Wateen; then the Sleep, Recovery and Strain pages.
 
 ## Sources
 

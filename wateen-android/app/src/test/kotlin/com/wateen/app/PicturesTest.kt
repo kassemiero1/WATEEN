@@ -72,6 +72,28 @@ class PicturesTest(private val arabic: Boolean, private val dark: Boolean) {
             activities = listOf(ActivityRow(Icon.PERSON, "11.4", w.tr("Activity"), "4:03 PM", "4:53 PM", Palette.activity), row(Icon.WALK, "Walk"), row(Icon.RUN, "Run"), row(Icon.HIKE, "Hiking"))), androidx.compose.foundation.ScrollState(500))
     }
 
+    /** The iPhone's "todayPast". */
+    @Test fun homePast() = picture("home-past") { w ->
+        val day = Moment(1_797_843_600.0)
+        fun row(i: Icon, v: String, name: String, a: String, b: String, t: Tone) = ActivityRow(i, v, w.tr(name), a, b, t)
+        HomeScreen(HomeState("S", "Sara", 20, null, false, 85, 82, 12.2, StrainPlanner.target(82), null, null, listOf(row(Icon.MOON, "7:43", "Sleep", "11:11 PM", "6:54 AM", Palette.sleep), row(Icon.PERSON, "11.4", "Activity", "4:03 PM", "4:53 PM", Palette.activity)),
+            week = week(day, arabic), dayTitle = dayTitle(day, arabic), canGoBack = true, past = PastView(true, bothDates(day, arabic))))
+    }
+    /** The iPhone's "today": a new account. */
+    @Test fun homeStart() = picture("home-start") { w ->
+        HomeScreen(homeState(w).copy(streak = 20, sleep = null, recovery = null, strain = null, target = null, stress = null, nightsLeft = 3, getStarted = true, insights = listOf(card("calibrating", "Getting to know you", "Wear the band to sleep tonight. Recovery becomes fully personal after 3 nights."))))
+    }
+    private fun card(id: String, title: String, body: String, arg: String = "") = com.wateen.shared.health.InsightCard(id, title, body, arg)
+    @Test fun homeRefreshing() = picture("home-refreshing") { w ->
+        HomeScreen(homeState(w).copy(insights = listOf(card("bounce", "Big bounce back", "Recovery rose %@ points since yesterday. Whatever you did last night worked.", "34"), card("a", "", ""), card("b", "", ""))),
+            pull = HomePull(3f, androidx.compose.runtime.rememberCoroutineScope(), { null }, 60f, true))
+    }
+    @Test fun homeCaughtUp() = picture("home-caught-up") { w -> HomeScreen(homeState(w), pull = HomePull(3f, androidx.compose.runtime.rememberCoroutineScope(), { null }, caughtUp = "3:43 PM")) }
+    @Test fun calendar() = picture("calendar") { w ->
+        val today = com.wateen.shared.time.Cal().startOfDay(Moment(1_797_930_000.0))
+        HomeScreen(homeState(w)); DayCalendar(today - 86400.0, today - 12 * 86400.0, today, {}) {}
+    }
+
     private fun device(state: BandState, night: Coverage? = null, ask: Boolean = false) = DeviceInfo(state, null, ask, "", night)
     private val paired = BandState(Phase.Connected, savedId = "x", band = BandStatus("50.42.1.0", "1A2B", 95.0, false, 62, LockDetector.State.Unlocked, listenOnly = false))
 

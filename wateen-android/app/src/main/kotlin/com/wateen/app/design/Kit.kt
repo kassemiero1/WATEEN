@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
@@ -54,6 +55,10 @@ val LocalStatusBar = staticCompositionLocalOf<Dp?> { null }
 
 @Composable
 fun Modifier.belowStatusBar(): Modifier = LocalStatusBar.current?.let { padding(top = it) } ?: statusBarsPadding()
+
+/** Clear of the phone's navigation bar; in picture tests, of the iPhone's home line. */
+@Composable
+fun Modifier.aboveNavigation(): Modifier = if (LocalStatusBar.current != null) padding(bottom = 34.dp) else navigationBarsPadding()
 
 @Composable
 fun WateenTheme(words: Words, dark: Boolean, still: Boolean = false, content: @Composable () -> Unit) {

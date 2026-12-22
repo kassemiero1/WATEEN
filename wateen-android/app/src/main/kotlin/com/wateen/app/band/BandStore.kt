@@ -6,6 +6,7 @@ import com.wateen.shared.band.Channel
 import com.wateen.shared.band.RecordCodec
 import com.wateen.shared.health.DayStore
 import com.wateen.shared.health.DaySummary
+import com.wateen.shared.health.InsightMemory
 import com.wateen.shared.health.SleepNight
 import com.wateen.shared.health.Upsert
 import com.wateen.shared.health.ZoneDay
@@ -77,6 +78,20 @@ class BandStore(private val folder: File, private val log: (String) -> Unit = {}
     override fun save(night: SleepNight, cal: Cal) = nights.change { all -> Upsert.night(all, night, cal)?.let { archive(it, 200, oldNights) { a, b -> a.inBed < b.outOfBed && b.inBed < a.outOfBed } } }
     override fun save(day: DaySummary, cal: Cal) = days.change { all -> archive(Upsert.day(all, day, cal), 400, oldDays) { a, b -> cal.sameDay(a.day, b.day) } }
     override fun save(zones: ZoneDay, cal: Cal) = this.zones.change { Upsert.zones(it, zones, cal) }
+    private val insights = list("insights", InsightMemory.serializer())
+    /** Which insight cards were shown and removed. Sealed too: a card's name says something about a day. */
+    var insightMemory: InsightMemory
+        get() = insights.read().lastOrNull() ?: InsightMemory()
+        set(v) { insights.change { listOf(v) } }
+
+    /** The first day with anything saved. */
+    fun firstDay(cal: Cal): Moment? {
+        val record = folder.list().orEmpty().filter { it.startsWith("records-") }.minOrNull()?.substring(8, 16)?.let {
+            Moment(java.time.LocalDate.parse(it, DateTimeFormatter.BASIC_ISO_DATE).atStartOfDay(ZoneId.systemDefault()).toEpochSecond().toDouble())
+        }
+        return (listOfNotNull(record) + nights().map { it.outOfBed } + days().map { it.day }).minOrNull()?.let(cal::startOfDay)
+    }
+
     /** The highest heart rate seen, held for 2 minutes. */
     var highestSeen: Double?
         get() = highest.read().lastOrNull()
@@ -111,6 +126,6 @@ class BandStore(private val folder: File, private val log: (String) -> Unit = {}
             raw = java.io.ByteArrayOutputStream()
             folder.listFiles().orEmpty().filter { it.name.endsWith(".sealed") || it.name.endsWith(".tmp") }.forEach { it.delete() }
         }
-        listOf(nights, oldNights, days, oldDays, zones, highest).forEach { it.forget() }
+        listOf(nights, oldNights, days, oldDays, zones, highest, insights).forEach { it.forget() }
     }
 }

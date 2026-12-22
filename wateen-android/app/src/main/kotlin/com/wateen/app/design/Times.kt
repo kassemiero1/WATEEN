@@ -6,7 +6,9 @@ import android.icu.util.GregorianCalendar
 import android.icu.util.ULocale
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
+import com.wateen.shared.faith.HijriDate
 import com.wateen.shared.time.Moment
+import com.wateen.shared.time.roundedInt
 import java.util.Date
 
 // Fmt.swift: Gregorian dates and Western digits in both languages.
@@ -30,3 +32,18 @@ fun hour(m: Moment, arabic: Boolean): String = clean(SimpleDateFormat("h a", loc
 fun weekday(m: Moment, arabic: Boolean, short: Boolean): String = SimpleDateFormat(if (short) "EEE" else "EEEE", locale(arabic)).format(Date((m.t * 1000).toLong()))
 /** The day of the month: 22. */
 fun dayNumber(m: Moment): String = SimpleDateFormat("d", locale(false)).format(Date((m.t * 1000).toLong()))
+/** A day in the pager: Mon, 21 Dec. Arabic: الاثنين، 21 ديسمبر. */
+fun dayTitle(m: Moment, arabic: Boolean): String = weekday(m, arabic, true) + (if (arabic) "، " else ", ") + dayMonth(m, arabic)
+fun dayMonth(m: Moment, arabic: Boolean): String = SimpleDateFormat(if (arabic) "d MMMM" else "d MMM", locale(arabic)).format(Date((m.t * 1000).toLong()))
+fun monthYear(m: Moment, arabic: Boolean): String = SimpleDateFormat("MMMM yyyy", locale(arabic)).format(Date((m.t * 1000).toLong()))
+/** Both calendars: Monday 21 December · 12 Rajab 1448. */
+fun bothDates(m: Moment, arabic: Boolean): String {
+    val h = HijriDate.of(m)
+    return SimpleDateFormat("EEEE d MMMM", locale(arabic)).format(Date((m.t * 1000).toLong())) + " · ${h.day} ${if (arabic) h.arabicMonth else h.englishMonth} ${h.year}"
+}
+/** Minutes as 7h 13m / 7 س 13 د, without a zero part. */
+fun duration(minutes: Double, arabic: Boolean): String {
+    val t = maxOf(0, minutes.roundedInt()); val h = t / 60; val m = t % 60
+    if (arabic) return if (h == 0) "$m د" else if (m == 0) "$h س" else "$h س $m د"
+    return if (h == 0) "${m}m" else if (m == 0) "${h}h" else "${h}h ${m.toString().padStart(2, '0')}m"
+}

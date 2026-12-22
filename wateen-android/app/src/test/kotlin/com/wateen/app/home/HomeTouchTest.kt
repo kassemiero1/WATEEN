@@ -1,0 +1,78 @@
+package com.wateen.app.home
+
+import androidx.activity.ComponentActivity
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.semantics.getOrNull
+import androidx.compose.ui.test.*
+import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import com.wateen.app.MainActivity
+import com.wateen.app.design.WateenTheme
+import com.wateen.app.design.Words
+import com.wateen.app.design.dayTitle
+import com.wateen.shared.health.InsightCard
+import com.wateen.shared.time.Cal
+import com.wateen.shared.time.Moment
+import org.junit.Assert.*
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [36], qualifiers = "w402dp-h874dp-480dpi")
+class HomeTouchTest {
+    @get:Rule val rule = createAndroidComposeRule<ComponentActivity>()
+    private val empty = HomeState("و", null, 0, null, false, null, null, null, null, null, null, emptyList())
+
+    @Test fun pullingFarRefreshesOnceAndShowsTheBannerForAMoment() {
+        var times = 0
+        rule.mainClock.autoAdvance = false
+        rule.setContent { WateenTheme(Words(false, emptyMap()), false) { HomeScreen(empty, actions = HomeActions(refresh = { times++; "3:43 PM" })) } }
+        rule.mainClock.advanceTimeBy(500)
+        rule.onRoot().performTouchInput { swipe(center.copy(y = height * .3f), center.copy(y = height * .38f), 300) }
+        rule.mainClock.advanceTimeBy(2000); assertEquals("a short pull does nothing", 0, times)
+        rule.onRoot().performTouchInput { swipe(center.copy(y = height * .3f), center.copy(y = height * .85f), 400) }
+        rule.mainClock.advanceTimeBy(2400); assertEquals(1, times)
+        rule.onNodeWithText("3:43 PM").assertExists()
+        rule.mainClock.advanceTimeBy(4000); rule.onNodeWithText("3:43 PM").assertDoesNotExist()
+    }
+
+    @Test fun aSwipeOrTheCheckTakesTheTopCardAway() {
+        var cards by mutableStateOf(listOf("one", "two", "three").map { InsightCard(it, it, "body $it", "") })
+        rule.setContent { WateenTheme(Words(false, emptyMap()), false) { HomeScreen(empty.copy(insights = cards), actions = HomeActions(dismiss = { id -> cards = cards.filter { it.id != id } })) } }
+        rule.onNodeWithText("one").performTouchInput { swipe(center, center.copy(x = center.x + 60), 400) }; rule.waitForIdle()
+        assertEquals("a small nudge springs back", 3, cards.size)
+        rule.onNodeWithText("body one").performTouchInput { swipe(center, center.copy(x = center.x - 700), 200) }; rule.waitForIdle()
+        assertEquals(listOf("two", "three"), cards.map { it.id })
+        rule.onNodeWithText("2").performClick(); rule.waitForIdle()
+        assertEquals(listOf("three"), cards.map { it.id })
+    }
+}
+
+/** The whole app, started as on a phone with nothing saved. */
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [36], qualifiers = "w402dp-h874dp-480dpi")
+class WholeAppTest {
+    @get:Rule val rule = createAndroidComposeRule<MainActivity>()
+
+    @Test fun backADayAndToTodayAgain() {
+        val cal = Cal()
+        val yesterday = dayTitle(cal.startOfDay(Moment.now(), -1), false).uppercase()
+        rule.onNodeWithText("GET STARTED", ignoreCase = true).assertExists()
+        rule.onNode(hasClickLabel("Previous day")).performClick()
+        rule.waitUntil(5000) { rule.onAllNodesWithText("The band didn't record this day, so there's nothing to show.").fetchSemanticsNodes().isNotEmpty() }
+        rule.onNodeWithText(yesterday).assertExists().performClick()
+        rule.onNodeWithText("Go to a day").assertExists()
+        rule.onAllNodesWithText("Today").filterToOne(hasClickAction() and !isSelected()).performClick(); rule.waitForIdle()
+        rule.onNodeWithText("Go to a day").assertDoesNotExist(); rule.onNodeWithText("TODAY").assertExists()
+        rule.onNode(hasClickLabel("Previous day")).performClick(); rule.waitForIdle()
+        rule.activityRule.scenario.onActivity { it.onBackPressedDispatcher.onBackPressed() }; rule.waitForIdle()
+        rule.onNodeWithText("TODAY").assertExists()
+        rule.onNode(hasClickLabel("Hide Get Started")).performClick(); rule.waitForIdle()
+        rule.onNodeWithText("Get Started").assertDoesNotExist()
+    }
+    private fun hasClickLabel(label: String) = SemanticsMatcher("click label $label") { it.config.getOrNull(androidx.compose.ui.semantics.SemanticsActions.OnClick)?.label == label }
+}

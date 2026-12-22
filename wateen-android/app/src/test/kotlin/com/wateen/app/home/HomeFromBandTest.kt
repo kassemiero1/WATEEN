@@ -68,6 +68,14 @@ class HomeFromBandTest {
         // The same after the app is closed and opened again, from disk alone.
         val again = Insights(store(), { false }, { said += it }, Dispatchers.Unconfined).apply { compute(now) }
         assertEquals(s, homeState(again.today.value, again.person(now), now, words, cal))
+        // An earlier day, from the same files.
+        val past = pastState(again.past(at(2, 0.0), now), at(2, 0.0), now, words, cal)
+        assertEquals(true, past.past!!.measured); assertNotNull(past.sleep); assertTrue(past.strain!! > 1); assertEquals("Sleep", past.activities.first().title)
+        assertEquals(cal.startOfDay(at(0, 0.0)), store.firstDay(cal))
+        // A card taken away stays away after a restart.
+        val cards = again.cards(again.today.value!!, now, false); assertTrue(cards.size > 1)
+        again.dismiss(cards[0].id, now)
+        assertEquals(cards.drop(1).map { it.id }, Insights(store(), { false }, { said += it }, Dispatchers.Unconfined).cards(again.today.value!!, now, false).map { it.id }.take(cards.size - 1))
         assertEquals(emptyList<String>(), said)
 
         insights.eraseAll()

@@ -19,10 +19,12 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import com.wateen.app.band.BandRadio
 import com.wateen.app.band.BandService
+import com.wateen.app.band.BandState
 import com.wateen.app.band.Phase
 import com.wateen.app.design.WateenTheme
 import com.wateen.app.design.Words
@@ -32,9 +34,16 @@ import com.wateen.app.settings.DeviceInfo
 import com.wateen.app.settings.DeviceSettings
 import com.wateen.shared.band.Coverage
 import com.wateen.shared.band.SyncStatus
+import com.wateen.app.design.timeText
+import com.wateen.shared.health.InsightCard
+import com.wateen.shared.health.PastDay
+import com.wateen.shared.health.Streak
+import com.wateen.shared.health.Today
+import com.wateen.shared.time.Cal
 import com.wateen.shared.time.Moment
 import com.wateen.shared.time.roundedInt
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 class MainActivity : ComponentActivity() {
@@ -67,8 +76,7 @@ class MainActivity : ComponentActivity() {
             val today by wateen.insights.today.collectAsState()
             // Left open: worked out again at least every 10 minutes.
             LaunchedEffect(now) { if (today.let { it == null || now.since(it.at) > 600 }) wateen.insights.refresh() }
-            val home = remember(today, now, words.arabic) { homeState(today, wateen.insights.person(now), now, words) }
-            HomeScreen(home.copy(battery = state.band.battery?.roundedInt(), connected = state.phase == Phase.Connected)) { device = true }
+            HomeTab(words, state, today, now) { device = true }
             return
         }
         var name by remember { mutableStateOf(wateen.memory.bandName) }
@@ -99,6 +107,48 @@ class MainActivity : ComponentActivity() {
             shareLog = { startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, wateen.log.text().takeLast(60_000)), null)) },
             answerMembership = { band.listenOnly(it); wateen.memory.membershipAsked = true; asked = true },
         ))
+    }
+
+    @Composable
+    private fun HomeTab(words: Words, state: BandState, today: Today?, now: Moment, openBand: () -> Unit) {
+        val insights = wateen.insights
+        var offset by rememberSaveable { mutableIntStateOf(0) }
+        var calendar by rememberSaveable { mutableStateOf(false) }
+        var hidden by remember { mutableStateOf(wateen.memory.getStartedHidden) }
+        var cards by remember { mutableStateOf(emptyList<InsightCard>()) }
+        var past by remember { mutableStateOf<PastDay?>(null) }
+        var first by remember { mutableStateOf<Moment?>(null) }
+        val cal = remember(now) { Cal() }
+        val label = today?.day?.label ?: cal.startOfDay(now)
+        val shown = cal.startOfDay(label, offset)
+        // Until something is saved the arrows go a week back, as on the iPhone.
+        val back = first?.let { minOf(0, cal.daysBetween(label, it)) } ?: -6
+        LaunchedEffect(today) {
+            withContext(Dispatchers.IO) { first = wateen.store.firstDay(Cal()); cards = today?.let { insights.cards(it, now, words.arabic) }.orEmpty() }
+        }
+        LaunchedEffect(shown, offset < 0, today?.at) {
+            if (offset >= 0) { past = null; return@LaunchedEffect }
+            if (past?.let { cal.sameDay(it.span.label, shown) } != true) past = null
+            past = withContext(Dispatchers.Default) { insights.past(shown, now) }
+        }
+        BackHandler(offset < 0) { offset = 0 }
+        val home = remember(today, now, words.arabic, past, shown, offset < 0) {
+            if (offset < 0) pastState(past?.takeIf { cal.sameDay(it.span.label, shown) }, shown, now, words) else homeState(today, insights.person(now), now, words)
+        }
+        val scope = rememberCoroutineScope()
+        HomeScreen(
+            home.copy(battery = state.band.battery?.roundedInt(), connected = state.phase == Phase.Connected, paired = state.savedId != null, canGoBack = offset > back,
+                streak = today?.let { Streak.of(Streak.wornDays(it, cal), now, cal) } ?: 0, insights = if (offset < 0) emptyList() else cards, getStarted = home.nightsLeft > 0 && !hidden && offset == 0),
+            actions = HomeActions(openBand, { offset = (offset + it).coerceIn(back, 0) }, { calendar = true },
+                { id -> cards = cards.filter { it.id != id }; scope.launch(Dispatchers.IO) { insights.dismiss(id, Moment.now()) } },
+                { hidden = true; wateen.memory.getStartedHidden = true },
+                {
+                    wateen.band.check()
+                    if (offset < 0) { past = withContext(Dispatchers.Default) { insights.past(shown, Moment.now()) }; null }
+                    else { insights.refreshNow(); timeText(wateen.band.current.value.band.lastSync ?: Moment.now(), words.arabic) }
+                }),
+        )
+        if (calendar) DayCalendar(shown, cal.startOfDay(label, back), label, { offset = cal.daysBetween(label, it).coerceIn(back, 0); calendar = false }) { calendar = false }
     }
 
     private fun withPermission(then: () -> Unit) {

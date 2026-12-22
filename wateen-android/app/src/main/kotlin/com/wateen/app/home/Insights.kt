@@ -2,7 +2,13 @@ package com.wateen.app.home
 
 import android.os.SystemClock
 import com.wateen.app.band.BandStore
+import com.wateen.app.design.duration
+import com.wateen.shared.faith.HijriDate
+import com.wateen.shared.health.DailyInsights
+import com.wateen.shared.health.InsightCard
+import com.wateen.shared.health.InsightContext
 import com.wateen.shared.health.NapFinder
+import com.wateen.shared.health.PastDay
 import com.wateen.shared.health.Person
 import com.wateen.shared.health.Today
 import com.wateen.shared.time.Cal
@@ -15,6 +21,7 @@ import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.datetime.toLocalDateTime
 import kotlin.time.Instant
@@ -58,6 +65,22 @@ class Insights(private val store: BandStore, private val listening: () -> Boolea
         if (t.highestSeen != store.highestSeen) store.highestSeen = t.highestSeen
         current.value = t
     }
+
+    /** Pull to refresh: done when it returns. */
+    suspend fun refreshNow() = withContext(Dispatchers.Default) { try { compute(Moment.now()) } catch (e: Exception) { log("today couldn't be worked out: ${e.javaClass.simpleName}") } }
+
+    /** An earlier day. Slow: it reads up to two days of records. */
+    fun past(label: Moment, now: Moment): PastDay? = PastDay.of(store, naps, person(now), label, now, Cal())
+
+    /** Today's cards, remembering the one on top as shown. */
+    @Synchronized fun cards(t: Today, now: Moment, arabic: Boolean): List<InsightCard> {
+        val cal = Cal()
+        val before = store.insightMemory
+        val (cards, after) = DailyInsights.stack(InsightContext.of(t, before, now, cal, HijriDate.of(now).isRamadan), before, now, cal) { duration(it, arabic) }
+        if (after != before) store.insightMemory = after
+        return cards
+    }
+    @Synchronized fun dismiss(id: String, now: Moment) { store.insightMemory = store.insightMemory.dismiss(id, now, Cal()) }
 
     /** Waits for a pass that is running, so it can't save what was just erased. */
     @Synchronized fun eraseAll() { store.eraseAll(); current.value = null }

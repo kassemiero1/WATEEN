@@ -9,14 +9,20 @@ import androidx.compose.runtime.setValue
 import com.wateen.app.design.Icon
 import com.wateen.app.design.Palette
 import com.wateen.app.design.Words
+import com.wateen.app.design.bothDates
+import com.wateen.app.design.dayMonth
 import com.wateen.app.design.dayNumber
+import com.wateen.app.design.dayTitle
 import com.wateen.app.design.shortTime
 import com.wateen.app.design.timeText
 import com.wateen.app.design.weekday
 import com.wateen.shared.health.Compared
 import com.wateen.shared.health.DashboardValues
 import com.wateen.shared.health.DetectedWorkout
+import com.wateen.shared.health.Nap
+import com.wateen.shared.health.PastDay
 import com.wateen.shared.health.Person
+import com.wateen.shared.health.SleepNight
 import com.wateen.shared.health.StrainPlanner
 import com.wateen.shared.health.Today
 import com.wateen.shared.intake.CaffeineModel
@@ -58,15 +64,26 @@ internal fun kind(w: DetectedWorkout): Pair<Icon, String> {
     }
 }
 
+/** The night first, then naps and workouts as they came. */
+private fun rows(night: SleepNight?, nap: Nap?, workouts: List<DetectedWorkout>, words: Words, tagged: Boolean): List<ActivityRow> {
+    fun time(m: Moment) = timeText(m, words.arabic)
+    val rest = listOfNotNull(nap?.let { it.start to ActivityRow(Icon.ARMCHAIR, clock(it.minutes), words.tr("Nap"), time(it.start), time(it.end)) }) +
+        workouts.map { w -> val (icon, name) = kind(w); w.start to ActivityRow(icon, one(w.strain), words.tr(name), time(w.start), time(w.end), Palette.activity, if (tagged) words.tr("Auto-detected") else null) }
+    return listOfNotNull(night?.let { ActivityRow(Icon.MOON, clock(it.asleepMinutes), words.tr("Sleep"), time(it.inBed), time(it.outOfBed)) }) + rest.sortedBy { it.first.t }.map { it.second }
+}
+
+/** Home on an earlier day; [p] is null while it loads. */
+fun pastState(p: PastDay?, day: Moment, now: Moment, words: Words, cal: Cal = Cal()): HomeState =
+    HomeState("و", null, 0, null, false, p?.sleepPercent, p?.recovery, p?.strain, p?.recovery?.let(StrainPlanner::target), null, null,
+        p?.let { rows(it.night, it.nap, it.workouts, words, false) }.orEmpty(), week = week(day, words.arabic, cal),
+        dayTitle = dayTitle(day, words.arabic), past = PastView(p?.measured, bothDates(day, words.arabic)))
+
 /** Home from the band's data. The battery and connection come from the band itself. */
 fun homeState(t: Today?, person: Person, now: Moment, words: Words, cal: Cal = Cal()): HomeState {
     fun time(m: Moment) = timeText(m, words.arabic)
     val empty = HomeState("و", null, 0, null, false, null, null, null, null, null, null, emptyList(), tonight(now), week(now, words.arabic, cal))
     if (t == null) return empty.copy(dashboard = DashMetric.entries.map { DashItem(it) }, nightsLeft = 3)
 
-    val night = t.night?.let { ActivityRow(Icon.MOON, clock(it.asleepMinutes), words.tr("Sleep"), time(it.inBed), time(it.outOfBed)) }
-    val rest = listOfNotNull(t.nap?.let { it.start to ActivityRow(Icon.ARMCHAIR, clock(it.minutes), words.tr("Nap"), time(it.start), time(it.end)) }) +
-        t.workouts.map { w -> val (icon, name) = kind(w); w.start to ActivityRow(icon, one(w.strain), words.tr(name), time(w.start), time(w.end), Palette.activity, words.tr("Auto-detected")) }
     val stress = t.stress?.latest
 
     val d = DashboardValues(t, person, now, cal)
@@ -74,7 +91,7 @@ fun homeState(t: Today?, person: Person, now: Moment, words: Words, cal: Cal = C
         DashItem(m, c.value?.let(text), c.usual?.let(text), if (c.direction > 0) Trend.UP else if (c.direction < 0) Trend.DOWN else Trend.FLAT, c.good)
     fun whole(v: Double) = "${v.roundedInt()}"
     fun grouped(v: Double) = "%,d".format(Locale.ROOT, v.roundedInt())
-    val rows = DashMetric.entries.map { m -> when (m) {
+    val board = DashMetric.entries.map { m -> when (m) {
         DashMetric.HRV -> item(m, d.hrv, ::whole)
         DashMetric.RESTING_HR -> item(m, d.restingHR, ::whole)
         DashMetric.STEPS -> item(m, d.steps, ::grouped)
@@ -94,7 +111,8 @@ fun homeState(t: Today?, person: Person, now: Moment, words: Words, cal: Cal = C
     }
     return empty.copy(
         sleep = t.sleepPercent, recovery = t.recovery?.score, strain = t.strain?.strain, target = t.recovery?.let { StrainPlanner.target(it.score) },
-        stress = stress?.value, stressTime = stress?.let { time(it.readAt(now)) }, activities = listOfNotNull(night) + rest.sortedBy { it.first.t }.map { it.second },
-        dashboard = rows, nightsLeft = t.nightsLeft, health = t.health, stressChart = StressChart(t.stress?.points.orEmpty(), now), days = days,
-        overMidnight = !cal.sameDay(t.day.label, now))
+        stress = stress?.value, stressTime = stress?.let { time(it.readAt(now)) }, activities = rows(t.night, t.nap, t.workouts, words, true),
+        dashboard = board, nightsLeft = t.nightsLeft, health = t.health, stressChart = StressChart(t.stress?.points.orEmpty(), now), days = days,
+        overMidnight = !cal.sameDay(t.day.label, now),
+        dayTitle = if (cal.sameDay(t.day.label, now)) null else words.tr("%@ to Today", dayMonth(t.day.label, words.arabic)))
 }

@@ -20,6 +20,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -32,7 +33,12 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.rememberGraphicsLayer
+import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.zIndex
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.onPlaced
@@ -45,6 +51,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.wateen.app.design.*
 import com.wateen.shared.health.HealthCheck
+import com.wateen.shared.health.InsightCard
 import java.util.Locale
 
 // The iPhone's Home (TodayView.swift), section by section, with its sizes.
@@ -63,27 +70,44 @@ data class HomeState(
     val stressChart: StressChart? = null, val days: List<WeekDay> = emptyList(),
     /** The day began before midnight and is still going. */
     val overMidnight: Boolean = false,
+    val insights: List<InsightCard> = emptyList(), val getStarted: Boolean = false, val paired: Boolean = false,
+    /** What the pager says: Today, or an earlier day. */
+    val dayTitle: String? = null, val canGoBack: Boolean = false,
+    /** Set while an earlier day is on show. */
+    val past: PastView? = null,
+)
+
+/** [measured] is null while the day is still loading. */
+data class PastView(val measured: Boolean?, val date: String)
+
+/** What Home's buttons do. Those of pages not built yet do nothing. */
+class HomeActions(
+    val openBand: () -> Unit = {}, val move: (Int) -> Unit = {}, val calendar: () -> Unit = {},
+    val dismiss: (String) -> Unit = {}, val hideGetStarted: () -> Unit = {}, val refresh: suspend () -> String? = { null },
 )
 
 @Composable
-fun HomeScreen(s: HomeState, scroll: ScrollState = rememberScrollState(), openBand: () -> Unit = {}) = Page {
+fun HomeScreen(s: HomeState, scroll: ScrollState = rememberScrollState(), actions: HomeActions = HomeActions(), pull: HomePull = rememberHomePull(actions.refresh)) = Page {
+    val behind = rememberGraphicsLayer()
     var ringsEnd by remember { mutableIntStateOf(Int.MAX_VALUE) }
     val pinned by remember { derivedStateOf { scroll.value > ringsEnd } }
-    Column(Modifier.verticalScroll(scroll).belowStatusBar().padding(horizontal = 16.dp).padding(bottom = 24.dp)) {
-        TopBar(s, openBand)
-        Wordmark(Modifier.padding(top = 26.dp))
+    Box(Modifier.fillMaxSize().seenThrough(behind)) {
+    Column(Modifier.nestedScroll(pull).verticalScroll(scroll).graphicsLayer { translationY = pull.pull }.belowStatusBar().padding(horizontal = 16.dp).aboveNavigation().padding(bottom = 24.dp + dockHeight)) {
+        // The page comes down with the finger; the bar goes up by as much, so it stays put.
+        Box(Modifier.zIndex(1f).graphicsLayer { translationY = -pull.pull }) { TopBar(s, actions); PullArrow(pull, Modifier.align(Alignment.BottomCenter)) }
+        if (s.past == null) CaughtUp(pull)
+        Box(Modifier.padding(top = 26.dp)) { Wordmark(Modifier); Box(Modifier.matchParentSize().wrapContentSize(unbounded = true)) { PullLogo(pull, Modifier) } }
         Rings(s, Modifier.onPlaced { ringsEnd = (it.positionInParent().y + it.size.height).toInt() }.padding(top = 22.dp))
-        Row(Modifier.padding(top = 27.dp), Arrangement.spacedBy(12.dp)) {
+        if (s.past != null) { PastSections(s); return@Column }
+        InsightStack(s.insights, pull.refreshing, actions.dismiss, Modifier.padding(top = 27.dp))
+        Row(Modifier.padding(top = if (s.insights.isEmpty()) 27.dp else 17.dp), Arrangement.spacedBy(12.dp)) {
             HalfCard(tr("Health monitor")) {
                 HealthReading(s)
             }
             HalfCard(tr("Stress monitor")) { StressReading(s) }
         }
-        SectionTitle(tr("My Day"), Modifier.padding(top = 33.dp)) {
-            Box(Modifier.size(32.dp).background(Palette.ink.now, RoundedCornerShape(8.dp)).tap(tr("Add to my day")) {}, Alignment.Center) {
-                Glyph(Icon.PLUS, 16.dp, Palette.onInk, 2.3.dp)
-            }
-        }
+        if (s.getStarted) GetStarted(s.paired, actions, Modifier.padding(top = 33.dp))
+        MyDayTitle()
         Outlook(s, Modifier.padding(top = 17.dp))
         Activities(s, Modifier.padding(top = 17.dp))
         s.tonight?.let { TonightCard(it, Modifier.padding(top = 17.dp)) }
@@ -97,8 +121,27 @@ fun HomeScreen(s: HomeState, scroll: ScrollState = rememberScrollState(), openBa
             Dashboard(s.dashboard, s.nightsLeft, s.stressChart, s.days)
         }
     }
-    val fade by animateFloatAsState(if (pinned) 1f else 0f, if (LocalStill.current) snap() else tween(180, easing = EaseOut), label = "rings")
+    val fade by animateFloatAsState(if (pinned && s.past == null) 1f else 0f, if (LocalStill.current) snap() else tween(180, easing = EaseOut), label = "rings")
     if (fade > 0) PinnedRings(s, Modifier.alpha(fade))
+    }
+    Dock(behind, Modifier.align(Alignment.BottomCenter))
+}
+
+@Composable
+private fun MyDayTitle() = SectionTitle(tr("My Day"), Modifier.padding(top = 33.dp)) {
+    Box(Modifier.size(32.dp).background(Palette.ink.now, RoundedCornerShape(8.dp)).tap(tr("Add to my day")) {}, Alignment.Center) {
+        Glyph(Icon.PLUS, 16.dp, Palette.onInk, 2.3.dp)
+    }
+}
+
+/** An earlier day under the rings: its activities, sleep to sleep, and that week's journal. */
+@Composable
+private fun PastSections(s: HomeState) {
+    MyDayTitle()
+    if (s.past?.measured != null) Outlook(s, Modifier.padding(top = 17.dp))
+    Activities(s, Modifier.padding(top = 17.dp))
+    if (s.week.isNotEmpty()) JournalCard(s.week, Modifier.padding(top = 17.dp))
+    W(s.past?.date.orEmpty(), 15.0, color = Palette.text2, modifier = Modifier.padding(top = 24.dp))
 }
 
 private val pagerFill = Tone(0xE6E9EB, 0x31383D)
@@ -106,7 +149,7 @@ private val pagerDay = Tone(0xD5D9DC, 0x454C51)
 private val streakFill = Tone(0xE4E7EA, 0x2F373C)
 
 @Composable
-private fun TopBar(s: HomeState, openBand: () -> Unit) = Box(Modifier.fillMaxWidth().height(32.dp)) {
+private fun TopBar(s: HomeState, actions: HomeActions) = Box(Modifier.fillMaxWidth().height(32.dp)) {
     Box(Modifier.align(Alignment.CenterStart)) {
         Box(Modifier.size(32.dp).background(hex(0x050505), CircleShape).tap(tr("Profile")) {}, Alignment.Center) {
             W(s.initial, 12.8, FontWeight.SemiBold, tint = Color.White.copy(alpha = 0.85f))
@@ -122,14 +165,14 @@ private fun TopBar(s: HomeState, openBand: () -> Unit) = Box(Modifier.fillMaxWid
         }
     }
     Row(Modifier.align(Alignment.Center).widthIn(min = 138.dp).height(30.dp).background(pagerFill.now, CircleShape), verticalAlignment = Alignment.CenterVertically) {
-        Arrow(Icon.BACK, tr("Previous day"))
-        Box(Modifier.widthIn(min = 82.dp).height(26.dp).background(pagerDay.now, CircleShape).tap(tr("Opens a calendar")) {}.padding(horizontal = 10.dp), Alignment.Center) {
-            Caps(tr("Today"), 11.5, lines = 1)
+        Arrow(Icon.BACK, tr("Previous day"), s.canGoBack) { actions.move(-1) }
+        Box(Modifier.widthIn(min = 82.dp).height(26.dp).background(pagerDay.now, CircleShape).tap(tr("Opens a calendar"), onClick = actions.calendar).padding(horizontal = 10.dp), Alignment.Center) {
+            Caps(s.dayTitle ?: tr("Today"), 11.5, lines = 1, shrinkTo = 0.7)
         }
-        Arrow(Icon.FORWARD, tr("Next day"))
+        Arrow(Icon.FORWARD, tr("Next day"), s.past != null) { actions.move(1) }
     }
     val status = tr(if (s.connected) "Band connected" else "Band not connected")
-    Row(Modifier.align(Alignment.CenterEnd).clearAndSetSemantics { contentDescription = status }.tap(onClick = openBand), Arrangement.spacedBy(5.dp), Alignment.CenterVertically) {
+    Row(Modifier.align(Alignment.CenterEnd).clearAndSetSemantics { contentDescription = status }.tap(onClick = actions.openBand), Arrangement.spacedBy(5.dp), Alignment.CenterVertically) {
         s.battery?.let { LeftToRight { W("$it%", 15.0, FontWeight.Medium, Palette.text2, face = Face.NUMBER) } }
         LeftToRight {
             Box {
@@ -141,7 +184,7 @@ private fun TopBar(s: HomeState, openBand: () -> Unit) = Box(Modifier.fillMaxWid
 }
 
 @Composable
-private fun Arrow(icon: Icon, label: String) = Box(Modifier.size(28.dp, 30.dp).tap(label) {}, Alignment.Center) { Glyph(icon, 12.dp, Palette.text, 2.2.dp, Modifier.offset(if (icon == Icon.BACK) 2.5.dp else (-2.5).dp)) }
+private fun Arrow(icon: Icon, label: String, on: Boolean, move: () -> Unit) = Box(Modifier.size(28.dp, 30.dp).tap(label, on, move), Alignment.Center) { Glyph(icon, 12.dp, Palette.text, 2.2.dp, Modifier.offset(if (icon == Icon.BACK) 2.5.dp else (-2.5).dp)) }
 
 @Composable
 private fun Wordmark(modifier: Modifier) = LeftToRight {
@@ -239,7 +282,7 @@ private fun StressReading(s: HomeState) {
 }
 
 @Composable
-private fun SectionTitle(title: String, modifier: Modifier, trailing: @Composable () -> Unit = {}) =
+internal fun SectionTitle(title: String, modifier: Modifier, trailing: @Composable () -> Unit = {}) =
     Row(modifier.fillMaxWidth().height(36.dp), Arrangement.SpaceBetween, Alignment.CenterVertically) { W(title, 21.0, FontWeight.SemiBold); trailing() }
 
 private val outlookFrom = Tone(0xE9DCC6, 0x6E604E)
@@ -247,11 +290,13 @@ private val outlookTo = Tone(0xD5DCE3, 0x3A434B)
 
 @Composable
 private fun Outlook(s: HomeState, modifier: Modifier) {
-    val ends = listOf(outlookFrom.now, outlookTo.now).let { if (isArabic) it.reversed() else it }
+    val review = s.past != null
+    val ends = (if (review) listOf(Palette.card.now, Palette.card.now) else listOf(outlookFrom.now, outlookTo.now)).let { if (isArabic) it.reversed() else it }
+    val title = if (review) "Day In Review" else "Daily Outlook"
     Row(modifier.fillMaxWidth().height(46.dp).tap {}.background(Brush.horizontalGradient(ends), RoundedCornerShape(12.dp)).padding(horizontal = 16.dp),
         Arrangement.spacedBy(10.dp), Alignment.CenterVertically) {
-        Glyph(Icon.SUN, 20.5.dp, Palette.text, 1.4.dp)
-        W(s.name?.let { tr("%@'s Daily Outlook", it) } ?: tr("Daily Outlook"), 15.5, FontWeight.Medium, modifier = Modifier.weight(1f), lines = 1)
+        Glyph(if (review) Icon.MOON_LINE else Icon.SUN, if (review) 18.dp else 20.5.dp, Palette.text, 1.4.dp)
+        W(s.name?.let { tr("%@'s $title", it) } ?: tr(title), 15.5, FontWeight.Medium, modifier = Modifier.weight(1f), lines = 1)
         Glyph(Icon.FORWARD, 16.dp)
     }
 }
@@ -263,17 +308,21 @@ private val buttonFill = Tone(0xE4E7E9, 0x3E4143)
 private fun Activities(s: HomeState, modifier: Modifier) =
     Column(modifier.fillMaxWidth().card().padding(start = 12.dp, end = 12.dp, top = 14.dp, bottom = 16.dp), Arrangement.spacedBy(12.dp)) {
         Row(Modifier.fillMaxWidth().padding(start = 4.dp, end = 4.dp, top = 2.dp), Arrangement.SpaceBetween, Alignment.CenterVertically) {
-            Caps(tr(if (s.overMidnight) "Activities" else "Today's activities"), 11.3)
+            Caps(tr(if (s.overMidnight || s.past != null) "Activities" else "Today's activities"), 11.3)
             Box(Modifier.size(30.dp, 16.dp).tap(tr("Strain")) {}, Alignment.Center) { Glyph(Icon.EXPAND, 19.dp, weight = 1.3.dp, modifier = Modifier.offset(y = (-1).dp)) }
         }
         s.activities.forEach { Activity(it) }
-        if (s.activities.isEmpty()) Row(Modifier.padding(start = 4.dp, end = 4.dp, top = 8.dp), Arrangement.spacedBy(8.dp)) {
+        if (s.past != null && s.past.measured == null) Box(Modifier.fillMaxWidth().height(56.dp), Alignment.Center) { Turning { WateenMark(20.dp, Palette.text3) } }
+        else if (s.activities.isEmpty() && s.past != null) Box(Modifier.padding(horizontal = 4.dp)) {
+            PendingNote(tr(if (s.past.measured == true) "No sleep or activities were recorded on this day." else "The band didn't record this day, so there's nothing to show."))
+        }
+        else if (s.activities.isEmpty()) Row(Modifier.padding(start = 4.dp, end = 4.dp, top = 8.dp), Arrangement.spacedBy(8.dp)) {
             Glyph(Icon.WAVES, 22.dp, weight = 1.2.dp)
             W(tr("Workouts are detected from heart rate and steps, and named by type. You can also add one or start one live."), 13.0, color = Palette.body)
         }
         Row(Modifier.padding(top = 8.dp), Arrangement.spacedBy(12.dp)) {
             HomeButton(Icon.PLUS, tr("Add activity"), Modifier.weight(1f))
-            HomeButton(Icon.STOPWATCH, tr("Start activity"), Modifier.weight(1f))
+            if (s.past == null) HomeButton(Icon.STOPWATCH, tr("Start activity"), Modifier.weight(1f))
         }
     }
 
@@ -281,7 +330,7 @@ private fun Activities(s: HomeState, modifier: Modifier) =
 private fun Activity(a: ActivityRow) =
     Row(Modifier.fillMaxWidth().height(56.dp).background(rowFill.now, RoundedCornerShape(10.dp)).padding(start = 8.dp, end = 12.dp).semantics(mergeDescendants = true) {}, verticalAlignment = Alignment.CenterVertically) {
         Row(Modifier.size(95.dp, 38.dp).background(a.tint.now, RoundedCornerShape(8.dp)), Arrangement.spacedBy(10.dp, Alignment.CenterHorizontally), Alignment.CenterVertically) {
-            Glyph(a.icon, 19.dp, Tone(Color.White, Color.White))
+            Glyph(a.icon, if (a.icon == Icon.PERSON) 23.dp else 19.dp, Tone(Color.White, Color.White))
             W(a.value, 17.0, FontWeight.Bold, face = Face.NUMBER, tint = Color.White)
         }
         Column(Modifier.padding(start = 16.dp).weight(1f), Arrangement.spacedBy(2.dp)) {

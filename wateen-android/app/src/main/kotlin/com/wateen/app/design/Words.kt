@@ -23,7 +23,7 @@ class Words(val arabic: Boolean, private val table: Map<String, String>) {
 
     companion object {
         /** The iPhone's sentences, said about this phone. */
-        fun here(text: String): String = text.replace("آيفون", "جوال").replace("iPhone", "phone")
+        fun here(text: String): String = text.replace("آيفون", "جوال").replace("iPhone", "phone").replace("Apple Health", "Health Connect")
 
         fun load(context: Context, arabic: Boolean) = Words(arabic,
             if (arabic) context.assets.open("ar.json").use { Json.decodeFromString(it.reader().readText()) } else emptyMap())
