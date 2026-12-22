@@ -42,7 +42,7 @@ enum ActivityStore {
     }
 
     static var manual: [Manual] {
-        get { (d.data(forKey: "activities.manual")).flatMap { try? JSONDecoder().decode([Manual].self, from: $0) } ?? [] }
+        get { SafeDefaults.list(of: Manual.self, forKey: "activities.manual", in: d) }
         set { d.set(try? JSONEncoder().encode(newValue), forKey: "activities.manual") }
     }
 

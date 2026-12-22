@@ -280,8 +280,9 @@ Android (stage 1 only, paused).
 
 In order (details in `PROJECT_AUDIT.md`):
 1. Publish the 21 Dec fixes, once CI is green and Mazen says yes.
-2. Data safety, needs his yes: unreadable files are never overwritten (audit A1, A24, A26), safe
-   restore (A25), failed writes logged (A8), then the 200-night limit (A2, not urgent).
+2. Data safety: built on the same branch, Mazen approved the work on 22 Dec (audit A1, A8, A24-A27).
+   Rule from now on: the person's data is read and saved through `SafeFile`/`SafeDefaults`, never
+   `try? decode ?? []` followed by a save. Left: the 200-night limit (A2, not urgent).
 3. Finish the scorecard (what's missing: audit fix log, A12) and run it on new nights, which are the
    first true held-out test of the 21 Dec fixes.
 4. Sleep need: the largest error left, over two hours on the worst night.

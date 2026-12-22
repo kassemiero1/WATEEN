@@ -33819,6 +33819,16 @@
           }
         }
       }
+    },
+    "Some of your data couldn't be read, so no backup was made. Unlock your iPhone and try again.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ما قدرنا نقرأ بعض بياناتك، فما سوينا نسخة احتياطية. افتح قفل الآيفون وجرّب مرة ثانية."
+          }
+        }
+      }
     }
   }
 }

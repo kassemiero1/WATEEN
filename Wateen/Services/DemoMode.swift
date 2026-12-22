@@ -16,6 +16,8 @@ enum DemoMode {
         let female = (UserDefaults.standard.string(forKey: SettingsKey.sex) ?? "") == Sex.woman.rawValue
         let need = UserDefaults.standard.object(forKey: SettingsKey.sleepNeed) as? Double ?? 8
         UserDefaults.standard.set(true, forKey: key)
+        // The Journal has a file of its own in demo mode: never carry one's days into the other.
+        JournalStore.shared.load()
         // UI tests and screenshots skip the bake-off: in a debug build it runs for many minutes,
         // longer than any test waits, and no screen they check needs its results.
         #if DEBUG
@@ -39,6 +41,7 @@ enum DemoMode {
     @MainActor
     static func turnOff() {
         UserDefaults.standard.set(false, forKey: key)
+        JournalStore.shared.load()
         BandStore.shared.eraseDemo()
         for k in UserDefaults.standard.dictionaryRepresentation().keys where k.hasPrefix("demo.bakeoff.") {
             UserDefaults.standard.removeObject(forKey: k)

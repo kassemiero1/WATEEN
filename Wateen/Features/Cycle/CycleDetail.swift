@@ -76,7 +76,7 @@ enum Symptom: String, CaseIterable, Identifiable, Codable {
 enum SymptomStore {
     private static let key = "cycle.symptoms"
     static var all: [String: [Symptom]] {
-        get { UserDefaults.standard.data(forKey: key).flatMap { try? JSONDecoder().decode([String: [Symptom]].self, from: $0) } ?? [:] }
+        get { SafeDefaults.value([String: [Symptom]].self, forKey: key) ?? [:] }
         set { UserDefaults.standard.set(try? JSONEncoder().encode(newValue), forKey: key) }
     }
     static func dayKey(_ d: Date) -> String { String(Int(Fmt.calendar.startOfDay(for: d).timeIntervalSince1970)) }

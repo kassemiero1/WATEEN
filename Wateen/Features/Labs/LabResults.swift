@@ -45,8 +45,13 @@ enum LabStore {
         return dir.appendingPathComponent("labs.json")
     }
     static var reports: [LabReport] {
-        get { (try? Data(contentsOf: url)).flatMap { try? JSONDecoder().decode([LabReport].self, from: $0) } ?? [] }
-        set { try? JSONEncoder().encode(newValue.sorted { $0.date > $1.date }).write(to: url, options: [.atomic, .completeFileProtection]) }
+        get { SafeFile.list(of: LabReport.self, at: url) }
+        set {
+            let options: Data.WritingOptions = [.atomic, .completeFileProtection]
+            // Never over a file that can't be read now (see SafeFile).
+            guard SafeFile.listToChange(of: LabReport.self, at: url, options: options) != nil else { return }
+            SafeFile.save(newValue.sorted { $0.date > $1.date }, to: url, options: options)
+        }
     }
 
     static let instructions = """

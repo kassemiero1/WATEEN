@@ -25,6 +25,8 @@ final class BandStore: @unchecked Sendable {
         let base = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
         realFolder = base.appendingPathComponent("band", isDirectory: true)
         demoFolder = base.appendingPathComponent("band-demo", isDirectory: true)
+        // A restore the app was closed in the middle of is finished or undone first.
+        FolderSwap.recover(realFolder)
         try? FileManager.default.createDirectory(at: realFolder, withIntermediateDirectories: true)
         try? FileManager.default.createDirectory(at: demoFolder, withIntermediateDirectories: true)
         var values = URLResourceValues(); values.isExcludedFromBackup = false
@@ -142,21 +144,29 @@ final class BandStore: @unchecked Sendable {
 
     private var nightsURL: URL { folder.appendingPathComponent("nights.json") }
 
-    func nights() -> [SleepNight] { cached(nightsURL, as: [SleepNight].self) ?? [] }
+    func nights() -> [SleepNight] {
+        cached(nightsURL, as: [SleepNight].self) ?? SafeFile.list(of: SleepNight.self, at: nightsURL)
+    }
+
+    /// The nights to change and save back; nil when the file can't be read now, so it must
+    /// not be written over (see SafeFile). Every writer of nights.json starts from this.
+    private func nightsToChange() -> [SleepNight]? {
+        cached(nightsURL, as: [SleepNight].self) ?? SafeFile.listToChange(of: SleepNight.self, at: nightsURL)
+    }
 
     /// Saves a night: the same sleep found again (it overlaps) replaces itself. One main
     /// night per wake-up date, as before, but a shorter sleep no longer replaces a longer
     /// one that day (19 Dec 2026: a 6-hour evening sleep after a 3.6-hour morning one;
     /// Whoop keeps the longer one as the night and the morning one as a nap).
     func upsert(_ night: SleepNight) {
-        let current = nights()
+        guard let current = nightsToChange() else { return }
         func overlaps(_ n: SleepNight) -> Bool { n.inBed < night.outOfBed && night.inBed < n.outOfBed }
         let sameDay = current.filter { Fmt.calendar.isDate($0.outOfBed, inSameDayAs: night.outOfBed) && !overlaps($0) }
         if sameDay.contains(where: { $0.asleepMinutes > night.asleepMinutes }) { return }
         var all = current.filter { !overlaps($0) && !Fmt.calendar.isDate($0.outOfBed, inSameDayAs: night.outOfBed) }
         all.append(night)
         all.sort { $0.outOfBed < $1.outOfBed }
-        if let d = try? JSONEncoder().encode(Array(all.suffix(200))) { try? d.write(to: nightsURL, options: .atomic) }
+        SafeFile.save(Array(all.suffix(200)), to: nightsURL)
     }
 
     /// Once: breathing rate for nights saved before it was stored (13 Dec 2026, approved by
@@ -167,9 +177,11 @@ final class BandStore: @unchecked Sendable {
     func migrateBreathing() -> Int {
         let key = (DemoMode.isOn ? "demo." : "") + "migration.breathing.v1"
         guard !UserDefaults.standard.bool(forKey: key) else { return 0 }
+        // Can't be read now: try again next time, don't mark it done.
+        guard let before = nightsToChange() else { return 0 }
         let whoop = savedImport()?.days ?? []
         var changed = 0
-        let after = nights().map { n -> SleepNight in
+        let after = before.map { n -> SleepNight in
             guard n.respiratoryRate == nil else { return n }
             var m = n
             if n.isImported {
@@ -183,7 +195,7 @@ final class BandStore: @unchecked Sendable {
             return m
         }
         if changed > 0 {
-            guard let d = try? JSONEncoder().encode(after), (try? d.write(to: nightsURL, options: .atomic)) != nil else { return 0 }
+            guard SafeFile.save(after, to: nightsURL) else { return 0 }
         }
         UserDefaults.standard.set(true, forKey: key)
         return changed
@@ -199,10 +211,11 @@ final class BandStore: @unchecked Sendable {
     func migrateBreathingSteady() -> Int {
         let key = (DemoMode.isOn ? "demo." : "") + "migration.breathing.v2"
         guard !UserDefaults.standard.bool(forKey: key) else { return 0 }
+        guard let before = nightsToChange() else { return 0 }
         let shift = RespStore.offset
         var byDay: [Date: Double] = [:]
         var changed = 0
-        let after = nights().map { n -> SleepNight in
+        let after = before.map { n -> SleepNight in
             guard !n.isImported, let old = n.respiratoryRate else { return n }
             var m = n
             let epochs = Epoch.build(from: records(from: n.inBed, to: n.outOfBed))
@@ -212,7 +225,7 @@ final class BandStore: @unchecked Sendable {
             return m
         }
         if changed > 0 {
-            guard let d = try? JSONEncoder().encode(after), (try? d.write(to: nightsURL, options: .atomic)) != nil else { return 0 }
+            guard SafeFile.save(after, to: nightsURL) else { return 0 }
         }
         RespStore.rework { day, saved in byDay[day] ?? saved + shift }
         UserDefaults.standard.set(true, forKey: key)
@@ -228,7 +241,7 @@ final class BandStore: @unchecked Sendable {
     func migrateRestingHR() -> Int {
         let key = (DemoMode.isOn ? "demo." : "") + "migration.restingHRMedian.v1"
         guard !UserDefaults.standard.bool(forKey: key) else { return 0 }
-        let before = nights()
+        guard let before = nightsToChange() else { return 0 }
         var changed = 0
         let after = before.map { n -> SleepNight in
             guard !n.isImported, n.effortHR == nil, let old = n.restingHR else { return n }
@@ -240,7 +253,7 @@ final class BandStore: @unchecked Sendable {
             return m
         }
         if changed > 0 {
-            guard let d = try? JSONEncoder().encode(after), (try? d.write(to: nightsURL, options: .atomic)) != nil else { return 0 }
+            guard SafeFile.save(after, to: nightsURL) else { return 0 }
         }
         UserDefaults.standard.set(true, forKey: key)
         return changed
@@ -250,7 +263,9 @@ final class BandStore: @unchecked Sendable {
 
     private var daysURL: URL { folder.appendingPathComponent("days.json") }
 
-    func days() -> [DaySummary] { cached(daysURL, as: [DaySummary].self) ?? [] }
+    func days() -> [DaySummary] {
+        cached(daysURL, as: [DaySummary].self) ?? SafeFile.list(of: DaySummary.self, at: daysURL)
+    }
 
     // MARK: Read cache
 
@@ -273,10 +288,12 @@ final class BandStore: @unchecked Sendable {
     }
 
     func upsert(day: DaySummary) {
-        var all = days().filter { !Fmt.calendar.isDate($0.day, inSameDayAs: day.day) }
+        guard let saved = cached(daysURL, as: [DaySummary].self)
+            ?? SafeFile.listToChange(of: DaySummary.self, at: daysURL) else { return }
+        var all = saved.filter { !Fmt.calendar.isDate($0.day, inSameDayAs: day.day) }
         all.append(day)
         all.sort { $0.day < $1.day }
-        if let d = try? JSONEncoder().encode(Array(all.suffix(400))) { try? d.write(to: daysURL, options: .atomic) }
+        SafeFile.save(Array(all.suffix(400)), to: daysURL)
     }
 
     // MARK: Whoop import
@@ -289,16 +306,17 @@ final class BandStore: @unchecked Sendable {
     static let importStampKey = "import.whoop.stamp"
 
     func saveImport(_ data: WhoopImport) {
-        if let d = try? JSONEncoder().encode(data) { try? d.write(to: importURL, options: .atomic) }
+        SafeFile.save(data, to: importURL)
         UserDefaults.standard.set(Date.now.timeIntervalSince1970, forKey: Self.importStampKey)
         // Band nights win over Whoop's, Whoop's over Apple Health's.
         let cal = Fmt.calendar
-        let current = nights().filter { $0.source != "whoop" }
+        guard let saved = nightsToChange() else { return }
+        let current = saved.filter { $0.source != "whoop" }
         let measured = current.filter { !$0.isImported }
         let imported = data.nights.filter { n in !measured.contains { cal.isDate($0.outOfBed, inSameDayAs: n.outOfBed) } }
         let apple = current.filter { a in a.source == "apple" && !imported.contains { cal.isDate($0.outOfBed, inSameDayAs: a.outOfBed) } }
         let all = (measured + imported + apple).sorted { $0.outOfBed < $1.outOfBed }
-        if let d = try? JSONEncoder().encode(Array(all.suffix(200))) { try? d.write(to: nightsURL, options: .atomic) }
+        SafeFile.save(Array(all.suffix(200)), to: nightsURL)
     }
 
     /// When the Whoop export was last imported (the saved file's date).
@@ -310,10 +328,11 @@ final class BandStore: @unchecked Sendable {
     func savedImport() -> WhoopImport? { cached(importURL, as: WhoopImport.self) }
 
     func removeImport() {
+        guard let saved = nightsToChange() else { return }
         try? FileManager.default.removeItem(at: importURL)
         UserDefaults.standard.set(Date.now.timeIntervalSince1970, forKey: Self.importStampKey)
-        let kept = nights().filter { $0.source != "whoop" }
-        if let d = try? JSONEncoder().encode(kept) { try? d.write(to: nightsURL, options: .atomic) }
+        let kept = saved.filter { $0.source != "whoop" }
+        SafeFile.save(kept, to: nightsURL)
         // Apple Health nights hidden behind Whoop's come back.
         if let apple = savedAppleImport() { saveAppleImport(apple) }
     }
@@ -324,12 +343,13 @@ final class BandStore: @unchecked Sendable {
 
     /// Keeps the import, and fills nights only where neither the band nor Whoop has one.
     func saveAppleImport(_ data: AppleHealthImport) {
-        if let d = try? JSONEncoder().encode(data) { try? d.write(to: appleURL, options: .atomic) }
+        SafeFile.save(data, to: appleURL)
         let cal = Fmt.calendar
-        let current = nights().filter { $0.source != "apple" }
+        guard let saved = nightsToChange() else { return }
+        let current = saved.filter { $0.source != "apple" }
         let added = data.nights.filter { n in !current.contains { cal.isDate($0.outOfBed, inSameDayAs: n.outOfBed) } }
         let all = (current + added).sorted { $0.outOfBed < $1.outOfBed }
-        if let d = try? JSONEncoder().encode(Array(all.suffix(200))) { try? d.write(to: nightsURL, options: .atomic) }
+        SafeFile.save(Array(all.suffix(200)), to: nightsURL)
     }
 
     var hasAppleImport: Bool { FileManager.default.fileExists(atPath: appleURL.path) }
@@ -338,9 +358,10 @@ final class BandStore: @unchecked Sendable {
     func savedAppleImport() -> AppleHealthImport? { cached(appleURL, as: AppleHealthImport.self) }
 
     func removeAppleImport() {
+        guard let saved = nightsToChange() else { return }
         try? FileManager.default.removeItem(at: appleURL)
-        let kept = nights().filter { $0.source != "apple" }
-        if let d = try? JSONEncoder().encode(kept) { try? d.write(to: nightsURL, options: .atomic) }
+        let kept = saved.filter { $0.source != "apple" }
+        SafeFile.save(kept, to: nightsURL)
     }
 
     // MARK: Files
@@ -355,6 +376,7 @@ final class BandStore: @unchecked Sendable {
         files.reduce(0) { $0 + ((try? $1.resourceValues(forKeys: [.fileSizeKey]).fileSize) ?? 0) }
     }
 
+    /// Band > Erase, only when asked.
     func eraseAll() {
         lock.lock(); defer { lock.unlock() }
         rawBuffer.removeAll()
@@ -363,10 +385,22 @@ final class BandStore: @unchecked Sendable {
         }
     }
 
+    /// Puts a folder written by FolderSwap.stage in place of the band's (restoring a backup).
+    /// If it can't, the band's data stays as it was.
+    func replaceAll(with staged: URL) throws {
+        lock.lock(); defer { lock.unlock() }
+        try FolderSwap.commit(staged, to: realFolder)
+        rawBuffer.removeAll()
+        cacheLock.lock(); cache.removeAll(); cacheLock.unlock()
+    }
+
     private func append(_ data: Data, to url: URL) -> Bool {
         if !FileManager.default.fileExists(atPath: url.path) {
             guard FileManager.default.createFile(atPath: url.path, contents: nil,
-                                                 attributes: [.protectionKey: FileProtectionType.completeUntilFirstUserAuthentication]) else { return false }
+                                                 attributes: [.protectionKey: FileProtectionType.completeUntilFirstUserAuthentication]) else {
+                SafeFile.report("\(url.lastPathComponent) couldn't be created")
+                return false
+            }
         }
         do {
             let h = try FileHandle(forWritingTo: url)
@@ -375,7 +409,10 @@ final class BandStore: @unchecked Sendable {
             try h.write(contentsOf: data)
             try h.synchronize()
             return true
-        } catch { return false }
+        } catch {
+            SafeFile.report("\(url.lastPathComponent) couldn't be saved (\((error as NSError).domain) \((error as NSError).code))")
+            return false
+        }
     }
 }
 

@@ -17,7 +17,7 @@ enum HealthspanKey {
 
 enum HealthspanSettings {
     static var refs: [VO2Reference] {
-        get { UserDefaults.standard.data(forKey: HealthspanKey.vo2Refs).flatMap { try? JSONDecoder().decode([VO2Reference].self, from: $0) } ?? [] }
+        get { SafeDefaults.list(of: VO2Reference.self, forKey: HealthspanKey.vo2Refs) }
         set { UserDefaults.standard.set(try? JSONEncoder().encode(newValue), forKey: HealthspanKey.vo2Refs) }
     }
 

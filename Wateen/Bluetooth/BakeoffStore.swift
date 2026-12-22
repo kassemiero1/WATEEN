@@ -61,19 +61,21 @@ enum BakeoffStore {
     // MARK: Screenshot stages
 
     static func screenshots() -> [ReferenceStages] {
-        (try? Data(contentsOf: screenshotsURL)).flatMap { try? JSONDecoder().decode([ReferenceStages].self, from: $0) } ?? []
+        SafeFile.list(of: ReferenceStages.self, at: screenshotsURL)
     }
 
     static func save(_ r: ReferenceStages) {
-        var all = screenshots().filter { !Fmt.calendar.isDate($0.wakeDay, inSameDayAs: r.wakeDay) }
+        guard let saved = SafeFile.listToChange(of: ReferenceStages.self, at: screenshotsURL) else { return }
+        var all = saved.filter { !Fmt.calendar.isDate($0.wakeDay, inSameDayAs: r.wakeDay) }
         all.append(r)
         all.sort { $0.wakeDay < $1.wakeDay }
-        if let data = try? JSONEncoder().encode(all) { try? data.write(to: screenshotsURL, options: .atomic) }
+        SafeFile.save(all, to: screenshotsURL)
     }
 
     static func remove(_ day: Date) {
-        let all = screenshots().filter { !Fmt.calendar.isDate($0.wakeDay, inSameDayAs: day) }
-        if let data = try? JSONEncoder().encode(all) { try? data.write(to: screenshotsURL, options: .atomic) }
+        guard let saved = SafeFile.listToChange(of: ReferenceStages.self, at: screenshotsURL) else { return }
+        let all = saved.filter { !Fmt.calendar.isDate($0.wakeDay, inSameDayAs: day) }
+        SafeFile.save(all, to: screenshotsURL)
     }
 
     // MARK: References and replay

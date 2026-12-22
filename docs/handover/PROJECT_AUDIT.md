@@ -20,14 +20,14 @@ on the Mac (access outside the connected folder was refused).
 
 | # | Problem | Severity | Status |
 |---|---|---|---|
-| A1 | A bad `nights.json`/`days.json` read leads to overwriting all saved nights/days | Critical | re-checked [code]: real, not seen happen. Waits for Mazen's yes |
+| A1 | A bad `nights.json`/`days.json` read leads to overwriting all saved nights/days | Critical | Fixed on the work branch, not published |
 | A2 | Nights are cut to the latest 200 (days 400), WHOOP imports included | High, not urgent | re-checked [code]; his phone holds about 20 nights |
 | A3 | A nap is shown while it is still going on | High | Fixed on the work branch, not published |
 | A4 | Health Monitor flags "High" too easily (range = middle half of 30 days) | High | Skin temperature fixed on the work branch, not published; the other vitals open |
 | A5 | 21 Dec: sleep 57 vs 76, recovery 49 vs 77 (sleep need after an evening sleep) | High | Cause found; fixed on the work branch, not published |
 | A6 | Mosque walk + prayer detected as an activity | High | Confirmed example fixed on the work branch, not published |
 | A7 | Quiet rest awake counted as a nap | High | Mostly fixed on the work branch, not published |
-| A8 | Saved-data writes fail silently (`try?`) | Medium | [code] |
+| A8 | Saved-data writes fail silently (`try?`) | Medium | Fixed for the person's data on the work branch: a line in the connection log |
 | A9 | Data migrations have no tests | Medium | [code] |
 | A10 | Health rules live in view code without tests | Medium | [code] |
 | A11 | Python analysis copies can drift from Swift | Medium | [code] |
@@ -43,13 +43,14 @@ on the Mac (access outside the connected folder was refused).
 | A21 | Backups are unencrypted zips with all health data | Low | [code] |
 | A22 | Health data sits inside the Mac reference folder | Low (privacy hygiene) | [code] |
 | A23 | Band "Max" vibration not built | Feature gap | waiting for Mazen's test |
-| A24 | One-time migrations are marked done even when the nights couldn't be read | Medium | [code], new |
-| A25 | Restore erases the band folder, then writes files one by one | High | [code], new |
-| A26 | The "unreadable means empty" pattern is also in journal, labs, Coach chats and activities | Medium-High | [code], new |
+| A24 | One-time migrations are marked done even when the nights couldn't be read | Medium | Fixed on the work branch |
+| A25 | Restore erases the band folder, then writes files one by one | High | Fixed on the work branch |
+| A26 | The "unreadable means empty" pattern is also in journal, labs, Coach chats and activities | Medium-High | Fixed on the work branch |
+| A27 | The Journal kept its days in memory across demo mode, so demo answers could be saved into the real Journal | Medium | Fixed on the work branch |
 
 Things checked and found **good**: no `try!`, no `fatalError`, no `print` leftovers, no TODO/FIXME
 [code]; AI keys in Keychain, this-device-only [code]; backup restore blocks `../` paths and reads
-everything before deleting anything [code] (but see A25: the writing isn't safe); all 3,362 strings have Arabic, none stale [code];
+everything before deleting anything [code] (the writing is safe too since A25); all 3,362 strings have Arabic, none stale [code];
 connector requires a 32+ character key with constant-time comparison [code]; Bluetooth central
 created at launch with state restoration [code]; no secrets (API keys, tokens) in the repo [code: pattern search].
 
@@ -219,6 +220,7 @@ restore, use complete file protection, so they can't be read while the phone is 
 while locked, but today these stores are mainly opened from screens; a Siri/Shortcuts request reading
 the journal is the one background route found [code]. Not seen happen. `Backup.make` also leaves an
 unreadable one of these files out without a word. Fix with A1, using one shared safe read/write.
+Still to cover: Lab experiments (`PatternViews.swift`, a text setting).
 
 ---
 
@@ -230,6 +232,9 @@ unreadable one of these files out without a word. Fix with A1, using one shared 
 | A5 | `1c2ab5c`, not published | An evening sleep WHOOP calls a nap was counted as a night, leaving false sleep debt. Scorecard; WHOOP's label on all 31 sleeps |
 | A6 | `1c2ab5c`, not published | Not in WHOOP 7 -> 5, none of WHOOP's lost. One confirmed example only |
 | A4 (skin temperature) | `1c2ab5c`, not published | Matches the three WHOOP readings there are: thin evidence |
+| A1, A8, A24, A26 | `SafeFile`, `SafeDefaults`; not published | `StorageTests`: missing, damaged, cut-off, older-format and unreadable files. The app's own stores are checked by reading and compiling only |
+| A25 | `FolderSwap`, `Backup.restore`; not published | `StorageTests`: a failed write, a failed swap and the app closing mid-swap all keep the old folder |
+| A27 | `DemoMode` reloads the Journal; not published | By reading |
 | A12 | `Tools/analysis/scorecard.py` | Still missing: stages, strain, calories, sleep times, Health Monitor flags, held-out runs |
 | A13 | earlier background-gap change | `connection-log.txt`: hundreds of iOS restarts on 14-15 Dec, a handful since; nights since 16 Dec recorded |
 

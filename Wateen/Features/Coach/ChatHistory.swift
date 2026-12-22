@@ -38,16 +38,45 @@ final class ChatStore: ObservableObject {
         return base.appendingPathComponent(Self.fileName)
     }
 
-    private init() { load() }
+    private static let options: Data.WritingOptions = [.atomic, .completeFileProtection]
+
+    /// False while the file is there but can't be read (the phone is locked): nothing is
+    /// saved over it until it can be (see SafeFile).
+    private var readable = false
+
+    private init() {
+        load()
+        NotificationCenter.default.addObserver(forName: UIApplication.protectedDataDidBecomeAvailableNotification,
+                                               object: nil, queue: .main) { _ in
+            Task { @MainActor in ChatStore.shared.retry() }
+        }
+    }
 
     func load() {
+        sessions = []
+        readUnder([])
+    }
+
+    /// Reads the file; chats had meanwhile (`mine`) win and stay first.
+    private func readUnder(_ mine: [ChatSession]) {
         let dec = JSONDecoder(); dec.dateDecodingStrategy = .iso8601
-        sessions = (try? Data(contentsOf: url)).flatMap { try? dec.decode([ChatSession].self, from: $0) } ?? []
+        let list = SafeFile.listToChange(of: ChatSession.self, at: url, decoder: dec, options: Self.options)
+        readable = list != nil
+        guard let list else { return }
+        sessions = mine + list.filter { old in !mine.contains { $0.id == old.id } }
+    }
+
+    private func retry() {
+        guard !readable else { return }
+        let mine = sessions
+        readUnder(mine)
+        if !mine.isEmpty { write() }
     }
 
     /// Saves a chat's messages under its id (newest chat first). Empty chats aren't kept.
     func save(id: UUID, messages: [AIMessage]) {
         guard !messages.isEmpty, !DemoMode.isOn else { return }
+        retry()
         let words = messages.map { m -> AIMessage in
             var c = AIMessage(role: m.role, text: m.text)
             c.id = m.id
@@ -63,20 +92,21 @@ final class ChatStore: ObservableObject {
     }
 
     func delete(_ id: UUID) {
+        retry()
         sessions.removeAll { $0.id == id }
         write()
     }
 
     func deleteAll() {
+        retry()
         sessions = []
         write()
     }
 
     private func write() {
+        guard readable else { return }
         let enc = JSONEncoder(); enc.dateEncodingStrategy = .iso8601
-        if let data = try? enc.encode(sessions) {
-            try? data.write(to: url, options: [.atomic, .completeFileProtection])
-        }
+        SafeFile.save(sessions, to: url, encoder: enc, options: Self.options)
     }
 }
 

@@ -1,4 +1,5 @@
 import Foundation
+import UIKit
 import WateenCore
 
 /// A habit you answer yes or no about each day, with an optional follow-up.
@@ -88,13 +89,43 @@ final class JournalStore: ObservableObject {
 
     private init() {
         selected = UserDefaults.standard.stringArray(forKey: "journal.habits") ?? Habit.defaults
-        custom = UserDefaults.standard.data(forKey: "journal.custom").flatMap { try? JSONDecoder().decode([Habit].self, from: $0) } ?? []
+        custom = SafeDefaults.list(of: Habit.self, forKey: "journal.custom")
         load()
+        // Opened while the phone was locked: read it once it's unlocked.
+        NotificationCenter.default.addObserver(forName: UIApplication.protectedDataDidBecomeAvailableNotification,
+                                               object: nil, queue: .main) { _ in
+            Task { @MainActor in JournalStore.shared.retry() }
+        }
     }
 
+    /// False while the file is there but can't be read (the phone is locked): nothing is
+    /// saved over it until it can be (see SafeFile).
+    private var readable = false
+
     func load() {
-        let list = (try? Data(contentsOf: url)).flatMap { try? JSONDecoder().decode([JournalDay].self, from: $0) } ?? []
+        days = [:]
+        readUnder([:])
+    }
+
+    /// Reads the file; days changed meanwhile (`mine`) win.
+    private func readUnder(_ mine: [Date: JournalDay]) {
+        let list = SafeFile.listToChange(of: JournalDay.self, at: url)
+        readable = list != nil
+        guard let list else { return }
         days = Dictionary(list.map { (Fmt.calendar.startOfDay(for: $0.day), $0) }, uniquingKeysWith: { a, _ in a })
+            .merging(mine) { _, new in new }
+    }
+
+    private func retry() {
+        guard !readable else { return }
+        let mine = days
+        readUnder(mine)
+        if !mine.isEmpty { write() }
+    }
+
+    private func write() {
+        guard readable else { return }
+        SafeFile.save(days.values.sorted { $0.day < $1.day }, to: url)
     }
 
     var allHabits: [Habit] { Habit.library + custom }
@@ -111,9 +142,9 @@ final class JournalStore: ObservableObject {
     func save(_ day: JournalDay) {
         let key = Fmt.calendar.startOfDay(for: day.day)
         var d = day; d.day = key
+        retry()
         days[key] = d
-        let list = days.values.sorted { $0.day < $1.day }
-        try? JSONEncoder().encode(list).write(to: url, options: .atomic)
+        write()
         Achievements.shared.refresh()
     }
 

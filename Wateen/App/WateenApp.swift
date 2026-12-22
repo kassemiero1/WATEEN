@@ -1,6 +1,7 @@
 import SwiftData
 import SwiftUI
 import UserNotifications
+import WateenCore
 
 @main
 struct WateenApp: App {
@@ -13,6 +14,8 @@ struct WateenApp: App {
         MainThreadSampler.startIfAsked()
         #endif
         LocalizedLookupCache.install()
+        // A read or save of your data that goes wrong leaves a line in the connection log.
+        SafeFile.onProblem = { ConnectionLog.add("Saved data: " + $0) }
         UNUserNotificationCenter.current().delegate = NotificationRouter.shared
         // Create the Bluetooth central at launch, not when the first screen
         // appears: when iOS relaunches Wateen in the background overnight for

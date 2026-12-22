@@ -1,6 +1,7 @@
 import AVFoundation
 import Speech
 import SwiftUI
+import WateenCore
 
 /// One thing Coach remembers: a goal, a supplement, or something about you.
 struct MemoryItem: Codable, Identifiable, Hashable {
@@ -43,8 +44,9 @@ enum CoachMemory {
 
     static var all: [MemoryItem] {
         get {
-            if let data = UserDefaults.standard.data(forKey: itemsKey),
-               let items = try? JSONDecoder().decode([MemoryItem].self, from: data) { return items }
+            if UserDefaults.standard.data(forKey: itemsKey) != nil {
+                return SafeDefaults.list(of: MemoryItem.self, forKey: itemsKey)
+            }
             // Carry over the old lines as "About you", dated today.
             return (UserDefaults.standard.stringArray(forKey: key) ?? []).map { MemoryItem(title: $0) }
         }

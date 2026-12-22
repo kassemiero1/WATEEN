@@ -21,8 +21,7 @@ enum ActivityLog {
     private static let lock = NSLock()
 
     static func all() -> [Entry] {
-        UserDefaults.standard.data(forKey: DemoMode.isOn ? key + ".demo" : key)
-            .flatMap { try? JSONDecoder().decode([Entry].self, from: $0) } ?? []
+        SafeDefaults.list(of: Entry.self, forKey: DemoMode.isOn ? key + ".demo" : key)
     }
 
     /// Adds or replaces activities (matched by start within 10 minutes). With `covering`, the
