@@ -52,7 +52,9 @@ Each task goes through these stages. Small tasks can pass through quickly, but n
 
 ## 3. Measuring accuracy (the scorecard)
 
-**To build first** (it does not exist yet): `Tools/analysis/scorecard.py` that takes a Wateen
+**Built in part** (22 Dec): `Tools/analysis/scorecard.py` has need, sleep score, recovery, asleep, HRV,
+RHR, breathing, skin temp, naps and activities, with bias, worst nights and `--json`. Still to add: sleep
+times, stages, strain, calories, Health Monitor flags, held-out runs. The goal: it takes a Wateen
 backup folder and a WHOOP export folder and prints, for every metric (sleep times, asleep, stages,
 HRV, RHR, breathing, skin temp, need, sleep score, recovery, day strain, activities matched/extra/
 missed, calories, Health Monitor flags):
@@ -67,7 +69,9 @@ Standards:
   `ALGORITHM_CHANGES.md`. Held-out numbers decide; in-sample improvements alone don't count.
 - A change that improves the mean but makes any single day more than 5 points worse (scores) needs
   a stated reason.
-- Never tune on the days used to report the result.
+- Never tune on the days used to report the result. If there are too few days to avoid it, say so next to
+  the numbers and check again on nights recorded afterwards.
+- Look at the result without the best-improved day too: one day can carry the whole average.
 - Data stays in `Tools/analysis/data/` (git-ignored) or the scratchpad. Never in commits, CI, issues.
 
 ## 4. UI work against WHOOP
@@ -156,3 +160,4 @@ be committed and pushed before a turn ends.
 ## Change log of this document
 
 - 22 Dec 2026: first version.
+- 22 Dec 2026: scorecard state; say when a result isn't held out; check without the best day.

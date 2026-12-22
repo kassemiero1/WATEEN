@@ -1,10 +1,11 @@
 """Every metric's distance from WHOOP, before (#377) and after the current code.
 
-  WATEEN_DATA=<folder> BK=<unzipped backup> WH=<unzipped WHOOP export> python3 scorecard.py [--days]
+  WATEEN_DATA=<folder> BK=<unzipped backup> WH=<unzipped WHOOP export> python3 scorecard.py [--days] [--json FILE]
 
-Prints numbers only; keep the output out of the repo if it has per-day values (--days).
+Average distance, bias (+ = Wateen higher), worst single night, and any night a change made worse.
+--days adds per-day values and --json saves them, to compare two runs: health data, keep both out of the repo.
 """
-import sys
+import json, sys
 from wateen import *
 
 def nights(M, N, S, C):
@@ -24,13 +25,21 @@ def main():
         a = nights(Model(band, N, days, split=split, find=find), N, S, C)
         b = nights(Model(band, N, days, split=split, find=find, w=own), N, S, C)
         rows[lab] = a
-        d = lambda f: [abs(x) for x in map(f, a) if x is not None]
-        v = [d(lambda r: r[2]['need']-r[3]['need']), d(lambda r: r[2]['perf']-r[3]['perf']), d(lambda r: r[2]['rec']-r[4]['rec'] if r[2]['rec'] else None),
-             [abs(r[2]['rec']-r[4]['rec']) for r in b if r[2]['rec']], d(lambda r: r[1]['asleep']-r[3]['asleep']), d(lambda r: r[1]['hrv']-r[4]['hrv']),
-             d(lambda r: r[1]['rhr']-r[4]['rhr']), d(lambda r: r[1]['resp']-r[4]['resp']), d(lambda r: r[1]['temp']-r[4]['temp'])]
-        rows[lab+' avg'] = [mean(x) for x in v]
+        own_rec = {r[0]: r[2]['rec'] for r in b}
+        rows[lab+' diff'] = [{r[0]: x for r in a if (x := g(r)) is not None} for g in (
+            lambda r: r[2]['need']-r[3]['need'], lambda r: r[2]['perf']-r[3]['perf'], lambda r: r[2]['rec']-r[4]['rec'] if r[2]['rec'] else None,
+            lambda r: own_rec[r[0]]-r[4]['rec'] if own_rec.get(r[0]) else None, lambda r: r[1]['asleep']-r[3]['asleep'], lambda r: r[1]['hrv']-r[4]['hrv'],
+            lambda r: r[1]['rhr']-r[4]['rhr'], lambda r: r[1]['resp']-r[4]['resp'], lambda r: r[1]['temp']-r[4]['temp'])]
     print('average distance from WHOOP, %d nights' % len(rows['after']))
-    for k, x, y in zip(keys, rows['before avg'], rows['after avg']): print('  %-24s before %6.2f   after %6.2f' % (k, x, y))
+    show = '--days' in sys.argv; avg = lambda d: mean([abs(x) for x in d.values()])
+    for k, x, y in zip(keys, rows['before diff'], rows['after diff']):
+        top = sorted(y, key=lambda n: -abs(y[n]))[:3]
+        print('  %-24s before %6.2f   after %6.2f   bias %+6.2f   worst %6.2f%s' % (k, avg(x), avg(y), mean(list(y.values())), abs(y[top[0]]), '  ' + ' '.join(top) if show else ''))
+        limit = 5 if k in ('sleep %', 'recovery', 'recovery (own weights)') else None
+        if limit: print('  %-24s nights more than %d points worse than before: %d' % ('', limit, sum(abs(y[n])-abs(x[n]) > limit for n in y if n in x)))
+    if '--json' in sys.argv:
+        with open(sys.argv[sys.argv.index('--json')+1], 'w') as out:
+            json.dump({lab: dict(zip(keys, rows[lab+' diff'])) for lab in ('before', 'after')}, out, indent=1)
     if '--days' in sys.argv:
         for x, y in zip(rows['before'], rows['after']):
             print(x[0], 'need %d -> %d (W %d)' % (x[2]['need'], y[2]['need'], y[3]['need']), 'sleep %d -> %d (W %d)' % (round(x[2]['perf']), round(y[2]['perf']), y[3]['perf']),

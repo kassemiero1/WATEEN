@@ -235,8 +235,13 @@ Lab, Coach, Arabic (all strings translated, 0 stale) [code], backups with restor
 (band buzz + AlarmKit), imports, Siri, demo mode, Claude connector. UI screen audits pass in CI in
 Arabic and English for the audited screens [CI].
 
-**Partial / not verified:** background reliability across a whole night (missed night 15 Dec,
-cause unknown); band "Max" vibration strength; nap vs quiet rest; activity detection around prayer;
+**Later on 22 Dec, on `claude/affectionate-volta-6ppec5`, not published:** 21 Dec traced and fixed (sleep
+57 -> 77, recovery about 50 -> 65). Average distance over 16 nights: need 60 -> 36 min, sleep 5.9 -> 4.5,
+recovery 6.6 -> 5.4; nearly all of it is that one day. (Other days and rows than the table above, so
+don't compare the two.) See `docs/ALGORITHM_CHANGES.md`.
+
+**Partial / not verified:** background reliability across a whole night (the 15 Dec gap fits hundreds
+of iOS restarts in the connection log, rare since); band "Max" vibration strength; nap vs quiet rest; activity detection around prayer;
 Android (stage 1 only, paused).
 
 ## 8. Decisions and why (keep unless Mazen changes them)
@@ -274,13 +279,12 @@ Android (stage 1 only, paused).
 ## 10. Next priorities
 
 In order (details in `PROJECT_AUDIT.md`):
-1. Get a fresh Wateen backup (made before installing #377/#378) and a WHOOP export including
-   21-22 Dec. Install #378 afterwards.
-2. Build the one-command **scorecard** (section 3 of the workflow doc) so every change is measured
-   the same way, per day and held out, including bad days like 21 Dec.
-3. Fix 21 Dec end to end: sleep need after an evening sleep, Health Monitor false "High", fake
-   activity (mosque), nap shown while ongoing / quiet rest counted as a nap.
-4. Data-safety fixes: the 200-night cap on `nights.json` (audit A1), silent write failures.
+1. Publish the 21 Dec fixes, once CI is green and Mazen says yes.
+2. Data safety, needs his yes: unreadable files are never overwritten (audit A1, A24, A26), safe
+   restore (A25), failed writes logged (A8), then the 200-night limit (A2, not urgent).
+3. Finish the scorecard (what's missing: audit fix log, A12) and run it on new nights, which are the
+   first true held-out test of the 21 Dec fixes.
+4. Sleep need: the largest error left, over two hours on the worst night.
 5. Band "Max" vibration after Mazen tests patterns. Missed-night background investigation.
 6. Maintainability: move health rules out of views into WateenCore with tests; split the largest views.
 
