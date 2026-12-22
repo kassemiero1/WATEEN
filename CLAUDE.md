@@ -1,6 +1,7 @@
 # Wateen
 
-Start with `docs/HANDOVER.md` (where everything is, the owner's rules, how to build and
+Start with `docs/handover/MASTER_HANDOVER.md`, then the workflow standards, audit and
+next-session prompt in the same folder (where everything is, the owner's rules, how to build and
 publish through GitHub CI, open problems). Calculation history: `docs/ALGORITHM_CHANGES.md`.
 
 Never-break rules (details in the handover):
