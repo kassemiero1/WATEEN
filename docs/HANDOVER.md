@@ -1,5 +1,8 @@
 # Wateen handover (21 Dec 2026)
 
+> **Superseded by `docs/handover/` (22 Dec 2026).** Start with `docs/handover/MASTER_HANDOVER.md`;
+> this shorter first version is kept for reference.
+
 For the next Claude session working on Wateen. Read this whole file first, then
 `docs/ALGORITHM_CHANGES.md` (every calculation change, with the evidence) and
 `docs/WATEEN_REPAIRED_ISSUES.md` (past bugs and how they were verified).
