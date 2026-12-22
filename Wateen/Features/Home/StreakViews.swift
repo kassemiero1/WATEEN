@@ -4,8 +4,6 @@ import WateenCore
 // MARK: - Day streak (approved 5 Dec 2026): flame in the top bar,
 // a popup at each milestone, and a Day Streak page with Learn more.
 
-private let streakArticle = URL(string: "https://www.whoop.com/thelocker/daily-whoop-wear-unlocks-better-sleep-activity-and-health-heres-the-proof/")!
-
 /// Top-bar pill: flame and the current streak.
 struct StreakPill: View {
     @ObservedObject private var ach = Achievements.shared
@@ -143,11 +141,11 @@ struct StreakInfoView: View {
                             Text("How streaks work").font(.w(18, .semibold)).foregroundStyle(.wText)
                             Text("A day counts when the band records you that day or night. Miss a whole day and the streak starts again. Milestones: 5, 10, 25, 50, 100, 200 and 365 days.")
                                 .font(.w(15)).foregroundStyle(.wBody).fixedSize(horizontal: false, vertical: true)
-                            Button { openURL(streakArticle) } label: {
+                            Button { openURL(ReadMore.sleepDiary.url) } label: {
                                 HStack(spacing: 6) { Text("Learn more").trackedCaps(12, color: Palette.brand); Image(systemName: "arrow.forward").foregroundStyle(Palette.brand) }
                             }
                             .padding(.top, 4)
-                            .accessibilityHint(tr("Opens whoop.com"))
+                            .accessibilityHint(tr("Opens in your browser, in English"))
                         }
                     }
                 }

@@ -788,9 +788,7 @@ private struct HowCard: View {
     let card: IntroCard
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            if let image = card.image {
-                Image(image).resizable().scaledToFill().frame(width: 240, height: 150).clipped().accessibilityHidden(true)
-            }
+            ReadMoreArt(name: card.image, width: 240, height: 150)
             Text(tr(card.title)).homeCaps(12.5).padding(.top, 14).padding(.horizontal, 14)
             if let body = card.body {
                 Text(tr(body)).font(.w(14)).foregroundStyle(.wBody).fixedSize(horizontal: false, vertical: true)

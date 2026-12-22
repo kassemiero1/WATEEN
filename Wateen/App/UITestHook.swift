@@ -105,10 +105,11 @@ struct UITestScreen: View {
         case "infoSheet": MetricInfoSheet(id: .sleepStages)
         case "stressInfo": MetricInfoSheet(id: .stress)
         case "stressSettings": StressSettingsSheet()
-        case "intro-sm": IntroView(set: .sm)
+        case let n where n.hasPrefix("intro-"): IntroView(set: IntroSet(rawValue: String(n.dropFirst(6))) ?? .sm)
+        case "articles": AllArticlesView()
         case "strength": StrengthTrainerView()
         case "strainTarget": StrainTargetView()
-        case "strengthIntro": StrengthIntroView {}
+        case "strengthIntro": IntroView(set: .st)
         case "exercisePicker": ExercisePicker { _ in }
         case "strengthSession": StrengthSessionView(session: StrengthSession(name: tr("Push day"), start: .now.addingTimeInterval(-1260), exercises: [
             StrengthExercise(name: "Bench press", sets: [StrengthSet(kg: 60, reps: 8, done: true), StrengthSet(kg: 60, reps: 8, done: true), StrengthSet(kg: 62.5, reps: 6)]),
@@ -128,9 +129,6 @@ struct UITestScreen: View {
                 case "streakPopup": StreakCelebration(milestone: 5)
                 case "customize": CustomizeDashboardView()
                 case "article": MetricInfoSheet(id: .recovery)
-                case "intro-sp": IntroView(set: .sp)
-                case "intro-co": IntroView(set: .co)
-                case "intro-sv": IntroView(set: .sv)
                 case "nutrition": NutritionView()
                 case "health": HealthView()
                 case "lab": LabView()

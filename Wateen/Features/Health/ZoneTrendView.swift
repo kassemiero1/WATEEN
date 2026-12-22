@@ -132,7 +132,7 @@ struct ZoneTrendView: View {
                 .buttonStyle(.plain)
                 .padding(.top, 24)
 
-                LearnMoreRow(items: WhoopLinks.of(kind == .strength ? .activities : .zones)).padding(.top, 30)
+                LearnMoreRow(items: ReadMore.of(kind == .strength ? .activities : .zones)).padding(.top, 30)
 
                 if kind == .strength {
                     StrengthInfo().padding(.top, 24)

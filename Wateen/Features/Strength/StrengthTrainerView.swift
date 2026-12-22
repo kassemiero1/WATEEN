@@ -18,7 +18,7 @@ struct StrengthTrainerView: View {
     @State private var running: StrengthSession?
     @State private var generating = false
     @State private var info = false
-    @AppStorage("strength.introSeen") private var introSeen = false
+    @AppStorage(IntroSet.st.seenKey) private var introSeen = false
 
     var body: some View {
         NavigationStack {
@@ -56,7 +56,7 @@ struct StrengthTrainerView: View {
         }
         .overlay {
             if !introSeen {
-                StrengthIntroView { withAnimation(.easeOut(duration: 0.25)) { introSeen = true } }
+                IntroView(set: .st) { withAnimation(.easeOut(duration: 0.25)) { introSeen = true } }
                     .transition(.opacity)
             }
         }

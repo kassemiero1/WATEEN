@@ -1,64 +1,22 @@
 import SwiftUI
-import LinkPresentation
-import UniformTypeIdentifiers
 
-// MARK: - "Learn more" row, laid out like WHOOP's Trend View
+// MARK: - "Learn more" row
 //
-// LEARN MORE with VIEW ALL (opens the WHOOP Locker), then a row of cards: the
-// article's own preview photo, its type (article, video, podcast) and title. The
-// content is WHOOP's and stays on whoop.com: each card opens it there. The photo is
-// the page's link preview, fetched on the phone the way Messages shows a link; with
-// no connection the card shows a plain tile instead.
-
-extension WhoopLinks {
-    static let locker = URL(string: "https://www.whoop.com/sa/en/thelocker/")!
-}
-
-extension WhoopLinks.Item {
-    enum Kind { case article, video, podcast }
-    var kind: Kind { video ? .video : title.hasPrefix("Podcast") ? .podcast : .article }
-    var badge: String {
-        switch kind {
-        case .article: "Article"
-        case .video: "Video"
-        case .podcast: "Podcast"
-        }
-    }
-}
-
-/// Link preview photos, fetched once per launch.
-@MainActor final class LinkPreviewImages: ObservableObject {
-    static let shared = LinkPreviewImages()
-    @Published private(set) var images: [URL: UIImage] = [:]
-    private var asked: Set<URL> = []
-
-    func load(_ url: URL) {
-        guard !asked.contains(url) else { return }
-        asked.insert(url)
-        Task {
-            let provider = LPMetadataProvider()
-            provider.timeout = 10
-            guard let meta = try? await provider.startFetchingMetadata(for: url),
-                  let item = meta.imageProvider else { return }
-            let data: Data? = await withCheckedContinuation { c in
-                item.loadDataRepresentation(forTypeIdentifier: UTType.image.identifier) { d, _ in c.resume(returning: d) }
-            }
-            if let data, let img = UIImage(data: data) { images[url] = img }
-        }
-    }
-}
+// LEARN MORE with VIEW ALL (every article, by topic), then a row of cards. The
+// articles belong to their publishers and open on their sites in the browser. The
+// pictures are Wateen's own artwork, so nothing is fetched until a card is tapped.
 
 struct LearnMoreRow: View {
-    let items: [WhoopLinks.Item]
+    let items: [ReadMore.Item]
     @Environment(\.openURL) private var openURL
-    @ObservedObject private var previews = LinkPreviewImages.shared
+    @State private var all = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
             HStack {
                 Text("Learn more").homeCaps(12, color: Palette.textSecondary).accessibilityAddTraits(.isHeader)
                 Spacer()
-                Button { openURL(WhoopLinks.locker) } label: {
+                Button { all = true } label: {
                     HStack(spacing: 6) {
                         Text("View all").homeCaps(12)
                         Image(systemName: "arrow.forward").font(.w(13, .semibold)).foregroundStyle(.wText)
@@ -67,7 +25,6 @@ struct LearnMoreRow: View {
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
-                .accessibilityHint(tr("Opens on whoop.com"))
             }
             .padding(.horizontal, 4)
             ScrollView(.horizontal, showsIndicators: false) {
@@ -76,45 +33,99 @@ struct LearnMoreRow: View {
                         Button { openURL(item.url) } label: { card(item) }
                             .buttonStyle(.plain)
                             .accessibilityElement(children: .combine)
-                            .accessibilityHint(tr("Opens on whoop.com"))
+                            .accessibilityHint(tr("Opens in your browser, in English"))
                     }
                 }
             }
         }
+        .sheet(isPresented: $all) { AllArticlesView() }
     }
 
-    private func card(_ item: WhoopLinks.Item) -> some View {
+    private func card(_ item: ReadMore.Item) -> some View {
         VStack(alignment: .leading, spacing: 0) {
-            ZStack(alignment: .topTrailing) {
-                Group {
-                    if let img = previews.images[item.url] {
-                        Image(uiImage: img).resizable().scaledToFill()
-                    } else {
-                        Rectangle().fill(RadialGradient(colors: [Color(hex: 0x3A4047), Color(hex: 0x121417)],
-                                                        center: .topLeading, startRadius: 4, endRadius: 200))
-                    }
-                }
-                .frame(width: 168, height: 112).clipped()
-                .overlay(alignment: .bottomLeading) {
-                    if item.kind != .article {
-                        Image(systemName: item.kind == .video ? "play.fill" : "headphones").font(.w(12))
-                            .foregroundStyle(.black).frame(width: 30, height: 30).background(.white.opacity(0.92), in: Circle())
-                            .padding(10).accessibilityHidden(true)
-                    }
-                }
-                Text(tr(item.badge)).font(.w(10.5, .bold)).textCase(.uppercase).kerning(0.6)
-                    .foregroundStyle(.white).padding(.horizontal, 7).padding(.vertical, 4)
-                    .background(.black.opacity(0.55), in: RoundedRectangle(cornerRadius: 4))
-                    .padding(8)
+            ReadMoreArt(name: item.art, width: 168, height: 112)
+            VStack(alignment: .leading, spacing: 6) {
+                Text(tr(item.publisher)).font(.w(12)).foregroundStyle(.wText2).lineLimit(1)
+                Text(tr(item.title)).font(.w(14.5, .semibold)).foregroundStyle(.wText)
+                    .lineLimit(3).multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
             }
-            Text(tr(item.title)).font(.w(14.5, .semibold)).foregroundStyle(.wText)
-                .lineLimit(3).multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
-                .frame(maxWidth: .infinity, minHeight: 60, alignment: .topLeading)
-                .padding(.horizontal, 12).padding(.top, 12).padding(.bottom, 14)
+            .frame(maxWidth: .infinity, minHeight: 80, alignment: .topLeading)
+            .padding(.horizontal, 12).padding(.top, 12).padding(.bottom, 14)
         }
         .frame(width: 168)
         .background(WCardFill(), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
         .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
-        .onAppear { previews.load(item.url) }
+    }
+}
+
+/// The middle of a full-height intro picture, cropped to a small tile.
+struct ReadMoreArt: View {
+    let name: String
+    let width: CGFloat
+    let height: CGFloat
+    var body: some View {
+        // The drawing's centre sits 800 down on a 1000 × 2164 picture.
+        Image(decorative: name).resizable().frame(width: width, height: width * 2.164)
+            .offset(y: height / 2 - width * 0.8)
+            .frame(width: width, height: height, alignment: .top)
+            .clipped()
+    }
+}
+
+/// Every article, by topic.
+struct AllArticlesView: View {
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        NavigationStack {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 10) {
+                    ForEach(ReadMore.topics, id: \.title) { topic in
+                        Text(tr(topic.title)).trackedCaps(12, color: Palette.textSecondary).padding(.top, 14)
+                            .accessibilityAddTraits(.isHeader)
+                        ReadMoreList(items: topic.items)
+                    }
+                }
+                .padding(.horizontal, 18).padding(.bottom, 30)
+            }
+            .whoopPage()
+            .navigationTitle(tr("Articles"))
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button { dismiss() } label: { Image(systemName: "xmark") }.accessibilityLabel(tr("Close"))
+                }
+            }
+        }
+    }
+}
+
+/// Articles as rows: title, publisher and the arrow that says it leaves the app.
+struct ReadMoreList: View {
+    let items: [ReadMore.Item]
+    @Environment(\.openURL) private var openURL
+
+    var body: some View {
+        VStack(spacing: 0) {
+            ForEach(items.indices, id: \.self) { i in
+                Button { openURL(items[i].url) } label: {
+                    HStack(spacing: 12) {
+                        VStack(alignment: .leading, spacing: 3) {
+                            Text(tr(items[i].title)).font(.w(15, .medium)).foregroundStyle(.wText)
+                                .multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
+                            Text(tr(items[i].publisher)).font(.w(12.5)).foregroundStyle(.wText2)
+                        }
+                        Spacer(minLength: 0)
+                        Image(systemName: "arrow.up.forward.square").foregroundStyle(.wText2).accessibilityHidden(true)
+                    }
+                    .padding(.horizontal, 16).padding(.vertical, 10).frame(minHeight: 56)
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityHint(tr("Opens in your browser, in English"))
+                if i < items.count - 1 { Divider().overlay(Palette.separator) }
+            }
+        }
+        .background(WCardFill(), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
     }
 }

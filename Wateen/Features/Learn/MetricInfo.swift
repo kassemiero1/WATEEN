@@ -349,75 +349,15 @@ struct InfoButton: View {
     }
 }
 
-/// Whoop's own articles and podcasts for each feature. Linked, never copied:
-/// they open on whoop.com.
-enum WhoopLinks {
-    struct Item: Hashable { let title: String; let path: String; var video = false
-        var url: URL { URL(string: "https://www.whoop.com/sa/en/thelocker/" + path)! } }
-
-    // Titles and paths as WHOOP's Locker shows them, each opened in a browser on
-    // 6 Dec 2026 (Saudi edition). Podcasts are the paths that start "podcast-".
-    static func of(_ id: MetricID) -> [Item] {
-        switch id {
-        case .recovery: [.init(title: "Recovery score 101: How to adapt training and build resilience", path: "recovery-hrv-training-capacity/"),
-                         .init(title: "How Does WHOOP Recovery Work?", path: "how-does-whoop-recovery-work-101/"),
-                         .init(title: "Podcast: How sleep and recovery shape high performance with Kristen Holmes", path: "podcast-5-kristen-holmes-vp-performance-ncaa-champion-coach/"),
-                         .init(title: "What WHOOP Strain means for Fitness and Recovery", path: "grosicki-strain-explained/")]
-        case .hrv: [.init(title: "Heart rate variability: how to read and improve your HRV", path: "heart-rate-variability-how-to-read-and-improve-your-hrv/"),
-                    .init(title: "HRV Recovery Metric: Strengths, Limits, and Science", path: "the-strengths-and-weaknesses-of-hrv-as-a-recovery-metric/"),
-                    .init(title: "Podcast: Heart rate variability explained", path: "podcast-29-heart-rate-variability-hrv/")]
-        case .restingHR: [.init(title: "Resting heart rate: what's normal and what a lower number says about your fitness", path: "normal-resting-heart-rate-improve-fitness/"),
-                          .init(title: "What Is a Normal Resting Heart Rate by Age & Gender?", path: "resting-heart-rate-by-age-and-gender/")]
-        case .respiratoryRate: [.init(title: "Respiratory Rate: What's Normal and Why It Matters", path: "what-is-respiratory-rate-normal/"),
-                                .init(title: "Why respiratory rate matters and how WHOOP measures it", path: "Why-Respiratory-Rate-Matters/")]
-        case .skinTemp, .vitals: [.init(title: "Health Monitor: key metrics every morning", path: "health-monitor-feature/"),
-                                  .init(title: "Respiratory Rate: What's Normal and Why It Matters", path: "what-is-respiratory-rate-normal/")]
-        case .strain, .strainTarget: [.init(title: "How does WHOOP Strain work? Calculation, scores, and Strain Target", path: "how-does-whoop-strain-work-101/"),
-                                      .init(title: "What WHOOP Strain means for Fitness and Recovery", path: "grosicki-strain-explained/"),
-                                      .init(title: "Podcast: Understanding strain", path: "podcast-26-understanding-strain/")]
-        case .zones: [.init(title: "WHOOP Heart Rate Zones Guide: Heart Rate Reserve Method", path: "more-personalized-heart-rate-zones-with-whoop/"),
-                      .init(title: "Heart Rate Zones Explained: Optimize Training", path: "max-heart-rate-training-zones/"),
-                      .init(title: "Why WHOOP Uses Heart Rate Reserve, Not Max Heart Rate", path: "why-whoop-uses-heart-rate-reserve-not-max-heart-rate/"),
-                      .init(title: "WHOOP Training Zones Guide: Recovery, Strain, Goals", path: "whoop-training-zones-optimal-overreaching-restoring/"),
-                      .init(title: "Target Heart Rate Zone: How to Find and Measure It", path: "what-is-my-target-heart-rate-zone-how-to-measure-it/")]
-        case .activities: [.init(title: "Strength Trainer: The Science of Muscular Load at WHOOP", path: "the-research-and-development-behind-strength-trainer/"),
-                           .init(title: "Podcast: Strength Trainer and how WHOOP measures muscular load in lifting", path: "podcast-219-behind-the-development-of-the-all-new-strength-trainer/"),
-                           .init(title: "4 Strength Training Myths Science Says to Stop Believing", path: "strength-training-myths/")]
-        case .steps: [.init(title: "Does WHOOP count steps? How WHOOP step tracking works", path: "start-tracking-steps-with-whoop/"),
-                      .init(title: "Podcast: How WHOOP Steps helps measure daily movement alongside Strain", path: "podcast-293-unlocking-steps-introducing-the-newest-metric-that-matters/"),
-                      .init(title: "More accurate step counting on WHOOP: how the new algorithm works", path: "how-whoop-counts-steps/")]
-        case .calories, .nutrition: [.init(title: "Calorie Tracking Guide: BMR, Active Burn, and Limits", path: "calorie-tracking-science/"),
-                                     .init(title: "Podcast: How nutrition, sleep, and habit formation shape better health", path: "podcast-157-dr-hazel-wallace-nutrition-habit-formation/"),
-                                     .init(title: "Fat Burning Heart Rate: What It Means for Weight Loss", path: "fat-burning-heart-rate-zone/")]
-        case .sleep, .sleepScore: [.init(title: "Sleep Consistency: Why It Matters for Better Sleep", path: "sleep-consistency-more-to-sleep-than-sleep-need/"),
-                                   .init(title: "Podcast: Improving Sleep Performance For You and Your Family", path: "podcast-350-improving-sleep-performance-for-you-and-your-family/"),
-                                   .init(title: "Sleep Stages: Average Time Spent in Each Sleep Stage", path: "average-sleep-stages-time/")]
-        case .sleepStages, .naps: [.init(title: "Sleep Stages: Average Time Spent in Each Sleep Stage", path: "average-sleep-stages-time/"),
-                                   .init(title: "Too Much REM Sleep? How Much Do You Need Each Night?", path: "how-much-rem-sleep-do-you-need/")]
-        case .sleepNeed, .sleepGoal, .alarm: [.init(title: "Sleep Debt: How to Manage It With WHOOP Sleep Tools", path: "sleep-debt-optimal-playbook/"),
-                                              .init(title: "Sleep Debt: What It Is, Effects, and How to Recover", path: "what-is-sleep-debt-catch-up/")]
-        case .stress, .breathing: [.init(title: "Introducing Stress Monitor: A New Way to Monitor & Manage Stress", path: "introducing-stress-monitor-a-new-way-to-monitor-manage-stress/"),
-                                   .init(title: "Podcast: How WHOOP Stress Monitor measures and manages daily stress levels", path: "podcast-215-introducing-stress-monitor-a-new-way-to-measure-manage-stress/")]
-        case .longevity: [.init(title: "How Healthspan helps you optimise longevity", path: "how-healthspan-on-whoop-helps-you-optimize-longevity/")]
-        case .vo2max: [.init(title: "Estimate your VO2 max", path: "estimate-your-vo-max-with-whoop-/")]
-        case .journal: [.init(title: "Podcast: the Whoop Journal", path: "podcast-64-whoop-journal/")]
-        case .achievements: [.init(title: "Daily wear unlocks better sleep, activity and health", path: "daily-whoop-wear-unlocks-better-sleep-activity-and-health-heres-the-proof/")]
-        default: [.init(title: "10 Whoop features you need to know", path: "10-whoop-features-you-need-to-know/")]
-        }
-    }
-}
-
-/// A feature's article, shaped like Whoop's: title, lead, video, how it
-/// works, how Wateen measures it, more from Whoop, sources.
+/// A feature's explainer: title, lead, how it works, how Wateen measures it,
+/// articles from elsewhere, sources.
 struct MetricInfoSheet: View {
     let id: MetricID
     var personal: String?
     @Environment(\.dismiss) private var dismiss
-    @Environment(\.openURL) private var openURL
 
     var body: some View {
         let info = MetricInfo.of(id)
-        let links = WhoopLinks.of(id)
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 12) {
@@ -426,9 +366,6 @@ struct MetricInfoSheet: View {
                         .fixedSize(horizontal: false, vertical: true)
                     Text(tr(info.line)).font(.w(15)).foregroundStyle(.wBody).fixedSize(horizontal: false, vertical: true)
 
-                    if let v = links.first(where: \.video) {
-                        Button { openURL(v.url) } label: { videoRow(v) }.buttonStyle(.plain)
-                    }
                     if let personal {
                         WCard {
                             VStack(alignment: .leading, spacing: 6) {
@@ -452,10 +389,8 @@ struct MetricInfoSheet: View {
                     heading("How Wateen measures it")
                     paragraph(info.method)
 
-                    if !links.isEmpty {
-                        Text("More from Whoop").trackedCaps(12, color: Palette.textSecondary).padding(.top, 18)
-                        linkList(links.map { (tr($0.title), $0.url) })
-                    }
+                    Text("Read more").trackedCaps(12, color: Palette.textSecondary).padding(.top, 18)
+                    ReadMoreList(items: ReadMore.of(id))
                     Text("Sources").trackedCaps(12, color: Palette.textSecondary).padding(.top, 14)
                     VStack(alignment: .leading, spacing: 10) {
                         ForEach(info.sources, id: \.self) { SourceLink(citation: $0) }
@@ -500,45 +435,6 @@ struct MetricInfoSheet: View {
             }
         }
         .padding(.vertical, 8)
-    }
-
-    private func videoRow(_ v: WhoopLinks.Item) -> some View {
-        HStack(spacing: 12) {
-            ZStack {
-                RoundedRectangle(cornerRadius: 9, style: .continuous)
-                    .fill(RadialGradient(colors: [Color(hex: 0x3A4047), Color(hex: 0x121417)], center: .topLeading, startRadius: 4, endRadius: 120))
-                Image(systemName: "play.fill").font(.w(12)).foregroundStyle(.black)
-                    .frame(width: 30, height: 30).background(.white.opacity(0.9), in: Circle())
-            }
-            .frame(width: 112, height: 70)
-            VStack(alignment: .leading, spacing: 3) {
-                Text("Video · Whoop").trackedCaps(10, color: Palette.textSecondary)
-                Text(tr(v.title)).font(.w(15, .semibold)).foregroundStyle(.wText).lineLimit(2)
-                HStack(spacing: 4) { Text("Opens on whoop.com"); Image(systemName: "arrow.up.forward") }
-                    .font(.w(12)).foregroundStyle(Palette.brand)
-            }
-            Spacer(minLength: 0)
-        }
-        .padding(10)
-        .background(WCardFill(), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
-    }
-
-    private func linkList(_ items: [(String, URL)]) -> some View {
-        VStack(spacing: 0) {
-            ForEach(items.indices, id: \.self) { i in
-                Button { openURL(items[i].1) } label: {
-                    HStack {
-                        Text(items[i].0).font(.w(15, .medium)).foregroundStyle(.wText).multilineTextAlignment(.leading)
-                        Spacer()
-                        Image(systemName: "arrow.up.forward.square").foregroundStyle(.wText2)
-                    }
-                    .padding(.horizontal, 16).frame(minHeight: 50)
-                }
-                .buttonStyle(.plain)
-                if i < items.count - 1 { Divider().overlay(Palette.separator) }
-            }
-        }
-        .background(WCardFill(), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
     }
 }
 

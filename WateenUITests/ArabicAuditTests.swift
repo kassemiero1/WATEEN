@@ -100,10 +100,18 @@ final class ArabicAuditTests: XCTestCase {
         ("intro-sp", ["-wateen.ui.screen", "intro-sp"]),
         ("intro-co", ["-wateen.ui.screen", "intro-co"]),
         ("intro-sv", ["-wateen.ui.screen", "intro-sv"]),
+        ("intro-jr", ["-wateen.ui.screen", "intro-jr"]),
+        ("intro-cm", ["-wateen.ui.screen", "intro-cm"]),
+        ("intro-hc", ["-wateen.ui.screen", "intro-hc"]),
+        ("intro-lb", ["-wateen.ui.screen", "intro-lb"]),
+        ("intro-nu", ["-wateen.ui.screen", "intro-nu"]),
+        ("intro-ra", ["-wateen.ui.screen", "intro-ra"]),
+        ("intro-ix", ["-wateen.ui.screen", "intro-ix"]),
+        ("articles", ["-wateen.ui.screen", "articles"]),
         ("tip-strain", ["-wateen.ui.screen", "strain", "-wateen.ui.tips", "1"]),
         ("bandAlerts", ["-wateen.ui.screen", "bandAlerts"]),
         ("hideMetrics", ["-wateen.ui.screen", "hideMetrics"]),
-        ("strength", ["-wateen.ui.screen", "strength", "-strength.introSeen", "YES"]),
+        ("strength", ["-wateen.ui.screen", "strength", "-intro2.seen.st", "YES"]),
         ("strengthIntro", ["-wateen.ui.screen", "strengthIntro"]),
         ("strainTarget", ["-wateen.ui.screen", "strainTarget"]),
         ("exercisePicker", ["-wateen.ui.screen", "exercisePicker"]),
@@ -162,12 +170,6 @@ final class ArabicAuditTests: XCTestCase {
         "PDF", "GPS", "RMSSD", "ln", "i", "WATEEN", "Wateen", "csv", "key", "AIza", "Inc",
         "Nes", "Uth", "USB", "C", "https", "openrouter", "Cloudflare", "Worker", "WATEEN_KEY", "KEY", "workers", "dev", "yourname", "backup", "zip", "ai", "api", "v", "claude", "haiku", "opus", "sonnet", "openai", "gpt", "whoop", "com",
     ]
-
-    /// Whoop article and video titles: they open Whoop's English pages, so they stay in English.
-    static let whoopTitles = ["How does Whoop", "How much sleep do I need", "Everything to know about sleep",
-        "Sleep planner feature update", "The sleep debt playbook", "Introducing Stress Monitor", "How to manage stress",
-        "Health Monitor", "HRV, CV and recovery", "How Healthspan helps", "Estimate your VO2 max", "Podcast:",
-        "Daily wear unlocks", "10 Whoop features"]
 
     static let iconNames: Set<String> = ["lungs", "dumbbell", "drop", "target", "waveform", "gearshape", "scalemass",
         "brain", "lightbulb", "sparkle", "sparkles", "figure", "stopwatch", "hourglass", "powersleep", "flame", "bolt", "heart", "exclamationmark", "checkmark"]
@@ -289,7 +291,6 @@ final class ArabicAuditTests: XCTestCase {
         if text.range(of: #"\. .*, (19|20)[0-9]{2}$"#, options: .regularExpression) != nil || text.hasSuffix("BMC Women") { return [] }
         if text.range(of: #"\b(19|20)[0-9]{2}\b"#, options: .regularExpression) != nil
             && (text.contains("et al") || text.contains(" & ") || text.contains("white paper")) { return [] }
-        if whoopTitles.contains(where: { text.contains($0) }) { return [] }
         if arabicDigits {
             // Western digits left over, ignoring ones inside Latin words
             // (model names like gpt-4o, SpO2, URLs), which aren't numbers.

@@ -20455,16 +20455,6 @@
         }
       }
     },
-    "A more accurate Strain score": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "درجة مجهود أدق"
-          }
-        }
-      }
-    },
     "A quiet few days": {
       "localizations": {
         "ar": {
@@ -20621,16 +20611,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "اسأل سؤال، وخذ مساعدة…"
-          }
-        }
-      }
-    },
-    "Ask a question…": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "اسأل سؤال…"
           }
         }
       }
@@ -20895,16 +20875,6 @@
         }
       }
     },
-    "Daily wear unlocks better sleep, activity and health": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "اللبس اليومي يفتح لك نومًا ونشاطًا وصحة أفضل"
-          }
-        }
-      }
-    },
     "Day Streak": {
       "localizations": {
         "ar": {
@@ -20971,16 +20941,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "نوم بكفاءة عالية"
-          }
-        }
-      }
-    },
-    "Estimate your VO2 max": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "قدّر أقصى استهلاك للأكسجين لديك"
           }
         }
       }
@@ -21315,32 +21275,12 @@
         }
       }
     },
-    "Heart rate alone undercounts lifting. Adding muscular load makes Strain fair to strength days.": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "النبض لحاله ما يحسب الحديد صح. لما نضيف حِمل العضلات، يصير المجهود منصف لأيام الحديد."
-          }
-        }
-      }
-    },
     "Heart rate variability": {
       "localizations": {
         "ar": {
           "stringUnit": {
             "state": "translated",
             "value": "تقلب نبض القلب"
-          }
-        }
-      }
-    },
-    "Hey Mazen! I'm here to make sense of your data and guide you toward your goals. I remember what you share, so my advice keeps getting better.": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "هلا مازن! أنا هنا أساعدك تفهم بياناتك وأوصلك لأهدافك. أتذكر اللي تقوله لي، فنصايحي تصير أدق مع الوقت."
           }
         }
       }
@@ -21361,16 +21301,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "ساعات النوم"
-          }
-        }
-      }
-    },
-    "How Healthspan helps you optimise longevity": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "كيف يساعدك مقياس العمر الصحي على إطالة عمرك"
           }
         }
       }
@@ -21595,16 +21525,6 @@
         }
       }
     },
-    "Journal every day to learn how your habits affect you": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "سجّل كل يوم عشان تعرف كيف عاداتك تأثر عليك"
-          }
-        }
-      }
-    },
     "Keep my streak": {
       "localizations": {
         "ar": {
@@ -21755,16 +21675,6 @@
         }
       }
     },
-    "Manage": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "إدارة"
-          }
-        }
-      }
-    },
     "Mark as read": {
       "localizations": {
         "ar": {
@@ -21791,26 +21701,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "نوم عميق أكثر من العادة. هذا الوقت اللي جسمك يصلّح فيه أغلب شي."
-          }
-        }
-      }
-    },
-    "More from Whoop": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "المزيد من Whoop"
-          }
-        }
-      }
-    },
-    "Muscular load tracks the effort on your muscles and joints and adds it to your total Strain.": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "حِمل العضلات يتابع الجهد على عضلاتك ومفاصلك، ويضيفه لمجهودك الكلي."
           }
         }
       }
@@ -21955,26 +21845,6 @@
         }
       }
     },
-    "Opens on whoop.com": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "يفتح على موقع WHOOP"
-          }
-        }
-      }
-    },
-    "Opens whoop.com": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "يفتح whoop.com"
-          }
-        }
-      }
-    },
     "Organize": {
       "localizations": {
         "ar": {
@@ -22025,16 +21895,6 @@
         }
       }
     },
-    "Pick the days you want your alarm to repeat": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "اختر الأيام اللي تبي المنبه يتكرر فيها"
-          }
-        }
-      }
-    },
     "Pick the file": {
       "localizations": {
         "ar": {
@@ -22081,16 +21941,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "بودكاست: ارفع جاهزيتك"
-          }
-        }
-      }
-    },
-    "Podcast: the Whoop Journal": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "بودكاست: يوميات WHOOP"
           }
         }
       }
@@ -22355,16 +22205,6 @@
         }
       }
     },
-    "See if your new sleep routine is working…": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "اعرف إذا روتين نومك الجديد ماشي صح…"
-          }
-        }
-      }
-    },
     "See last night's sleep, HRV and heart rate from both apps, side by side.": {
       "localizations": {
         "ar": {
@@ -22391,26 +22231,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "شوف وش يعرف وتين عنك وعدّله متى ما بغيت. صحّح الغلط، ونصايحك تتعدل معه."
-          }
-        }
-      }
-    },
-    "See your next alarm on the Sleep Planner page": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "شوف منبهك الجاي في صفحة مخطط النوم"
-          }
-        }
-      }
-    },
-    "See your training journey": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "شوف رحلة تمرينك"
           }
         }
       }
@@ -22605,16 +22425,6 @@
         }
       }
     },
-    "Strain measures heart and muscle effort on a 0 to 21 scale, for your whole day and each activity.": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "المجهود يقيس تعب القلب والعضلات من 0 إلى 21، ليومك كله ولكل نشاط."
-          }
-        }
-      }
-    },
     "Strain passed 14 today. Give tonight's sleep priority so tomorrow can catch up.": {
       "localizations": {
         "ar": {
@@ -22641,16 +22451,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "بداية الإنجاز"
-          }
-        }
-      }
-    },
-    "Strength Trainer adds muscular load, so you see how lifting affects your muscles, joints and Strain.": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "مدرب القوة يحسب حِمل العضلات، عشان تشوف كيف الحديد يأثر على عضلاتك ومفاصلك ومجهودك."
           }
         }
       }
@@ -22915,16 +22715,6 @@
         }
       }
     },
-    "Track weighted and bodyweight exercises, hit new personal bests and celebrate each milestone.": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "سجّل تمارين الأوزان ووزن الجسم، وحقق أرقام شخصية جديدة، واحتفل بكل إنجاز."
-          }
-        }
-      }
-    },
     "Track your cycle, log symptoms and spot patterns. Wateen is with you every step.": {
       "localizations": {
         "ar": {
@@ -22941,16 +22731,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "سجّل عاداتك وشوف كيف تأثر عليك"
-          }
-        }
-      }
-    },
-    "Train smarter": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "تمرّن بذكاء"
           }
         }
       }
@@ -22985,26 +22765,6 @@
         }
       }
     },
-    "Turn off": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "إيقاف"
-          }
-        }
-      }
-    },
-    "Turn the schedule and alarm off with one switch": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "طفّ الجدول والمنبه بزر واحد"
-          }
-        }
-      }
-    },
     "Two green days in a row. Your body is handling your load well.": {
       "localizations": {
         "ar": {
@@ -23035,16 +22795,6 @@
         }
       }
     },
-    "Use Strength Trainer while you train for a more accurate muscular load.": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "استخدم مدرب القوة وأنت تتمرن عشان يطلع حِمل العضلات أدق."
-          }
-        }
-      }
-    },
     "Use a wake time": {
       "localizations": {
         "ar": {
@@ -23061,16 +22811,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "VO₂ max"
-          }
-        }
-      }
-    },
-    "Video · Whoop": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "فيديو · Whoop"
           }
         }
       }
@@ -23901,16 +23641,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "عشان توصل المرحلة الجاية."
-          }
-        }
-      }
-    },
-    "…or how stress at work affects your performance.": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "…أو كيف ضغط الشغل يأثر على أدائك."
           }
         }
       }
@@ -26545,36 +26275,6 @@
         }
       }
     },
-    "Article": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "مقال"
-          }
-        }
-      }
-    },
-    "Video": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "فيديو"
-          }
-        }
-      }
-    },
-    "Podcast": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "بودكاست"
-          }
-        }
-      }
-    },
     "What is heart rate zone training?": {
       "localizations": {
         "ar": {
@@ -26611,376 +26311,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "أي الأنشطة تُحسب ضمن وقت تمارين القوة؟"
-          }
-        }
-      }
-    },
-    "10 Whoop features you need to know": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "10 ميزات في WHOOP يلزمك تعرفها"
-          }
-        }
-      }
-    },
-    "4 Strength Training Myths Science Says to Stop Believing": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "4 خرافات عن تمارين القوة يقول العلم توقف عن تصديقها"
-          }
-        }
-      }
-    },
-    "Calorie Tracking Guide: BMR, Active Burn, and Limits": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "دليل تتبع السعرات: الأيض الأساسي والحرق بالنشاط وحدود الدقة"
-          }
-        }
-      }
-    },
-    "Does WHOOP count steps? How WHOOP step tracking works": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "هل يحسب WHOOP الخطوات؟ كيف يتتبعها"
-          }
-        }
-      }
-    },
-    "Fat Burning Heart Rate: What It Means for Weight Loss": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "نبض حرق الدهون: ماذا يعني لإنقاص الوزن"
-          }
-        }
-      }
-    },
-    "HRV Recovery Metric: Strengths, Limits, and Science": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "تقلب نبض القلب كمقياس للتعافي: نقاط القوة والحدود والعلم"
-          }
-        }
-      }
-    },
-    "Health Monitor: key metrics every morning": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "مراقب الصحة: أهم المؤشرات كل صباح"
-          }
-        }
-      }
-    },
-    "Heart Rate Zones Explained: Optimize Training": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "شرح نطاقات النبض: درّب نفسك بذكاء"
-          }
-        }
-      }
-    },
-    "Heart rate variability: how to read and improve your HRV": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "تقلب نبض القلب: كيف تقرؤه وتحسّنه"
-          }
-        }
-      }
-    },
-    "How Does WHOOP Recovery Work?": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "كيف يعمل التعافي في WHOOP؟"
-          }
-        }
-      }
-    },
-    "How does WHOOP Strain work? Calculation, scores, and Strain Target": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "كيف يعمل الإجهاد في WHOOP؟ الحساب والدرجات والهدف"
-          }
-        }
-      }
-    },
-    "Introducing Stress Monitor: A New Way to Monitor & Manage Stress": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "تعرّف على مراقب التوتر: طريقة جديدة لمتابعة التوتر وإدارته"
-          }
-        }
-      }
-    },
-    "More accurate step counting on WHOOP: how the new algorithm works": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "عدّ خطوات أدق في WHOOP: كيف تعمل الطريقة الجديدة"
-          }
-        }
-      }
-    },
-    "Podcast: Heart rate variability explained": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "بودكاست: شرح تقلب نبض القلب"
-          }
-        }
-      }
-    },
-    "Podcast: How WHOOP Steps helps measure daily movement alongside Strain": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "بودكاست: كيف تقيس الخطوات حركتك اليومية مع الإجهاد"
-          }
-        }
-      }
-    },
-    "Podcast: How WHOOP Stress Monitor measures and manages daily stress levels": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "بودكاست: كيف يقيس مراقب التوتر توترك اليومي ويديره"
-          }
-        }
-      }
-    },
-    "Podcast: How nutrition, sleep, and habit formation shape better health": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "بودكاست: كيف تصنع التغذية والنوم والعادات صحة أفضل"
-          }
-        }
-      }
-    },
-    "Podcast: How sleep and recovery shape high performance with Kristen Holmes": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "بودكاست: كيف يصنع النوم والتعافي الأداء العالي مع كريستن هولمز"
-          }
-        }
-      }
-    },
-    "Podcast: Improving Sleep Performance For You and Your Family": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "بودكاست: تحسين أداء النوم لك ولعائلتك"
-          }
-        }
-      }
-    },
-    "Podcast: Strength Trainer and how WHOOP measures muscular load in lifting": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "بودكاست: مدرب القوة وكيف يقيس WHOOP حمل العضلات في رفع الأثقال"
-          }
-        }
-      }
-    },
-    "Podcast: Understanding strain": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "بودكاست: فهم الإجهاد"
-          }
-        }
-      }
-    },
-    "Recovery score 101: How to adapt training and build resilience": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "أساسيات درجة التعافي: كيف تكيّف تمرينك وتبني قدرتك على التحمل"
-          }
-        }
-      }
-    },
-    "Respiratory Rate: What's Normal and Why It Matters": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "معدل التنفس: ما الطبيعي وليش يهم"
-          }
-        }
-      }
-    },
-    "Resting heart rate: what's normal and what a lower number says about your fitness": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "نبض الراحة: ما الطبيعي وماذا يقول الرقم الأقل عن لياقتك"
-          }
-        }
-      }
-    },
-    "Sleep Consistency: Why It Matters for Better Sleep": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "انتظام النوم: ليش يهم لنوم أفضل"
-          }
-        }
-      }
-    },
-    "Sleep Debt: How to Manage It With WHOOP Sleep Tools": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "دين النوم: كيف تديره بأدوات النوم في WHOOP"
-          }
-        }
-      }
-    },
-    "Sleep Debt: What It Is, Effects, and How to Recover": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "دين النوم: ما هو وآثاره وكيف تتعافى منه"
-          }
-        }
-      }
-    },
-    "Sleep Stages: Average Time Spent in Each Sleep Stage": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "مراحل النوم: متوسط الوقت في كل مرحلة"
-          }
-        }
-      }
-    },
-    "Strength Trainer: The Science of Muscular Load at WHOOP": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "مدرب القوة: علم حمل العضلات في WHOOP"
-          }
-        }
-      }
-    },
-    "Target Heart Rate Zone: How to Find and Measure It": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "نطاق النبض المستهدف: كيف تجده وتقيسه"
-          }
-        }
-      }
-    },
-    "Too Much REM Sleep? How Much Do You Need Each Night?": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "نوم الأحلام: كم تحتاج منه كل ليلة؟"
-          }
-        }
-      }
-    },
-    "WHOOP Heart Rate Zones Guide: Heart Rate Reserve Method": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "دليل نطاقات النبض في WHOOP: طريقة احتياطي النبض"
-          }
-        }
-      }
-    },
-    "WHOOP Training Zones Guide: Recovery, Strain, Goals": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "دليل نطاقات التدريب في WHOOP: التعافي والإجهاد والأهداف"
-          }
-        }
-      }
-    },
-    "What Is a Normal Resting Heart Rate by Age & Gender?": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ما هو نبض الراحة الطبيعي حسب العمر والجنس؟"
-          }
-        }
-      }
-    },
-    "What WHOOP Strain means for Fitness and Recovery": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ماذا يعني الإجهاد في WHOOP للياقة والتعافي"
-          }
-        }
-      }
-    },
-    "Why WHOOP Uses Heart Rate Reserve, Not Max Heart Rate": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ليش يستخدم WHOOP احتياطي النبض وليس أقصى نبض"
-          }
-        }
-      }
-    },
-    "Why respiratory rate matters and how WHOOP measures it": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ليش معدل التنفس مهم وكيف يقيسه WHOOP"
           }
         }
       }
@@ -33826,6 +33156,526 @@
           "stringUnit": {
             "state": "translated",
             "value": "ما قدرنا نقرأ بعض بياناتك، فما سوينا نسخة احتياطية. افتح قفل الآيفون وجرّب مرة ثانية."
+          }
+        }
+      }
+    },
+    "Articles": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "المقالات"
+          }
+        }
+      }
+    },
+    "Opens in your browser, in English": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يفتح في المتصفح، بالإنجليزي"
+          }
+        }
+      }
+    },
+    "Heart": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "القلب"
+          }
+        }
+      }
+    },
+    "Fitness": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اللياقة"
+          }
+        }
+      }
+    },
+    "Healthy living": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "حياة صحية"
+          }
+        }
+      }
+    },
+    "Hey! I'm here to make sense of your data and guide you toward your goals. I remember what you share, so my advice keeps getting better.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "هلا! أنا هنا أساعدك تفهم بياناتك وأوصلك لأهدافك. أتذكر اللي تقوله لي، فنصايحي تصير أدق مع الوقت."
+          }
+        }
+      }
+    },
+    "Strain measures how hard your heart worked on a 0 to 21 scale, for your whole day and each activity.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "المجهود يقيس قد إيش اشتغل قلبك من 0 إلى 21، ليومك كله ولكل نشاط."
+          }
+        }
+      }
+    },
+    "Cleveland Clinic": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "كليفلاند كلينك"
+          }
+        }
+      }
+    },
+    "Sleep Foundation": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مؤسسة النوم الأمريكية"
+          }
+        }
+      }
+    },
+    "US National Institutes of Health": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "المعاهد الوطنية الأمريكية للصحة"
+          }
+        }
+      }
+    },
+    "MedlinePlus": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مدلاين بلس"
+          }
+        }
+      }
+    },
+    "American Heart Association": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "جمعية القلب الأمريكية"
+          }
+        }
+      }
+    },
+    "US CDC": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مراكز مكافحة الأمراض الأمريكية"
+          }
+        }
+      }
+    },
+    "Harvard": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "هارفارد"
+          }
+        }
+      }
+    },
+    "Mayo Clinic": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مايو كلينك"
+          }
+        }
+      }
+    },
+    "World Health Organization": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "منظمة الصحة العالمية"
+          }
+        }
+      }
+    },
+    "Heart rate variability: what it is": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تقلّب نبضات القلب: وش هو"
+          }
+        }
+      }
+    },
+    "Heart rate: normal rates and what to know": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "نبض القلب: الطبيعي منه واللي لازم تعرفه"
+          }
+        }
+      }
+    },
+    "Heart rate recovery and how to work it out": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "سرعة رجوع النبض بعد التمرين وكيف تحسبها"
+          }
+        }
+      }
+    },
+    "Vital signs: how to check them at home": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "العلامات الحيوية: كيف تقيسها في البيت"
+          }
+        }
+      }
+    },
+    "Vital signs and their normal ranges": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "العلامات الحيوية ومعدلاتها الطبيعية"
+          }
+        }
+      }
+    },
+    "Body temperature: what counts as normal": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "حرارة الجسم: وش الطبيعي"
+          }
+        }
+      }
+    },
+    "Active recovery: workouts to try on easy days": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "التعافي النشط: تمارين للأيام الخفيفة"
+          }
+        }
+      }
+    },
+    "Overtraining: signs, causes and what helps": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الإفراط في التمرين: علاماته وأسبابه وعلاجه"
+          }
+        }
+      }
+    },
+    "How to recover after a hard workout": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "كيف تتعافى بعد تمرين قوي"
+          }
+        }
+      }
+    },
+    "Target heart rates by age": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "النبض المستهدف حسب العمر"
+          }
+        }
+      }
+    },
+    "What to know about heart rate zones": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "كل اللي تحتاجه عن مناطق النبض"
+          }
+        }
+      }
+    },
+    "What is zone 2 cardio?": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "وش هو كارديو المنطقة 2؟"
+          }
+        }
+      }
+    },
+    "Heart rate reserve and what it means": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "احتياطي النبض وش معناه"
+          }
+        }
+      }
+    },
+    "VO₂ max: how to measure and improve it": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أقصى استهلاك للأكسجين: كيف تقيسه وتحسّنه"
+          }
+        }
+      }
+    },
+    "The benefits of moving, and how many steps help": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "فوائد الحركة، وكم خطوة تكفي"
+          }
+        }
+      }
+    },
+    "How strength training builds healthier bodies": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "كيف تمارين القوة تبني جسم أصح"
+          }
+        }
+      }
+    },
+    "What do we know about healthy aging?": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "وش نعرف عن التقدم في العمر بصحة؟"
+          }
+        }
+      }
+    },
+    "Basal metabolic rate: the calories you burn at rest": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الأيض الأساسي: السعرات اللي تحرقها وأنت مرتاح"
+          }
+        }
+      }
+    },
+    "The Healthy Eating Plate": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "طبق الأكل الصحي"
+          }
+        }
+      }
+    },
+    "Food journaling: benefits and tips": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تدوين الأكل: فوائده ونصايح"
+          }
+        }
+      }
+    },
+    "Water: how much should you drink every day?": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الماء: كم تشرب كل يوم؟"
+          }
+        }
+      }
+    },
+    "How much sleep is enough?": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "كم ساعة نوم تكفي؟"
+          }
+        }
+      }
+    },
+    "Healthy sleep habits": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "عادات نوم صحية"
+          }
+        }
+      }
+    },
+    "How sleep affects your health": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "كيف يأثر النوم على صحتك"
+          }
+        }
+      }
+    },
+    "Stages of sleep: what happens in a sleep cycle": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مراحل النوم: وش يصير في دورة النوم"
+          }
+        }
+      }
+    },
+    "How much deep sleep do you need?": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "كم تحتاج من النوم العميق؟"
+          }
+        }
+      }
+    },
+    "Sleep debt: the hidden cost of too little rest": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "دين النوم: الثمن الخفي لقلة الراحة"
+          }
+        }
+      }
+    },
+    "Napping: benefits and tips": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "القيلولة: فوائدها ونصايح"
+          }
+        }
+      }
+    },
+    "How to track your sleep and spot patterns": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "كيف تتابع نومك وتلاحظ الأنماط"
+          }
+        }
+      }
+    },
+    "Stress: symptoms, management and prevention": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "التوتر: أعراضه والتعامل معه والوقاية منه"
+          }
+        }
+      }
+    },
+    "20 ways to relieve stress": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "20 طريقة تخفف التوتر"
+          }
+        }
+      }
+    },
+    "What happens in the fight-or-flight response": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "وش يصير لجسمك وقت الخطر"
+          }
+        }
+      }
+    },
+    "Meditation, relaxation and their benefits": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "التأمل والاسترخاء وفوائدهم"
+          }
+        }
+      }
+    },
+    "The menstrual cycle and its phases": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الدورة الشهرية ومراحلها"
+          }
+        }
+      }
+    },
+    "The luteal phase: symptoms and length": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "المرحلة الأصفرية: أعراضها ومدتها"
+          }
+        }
+      }
+    },
+    "Stay healthy during Ramadan": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "حافظ على صحتك في رمضان"
           }
         }
       }

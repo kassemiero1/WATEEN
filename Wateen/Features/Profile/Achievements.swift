@@ -12,8 +12,8 @@ final class Achievements: ObservableObject {
     struct Badge: Identifiable, Hashable {
         enum Category: String, CaseIterable { case sleep = "Sleep", recovery = "Recovery", strain = "Strain", healthspan = "Healthspan", other = "Other", activities = "Activities" }
         enum Kind: Hashable { case milestones, times, state }
-        /// WHOOP's badge outlines: sleep hexagon, recovery shield, strain diamond, healthspan
-        /// pebble, activities seal; Other mixes diamond and clover.
+        /// The medal's shape: sleep hexagon, recovery shield, strain diamond, healthspan pebble,
+        /// activities seal; Other mixes diamond and clover.
         enum Outline: Hashable { case hexagon, shield, diamond, pebble, seal, clover }
 
         let id: String
