@@ -203,4 +203,4 @@ untested on the band.
 
 | Item | Fixed in | Verified how |
 |---|---|---|
-| (none yet) | | |
+| A1, A2 (nights/days; the breathing store in UserDefaults still keeps 200 days, a display copy) and the save race | branch `claude/brave-gauss-2pllkh`, 22 Dec 2026, not published yet | `SavedListTests`; CI core tests and app build |

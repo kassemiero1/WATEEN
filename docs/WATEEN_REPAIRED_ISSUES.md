@@ -143,6 +143,13 @@ A redesign is not done if any of these comes back.
 ### R36. Intros only on the visible tab (was O5)
 - `tabVisible` environment value; FeatureIntro shows only when its tab is on screen. Files: `Features/Intro/IntroView.swift`, `App/WateenApp.swift`.
 
+## Saved data (22 Dec 2026, audit A1/A2, device check pending)
+### R37. Saved nights and days can't be wiped or dropped
+1. Problem: an unreadable `nights.json`/`days.json` counted as empty, so the next save wrote over every saved night with one; lists were cut to the newest 200 nights / 400 days; two saves at once (background refresh vs import or restore) could undo each other.
+2. Fix: every save goes through `SavedList.change` (WateenCore `Storage/SavedList.swift`) via `BandStore.changeNights` / `changeDays` under one lock. A file that can't be opened is never saved over; unreadable entries are skipped after the whole file is copied aside as `<name>.unreadable-<time>.json`; entries past the newest 200/400 move to `nights-archive.json` / `days-archive.json`. Migrations work out values first, then apply them to the nights as saved at that moment. Backup restore holds saving while it swaps files (`whileNotSaving`).
+3. Protect: never write `nights.json` or `days.json` any other way; new fields in `SleepNight`/`DaySummary` must be optional.
+4. Verify: `SavedListTests` (CI core tests); backup round-trip keeps every night, archive and copies included.
+
 ## Open problems (not repaired yet, found in this audit or earlier)
 - O1-O5: repaired in M1 (R32-R36).
 - O6. Deep sleep under-counted on live-only nights (tuning).
