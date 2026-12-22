@@ -47,10 +47,14 @@ jobs:
       - uses: actions/setup-java@v5
         with:
           distribution: temurin
-          java-version: "17"
+          java-version: "21"   # the picture tests need 21
       - uses: gradle/actions/setup-gradle@v4
-      - run: ./gradlew :app:assembleDebug :app:testDebugUnitTest -Proborazzi.test.record=true --console=plain
+      - name: Build
         working-directory: wateen-android
+        run: |
+          set -o pipefail
+          ./gradlew :app:assembleDebug :app:testDebugUnitTest -Proborazzi.test.record=true --console=plain 2>&1 | tee log.txt || {
+            echo "::error title=Build log::$(grep -E -A6 '^e: |went wrong|FAILED|Exception' log.txt | cut -c1-260 | head -40 | sed ':a;N;$!ba;s/\n/%0A/g')"; exit 1; }
       - uses: actions/upload-artifact@v4
         with:
           name: android-pictures
