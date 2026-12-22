@@ -15,7 +15,7 @@ final class AndroidParityTests: XCTestCase {
     }
 
     private var out: [String: Double?] = [:]
-    private func put(_ k: String, _ v: Double?) { XCTAssertNil(out[k], "twice: \(k)"); out.updateValue(v, forKey: k) }
+    private func put(_ k: String, _ v: Double?) { XCTAssertFalse(out.keys.contains(k), "twice: \(k)"); out.updateValue(v, forKey: k) }
     private func put(_ k: String, _ v: Int?) { put(k, v.map(Double.init)) }
     private func put(_ k: String, _ v: Bool) { put(k, v ? 1.0 : 0.0) }
     private func put(_ k: String, _ v: Date?) { put(k, v?.timeIntervalSince1970) }
@@ -103,14 +103,19 @@ final class AndroidParityTests: XCTestCase {
 
         // Alerts over a day, one check a minute.
         var memory = BandAlertMemory()
-        let points = (0..<600).map { i in
-            StressPoint(time: at(x.t0 + Double(i) * 60), value: i % 41 == 0 ? nil : i % 200 > 150 ? 2.4 : 1.1, active: i % 97 == 0)
+        var points: [StressPoint] = []
+        for i in 0..<600 {
+            let level: Double = i % 200 > 150 ? 2.4 : 1.1
+            points.append(StressPoint(time: at(x.t0 + Double(i) * 60), value: i % 41 == 0 ? nil : level, active: i % 97 == 0))
         }
         let workout = DetectedWorkout(start: at(x.t0 + 6000), end: at(x.t0 + 9000), avgHR: 130, maxHR: 150, strain: 8, stepsPerMinute: nil)
         let kinds: [BandAlertKind] = [.bedtime, .stress, .strainTarget, .workout, .lowBattery]
         for i in 0..<600 {
-            let inputs = BandAlertInputs(now: at(x.t0 + Double(i) * 60 + 5), windDownMinutes: 1290, stress: Array(points.prefix(i + 1)), strain: Double(i) / 40,
-                                         strainTarget: 9...12, workouts: i > 151 ? [workout] : [], battery: i < 300 ? 40 - Double(i) / 10 : 25,
+            let now = at(x.t0 + Double(i) * 60 + 5)
+            let battery: Double = i < 300 ? 40 - Double(i) / 10 : 25
+            let workouts: [DetectedWorkout] = i > 151 ? [workout] : []
+            let inputs = BandAlertInputs(now: now, windDownMinutes: 1290, stress: Array(points.prefix(i + 1)), strain: Double(i) / 40,
+                                         strainTarget: 9...12, workouts: workouts, battery: battery,
                                          charging: (280...290).contains(i), quiet: (100...130).contains(i))
             if let kind = BandAlertRules.due(inputs, enabled: Set(kinds), memory: &memory, calendar: cal) { put("alert.\(i)", kinds.firstIndex(of: kind)) }
         }
