@@ -55,8 +55,7 @@ object FoodLibrary {
         val cats = Regex("categories[^=]*=\\s*\\[([\\s\\S]*?)]").find(swiftSource)?.groupValues?.get(1)
             ?.let { Regex("\"((?:[^\"\\\\]|\\\\.)*)\"").findAll(it).map { m -> m.groupValues[1] }.toList() } ?: emptyList()
         categories = cats
-        val table = Regex("\"\"\"\\s*\\n(.*?)\\n\\s*\"\"\"").find(swiftSource)?.groupValues?.get(1) ?: ""
-        all = table.split("\n").mapNotNull { raw ->
+        all = swiftSource.split("\n").mapNotNull { raw ->
             val line = raw.trim()
             val f = line.split("|")
             if (f.size != 11) return@mapNotNull null
