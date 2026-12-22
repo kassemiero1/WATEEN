@@ -80,7 +80,10 @@ struct Vital: Identifiable {
         }
         let spread = max(2 * sd, m == .skinTemp ? 0.3 : m == .respiratoryRate ? 0.8 : 0)
         let margin = m == .skinTemp ? skinTempMargin : 0
-        return Vital(metric: m, latest: latest, low: lo - margin, high: hi + margin, wideLow: mean - spread, wideHigh: mean + spread, measured: measured)
+        // Skin temperature is high only past a usual night's swing (1 SD) too: the quartile range
+        // alone read "High" on nights WHOOP had in range.
+        let top = m == .skinTemp ? max(hi + margin, mean + sd) : hi + margin
+        return Vital(metric: m, latest: latest, low: lo - margin, high: top, wideLow: mean - spread, wideHigh: mean + spread, measured: measured)
     }
 }
 

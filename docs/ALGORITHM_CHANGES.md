@@ -257,3 +257,21 @@ around HRV against your own normal.
 
 20 Dec stays the hard day: about 40 (WHOOP 51). Even WHOOP's own inputs give about 43 with
 Wateen's formula; the rest is WHOOP's unpublished formula.
+
+## Long naps, naps shown too early, short walks, skin temperature range (tuning method 8)
+
+On the work branch, not published until Mazen says so. Checked with `Tools/analysis/scorecard.py`;
+the evidence for single days stays out of the repo (it is health data).
+
+- **Night or nap**: of two sleeps under 12 hours apart, the shorter counts as a nap for the sleep
+  need (`MainSleep`). Any limit from 9.6 to 14 h gives WHOOP's own labels. Saved nights don't change.
+- **Naps**: only where the band sent movement, 45 minutes asleep or more, shown once 15 minutes of
+  band history follow. A live beat has no movement and used to read as lying still. Cost: a real nap
+  under 45 minutes isn't counted, and a band that only streams heart rate gives no naps.
+- **Activities**: a session under 30 minutes is split at quiet stretches (4 minutes under 40 % of
+  reserve and 15 steps a minute); only parts that count alone are kept. Tuned on one confirmed
+  example. Day strain is unchanged.
+- **Walking** from 80 steps a minute (was 95).
+- **Skin temperature** is high only past the night-to-night SD too. Few readings to go on.
+
+Most of the gain comes from one day; no night got worse.

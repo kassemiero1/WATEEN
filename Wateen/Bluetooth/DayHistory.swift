@@ -115,7 +115,10 @@ enum DayHistory {
         if beats >= 20, let first = awake.first?.start, let last = awake.last?.start {
             ActivityLog.note(ActivityLog.entries(workouts, epochs: awake, zones: zones, model: burnModel), covering: first...last)
         }
-        let nap = night.flatMap { n in NapDetector.detect(epochs.filter { $0.start >= n.outOfBed.addingTimeInterval(1800) }) }
+        let nap = night.flatMap { n -> Nap? in
+            let since = epochs.filter { $0.start >= n.outOfBed.addingTimeInterval(1800) }
+            return (span.end == nil ? NapDetector.finished(since) : NapDetector.all(since)).max { $0.minutes < $1.minutes }
+        }
         let hasSteps = epochs.contains { $0.steps > 0 }
         let burn: EnergyBurn? = beats >= 20
             ? EnergyBurn(epochs: epochs, elapsed: end.timeIntervalSince(span.start), model: burnModel) : nil

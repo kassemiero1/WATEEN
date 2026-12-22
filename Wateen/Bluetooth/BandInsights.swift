@@ -38,7 +38,7 @@ final class BandInsights: ObservableObject {
     @Published private(set) var zones: HeartZones?
     /// Today's stress (0-3) every minute; nil until the baseline is ready.
     @Published private(set) var stress: StressDay?
-    /// Today's naps (daytime sleep of 20 minutes to 3 hours).
+    /// Today's longest nap, once it is over (see NapDetector.finished).
     @Published private(set) var nap: Nap?
     /// The day in progress, WHOOP's way: from falling asleep to falling asleep again,
     /// labelled with the day you woke.
@@ -335,17 +335,26 @@ final class BandInsights: ObservableObject {
         let burnModel = BurnProfile.model(restingHR: resting, maxHR: zones.maxHR)
         let burn: EnergyBurn? = dayEpochs.compactMap(\.bpm).count >= 20
             ? EnergyBurn(epochs: dayEpochs, elapsed: now.timeIntervalSince(span.start), model: burnModel) : nil
-        let napsToday = night.map { n in NapDetector.all(allEpochs.filter { $0.start >= n.outOfBed.addingTimeInterval(1800) }) } ?? []
+        let napsToday = night.map { n in NapDetector.finished(allEpochs.filter { $0.start >= n.outOfBed.addingTimeInterval(1800) }) } ?? []
         // Shown: the longest of today's naps.
         let napFound = napsToday.max { $0.minutes < $1.minutes }
         // Stress is for waking hours.
         let stress: StressDay? = baseline.lnRMSSD.map { b in
             StressMonitor.day(awakeEpochs, restingHR: baseline.effortRestingHR ?? resting, baselineLnRMSSD: b.mean)
         }
-        let rawNeed = history.isEmpty ? nil : SleepNeed.hours(base: baseNeed, strain: strain?.strain, recentNights: history,
-                                                              strainOfDay: strainOfDay, naps: NightNeed.chainNaps(history, store: store))
+        // Long sleeps close to a longer one count as naps (see MainSleep); one since the last
+        // night comes off tonight's need with today's naps.
+        let split = MainSleep.split(history)
+        let lastMain = split.mains.last
+        let nappedSince = split.naps.filter { s in lastMain.map { s.inBed >= $0.outOfBed } ?? false }
+        let napsForNeed: [Nap] = nappedSince.isEmpty ? napsToday : lastMain.map {
+            NightNeed.naps(from: $0.outOfBed.addingTimeInterval(1800), to: nappedSince.last!.outOfBed, sleeps: nappedSince, store: store)
+        }.map { $0 + napsToday } ?? napsToday
+        let rawNeed = history.isEmpty ? nil : SleepNeed.hours(base: baseNeed, strain: strain?.strain, recentNights: split.mains,
+                                                              strainOfDay: strainOfDay,
+                                                              naps: NightNeed.chainNaps(split.mains, sleeps: split.naps, store: store))
         // Naps today lower tonight's need by their length (see NightNeed.lessNap).
-        let need = rawNeed.map { NightNeed.lessNap($0, base: baseNeed, napMinutes: napsToday.map(\.minutes).reduce(0, +)) }
+        let need = rawNeed.map { NightNeed.lessNap($0, base: baseNeed, napMinutes: napsForNeed.map(\.minutes).reduce(0, +)) }
 
         let workouts = WorkoutDetector.detect(awakeEpochs, restingHR: resting, age: age, female: female, zones: zones)
         // Kept for each activity's "vs. 30 day average".

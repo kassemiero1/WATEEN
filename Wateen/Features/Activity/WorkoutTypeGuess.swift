@@ -29,8 +29,8 @@ enum WorkoutTypeGuess {
     }
 
     /// Only what the steps make plain, like WHOOP: 140+ steps a minute is a
-    /// run (sprints when short and very hard), 95-140 a walk (a hike when it's
-    /// long). Anything else stays "Activity" until you name it: heart rate alone
+    /// run (sprints when short and very hard), 80-140 a walk (a hike when it's
+    /// long; was 95, which missed steady walks). Anything else stays "Activity" until you name it: heart rate alone
     /// can't tell padel from lifting from cycling, and guessing put wrong names
     /// on sessions (approved by Mazen, 13 Dec 2026).
     static func guess(_ w: DetectedWorkout) -> String {
@@ -38,7 +38,7 @@ enum WorkoutTypeGuess {
         switch spm {
         case 140...:
             return (w.minutes < 15 && w.maxHR - w.avgHR > 30) ? "sprint" : "run"
-        case 95..<140:
+        case 80..<140:
             return w.minutes >= 75 ? "hike" : "walk"
         default:
             return "other"

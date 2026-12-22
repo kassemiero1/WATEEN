@@ -642,10 +642,92 @@ final class WorkoutTests: XCTestCase {
         XCTAssertEqual(WorkoutDetector.detect(hard, restingHR: 64, age: 18, female: false).count, 1)
     }
 
+    /// Two short walks with a quiet stop between them aren't an activity: neither is long
+    /// enough. The same time walked through is. (Made-up numbers.)
+    func testWalkStopWalkIsNot() {
+        let stop = day { i in
+            guard (20..<62).contains(i) else { return (75, 0, 0.01) }
+            return (34..<44).contains(i) ? (100, 3, 0.05) : (145, 45, 0.3)
+        }
+        XCTAssertTrue(WorkoutDetector.detect(stop, restingHR: 60, age: 30, female: false).isEmpty)
+        let walk = day { i in (20..<62).contains(i) ? (145, 45, 0.3) : (75, 0, 0.01) }
+        XCTAssertEqual(WorkoutDetector.detect(walk, restingHR: 60, age: 30, female: false).count, 1)
+    }
+
+    /// Only the part that counts is kept: a short burst, a quiet stretch, then 15 minutes' effort.
+    func testKeepsOnlyTheActivePart() {
+        let e = day { i in
+            if (20..<24).contains(i) || (36..<66).contains(i) { return (145, 45, 0.3) }
+            return (75, 0, 0.01)
+        }
+        let w = WorkoutDetector.detect(e, restingHR: 60, age: 30, female: false)
+        XCTAssertEqual(w.count, 1)
+        XCTAssertEqual(w.first?.minutes ?? 0, 15, accuracy: 1)
+    }
+
+    /// Longer sessions keep their rests (lifting).
+    func testLongSessionKeepsRests() {
+        let e = day { i in
+            guard (20..<100).contains(i) else { return (75, 0, 0.01) }
+            return (i - 20) % 20 < 11 ? (150, 5, 0.3) : (95, 0, 0.02)
+        }
+        XCTAssertEqual(WorkoutDetector.detect(e, restingHR: 60, age: 30, female: false).count, 1)
+    }
+
     /// Sitting still with a raised heart rate (stress, caffeine) isn't a workout.
     func testStillRaisedHeartRateIsNot() {
         let e = day { i in (20..<60).contains(i) ? (112, 0, 0.0) : (68, 0, 0.01) }
         XCTAssertTrue(WorkoutDetector.detect(e, restingHR: 55, age: 30, female: false).isEmpty)
+    }
+}
+
+final class NapTests: XCTestCase {
+    private let t0 = Date(timeIntervalSince1970: 1_800_000_000)
+
+    /// Awake, `nap` epochs of sleep from epoch 120, then awake to `total`. `measured`: with the band's movement.
+    private func afternoon(nap: Int, total: Int, measured: Bool = true) -> [Epoch] {
+        (0..<total).map { i in
+            let asleep = (120..<(120 + nap)).contains(i)
+            return Epoch(start: t0.addingTimeInterval(Double(i) * 30), bpm: asleep ? 62 : 88, rr: [],
+                         movement: measured ? (asleep ? 0.007 : 0.1) : nil, steps: 0, skinTemp: nil,
+                         motion: measured ? (asleep ? .sleep : .wake) : nil)
+        }
+    }
+
+    func testNapShownOnlyOnceOver() {
+        XCTAssertTrue(NapDetector.finished(afternoon(nap: 180, total: 300)).isEmpty, "still going")
+        XCTAssertTrue(NapDetector.finished(afternoon(nap: 180, total: 310)).isEmpty, "up for 5 minutes")
+        XCTAssertEqual(NapDetector.finished(afternoon(nap: 180, total: 340)).count, 1)
+    }
+
+    /// Live beats carry no movement: sitting quietly must not read as a nap before the band's history comes.
+    func testNoNapWithoutMovementData() {
+        XCTAssertTrue(NapDetector.finished(afternoon(nap: 180, total: 400, measured: false)).isEmpty)
+        XCTAssertTrue(NapDetector.all(afternoon(nap: 180, total: 400, measured: false)).isEmpty)
+    }
+
+    func testShortRestIsNoNap() {
+        XCTAssertTrue(NapDetector.all(afternoon(nap: 70, total: 400)).isEmpty)
+        XCTAssertEqual(NapDetector.all(afternoon(nap: 120, total: 400)).count, 1)
+    }
+
+    private func sleep(_ fromHour: Double, _ hours: Double) -> SleepNight {
+        SleepNight(inBed: t0.addingTimeInterval(fromHour * 3600), outOfBed: t0.addingTimeInterval((fromHour + hours) * 3600),
+                   stages: [], asleepMinutes: hours * 60, efficiency: 1, latencyMinutes: 0, wakeups: 0, minutes: [:],
+                   rmssd: 50, restingHR: 60, skinTemp: nil)
+    }
+
+    /// A night, a long evening sleep the next day, then a longer one soon after (made-up times).
+    func testLongSleepBeforeALongerOneIsANap() {
+        let a = sleep(0, 7), b = sleep(24, 5), c = sleep(34, 7)
+        XCTAssertEqual(MainSleep.split([a, b]).mains, [a, b], "17 hours apart: two nights")
+        let s = MainSleep.split([a, b, c])
+        XCTAssertEqual(s.mains, [a, c])
+        XCTAssertEqual(s.naps, [b])
+        // As a nap it comes off the need and leaves no debt.
+        XCTAssertEqual(SleepDebt.hours(nights: [a], needHours: 5), 0, accuracy: 0.001)
+        XCTAssertEqual(b.asNap.minutes, 300, accuracy: 0.01)
+        XCTAssertTrue(MainSleep.split([]).mains.isEmpty)
     }
 }
 

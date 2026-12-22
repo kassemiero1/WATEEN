@@ -169,8 +169,11 @@ public struct Nap: Codable, Hashable, Sendable {
 }
 
 public enum NapDetector {
-    /// A daytime sleep of 20 minutes (`minMinutes`) to 4.5 hours in bed in `epochs` (after the main night), if any.
-    public static func detect(_ epochs: [Epoch], minMinutes: Double = 20) -> Nap? {
+    /// A daytime sleep of `minMinutes` to 4.5 hours in bed in `epochs` (after the main night), if any.
+    ///
+    /// 45 minutes (was 20 for the day's longest): shorter still spells were never naps in the
+    /// WHOOP export this was checked against.
+    public static func detect(_ epochs: [Epoch], minMinutes: Double = 45) -> Nap? {
         guard let n = SleepAnalyzer.analyze(epochs, minHours: 1.0 / 3) else { return nil }
         let asleep = n.asleepMinutes
         // Up to 4.5 h in bed: Mazen's 2:39 nap on 8 Dec spanned 3 h 03 min of
@@ -180,16 +183,67 @@ public enum NapDetector {
         return Nap(start: n.fellAsleep, end: n.outOfBed)
     }
 
+    /// Epochs the band sent movement for. Each second reaches the phone twice: at once as a
+    /// live beat with no movement, and later in the band's history, with it. Until the history
+    /// came, "no movement known" read as lying still, so sitting awake could show as a nap.
+    static func measured(_ epochs: [Epoch]) -> [Epoch] {
+        epochs.filter { $0.motion != nil || $0.movement != nil }
+    }
+
     /// Every nap in `epochs`, oldest first: the longest, then more before and after it
-    /// (half an hour clear of it). Those extra ones need 45 minutes asleep: WHOOP's naps
-    /// between Mazen's nights (2-20 Dec 2026) were all over an hour, and shorter still
-    /// spells it didn't count were 37-46 min. Nap minutes came 26 min from WHOOP's
-    /// between nights, 48 with one nap per gap (18-19 Dec had two: 2:20 PM and 3:43 AM).
-    public static func all(_ epochs: [Epoch], depth: Int = 0) -> [Nap] {
-        guard depth <= 3, epochs.count >= 40,
-              let n = detect(epochs, minMinutes: depth == 0 ? 20 : 45) else { return [] }
+    /// (half an hour clear of it). Only where the band sent movement (see `measured`).
+    public static func all(_ epochs: [Epoch]) -> [Nap] { search(measured(epochs), depth: 0) }
+
+    private static func search(_ epochs: [Epoch], depth: Int) -> [Nap] {
+        guard depth <= 3, epochs.count >= 40, let n = detect(epochs) else { return [] }
         let before = epochs.filter { $0.start < n.start.addingTimeInterval(-1800) }
         let after = epochs.filter { $0.start > n.end.addingTimeInterval(1800) }
-        return all(before, depth: depth + 1) + [n] + all(after, depth: depth + 1)
+        return search(before, depth: depth + 1) + [n] + search(after, depth: depth + 1)
     }
+
+    /// Minutes of band history needed after a nap before it is shown.
+    public static let settleMinutes = 15.0
+
+    /// The naps that are over: a nap shows once you're up, never while it may still be going.
+    /// Checked by replaying records in the order they reached the phone.
+    public static func finished(_ epochs: [Epoch]) -> [Nap] {
+        let known = measured(epochs)
+        guard let last = known.map(\.start).max()?.addingTimeInterval(Epoch.length) else { return [] }
+        return search(known, depth: 0).filter { last.timeIntervalSince($0.end) >= settleMinutes * 60 }
+    }
+}
+
+// MARK: - Main sleep or nap
+
+/// Which saved sleeps are nights and which are long naps, for the sleep need.
+///
+/// WHOOP goes back and calls a long sleep a nap when a longer one comes soon before or after
+/// it: its minutes come off the next need and it leaves no debt. Of two sleeps under 12 hours
+/// apart, the shorter is the nap; any limit from 9.6 to 14 hours gave WHOOP's own labels in the
+/// export it was checked against. Saved nights aren't changed and each day still shows its sleep.
+public enum MainSleep {
+    public static let apartHours = 12.0
+
+    /// `mains` oldest first; `naps` the sleeps that count as naps instead.
+    public static func split(_ nights: [SleepNight]) -> (mains: [SleepNight], naps: [SleepNight]) {
+        var mains = nights.sorted { $0.outOfBed < $1.outOfBed }
+        var naps: [SleepNight] = []
+        while true {
+            var shortest: Int?
+            for i in mains.indices.dropFirst()
+            where mains[i].inBed.timeIntervalSince(mains[i - 1].outOfBed) < apartHours * 3600 {
+                for k in [i - 1, i] where shortest.map({ mains[k].asleepMinutes < mains[$0].asleepMinutes }) ?? true {
+                    shortest = k
+                }
+            }
+            guard let s = shortest else { break }
+            naps.append(mains.remove(at: s))
+        }
+        return (mains, naps.sorted { $0.outOfBed < $1.outOfBed })
+    }
+}
+
+extension SleepNight {
+    /// This sleep as a nap: its minutes asleep, as WHOOP takes a nap off the need.
+    public var asNap: Nap { Nap(start: fellAsleep, end: fellAsleep.addingTimeInterval(asleepMinutes * 60)) }
 }

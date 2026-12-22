@@ -42,30 +42,36 @@ struct NightNeed: Sendable, Equatable {
     /// The need for `night`, from saved nights, saved day strain and the band's records.
     static func of(_ night: SleepNight, nights: [SleepNight], base: Double,
                    store: BandStore = .shared, calendar cal: Calendar = Fmt.calendar) -> NightNeed {
-        let before = nights.filter { $0.outOfBed <= night.inBed && !cal.isDate($0.outOfBed, inSameDayAs: night.outOfBed) }
+        let earlier = nights.filter { $0.outOfBed <= night.inBed && !cal.isDate($0.outOfBed, inSameDayAs: night.outOfBed) }
             .sorted { $0.outOfBed < $1.outOfBed }
-        // Debt counts only from a night that ended within 30 hours.
-        let previous = before.last.flatMap { night.inBed.timeIntervalSince($0.outOfBed) < 30 * 3600 ? $0 : nil }
+        // A long sleep close to a longer one is a nap, as in WHOOP (see MainSleep).
+        let split = MainSleep.split(earlier + [night])
+        let before = split.mains.filter { $0 != night }
+        let napped = split.naps.filter { $0 != night }
+        // Debt counts only when the last sleep ended within 30 hours.
+        let recent = earlier.last.map { night.inBed.timeIntervalSince($0.outOfBed) < 30 * 3600 } ?? false
+        let previous = recent ? before.last : nil
         let summaries = store.days()
         let strainOfDay: (Date) -> Double? = { d in summaries.first { cal.isDate($0.day, inSameDayAs: d) }?.strain }
         let dayBefore = cal.date(byAdding: .day, value: -1, to: cal.startOfDay(for: night.outOfBed))
         let strain = dayBefore.flatMap(strainOfDay)
         // Naps: after the night before (half an hour on, so its tail isn't read as one) until bed.
         let from = (previous?.outOfBed ?? night.inBed.addingTimeInterval(-16 * 3600)).addingTimeInterval(1800)
-        let nap = from < night.inBed ? napMinutes(from: from, to: night.inBed, store: store) : 0
+        let nap = naps(from: from, to: night.inBed, sleeps: napped, store: store).map(\.minutes).reduce(0, +)
         return NightNeed(base: base, strain: strain, before: previous == nil ? [] : before,
-                         strainOfDay: strainOfDay, napMinutes: nap, chainNaps: previous == nil ? [] : chainNaps(before, store: store))
+                         strainOfDay: strainOfDay, napMinutes: nap, chainNaps: previous == nil ? [] : chainNaps(before, sleeps: napped, store: store))
     }
 
     /// Naps between each of the last 4 nights and the night before it (half an hour after
     /// waking until bed), for the sleep debt chain: Whoop takes them off each night's need
     /// (14 Dec 2026, approved by Mazen).
-    static func chainNaps(_ nights: [SleepNight], store: BandStore = .shared) -> [Nap] {
+    /// `sleeps`: saved sleeps that count as naps (MainSleep.split).
+    static func chainNaps(_ nights: [SleepNight], sleeps: [SleepNight] = [], store: BandStore = .shared) -> [Nap] {
         let sorted = nights.sorted { $0.outOfBed < $1.outOfBed }
         return sorted.indices.suffix(4).flatMap { i -> [Nap] in
             let n = sorted[i]
             let from = (i > 0 ? sorted[i - 1].outOfBed : n.inBed.addingTimeInterval(-16 * 3600)).addingTimeInterval(1800)
-            return from < n.inBed ? naps(from: from, to: n.inBed, store: store) : []
+            return naps(from: from, to: n.inBed, sleeps: sleeps, store: store)
         }
     }
 
@@ -73,8 +79,19 @@ struct NightNeed: Sendable, Equatable {
     private static var napCache: [String: [Nap]] = [:]
     private static let lock = NSLock()
 
-    static func napMinutes(from: Date, to: Date, store: BandStore = .shared) -> Double {
-        naps(from: from, to: to, store: store).map(\.minutes).reduce(0, +)
+    /// Every nap in the window: the saved sleeps in it that count as naps, and what the
+    /// detector finds in the time around them.
+    static func naps(from: Date, to: Date, sleeps: [SleepNight], store: BandStore = .shared) -> [Nap] {
+        var out: [Nap] = []
+        var start = from
+        for s in sleeps.sorted(by: { $0.inBed < $1.inBed })
+        where s.inBed >= from.addingTimeInterval(-1800) && s.outOfBed <= to {
+            if start < s.inBed { out += naps(from: start, to: s.inBed, store: store) }
+            out.append(s.asNap)
+            start = s.outOfBed.addingTimeInterval(1800)
+        }
+        if start < to { out += naps(from: start, to: to, store: store) }
+        return out
     }
 
     /// Every nap in the window (see NapDetector.all).

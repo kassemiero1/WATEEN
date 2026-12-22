@@ -94,7 +94,7 @@ Known quirks:
 
 - Comments in the Swift code record **why** a number is what it is, with the evidence (dates, how many nights, error before/after). Keep doing that; it's how the next session knows what's safe to change.
 - Every calculation change gets a section in `docs/ALGORITHM_CHANGES.md`.
-- When calculation results change for saved days, bump `WhoopTuningStore.method` (now **7**) so every phone retunes and reworks saved days.
+- When calculation results change for saved days, bump `WhoopTuningStore.method` (now **8**) so every phone retunes and reworks saved days.
 - Arabic strings: edit `Localizable.xcstrings` with Python, `d = json.load(...)`, then write `json.dumps(d, ensure_ascii=False, indent=2) + "\n"` (round-trips the file exactly). Every new user-facing English string needs its Saudi Arabic.
 - Test changes **on Mazen's real data against WHOOP's numbers first** (section 7), with held-out checks (tune on some days, test on the others). Only then change Swift. A change that only looks better on the days it was tuned on is overfitting; don't ship it.
 
@@ -125,6 +125,10 @@ sleep score S-curve** (from github.com/majcheradam/whoop-formulas, MIT).
 
 Mazen needs to upload a **new Wateen backup with raw band data** (made before he installs
 #377) and a **new WHOOP export including 21 Dec**. Ask for both at the start.
+
+**Update:** 1, 2, 3 and 5 are fixed on branch `claude/affectionate-volta-6ppec5`, not published
+(needs Mazen's go); see the last section of ALGORITHM_CHANGES. 5 was checked in his phone's log.
+4 waits for his test of the band; 6 needs more weeks of data. Run `Tools/analysis/scorecard.py` first.
 
 1. **21 Dec, big gaps** (app #375): WHOOP sleep 76 / recovery 77 / strain 11.4, Health
    Monitor 5/5 in range; Wateen 57 / 49 / 12.3 and "High skin temperature". Sleep times

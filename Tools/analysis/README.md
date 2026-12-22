@@ -17,7 +17,12 @@ The folder names `bk21` / `wh20` are hard-coded in several scripts; `lib.py` als
 paths relative to the data folder, so run them from there:
 `cd data && WATEEN_DATA=$PWD python3 ../pipe.py`.
 
-Main entry points:
+**Start with `scorecard.py`**: one command, every metric's distance from WHOOP
+before and after. It uses `wateen.py`, a clean copy of the current Swift calculations (sleep,
+naps, need, sleep score, recovery, activities); change it whenever the Swift changes.
+`WATEEN_DATA=<folder> BK=bk WH=wh python3 scorecard.py --days`
+
+Older scripts (some hold rules since replaced), main entry points:
 - `lib.py` decode band records into 30-s epochs; read the WHOOP export.
 - `pipe.py` the full sleep pipeline (detection, end rule, start trim, stage split, HRV, resting HR) vs WHOOP.
 - `vitals.py`, `hrvv.py` HRV / resting HR / skin temp vs WHOOP.
@@ -29,5 +34,4 @@ Main entry points:
 - `det.py`, `det2b.py`, `det3.py` activity detection vs WHOOP's activities.
 - `strain3.py`, `kcal.py` strain (held out) and calories.
 
-These were written quickly during the December 2026 work; several overlap. A single
-"scorecard" script is the suggested next step (see docs/HANDOVER.md, section 8).
+These were written quickly during the December 2026 work; several overlap.

@@ -14,7 +14,9 @@ enum WhoopTuningStore {
     /// baseline and with 0.8 of each shortfall as debt, every nap counted: tuned and worked out again.
     /// 7 (21 Dec 2026): breathing the steadier way on Whoop's scale (saved nights redone, so the
     /// breathing offset is fitted again) and the sleep score's S-curve: tuned and worked out again.
-    static let method = 7
+    /// 8: a long sleep close to a longer one counts as a nap (MainSleep), and naps need 45
+    /// minutes and the band's movement: sleep need changes, so days are worked out again.
+    static let method = 8
     private static let key = "calibration.v2"
     private static let importSeenKey = "calibration.v2.import"
     private static let daysKey = "calibration.v2.days"
