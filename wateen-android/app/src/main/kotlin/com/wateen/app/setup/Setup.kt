@@ -255,7 +255,10 @@ private fun Goals(p: Profile, change: (Profile) -> Unit) = SetupPage("Daily goal
     SetupGoal(Icon.FLAME_LINE, "Calories", tr("%lld kcal", p.kcalGoal.roundedInt()), p.kcalGoal, 1200.0..4500.0, 50.0) { change(p.copy(kcalGoal = it)) }
     SetupGoal(Icon.FORK, "Protein", tr("%lld g", p.proteinGoal.roundedInt()), p.proteinGoal, 40.0..300.0, 5.0) { change(p.copy(proteinGoal = it)) }
     SetupGoal(Icon.DROP, "Water", tr("%@ L", litres(p.waterGoal)), p.waterGoal, 1000.0..5000.0, 250.0) { change(p.copy(waterGoal = it)) }
-    SetupNote(tr("Resting energy %lld kcal (Mifflin-St Jeor), maintenance %lld kcal.", target.restingKcal.toInt(), target.maintenanceKcal.toInt()))
+    // The iPhone groups these two: 1,693.
+    fun whole(v: Double) = "%,d".format(Locale.ROOT, v.toInt())
+    val words = LocalWords.current
+    SetupNote(words.tr("Resting energy %lld kcal (Mifflin-St Jeor), maintenance %lld kcal.", whole(target.restingKcal), whole(target.maintenanceKcal)))
 }
 
 /** Litres with up to 2 decimals: 2.45, 2.5, 3. */

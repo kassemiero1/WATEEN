@@ -69,8 +69,8 @@ private val switchOff = Tone(0x787880, 0x787880, 0.16f, 0.32f)
 @Composable
 fun Switch(on: Boolean, color: Tone = Palette.brand, change: ((Boolean) -> Unit)?) {
     val place by animateFloatAsState(if (on) 1f else 0f, label = "switch")
-    Box(Modifier.size(51.dp, 31.dp).then(if (change == null) Modifier else Modifier.toggleable(on, null, null, role = Role.Switch, onValueChange = change)).background(if (on) color.now else switchOff.now, CircleShape)) {
-        Box(Modifier.padding(2.dp).offset(x = 20.dp * place).size(27.dp).background(Color.White, CircleShape))
+    Box(Modifier.size(63.dp, 28.dp).then(if (change == null) Modifier else Modifier.toggleable(on, null, null, role = Role.Switch, onValueChange = change)).background(if (on) color.now else switchOff.now, CircleShape)) {
+        Box(Modifier.padding(2.dp).offset(x = 20.dp * place).size(39.dp, 24.dp).background(Color.White, CircleShape))
     }
 }
 

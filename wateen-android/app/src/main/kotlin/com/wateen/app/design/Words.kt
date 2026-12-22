@@ -17,7 +17,7 @@ class Words(val arabic: Boolean, private val table: Map<String, String>, digits:
         val format = here(if (arabic) table[key] ?: key else key)
         if (args.isEmpty()) return format
         // Swift's %lld and %@ are Java's %d and %s.
-        val text = format.replace("lld", "d").replace("%@", "%s").replace("\$@", "\$s").let { String.format(Locale.ROOT, it, *args) }
+        val text = format.let { f -> if (args.any { it is String }) f.replace("%lld", "%s").replace("\$lld", "\$s") else f }.replace("lld", "d").replace("%@", "%s").replace("\$@", "\$s").let { String.format(Locale.ROOT, it, *args) }
         return if (arabic) count(text) else text
     }
 

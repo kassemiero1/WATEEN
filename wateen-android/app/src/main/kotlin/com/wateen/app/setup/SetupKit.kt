@@ -115,7 +115,7 @@ internal fun SetupWordmark() = LeftToRight {
 /** Back, the wordmark, and the ring with the step's number. */
 @Composable
 internal fun SetupTop(step: Int, steps: Int, back: () -> Unit) = Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp), Arrangement.SpaceBetween, Alignment.CenterVertically) {
-    Box(Modifier.size(34.dp).tap(tr("Back"), onClick = back).background(well.now, CircleShape), Alignment.Center) { Glyph(Icon.BACK, 14.dp, Palette.text, 3.dp) }
+    Box(Modifier.size(34.dp).tap(tr("Back"), onClick = back).background(well.now, CircleShape), Alignment.Center) { Glyph(Icon.BACK, 13.5.dp, Palette.text, 1.8.dp) }
     SetupWordmark()
     val said = tr("Step %lld of %lld", step, steps)
     val part by animateFloatAsState(step.toFloat() / steps, if (LocalStill.current) tween(0) else pageSpring(), label = "step")
@@ -220,7 +220,7 @@ private fun Key(icon: Icon, enabled: Boolean, act: () -> Unit) {
             repeat.cancel()
             if (up != null && !held && can) { latest(); touch.performHapticFeedback(HapticFeedbackType.SegmentTick) }
         }
-    }.background(well.now, RoundedCornerShape(8.dp)), Alignment.Center) { Glyph(icon, 15.dp, Palette.text, 2.6.dp) }
+    }.background(well.now, RoundedCornerShape(8.dp)), Alignment.Center) { Glyph(icon, 14.5.dp, Palette.text, 1.6.dp) }
 }
 
 private val GAP = 9.dp
