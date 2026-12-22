@@ -138,13 +138,16 @@ enum Backup {
 
         let bandFiles = files.filter { $0.key.hasPrefix("band/") }
         if !bandFiles.isEmpty {
-            BandStore.shared.eraseAll()
-            for (name, data) in bandFiles {
-                // Plain file names only: no "band/../../" paths out of the folder.
-                let leaf = String(name.dropFirst(5))
-                guard !leaf.isEmpty, (leaf as NSString).lastPathComponent == leaf, leaf != "..", leaf != "." else { continue }
-                let dest = BandStore.shared.realFolder.appendingPathComponent(leaf)
-                try data.write(to: dest, options: .atomic)
+            // No save of nights or days may land in the middle of the swap and undo it.
+            try BandStore.shared.whileNotSaving {
+                BandStore.shared.eraseAll()
+                for (name, data) in bandFiles {
+                    // Plain file names only: no "band/../../" paths out of the folder.
+                    let leaf = String(name.dropFirst(5))
+                    guard !leaf.isEmpty, (leaf as NSString).lastPathComponent == leaf, leaf != "..", leaf != "." else { continue }
+                    let dest = BandStore.shared.realFolder.appendingPathComponent(leaf)
+                    try data.write(to: dest, options: .atomic)
+                }
             }
         }
         return manifest

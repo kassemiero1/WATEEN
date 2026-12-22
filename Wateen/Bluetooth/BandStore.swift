@@ -4,7 +4,8 @@ import WateenCore
 /// Files under Application Support/band:
 ///   records-YYYYMMDD.bin  decoded per-second records (RecordCodec), append-only
 ///   raw-YYYYMMDD.bin      every received frame: u64 ms, u8 channel, u16 length, bytes
-///   nights.json           analysed nights, for baselines
+///   nights.json           analysed nights, for baselines (the newest 200; older ones in nights-archive.json)
+///   days.json             strain and recovery per day (the newest 400; older ones in days-archive.json)
 /// Hello replies and console text are never written raw (they carry the serial
 /// and the session token).
 final class BandStore: @unchecked Sendable {
@@ -142,21 +143,58 @@ final class BandStore: @unchecked Sendable {
 
     private var nightsURL: URL { folder.appendingPathComponent("nights.json") }
 
-    func nights() -> [SleepNight] { cached(nightsURL, as: [SleepNight].self) ?? [] }
+    func nights() -> [SleepNight] { cachedList(nightsURL, as: SleepNight.self) }
+
+    // MARK: Safe saving
+
+    /// One saver at a time for nights.json and days.json: the insights refresh runs in the
+    /// background while imports, demo mode and backup restores save from the main thread,
+    /// and two read-change-write saves at once could undo each other.
+    private let saveLock = NSLock()
+
+    /// Holds saving while `body` replaces the files (a backup restore).
+    func whileNotSaving<T>(_ body: () throws -> T) rethrows -> T {
+        saveLock.lock(); defer { saveLock.unlock() }
+        return try body()
+    }
+
+    private func logSave(_ line: String) { ConnectionLog.add("saved data: \(line)") }
+
+    /// Changes the saved nights (see SavedList: an unreadable file is never saved over, and
+    /// nights past the newest 200 move to nights-archive.json instead of being dropped).
+    /// `edit` gets the nights as saved now and returns the new list, or nil to save nothing.
+    @discardableResult
+    private func changeNights(_ edit: ([SleepNight]) -> [SleepNight]?) -> SavedList.Outcome {
+        saveLock.lock(); defer { saveLock.unlock() }
+        let archive = SavedList.Archive<SleepNight>(
+            url: folder.appendingPathComponent("nights-archive.json"), keep: 200,
+            same: { $0.inBed < $1.outOfBed && $1.inBed < $0.outOfBed }, order: { $0.outOfBed < $1.outOfBed })
+        return SavedList.change(nightsURL, as: SleepNight.self, archive: archive, log: logSave, edit)
+    }
+
+    @discardableResult
+    private func changeDays(_ edit: ([DaySummary]) -> [DaySummary]?) -> SavedList.Outcome {
+        saveLock.lock(); defer { saveLock.unlock() }
+        let archive = SavedList.Archive<DaySummary>(
+            url: folder.appendingPathComponent("days-archive.json"), keep: 400,
+            same: { Fmt.calendar.isDate($0.day, inSameDayAs: $1.day) }, order: { $0.day < $1.day })
+        return SavedList.change(daysURL, as: DaySummary.self, archive: archive, log: logSave, edit)
+    }
 
     /// Saves a night: the same sleep found again (it overlaps) replaces itself. One main
     /// night per wake-up date, as before, but a shorter sleep no longer replaces a longer
     /// one that day (19 Dec 2026: a 6-hour evening sleep after a 3.6-hour morning one;
     /// Whoop keeps the longer one as the night and the morning one as a nap).
     func upsert(_ night: SleepNight) {
-        let current = nights()
-        func overlaps(_ n: SleepNight) -> Bool { n.inBed < night.outOfBed && night.inBed < n.outOfBed }
-        let sameDay = current.filter { Fmt.calendar.isDate($0.outOfBed, inSameDayAs: night.outOfBed) && !overlaps($0) }
-        if sameDay.contains(where: { $0.asleepMinutes > night.asleepMinutes }) { return }
-        var all = current.filter { !overlaps($0) && !Fmt.calendar.isDate($0.outOfBed, inSameDayAs: night.outOfBed) }
-        all.append(night)
-        all.sort { $0.outOfBed < $1.outOfBed }
-        if let d = try? JSONEncoder().encode(Array(all.suffix(200))) { try? d.write(to: nightsURL, options: .atomic) }
+        changeNights { current in
+            func overlaps(_ n: SleepNight) -> Bool { n.inBed < night.outOfBed && night.inBed < n.outOfBed }
+            let sameDay = current.filter { Fmt.calendar.isDate($0.outOfBed, inSameDayAs: night.outOfBed) && !overlaps($0) }
+            if sameDay.contains(where: { $0.asleepMinutes > night.asleepMinutes }) { return nil }
+            var all = current.filter { !overlaps($0) && !Fmt.calendar.isDate($0.outOfBed, inSameDayAs: night.outOfBed) }
+            all.append(night)
+            all.sort { $0.outOfBed < $1.outOfBed }
+            return all
+        }
     }
 
     /// Once: breathing rate for nights saved before it was stored (13 Dec 2026, approved by
@@ -168,23 +206,27 @@ final class BandStore: @unchecked Sendable {
         let key = (DemoMode.isOn ? "demo." : "") + "migration.breathing.v1"
         guard !UserDefaults.standard.bool(forKey: key) else { return 0 }
         let whoop = savedImport()?.days ?? []
-        var changed = 0
-        let after = nights().map { n -> SleepNight in
-            guard n.respiratoryRate == nil else { return n }
-            var m = n
+        // Worked out first (slow), then put into the nights as saved at that moment.
+        var found: [Date: Double] = [:]
+        for n in nights() where n.respiratoryRate == nil {
             if n.isImported {
-                m.respiratoryRate = whoop.first { d in
+                found[n.inBed] = whoop.first { d in
                     d.wakeOnset.map { abs($0.timeIntervalSince(n.outOfBed)) < 3600 } ?? false
                 }?.respiratoryRate
             } else {
-                m.respiratoryRate = SleepAnalyzer.respiratoryRate(of: n, epochs: Epoch.build(from: records(from: n.inBed, to: n.outOfBed)))
+                found[n.inBed] = SleepAnalyzer.respiratoryRate(of: n, epochs: Epoch.build(from: records(from: n.inBed, to: n.outOfBed)))
             }
-            if m.respiratoryRate != nil { changed += 1 }
-            return m
         }
-        if changed > 0 {
-            guard let d = try? JSONEncoder().encode(after), (try? d.write(to: nightsURL, options: .atomic)) != nil else { return 0 }
+        var changed = 0
+        let outcome = changeNights { current in
+            let after = current.map { n -> SleepNight in
+                guard n.respiratoryRate == nil, let r = found[n.inBed] else { return n }
+                var m = n; m.respiratoryRate = r; changed += 1
+                return m
+            }
+            return changed > 0 ? after : nil
         }
+        guard outcome == .saved || outcome == .unchanged else { return 0 }
         UserDefaults.standard.set(true, forKey: key)
         return changed
     }
@@ -201,19 +243,26 @@ final class BandStore: @unchecked Sendable {
         guard !UserDefaults.standard.bool(forKey: key) else { return 0 }
         let shift = RespStore.offset
         var byDay: [Date: Double] = [:]
-        var changed = 0
-        let after = nights().map { n -> SleepNight in
-            guard !n.isImported, let old = n.respiratoryRate else { return n }
-            var m = n
+        // Worked out first (slow), keyed by each night's old value so a night saved again
+        // meanwhile isn't moved twice; then put into the nights as saved at that moment.
+        var found: [Date: (old: Double, new: Double)] = [:]
+        for n in nights() where !n.isImported {
+            guard let old = n.respiratoryRate else { continue }
             let epochs = Epoch.build(from: records(from: n.inBed, to: n.outOfBed))
-            m.respiratoryRate = SleepAnalyzer.respiratoryRate(of: n, epochs: epochs) ?? old + shift
-            byDay[Fmt.calendar.startOfDay(for: n.outOfBed)] = m.respiratoryRate
-            changed += 1
-            return m
+            found[n.inBed] = (old, SleepAnalyzer.respiratoryRate(of: n, epochs: epochs) ?? old + shift)
         }
-        if changed > 0 {
-            guard let d = try? JSONEncoder().encode(after), (try? d.write(to: nightsURL, options: .atomic)) != nil else { return 0 }
+        var changed = 0
+        let outcome = changeNights { current in
+            let after = current.map { n -> SleepNight in
+                guard !n.isImported, let f = found[n.inBed], n.respiratoryRate == f.old else { return n }
+                var m = n; m.respiratoryRate = f.new
+                byDay[Fmt.calendar.startOfDay(for: n.outOfBed)] = f.new
+                changed += 1
+                return m
+            }
+            return changed > 0 ? after : nil
         }
+        guard outcome == .saved || outcome == .unchanged else { return 0 }
         RespStore.rework { day, saved in byDay[day] ?? saved + shift }
         UserDefaults.standard.set(true, forKey: key)
         return changed
@@ -228,20 +277,25 @@ final class BandStore: @unchecked Sendable {
     func migrateRestingHR() -> Int {
         let key = (DemoMode.isOn ? "demo." : "") + "migration.restingHRMedian.v1"
         guard !UserDefaults.standard.bool(forKey: key) else { return 0 }
-        let before = nights()
-        var changed = 0
-        let after = before.map { n -> SleepNight in
-            guard !n.isImported, n.effortHR == nil, let old = n.restingHR else { return n }
+        // Worked out first (slow), then put into the nights as saved at that moment.
+        var found: [Date: (old: Double, median: Double)] = [:]
+        for n in nights() where !n.isImported && n.effortHR == nil {
+            guard let old = n.restingHR else { continue }
             let epochs = Epoch.build(from: records(from: n.inBed, to: n.outOfBed))
-            guard let median = SleepAnalyzer.restingHR(of: n, epochs: epochs) else { return n }
-            var m = n.with(rmssd: n.rmssd, restingHR: median)
-            m.effortHR = old
-            changed += 1
-            return m
+            if let median = SleepAnalyzer.restingHR(of: n, epochs: epochs) { found[n.inBed] = (old, median) }
         }
-        if changed > 0 {
-            guard let d = try? JSONEncoder().encode(after), (try? d.write(to: nightsURL, options: .atomic)) != nil else { return 0 }
+        var changed = 0
+        let outcome = changeNights { current in
+            let after = current.map { n -> SleepNight in
+                guard !n.isImported, n.effortHR == nil, let f = found[n.inBed], n.restingHR == f.old else { return n }
+                var m = n.with(rmssd: n.rmssd, restingHR: f.median)
+                m.effortHR = f.old
+                changed += 1
+                return m
+            }
+            return changed > 0 ? after : nil
         }
+        guard outcome == .saved || outcome == .unchanged else { return 0 }
         UserDefaults.standard.set(true, forKey: key)
         return changed
     }
@@ -250,7 +304,7 @@ final class BandStore: @unchecked Sendable {
 
     private var daysURL: URL { folder.appendingPathComponent("days.json") }
 
-    func days() -> [DaySummary] { cached(daysURL, as: [DaySummary].self) ?? [] }
+    func days() -> [DaySummary] { cachedList(daysURL, as: DaySummary.self) }
 
     // MARK: Read cache
 
@@ -261,22 +315,33 @@ final class BandStore: @unchecked Sendable {
     private let cacheLock = NSLock()
 
     private func cached<T: Decodable>(_ url: URL, as type: T.Type) -> T? {
+        cached(url) { try? JSONDecoder().decode(T.self, from: $0) }
+    }
+
+    /// A saved list, reading every entry it can (one bad entry doesn't hide the rest).
+    private func cachedList<T: Decodable>(_ url: URL, as type: T.Type) -> [T] {
+        cached(url) { SavedList.decode($0, as: T.self).items } ?? []
+    }
+
+    private func cached<T>(_ url: URL, decode: (Data) -> T?) -> T? {
         let attrs = try? FileManager.default.attributesOfItem(atPath: url.path)
         guard let attrs else { return nil }
         let stamp = "\((attrs[.modificationDate] as? Date)?.timeIntervalSince1970 ?? 0)|\((attrs[.size] as? NSNumber)?.intValue ?? 0)"
         cacheLock.lock()
         if let hit = cache[url], hit.stamp == stamp, let v = hit.value as? T { cacheLock.unlock(); return v }
         cacheLock.unlock()
-        guard let d = try? Data(contentsOf: url), let v = try? JSONDecoder().decode(T.self, from: d) else { return nil }
+        guard let d = try? Data(contentsOf: url), let v = decode(d) else { return nil }
         cacheLock.lock(); cache[url] = (stamp, v); cacheLock.unlock()
         return v
     }
 
     func upsert(day: DaySummary) {
-        var all = days().filter { !Fmt.calendar.isDate($0.day, inSameDayAs: day.day) }
-        all.append(day)
-        all.sort { $0.day < $1.day }
-        if let d = try? JSONEncoder().encode(Array(all.suffix(400))) { try? d.write(to: daysURL, options: .atomic) }
+        changeDays { current in
+            var all = current.filter { !Fmt.calendar.isDate($0.day, inSameDayAs: day.day) }
+            all.append(day)
+            all.sort { $0.day < $1.day }
+            return all
+        }
     }
 
     // MARK: Whoop import
@@ -293,12 +358,13 @@ final class BandStore: @unchecked Sendable {
         UserDefaults.standard.set(Date.now.timeIntervalSince1970, forKey: Self.importStampKey)
         // Band nights win over Whoop's, Whoop's over Apple Health's.
         let cal = Fmt.calendar
-        let current = nights().filter { $0.source != "whoop" }
-        let measured = current.filter { !$0.isImported }
-        let imported = data.nights.filter { n in !measured.contains { cal.isDate($0.outOfBed, inSameDayAs: n.outOfBed) } }
-        let apple = current.filter { a in a.source == "apple" && !imported.contains { cal.isDate($0.outOfBed, inSameDayAs: a.outOfBed) } }
-        let all = (measured + imported + apple).sorted { $0.outOfBed < $1.outOfBed }
-        if let d = try? JSONEncoder().encode(Array(all.suffix(200))) { try? d.write(to: nightsURL, options: .atomic) }
+        changeNights { saved in
+            let current = saved.filter { $0.source != "whoop" }
+            let measured = current.filter { !$0.isImported }
+            let imported = data.nights.filter { n in !measured.contains { cal.isDate($0.outOfBed, inSameDayAs: n.outOfBed) } }
+            let apple = current.filter { a in a.source == "apple" && !imported.contains { cal.isDate($0.outOfBed, inSameDayAs: a.outOfBed) } }
+            return (measured + imported + apple).sorted { $0.outOfBed < $1.outOfBed }
+        }
     }
 
     /// When the Whoop export was last imported (the saved file's date).
@@ -312,8 +378,7 @@ final class BandStore: @unchecked Sendable {
     func removeImport() {
         try? FileManager.default.removeItem(at: importURL)
         UserDefaults.standard.set(Date.now.timeIntervalSince1970, forKey: Self.importStampKey)
-        let kept = nights().filter { $0.source != "whoop" }
-        if let d = try? JSONEncoder().encode(kept) { try? d.write(to: nightsURL, options: .atomic) }
+        changeNights { $0.filter { $0.source != "whoop" } }
         // Apple Health nights hidden behind Whoop's come back.
         if let apple = savedAppleImport() { saveAppleImport(apple) }
     }
@@ -326,10 +391,11 @@ final class BandStore: @unchecked Sendable {
     func saveAppleImport(_ data: AppleHealthImport) {
         if let d = try? JSONEncoder().encode(data) { try? d.write(to: appleURL, options: .atomic) }
         let cal = Fmt.calendar
-        let current = nights().filter { $0.source != "apple" }
-        let added = data.nights.filter { n in !current.contains { cal.isDate($0.outOfBed, inSameDayAs: n.outOfBed) } }
-        let all = (current + added).sorted { $0.outOfBed < $1.outOfBed }
-        if let d = try? JSONEncoder().encode(Array(all.suffix(200))) { try? d.write(to: nightsURL, options: .atomic) }
+        changeNights { saved in
+            let current = saved.filter { $0.source != "apple" }
+            let added = data.nights.filter { n in !current.contains { cal.isDate($0.outOfBed, inSameDayAs: n.outOfBed) } }
+            return (current + added).sorted { $0.outOfBed < $1.outOfBed }
+        }
     }
 
     var hasAppleImport: Bool { FileManager.default.fileExists(atPath: appleURL.path) }
@@ -339,8 +405,7 @@ final class BandStore: @unchecked Sendable {
 
     func removeAppleImport() {
         try? FileManager.default.removeItem(at: appleURL)
-        let kept = nights().filter { $0.source != "apple" }
-        if let d = try? JSONEncoder().encode(kept) { try? d.write(to: nightsURL, options: .atomic) }
+        changeNights { $0.filter { $0.source != "apple" } }
     }
 
     // MARK: Files
