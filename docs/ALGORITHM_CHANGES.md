@@ -260,8 +260,8 @@ Wateen's formula; the rest is WHOOP's unpublished formula.
 
 ## Long naps, naps shown too early, short walks, skin temperature range (tuning method 8)
 
-On the work branch, not published until Mazen says so. Checked with `Tools/analysis/scorecard.py`;
-the evidence for single days stays out of the repo (it is health data).
+22 Dec 2026. On the work branch, not published until Mazen says so. Checked with
+`Tools/analysis/scorecard.py` on 16 band nights with a WHOOP score (2-21 Dec 2026).
 
 - **Night or nap**: of two sleeps under 12 hours apart, the shorter counts as a nap for the sleep
   need (`MainSleep`). Any limit from 9.6 to 14 h gives WHOOP's own labels. Saved nights don't change.
@@ -275,3 +275,19 @@ the evidence for single days stays out of the repo (it is health data).
 - **Skin temperature** is high only past the night-to-night SD too. Few readings to go on.
 
 Most of the gain comes from one day; no night got worse.
+
+Evidence (Mazen allowed these day notes in the repo on 22 Dec 2026; raw backups and exports stay out):
+
+- **Night or nap**: he slept 5:22-10:37 PM on 20 Dec and again from 4:25 AM on 21 Dec. WHOOP's export has
+  the evening as a nap, debt 0 and a need of 3:16; Wateen asked for 9:58 with 2:07 of debt. The rule gives
+  WHOOP's label for all 31 sleeps. 21 Dec: sleep 57 -> 77 (WHOOP 76), recovery about 50 -> 65 (WHOOP 77;
+  WHOOP's own inputs give 67 with Wateen's formula).
+- **Naps**: awake on his bed, 21 Dec 7:17-7:50 PM showed as a nap. Records replayed in arrival order: false
+  naps shown at some point 8 -> 1, all 8 WHOOP naps with band data kept. The one left is 10 Dec,
+  11:56 AM-2:04 PM, which looks like sleep in every signal.
+- **Activities**: walk to the mosque, prayer, walk back on 21 Dec, 3:11-3:32 PM (the confirmed example) goes,
+  and 16 Dec 7:13 PM; none of WHOOP's are lost, the same from 38 to 43 % of reserve. Not in WHOOP: 7 -> 5.
+- **Skin temperature**: 21 Dec +0.5 read High over +0.3, in range on WHOOP; 14 Dec (in range) and 19 Dec
+  (very elevated) stay as WHOOP had them.
+- **Average distance from WHOOP**: need 60 -> 36 min, sleep % 5.9 -> 4.5, recovery 6.6 -> 5.4. Without
+  21 Dec: need 37 -> 36, sleep % 5.0 -> 4.8, recovery 5.1 -> 4.9.
