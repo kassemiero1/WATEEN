@@ -154,9 +154,16 @@ struct UITestScreen: View {
                     // A sample earned badge, to see the lit art and Milestones in UI tests.
                     AchievementDetailView(id: "", preview: Achievements.Badge(
                         id: "steady-stepper", title: "Steady Stepper", detail: "Total days with 10,000+ steps", symbol: "shoeprints.fill",
-                        tag: AppLanguage.isArabic ? "10 آلاف" : "10k", category: .strain, outline: .diamond,
+                        category: .strain, outline: .diamond,
                         dates: (0..<7).map { Calendar.current.date(byAdding: .day, value: -12 + $0, to: .now)! }, count: 7))
                 case "achievementGallery": AchievementGallery()
+                case "achievementUnlocked":
+                    AchievementCelebrationView(badges: [
+                        Achievements.Badge(id: "green-monster", title: "Green Monster", detail: "Total green Recoveries", symbol: "leaf.fill",
+                                           category: .recovery, outline: .shield, count: 100),
+                        Achievements.Badge(id: "strain-seeker", title: "Strain Seeker", detail: "Total days hitting 15+ Strain", symbol: "flame.fill",
+                                           category: .strain, outline: .diamond, count: 25),
+                    ]) {}
                 case "appSettings": AppSettingsView()
                 case "settingsAccount": SettingsForm(page: .account)
                 case "settingsPersonalise": SettingsForm(page: .personalise)
@@ -227,7 +234,7 @@ struct AchievementGallery: View {
     private var badges: [Achievements.Badge] {
         var list = Achievements.shared.badges.map { b -> Achievements.Badge in
             var e = b
-            if e.kind == .state { e.years = -1.2 } else { e.count = max(e.count, 5) }
+            if e.kind == .state { e.years = -1.2 } else { e.count = max(e.count, [5, 25, 100, 500][e.title.count % 4]) }
             return e
         }
         if !list.contains(where: { $0.category == .activities }), let t = ActivityType.find("padel") {

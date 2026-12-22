@@ -131,6 +131,7 @@ final class ArabicAuditTests: XCTestCase {
         ("achievement", ["-wateen.ui.screen", "achievement"]),
         ("achievementEarned", ["-wateen.ui.screen", "achievementEarned"]),
         ("achievementGallery", ["-wateen.ui.screen", "achievementGallery"]),
+        ("achievementUnlocked", ["-wateen.ui.screen", "achievementUnlocked"]),
         ("appSettings", ["-wateen.ui.screen", "appSettings"]),
         ("settingsAccount", ["-wateen.ui.screen", "settingsAccount"]),
         ("settingsPersonalise", ["-wateen.ui.screen", "settingsPersonalise"]),

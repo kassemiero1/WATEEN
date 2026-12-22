@@ -14,7 +14,7 @@ final class Achievements: ObservableObject {
         enum Kind: Hashable { case milestones, times, state }
         /// The medal's shape: sleep hexagon, recovery shield, strain diamond, healthspan pebble,
         /// activities seal; Other mixes diamond and clover.
-        enum Outline: Hashable { case hexagon, shield, diamond, pebble, seal, clover }
+        enum Outline: String, Hashable { case hexagon, shield, diamond, pebble, seal, clover }
 
         let id: String
         /// English key, shown through tr() (activities: the activity's name).
@@ -23,8 +23,6 @@ final class Achievements: ObservableObject {
         /// Fills %@ in `detail` (activities: the activity's name, translated).
         var detailArg: String? = nil
         let symbol: String
-        /// Short text on the earned art ("10K", "85%").
-        var tag: String? = nil
         let category: Category
         var kind: Kind = .milestones
         let outline: Outline
@@ -168,31 +166,30 @@ final class Achievements: ObservableObject {
         let age = HealthspanModel.shared.age
         func years(_ i: HealthspanInput) -> Double? { age?.contributions.first { $0.input == i }?.years }
 
-        func b(_ id: String, _ title: String, _ detail: String, _ symbol: String, _ tag: String?, _ c: Badge.Category,
+        func b(_ id: String, _ title: String, _ detail: String, _ symbol: String, _ c: Badge.Category,
                _ outline: Badge.Outline, _ kind: Badge.Kind = .milestones, dates: [Date]) -> Badge {
-            Badge(id: id, title: title, detail: detail, symbol: symbol, tag: tag, category: c, kind: kind, outline: outline,
+            Badge(id: id, title: title, detail: detail, symbol: symbol, category: c, kind: kind, outline: outline,
                   dates: dates.sorted(), count: dates.count)
         }
         func h(_ id: String, _ title: String, _ detail: String, _ symbol: String, _ y: Double?) -> Badge {
             Badge(id: id, title: title, detail: detail, symbol: symbol, category: .healthspan, kind: .state, outline: .pebble, years: y)
         }
-        let ar = AppLanguage.isArabic
         var list: [Badge] = [
-            b("sleep-specialist", "Sleep Specialist", "Total nights of 85%+ Sleep Performance", "moon.stars.fill", "85%", .sleep, .hexagon,
+            b("sleep-specialist", "Sleep Specialist", "Total nights of 85%+ Sleep Performance", "moon.stars.fill", .sleep, .hexagon,
               dates: scored.filter { ($0.score.score ?? 0) >= 85 }.map { $0.day }),
-            b("sandman", "Sandman", "Total days with 100% Sleep Performance", "moon.zzz.fill", "100%", .sleep, .hexagon,
+            b("sandman", "Sandman", "Total days with 100% Sleep Performance", "moon.zzz.fill", .sleep, .hexagon,
               dates: scored.filter { ($0.score.score ?? 0) >= 100 }.map { $0.day }),
             b("human-metronome", "Human Metronome", "7-day streak of 90%+ Sleep Consistency and 70%+ Avg Sleep Performance",
-              "metronome.fill", "7", .sleep, .hexagon, .times, dates: metronome),
-            b("green-monster", "Green Monster", "Total green Recoveries", "leaf.fill", "67%", .recovery, .shield,
+              "metronome.fill", .sleep, .hexagon, .times, dates: metronome),
+            b("green-monster", "Green Monster", "Total green Recoveries", "leaf.fill", .recovery, .shield,
               dates: sortedDays.filter { ($0.recovery ?? 0) >= 67 }.map { day($0.day) }),
-            b("green-week", "Green Week", "7-day Green Recovery streak", "calendar", "7", .recovery, .shield, .times, dates: greenWeeks),
-            b("peak-day", "Peak Day", "Logged 90%+ Recovery and 100% Sleep Performance", "mountain.2.fill", "90%", .recovery, .shield, .times, dates: peak),
-            b("steady-stepper", "Steady Stepper", "Total days with 10,000+ steps", "shoeprints.fill", ar ? "10 آلاف" : "10k", .strain, .diamond,
+            b("green-week", "Green Week", "7-day Green Recovery streak", "calendar", .recovery, .shield, .times, dates: greenWeeks),
+            b("peak-day", "Peak Day", "Logged 90%+ Recovery and 100% Sleep Performance", "mountain.2.fill", .recovery, .shield, .times, dates: peak),
+            b("steady-stepper", "Steady Stepper", "Total days with 10,000+ steps", "shoeprints.fill", .strain, .diamond,
               dates: sortedDays.filter { ($0.steps ?? 0) >= 10_000 }.map { day($0.day) }),
-            b("strain-seeker", "Strain Seeker", "Total days hitting 15+ Strain", "flame.fill", "15+", .strain, .diamond,
+            b("strain-seeker", "Strain Seeker", "Total days hitting 15+ Strain", "flame.fill", .strain, .diamond,
               dates: sortedDays.filter { ($0.strain ?? 0) >= 15 }.map { day($0.day) }),
-            b("all-out-day", "All Out Day", "Hit a Day Strain of 20+", "bolt.fill", "20+", .strain, .diamond, .times,
+            b("all-out-day", "All Out Day", "Hit a Day Strain of 20+", "bolt.fill", .strain, .diamond, .times,
               dates: sortedDays.filter { ($0.strain ?? 0) >= 20 }.map { day($0.day) }),
             h("healthspan", "Healthspan", "Earn this achievement when your Wateen Age is younger than your age.", "hourglass", age.map { $0.gap }),
             h("cardio-crusher", "Cardio Crusher", "Earn this achievement when your Zone 1–3 training improves your Wateen Age.", "heart.fill", years(.zoneLow)),
@@ -204,15 +201,15 @@ final class Achievements: ObservableObject {
             h("strong-suit", "Strong Suit", "Earn this achievement when your Strength Activity Time improves your Wateen Age.", "dumbbell.fill", years(.strength)),
             h("vo2-riser", "VO₂ Riser", "Earn this achievement when your VO₂ Max improves your Wateen Age.", "lungs.fill", years(.vo2max)),
             h("zen-seeker", "Zen Seeker", "Earn this achievement when your Resting Heart Rate improves your Wateen Age.", "heart.circle.fill", years(.restingHR)),
-            b("jack-of-all-trades", "Jack of All Trades", "Total activity types logged", "square.grid.2x2.fill", nil, .other, .diamond, dates: firstOfType),
-            b("journal-keeper", "Journal Keeper", "Total days you filled in the journal", "book.closed.fill", nil, .other, .clover, dates: journalDays),
+            b("jack-of-all-trades", "Jack of All Trades", "Total activity types logged", "square.grid.2x2.fill", .other, .diamond, dates: firstOfType),
+            b("journal-keeper", "Journal Keeper", "Total days you filled in the journal", "book.closed.fill", .other, .clover, dates: journalDays),
             Badge(id: "deep-breather", title: "Deep Breather", detail: "Total breathing sessions finished", symbol: "wind",
                   category: .other, outline: .diamond, count: breaths),
         ]
         // One per activity you've logged, most logged first.
         for (id, dates) in byType.sorted(by: { $0.value.count != $1.value.count ? $0.value.count > $1.value.count : $0.key < $1.key }) {
             guard let t = ActivityType.find(id) else { continue }
-            var a = b("activity-" + id, t.name, "Total %@ activities logged", t.symbol, nil, .activities, .seal, dates: dates)
+            var a = b("activity-" + id, t.name, "Total %@ activities logged", t.symbol, .activities, .seal, dates: dates)
             a.detailArg = t.name
             list.append(a)
         }
@@ -222,4 +219,34 @@ final class Achievements: ObservableObject {
     /// WHOOP's Total: every milestone and time earned. Unique: achievements earned at least once.
     var totalEarned: Int { badges.reduce(0) { $0 + $1.times } }
     var uniqueEarned: Int { badges.filter(\.earned).count }
+
+    // MARK: Celebrations
+
+    /// What has been celebrated: each badge's highest milestone (or count) shown so far.
+    private static let celebratedKey = "achievements.celebrated"
+    /// The most shown in a row; the rest are only in the list.
+    private static let maxInARow = 3
+
+    private func rank(_ b: Badge) -> Int { b.kind == .state ? (b.earned ? 1 : 0) : b.reached }
+
+    /// Earned since the last celebration, newest first. The first time ever, everything
+    /// already earned counts as celebrated, so an update doesn't replay old badges.
+    func toCelebrate() -> [Badge] {
+        guard !DemoMode.isOn else { return [] }
+        guard let seen = UserDefaults.standard.dictionary(forKey: Self.celebratedKey) as? [String: Int] else {
+            markCelebrated(badges)
+            return []
+        }
+        let new = badges.filter { rank($0) > (seen[$0.id] ?? 0) }
+            .sorted { ($0.date($0.reached) ?? .distantPast) > ($1.date($1.reached) ?? .distantPast) }
+        markCelebrated(Array(new.dropFirst(Self.maxInARow)))
+        return Array(new.prefix(Self.maxInARow))
+    }
+
+    func markCelebrated(_ shown: [Badge]) {
+        guard !DemoMode.isOn else { return }
+        var seen = UserDefaults.standard.dictionary(forKey: Self.celebratedKey) as? [String: Int] ?? [:]
+        for b in shown { seen[b.id] = max(seen[b.id] ?? 0, rank(b)) }
+        UserDefaults.standard.set(seen, forKey: Self.celebratedKey)
+    }
 }

@@ -226,6 +226,13 @@ private struct TodayContent: View {
         }
         .fullScreenCover(isPresented: $recording, onDismiss: { manual = ActivityStore.manual }) { LiveWorkoutView() }
         .fullScreenCover(isPresented: $showStrength, onDismiss: { manual = ActivityStore.manual }) { StrengthTrainerView() }
+        .modifier(AchievementUnlocks(busy: somethingOpen))
+    }
+
+    /// A sheet, a workout or a past day is open: a new achievement waits.
+    private var somethingOpen: Bool {
+        showMeal || showCaffeine || showJournal || showAddActivity || showStrength || recording || customizing
+            || showStreak || showCalendar || celebrate != nil || confirming != nil || dayOffset != 0
     }
 
     // MARK: Page sections

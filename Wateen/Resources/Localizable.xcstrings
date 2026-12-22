@@ -33679,6 +33679,76 @@
           }
         }
       }
+    },
+    "Achievement unlocked": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "فتحت إنجاز جديد"
+          }
+        }
+      }
+    },
+    "See details": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "شوف التفاصيل"
+          }
+        }
+      }
+    },
+    "Next at %lld": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الجاي عند %lld"
+          }
+        }
+      }
+    },
+    "Bronze medal": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "وسام برونزي"
+          }
+        }
+      }
+    },
+    "Silver medal": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "وسام فضي"
+          }
+        }
+      }
+    },
+    "Gold medal": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "وسام ذهبي"
+          }
+        }
+      }
+    },
+    "Diamond medal": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "وسام ألماسي"
+          }
+        }
+      }
     }
   }
 }
