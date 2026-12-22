@@ -1,0 +1,86 @@
+"""Made-up band data for the Swift/Kotlin comparison. Nobody's real readings.
+
+10 days covering: usual nights, a short one, one with the band off, one from
+live heart rate only, one without beats, one with an hour of the band's "up"
+flag, lying awake in the morning, naps, workouts, and New York's clock change.
+"""
+import json, math, random, sys
+
+R = random.Random(20261222)
+DAYS = 10
+T0 = 1792886400            # 25 Oct 2026 00:00 UTC
+WAKE, STILL, SLEEP, UP = 0, 1, 2, 3
+
+
+def beats(bpm, seconds, t, hrv, breath):
+    """R-R intervals with breathing's rhythm in them."""
+    out, s = [], 0.0
+    while s < seconds:
+        rr = 60000 / bpm + hrv * math.sin(2 * math.pi * breath * (t + s) / 60) + R.gauss(0, hrv * 0.5)
+        if R.random() < 0.004: rr *= R.choice([0.6, 1.5])      # missed and extra beats
+        out.append(round(rr, 1)); s += rr / 1000
+    return out
+
+
+epochs = []
+for d in range(DAYS):
+    onset = 22.3 + R.uniform(-1, 1.6)
+    hours = {2: 4.2, 7: 5.6}.get(d, R.uniform(6.4, 8.6))
+    wake = onset + hours
+    base, hrv, breath = 52 + R.uniform(-3, 4), R.uniform(28, 55), R.uniform(13.5, 16.5)
+    nap = {1: (15.0, 1.4), 4: (16.2, 0.9), 8: (14.5, 2.2)}.get(d)
+    gym = {0: (18.0, 0.8, 145), 3: (17.5, 1.1, 128), 5: (19.0, 0.4, 160), 6: (20.5, 0.6, 118), 9: (17.0, 0.7, 150)}.get(d)
+    for k in range(2880):                                  # noon to noon
+        h = 12 + k / 120
+        t = T0 + d * 86400 + int(h * 3600)
+        if d == 3 and 26.0 < h < 27.2: continue            # band off in the night
+        if d == 6 and 15 < h < 17: continue
+        e = {"t": t, "bpm": 72 + 9 * math.sin(h) + R.gauss(0, 5), "rr": [], "movement": abs(R.gauss(0.09, 0.05)),
+             "steps": max(0, int(R.gauss(4, 12))), "temp": 32.5 + R.gauss(0, 0.3), "motion": R.choice([WAKE, WAKE, UP, STILL])}
+        asleep = onset <= h < wake or (nap and nap[0] <= h < sum(nap))
+        if asleep:
+            cycle = math.sin(2 * math.pi * (h - onset) / 1.55)
+            rem = cycle > 0.55 and h - onset > 1.2
+            awake = R.random() < 0.012
+            e["bpm"] = base + 3 * cycle + (R.gauss(4, 3.2) if rem else R.gauss(0, 0.8)) + (16 if awake else 0)
+            e["movement"] = 0.12 if awake else abs(R.gauss(0.006, 0.003))
+            e["motion"] = UP if awake else R.choice([SLEEP, SLEEP, STILL])
+            e["steps"] = 0
+            e["temp"] = 34.4 + 0.05 * d + R.gauss(0, 0.1)
+            e["rr"] = beats(e["bpm"], 30, t, hrv * (0.7 if rem else 1.1 - 0.3 * cycle), breath)
+            if d == 8 and 25 < h < 26: e["motion"] = UP    # the band's "up" flag in real sleep
+        elif wake <= h < wake + 0.9 and d in (1, 7):       # lying awake, then a few still minutes
+            late = h > wake + 0.75
+            e.update(bpm=base + (1 if late else 15) + R.gauss(0, 1), movement=0.01, steps=0, motion=STILL if late else WAKE)
+        elif gym and gym[0] <= h < gym[0] + gym[1]:
+            e.update(bpm=gym[2] + 14 * math.sin(h * 40) + R.gauss(0, 4), steps=int(R.gauss(60, 20)), movement=0.6)
+        elif 12 < h < 21 and k % 6 < 4:
+            e["rr"] = beats(e["bpm"], 30, t, hrv * 0.5, breath)
+        if d == 4: e["motion"] = e["movement"] = None; e["temp"] = None; e["steps"] = 0   # live heart rate only
+        if d == 7: e["rr"] = []
+        if R.random() < 0.01: e["bpm"] = None
+        e["peak"] = None if e["bpm"] is None or d == 9 else e["bpm"] + R.uniform(0, 6)
+        epochs.append(e)
+
+# One second at a time: a counter that wraps, a band restart, and a gap.
+records, steps, t = [], 65300, T0
+for s in range(5400):
+    if 2000 < s < 2600: continue
+    if s == 4000: steps = 12
+    if s % 7 == 0: steps = (steps + R.randint(0, 22)) % 65536
+    records.append({"t": t + s + R.choice([0, 0.25]), "bpm": None if s % 97 == 0 else 80 + R.randint(-9, 30),
+                    "rr": [R.randint(500, 900) for _ in range(R.randint(0, 2))], "steps": None if s % 11 == 3 else steps,
+                    "temp": 31 + R.random() if s % 5 == 0 else None, "motion": R.choices([0, 1, 2, 3], [9, 3, 1, 1])[0] if s % 3 else None,
+                    "accel": R.random() / 5})
+
+whoop = []
+for d in range(24):
+    asleep, need = R.uniform(280, 520), R.uniform(460, 560)
+    whoop.append({"cycleStart": T0 + d * 86400 + 80000, "recovery": R.uniform(20, 95), "restingHR": R.uniform(50, 60), "hrv": R.uniform(35, 80),
+                  "strain": R.uniform(5, 17), "sleepOnset": T0 + d * 86400 + 80600, "wakeOnset": T0 + d * 86400 + 80600 + asleep * 63,
+                  "asleepMin": asleep, "sleepNeedMin": need, "sleepDebtMin": R.uniform(0, 90), "efficiency": R.uniform(80, 97),
+                  "respiratoryRate": None if d == 9 else R.uniform(13, 17), "sleepPerformance": min(100, asleep / need * 95), "sleepConsistency": R.uniform(40, 90)})
+strain = [{"trimp": x, "whoop": 4.0 * math.log(1 + x / 8) + R.gauss(0, 0.3)} for x in [3, 8, 14, 22, 40, 75, 120, 180, 240, 330]]
+
+json.dump({"restingHR": 53.0, "age": 34, "weightKg": 78.0, "heightCm": 179.0, "days": DAYS, "t0": T0, "epochs": epochs, "records": records,
+           "whoop": whoop, "whoopNaps": [{"onset": T0 + 5 * 86400 + 50000, "asleepMin": 61.0}], "strain": strain}, open(sys.argv[1], "w"))

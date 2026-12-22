@@ -1,8 +1,10 @@
 # Wateen for Android: audit and plan
 
-22 Dec 2026. Phases A (research) and B (plan) of Mazen's Android brief. **Nothing is built yet: Phase C, his approval, comes next.**
+22 Dec 2026. Phases A (research) and B (plan) of Mazen's Android brief. Approved by Mazen on 22 Dec 2026, with weather left out and an Android phone available for testing.
 
 How sure: **[code]** read in the source, **[run]** run here, **[web]** from official or news pages, **[open]** still to be proven.
+
+**Look (Mazen, 22 Dec 2026): "The android app need to look exactly the same as th iOS one."** Same screens, order, colours, bundled fonts, sizes, rings, charts and motion. No Material styling. Each screen is finished only after its picture is compared side by side with the iPhone's, in English and Arabic, light and dark. Only what Android itself controls differs: the back gesture, permission windows, status bar and keyboard.
 
 ## 1. What exists today
 
@@ -132,13 +134,13 @@ Matching the iPhone doesn't prove accuracy: Wateen has been compared with WHOOP 
 | Bluetooth logic | Replayed made-up sessions: drop, restart, half-finished sync |
 | Database | Every upgrade tested from each older version |
 | Screens | Pictures in English and Arabic, light and dark, small and large phones, large text |
-| Real phone | One full week with the band. Needs a volunteer or Mazen |
+| Real phone | One full week with the band, on Mazen's Android phone |
 
 Android builds run on GitHub's Linux machines. This cloud session can't reach Google's Android downloads at the moment, so app builds happen on GitHub.
 
 ## 9. Risks
 
-1. **No real Android test phone confirmed.** Without one, Bluetooth and battery can't be called finished.
+1. **Real phone testing** depends on Mazen's Android phone; its model and Android version are still to be noted.
 2. **WHOOP's firmware** can block the unofficial history at any time.
 3. **Legal:** the look follows WHOOP's app. A second platform increases exposure. Needs a lawyer.
 4. **Installing outside Google Play:** Google's developer verification started in four countries in September 2026 and is due worldwide in 2027 [web].
@@ -168,6 +170,11 @@ The band proof moves up because everything else depends on it.
 
 - **Personal, exact:** `WATEEN`, folder `wateen-android/`. The old `android/` folder stays until Mazen agrees to remove it.
 - **Open source, cleaned:** `WATEEN-OPEN-SOURCE-`, folder `wateen-android/`, updated after each finished phase. No WHOOP pictures or videos, signing keys, personal details or real readings. Apache 2.0.
+
+## Progress
+
+- **Phase 3, part 1:** heart signals, sleep, naps, need, recovery, strain, activities, stress, calories, cycle and tuning are ported to `wateen-android/shared`. `parity/run.sh` runs the same 10 made-up days through both cores in two time zones; the `Android core` check on GitHub compares every result whenever either side changes.
+- **Next:** band messages, then food, caffeine, Hijri and Ramadan, Wateen Age, backup.
 
 ## Sources
 
