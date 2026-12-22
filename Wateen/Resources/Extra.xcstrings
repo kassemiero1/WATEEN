@@ -491,6 +491,126 @@
           }
         }
       }
+    },
+    "Height and weight": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الطول والوزن"
+          }
+        }
+      }
+    },
+    "Filled in on the next page": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "نعبّيها لك في الصفحة الجاية"
+          }
+        }
+      }
+    },
+    "From Health": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "من Health"
+          }
+        }
+      }
+    },
+    "To Health": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "إلى Health"
+          }
+        }
+      }
+    },
+    "Water and caffeine": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الموية والكافيين"
+          }
+        }
+      }
+    },
+    "As you log them": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أول ما تسجّلها"
+          }
+        }
+      }
+    },
+    "Calories and macros": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "السعرات والبروتين والكارب والدهون"
+          }
+        }
+      }
+    },
+    "cm": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "سم"
+          }
+        }
+      }
+    },
+    "Nights": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الليالي"
+          }
+        }
+      }
+    },
+    "Your band is set up.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "سوارك جاهز."
+          }
+        }
+      }
+    },
+    "Sitting": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "جالس"
+          }
+        }
+      }
+    },
+    "Provider": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "المزوّد"
+          }
+        }
+      }
     }
   }
 }
