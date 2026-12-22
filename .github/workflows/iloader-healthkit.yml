@@ -1,0 +1,67 @@
+name: Build iLoader with HealthKit
+
+# Builds iLoader 2.4.2 for Intel Macs with a small patch to its signing
+# library (isideload 0.5.2): when an app asks for Apple Health, the patch
+# switches the HealthKit capability on for that app's App ID, so the
+# provisioning profile (and therefore the signed app) includes HealthKit.
+# Stock iLoader only switches on App Groups. See tools/iloader-healthkit/.
+
+on:
+  push:
+    branches: [claude/project-thread-7begvo]
+    paths:
+      - .github/workflows/iloader-healthkit.yml
+      - tools/iloader-healthkit/**
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Get iLoader 2.4.2 source
+        run: git clone --depth 1 --branch v2.4.2 https://github.com/nab138/iloader "$RUNNER_TEMP/iloader"
+
+      - name: Get and patch isideload 0.5.2
+        run: |
+          mkdir -p "$RUNNER_TEMP/crate"
+          curl -sSfL https://crates.io/api/v1/crates/isideload/0.5.2/download | tar xz -C "$RUNNER_TEMP/crate"
+          python3 -I tools/iloader-healthkit/patch_isideload.py "$RUNNER_TEMP/crate/isideload-0.5.2"
+          cd "$RUNNER_TEMP/iloader/src-tauri"
+          printf '\n[patch.crates-io]\nisideload = { path = "%s" }\n' "$RUNNER_TEMP/crate/isideload-0.5.2" >> Cargo.toml
+          # Distinct name so it can sit next to the stock iLoader.
+          python3 -I - <<'PY'
+          import json
+          p = "tauri.conf.json"
+          c = json.load(open(p))
+          c["productName"] = "iloader-health"
+          json.dump(c, open(p, "w"), indent=2)
+          PY
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: x86_64-apple-darwin
+
+      - uses: oven-sh/setup-bun@v2
+
+      - name: Build for Intel Mac
+        working-directory: ${{ runner.temp }}/iloader
+        run: |
+          bun i --frozen-lockfile
+          bun run tauri build --target x86_64-apple-darwin --bundles dmg --config src-tauri/ci.conf.json
+          DMG=$(find src-tauri/target/x86_64-apple-darwin/release/bundle -name "*.dmg" -print -quit)
+          cp "$DMG" "$GITHUB_WORKSPACE/iloader-health-intel.dmg"
+
+      - name: Publish to release "iloader-health"
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete iloader-health --yes --cleanup-tag || true
+          gh release create iloader-health iloader-health-intel.dmg \
+            --prerelease --target "$GITHUB_SHA" \
+            --title "iLoader 2.4.2 with HealthKit (Intel Mac)" \
+            --notes "Stock iLoader 2.4.2 plus a patch that switches on HealthKit for apps that use Apple Health. Built from tools/iloader-healthkit."

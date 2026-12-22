@@ -1,0 +1,61 @@
+name: Build SideStore with HealthKit
+
+# Builds SideStore (develop) with a small patch to its signing library
+# (SideSign) so it switches on the HealthKit feature for apps that carry the
+# HealthKit entitlement, also on free accounts. Stock SideStore drops it.
+# See tools/sidestore-healthkit/.
+
+on:
+  push:
+    branches: [claude/project-thread-7begvo]
+    paths:
+      - .github/workflows/sidestore-healthkit.yml
+      - tools/sidestore-healthkit/**
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: macos-26
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Get SideStore source
+        run: |
+          git clone --depth 1 --branch develop --recurse-submodules --shallow-submodules \
+            https://github.com/SideStore/SideStore "$RUNNER_TEMP/SideStore"
+          cd "$RUNNER_TEMP/SideStore" && git log -1 --format='SideStore %h %cd'
+
+      - name: Patch SideSign
+        run: python3 -I tools/sidestore-healthkit/patch_sidesign.py "$RUNNER_TEMP/SideStore/Dependencies/SideSign"
+
+      - name: Pick Xcode
+        run: |
+          ls -d /Applications/Xcode*.app || true
+          X=$(ls -d /Applications/Xcode_27.2*.app 2>/dev/null | head -1)
+          [ -z "$X" ] && X=$(ls -d /Applications/Xcode_27*.app 2>/dev/null | sort -V | tail -1)
+          [ -z "$X" ] && X=$(ls -d /Applications/Xcode_*.app | sort -V | tail -1)
+          echo "Using $X"; sudo xcode-select -s "$X"; xcodebuild -version
+
+      - name: Build
+        working-directory: ${{ runner.temp }}/SideStore
+        run: |
+          brew install ldid xcbeautify
+          set -o pipefail
+          make -B build 2>&1 | tail -n 400 | xcbeautify --renderer github-actions || make -B build 2>&1 | tail -n 200
+          make fakesign
+          make ipa
+          cp SideStore.ipa "$GITHUB_WORKSPACE/SideStore-health.ipa"
+
+      - name: Publish to release "sidestore-health"
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete sidestore-health --yes --cleanup-tag || true
+          gh release create sidestore-health SideStore-health.ipa \
+            --prerelease --target "$GITHUB_SHA" \
+            --title "SideStore with HealthKit" \
+            --notes "SideStore (develop) plus a patch so it keeps Apple Health for apps that use it, on free accounts. Built from tools/sidestore-healthkit."
