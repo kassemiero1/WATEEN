@@ -1,101 +1,237 @@
 import SwiftUI
 
-/// Full-screen intro for a feature: Wateen's own artwork fills the screen edge to
-/// edge, with the words and one large button over its dark lower part.
-/// The artwork is drawn by Tools/intro-art (nothing in it comes from anyone else).
+/// A feature's introduction, laid out like WHOOP's Healthspan one (Mazen's recording,
+/// 23 Dec 2026): one big moving picture, a few words, and a round arrow whose ring fills
+/// page by page. Pages slide sideways and follow the finger.
 struct IntroView: View {
     let set: IntroSet
     /// Set when the intro lies over a screen instead of being presented.
     var done: (() -> Void)?
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var index = 0
+    @State private var drag: CGFloat = 0
+
+    /// Which way the next page lies.
+    private var side: CGFloat { AppLanguage.isArabic ? -1 : 1 }
 
     var body: some View {
         let cards = set.cards
-        let card = cards[index]
         let last = index == cards.count - 1
-        let label = last ? set.lastLabel : index == 0 ? IntroSet.getStarted : IntroSet.next
-        ZStack {
-            Color.black
-                .overlay(alignment: .top) {
-                    Image(decorative: card.image).resizable().scaledToFill()
-                        .id(card.image).transition(.opacity)
-                }
-                .overlay(LinearGradient(stops: [.init(color: .clear, location: 0.45), .init(color: .black.opacity(0.75), location: 0.8), .init(color: .black, location: 1)],
-                                        startPoint: .top, endPoint: .bottom))
-                .clipped()
-                .ignoresSafeArea()
-                .accessibilityHidden(true)
-
-            VStack(alignment: .leading, spacing: 0) {
-                progress(cards.count)
-                Button(action: close) {
-                    Image(systemName: "xmark")
-                        .font(.w(17, .semibold)).foregroundStyle(.white)
-                        .frame(width: 44, height: 44)
-                        .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-                .padding(.leading, -12).padding(.top, 6)
-                .accessibilityLabel(tr("Close"))
-                Spacer(minLength: 12)
-                VStack(alignment: .leading, spacing: 12) {
-                    if let tag = card.tag { Text(tr(tag)).trackedCaps(12, color: .white.opacity(0.7)) }
-                    Text(tr(card.title)).font(.w(32, .bold)).foregroundStyle(.white)
-                        .minimumScaleFactor(0.7)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .accessibilityAddTraits(.isHeader)
-                    if let body = card.body {
-                        Text(tr(body)).font(.w(17)).foregroundStyle(.white.opacity(0.78)).lineSpacing(3)
-                            .fixedSize(horizontal: false, vertical: true)
+        VStack(spacing: 0) {
+            top
+            GeometryReader { g in
+                ZStack {
+                    ForEach(cards.indices, id: \.self) { i in
+                        // The pages either side are ready before they slide in.
+                        if abs(i - index) <= 1 {
+                            IntroPage(card: cards[i], colors: set.colors, current: i == index)
+                                .frame(width: g.size.width, height: g.size.height)
+                                .offset(x: CGFloat(i - index) * g.size.width * side + drag)
+                                .accessibilityHidden(i != index)
+                        }
                     }
                 }
-                .id(index)
-                .transition(.opacity)
-                HStack(spacing: 12) {
-                    if index > 0 { backButton }
-                    Button { if last { close() } else { go(1) } } label: {
-                        Text(tr(label)).font(.w(17, .semibold)).foregroundStyle(.black)
-                            .frame(maxWidth: .infinity).frame(height: 56)
-                            .background(.white, in: Capsule())
-                    }
-                    .buttonStyle(.plain)
-                }
-                .padding(.top, 28)
+                .frame(width: g.size.width, height: g.size.height)
+                .contentShape(Rectangle())
+                .gesture(swipe(width: g.size.width, count: cards.count))
             }
-            .padding(.horizontal, 24).padding(.top, 10).padding(.bottom, 12)
+            bottom(cards.count, last: last)
         }
+        .background { background }
+        .clipped()
         .environment(\.colorScheme, .dark)
-        .contentShape(Rectangle())
-        .gesture(DragGesture(minimumDistance: 30).onEnded { v in
-            guard abs(v.translation.width) > abs(v.translation.height) else { return }
-            let forward = AppLanguage.isArabic ? v.translation.width > 0 : v.translation.width < 0
-            if forward, !last { go(1) } else if !forward, index > 0 { go(-1) }
-        })
+        .sensoryFeedback(.selection, trigger: index)
     }
 
-    private func go(_ step: Int) { withAnimation(.easeInOut(duration: 0.3)) { index += step } }
-    private func close() { if let done { done() } else { dismiss() } }
-
-    /// One thin bar per card along the top, filled up to this one.
-    private func progress(_ count: Int) -> some View {
-        HStack(spacing: 5) {
-            ForEach(0..<count, id: \.self) { i in
-                Capsule().fill(.white.opacity(i <= index ? 0.95 : 0.25)).frame(height: 3)
-            }
+    private var background: some View {
+        ZStack {
+            LinearGradient(colors: [Color(hex: 0x20272C), Color(hex: 0x12171A), Color(hex: 0x0B0E10)], startPoint: .top, endPoint: .bottom)
+            RadialGradient(colors: [Color(hex: UInt32(set.colors.0)).opacity(0.16), .clear], center: UnitPoint(x: 0.5, y: 0.36), startRadius: 0, endRadius: 330)
         }
-        .accessibilityHidden(true)
+        .ignoresSafeArea()
     }
 
-    private var backButton: some View {
-        Button { go(-1) } label: {
-            Image(systemName: "chevron.backward").font(.w(18, .bold)).foregroundStyle(.white)
-                .flipsForRightToLeftLayoutDirection(true)
-                .frame(width: 56, height: 56)
-                .background(.white.opacity(0.16), in: Circle())
+    private var top: some View {
+        HStack {
+            Button { if index == 0 { close() } else { go(-1) } } label: {
+                Image(systemName: index == 0 ? "xmark" : "chevron.backward")
+                    .font(.w(18, .semibold)).foregroundStyle(.white)
+                    .frame(width: 48, height: 48).contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(tr(index == 0 ? "Close" : "Back"))
+            Spacer()
+            Button(action: close) {
+                Text(tr("Skip")).homeCaps(13, color: .white.opacity(0.75)).frame(minWidth: 48, minHeight: 48).contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+        }
+        .padding(.horizontal, 12).padding(.top, 4)
+    }
+
+    private func bottom(_ count: Int, last: Bool) -> some View {
+        let label = last ? set.lastLabel : index == 0 ? IntroSet.getStarted : IntroSet.next
+        return Button { if last { close() } else { go(1) } } label: {
+            HStack(spacing: 16) {
+                Spacer(minLength: 0)
+                Text(tr(label)).homeCaps(14, color: .white)
+                ZStack {
+                    let warm = AngularGradient(colors: [Color(hex: 0xC23BE0), Color(hex: 0xFF8FA0)], center: .center, startAngle: .degrees(-90), endAngle: .degrees(270))
+                    Circle().stroke(.white.opacity(0.16), lineWidth: 3)
+                    Circle().trim(from: 0, to: CGFloat(index + 1) / CGFloat(count))
+                        .stroke(warm, style: StrokeStyle(lineWidth: 3, lineCap: .round)).rotationEffect(.degrees(-90))
+                    Circle().fill(LinearGradient(colors: [Color(hex: 0xFF8FA0), Color(hex: 0xC23BE0)], startPoint: .topLeading, endPoint: .bottomTrailing))
+                        .opacity(index == 0 ? 1 : 0)
+                    Circle().fill(Color(hex: 0x19EC8A)).opacity(last ? 1 : 0)
+                    Image(systemName: last ? "checkmark" : "arrow.forward").font(.w(21, .semibold))
+                        .foregroundStyle(last ? .black : .white).contentTransition(.symbolEffect(.replace))
+                }
+                .frame(width: 62, height: 62)
+            }
+            .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .accessibilityLabel(tr("Back"))
+        .accessibilityLabel(tr(label))
+        .padding(.horizontal, 24).padding(.top, 8).padding(.bottom, 14)
+    }
+
+    private func swipe(width: CGFloat, count: Int) -> some Gesture {
+        DragGesture(minimumDistance: 12)
+            .onChanged { v in
+                guard abs(v.translation.width) > abs(v.translation.height) || drag != 0 else { return }
+                let x = v.translation.width, next = x * side < 0
+                // Nothing further that way: it gives a little and springs back.
+                let stuck = next ? index == count - 1 : index == 0
+                drag = stuck ? x * 0.25 : x
+            }
+            .onEnded { v in
+                let x = v.translation.width, flung = v.predictedEndTranslation.width
+                let far = drag != 0 && (abs(x) > width * 0.3 || abs(flung) > width * 0.55) && x * flung > 0
+                let step = x * side < 0 ? 1 : -1
+                if far, index + step >= 0, index + step < count { go(step) } else { withAnimation(.spring(duration: 0.35)) { drag = 0 } }
+            }
+    }
+
+    private func go(_ step: Int) {
+        withAnimation(reduceMotion ? .easeOut(duration: 0.15) : .spring(duration: 0.45, bounce: 0.05)) { index += step; drag = 0 }
+    }
+    private func close() { if let done { done() } else { dismiss() } }
+}
+
+private struct IntroPage: View {
+    let card: IntroCard
+    let colors: (Int, Int)
+    let current: Bool
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            GeometryReader { g in
+                let side = min(g.size.width - 24, g.size.height, 400)
+                art(side).frame(width: g.size.width, height: g.size.height)
+            }
+            .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 10) {
+                Text(tr(card.title)).font(.w(card.body == nil ? 24 : 26, .semibold)).foregroundStyle(.white)
+                    .minimumScaleFactor(0.7).fixedSize(horizontal: false, vertical: true)
+                    .accessibilityAddTraits(.isHeader)
+                if let body = card.body {
+                    Text(tr(body)).font(.w(16)).foregroundStyle(.white.opacity(0.7)).lineSpacing(3)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+            // One height for all pages, so the words don't jump as they slide.
+            .frame(maxWidth: .infinity, minHeight: 142, alignment: .topLeading)
+            .padding(.horizontal, 24).padding(.top, 12)
+        }
+    }
+
+    @ViewBuilder private func art(_ side: CGFloat) -> some View {
+        switch card.art {
+        case .scene(let id): LiveScene(id: id, colors: colors, running: current).frame(width: side, height: side)
+        case .orb(let look, let scale):
+            VStack(spacing: 26) {
+                AgeOrb(size: min(300, side * 0.82), look: look, pace: pace(scale), interactive: true)
+                switch scale {
+                case .none: EmptyView()
+                case .gap(let v): GapLine(place: v)
+                case .pace(let v): PaceLine(pace: v)
+                }
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+        }
+    }
+    private func pace(_ s: IntroCard.Scale) -> Double { if case .pace(let v) = s { v } else { 1.1 } }
+}
+
+/// Plays one scene from the moment its page arrives.
+private struct LiveScene: View {
+    let id: String
+    let colors: (Int, Int)
+    let running: Bool
+    @State private var began: Date?
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    private var still: Bool {
+        #if DEBUG
+        if UITestHook.screen != nil { return true }   // screenshots wait for the page to settle
+        #endif
+        return reduceMotion
+    }
+
+    var body: some View {
+        TimelineView(.animation(paused: still || !running)) { line in
+            let t = still ? 2.6 : began.map { max(0, line.date.timeIntervalSince($0)) } ?? 0
+            Canvas { c, size in
+                IntroScenes.draw(id, Pen(c, size), t, still ? 1 : min(1, t / 1.1), colors.0, colors.1)
+            }
+        }
+        // The scenes read left to right in both languages, as the app's charts do.
+        .environment(\.layoutDirection, .leftToRight)
+        .onAppear { if running, began == nil { began = .now } }
+        .onChange(of: running) { _, on in if on, began == nil { began = .now } }
+    }
+}
+
+/// Green to orange: younger, on track, older.
+private struct GapLine: View {
+    let place: Double
+    var body: some View {
+        VStack(spacing: 10) {
+            GeometryReader { g in
+                Capsule().fill(LinearGradient(colors: [Color(hex: 0x19EC8A), Color(hex: 0x4AA8FF), Color(hex: 0xFFDE4A), Color(hex: 0xFF9250)], startPoint: .leading, endPoint: .trailing))
+                    .frame(height: 5).position(x: g.size.width / 2, y: 9)
+                Circle().fill(.white).frame(width: 18, height: 18).overlay(Circle().stroke(.black.opacity(0.35), lineWidth: 1))
+                    .position(x: g.size.width * place, y: 9)
+            }
+            .frame(height: 18)
+            HStack { Text(tr("Younger")); Spacer(); Text(tr("Older")) }.font(.w(13, .medium)).foregroundStyle(.white.opacity(0.6))
+        }
+        .frame(width: 260)
+        .environment(\.layoutDirection, .leftToRight)
+    }
+}
+
+/// The Pace of Aging ticks, with this page's pace lit.
+private struct PaceLine: View {
+    let pace: Double
+    var body: some View {
+        VStack(spacing: 8) {
+            Canvas { c, size in
+                let at = Int(((pace + 1) * 10).rounded())
+                for i in 0...40 {
+                    let near = abs(i - at)
+                    let h: CGFloat = near == 0 ? 30 : near == 1 ? 24 : near == 2 ? 20 : 16
+                    let x = 2 + (size.width - 4) * CGFloat(i) / 40
+                    c.fill(Path(roundedRect: CGRect(x: x - 1.2, y: (size.height - h) / 2, width: 2.4, height: h), cornerRadius: 1.2),
+                           with: .color(.white.opacity(near == 0 ? 1 : near < 3 ? 0.6 : 0.25)))
+                }
+            }
+            .frame(height: 32)
+            Text(verbatim: Fmt.decimal(pace, 1) + "x").font(.wNum(20, .bold)).foregroundStyle(.white)
+        }
+        .frame(width: 260)
+        .environment(\.layoutDirection, .leftToRight)
     }
 }
 
@@ -145,3 +281,31 @@ struct IntroReplayButton: View {
             .fullScreenCover(isPresented: $show) { IntroView(set: set) }
     }
 }
+
+#if DEBUG
+/// Every card's picture and words, for the screenshot check.
+struct IntroGallery: View {
+    var body: some View {
+        ScrollView {
+            LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 18) {
+                ForEach(IntroSet.allCases) { set in
+                    ForEach(set.cards.indices, id: \.self) { i in
+                        let card = set.cards[i]
+                        VStack(alignment: .leading, spacing: 4) {
+                            switch card.art {
+                            case .scene(let id): LiveScene(id: id, colors: set.colors, running: true).frame(height: 165)
+                            case .orb(let look, _): AgeOrb(size: 150, look: look).frame(maxWidth: .infinity, minHeight: 165)
+                            }
+                            Text(tr(card.title)).font(.w(13, .semibold)).foregroundStyle(.white)
+                            if let body = card.body { Text(tr(body)).font(.w(11)).foregroundStyle(.white.opacity(0.7)) }
+                        }
+                    }
+                }
+            }
+            .padding(14)
+        }
+        .background(Color(hex: 0x12171A).ignoresSafeArea())
+        .environment(\.colorScheme, .dark)
+    }
+}
+#endif

@@ -72,6 +72,15 @@ func isStrength(_ name: String) -> Bool {
     return strengthWords.contains { n.contains($0) }
 }
 
+/// Wateen Age as it stood at the end of one week.
+struct AgeWeek: Identifiable, Sendable {
+    let end: Date
+    let age: WateenAgeResult
+    /// The last 30 days' averages at that point.
+    let recent: HealthspanAverages
+    var id: Date { end }
+}
+
 @MainActor
 final class HealthspanModel: ObservableObject {
     static let shared = HealthspanModel()
@@ -80,6 +89,9 @@ final class HealthspanModel: ObservableObject {
     @Published private(set) var vo2: VO2Estimate?
     @Published private(set) var averages: HealthspanAverages?
     @Published private(set) var days: [HealthspanDay] = []
+    /// This week and the ones before it, newest first: the same sum as `age`, worked out as
+    /// it stood on the last day of each week. Nothing extra is stored.
+    @Published private(set) var weeks: [AgeWeek] = []
     @Published private(set) var loading = false
     private var lastRun: Date?
 
@@ -92,13 +104,20 @@ final class HealthspanModel: ObservableObject {
         if !force, let l = lastRun, Date.now.timeIntervalSince(l) < 600 { return }
         loading = true
         let p = profile, refs = HealthspanSettings.refs
-        let out = await Task.detached(priority: .utility) { () -> ([HealthspanDay], WateenAgeResult?, VO2Estimate?, HealthspanAverages) in
+        let out = await Task.detached(priority: .utility) { () -> ([HealthspanDay], WateenAgeResult?, VO2Estimate?, HealthspanAverages, [AgeWeek]) in
             let d = HealthspanBuilder.build(profile: p)
             let r = WateenAge.compute(days: d, profile: p, asOf: .now, refs: refs, calendar: Fmt.calendar)
             let a = WateenAge.averages(d, asOf: .now, window: 180, profile: p, vo2: r.vo2, calendar: Fmt.calendar)
-            return (d, r.age, r.vo2, a)
+            var weeks: [AgeWeek] = []
+            for back in 0..<9 {
+                let end = back == 0 ? Date.now : Fmt.calendar.date(byAdding: .day, value: -7 * back, to: .now) ?? .now
+                let then = back == 0 ? r : WateenAge.compute(days: d, profile: p, asOf: end, refs: refs.filter { $0.date <= end }, calendar: Fmt.calendar)
+                guard let age = then.age else { break }
+                weeks.append(AgeWeek(end: end, age: age, recent: WateenAge.averages(d, asOf: end, window: 30, profile: p, vo2: then.vo2, calendar: Fmt.calendar)))
+            }
+            return (d, r.age, r.vo2, a, weeks)
         }.value
-        days = out.0; age = out.1; vo2 = out.2; averages = out.3
+        days = out.0; age = out.1; vo2 = out.2; averages = out.3; weeks = out.4
         // Keep today's estimate so VO₂ max has a trend (demo numbers aren't kept).
         if let v = out.2?.value, !DemoMode.isOn { VO2History.record(v) }
         loading = false; lastRun = .now

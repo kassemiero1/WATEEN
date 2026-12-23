@@ -11,6 +11,7 @@ struct ProfileView: View {
     @ObservedObject private var age = HealthspanModel.shared
     @AppStorage(SettingsKey.name) private var name = ""
     @AppStorage(HiddenMetrics.ageKey) private var hideAge = false
+    @AppStorage(AgeReveal.key) private var ageRevealed = false
 
     var body: some View {
         ScrollView {
@@ -62,8 +63,9 @@ struct ProfileView: View {
                     if !hideAge {
                         NavigationLink { WateenAgeDetailView() } label: {
                             bigCard {
-                                AgeOrb(size: 60)
+                                AgeOrb(size: 60, look: age.age.map { ageRevealed ? OrbLook.of(gap: $0.gap) : .hidden } ?? .locked)
                             } title: { tr("Wateen Age") } detail: {
+                                if age.age != nil, !ageRevealed { return tr("Ready to view") }
                                 if let r = age.age { return tr("%@ years", Fmt.decimal(r.age)) }
                                 return tr("%lld more days to unlock your personal Wateen Age.", max(0, WateenAge.minDays - age.dataDays))
                             }

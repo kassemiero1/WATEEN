@@ -27,64 +27,6 @@ enum HealthRoute: Hashable {
     }
 }
 
-/// Wateen Age's orb: a grey sphere with a purple rim and specks (WHOOP's Healthspan orb).
-/// Wateen Age's sphere, after WHOOP's Healthspan orb (Mazen's screenshots, 13 Dec 2026):
-/// a lit, slightly uneven sphere with speckles over its face, dark on its far side and
-/// fading into the page at its edge, with no hard outline. It melts into the
-/// background rather than sitting on it.
-struct AgeOrb: View {
-    var size: CGFloat = 200
-    @Environment(\.colorScheme) private var scheme
-
-    var body: some View {
-        let dark = scheme == .dark
-        Canvas { c, sz in
-            let w = sz.width, r = w / 2
-            let center = CGPoint(x: r, y: r)
-            // Light from the upper left: bright lavender to deep plum, then into the page.
-            let body = Path(ellipseIn: CGRect(origin: .zero, size: sz).insetBy(dx: w * 0.02, dy: w * 0.02))
-            c.fill(body, with: .radialGradient(
-                Gradient(stops: [
-                    .init(color: Color(hex: dark ? 0xE7B8FF : 0xD9A2F5), location: 0),
-                    .init(color: Color(hex: dark ? 0xA45BD8 : 0xB46FE0), location: 0.28),
-                    .init(color: Color(hex: dark ? 0x5B2A86 : 0x8F52C2), location: 0.62),
-                    .init(color: Color(hex: dark ? 0x26143A : 0xC9B3DC).opacity(dark ? 0.9 : 0.8), location: 0.86),
-                    .init(color: Color(hex: dark ? 0x120A1C : 0xEEE6F5).opacity(0), location: 1),
-                ]),
-                center: CGPoint(x: w * 0.38, y: w * 0.34), startRadius: 0, endRadius: w * 0.72))
-            // Speckles on the sphere: denser and brighter where the light falls.
-            for i in 0..<340 {
-                let a = Double(i) * 2.399963
-                let d = sqrt(Double(i) / 340)
-                // Project onto a sphere so speckles crowd towards the rim.
-                let rr = sin(d * .pi / 2) * Double(r) * 0.9
-                var p = CGPoint(x: Double(center.x) + rr * cos(a), y: Double(center.y) + rr * sin(a))
-                // A little unevenness, so it isn't a perfect disc.
-                p.x += CGFloat(sin(Double(i) * 1.7)) * w * 0.006
-                let lx = (Double(p.x) / Double(w) - 0.38), ly = (Double(p.y) / Double(w) - 0.34)
-                let light = max(0, 1 - sqrt(lx * lx + ly * ly) * 1.5)
-                let dot = CGFloat(0.8 + Double(i % 5) * 0.35) * w / 200
-                let alpha = (0.15 + light * 0.75) * (1 - d * 0.55)
-                c.fill(Path(ellipseIn: CGRect(x: p.x - dot / 2, y: p.y - dot / 2, width: dot, height: dot)),
-                       with: .color(Color(hex: light > 0.45 ? 0xFFF1FF : 0xE29BFF).opacity(alpha)))
-            }
-            // A soft rim light on the lower right, as on a lit sphere.
-            c.fill(body, with: .radialGradient(
-                Gradient(colors: [Color(hex: 0xF06BD0).opacity(0), Color(hex: 0xF06BD0).opacity(dark ? 0.22 : 0.12), Color(hex: 0xF06BD0).opacity(0)]),
-                center: CGPoint(x: w * 0.64, y: w * 0.7), startRadius: w * 0.18, endRadius: w * 0.5))
-        }
-        .frame(width: size, height: size)
-        // The edge dissolves into the glow behind it instead of ending in a line.
-        .mask(RadialGradient(stops: [.init(color: .black, location: 0.78), .init(color: .black.opacity(0), location: 1)],
-                             center: .center, startRadius: 0, endRadius: size / 2))
-        .background {
-            Circle().fill(Color(hex: dark ? 0x9B4DDB : 0xC489EE).opacity(dark ? 0.35 : 0.28))
-                .frame(width: size * 1.25, height: size * 1.25).blur(radius: size * 0.18)
-        }
-        .accessibilityHidden(true)
-    }
-}
-
 /// The purple light behind Health's header and the Wateen Age card (WHOOP's Healthspan).
 struct HealthGlow: View {
     @Environment(\.colorScheme) private var scheme
@@ -104,6 +46,7 @@ struct HealthView: View {
     @AppStorage(SettingsKey.featureCycle) private var cycle = false
     @AppStorage(SettingsKey.sex) private var sex: Sex = .unset
     @AppStorage(HiddenMetrics.ageKey) private var hideAge = false
+    @AppStorage(AgeReveal.key) private var ageRevealed = false
     @ObservedObject private var insights = BandInsights.shared
     @State private var calibrationNights = 21
     @State private var vitals: [Vital] = []
@@ -120,46 +63,51 @@ struct HealthView: View {
         return "Your recovery score needs a few nights with the band to learn your baseline HRV and resting heart rate."
     }
 
-    /// Unlock card, or Wateen Age once it's worked out (WHOOP-085).
+    /// WHOOP's Health tab: the orb with your age in it, then Pace of Aging and the way in.
+    /// Purple with a countdown until there's enough data; grey until you've opened it once.
     private var ageHero: some View {
-        NavigationLink { WateenAgeDetailView() } label: {
-            VStack(alignment: .leading, spacing: 16) {
-                AgeOrb(size: 190).frame(maxWidth: .infinity).padding(.top, 6)
-                if let r = age.age {
-                    Text("Wateen Age").homeCaps(15)
-                    HStack(alignment: .firstTextBaseline, spacing: 6) {
-                        Text(Fmt.decimal(r.age)).font(.wNum(40, .bold)).monospacedDigit().foregroundStyle(.wText)
-                        Text(tr("years")).font(.w(17)).foregroundStyle(.wText2)
-                    }
-                    Text(tr(r.gap <= 0 ? "%@ years younger than your age" : "%@ years older than your age", Fmt.decimal(abs(r.gap))))
-                        .font(.w(16)).foregroundStyle(.wText2)
-                } else {
-                    Text("Unlock Wateen Age").homeCaps(15)
-                    Text(tr("%lld more days to unlock your Wateen Age.", max(0, WateenAge.minDays - age.dataDays)))
-                        .font(.w(15)).foregroundStyle(.wBody).fixedSize(horizontal: false, vertical: true)
-                    GeometryReader { g in
-                        Capsule().fill(Color.wRaised).overlay(alignment: .leading) {
-                            Capsule().fill(Color(hex: 0xC85BE0)).frame(width: g.size.width * min(1, Double(age.dataDays) / Double(WateenAge.minDays)))
+        let r = age.age
+        let look: OrbLook = r.map { ageRevealed ? OrbLook.of(gap: $0.gap) : .hidden } ?? .locked
+        return VStack(spacing: 0) {
+            ZStack {
+                AgeOrb(size: 236, look: look, pace: ageRevealed ? r?.pace ?? 1 : 1, interactive: true)
+                if let r, ageRevealed { AgeWords(result: r, size: 40).allowsHitTesting(false) }
+                else if r == nil { Image(systemName: "lock.fill").font(.w(26)).foregroundStyle(.white.opacity(0.85)).allowsHitTesting(false).accessibilityHidden(true) }
+            }
+            .frame(maxWidth: .infinity)
+            NavigationLink { WateenAgeDetailView() } label: {
+                VStack(alignment: .leading, spacing: 14) {
+                    if let r, ageRevealed {
+                        if r.pace != nil { PaceGauge(pace: r.pace, days: r.days) }
+                        Text(tr("Go to Wateen Age")).homeCaps(13).frame(maxWidth: .infinity, minHeight: 48)
+                            .background(Palette.textPrimary.opacity(0.08), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                    } else if r != nil {
+                        Text(tr("Ready to view your Wateen Age?")).font(.w(20, .semibold)).foregroundStyle(.wText)
+                        Text(tr("See how your habits are shaping your long-term health.")).font(.w(15)).foregroundStyle(.wBody)
+                        Text(tr("Reveal Wateen Age")).homeCaps(13, color: .black).frame(maxWidth: .infinity, minHeight: 48)
+                            .background(Color(hex: 0x19EC8A), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                    } else {
+                        Text("Unlock Wateen Age").homeCaps(15)
+                        Text(tr("%lld more days to unlock your Wateen Age.", max(0, WateenAge.minDays - age.dataDays)))
+                            .font(.w(15)).foregroundStyle(.wBody).fixedSize(horizontal: false, vertical: true)
+                        GeometryReader { g in
+                            Capsule().fill(Color.wRaised).overlay(alignment: .leading) {
+                                Capsule().fill(Color(hex: 0xC85BE0)).frame(width: g.size.width * min(1, Double(age.dataDays) / Double(WateenAge.minDays)))
+                            }
                         }
+                        .frame(height: 6)
                     }
-                    .frame(height: 6)
                 }
+                .padding(20)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .background(WCardFill(), in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+                .contentShape(Rectangle())
+                .accessibilityElement(children: .combine)
             }
-            .padding(22)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            // WHOOP: a purple wash inside the card and a gradient border, with the light
-            // spilling up behind the page header.
-            .background {
-                RoundedRectangle(cornerRadius: 24, style: .continuous)
-                    .fill(LinearGradient(colors: [Color(light: 0xEBDDF7, dark: 0x2B1840).opacity(0.9), Color(light: 0xF4F1F7, dark: 0x16131C).opacity(0.6)],
-                                         startPoint: .top, endPoint: .bottom))
-            }
-            .background(alignment: .top) { HealthGlow().offset(y: -230) }
-            .overlay(RoundedRectangle(cornerRadius: 24, style: .continuous)
-                .stroke(LinearGradient(colors: [Color(hex: 0xA64BF0).opacity(0.15), Color(hex: 0xD4876F), Color(hex: 0xA64BF0)], startPoint: .top, endPoint: .bottomTrailing), lineWidth: 2))
-            .accessibilityElement(children: .combine)
+            .buttonStyle(.plain)
+            .padding(.top, 8)
         }
-        .buttonStyle(.plain)
+        .background(alignment: .top) { if r == nil { HealthGlow().offset(y: -150) } }
     }
 
     private var labsCard: some View {
@@ -346,7 +294,7 @@ struct HealthView: View {
                 .buttonStyle(.plain)
             }
 
-            if !hideAge, age.age != nil { WateenAgeCard() }
+            if !hideAge, let v = age.vo2 { NavigationLink { WateenAgeDetailView() } label: { VO2Summary(vo2: v, profile: age.profile) }.buttonStyle(.plain) }
 
             NavigationLink(value: HealthRoute.band) { BandStatusRow() }
                 .buttonStyle(.plain)

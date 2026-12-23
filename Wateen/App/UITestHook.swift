@@ -108,6 +108,8 @@ struct UITestScreen: View {
         case "stressInfo": MetricInfoSheet(id: .stress)
         case "stressSettings": StressSettingsSheet()
         case let n where n.hasPrefix("intro-"): IntroView(set: IntroSet(rawValue: String(n.dropFirst(6))) ?? .sm)
+        case "introGallery": IntroGallery()
+        case "ageRevealed": AgeRevealView(result: WateenAgeResult(chronological: 30, age: 27.4, range: 3, contributions: [], days: 120, pace: 0.7), shown: true) {}.whoopPage()
         case "articles": AllArticlesView()
         case "strength": StrengthTrainerView()
         case "strainTarget": StrainTargetView()

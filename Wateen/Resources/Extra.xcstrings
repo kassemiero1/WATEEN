@@ -1111,6 +1111,566 @@
           }
         }
       }
+    },
+    "%@h": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@س"
+          }
+        }
+      }
+    },
+    "Go to Wateen Age": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "افتح صفحة عمر وتين"
+          }
+        }
+      }
+    },
+    "Ready to view your Wateen Age?": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "جاهز تشوف عمر وتين حقك؟"
+          }
+        }
+      }
+    },
+    "Reveal Wateen Age": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اكشف عمر وتين"
+          }
+        }
+      }
+    },
+    "See how your habits are shaping your long-term health.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "شوف كيف عاداتك تأثر على صحتك على المدى الطويل."
+          }
+        }
+      }
+    },
+    "Ready to view": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "جاهز للعرض"
+          }
+        }
+      }
+    },
+    "Meet your Wateen Age": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تعرّف على عمر وتين"
+          }
+        }
+      }
+    },
+    "It reads your sleep, activity and fitness together, then says how old your habits make your body look.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يجمع نومك ونشاطك ولياقتك مع بعض، ويقول لك كم عمر جسمك حسب عاداتك."
+          }
+        }
+      }
+    },
+    "Most of it is in your hands": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أغلبه بيدك"
+          }
+        }
+      }
+    },
+    "Your birthday keeps coming, but the way you sleep, move and train can pull your Wateen Age the other way.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "عمرك يزيد كل سنة، بس نومك وحركتك وتمرينك يقدرون ينزّلون عمر وتين."
+          }
+        }
+      }
+    },
+    "Green: younger": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أخضر: أصغر"
+          }
+        }
+      }
+    },
+    "Your habits are taking years off. Keep doing what works.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "عاداتك تنقّص من عمرك. كمّل على اللي ينفعك."
+          }
+        }
+      }
+    },
+    "Blue: on track": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أزرق: على المسار"
+          }
+        }
+      }
+    },
+    "Your Wateen Age matches your real age. You're meeting the guidelines for long-term health.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "عمر وتين قريب من عمرك الحقيقي، يعني أنت ماشي على توصيات الصحة على المدى الطويل."
+          }
+        }
+      }
+    },
+    "Gold: older": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ذهبي: أكبر"
+          }
+        }
+      }
+    },
+    "Some habits are adding years. The page shows which ones, and how much each one adds.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "فيه عادات تزيد عمرك. الصفحة توريك أي وحدة، وكم تزيد كل وحدة."
+          }
+        }
+      }
+    },
+    "Wateen Age is where you stand. Pace of Aging is where you're heading, from your last 30 days.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "عمر وتين يقول لك وين أنت الحين. وسرعة التقدّم بالعمر تقول لك وين رايح، من آخر 30 يوم."
+          }
+        }
+      }
+    },
+    "Slow and smooth": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "بطيء وهادي"
+          }
+        }
+      }
+    },
+    "Below 1.0x, your last month is better than your last six. The orb turns round and calm.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تحت 1.0x يعني شهرك الأخير أحسن من آخر ستة شهور. الكرة تصير مدوّرة وهادية."
+          }
+        }
+      }
+    },
+    "At 1.0x, you're aging one year for every year that passes.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "عند 1.0x تكبر سنة مع كل سنة تمر."
+          }
+        }
+      }
+    },
+    "Fast and restless": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "سريع ومضطرب"
+          }
+        }
+      }
+    },
+    "Above 1.0x, your last month is behind your last six. The edge gets rougher, so you'll see it before you read it.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "فوق 1.0x يعني شهرك الأخير أضعف من آخر ستة شهور. حافة الكرة تتموّج أكثر، فتلاحظها قبل ما تقرا الرقم."
+          }
+        }
+      }
+    },
+    "Older": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أكبر"
+          }
+        }
+      }
+    },
+    "Younger": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أصغر"
+          }
+        }
+      }
+    },
+    "30-day avg.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "متوسط 30 يوم"
+          }
+        }
+      }
+    },
+    "6-month avg.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "متوسط 6 شهور"
+          }
+        }
+      }
+    },
+    "Explore achievements": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تصفّح الإنجازات"
+          }
+        }
+      }
+    },
+    "Healthspan achievements earned: %lld": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "إنجازات عمر وتين اللي حققتها: %lld"
+          }
+        }
+      }
+    },
+    "It has %lld days to go on so far, so it can move up and down. It gets steadier as Wateen collects more.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "للحين عنده بيانات %lld يوم بس، فممكن يطلع وينزل. ويثبت أكثر كل ما زادت بياناتك."
+          }
+        }
+      }
+    },
+    "Previous week": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الأسبوع السابق"
+          }
+        }
+      }
+    },
+    "Next week": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الأسبوع التالي"
+          }
+        }
+      }
+    },
+    "Opportunity for improvement": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "فرصة للتحسين"
+          }
+        }
+      }
+    },
+    "Working in your favor": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "في صالحك"
+          }
+        }
+      }
+    },
+    "Pace of Aging trend": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تغيّر سرعة التقدّم بالعمر"
+          }
+        }
+      }
+    },
+    "Wateen Age trend": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تغيّر عمر وتين"
+          }
+        }
+      }
+    },
+    "Trend View": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "التغيّر مع الوقت"
+          }
+        }
+      }
+    },
+    "This adds %@ years to your Wateen Age. Your target is %@.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "هذا يزيد عمر وتين %@ سنة. هدفك %@."
+          }
+        }
+      }
+    },
+    "This takes %@ years off your Wateen Age.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "هذا ينقّص من عمر وتين %@ سنة."
+          }
+        }
+      }
+    },
+    "Updates every day": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يتحدث كل يوم"
+          }
+        }
+      }
+    },
+    "View trend": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "شوف التغيّر"
+          }
+        }
+      }
+    },
+    "Wateen Age is still settling": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "عمر وتين للحين ما استقر"
+          }
+        }
+      }
+    },
+    "Years older": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "سنة أكبر"
+          }
+        }
+      }
+    },
+    "Years younger": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "سنة أصغر"
+          }
+        }
+      }
+    },
+    "You're right on track": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أنت على المسار الصح"
+          }
+        }
+      }
+    },
+    "You're trending older": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أنت ماشي للأكبر"
+          }
+        }
+      }
+    },
+    "You're trending younger": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أنت ماشي للأصغر"
+          }
+        }
+      }
+    },
+    "Your Wateen Age": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "عمر وتين"
+          }
+        }
+      }
+    },
+    "Your age": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "عمرك"
+          }
+        }
+      }
+    },
+    "Your Wateen Age is close to your real age, a sign of balanced habits.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "عمر وتين قريب من عمرك الحقيقي، وهذا يدل على عادات متوازنة."
+          }
+        }
+      }
+    },
+    "Your Wateen Age is older than your real age. One small change at a time can bring it down.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "عمر وتين أكبر من عمرك الحقيقي. تغيير بسيط كل مرة يقدر ينزّله."
+          }
+        }
+      }
+    },
+    "Your Wateen Age is younger than your real age. Keep doing what works.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "عمر وتين أصغر من عمرك الحقيقي. كمّل على اللي ينفعك."
+          }
+        }
+      }
+    },
+    "Your last 30 days are about the same (%@).": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "آخر 30 يوم تقريبًا نفس الشي (%@)."
+          }
+        }
+      }
+    },
+    "Your last 30 days are behind that (%@).": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "آخر 30 يوم أضعف من كذا (%@)."
+          }
+        }
+      }
+    },
+    "Your last 30 days are better than that (%@).": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "آخر 30 يوم أحسن من كذا (%@)."
+          }
+        }
+      }
+    },
+    "Older (higher than your real age): you're not meeting the guidelines yet. Start with the habits marked in orange: they add the most years.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أكبر (أعلى من عمرك الحقيقي): للحين ما وصلت للتوصيات. ابدأ بالعادات اللي بالبرتقالي، هي اللي تزيد أكثر سنين."
+          }
+        }
+      }
+    },
+    "Replay the introduction": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أعد عرض المقدمة"
+          }
+        }
+      }
     }
   }
 }
