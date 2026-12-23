@@ -95,7 +95,7 @@ class Waker(private val app: WateenApp) {
             val need = choices.targetHours(nights.takeLast(7).map { it.asleepMinutes / 60 })
             val cal = Cal(); val midnight = cal.startOfDay(now)
             val from = if (cal.minuteOfDay(now) < 720) midnight - 6 * 3600.0 else midnight + 18 * 3600.0
-            val tonight = SleepAnalyzer.analyze(Epoch.build(app.store.records(from, now)))?.takeIf { it.inBed >= from && now.since(it.outOfBed) < 20 * 60 }
+            val tonight = app.store.choice.night(Epoch.build(app.store.records(from, now)))?.takeIf { it.inBed >= from && now.since(it.outOfBed) < 20 * 60 }
             val green = mode == AlarmMode.GREEN && tonight != null && (RecoveryScore.of(tonight, Baseline(nights.filter { it.outOfBed < tonight.inBed }), need)?.score ?: 0) >= 67
             mode.fire(base, now, nights.size, tonight?.inBed, need, green)
         }

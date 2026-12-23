@@ -57,9 +57,10 @@ class WateenApp : Application() {
             val p = profiles.read(); com.wateen.app.ai.CoachFacts.lines(p, choices, food.entries.all, cycle.comparing(p), insights.today.value, band.current.value, now, words)
         })
     }
+    val lab by lazy { com.wateen.app.lab.Lab(store) }
     val insights by lazy {
         Insights(store, { memory.listenOnly }, log::add, profile = profiles::read, chosen = { p -> p.copy(sleepNeed = choices.sleepNeed, maxHR = choices.maxHR.takeIf { it > 0 }, zoneBounds = choices.zoneBounds) })
-            .also { it.cycle = { p -> cycle.comparing(p) }; store.onSaved = it::soon; it.worked = { t -> reader.note(t); main.post { alerts.check(force = true); notices.check(t) } }
+            .also { it.cycle = { p -> cycle.comparing(p) }; it.need = { h -> choices.sleepNeed = h }; store.onSaved = it::soon; it.worked = { t -> reader.note(t); main.post { alerts.check(force = true); notices.check(t) } }
                 it.watched = { listOf(BandAlertKind.STRESS, BandAlertKind.STRAIN_TARGET, BandAlertKind.WORKOUT).any { k -> choices.on(BandAlertCenter.onKey(k)) } } }
     }
     val reader: Reader by lazy { Reader(store, insights, choices, activities) { journal.moved(it) } }

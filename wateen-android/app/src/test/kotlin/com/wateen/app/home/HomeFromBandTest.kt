@@ -3,6 +3,8 @@ package com.wateen.app.home
 import com.wateen.app.band.BandStore
 import com.wateen.app.design.Icon
 import com.wateen.app.design.Words
+import com.wateen.shared.imports.WhoopDay
+import com.wateen.shared.imports.WhoopImport
 import com.wateen.shared.band.BandRecord
 import com.wateen.shared.band.MotionState
 import com.wateen.shared.health.*
@@ -119,5 +121,40 @@ class HomeFromBandTest {
         val s = store(); assertTrue(s.save(night(1), cal))
         assertEquals(listOf(night(1)), store().nights())
         assertArrayEquals(bad, folder.listFiles()!!.single { "damaged" in it.name }.readBytes())
+    }
+
+    @Test fun anImportFillsNightsAndTheBandsOwnStay() {
+        val s = store(); for (d in 5 until 8) s.save(night(d), cal)
+        val days = (0 until 300).map { i -> val d = i - 290; WhoopDay(at(d, -1.0), recovery = 60.0, hrv = 60.0, restingHR = 55.0, strain = 10.0, sleepOnset = at(d, -1.0), wakeOnset = at(d, 7.0), asleepMin = 400.0) }
+        assertTrue(s.saveImport(WhoopImport(days, emptyList(), 0), at(10, 0.0), cal))
+        val again = store()
+        assertEquals(300, again.whoop()!!.days.size); assertEquals(at(10, 0.0).t, again.whoopAt!!, 0.0)
+        assertEquals(200, again.nights().size); assertEquals((5 until 8).map(::night), again.nights().filter { !it.isImported })
+        assertEquals(cal.startOfDay(at(-290, 7.0)), again.firstDay(cal))
+        // Taken away again, only the band's are left.
+        assertTrue(again.removeImport()); assertNull(store().whoop()); assertEquals((5 until 8).map(::night), store().nights())
+    }
+
+    /** The Lab's scoreboard on made-up nights, and an import that tunes the numbers. */
+    @Test fun importTunesAndTheLabPicks() {
+        val store = store(); store.save(band(at(0, 0.0), at(4, 0.0)))
+        val before = com.wateen.shared.health.WhoopTuning.current
+        try {
+            val insights = Insights(store, { false }, { said += it }, Dispatchers.Unconfined); var need = 0.0; insights.need = { need = it }
+            for (d in 0..3) insights.compute(at(d, 20.0))
+            val random = Random(5)
+            val days = (0 until 40).map { i -> val d = i - 36; val hrv = random.nextInt(45, 75).toDouble()
+                WhoopDay(at(d, -1.0), recovery = (hrv - 45) * 3 + 5, hrv = hrv, restingHR = 55.0, strain = 10.0, sleepOnset = at(d, -1.0), wakeOnset = at(d, 7.0), asleepMin = 400.0, sleepNeedMin = 460.0, sleepDebtMin = 0.0, sleepPerformance = 70.0, respiratoryRate = 16.0) }
+            store.saveImport(WhoopImport(days, emptyList(), 0), at(4, 0.0), cal)
+            insights.compute(at(3, 21.0))
+            val tuned = store().tuned
+            assertTrue("weights ${tuned.tuning}", tuned.tuning.recoveryPoints > 20); assertTrue("need $need", need in 7.0..8.0); assertEquals(8.0, tuned.needBefore!!, 0.0)
+            val stamp = tuned.import; insights.compute(at(3, 21.5)); assertEquals("fitted once", stamp, store().tuned.import)
+            val lab = com.wateen.app.lab.Lab(store); val boards = lab.run(insights.person(at(3, 21.0)), at(3, 21.0), cal)
+            assertTrue(boards.first { it.metric == com.wateen.shared.bakeoff.BakeoffMetric.hrv }.whoopNights >= 3)
+            lab.pick(com.wateen.shared.bakeoff.BakeoffMetric.hrv, "hrv.none"); lab.lock(at(3, 22.0)); assertEquals("hrv.none", store().picks.manual[com.wateen.shared.bakeoff.BakeoffMetric.hrv]); assertNotNull(store().picks.locked)
+            lab.unlock(); assertNull(store().picks.locked)
+            assertEquals(emptyList<String>(), said)
+        } finally { com.wateen.shared.health.WhoopTuning.current = before }
     }
 }

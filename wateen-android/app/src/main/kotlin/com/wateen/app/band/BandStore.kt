@@ -10,7 +10,11 @@ import com.wateen.shared.health.DaySummary
 import com.wateen.shared.health.InsightMemory
 import com.wateen.shared.health.SleepNight
 import com.wateen.shared.health.TrendPoint
+import com.wateen.shared.health.Tuned
 import com.wateen.shared.health.Upsert
+import com.wateen.app.lab.LabPicks
+import com.wateen.shared.bakeoff.ReferenceStages
+import com.wateen.shared.imports.WhoopImport
 import com.wateen.shared.health.ZoneDay
 import com.wateen.shared.time.Cal
 import com.wateen.shared.time.Moment
@@ -94,6 +98,43 @@ class BandStore(private val folder: File, private val log: (String) -> Unit = {}
         get() = insights.read().lastOrNull() ?: InsightMemory()
         set(v) { insights.change { listOf(v) } }
 
+    // MARK: What came from WHOOP
+
+    @kotlinx.serialization.Serializable
+    private data class Import(val at: Double, val data: WhoopImport)
+    private val imported = list("whoop-import", Import.serializer())
+    override fun whoop() = imported.read().lastOrNull()?.data
+    /** When it was imported. */
+    val whoopAt get() = imported.read().lastOrNull()?.at
+    /** The band's own nights win over WHOOP's. False: nothing was saved. */
+    fun saveImport(data: WhoopImport, now: Moment, cal: Cal): Boolean = imported.change { listOf(Import(now.t, data)) } && nights.change { all ->
+        val own = all.filter { it.source != "whoop" }; val days = own.filter { !it.isImported }.map { cal.startOfDay(it.outOfBed) }.toSet()
+        val theirs = data.nights.filter { cal.startOfDay(it.outOfBed) !in days }; val filled = theirs.map { cal.startOfDay(it.outOfBed) }.toSet()
+        archive((own.filter { !it.isImported || cal.startOfDay(it.outOfBed) !in filled } + theirs).sortedBy { it.outOfBed.t }, 200, oldNights) { a, b -> a.inBed < b.outOfBed && b.inBed < a.outOfBed }
+    }
+    fun removeImport(): Boolean = imported.change { emptyList() } && listOf(nights, oldNights).all { list -> list.change { all -> all.filter { it.source != "whoop" } } }
+
+    private val tuning = list("whoop-tuning", Tuned.serializer())
+    var tuned: Tuned
+        get() = tuning.read().lastOrNull() ?: Tuned()
+        set(v) { tuning.change { listOf(v) } }
+
+    private val labPicks = list("lab-picks", LabPicks.serializer())
+    var picks: LabPicks
+        get() = labPicks.read().lastOrNull() ?: LabPicks()
+        set(v) { labPicks.change { listOf(v) } }
+    override val choice get() = picks.inUse
+
+    private val shots = list("reference-stages", ReferenceStages.serializer())
+    /** WHOOP's sleep stages read from screenshots, one for each wake-up day. */
+    fun screenshots() = shots.read()
+    fun save(s: ReferenceStages, cal: Cal) = shots.change { all -> (all.filter { !cal.sameDay(it.wakeDay, s.wakeDay) } + s).sortedBy { it.wakeDay.t } }
+    fun removeScreenshot(day: Moment, cal: Cal) = shots.change { all -> all.filter { !cal.sameDay(it.wakeDay, day) } }
+
+    private val breaths = list("breathing", TrendPoint.serializer())
+    override fun breathing() = breaths.read()
+    override fun keepBreathing(day: Moment, value: Double) { breaths.change { all -> (all.filter { it.day != day } + TrendPoint(day, value)).sortedBy { it.day.t }.takeLast(200) } }
+
     /**
      * The last numbers Home showed and the naps already found, so the app opens on them while today is worked out again
      * (LastInsights.swift). Only copies: a file that can't be read, or from another version of the app, is ignored.
@@ -120,7 +161,7 @@ class BandStore(private val folder: File, private val log: (String) -> Unit = {}
         val record = folder.list().orEmpty().filter { it.startsWith("records-") }.minOrNull()?.substring(8, 16)?.let {
             Moment(java.time.LocalDate.parse(it, DateTimeFormatter.BASIC_ISO_DATE).atStartOfDay(ZoneId.systemDefault()).toEpochSecond().toDouble())
         }
-        return (listOfNotNull(record) + nights().map { it.outOfBed } + days().map { it.day }).minOrNull()?.let(cal::startOfDay)
+        return (listOfNotNull(record) + nights().map { it.outOfBed } + days().map { it.day } + whoop()?.days.orEmpty().map { it.morning(cal) }).minOrNull()?.let(cal::startOfDay)
     }
 
     /** The highest heart rate seen, held for 2 minutes. */
@@ -157,6 +198,6 @@ class BandStore(private val folder: File, private val log: (String) -> Unit = {}
             raw = java.io.ByteArrayOutputStream()
             folder.listFiles().orEmpty().filter { it.name.endsWith(".sealed") || it.name.endsWith(".tmp") }.forEach { it.delete() }
         }
-        listOf(nights, oldNights, days, oldDays, zones, highest, insights, zoneSpans, vo2).forEach { it.forget() }
+        listOf(nights, oldNights, days, oldDays, zones, highest, insights, zoneSpans, vo2, imported, tuning, labPicks, shots, breaths).forEach { it.forget() }
     }
 }

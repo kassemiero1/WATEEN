@@ -12,6 +12,8 @@ import com.wateen.shared.health.NapFinder
 import com.wateen.shared.health.PastDay
 import com.wateen.shared.health.Person
 import com.wateen.shared.health.Today
+import com.wateen.shared.health.WhoopTuner
+import com.wateen.shared.health.WhoopTuning
 import com.wateen.shared.time.Cal
 import com.wateen.shared.time.Moment
 import kotlinx.coroutines.CoroutineDispatcher
@@ -73,7 +75,7 @@ class Insights(private val store: BandStore, private val listening: () -> Boolea
     var cycle: (Profile) -> com.wateen.shared.cycle.CycleModel? = { null }
 
     /** From setup; the iPhone's starting values (born 1995, 75 kg, 175 cm) until it's done. */
-    fun person(now: Moment): Person = profile().let { p -> chosen(p.person(now, store.highestSeen)).copy(cycle = cycle(p)) }
+    fun person(now: Moment): Person = profile().let { p -> chosen(p.person(now, store.highestSeen)).copy(cycle = cycle(p), whoopWorkouts = store.whoop()?.workouts.orEmpty()) }
 
     /** A band alert that needs fresh numbers is on. */
     var watched: () -> Boolean = { false }
@@ -82,6 +84,7 @@ class Insights(private val store: BandStore, private val listening: () -> Boolea
     var worked: (Today) -> Unit = {}
 
     @Synchronized fun compute(now: Moment) {
+        tune(now)
         val t = Today.of(store, naps, person(now), now, Cal())
         if (t.highestSeen != store.highestSeen) store.highestSeen = t.highestSeen
         current.value = t
@@ -90,6 +93,17 @@ class Insights(private val store: BandStore, private val listening: () -> Boolea
         // At most once a minute: new band data can work today out again every few seconds.
         if (kept == 0L || SystemClock.elapsedRealtime() - kept > 60_000) { kept = SystemClock.elapsedRealtime(); store.lastToday = t }
         naps.news()?.let { store.naps = it }
+    }
+
+    /** WHOOP's own baseline sleep need, found in an import. */
+    var need: (Double) -> Unit = {}
+
+    /** After an import the numbers are fitted to it, then saved days are worked out again. */
+    private fun tune(now: Moment) {
+        val cal = Cal(); val saved = store.tuned
+        WhoopTuning.current = saved.tuning
+        store.whoopAt?.let { at -> WhoopTuner.fit(saved, at, store, person(now), now, cal) }?.let { t -> store.tuned = t; WhoopTuner.need(t.tuning)?.let(need) }
+        WhoopTuner.again(store.tuned, store, naps, person(now), now, cal)?.let { store.tuned = it }
     }
 
     /** Pull to refresh: done when it returns. */
