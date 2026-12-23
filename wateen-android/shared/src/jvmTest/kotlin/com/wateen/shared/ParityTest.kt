@@ -1,12 +1,15 @@
 package com.wateen.shared
 
 import com.wateen.shared.age.*
+import com.wateen.shared.bakeoff.*
 import com.wateen.shared.band.*
 import com.wateen.shared.cycle.CycleModel
 import com.wateen.shared.faith.*
 import com.wateen.shared.health.*
 import com.wateen.shared.imports.WhoopExport
+import com.wateen.shared.imports.WhoopComparison
 import com.wateen.shared.imports.WhoopDay
+import com.wateen.shared.imports.WhoopImport
 import com.wateen.shared.imports.WhoopNap
 import com.wateen.shared.imports.WhoopWorkout
 import com.wateen.shared.intake.*
@@ -190,6 +193,58 @@ class ParityTest {
         }
     }
 
+    /** The Lab's scoreboard. NOOP-style staging with 5 or 9 epochs of smoothing breaks ties by chance in Swift, so only its night's edges are compared. */
+    private fun lab(x: Input, epochs: List<Epoch>, cal: Cal) {
+        val nights = (0..1).flatMap { again -> val by = again * x.days * 86400.0
+            (0 until x.days).map { d ->
+                val at = Moment(x.t0 + d * 86400 + 12 * 3600)
+                fun part(a: Double, b: Double) = epochs.filter { it.start >= at + a * 3600 && it.start < at + b * 3600 }.map { it.copy(start = it.start + by) }
+                BakeoffNight(cal.startOfDay(at + by + 86400.0), part(0.0, 24.0), part(12.0, 36.0))
+            }
+        }
+        val refs = nights.mapIndexed { i, n -> val w = i % 5 - 2.0
+            ReferenceDay(n.wakeDay, mapOf(BakeoffMetric.recovery to 60 + 8 * w, BakeoffMetric.hrv to 55 + 4 * w, BakeoffMetric.restingHR to 54 - w, BakeoffMetric.respiratoryRate to 14.5 + w / 5,
+                BakeoffMetric.skinTemp to 33.5 + w / 10, BakeoffMetric.sleepTime to 420 + 9 * w, BakeoffMetric.strain to 11 + w, BakeoffMetric.calories to 2400 + 90 * w, BakeoffMetric.dayMaxHR to 150 + w),
+                ReferenceStages.of(n.wakeDay, listOf(StageSegment(SleepStage.LIGHT, n.wakeDay - 3600.0, n.wakeDay + 7200.0), StageSegment(SleepStage.DEEP, n.wakeDay + 7200.0, n.wakeDay + 12600.0), StageSegment(SleepStage.REM, n.wakeDay + 12600.0, n.wakeDay + 21600.0)), "screenshot"),
+                listOf(WhoopWorkout(n.wakeDay + 17 * 3600.0, n.wakeDay + 18 * 3600.0, "Run", 9 + w, 400 + 10 * w, 130 + w, 160.0, 60.0, listOf(10.0, 10.0, 20.0, 10.0, 5.0))), listOf("whoop-export"))
+        }
+        val boards = Bakeoff.run(nights, ReferenceDay.merge(listOf(refs), cal), BakeoffProfile(x.age, false, x.weightKg, x.heightCm), 7.75, cal)
+        val sure = setOf("sleep.wateen.1", "sleep.openstrap.1", "sleep.sweep.smooth3")
+        val chance = setOf("sleepTime", "efficiency", "lightMin", "deepMin", "remMin", "awakeMin", "stages", "sleepPerformance")
+        for (b in boards) {
+            val m = b.metric.name
+            put("lab.$m.versions", b.versions.size); put("lab.$m.rows", b.nights.size)
+            for (v in b.versions) if (m !in chance || v.info.id in sure) {
+                val k = "lab.$m.${v.info.id}"
+                put("$k.pairs", v.pairs * 100 + v.testPairs); put("$k.miss", v.miss); put("$k.bias", v.bias); put("$k.se", v.missSE); put("$k.test", v.testMiss); put("$k.kappa", v.kappa); put("$k.knobs", v.complexity)
+                put("$k.text", (v.info.name + v.info.version + v.info.note).encodeToByteArray().fold(7.0) { a, c -> (a * 31 + (c.toInt() and 0xFF)) % 1e9 })
+                b.nights.forEachIndexed { i, n -> n.values[v.info.id]?.let { put("$k.night$i", it) } }
+                b.calibration[v.info.id]?.let { put("$k.a", it[0]); put("$k.b", it[1]) }
+            }
+            if (m !in chance) put("lab.$m.used", b.versions.indexOfFirst { it.info.id == b.inUse(null)?.id })
+        }
+        val hr = boards.first { it.metric == BakeoffMetric.hrv }
+        put("lab.csv", ScoresExport.csv(listOf(hr), mapOf(BakeoffMetric.hrv to hr.inUse(null)!!.id), cal.zone).encodeToByteArray().fold(7.0) { a, c -> (a * 31 + (c.toInt() and 0xFF)) % 1e9 })
+
+        // A picked blend and a calibrated version, used live.
+        val pick = BakeoffChoice(mapOf(BakeoffMetric.hrv to Blend.id(BakeoffMetric.hrv), BakeoffMetric.restingHR to "rhr.sweep.p5.cal", BakeoffMetric.respiratoryRate to "resp.sweep.mean", BakeoffMetric.strain to "strain.sweep.lucia",
+            BakeoffMetric.sleepTime to "sleep.openstrap.1", BakeoffMetric.recovery to "rec.sweep.full.7d.sd.cdf"), mapOf(BakeoffMetric.restingHR to listOf(4.0, 0.9)), mapOf(BakeoffMetric.hrv to listOf("hrv.noop.1", "hrv.sweep.sleep.180.median")))
+        val made = mutableListOf<SleepNight>()
+        for ((i, n) in nights.withIndex()) {
+            val night = pick.night(n.sleepWindow); put("live.$i.has", night != null); if (night == null) continue
+            put("live.$i.hrv", night.rmssd); put("live.$i.rhr", night.restingHR); put("live.$i.asleep", night.asleepMinutes); put("live.$i.resp", pick.respiratoryRate(night, n.sleepWindow))
+            put("live.$i.recovery", pick.recovery(RecoveryScore.of(night, Baseline(made), 7.75, made.takeLast(4), cal = cal), night, made.toList(), 7.75, cal)?.score)
+            put("live.$i.strain", pick.strain(StrainScore.of(n.dayEpochs, x.restingHR, x.age, false), n.dayEpochs, x.restingHR, x.age, false)?.strain)
+            made += night
+        }
+
+        // WHOOP's month next to Wateen's.
+        val days = made.mapIndexed { i, n -> WhoopDay(n.inBed - 50000.0, recovery = 50.0 + i, hrv = 52.0 + i % 4, restingHR = 55.0, strain = 10.0 + i % 3, wakeOnset = n.outOfBed, asleepMin = 400.0 + i) }
+        val same = WhoopComparison.rows(days, made, made.mapIndexed { i, n -> n.outOfBed to 40 + 2 * i }, made.mapIndexed { i, n -> DaySummary(n.outOfBed, 9.0 + i % 5, null) }, cal)
+        put("compare.rows", same.size)
+        WhoopComparison.agreement(same).forEach { put("compare.${it.metric}.n", it.pairs); put("compare.${it.metric}.mean", it.meanDiff); put("compare.${it.metric}.apart", it.meanAbsDiff); put("compare.${it.metric}.r", it.correlation) }
+    }
+
     @Test fun writeResults() {
         val dir = System.getenv("WATEEN_PARITY_DIR") ?: return
         val x = Json { ignoreUnknownKeys = true }.decodeFromString<Input>(File(dir, "input.json").readText())
@@ -290,6 +345,7 @@ class ParityTest {
         put("burn.scale", burn.scale); put("burn.kcal", burn.kcal(140.0, 45.0))
 
         life(x, nights, cal)
+        lab(x, epochs, cal)
         File(dir, "kotlin.json").writeText(Json.encodeToString(out as Map<String, Double?>))
     }
 }

@@ -256,6 +256,86 @@ final class AndroidParityTests: XCTestCase {
         put("response.before", e?.beforeBPM); put("response.after", e?.afterBPM); put("response.peak", e?.peakMinutes); put("response.rmssd", e?.afterRMSSD)
     }
 
+    /// The Lab's scoreboard. NOOP-style staging with 5 or 9 epochs of smoothing breaks ties
+    /// by chance here, so only its night's edges are compared.
+    private func lab(_ x: Input, _ epochs: [Epoch], _ cal: Calendar) {
+        func hash(_ s: String) -> Double { s.utf8.reduce(7.0) { ($0 * 31 + Double($1)).truncatingRemainder(dividingBy: 1e9) } }
+        var nights: [BakeoffNight] = []
+        for again in 0...1 {
+            let by = Double(again * x.days) * 86400
+            for d in 0..<x.days {
+                let at = Date(timeIntervalSince1970: x.t0 + Double(d) * 86400 + 12 * 3600)
+                func part(_ a: Double, _ b: Double) -> [Epoch] {
+                    epochs.filter { $0.start >= at.addingTimeInterval(a * 3600) && $0.start < at.addingTimeInterval(b * 3600) }.map {
+                        Epoch(start: $0.start.addingTimeInterval(by), bpm: $0.bpm, rr: $0.rr, movement: $0.movement, steps: $0.steps,
+                              skinTemp: $0.skinTemp, motion: $0.motion, peakBPM: $0.peakBPM)
+                    }
+                }
+                nights.append(BakeoffNight(wakeDay: cal.startOfDay(for: at.addingTimeInterval(by + 86400)), sleepWindow: part(0, 24), dayEpochs: part(12, 36)))
+            }
+        }
+        var refs: [ReferenceDay] = []
+        for (i, n) in nights.enumerated() {
+            let w = Double(i % 5) - 2, day = n.wakeDay
+            func seg(_ s: SleepStage, _ a: Double, _ b: Double) -> StageSegment { StageSegment(stage: s, start: day.addingTimeInterval(a), end: day.addingTimeInterval(b)) }
+            let values: [BakeoffMetric: Double] = [.recovery: 60 + 8 * w, .hrv: 55 + 4 * w, .restingHR: 54 - w, .respiratoryRate: 14.5 + w / 5,
+                                                   .skinTemp: 33.5 + w / 10, .sleepTime: 420 + 9 * w, .strain: 11 + w, .calories: 2400 + 90 * w, .dayMaxHR: 150 + w]
+            let stages = ReferenceStages(wakeDay: day, segments: [seg(.light, -3600, 7200), seg(.deep, 7200, 12600), seg(.rem, 12600, 21600)], source: "screenshot")
+            var run = WhoopWorkout(start: day.addingTimeInterval(17 * 3600), end: day.addingTimeInterval(18 * 3600), name: "Run", strain: 9 + w, kcal: 400 + 10 * w,
+                                   avgHR: 130 + w, maxHR: 160, durationMin: 60)
+            run.zoneMinutes = [10, 10, 20, 10, 5]
+            refs.append(ReferenceDay(wakeDay: day, values: values, stages: stages, workouts: [run], sources: ["whoop-export"]))
+        }
+        let boards = Bakeoff.run(nights: nights, references: ReferenceDay.merge([refs], calendar: cal),
+                                 profile: BakeoffProfile(age: x.age, female: false, weightKg: x.weightKg, heightCm: x.heightCm), needHours: 7.75, calendar: cal)
+        let sure: Set<String> = ["sleep.wateen.1", "sleep.openstrap.1", "sleep.sweep.smooth3"]
+        let chance: Set<String> = ["sleepTime", "efficiency", "lightMin", "deepMin", "remMin", "awakeMin", "stages", "sleepPerformance"]
+        for b in boards {
+            let m = b.metric.rawValue
+            put("lab.\(m).versions", b.versions.count); put("lab.\(m).rows", b.nights.count)
+            for v in b.versions where !chance.contains(m) || sure.contains(v.info.id) {
+                let k = "lab.\(m).\(v.info.id)"
+                put("\(k).pairs", v.pairs * 100 + v.testPairs); put("\(k).miss", v.miss); put("\(k).bias", v.bias); put("\(k).se", v.missSE); put("\(k).test", v.testMiss); put("\(k).kappa", v.kappa); put("\(k).knobs", v.complexity)
+                put("\(k).text", hash(v.info.name + v.info.version + v.info.note))
+                for (i, n) in b.nights.enumerated() { if let y = n.values[v.info.id] { put("\(k).night\(i)", y) } }
+                if let c = b.calibration[v.info.id] { put("\(k).a", c[0]); put("\(k).b", c[1]) }
+            }
+            if !chance.contains(m) { put("lab.\(m).used", b.versions.firstIndex { $0.info.id == b.inUse(manual: nil)?.id } ?? -1) }
+        }
+        let hr = boards.first { $0.metric == .hrv }!
+        put("lab.csv", hash(ScoresExport.csv(boards: [hr], inUse: [.hrv: hr.inUse(manual: nil)!.id], timeZone: cal.timeZone)))
+
+        // A picked blend and a calibrated version, used live.
+        let pick = BakeoffChoice(ids: [.hrv: Blend.id(.hrv), .restingHR: "rhr.sweep.p5.cal", .respiratoryRate: "resp.sweep.mean", .strain: "strain.sweep.lucia",
+                                       .sleepTime: "sleep.openstrap.1", .recovery: "rec.sweep.full.7d.sd.cdf"],
+                                 cal: [.restingHR: [4, 0.9]], blend: [.hrv: ["hrv.noop.1", "hrv.sweep.sleep.180.median"]])
+        var made: [SleepNight] = []
+        for (i, n) in nights.enumerated() {
+            let night = pick.night(from: n.sleepWindow)
+            put("live.\(i).has", night != nil)
+            guard let night else { continue }
+            put("live.\(i).hrv", night.rmssd); put("live.\(i).rhr", night.restingHR); put("live.\(i).asleep", night.asleepMinutes); put("live.\(i).resp", pick.respiratoryRate(night: night, epochs: n.sleepWindow))
+            let own = RecoveryScore(night: night, baseline: Baseline(history: made), sleepNeedHours: 7.75, previous: Array(made.suffix(4)))
+            put("live.\(i).recovery", pick.recovery(base: own, night: night, history: made, needHours: 7.75)?.score)
+            put("live.\(i).strain", pick.strain(base: StrainScore(epochs: n.dayEpochs, restingHR: x.restingHR, age: x.age, female: false),
+                                                epochs: n.dayEpochs, restingHR: x.restingHR, age: x.age, female: false)?.strain)
+            made.append(night)
+        }
+
+        // WHOOP's month next to Wateen's.
+        let days: [WhoopDay] = made.enumerated().map { i, n in
+            var d = WhoopDay(cycleStart: n.inBed.addingTimeInterval(-50000))
+            d.recovery = 50 + Double(i); d.hrv = 52 + Double(i % 4); d.restingHR = 55; d.strain = 10 + Double(i % 3); d.wakeOnset = n.outOfBed; d.asleepMin = 400 + Double(i)
+            return d
+        }
+        let same = WhoopComparison.rows(whoop: days, nights: made, recoveries: made.enumerated().map { (day: $1.outOfBed, score: 40 + 2 * $0) },
+                                        days: made.enumerated().map { DaySummary(day: $1.outOfBed, strain: 9 + Double($0 % 5), recovery: nil) }, calendar: cal)
+        put("compare.rows", same.count)
+        for a in WhoopComparison.agreement(same) {
+            put("compare.\(a.metric).n", a.pairs); put("compare.\(a.metric).mean", a.meanDiff); put("compare.\(a.metric).apart", a.meanAbsDiff); put("compare.\(a.metric).r", a.correlation)
+        }
+    }
+
     func testWriteResults() throws {
         guard let dir = ProcessInfo.processInfo.environment["WATEEN_PARITY_DIR"] else { throw XCTSkip("only from parity/run.sh") }
         let folder = URL(fileURLWithPath: dir)
