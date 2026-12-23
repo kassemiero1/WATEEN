@@ -26,6 +26,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.wateen.app.intro.HowItWorks
 import com.wateen.app.design.*
 import com.wateen.app.home.PendingNote
 import com.wateen.app.home.readAt
@@ -109,14 +110,11 @@ fun StressPage(source: StressSource) {
         }
         Caps(tr("Sessions"), 12.5, Palette.text2, Modifier.padding(top = 34.dp, start = 4.dp, end = 4.dp))
         Row(Modifier.padding(top = 10.dp).bleed().horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp), Arrangement.spacedBy(14.dp)) { for (k in BreathKind.entries) SessionCard(k) }
-        HowItWorks()
+        HowItWorks { cards -> Row(Modifier.bleed().horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp), Arrangement.spacedBy(14.dp)) { cards() } }
         W(tr("Stress shows your body's reaction (heart rate up, HRV down). Excitement, caffeine, heat or standing up can raise it too, so it isn't a measure of your feelings."), 12.0, color = Palette.text2, modifier = Modifier.padding(top = 24.dp, start = 4.dp, end = 4.dp))
     }
     if (zoom && span != null) StressZoom(span, now.takeIf { back == 0 }) { zoom = false }
 }
-
-/** The intro cards again; comes with the introductions. */
-@Composable internal fun HowItWorks() {}
 
 /** Runs to the screen's edges inside a page's side margins. */
 fun Modifier.bleed(side: Dp = 16.dp) = layout { m, limits ->

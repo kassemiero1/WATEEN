@@ -8,6 +8,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.width
 import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onRoot
@@ -127,6 +128,21 @@ class PicturesTest(private val arabic: Boolean, private val dark: Boolean) {
         val night = Coverage((0L until 28_000L).map { BandRecord(start + it.toDouble(), 55, motion = MotionState.of(0)) }, start, start + 86400.0)
         DeviceSettings(device(paired.copy(band = paired.band.copy(problem = Note("The band disconnected. Sync resumes next time."), sync = SyncStatus.Syncing(12480), lastSync = start)), night, ask = true), DeviceActions())
     }
+    private fun intro(name: String, set: com.wateen.app.intro.IntroSet, page: Int) = picture("intro-$name") { com.wateen.app.intro.IntroView(set, page) {} }
+    @Test fun introFirst() = intro("first", com.wateen.app.intro.IntroSet.WA, 0)
+    @Test fun introGap() = intro("gap", com.wateen.app.intro.IntroSet.WA, 2)
+    @Test fun introPace() = intro("pace", com.wateen.app.intro.IntroSet.WA, 8)
+    @Test fun introScene() = intro("scene", com.wateen.app.intro.IntroSet.SM, 1)
+    /** Every card's picture and words, small: the iPhone's "introGallery". */
+    @Test @Config(qualifiers = "w402dp-h2300dp-480dpi") fun introAll() = picture("intro-all") {
+        val all = com.wateen.app.intro.IntroSet.entries.flatMap { s -> s.cards.map { s to it } }
+        androidx.compose.foundation.layout.Column(androidx.compose.ui.Modifier.fillMaxSize().background(androidx.compose.ui.graphics.Color(0xFF12171A)).padding(10.dp), androidx.compose.foundation.layout.Arrangement.spacedBy(8.dp)) {
+            for (row in all.chunked(4)) androidx.compose.foundation.layout.Row(androidx.compose.ui.Modifier, androidx.compose.foundation.layout.Arrangement.spacedBy(6.dp)) {
+                for ((s, c) in row) androidx.compose.foundation.layout.Column(androidx.compose.ui.Modifier.width(91.dp)) { com.wateen.app.intro.IntroArt(c, s.colors, 88.dp); com.wateen.app.design.W(com.wateen.app.design.tr(c.title), 7.0, color = com.wateen.app.design.always(0xFFFFFF)) }
+            }
+        }
+    }
+
     @Test fun question() = picture("question") { Question("Forget this band?", "Your data stays on this phone. To pair again, also unpair it in the phone's Bluetooth settings.", "Forget", true, {}) {} }
 
     // Setup, as the iPhone's "onboarding" and "pairing" pictures: the starting profile, nothing chosen yet.

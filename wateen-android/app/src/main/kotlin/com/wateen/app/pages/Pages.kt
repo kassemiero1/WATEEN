@@ -16,6 +16,8 @@ import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import com.wateen.app.design.isArabic
+import com.wateen.app.intro.FeatureIntro
+import com.wateen.app.intro.IntroSet
 import com.wateen.shared.health.*
 import com.wateen.shared.time.Moment
 
@@ -71,6 +73,7 @@ fun PageOf(route: String, read: Reader, t: Today, now: Moment, person: Person, l
     val day = about.toDoubleOrNull()?.let(::Moment)
     val mine = LocalActivities.current
     CompositionLocalProvider(LocalTrends provides remember(t) { read.trends(t) }) {
+        when (word) { "strain" -> FeatureIntro(IntroSet.SV); "stress" -> FeatureIntro(IntroSet.SM); "age" -> FeatureIntro(IntroSet.WA) }
         when (word) {
             "sleep" -> { val r by produceState(read.sleep(t, day, null, now), t) { value = read.sleepWhole(t, day, now) }; SleepPage(r, share?.let { s -> { s(r) } }) }
             "recovery" -> { val r by produceState(read.recovery(t, day, null), t) { value = read.recoveryWhole(t, day, now) }; RecoveryPage(r) }

@@ -174,7 +174,7 @@ class MainActivity : ComponentActivity() {
         LaunchedEffect(tab == 2 || stack.pages.any { it == "age" }, today?.at, ageChanges, choices.leanMass, profile) { if (today != null && (tab == 2 || "age" in stack.pages)) age = wateen.reader.healthspan(profile, Moment.now()) }
         val receiving = state.band.bpm != null || state.band.sync is SyncStatus.Syncing
         BackHandler(tab != 0 && stack.pages.isEmpty()) { tab = 0 }
-        CompositionLocalProvider(LocalChoices provides choices, LocalProfile provides profile, LocalActivities provides wateen.activities, LocalPastStrain provides wateen.reader::strainOf,
+        CompositionLocalProvider(com.wateen.app.intro.LocalIntros provides true, LocalChoices provides choices, LocalProfile provides profile, LocalActivities provides wateen.activities, LocalPastStrain provides wateen.reader::strainOf,
             LocalAge provides age, LocalReceiving provides receiving, LocalTab provides Tab(tab) { if (it in setOf(0, 2)) tab = it }) {
             Paged(stack, { tabs.SaveableStateProvider(tab) { when (tab) {
                 2 -> CompositionLocalProvider(LocalGo provides { if (it == "device") openBand() else stack.go(it) }) { HealthTab(today, state, now) }

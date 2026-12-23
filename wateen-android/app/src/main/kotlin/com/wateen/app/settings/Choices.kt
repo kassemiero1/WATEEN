@@ -69,6 +69,10 @@ class Choices(private val prefs: SharedPreferences) {
         return SleepPlan.of(now, wakeMinutes(now), targetHours(week), m, doses.filter { it.time > now - m.lookback }, sleepSafe)
     }
 
+    /** Things shown once, by name. */
+    fun flag(key: String) = prefs.getBoolean(key, false)
+    fun flag(key: String, on: Boolean) = prefs.edit { putBoolean(key, on) }
+
     @Suppress("UNCHECKED_CAST")
     private inner class Live<T : Any>(val key: String, val start: T) : ReadWriteProperty<Any?, T> {
         private var now by mutableStateOf(when (start) {

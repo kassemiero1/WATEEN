@@ -161,6 +161,9 @@ private val told = listOf(
 @Composable
 fun AgeInfo(close: () -> Unit) = TallSheet(close, page = true) {
     Box(Modifier.fillMaxWidth().height(44.dp)) { Caps(tr("Wateen Age"), 15.0, modifier = Modifier.align(Alignment.Center)); W(tr("Done"), 17.0, FontWeight.SemiBold, Palette.brand, Modifier.align(Alignment.CenterEnd).tap(onClick = close)) }
+    var intro by remember { mutableStateOf(false) }
+    Row(Modifier.padding(top = 20.dp).tap(tr("Replay the introduction")) { intro = true }, Arrangement.spacedBy(8.dp), Alignment.CenterVertically) { Glyph(Icon.PLAY_CIRCLE, 19.dp, Palette.brand, 1.6.dp); W(tr("Replay the introduction"), 16.0, FontWeight.SemiBold, Palette.brand) }
+    if (intro) com.wateen.app.pages.FullSheet { com.wateen.app.intro.IntroView(com.wateen.app.intro.IntroSet.WA) { intro = false } }
     for ((title, lines) in told) Column(Modifier.padding(top = 40.dp), Arrangement.spacedBy(14.dp)) { W(tr(title), 26.0, FontWeight.Medium, modifier = Modifier.semantics { heading() }); for (l in lines) W(tr(l), 15.0, color = Palette.body) }
     Column(Modifier.padding(top = 34.dp, bottom = 40.dp).fillMaxWidth().card(18.dp).padding(20.dp), Arrangement.spacedBy(8.dp)) {
         W(tr("How Wateen Age works"), 17.0, FontWeight.SemiBold)
