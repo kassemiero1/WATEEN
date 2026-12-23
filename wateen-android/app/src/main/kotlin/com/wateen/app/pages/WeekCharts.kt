@@ -155,7 +155,7 @@ fun WeekLines(days: List<Moment>, series: List<Pair<List<Double?>, Color>>, abov
             val dots = line.mapIndexedNotNull { i, v -> v?.let { Offset(x(i), y(it).toPx()) } }
             if (above && s == 0 && dots.size > 1) {
                 val floor = plotHeight.toPx()
-                val fill = Path().apply { moveTo(dots.first().x, dots.first().y); dots.forEach { lineTo(it.x, it.y) }; lineTo(dots.last().x, floor); close() }
+                val fill = Path().apply { moveTo(dots.first().x, floor); dots.forEach { lineTo(it.x, it.y) }; lineTo(dots.last().x, floor); close() }
                 drawPath(fill, Brush.verticalGradient(listOf(color.copy(alpha = 0.16f), color.copy(alpha = 0.02f)), dots.minOf { it.y }, floor))
             }
             dots.zipWithNext { a, b -> drawLine(color.copy(alpha = 0.7f), a, b, 2.dp.toPx()) }
@@ -168,7 +168,7 @@ fun WeekLines(days: List<Moment>, series: List<Pair<List<Double?>, Color>>, abov
 @Composable
 fun WeekStacks(days: List<Moment>, stacks: List<List<Pair<Double, Color>>?>, shares: Boolean = false, labelTone: Tone = Palette.text, label: (List<Pair<Double, Color>>) -> String) {
     val top = maxOf(60.0, (stacks.mapNotNull { s -> s?.sumOf { it.first } }.maxOrNull() ?: 60.0) * 1.2)
-    fun h(s: List<Pair<Double, Color>>) = if (shares) plotHeight else plotHeight * (s.sumOf { it.first } / top).toFloat()
+    fun h(s: List<Pair<Double, Color>>) = if (shares) plotHeight * 0.9f else plotHeight * (s.sumOf { it.first } / top).toFloat()
     val read = stacks.map { it?.let(label) }
     WeekFrame(days, spoken(days, read), read, { x ->
         stacks.forEachIndexed { i, s ->

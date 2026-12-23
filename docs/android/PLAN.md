@@ -173,35 +173,11 @@ The band proof moves up because everything else depends on it.
 
 ## Progress
 
-- **Phase 3, part 1:** heart signals, sleep, naps, need, recovery, strain, activities, stress, calories, cycle, tuning, band messages, band alarms and alerts, caffeine, water, food, sleep plan, calorie target, Wateen Age, VO2 max, patterns, experiments, Hijri dates and Ramadan are ported to `wateen-android/shared`. `parity/run.sh` runs the same 10 made-up days through both cores in two time zones; the `Android core` check on GitHub compares every result whenever either side changes.
-- **Found in the iPhone app:** when two of the band's movement flags tie within a 30-second block, `Epoch.build` picks one at random, so the same night can be read slightly differently on two launches. Kotlin takes the flag seen first. The iPhone fix changes a calculation and waits for Mazen.
-- **Calculations:** Swift and Kotlin gave the same 84,307 results on GitHub (22 Dec), in Riyadh and New York time.
-- **App:** `wateen-android/app` builds (`com.wateen.app`, Android 10 and up). Its words and fonts come from the iPhone's own files at build time. The first part of Home is drawn and matches the iPhone picture in light and dark, English; Arabic has no iPhone picture to compare with yet. Buttons don't open anything yet.
+What is built, tested and still open is in `REPORT.md`. The step-by-step notes that stood here are in this file's history.
+
 - **Pictures:** `./gradlew :app:testDebugUnitTest -Proborazzi.test.record=true`, then `parity/side.py iphone.png android.png out.png`.
-- **Known difference:** Arabic uses Android's Arabic font, because Apple's may only be used on Apple devices. The icons are redrawn for the same reason.
-- **Phase 4, band proof (built, not proven):** connect, pair, sync, encrypted storage, the background service and the Device settings screen. Tested only with made-up frames and Android's simulated Bluetooth (Android 10, 12 and 16). **No real band or phone has been tried yet.** The phase ends when one full night arrives whole; the temporary "Test night" card shows it, and goes afterwards.
-- **What the band is told:** as on the iPhone, history is acknowledged only after it is saved to disk; listen-only is on until the person turns it off. When Wateen on Android downloads history, the band deletes it, so the iPhone won't get those hours.
-- **Storage:** `files/band/*.sealed`, append-only blocks under AES-256-GCM. The key is locked by the Android Keystore; if it can't be opened nothing is saved or replaced, and the band keeps its data. Uninstalling removes everything; there's no backup on Android yet.
-- **Background:** a `connectedDevice` foreground service with a quiet notice. The companion route in section 6 was not used, because it shows Android's own pairing window instead of the iPhone's look.
-- **Signing key:** new, kept by Mazen, not in the repository. Builds read `WATEEN_KEY_FILE` and `WATEEN_KEY_PASSWORD`. Without the same key a new version can't be installed over the old one.
-- **Found in the iPhone app:** when a band has nothing new for 45 seconds, `tick()` noted it as locked even if it gave history that day. The next history then read as a new WHOOP membership and switched the iPhone to listening mode. Neither app notes it now within three days of history (iPhone fixed 22 Dec, approved by Mazen).
-- **Device settings, still missing:** device guide, band alerts, membership calendar, exporting and replaying raw files, nights recorded. Not yet compared with an iPhone picture, because the picture run hasn't delivered one.
-- **Home, part 2:** Tonight's sleep, My Journal, Looking Ahead and the My Dashboard rows are drawn, and compared with the iPhone's English light pictures; Arabic and dark were checked by eye only. On a phone the rows stay empty until scores are worked out on it. Tonight's sleep uses the starting settings (wake 7:00, 8 hours). The buttons don't open anything yet.
-- **Home, scores from the band:** the day is worked out on the phone from the band's records: sleep, recovery, strain, stress, health, activities and the dashboard. Nights and days are saved encrypted. A list that can't be opened is never saved over, and a damaged one is copied aside first. The Stress and Strain & recovery charts and the pinned small rings are drawn and compared with the iPhone's English light picture; Arabic and dark were checked by eye only.
-- **Not checked against the iPhone automatically:** the step that puts the day together (`Today.kt`). On the iPhone it sits in the app, not in WateenCore, so there is no fixture for it. It is tested on made-up days; the single calculations it calls are the ones already matched. No real band has fed it yet.
-- **From setup:** birth year, man or woman, weight and height now feed Strain, calories and heart rate zones, as on the iPhone. Until setup is done they are the iPhone's starting values (born 1995, not a woman, 75 kg, 175 cm). Sleep need is still 8 hours until Android has that setting.
-- **Known difference:** Android files zone minutes under the Wateen day. The iPhone uses the calendar date, which can count minutes twice when awake past midnight.
-- **Found in the iPhone app, not changed:** the usual value under Sleep debt is last night's debt divided by 7, not an average of the week (`SleepDebt.hours` ignores `count`). Android copies it until Mazen decides.
-- **Home, part 3:** earlier days with the calendar, the daily insight cards, the day streak, Get Started, pull to refresh with the "Data caught up" banner, and the bottom bar. Earlier days and the new-account page are compared with the iPhone's English light pictures. The bottom bar, the calendar and the pull have no iPhone picture yet; they follow the Swift sizes. In the bottom bar only Today is built; the other tabs and Coach don't open.
-- **Insight cards:** 39 of the iPhone's 41. The water and protein cards wait for Nutrition. On Android the "spotted a workout" card stays for the whole day; on the iPhone it goes at the next refresh. Which cards were shown is saved encrypted.
-- **Found in the iPhone app, not changed:** the insight cards about minutes "this week" in heart rate zones count today only. Android copies it until Mazen decides.
-- **Home, still missing:** More from Wateen (the date, missed night, briefing, body and fuel cards), and the pages behind the buttons.
-- **Setup:** built (22 Dec) as a copy of the iPhone's new setup: welcome with language and digits, about you, features, body basics, daily goals, five band pages with the clips, done. The answers are sealed in their own folder, so erasing band data keeps them; language and digits are plain settings. Someone who already used a test version sees setup once and keeps their band and data.
-  - Left out until Android can do them, not faked: Apple Health's page (Health Connect), your own AI, the WHOOP import. So the ring counts 5 steps, not 8.
-  - Saved but not used yet, because those screens aren't built: caffeine, cycle, Hijri and Ramadan switches, and the calorie, protein and water goals.
-  - Setup can't be opened again until Settings is built.
-  - Not tested on a real phone: the clips playing, the permission question, finding a band from setup.
-- **Next:** the night on Mazen's phone; More from Wateen; then the Sleep, Recovery and Strain pages.
+- **Calculations:** `parity/run.sh`.
+- **Release build:** reads `WATEEN_KEY_FILE` and `WATEEN_KEY_PASSWORD`.
 
 ## Sources
 

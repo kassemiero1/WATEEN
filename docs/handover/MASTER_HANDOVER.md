@@ -105,7 +105,8 @@ Inside the repository:
 | Python analysis harness (copies of the algorithms) | `Tools/analysis/` (see its README) |
 | Claude connector (Cloudflare Worker) | `connector/` |
 | Old side-by-side comparison images | `compare/` |
-| Android port (paused, Stage 1 band test only) | `android/` |
+| Android app (current; see `docs/android/REPORT.md`) | `wateen-android/` |
+| Old Android port (paused, kept until Mazen agrees to remove it) | `android/` |
 | Docs | `docs/`, this folder `docs/handover/`, `CLAUDE.md` (auto-loaded by Claude Code) |
 
 ### 3.2 Mazen's Mac (reference material; NOT the code)

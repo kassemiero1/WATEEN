@@ -1234,7 +1234,8 @@ struct WeekLines: View {
                 let pts = line.0.enumerated().compactMap { i, v in v.map { (CGPoint(x: colW * (CGFloat(i) + 0.5), y: y($0)), $0) } }
                 if above, s == 0, let first = pts.first, let last = pts.last {
                     Path { p in
-                        p.move(to: CGPoint(x: first.0.x, y: size.height)); p.addLines(pts.map(\.0))
+                        // Not addLines: it starts a new shape, which left out the first corner.
+                        p.move(to: CGPoint(x: first.0.x, y: size.height)); for q in pts { p.addLine(to: q.0) }
                         p.addLine(to: CGPoint(x: last.0.x, y: size.height)); p.closeSubpath()
                     }
                     .fill(LinearGradient(colors: [line.1.opacity(0.16), line.1.opacity(0.02)], startPoint: .top, endPoint: .bottom))
@@ -1267,7 +1268,8 @@ struct WeekStacks: View {
             ForEach(Array(stacks.enumerated()), id: \.offset) { i, stack in
                 if let stack {
                     let sum = stack.reduce(0) { $0 + $1.0 }
-                    let total = fill ? size.height : size.height * CGFloat(sum / top)
+                    // Room above a full bar for its number, clear of the legend.
+                    let total = fill ? size.height * 0.9 : size.height * CGFloat(sum / top)
                     let cx = colW * (CGFloat(i) + 0.5)
                     VStack(spacing: 1.5) {
                         ForEach(Array(stack.reversed().enumerated()), id: \.offset) { _, seg in
