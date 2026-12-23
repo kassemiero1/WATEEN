@@ -82,6 +82,7 @@ struct UITestScreen: View {
         case "onboarding": OnboardingView()
         case "pairing": PairingFlow(onBack: {}, onSkip: {}, onFinish: {})
         case "breathing": BreathingCheckView {}
+        case "insightCards": InsightGallery()
         case "sinkScan": SinkScanSheet(expected: nil) { _ in }
         case "addFood": AddFoodSheet { _, _, _, _, _, _ in }
         case "meal": MealSheet { _, _, _, _, _, _ in }

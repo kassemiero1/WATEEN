@@ -781,6 +781,336 @@
           }
         }
       }
+    },
+    "HRV is below your normal": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "HRV أقل من طبيعتك"
+          }
+        }
+      }
+    },
+    "A hard day, a short night or stress can do this. Go easy if you feel it.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يوم متعب أو ليلة قصيرة أو توتر ممكن يسويها. خفّف على نفسك إذا حسّيت بها."
+          }
+        }
+      }
+    },
+    "Resting heart rate is down": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "نبض الراحة نازل"
+          }
+        }
+      }
+    },
+    "It's %@ bpm below your normal, usually a sign that you're well rested.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أقل من طبيعتك بـ %@ نبضة، وغالباً هذا يعني إنك مرتاح."
+          }
+        }
+      }
+    },
+    "Your vitals look normal": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مؤشراتك طبيعية"
+          }
+        }
+      }
+    },
+    "Everything measured last night is inside your usual range.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "كل اللي انقاس البارح داخل نطاقك المعتاد."
+          }
+        }
+      }
+    },
+    "Wateen Age update": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تحديث عمر وتين"
+          }
+        }
+      }
+    },
+    "Your Wateen Age is ready to view. See which habits are moving it.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "عمر وتين جاهز. شوف وش العادات اللي تأثر عليه."
+          }
+        }
+      }
+    },
+    "Today's strain target": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "هدف الإجهاد اليوم"
+          }
+        }
+      }
+    },
+    "Aim for %@ today, based on your recovery.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "حاول توصل %@ اليوم، على حسب تعافيك."
+          }
+        }
+      }
+    },
+    "Time for a walk": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "وقت المشي"
+          }
+        }
+      }
+    },
+    "You're at %@ steps so far. A short walk this evening helps.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "خطواتك لين الحين %@. مشية قصيرة هالمساء تفيدك."
+          }
+        }
+      }
+    },
+    "Less sleep debt": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "دين النوم نزل"
+          }
+        }
+      }
+    },
+    "You paid off %@ of sleep debt last night. An early night helps clear the rest.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "سدّيت %@ من دين النوم البارح. النوم بدري يساعدك تسدّ الباقي."
+          }
+        }
+      }
+    },
+    "Fill in your Journal": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "عبّي يومياتك"
+          }
+        }
+      }
+    },
+    "A few taps a day show which habits move your recovery.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "كم ضغطة باليوم توضّح لك وش العادات اللي تأثر على تعافيك."
+          }
+        }
+      }
+    },
+    "Charge your band before bed": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اشحن سوارك قبل النوم"
+          }
+        }
+      }
+    },
+    "It's at %@%%. A full charge makes sure tonight's sleep is recorded.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "شحنه %@%%. الشحن الكامل يضمن إن نوم الليلة ينحفظ."
+          }
+        }
+      }
+    },
+    "Almost at a milestone": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "قربت من إنجاز"
+          }
+        }
+      }
+    },
+    "%@ days left to your next streak badge. Keep your band on.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الأيام الباقية على وسام السلسلة الجاي: %@. خلّ سوارك عليك."
+          }
+        }
+      }
+    },
+    "Worth a read": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يستاهل القراءة"
+          }
+        }
+      }
+    },
+    "You're all set.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "خلّصت كل شي."
+          }
+        }
+      }
+    },
+    "See recovery": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "شوف التعافي"
+          }
+        }
+      }
+    },
+    "See sleep": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "شوف النوم"
+          }
+        }
+      }
+    },
+    "See strain": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "شوف الإجهاد"
+          }
+        }
+      }
+    },
+    "See stress": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "شوف التوتر"
+          }
+        }
+      }
+    },
+    "See your trend": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "شوف اتجاهك"
+          }
+        }
+      }
+    },
+    "See your Wateen Age": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "شوف عمر وتين"
+          }
+        }
+      }
+    },
+    "Open Journal": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "افتح اليوميات"
+          }
+        }
+      }
+    },
+    "Open Sleep planner": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "افتح مخطط النوم"
+          }
+        }
+      }
+    },
+    "See your vitals": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "شوف مؤشراتك"
+          }
+        }
+      }
+    },
+    "See your band": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "شوف سوارك"
+          }
+        }
+      }
+    },
+    "See your progress": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "شوف تقدّمك"
+          }
+        }
+      }
     }
   }
 }

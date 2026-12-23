@@ -51,6 +51,7 @@ final class ArabicAuditTests: XCTestCase {
         ("band", ["-wateen.ui.screen", "band"]),
         ("alarm", ["-wateen.ui.screen", "alarm"]),
         ("alarmFull", ["-wateen.ui.screen", "alarm", "-alarm.on", "YES", "-alarm.phoneOn", "YES", "-band.benchmark", "YES"]),
+        ("insightCards", ["-wateen.ui.screen", "insightCards"]),
         ("sinkScan", ["-wateen.ui.screen", "sinkScan"]),
         ("activity", ["-wateen.ui.screen", "activity"]),
         ("cycleLog", ["-wateen.ui.screen", "cycleLog"]),
