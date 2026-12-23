@@ -10,6 +10,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.wateen.app.demo.LocalDemo
 import com.wateen.app.design.*
 import com.wateen.app.pages.*
 import com.wateen.app.settings.*
@@ -54,8 +55,9 @@ fun AppleImportPage() = SettingsPage("Import from Apple Health") {
         }
     }
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        OutlinedPill(if (busy) "Reading your export… this can take a minute" else if (r == null) "Choose the Health export" else "Import a newer export", Palette.recoveryHigh, !busy) { error = null; pick?.launch(arrayOf("*/*")) }
+        OutlinedPill(if (busy) "Reading your export… this can take a minute" else if (r == null) "Choose the Health export" else "Import a newer export", Palette.recoveryHigh, !busy && !LocalDemo.current.on) { error = null; pick?.launch(arrayOf("*/*")) }
         error?.let { ImportError(it) }
+        if (LocalDemo.current.on) SettingsNote("Turn off Demo mode in Settings to import your own.")
     }
     if (r != null) SettingsGroup("Imported") {
         val a = r.first; val b = r.last

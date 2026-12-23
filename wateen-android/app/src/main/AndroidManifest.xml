@@ -30,14 +30,31 @@
     <!-- Only while you talk to the Journal or Coach. -->
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
     <uses-feature android:name="android.hardware.microphone" android:required="false" />
-    <queries><intent><action android:name="android.speech.RecognitionService" /></intent></queries>
+    <!-- Health Connect, only when you turn it on: saves what you log, reads weight, height and today's movement. -->
+    <uses-permission android:name="android.permission.health.WRITE_HYDRATION" />
+    <uses-permission android:name="android.permission.health.WRITE_NUTRITION" />
+    <uses-permission android:name="android.permission.health.READ_WEIGHT" />
+    <uses-permission android:name="android.permission.health.READ_HEIGHT" />
+    <uses-permission android:name="android.permission.health.READ_STEPS" />
+    <uses-permission android:name="android.permission.health.READ_DISTANCE" />
+    <uses-permission android:name="android.permission.health.READ_FLOORS_CLIMBED" />
+    <uses-permission android:name="android.permission.health.READ_ACTIVE_CALORIES_BURNED" />
+    <uses-permission android:name="android.permission.health.READ_TOTAL_CALORIES_BURNED" />
+    <uses-permission android:name="android.permission.health.READ_EXERCISE" />
+    <queries><package android:name="com.google.android.apps.healthdata" /><intent><action android:name="android.speech.RecognitionService" /></intent></queries>
     <uses-feature android:name="android.hardware.camera" android:required="false" />
     <uses-feature android:name="android.hardware.camera.any" android:required="false" />
     <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
 
     <application android:name=".WateenApp" android:label="Wateen" android:icon="@mipmap/icon" android:supportsRtl="true" android:allowBackup="false"
         android:dataExtractionRules="@xml/no_transfer" android:fullBackupContent="false" android:theme="@style/Wateen">
-        <activity android:name=".MainActivity" android:exported="true" android:screenOrientation="portrait" android:launchMode="singleTask" />
+        <activity android:name=".MainActivity" android:exported="true" android:screenOrientation="portrait" android:launchMode="singleTask">
+            <intent-filter><action android:name="androidx.health.ACTION_SHOW_PERMISSIONS_RATIONALE" /></intent-filter>
+        </activity>
+        <!-- Android 14 and up opens this for "how your data is used". -->
+        <activity-alias android:name=".HealthPrivacy" android:targetActivity=".MainActivity" android:exported="true" android:permission="android.permission.START_VIEW_PERMISSION_USAGE">
+            <intent-filter><action android:name="android.intent.action.VIEW_PERMISSION_USAGE" /><category android:name="android.intent.category.HEALTH_PERMISSIONS" /></intent-filter>
+        </activity-alias>
         <!-- The three icons to pick from. Only one is on. -->
         <activity-alias android:name=".IconAutomatic" android:targetActivity=".MainActivity" android:exported="true" android:enabled="true" android:icon="@mipmap/icon">
             <intent-filter>
@@ -61,6 +78,14 @@
         <provider android:name="androidx.core.content.FileProvider" android:authorities="${applicationId}.files" android:exported="false" android:grantUriPermissions="true">
             <meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/shared_files" />
         </provider>
+        <receiver android:name=".widget.FuelWidget" android:exported="false" android:label="@string/widget_fuel">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_fuel" />
+        </receiver>
+        <receiver android:name=".widget.BodyWidget" android:exported="false" android:label="@string/widget_body">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_body" />
+        </receiver>
         <service android:name=".band.BandService" android:exported="false" android:foregroundServiceType="connectedDevice" />
         <!-- Over the lock screen, so it holds only the wake-up check. -->
         <activity android:name=".alarm.WakeActivity" android:exported="false" android:screenOrientation="portrait" android:launchMode="singleInstance" android:excludeFromRecents="true" android:taskAffinity=""

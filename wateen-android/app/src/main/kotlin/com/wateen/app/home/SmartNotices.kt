@@ -36,6 +36,7 @@ class SmartNotices(private val app: WateenApp) {
 
     /** Each time today is worked out. */
     fun check(t: Today, now: Moment = Moment.now()) {
+        if (app.demo) return
         val cal = Cal(); val w = app.words; val day = cal.startOfDay(now).t
         fun long(minutes: Double) = duration(minutes, w.arabic)
 

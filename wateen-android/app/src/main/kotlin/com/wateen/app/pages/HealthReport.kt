@@ -87,6 +87,12 @@ suspend fun shareReport(context: Context, w: Words, t: Today, trends: TrendSourc
     withContext(Dispatchers.Main) { shareFile(context, file, "application/pdf") }
 }
 
+fun shareFiles(context: Context, files: List<File>, type: String) {
+    val uris = ArrayList(files.map { FileProvider.getUriForFile(context, "${context.packageName}.files", it) })
+    val clip = ClipData.newRawUri(null, uris.first()).also { c -> uris.drop(1).forEach { c.addItem(ClipData.Item(it)) } }
+    context.startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND_MULTIPLE).setType(type).putParcelableArrayListExtra(Intent.EXTRA_STREAM, uris).apply { clipData = clip }.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION), null))
+}
+
 fun shareFile(context: Context, file: File, type: String) {
     val uri = FileProvider.getUriForFile(context, "${context.packageName}.files", file)
     context.startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType(type).putExtra(Intent.EXTRA_STREAM, uri).apply { clipData = ClipData.newRawUri(null, uri) }.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION), null))

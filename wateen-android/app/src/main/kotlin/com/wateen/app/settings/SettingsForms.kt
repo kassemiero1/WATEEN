@@ -188,6 +188,7 @@ fun AboutPage() {
         InfoRow("Version", tools.version)
         InfoRow("Build", tools.build)
         SettingsNote("Wateen is open source. Everything is computed and stored on this iPhone.")
+        com.wateen.app.demo.DemoSwitch()
     }
 }
 
@@ -200,7 +201,7 @@ private fun NoticeRow(title: String, note: String, on: Boolean, gap: Int = 14, c
 
 /** [extra] sits under the switches when the Stress monitor's gear opens this as a sheet. */
 @Composable
-fun NotificationsPage(extra: @Composable () -> Unit = {}) = InnerPage("Notifications", side = 20.dp) {
+fun NotificationsPage(close: (() -> Unit)? = null, extra: @Composable () -> Unit = {}) = InnerPage("Notifications", close, side = 20.dp, closes = close != null) {
     val c = LocalChoices.current; val tools = LocalSettings.current; val remind = LocalRemind.current
     fun turn(key: String, on: Boolean) { c.turn(key, on); if (on) tools.notices() }
     Column(Modifier.padding(top = 26.dp), Arrangement.spacedBy(34.dp)) {

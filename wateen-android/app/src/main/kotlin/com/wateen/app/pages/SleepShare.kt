@@ -9,6 +9,22 @@ import com.wateen.shared.time.roundedInt
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import kotlinx.serialization.json.Json
+
+/** Last night's numbers with the saved nights and days, so they can be checked against Whoop's. */
+suspend fun shareSleep(context: android.content.Context, words: Words, t: Today, store: com.wateen.app.band.BandStore) {
+    val files = withContext(Dispatchers.IO) { sleepFiles(java.io.File(context.cacheDir, "shared"), words, t, store.nights(), store.days()) } ?: return
+    withContext(Dispatchers.Main) { shareFiles(context, files, "*/*") }
+}
+
+fun sleepFiles(folder: java.io.File, words: Words, t: Today, nights: List<com.wateen.shared.health.SleepNight>, days: List<com.wateen.shared.health.DaySummary>): List<java.io.File>? {
+    val text = sleepSummary(t, words) ?: return null
+    folder.mkdirs()
+    fun file(name: String, body: String) = java.io.File(folder, name).also { it.writeText(body) }
+    return listOf(file("Wateen sleep ${SimpleDateFormat("yyyy-MM-dd", Locale.ROOT).format(Date((t.night!!.outOfBed.t * 1000).toLong()))}.txt", text), file("nights.json", Json.encodeToString(nights)), file("days.json", Json.encodeToString(days)))
+}
 
 /** Last night's numbers as text to send (SleepShare.swift). English on purpose, as on the iPhone. */
 fun sleepSummary(t: Today, words: Words, cal: Cal = Cal()): String? {

@@ -33,10 +33,11 @@ import kotlinx.coroutines.withContext
 import java.io.File
 
 /** Works the achievements out again, and remembers which ones were celebrated. */
-class MedalCenter(private val store: BandStore, private val choices: Choices, private val activities: Activities, private val journal: () -> List<Moment> = { emptyList() }) {
+class MedalCenter(private val store: BandStore?, private val choices: Choices, private val activities: Activities, private val journal: () -> List<Moment> = { emptyList() }) {
     var all by mutableStateOf(Achievements.NONE); private set
 
     suspend fun refresh(age: WateenAgeResult?, types: List<ActivityType>, now: Moment) {
+        if (store == null) return // demo mode
         val byId = types.associateBy { it.id }; val byName = types.associateBy { it.name }
         fun typed(t: ActivityType?, at: Moment) = t?.let { LoggedType(it.id, it.name, it.symbol, at) }
         val named = activities.names.all.associateBy { it.minute }

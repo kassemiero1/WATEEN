@@ -78,7 +78,7 @@ class CoachDesk(folder: File, key: () -> SecretKey, log: (String) -> Unit, priva
     /** Newest first. */
     val sessions: List<ChatSession> get() = chats.all
     fun save(id: String, messages: List<Said>) {
-        if (messages.isEmpty()) return
+        if (messages.isEmpty() || choices.on(com.wateen.app.demo.DemoMode.KEY)) return
         chats.change { all -> val now = Moment.now(); (listOf(ChatSession(id, all.firstOrNull { it.id == id }?.started ?: now, now, messages.map { ChatLine(it.mine, it.text) })) + all.filter { it.id != id }).take(100) }
     }
     fun delete(id: String) { chats.change { all -> all.filter { it.id != id } }; open.remove(id) }

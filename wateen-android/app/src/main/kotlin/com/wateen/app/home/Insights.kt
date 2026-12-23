@@ -29,7 +29,7 @@ import kotlinx.coroutines.withTimeoutOrNull
 
 /** Works today out again when the band's data changes, one at a time (BandInsights.swift). */
 class Insights(private val store: BandStore, private val listening: () -> Boolean, private val log: (String) -> Unit, on: CoroutineDispatcher = Dispatchers.Default,
-               private val profile: () -> Profile = { Profile() }, private val chosen: (Person) -> Person = { it }) {
+               private val profile: () -> Profile = { Profile() }, private val demo: Boolean = false, private val chosen: (Person) -> Person = { it }) {
     private val current = MutableStateFlow<Today?>(null)
     val today: StateFlow<Today?> = current
     private val done = MutableStateFlow(false)
@@ -82,6 +82,8 @@ class Insights(private val store: BandStore, private val listening: () -> Boolea
 
     /** After each time today is worked out. */
     var worked: (Today) -> Unit = {}
+    /** After the last numbers are saved, for the widgets. */
+    var written: () -> Unit = {}
 
     @Synchronized fun compute(now: Moment) {
         tune(now)
@@ -91,7 +93,7 @@ class Insights(private val store: BandStore, private val listening: () -> Boolea
         done.value = true
         worked(t)
         // At most once a minute: new band data can work today out again every few seconds.
-        if (kept == 0L || SystemClock.elapsedRealtime() - kept > 60_000) { kept = SystemClock.elapsedRealtime(); store.lastToday = t }
+        if (kept == 0L || SystemClock.elapsedRealtime() - kept > 60_000) { kept = SystemClock.elapsedRealtime(); store.lastToday = t; written() }
         naps.news()?.let { store.naps = it }
     }
 
@@ -100,6 +102,7 @@ class Insights(private val store: BandStore, private val listening: () -> Boolea
 
     /** After an import the numbers are fitted to it, then saved days are worked out again. */
     private fun tune(now: Moment) {
+        if (demo) { WhoopTuning.current = WhoopTuning(); return }
         val cal = Cal(); val saved = store.tuned
         WhoopTuning.current = saved.tuning
         store.whoopAt?.let { at -> WhoopTuner.fit(saved, at, store, person(now), now, cal) }?.let { t -> store.tuned = t; WhoopTuner.need(t.tuning)?.let(need) }

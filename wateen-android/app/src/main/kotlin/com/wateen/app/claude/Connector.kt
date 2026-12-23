@@ -62,7 +62,7 @@ class Connector(private val ai: AIStore, private val choices: Choices, private v
     private val work = CoroutineScope(SupervisorJob() + Dispatchers.Main); private var running = false
     /** When the app is opened or left, at most every half hour. What goes wrong shows on "Sync now". */
     fun syncIfDue(now: Moment = Moment.now()) {
-        if (address == null || !auto || running || lastSync?.let { now.since(it) < 30 * 60 } == true) return
+        if (choices.on(com.wateen.app.demo.DemoMode.KEY) || address == null || !auto || running || lastSync?.let { now.since(it) < 30 * 60 } == true) return
         running = true
         work.launch { try { sync(now) } catch (e: CancellationException) { throw e } catch (_: Exception) {} finally { running = false } }
     }

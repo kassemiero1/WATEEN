@@ -49,6 +49,7 @@ class BandAlertCenter(private val app: WateenApp) {
 
     /** After each heart rate message (at most once a minute), or when today's numbers or the battery changed. */
     fun check(force: Boolean = false) {
+        if (app.demo) return
         val on = BandAlertKind.entries.filter { c.on(onKey(it)) }.toSet()
         val now = Moment.now()
         if (on.isEmpty() || !force && lastCheck?.let { now.since(it) < 60 } == true) return

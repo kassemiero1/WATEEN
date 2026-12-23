@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="widget_back">#FFFFFFFF</color>
+    <color name="widget_text">#FF000000</color>
+    <color name="widget_text2">#993C3C43</color>
+    <string name="widget_fuel">Today\'s fuel · أكلك وموية اليوم</string>
+    <string name="widget_fuel_about">Calories left, water and caffeine still active.</string>
+    <string name="widget_body">Recovery &amp; sleep · التعافي والنوم</string>
+    <string name="widget_body_about">Your recovery, last night\'s sleep and today\'s strain.</string>
+</resources>

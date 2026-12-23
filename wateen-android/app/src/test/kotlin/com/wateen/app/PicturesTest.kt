@@ -484,4 +484,19 @@ class PicturesTest(private val arabic: Boolean, private val dark: Boolean) {
     @Test fun roomApple() = fed("apple-import") { com.wateen.app.lab.AppleImportPage() }
     @Test fun roomAppleDone() = fed("apple-imported") { androidx.compose.runtime.remember { room.take(com.wateen.shared.imports.HealthExport(Samples.nights, (0 until 900).map { com.wateen.shared.imports.HealthExportDay(ago(it), steps = 5000.0) }, 9)) }; com.wateen.app.lab.AppleImportPage() }
     @Test fun setupHealth() = setup("setup-3", SetupStep.HEALTH)
+
+    // Home-screen widgets, small and wide (WateenWidget.swift, WateenBodyWidget.swift).
+    private fun widgets(name: String, vararg views: (android.content.Context, Words, Boolean) -> android.widget.RemoteViews) = picture(name) {
+        val words = LocalWords.current; val dark = LocalDark.current; val base = androidx.compose.ui.platform.LocalContext.current
+        val context = base.createConfigurationContext(android.content.res.Configuration(base.resources.configuration).apply { uiMode = if (dark) 0x21 else 0x11 })
+        androidx.compose.foundation.layout.Column(androidx.compose.ui.Modifier.background(androidx.compose.ui.graphics.Color.Gray).padding(16.dp), androidx.compose.foundation.layout.Arrangement.spacedBy(16.dp)) {
+            for (v in views) for (wide in listOf(false, true)) androidx.compose.ui.viewinterop.AndroidView({ c -> android.widget.FrameLayout(c).also { f -> f.addView(v(context, words, wide).apply(context, f)) } }, androidx.compose.ui.Modifier.width(if (wide) 330.dp else 155.dp).height(155.dp))
+        }
+    }
+    private fun eaten(kcal: Double) = listOf(com.wateen.shared.intake.IntakeEntry("meal", kcal, Samples.now, "Kabsa", 62.0), com.wateen.shared.intake.IntakeEntry("water", 1250.0, Samples.now, "Water"), com.wateen.shared.intake.IntakeEntry("caffeine", 95.0, Samples.now, "Coffee"))
+    @Test @Config(qualifiers = "w402dp-h1100dp-320dpi") fun widgetFuel() = widgets("widget-fuel", { c, w, wide -> com.wateen.app.widget.Widgets.fuel(c, w, eaten(1240.0), Profile("Sara", "woman"), 5.0, Samples.now, wide) },
+        { c, w, wide -> com.wateen.app.widget.Widgets.fuel(c, w, eaten(3000.0), Profile("Sara", "woman", ramadan = "on"), 5.0, Samples.now, wide) })
+    @Test @Config(qualifiers = "w402dp-h1100dp-320dpi") fun widgetBody() = widgets("widget-body", { c, w, wide -> com.wateen.app.widget.Widgets.body(c, w, Samples.today, Samples.today.at, wide) }, { c, w, wide -> com.wateen.app.widget.Widgets.body(c, w, null, Samples.now, wide) })
+    @Test fun aboutDemo() = fed("settings-about-demo") { CompositionLocalProvider(com.wateen.app.demo.LocalDemo provides com.wateen.app.demo.Demo(true)) { com.wateen.app.settings.AboutPage() } }
+    @Test @Config(qualifiers = "w402dp-h1500dp-320dpi") fun stressSettings() = fed("stress-settings") { androidx.compose.runtime.remember { choices.howHidden = true }; com.wateen.app.pages.StressSettings {} }
 }

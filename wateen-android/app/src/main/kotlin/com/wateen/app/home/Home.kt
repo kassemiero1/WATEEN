@@ -105,7 +105,7 @@ fun HomeScreen(s: HomeState, scroll: ScrollState = rememberScrollState(), action
         // The page comes down with the finger; the bar goes up by as much, so it stays put.
         Box(Modifier.zIndex(1f).graphicsLayer { translationY = -pull.pull }) { TopBar(s, actions); PullArrow(pull, Modifier.align(Alignment.BottomCenter)) }
         if (s.past == null) CaughtUp(pull)
-        Box(Modifier.padding(top = 26.dp)) { Wordmark(Modifier); Box(Modifier.matchParentSize().wrapContentSize(unbounded = true)) { PullLogo(pull, Modifier) } }
+        Box(Modifier.fillMaxWidth().padding(top = 26.dp)) { Wordmark(Modifier); Box(Modifier.matchParentSize().wrapContentSize(unbounded = true)) { PullLogo(pull, Modifier) }; com.wateen.app.demo.DemoBadge(Modifier.align(Alignment.CenterEnd)) }
         Rings(s, Modifier.onPlaced { ringsEnd = (it.positionInParent().y + it.size.height).toInt() }.padding(top = 22.dp))
         if (s.past != null) { PastSections(s); return@Column }
         InsightStack(s, pull.refreshing, actions.dismiss, Modifier.padding(top = 27.dp))

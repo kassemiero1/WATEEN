@@ -44,10 +44,10 @@ data class ManualActivity(
 data class LoggedActivity(val start: Moment, val minutes: Double, val strain: Double, val kcal: Double, val avgHR: Double, val maxHR: Double, val zoneShare: List<Double>? = null)
 
 /** Your activities (ActivityStore, WorkoutTypeGuess, ActivityLog). */
-class Activities(folder: File, key: () -> SecretKey, log: (String) -> Unit, failed: () -> Unit = {}) {
+class Activities(folder: File, key: () -> SecretKey, log: (String) -> Unit, failed: () -> Unit = {}, /** Where names for found workouts go. */ found: File = folder) {
     val manual = Kept(File(folder, "activities.sealed"), ManualActivity.serializer(), key, log, failed)
-    val names = Kept(File(folder, "activity-names.sealed"), ActivityName.serializer(), key, log, failed)
-    val log = Kept(File(folder, "activity-log.sealed"), LoggedActivity.serializer(), key, log)
+    val names = Kept(File(found, "activity-names.sealed"), ActivityName.serializer(), key, log, failed)
+    val log = Kept(File(found, "activity-log.sealed"), LoggedActivity.serializer(), key, log)
     /** VO2 max results you typed in. */
     val vo2Tests = Kept(File(folder, "vo2-tests.sealed"), com.wateen.shared.age.VO2Reference.serializer(), key, log, failed)
 

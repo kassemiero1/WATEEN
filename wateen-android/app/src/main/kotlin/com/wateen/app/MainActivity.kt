@@ -108,7 +108,7 @@ class MainActivity : ComponentActivity() {
         // An alarm still ringing comes back on top.
         if (wateen.waker.ring.value?.practice == false) { wateen.waker.carryOn(); startActivity(Intent(this, WakeActivity::class.java)) }
     }
-    override fun onStop() { super.onStop(); wateen.insights.active = false; keepProfile(); wateen.connector.syncIfDue(); wateen.waker.schedule() }
+    override fun onStop() { super.onStop(); wateen.insights.active = false; keepProfile(); wateen.connector.syncIfDue(); com.wateen.app.widget.Widgets.update(wateen); wateen.waker.schedule() }
 
     private var phoneAlarm by mutableStateOf<Note?>(null)
     private var bandAlarm by mutableStateOf<Note?>(null)
@@ -235,7 +235,7 @@ class MainActivity : ComponentActivity() {
         val version = remember { packageManager.getPackageInfo(packageName, 0).let { it.versionName.orEmpty() to "${androidx.core.content.pm.PackageInfoCompat.getLongVersionCode(it)}" } }
         val tools = remember(words, profile) { SettingsTools(::edit, { setupAgain(profile) }, { wateen.memory.language = if (it) "arabic" else "english"; reword() }, { wateen.memory.arabicDigits = it; reword() }, { askNotices() }, ::setIcon,
             { withContext(Dispatchers.IO) { exportFiles(this@MainActivity, wateen) } }, { shareFile(this@MainActivity, it, if (it.extension == "zip") "application/zip" else "text/csv") },
-            { raw -> withContext(Dispatchers.IO) { wateen.store.flushRaw(); val now = Moment.now(); wateen.backup.export(java.time.LocalDate.now().toString(), version.first, now, raw, wateen.choices.saved) } }, ::restore, wateen::claudeExport, version.first, version.second) }
+            { raw -> withContext(Dispatchers.IO) { wateen.realStore.flushRaw(); val now = Moment.now(); wateen.backup.export(java.time.LocalDate.now().toString(), version.first, now, raw, wateen.choices.saved) } }, ::restore, wateen::claudeExport, version.first, version.second) }
         var eating by rememberSaveable { mutableStateOf<String?>(null) }
         var adding by remember { mutableStateOf(false) }
         val choices = wateen.choices
@@ -245,8 +245,9 @@ class MainActivity : ComponentActivity() {
         LaunchedEffect(state.band.lastSync) { wateen.reader.forget() }
         // A workout still being recorded comes back when the app is opened again.
         LaunchedEffect(Unit) { wateen.health.look(); if (wateen.live.started != null) stack.go("live") }
-        LaunchedEffect(wanted) { wanted?.let { stack.go(it); wanted = null } }
         var tab by rememberSaveable { mutableIntStateOf(0) }
+        // A widget opens a tab ("tab1"), a notification a page.
+        LaunchedEffect(wanted) { wanted?.let { w -> if (w.startsWith("tab")) { stack.close(); tab = w.drop(3).toIntOrNull() ?: 0 } else if (w.isNotEmpty()) stack.go(w); wanted = null } }
         val tabs = rememberSaveableStateHolder()
         // Wateen Age is only worked out when something shows it.
         var age by remember { mutableStateOf<Healthspan?>(null) }
@@ -267,7 +268,7 @@ class MainActivity : ComponentActivity() {
         val ai = wateen.ai
         CompositionLocalProvider(com.wateen.app.intro.LocalIntros provides !covered, LocalChoices provides choices, LocalSettings provides tools, LocalBandAlerts provides wateen.alerts, LocalListening provides Listening(state.band.listenOnly, buzzes) { buzzes = it; wateen.memory.buzzWhileListening = it }, LocalProfile provides profile, LocalActivities provides wateen.activities, LocalPastStrain provides wateen.reader::strainOf,
             LocalCoach provides wateen.coach, LocalAskCoach provides ask, LocalToday provides today, com.wateen.app.settings.LocalAIName provides (if (ai.connected) words.tr(ai.provider.title) else null),
-            LocalAge provides age, LocalMedals provides wateen.medals.all, LocalShareBadge provides { sharing = it }, LocalShareText provides ::shareText, LocalPhoto provides wateen.photo, com.wateen.app.food.LocalFood provides wateen.food, com.wateen.app.health.LocalHealth provides wateen.health, com.wateen.app.claude.LocalConnector provides wateen.connector, com.wateen.app.home.LocalFast provides wateen.fastNotice, com.wateen.app.labs.LocalLabs provides wateen.labs, com.wateen.app.lab.LocalLab provides wateen.lab, com.wateen.app.cycle.LocalCycle provides wateen.cycle, com.wateen.app.strength.LocalStrength provides wateen.strength, com.wateen.app.journal.LocalJournal provides wateen.journal, com.wateen.app.ai.LocalAI provides wateen.ai, LocalPickPhoto provides { pickPhoto.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) }, LocalReceiving provides receiving, LocalAlarm provides alarmTools(today?.nights?.size ?: 0, state.band.listenOnly), LocalRemind provides { on -> if (on) askNotices { choices.windDown = wateen.noticesOn() } else choices.windDown = false }, LocalTab provides Tab(tab, { ask(CoachAsk(coachPage)) }) { if (it in 0..3) tab = it }) {
+            LocalAge provides age, com.wateen.app.demo.LocalDemo provides com.wateen.app.demo.Demo(wateen.demo, ::turnDemo), LocalMedals provides wateen.medals.all, LocalShareBadge provides { sharing = it }, LocalShareText provides ::shareText, LocalPhoto provides wateen.photo, com.wateen.app.food.LocalFood provides wateen.food, com.wateen.app.health.LocalHealth provides wateen.health, com.wateen.app.claude.LocalConnector provides wateen.connector, com.wateen.app.home.LocalFast provides wateen.fastNotice, com.wateen.app.labs.LocalLabs provides wateen.labs, com.wateen.app.lab.LocalLab provides wateen.lab, com.wateen.app.cycle.LocalCycle provides wateen.cycle, com.wateen.app.strength.LocalStrength provides wateen.strength, com.wateen.app.journal.LocalJournal provides wateen.journal, com.wateen.app.ai.LocalAI provides wateen.ai, LocalPickPhoto provides { pickPhoto.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) }, LocalReceiving provides receiving, LocalAlarm provides alarmTools(today?.nights?.size ?: 0, state.band.listenOnly), LocalRemind provides { on -> if (on) askNotices { choices.windDown = wateen.noticesOn() } else choices.windDown = false }, LocalTab provides Tab(tab, { ask(CoachAsk(coachPage)) }) { if (it in 0..3) tab = it }) {
             androidx.compose.foundation.layout.Box { Paged(stack, { tabs.SaveableStateProvider(tab) { when (tab) {
                 1 -> { com.wateen.app.food.NutritionPage(now) }
                 2 -> { HealthTab(today, state, now); com.wateen.app.intro.FeatureIntro(com.wateen.app.intro.IntroSet.HE) }
@@ -281,7 +282,7 @@ class MainActivity : ComponentActivity() {
                 else if (route.substringBefore('/') == "settings") SettingsOf(route.substringAfter('/', ""))
                 else if (t == null) InnerPage("") {}
                 else PageOf(route, wateen.reader, t, now, remember(t, now) { wateen.insights.person(now) }, wateen.live, state.band.bpm, ::askPlace, report = { saving.launch { shareReport(this@MainActivity, words, t, wateen.reader.trends(t)) } }, ageAgain = { ageChanges++ }, share = {
-                    sleepSummary(t, words)?.let(::shareText)
+                    saving.launch { shareSleep(this@MainActivity, words, t, wateen.store) }
                 })
             }
             asked?.let { (a, past) -> CoachPanel(a, past, now) { asked = null } } }
@@ -301,9 +302,27 @@ class MainActivity : ComponentActivity() {
         catch (_: com.wateen.app.backup.Backup.NotBackup) { return "That isn't a Wateen backup." }
         catch (_: com.wateen.app.backup.Backup.Newer) { return "This backup is from a newer Wateen. Install the latest build first." }
         catch (e: Exception) { wateen.log.add("the backup couldn't be read: ${e.javaClass.simpleName}"); return "The backup couldn't be read, or there isn't enough space. Nothing was changed." }
+        startAgain()
+        return null
+    }
+    private fun startAgain() {
         startActivity(android.content.Intent.makeRestartActivityTask(android.content.ComponentName(this, MainActivity::class.java)))
         Runtime.getRuntime().exit(0)
-        return null
+    }
+
+    /** Demo mode on or off. The switch is saved only once the made-up days are complete. */
+    private suspend fun turnDemo(on: Boolean) {
+        val key = com.wateen.app.demo.DemoMode.KEY; val now = Moment.now()
+        val done = withContext(Dispatchers.Default) {
+            try {
+                if (!on) wateen.choices.turn(key, false)
+                com.wateen.app.demo.DemoMode.erase(filesDir)
+                if (on) { com.wateen.app.demo.DemoMode.fill(wateen.demoStore(), wateen.profiles.read().person(now, null).copy(sleepNeed = wateen.choices.sleepNeed), now); wateen.choices.turn(key, true) }
+                wateen.realStore.flushRaw(); true
+            } catch (e: kotlinx.coroutines.CancellationException) { throw e }
+            catch (e: Exception) { wateen.log.add("demo mode couldn't be turned ${if (on) "on" else "off"}: ${e.javaClass.simpleName}"); com.wateen.app.demo.DemoMode.erase(filesDir); false }
+        }
+        if (done) startAgain()
     }
 
     /** The last 30 days for the Lab. */

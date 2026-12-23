@@ -108,7 +108,8 @@ fun WhoopImportPage() = InnerPage("Import from Whoop") {
                 if (days.isNotEmpty()) W(tr("%lld days from %@ to %@, %lld nights and %lld workouts.", days.size, dayMonthYear(days.minBy { it.t }, isArabic), dayMonthYear(days.maxBy { it.t }, isArabic), r.nights.size, r.workouts.size), 13.0, color = Palette.text2)
                 W(tr(baselineNote(r)), 13.0, color = Palette.text2)
             }
-            WideButton(importWord(doing.busy, r != null), Icon.DOWNLOAD, enabled = !doing.busy, onClick = doing.choose)
+            WideButton(importWord(doing.busy, r != null), Icon.DOWNLOAD, enabled = !doing.busy && !com.wateen.app.demo.LocalDemo.current.on, onClick = doing.choose)
+            if (com.wateen.app.demo.LocalDemo.current.on) com.wateen.app.settings.SettingsNote("Turn off Demo mode in Settings to import your own.")
             doing.error?.let { ImportError(it) }
             if (r != null) Box(Modifier.tap { asking = true }) { W(tr("Remove imported data"), 13.0, FontWeight.SemiBold, Palette.alert) }
         }

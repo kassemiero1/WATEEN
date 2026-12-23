@@ -71,6 +71,15 @@ private val levelNames = listOf("Low", "Medium", "High")
 /** The band is sending heart rate or its history right now. */
 val LocalReceiving = compositionLocalOf { false }
 
+/** The gear: notifications, and "How it works" again once hidden. */
+@Composable
+fun StressSettings(close: () -> Unit) {
+    val choices = com.wateen.app.settings.LocalChoices.current
+    com.wateen.app.settings.NotificationsPage(close) {
+        if (choices.howHidden) Box(Modifier.fillMaxWidth().height(44.dp).border(1.5.dp, Palette.text.now.copy(alpha = 0.35f), RoundedCornerShape(12.dp)).tap { choices.howHidden = false }, Alignment.Center) { Caps(tr("Show How it works again"), 12.0) }
+    }
+}
+
 @Composable
 fun StressPage(source: StressSource) {
     var back by androidx.compose.runtime.saveable.rememberSaveable { mutableIntStateOf(0) }
@@ -88,7 +97,9 @@ fun StressPage(source: StressSource) {
     val calculating = back == 0 && picked == null && source.ready && LocalReceiving.current && (latest == null || now.since(latest.readAt(now)) > 6 * 60)
     val personal = source.today?.takeIf { back == 0 }?.let { d -> d.average?.let { tr("Today so far: average %@, %@ in high stress.", decimal(it), duration(d.highMinutes, isArabic)) } }
     val shownDay = Cal().startOfDay(now, -back)
-    InnerPage("Stress monitor") {
+    var settings by remember { mutableStateOf(false) }
+    if (settings) FullSheet { FixedSheet({ settings = false }) { StressSettings { settings = false } } }
+    InnerPage("Stress monitor", trailing = { Box(Modifier.size(44.dp).tap(tr("Stress settings")) { settings = true }, Alignment.Center) { Glyph(Icon.GEAR, 22.dp, Palette.text) } }) {
         Row(Modifier.fillMaxWidth().padding(top = 2.dp), Arrangement.spacedBy(18.dp, Alignment.CenterHorizontally), Alignment.CenterVertically) {
             DayArrow(Icon.BACK, "Previous day", back < 6) { back++ }
             Caps(if (back == 0) tr("Today") else dayTitle(shownDay, isArabic), 13.0, modifier = Modifier.widthIn(min = 96.dp), align = TextAlign.Center, lines = 1)
