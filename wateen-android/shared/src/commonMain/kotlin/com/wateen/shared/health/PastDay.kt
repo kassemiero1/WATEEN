@@ -9,6 +9,7 @@ data class PastDay(
     val workouts: List<DetectedWorkout>, val nap: Nap?, val steps: Int?, val kcal: Double?, val zones: HeartZones,
     /** The band recorded heart rate that day. */
     val measured: Boolean,
+    val score: StrainScore? = null,
 ) {
     val sleepPercent: Int? get() = sleep?.score?.coerceIn(0, 100)
 
@@ -38,7 +39,7 @@ data class PastDay(
             val nap = (if (span.end == null) NapDetector.finished(since) else NapDetector.all(since)).maxByOrNull { it.minutes }
             val burn = if (measured) EnergyBurn.of(epochs, end.since(span.start), BurnModel.of(resting, zones.maxHR, person.age, person.female, person.weightKg, person.heightCm)) else null
             return PastDay(span, night, sleep, need, saved?.recovery ?: recovery?.score, strain?.strain ?: saved?.strain, workouts, nap,
-                if (epochs.any { it.steps > 0 }) epochs.sumOf { it.steps } else saved?.steps, burn?.totalKcal ?: saved?.kcal, zones, measured)
+                if (epochs.any { it.steps > 0 }) epochs.sumOf { it.steps } else saved?.steps, burn?.totalKcal ?: saved?.kcal, zones, measured, strain)
         }
     }
 }

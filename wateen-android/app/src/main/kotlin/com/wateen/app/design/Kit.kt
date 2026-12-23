@@ -5,7 +5,7 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
@@ -84,13 +84,16 @@ fun Page(content: @Composable BoxScope.() -> Unit) =
 @Composable
 fun Modifier.card(radius: Dp = 12.dp, fill: Tone = Palette.card): Modifier = background(fill.now, RoundedCornerShape(radius)).clip(RoundedCornerShape(radius))
 
-/** A tap that squashes to 96%, as on the iPhone (no Material ripple). */
-fun Modifier.tap(label: String? = null, enabled: Boolean = true, onClick: () -> Unit): Modifier = composed {
+/** Fades what it draws. */
+fun Modifier.graphicsAlpha(a: Float) = if (a == 1f) this else graphicsLayer { alpha = a }
+
+/** A tap that squashes to 96%, as on the iPhone (no Material ripple). [hold] runs on a long press. */
+fun Modifier.tap(label: String? = null, enabled: Boolean = true, hold: (() -> Unit)? = null, onClick: () -> Unit): Modifier = composed {
     val touch = remember { MutableInteractionSource() }
     val pressed by touch.collectIsPressedAsState()
     val still = LocalStill.current
     val scale by animateFloatAsState(if (pressed && !still) 0.96f else 1f, spring(0.7f, 630f), label = "press")
-    graphicsLayer { scaleX = scale; scaleY = scale }.clickable(touch, null, enabled, label, Role.Button, onClick)
+    graphicsLayer { scaleX = scale; scaleY = scale }.combinedClickable(touch, null, enabled, label, Role.Button, onLongClick = hold, onClick = onClick)
 }
 
 /** A thin ring. [progress] null draws only the track; [band] is a lighter arc under it and [tick] a small mark. Always clockwise. */

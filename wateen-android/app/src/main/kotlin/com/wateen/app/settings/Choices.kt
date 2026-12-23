@@ -1,0 +1,84 @@
+package com.wateen.app.settings
+
+import android.content.SharedPreferences
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.core.content.edit
+import com.wateen.shared.intake.*
+import com.wateen.shared.time.Cal
+import com.wateen.shared.time.Moment
+import kotlin.properties.ReadWriteProperty
+import kotlin.reflect.KProperty
+
+/**
+ * What the person chose in the pages and Settings: names, starting values and stored words as on the iPhone
+ * (SettingsKey, SleepGoals.swift). Pages that read one are drawn again when it changes.
+ */
+class Choices(private val prefs: SharedPreferences) {
+    var sleepNeed by Live("sleep.needHours", 8.0)
+    /** Minutes after midnight. */
+    var usualWake by Live("sleep.usualWakeMinutes", 7 * 60)
+    var windDown by Live("sleep.windDownReminder", false)
+    var sleepGoalKey by Live("sleep.goal", SleepGoal.PERFORM.key)
+    /** "1=420;7=540": weekday (1 is Sunday) and minutes. */
+    private var wakeDays by Live("sleep.wakeSchedule", "")
+    var halfLife by Live("caffeine.halfLifeHours", 5.0)
+    var sleepSafe by Live("caffeine.sleepThresholdMG", 50.0)
+
+    var strainTargetOn by Live("strain.targetOn", true)
+    var ownStrainGoal by Live("strain.ownGoal", 0.0)
+    /** Your own max heart rate; 0 is automatic. */
+    var maxHR by Live("hr.maxUser", 0.0)
+    private var manualZones by Live("hr.manualZones", "")
+    /** The bpm each zone starts at, set by hand. */
+    var zoneBounds: List<Double>?
+        get() = manualZones.split(',').mapNotNull { it.toDoubleOrNull() }.takeIf { it.size == 5 }
+        set(v) { manualZones = v.orEmpty().joinToString(",") { "${it.toInt()}" } }
+
+    var sleepGoal: SleepGoal
+        get() = SleepGoal.entries.firstOrNull { it.key == sleepGoalKey } ?: SleepGoal.PERFORM
+        set(v) { sleepGoalKey = v.key }
+    var wakeSchedule: Map<Int, Int>
+        get() = wakeDays.split(';').mapNotNull { p -> p.split('=').takeIf { it.size == 2 }?.let { (d, m) -> (d.toIntOrNull() ?: return@let null) to (m.toIntOrNull() ?: return@let null) } }.toMap()
+        set(v) { wakeDays = v.entries.joinToString(";") { "${it.key}=${it.value}" } }
+
+    /** Minutes after midnight of the next wake. */
+    fun wakeMinutes(now: Moment, cal: Cal = Cal()): Int {
+        val morning = if (cal.minuteOfDay(now) < 4 * 60) now else cal.addingDays(now, 1)
+        return wakeSchedule[cal.weekday(morning)] ?: usualWake
+    }
+    /** Hours to aim for tonight. [week]: hours asleep on the last nights. */
+    fun targetHours(week: List<Double>): Double {
+        val goal = sleepGoal
+        if (goal != SleepGoal.IMPROVE) return sleepNeed * goal.share
+        return if (week.isEmpty()) sleepNeed else minOf(sleepNeed, week.average() + 0.5)
+    }
+    fun plan(now: Moment, week: List<Double>, doses: List<CaffeineDose>): SleepPlan {
+        val m = CaffeineModel(halfLife)
+        return SleepPlan.of(now, wakeMinutes(now), targetHours(week), m, doses.filter { it.time > now - m.lookback }, sleepSafe)
+    }
+
+    @Suppress("UNCHECKED_CAST")
+    private inner class Live<T : Any>(val key: String, val start: T) : ReadWriteProperty<Any?, T> {
+        private var now by mutableStateOf(when (start) {
+            is Boolean -> prefs.getBoolean(key, start); is Int -> prefs.getInt(key, start); is String -> prefs.getString(key, start) ?: start
+            is Double -> prefs.getString(key, null)?.toDoubleOrNull() ?: start; else -> error(key)
+        } as T)
+        override fun getValue(thisRef: Any?, property: KProperty<*>) = now
+        override fun setValue(thisRef: Any?, property: KProperty<*>, value: T) {
+            now = value
+            prefs.edit { when (value) { is Boolean -> putBoolean(key, value); is Int -> putInt(key, value); is String -> putString(key, value); is Double -> putString(key, value.toString()) } }
+        }
+    }
+}
+
+enum class SleepGoal(val key: String, val title: String, val detail: String, val share: Double) {
+    PEAK("peak", "Peak", "100% of your sleep need", 1.0), PERFORM("perform", "Perform", "85% of your sleep need", 0.85), GET_BY("getBy", "Get by", "70% of your sleep need", 0.7),
+    CONSISTENCY("consistency", "Consistency", "Same bed and wake time every day", 1.0), IMPROVE("improve", "Improve my sleep", "30 minutes more than last week, up to your need", 1.0),
+}
+
+val LocalChoices = staticCompositionLocalOf<Choices> { error("no choices") }
+/** Setup's answers, as they are now. */
+val LocalProfile = staticCompositionLocalOf { Profile() }

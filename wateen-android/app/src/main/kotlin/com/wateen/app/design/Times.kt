@@ -47,3 +47,10 @@ fun duration(minutes: Double, arabic: Boolean): String {
     if (arabic) return if (h == 0) "$m د" else if (m == 0) "$h س" else "$h س $m د"
     return if (h == 0) "${m}m" else if (m == 0) "${h}h" else "${h}h ${m.toString().padStart(2, '0')}m"
 }
+fun dayMonthYear(m: Moment, arabic: Boolean): String = SimpleDateFormat(if (arabic) "d MMMM yyyy" else "d MMM yyyy", locale(arabic)).format(Date((m.t * 1000).toLong()))
+/** 23 Dec 26 */
+fun dayMonthShortYear(m: Moment, arabic: Boolean): String = SimpleDateFormat(if (arabic) "d MMMM yy" else "d MMM yy", locale(arabic)).format(Date((m.t * 1000).toLong()))
+/** Dec */
+fun month(m: Moment, arabic: Boolean): String = SimpleDateFormat(if (arabic) "MMMM" else "MMM", locale(arabic)).format(Date((m.t * 1000).toLong()))
+/** Wednesday 23 */
+fun weekdayNumber(m: Moment, arabic: Boolean): String = weekday(m, arabic, false) + " " + dayNumber(m)

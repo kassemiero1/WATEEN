@@ -186,7 +186,7 @@ private fun TopBar(s: HomeState, actions: HomeActions) = Box(Modifier.fillMaxWid
 }
 
 @Composable
-private fun Arrow(icon: Icon, label: String, on: Boolean, move: () -> Unit) = Box(Modifier.size(28.dp, 30.dp).tap(label, on, move), Alignment.Center) { Glyph(icon, 12.dp, Palette.text, 2.2.dp, Modifier.offset(if (icon == Icon.BACK) 2.5.dp else (-2.5).dp)) }
+private fun Arrow(icon: Icon, label: String, on: Boolean, move: () -> Unit) = Box(Modifier.size(28.dp, 30.dp).tap(label, on, onClick = move), Alignment.Center) { Glyph(icon, 12.dp, Palette.text, 2.2.dp, Modifier.offset(if (icon == Icon.BACK) 2.5.dp else (-2.5).dp)) }
 
 @Composable
 private fun Wordmark(modifier: Modifier) = LeftToRight {

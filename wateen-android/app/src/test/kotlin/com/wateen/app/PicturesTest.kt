@@ -12,10 +12,11 @@ import com.github.takahirom.roborazzi.captureRoboImage
 import com.wateen.app.band.*
 import com.wateen.app.design.*
 import com.wateen.app.home.*
+import com.wateen.app.pages.*
 import com.wateen.app.settings.*
 import com.wateen.app.setup.*
 import com.wateen.shared.band.*
-import com.wateen.shared.health.StrainPlanner
+import com.wateen.shared.health.*
 import com.wateen.shared.time.Moment
 import org.junit.Rule
 import org.junit.Test
@@ -144,4 +145,15 @@ class PicturesTest(private val arabic: Boolean, private val dark: Boolean) {
         @JvmStatic @ParameterizedRobolectricTestRunner.Parameters(name = "arabic {0}, dark {1}")
         fun looks() = listOf(arrayOf(false, true), arrayOf(false, false), arrayOf(true, true), arrayOf(true, false))
     }
+
+    private val choices = Choices(RuntimeEnvironment.getApplication().getSharedPreferences("test", 0))
+    private fun inner(name: String, page: @Composable () -> Unit) = picture(name) { CompositionLocalProvider(LocalChoices provides choices) { page() } }
+
+    private val sleep get() = Samples.nights.last().let { n -> SleepReading(Samples.now + 40_000.0, null, n, SleepScore(n, Samples.nights.dropLast(1).takeLast(4), Samples.need.total, cal = Samples.cal), Samples.need.total, Samples.need,
+        Samples.nights.dropLast(1), Samples.sleep, true, 0, 34.5, Nap(Samples.day + 54_000.0, Samples.day + 58_600.0)) }
+    @Test @Config(qualifiers = "w402dp-h6900dp-320dpi") fun sleepPage() = inner("sleep") { SleepPage(sleep, {}) }
+    @Test @Config(qualifiers = "w402dp-h1500dp-320dpi") fun sleepNew() = inner("sleep-new") { SleepPage(SleepReading(Samples.now, nightsLeft = 3), {}) }
+    @Test @Config(qualifiers = "w402dp-h2500dp-320dpi") fun sleepGuide() = inner("sleep-guide") { SleepGuide() }
+    @Test @Config(qualifiers = "w402dp-h1500dp-320dpi") fun sleepGoal() = inner("sleep-goal") { SleepGoalPage() }
+    @Test @Config(qualifiers = "w402dp-h2600dp-320dpi") fun metricRecovery() = inner("metric-recovery") { MetricSheet("recovery", "Sample") {} }
 }
