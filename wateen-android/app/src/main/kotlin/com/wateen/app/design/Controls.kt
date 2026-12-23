@@ -63,7 +63,8 @@ fun SecondaryButton(title: String, enabled: Boolean = true, onClick: () -> Unit)
         Caps(tr(title), 13.0, align = TextAlign.Center)
     }
 
-private val switchOff = Tone(0x787880, 0x787880, 0.16f, 0.32f)
+private val switchOff = Tone(0x787880, 0x787880, 0.43f, 0.82f)
+private val quiet = Tone(0x787880, 0x787880, 0.16f, 0.32f)
 
 /** The iPhone's switch. With no [change] the row around it does the switching. */
 @Composable
@@ -101,7 +102,7 @@ fun Question(title: String, message: String?, confirm: String, danger: Boolean, 
             extra()
             Row(Modifier.padding(top = 8.dp), Arrangement.spacedBy(10.dp)) {
                 for ((word, action) in listOf("Cancel" to dismiss, confirm to { dismiss(); onConfirm() }))
-                    Box(Modifier.weight(1f).height(46.dp).tap(onClick = action).background(switchOff.now, CircleShape), Alignment.Center) {
+                    Box(Modifier.weight(1f).height(46.dp).tap(onClick = action).background(quiet.now, CircleShape), Alignment.Center) {
                         W(tr(word), 16.0, FontWeight.SemiBold, if (danger && word == confirm) Palette.alert else Palette.text)
                     }
             }

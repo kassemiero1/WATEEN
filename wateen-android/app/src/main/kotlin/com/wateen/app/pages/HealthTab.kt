@@ -30,6 +30,7 @@ import com.wateen.app.design.*
 import com.wateen.app.home.StressCard
 import com.wateen.app.home.StressChart
 import com.wateen.app.settings.LocalChoices
+import com.wateen.app.settings.minuteText
 import com.wateen.shared.age.Healthspan
 import com.wateen.shared.age.WateenAge
 import com.wateen.shared.health.*
@@ -67,7 +68,7 @@ fun HealthTab(t: Today?, band: BandState, now: Moment) {
             HealthRow("Stress", "Your body's stress today, and breathing sessions", Icon.WAVE, Palette.hrv, t?.stress?.latest?.value?.let { decimal(it) }) { go("stress") }
             HealthRow("Vitals", "Heart, breathing and temperature against your normal", Icon.PULSE, Palette.heartRate, t?.night?.restingHR?.let { bpm(it) }) { go("vitals") }
             HealthRow("Trends", "Every metric by week, month or 6 months", Icon.CHART, Palette.ai, "") { go("trends") }
-            HealthRow("Alarm", "Band vibration, iPhone alarm, breathing check", Icon.ALARM, Palette.sleep, tr("Off"), quiet = true) { go("alarm") }
+            HealthRow("Alarm", "Band vibration, iPhone alarm, breathing check", Icon.ALARM, Palette.sleep, if (choices.alarmOn || choices.phoneAlarmOn) minuteText(choices.wakeBy(now)) else tr("Off"), quiet = true) { go("alarm") }
         }
         val v = age?.vo2
         if (!choices.ageHidden && v != null) FitnessSummary(v, age.profile) { go("age") }

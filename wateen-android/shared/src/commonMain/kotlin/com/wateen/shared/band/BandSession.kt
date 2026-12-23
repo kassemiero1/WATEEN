@@ -34,6 +34,8 @@ interface BandVault {
 interface BandMemory {
     /** Benchmark mode: Wateen only listens, so WHOOP's app keeps every night. On unless the person turned it off. */
     var listenOnly: Boolean
+    /** The person let Wateen's own buzzes through in benchmark mode. Nothing else ever goes out then. */
+    val buzzWhileListening: Boolean get() = false
     var wasLocked: Boolean
     var lastFirmware: String?
     var lastSync: Moment?
@@ -70,6 +72,9 @@ class BandSession(
     private var lastTick: Moment? = null
     private var countShown: Moment? = null
 
+    private class Waiting(val number: Int, val sequence: Int, val until: Moment, val reply: (BandReply) -> Unit)
+    private val waiting = mutableListOf<Waiting>()
+
     // MARK: The link
 
     fun connected(now: Moment) {
@@ -86,6 +91,7 @@ class BandSession(
     fun disconnected() {
         if (!connected) return
         connected = false; ready = false; helloSent = false
+        waiting.toList().also { waiting.clear() }.forEach { it.reply(BandReply.NotConnected) }
         flushLive()
         status = status.copy(bpm = null,
             sync = if (status.sync is SyncStatus.Syncing) SyncStatus.Failed(Note("The band disconnected. Sync resumes next time.")) else status.sync)
@@ -127,18 +133,28 @@ class BandSession(
             write(BandCommand.Hello.frame(1))
             batteryAt = now + 1.0; syncAt = now + 2.0
         }
+        if (waiting.isNotEmpty()) waiting.filter { now >= it.until }.forEach { waiting.remove(it); it.reply(BandReply.Timeout) }
         if (batteryAt.due(now)) { batteryAt = null; send(BandCommand.Battery) }
         if (syncAt.due(now)) { syncAt = null; syncNow(now) }
         if (now.since(lastTick ?: now) >= 5) { lastTick = now; tick(now) }
+    }
+
+    /** Sends a command and tells how the band answered, within 8 seconds. In benchmark mode only a buzz and its stop, if allowed. */
+    fun ask(command: BandCommand, now: Moment, reply: (BandReply) -> Unit) {
+        val buzz = memory.listenOnly && memory.buzzWhileListening && (command is BandCommand.RunHaptics || command is BandCommand.StopHaptics)
+        if (memory.listenOnly && !buzz) return reply(BandReply.ListenOnly)
+        if (!connected || !(helloSent || buzz && ready)) return reply(BandReply.NotConnected)
+        waiting += Waiting(command.number, nextSequence(), now + 8.0, reply)
+        write(command.frame(sequence))
     }
 
     private fun Moment?.due(now: Moment) = this != null && now >= this
 
     private fun send(command: BandCommand) {
         if (memory.listenOnly) return
-        sequence = if (sequence == 255) 2 else sequence + 1
-        write(command.frame(sequence))
+        write(command.frame(nextSequence()))
     }
+    private fun nextSequence(): Int { sequence = if (sequence == 255) 2 else sequence + 1; return sequence }
 
     private fun tick(now: Moment) {
         val recentlyOpen = memory.lastUnlocked?.let { now.since(it) < 3 * 86400 } ?: false
@@ -197,6 +213,10 @@ class BandSession(
         // Hello replies and console text carry the serial and the session token: never stored.
         if (!hello && p.kind != WhoopPacket.Kind.CONSOLE) vault.logRaw(p.raw, channel, now)
 
+        if (p.kind == WhoopPacket.Kind.COMMAND_RESPONSE) CommandResponse.from(p)?.let { r ->
+            // 2 means the answer is still coming.
+            waiting.firstOrNull { r.result != 2 && it.number == r.command && it.sequence == r.originSeq }?.let { waiting.remove(it); it.reply(if (r.success) BandReply.Done else BandReply.Rejected(r.result)) }
+        }
         when (p.kind) {
             WhoopPacket.Kind.COMMAND_RESPONSE -> CommandResponse.from(p)?.takeIf { it.success }?.let { r ->
                 if (hello) {

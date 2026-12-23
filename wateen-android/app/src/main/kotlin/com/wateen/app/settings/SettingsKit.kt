@@ -17,6 +17,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.*
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -32,6 +34,8 @@ import com.wateen.shared.time.Cal
 import com.wateen.shared.time.Moment
 import com.wateen.shared.time.roundedInt
 import kotlin.math.abs
+import kotlin.math.cos
+import kotlin.math.sin
 
 // WhoopSettingsKit.swift and TimeField.swift.
 
@@ -162,27 +166,32 @@ fun TimeSheet(title: String, minutes: Int, change: (Int) -> Unit, close: () -> U
 @Composable
 fun TimeWheels(minutes: Int, change: (Int) -> Unit) = LeftToRight {
     val now by rememberUpdatedState(minutes)
-    Row(Modifier.fillMaxWidth(), Arrangement.Center) {
-        Wheel((1..12).map { "$it" }, (minutes / 60 + 11) % 12, Modifier.width(80.dp)) { change(((it + 1) % 12 + if (now >= 720) 12 else 0) * 60 + now % 60) }
-        Wheel((0..59).map { it.toString().padStart(2, '0') }, minutes % 60, Modifier.width(80.dp)) { change(now / 60 * 60 + it) }
-        Wheel(listOf(tr("AM"), tr("PM")), if (minutes >= 720) 1 else 0, Modifier.width(80.dp)) { change(now % 720 + it * 720) }
+    Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(18.dp, Alignment.CenterHorizontally)) {
+        Wheel((1..12).map { "$it" }, (minutes / 60 + 11) % 12, Modifier.width(95.dp)) { change(((it + 1) % 12 + if (now >= 720) 12 else 0) * 60 + now % 60) }
+        Wheel((0..59).map { it.toString().padStart(2, '0') }, minutes % 60, Modifier.width(95.dp)) { change(now / 60 * 60 + it) }
+        Wheel(listOf(tr("AM"), tr("PM")), if (minutes >= 720) 1 else 0, Modifier.width(95.dp)) { change(now % 720 + it * 720) }
     }
 }
 
-/** Five rows, the middle one picked. */
+/** A drum like the iPhone's: the middle row is picked, and the others turn away above and below it. */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun Wheel(options: List<String>, at: Int, modifier: Modifier = Modifier, pick: (Int) -> Unit) {
     val state = rememberLazyListState(at.coerceIn(options.indices))
-    val row = 38.dp
-    LaunchedEffect(state.isScrollInProgress) { if (!state.isScrollInProgress) { val i = state.firstVisibleItemIndex + if (state.firstVisibleItemScrollOffset > 40) 1 else 0; if (i != at && i in options.indices) pick(i) } }
+    val row = 31.dp; val radius = 91.dp; val high = 216.dp
+    val px = with(LocalDensity.current) { row.toPx() }
+    LaunchedEffect(state.isScrollInProgress) { if (!state.isScrollInProgress) { val i = state.firstVisibleItemIndex + if (state.firstVisibleItemScrollOffset > px / 2) 1 else 0; if (i != at && i in options.indices) pick(i) } }
     LaunchedEffect(at) { if (!state.isScrollInProgress && state.firstVisibleItemIndex != at) state.scrollToItem(at.coerceIn(options.indices)) }
-    Box(modifier.height(row * 5), Alignment.Center) {
-        Box(Modifier.fillMaxWidth().height(row).background(Palette.text.now.copy(alpha = 0.07f), RoundedCornerShape(8.dp)))
-        LazyColumn(Modifier.fillMaxSize().semantics { stateDescription = options[at.coerceIn(options.indices)] }, state, PaddingValues(vertical = row * 2), flingBehavior = rememberSnapFlingBehavior(state)) {
+    Box(modifier.height(high), Alignment.Center) {
+        Box(Modifier.fillMaxWidth().height(row).background(Palette.text.now.copy(alpha = 0.07f), CircleShape))
+        LazyColumn(Modifier.fillMaxSize().semantics { stateDescription = options[at.coerceIn(options.indices)] }, state, PaddingValues(vertical = (high - row) / 2), flingBehavior = rememberSnapFlingBehavior(state)) {
             itemsIndexed(options) { i, name ->
-                val away = abs(i - state.firstVisibleItemIndex)
-                Box(Modifier.fillMaxWidth().height(row).alpha(if (away == 0) 1f else if (away == 1) 0.55f else 0.25f), Alignment.Center) { W(name, 21.0, face = Face.NUMBER, lines = 1) }
+                Box(Modifier.fillMaxWidth().height(row).graphicsLayer {
+                    val away = i - state.firstVisibleItemIndex - state.firstVisibleItemScrollOffset / px
+                    val turn = (away * 0.34f).coerceIn(-1.57f, 1.57f)
+                    translationY = radius.toPx() * sin(turn) - away * px
+                    scaleY = cos(turn); alpha = if (abs(away) < 1) 1f - 0.5f * abs(away) else 0.5f * cos(turn)
+                }, Alignment.Center) { W(name, 21.0, face = Face.NUMBER, lines = 1, shrinkTo = 0.6) }
             }
         }
     }

@@ -23,6 +23,10 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import com.wateen.app.age.LocalAge
+import com.wateen.app.alarm.AlarmTools
+import com.wateen.app.alarm.LocalAlarm
+import com.wateen.app.alarm.WakeActivity
+import com.wateen.shared.band.Note
 import com.wateen.shared.age.Healthspan
 import androidx.compose.runtime.setValue
 import com.wateen.app.band.BandRadio
@@ -76,11 +80,50 @@ class MainActivity : ComponentActivity() {
             var words by remember { mutableStateOf(wateen.words) }
             WateenTheme(words, isSystemInDarkTheme()) { App(words) { words = wateen.words } }
         }
-        if (savedInstanceState == null) wateen.band.resume()
+        if (savedInstanceState == null) { wateen.band.resume(); turnTo(intent) }
     }
+    override fun onNewIntent(intent: Intent) { super.onNewIntent(intent); turnTo(intent) }
+    /** The page a notification opens. */
+    private var wanted by mutableStateOf<String?>(null)
+    private fun turnTo(i: Intent?) { i?.action?.takeIf { it.startsWith("page/") }?.let { wanted = it.removePrefix("page/") } }
 
-    override fun onStart() { super.onStart(); wateen.band.check(); wateen.insights.active = true }
-    override fun onStop() { super.onStop(); wateen.insights.active = false; keepProfile() }
+    override fun onStart() {
+        super.onStart(); wateen.band.check(); wateen.insights.active = true
+        phoneAlarm = wateen.waker.schedule()
+        // An alarm still ringing comes back on top.
+        if (wateen.waker.ring.value?.practice == false) { wateen.waker.carryOn(); startActivity(Intent(this, WakeActivity::class.java)) }
+    }
+    override fun onStop() { super.onStop(); wateen.insights.active = false; keepProfile(); wateen.waker.schedule() }
+
+    private var phoneAlarm by mutableStateOf<Note?>(null)
+    private var bandAlarm by mutableStateOf<Note?>(null)
+    /** Follows every choice the alarm depends on, once the taps settle. */
+    @Composable
+    private fun alarmTools(nights: Int, listenOnly: Boolean): AlarmTools {
+        val c = wateen.choices; val waker = wateen.waker
+        LaunchedEffect(Unit) {
+            snapshotFlow { listOf(c.alarmOn, c.alarmMinutes, c.alarmDays, c.alarmStrength, c.alarmMode, c.phoneAlarmOn, c.breathCheck, c.wakeSchedule, c.sleepGoal, c.sleepNeed, c.usualWake, c.windDown) }
+                .drop(1).collectLatest { delay(400); phoneAlarm = waker.schedule(); bandAlarm = waker.setBand() }
+        }
+        val blocked = c.phoneAlarmOn && phoneAlarm?.key?.startsWith("Allow") == true
+        return AlarmTools(bandAlarm, phoneAlarm.takeIf { c.phoneAlarmOn }, waker::test, waker::stopBuzz, waker::practise, nights, listenOnly, wateen.memory.buzzWhileListening, ::askNotices, if (blocked) ::openAlarmSettings else null)
+    }
+    private fun askNotices(then: () -> Unit = {}) {
+        val word = "android.permission.POST_NOTIFICATIONS"
+        if (android.os.Build.VERSION.SDK_INT < 33 || checkSelfPermission(word) == android.content.pm.PackageManager.PERMISSION_GRANTED) return then()
+        allowed = { phoneAlarm = wateen.waker.schedule(); then() }
+        permission.launch(arrayOf(word))
+    }
+    private fun openAlarmSettings() {
+        val mine = Uri.parse("package:$packageName"); val sdk = android.os.Build.VERSION.SDK_INT
+        val notices = getSystemService(android.app.NotificationManager::class.java)
+        val page = when {
+            sdk in 31..32 && !getSystemService(android.app.AlarmManager::class.java).canScheduleExactAlarms() -> Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM, mine)
+            sdk >= 34 && notices.areNotificationsEnabled() -> Intent(Settings.ACTION_MANAGE_APP_USE_FULL_SCREEN_INTENT, mine)
+            else -> Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, packageName)
+        }
+        runCatching { startActivity(page) }
+    }
 
     /** Setup's answers while it is open; saved at each step and when the app is left. */
     private var draft by mutableStateOf<Profile?>(null)
@@ -166,6 +209,7 @@ class MainActivity : ComponentActivity() {
         LaunchedEffect(state.band.lastSync) { wateen.reader.forget() }
         // A workout still being recorded comes back when the app is opened again.
         LaunchedEffect(Unit) { if (wateen.live.started != null) stack.go("live") }
+        LaunchedEffect(wanted) { wanted?.let { stack.go(it); wanted = null } }
         var tab by rememberSaveable { mutableIntStateOf(0) }
         val tabs = rememberSaveableStateHolder()
         // Wateen Age is only worked out when something shows it.
@@ -175,7 +219,7 @@ class MainActivity : ComponentActivity() {
         val receiving = state.band.bpm != null || state.band.sync is SyncStatus.Syncing
         BackHandler(tab != 0 && stack.pages.isEmpty()) { tab = 0 }
         CompositionLocalProvider(com.wateen.app.intro.LocalIntros provides true, LocalChoices provides choices, LocalProfile provides profile, LocalActivities provides wateen.activities, LocalPastStrain provides wateen.reader::strainOf,
-            LocalAge provides age, LocalReceiving provides receiving, LocalTab provides Tab(tab) { if (it in setOf(0, 2)) tab = it }) {
+            LocalAge provides age, LocalReceiving provides receiving, LocalAlarm provides alarmTools(today?.nights?.size ?: 0, state.band.listenOnly), LocalRemind provides { on -> if (on) askNotices { choices.windDown = wateen.noticesOn() } else choices.windDown = false }, LocalTab provides Tab(tab) { if (it in setOf(0, 2)) tab = it }) {
             Paged(stack, { tabs.SaveableStateProvider(tab) { when (tab) {
                 2 -> CompositionLocalProvider(LocalGo provides { if (it == "device") openBand() else stack.go(it) }) { HealthTab(today, state, now) }
                 else -> HomeTab(words, state, today, now, openBand) { if (it == "add" || it == "addActivity") adding = true else stack.go(it) }
@@ -225,7 +269,8 @@ class MainActivity : ComponentActivity() {
         BackHandler(offset < 0) { offset = 0 }
         val names = wateen.activities.names.all; val manual = wateen.activities.manual.all; val types = activityTypes()
         val plan = wateen.choices.plan(now, today?.nights.orEmpty().takeLast(7).map { it.asleepMinutes / 60 }, emptyList())
-        val home = remember(today, now, words.arabic, past, shown, offset < 0, name, names, manual, plan) {
+        val alarmed = wateen.choices.alarmOn || wateen.choices.phoneAlarmOn; val mode = wateen.choices.alarmMode
+        val home = remember(alarmed, mode, today, now, words.arabic, past, shown, offset < 0, name, names, manual, plan) {
             val span = if (offset < 0) past?.span else today?.day
             val from = span?.start ?: shown; val to = if (offset < 0) span?.end ?: cal.addingDays(shown, 1) else Moment(Double.MAX_VALUE)
             fun icon(id: String?) = iconOf(types.firstOrNull { it.id == id }?.symbol)
@@ -234,7 +279,7 @@ class MainActivity : ComponentActivity() {
                 Mine.Look(icon(id), n?.name ?: words.tr(if (id == "other" && n?.type == null) "Activity" else types.firstOrNull { it.id == id }?.name ?: "Activity"), n?.type != null)
             }, manual.filter { it.start >= from && it.start < to }.map { Mine.Added(if (it.type == null) Icon.MIXED else icon(it.type), words.tr(it.name), it.start, it.start + it.minutes * 60, it.strain, "workout/${it.id}") }, wateen.activities.strengthWeek(now, types))
             if (offset < 0) pastState(past?.takeIf { cal.sameDay(it.span.label, shown) }, shown, now, words, name = name, mine = mine)
-            else homeState(today, insights.person(now), now, words, name = name, mine = mine, tonight = Tonight(shortTime(plan.bedtime), shortTime(plan.wake)))
+            else homeState(today, insights.person(now), now, words, name = name, mine = mine, tonight = Tonight(shortTime(plan.bedtime), shortTime(plan.wake), if (alarmed) words.tr(wateen.choices.alarmMode.title) else null))
         }
         val scope = rememberCoroutineScope()
         // An earlier day opens that day's pages, once it has loaded.

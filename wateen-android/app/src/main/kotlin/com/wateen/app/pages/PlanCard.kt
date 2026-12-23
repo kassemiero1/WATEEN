@@ -55,7 +55,7 @@ private fun PlanLine(icon: Icon, title: String, value: String) = Row(Modifier.fi
 }
 
 /** Weekdays from the phone's first day; 1 is Sunday. */
-private fun weekdays(): List<Int> = (0..6).map { (java.util.Calendar.getInstance().firstDayOfWeek - 1 + it) % 7 + 1 }
+fun weekdays(): List<Int> = (0..6).map { (java.util.Calendar.getInstance().firstDayOfWeek - 1 + it) % 7 + 1 }
 
 @Composable
 fun SleepGoalPage() = SettingsPage("Sleep goal") {

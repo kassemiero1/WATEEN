@@ -63,6 +63,8 @@ data class HapticPattern(val effects: List<Int>, val loopControl: Int = 0, val r
         val notification = HapticPattern(listOf(47, 152), repeats = 0)
         val gentle = HapticPattern(listOf(47, 152), repeats = 3)
         val strong = HapticPattern(listOf(47, 152), repeats = 7)
+        /** The same buzz with no pauses. Not yet felt on a real band. */
+        val max = HapticPattern(List(8) { 47 }, repeats = 7)
     }
 }
 

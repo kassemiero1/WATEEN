@@ -216,6 +216,21 @@ class PicturesTest(private val arabic: Boolean, private val dark: Boolean) {
         }
     } }
 
+    // MARK: Alarm. The iPhone's pictures show 11:57 PM to 7:00 AM.
+    private val tools = com.wateen.app.alarm.AlarmTools(nights = 5, listenOnly = true)
+    private fun alarm(name: String, set: (Choices) -> Unit = {}, page: @Composable () -> Unit) = inner(name) { choices.apply { alarmOn = false; phoneAlarmOn = false; sinkCode = ""; set(this) }; CompositionLocalProvider(com.wateen.app.alarm.LocalAlarm provides tools) { page() } }
+    @Test @Config(qualifiers = "w402dp-h1330dp-480dpi") fun planner() = alarm("planner") { com.wateen.app.alarm.PlannerPage(Samples.evening, emptyList(), emptyList()) }
+    @Test @Config(qualifiers = "w402dp-h1330dp-480dpi") fun plannerOn() = alarm("planner-on", { it.alarmOn = true; it.wakeSchedule = mapOf(5 to 330); it.alarmMode = AlarmMode.GREEN }) { com.wateen.app.alarm.PlannerPage(Samples.evening, emptyList(), emptyList()) }
+    @Test fun alarmTop() = alarm("alarm") { com.wateen.app.alarm.AlarmPage(Samples.evening) }
+    @Test @Config(qualifiers = "w402dp-h1500dp-480dpi") fun alarmWhole() = alarm("alarm-whole", { it.alarmOn = true; it.phoneAlarmOn = true; it.alarmDays = setOf(1, 3) }) { com.wateen.app.alarm.AlarmPage(Samples.evening) }
+    private fun check(name: String, step: com.wateen.app.alarm.CheckStep, sink: String = "") = alarm(name, { it.sinkCode = sink }) { com.wateen.app.alarm.WakeCheck(true, { choices.plan(Samples.evening, emptyList(), emptyList()) }, {}, {}, {}, {}, step) }
+    @Test fun checkBreath() = check("check", com.wateen.app.alarm.CheckStep.READY)
+    @Test fun checkSink() = check("check-sink", com.wateen.app.alarm.CheckStep.READY, "123")
+    @Test fun checkMorning() = check("check-morning", com.wateen.app.alarm.CheckStep.DONE)
+    @Test fun ringing() = alarm("ringing") { com.wateen.app.alarm.RingingPage(Samples.evening) {} }
+    @Test fun sinkScan() = alarm("sink-scan") { com.wateen.app.alarm.SinkScan(null, {}) {} }
+    @Test fun schedule() = alarm("schedule", { it.wakeSchedule = mapOf(6 to 540) }) { Page {}; com.wateen.app.alarm.ScheduleSheet {} }
+
     @Test @Config(qualifiers = "w402dp-h3000dp-320dpi") fun stressPage() = inner("stress") { StressPage(Samples.stress) }
     @Test @Config(qualifiers = "w402dp-h2200dp-320dpi") fun stressNew() = inner("stress-new") { StressPage(object : StressSource by Samples.stress { override val today = null; override val nightsLeft = 3; override val ready = false }) }
     @Test @Config(qualifiers = "w402dp-h1500dp-320dpi") fun stressTrend() = inner("stress-trend") { StressTrendPage(StressPart.TOTAL, Samples.stress) }

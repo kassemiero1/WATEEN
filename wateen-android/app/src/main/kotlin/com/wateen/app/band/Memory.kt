@@ -11,6 +11,7 @@ import kotlin.reflect.KProperty
 class Memory(private val prefs: SharedPreferences) : BandMemory {
     /** On unless the person turned it off: when unsure, Wateen never acknowledges. */
     override var listenOnly by Flag("band.benchmark", true)
+    override var buzzWhileListening by Flag("bandAlerts.benchmarkBuzz", false)
     override var wasLocked by Flag("band.wasLocked", false)
     override var lastFirmware by Text("band.lastFirmware")
     override var lastSync by Time("band.lastSync")

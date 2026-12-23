@@ -15,5 +15,18 @@
   "First": "الأول",
   "Last": "الأخير",
   "Missing in gaps": "الناقص في الفجوات",
-  "Connection log": "سجل الاتصال"
+  "Connection log": "سجل الاتصال",
+  "Alarm on the phone": "منبه الجوال",
+  "Rings at your wake-up time.": "يرن وقت صحيانك.",
+  "Reminders": "التذكيرات",
+  "Wind-down and recording reminders before bed.": "تذكير الاسترخاء والتسجيل قبل النوم.",
+  "Do three slow breaths in Wateen to end it. Until then the phone keeps ringing, and the band keeps buzzing while it's connected.": "خذ ثلاث أنفاس بطيئة في وتين عشان يوقف. إلى ذاك الوقت الجوال يظل يرن، والسوار يظل يهتز وهو متصل.",
+  "It follows the phone's alarm volume. Turn it up before bed.": "صوته حسب مستوى صوت المنبه في الجوال. ارفعه قبل النوم.",
+  "Phone alarm off.": "منبه الجوال مطفأ.",
+  "Phone alarm set. It rings even in Silent mode.": "منبه الجوال مضبوط، ويرن حتى على الصامت.",
+  "Allow notifications for Wateen, so the alarm can open the check over the lock screen.": "اسمح بإشعارات وتين، عشان يفتح المنبه تمرين الصحيان فوق شاشة القفل.",
+  "Allow full-screen notifications for Wateen, so the alarm can open the check over the lock screen.": "اسمح لوتين بإشعارات ملء الشاشة، عشان يفتح المنبه تمرين الصحيان فوق شاشة القفل.",
+  "Open Settings": "افتح الإعدادات",
+  "Keep the band on, and the phone nearby.": "خل السوار على يدك، والجوال قريب منك.",
+  "The camera isn't available. Allow it for Wateen in Settings, or do the breathing instead.": "الكاميرا مو متاحة. اسمح بها لوتين من الإعدادات، أو سوِّ تمرين التنفس."
 }

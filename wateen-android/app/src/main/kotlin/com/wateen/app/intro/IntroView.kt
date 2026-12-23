@@ -168,7 +168,7 @@ private fun LiveScene(id: String, colors: Pair<Int, Int>, running: Boolean, modi
         while (true) withFrameNanos { t += (it - last) / 1e9; last = it }
     }
     // The scenes read left to right in both languages, as the app's charts do.
-    Canvas(modifier) { with(pen) { scene(id, t, if (still) 1.0 else minOf(1.0, t / 1.1), colors) } }
+    Canvas(modifier.clipToBounds()) { with(pen) { scene(id, t, if (still) 1.0 else minOf(1.0, t / 1.1), colors) } }
 }
 
 /** Green to orange: younger, on track, older. */

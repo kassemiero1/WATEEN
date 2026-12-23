@@ -28,6 +28,8 @@ import android.os.PowerManager
 import android.os.SystemClock
 import androidx.core.content.ContextCompat
 import androidx.core.content.IntentCompat
+import com.wateen.shared.band.BandCommand
+import com.wateen.shared.band.BandReply
 import com.wateen.shared.band.BandSession
 import com.wateen.shared.band.BandStatus
 import com.wateen.shared.band.BandVault
@@ -36,6 +38,8 @@ import com.wateen.shared.band.Note
 import com.wateen.shared.band.SyncStatus
 import com.wateen.shared.time.Moment
 import java.util.UUID
+import kotlin.coroutines.resume
+import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.update
@@ -144,6 +148,9 @@ class BandRadio(private val app: Context, private val memory: Memory, vault: Ban
         session.forget()
         state.value = BandState(band = session.status)
     }
+
+    /** Sends one command; the answer comes on the caller's coroutine. */
+    suspend fun ask(command: BandCommand): BandReply = suspendCancellableCoroutine { c -> run { session.ask(command, Moment.now()) { r -> if (c.isActive) c.resume(r) } } }
 
     fun sync() = run { session.syncNow(Moment.now()) }
     fun listenOnly(on: Boolean) = run { session.listenOnly(on, Moment.now()) }

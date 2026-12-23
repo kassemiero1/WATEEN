@@ -58,9 +58,12 @@ class BandService : Service() {
     }
 }
 
-/** After the phone restarts or the app is updated. */
+/** After the phone restarts, the app is updated or the clock is changed. */
 class StartAgain : BroadcastReceiver() {
     override fun onReceive(c: Context, i: Intent) {
-        if (i.action == Intent.ACTION_BOOT_COMPLETED || i.action == Intent.ACTION_MY_PACKAGE_REPLACED) BandService.update(c)
+        val restarted = i.action == Intent.ACTION_BOOT_COMPLETED || i.action == Intent.ACTION_MY_PACKAGE_REPLACED
+        // Android forgets the alarms after a restart, and a clock change moves them.
+        if (restarted || i.action == Intent.ACTION_TIME_CHANGED || i.action == Intent.ACTION_TIMEZONE_CHANGED) (c.applicationContext as WateenApp).waker.schedule()
+        if (restarted) BandService.update(c)
     }
 }

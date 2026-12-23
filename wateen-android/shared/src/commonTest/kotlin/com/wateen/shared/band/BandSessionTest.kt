@@ -29,10 +29,12 @@ object FakeFrames {
     fun end(token: Int) = frame(49, 0, bytesOf(2) + ByteArray(10) + ByteArray(8) { token.toByte() } + ByteArray(4))
     fun complete() = frame(49, 0, bytesOf(3) + ByteArray(10))
     fun reply(command: Int, body: ByteArray) = frame(36, 1, bytesOf(command, 1, 1) + body)
+    fun answer(command: Int, seq: Int, result: Int) = frame(36, 1, bytesOf(command, seq, result) + ByteArray(4))
 }
 
 private class Memory : BandMemory {
     override var listenOnly = false
+    override var buzzWhileListening = false
     override var wasLocked = false
     override var lastFirmware: String? = null
     override var lastSync: Moment? = null
@@ -66,6 +68,30 @@ class BandSessionTest {
         syncing()
         assertEquals(listOf(145, 26, 22), commands())
         assertIs<SyncStatus.Syncing>(session.status.sync)
+    }
+
+    private val replies = mutableListOf<BandReply>()
+    private fun ask(c: BandCommand) = session.ask(c, now) { replies += it }
+    private fun answer(result: Int) = sent.last().let { get(FakeFrames.answer(it.u8(10), it.u8(9), result)) }
+
+    @Test fun tellsHowTheBandAnswered() {
+        ask(BandCommand.StopHaptics); assertEquals<BandReply>(BandReply.NotConnected, replies.last())
+        connect(); wait(1)
+        ask(BandCommand.StopHaptics); answer(2); assertEquals(1, replies.size, "still coming")
+        answer(1); assertEquals<BandReply>(BandReply.Done, replies.last())
+        ask(BandCommand.DisableAlarm(1)); answer(0); assertEquals<BandReply>(BandReply.Rejected(0), replies.last())
+        ask(BandCommand.StopHaptics); wait(7); assertEquals(3, replies.size)
+        wait(2); assertEquals<BandReply>(BandReply.Timeout, replies.last())
+        ask(BandCommand.StopHaptics); session.disconnected(); assertEquals<BandReply>(BandReply.NotConnected, replies.last()); assertEquals(5, replies.size)
+    }
+
+    @Test fun onlyAllowedBuzzesGoOutWhileListening() {
+        memory.listenOnly = true; connect()
+        ask(BandCommand.RunHaptics(HapticPattern.strong)); assertEquals<BandReply>(BandReply.ListenOnly, replies.last())
+        assertTrue(sent.isEmpty())
+        memory.buzzWhileListening = true
+        ask(BandCommand.DisableAlarm(1)); assertEquals<BandReply>(BandReply.ListenOnly, replies.last()); assertTrue(sent.isEmpty())
+        ask(BandCommand.RunHaptics(HapticPattern.strong)); assertEquals(1, sent.size); answer(1); assertEquals<BandReply>(BandReply.Done, replies.last())
     }
 
     @Test fun waitsTwoSecondsForAnUnknownFirmware() {

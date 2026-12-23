@@ -1,6 +1,7 @@
 package com.wateen.app
 
 import android.app.Application
+import com.wateen.app.alarm.Waker
 import com.wateen.app.band.BandRadio
 import com.wateen.app.band.BandStore
 import com.wateen.app.band.ConnectionLog
@@ -32,5 +33,7 @@ class WateenApp : Application() {
     val reader: Reader by lazy { Reader(store, insights, choices, activities) }
     val live by lazy { LiveWorkout(this) { band.current.value.band.bpm } }
     val band by lazy { insights; BandRadio(this, memory, store, log) }
+    val waker by lazy { Waker(this) }
+    fun noticesOn() = getSystemService(android.app.NotificationManager::class.java).areNotificationsEnabled()
     val words: Words get() = Words.load(this, memory.language?.let { it == "arabic" } ?: (resources.configuration.locales[0].language == "ar"), memory.arabicDigits)
 }

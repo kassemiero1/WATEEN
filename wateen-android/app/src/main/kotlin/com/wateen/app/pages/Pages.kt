@@ -28,7 +28,7 @@ class Stack(start: List<String> = emptyList()) {
     fun go(to: String) { if (to == "" || to == "=") pages = pages.dropLast(1) else if (known(to) && pages.lastOrNull() != to) pages = pages + to }
     companion object {
         private val words = setOf("sleep", "recovery", "strain", "activity", "workout", "live", "zones", "trend", "heartZones", "guide", "articles", "sleepGoal",
-            "stress", "stressTrend", "breath", "vitals", "calibration", "trends", "age")
+            "stress", "stressTrend", "breath", "vitals", "calibration", "trends", "age", "alarm", "alarmSettings")
         fun known(page: String) = page.substringBefore('/') in words
         val saver = listSaver<Stack, String>({ it.pages }, { Stack(it) })
     }
@@ -96,6 +96,8 @@ fun PageOf(route: String, read: Reader, t: Today, now: Moment, person: Person, l
             "vitals" -> VitalsPage(remember(t) { VitalsReading.of(t, now, com.wateen.shared.time.Cal()) }, beat, report = report)
             "calibration" -> CalibrationPage(t.nights.calibrating())
             "trends" -> TrendPage(TrendMetric.RECOVERY)
+            "alarm" -> com.wateen.app.alarm.PlannerPage(now, t.nights.takeLast(7).map { it.asleepMinutes / 60 }, emptyList())
+            "alarmSettings" -> com.wateen.app.alarm.AlarmPage(now)
             "age" -> com.wateen.app.age.AgePage(com.wateen.app.age.LocalAge.current, ageAgain)
         }
     }

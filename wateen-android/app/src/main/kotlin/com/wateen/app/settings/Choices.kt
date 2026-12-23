@@ -6,6 +6,9 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.core.content.edit
+import com.wateen.shared.band.AlarmMode
+import com.wateen.shared.band.AlarmStrength
+import com.wateen.shared.band.WakeTimes
 import com.wateen.shared.intake.*
 import com.wateen.shared.time.Cal
 import com.wateen.shared.time.Moment
@@ -26,6 +29,18 @@ class Choices(private val prefs: SharedPreferences) {
     private var wakeDays by Live("sleep.wakeSchedule", "")
     var halfLife by Live("caffeine.halfLifeHours", 5.0)
     var sleepSafe by Live("caffeine.sleepThresholdMG", 50.0)
+
+    var alarmOn by Live("alarm.on", false)
+    var alarmMinutes by Live("alarm.minutesOfDay", 7 * 60)
+    /** One bit per weekday, 1 shl 1 for Sunday; none: it rings once. */
+    private var alarmMask by Live("alarm.weekdayMask", 0)
+    private var strengthKey by Live("alarm.strength", AlarmStrength.STRONG.key)
+    private var modeKey by Live("alarm.mode", AlarmMode.EXACT.key)
+    var phoneAlarmOn by Live("alarm.phoneOn", false)
+    /** The alarm only ends with the breathing check. */
+    var breathCheck by Live("alarm.breathCheck", true)
+    /** The barcode kept by the sink. */
+    var sinkCode by Live("alarm.sinkCode", "")
 
     var strainTargetOn by Live("strain.targetOn", true)
     var ownStrainGoal by Live("strain.ownGoal", 0.0)
@@ -53,10 +68,27 @@ class Choices(private val prefs: SharedPreferences) {
         get() = wakeDays.split(';').mapNotNull { p -> p.split('=').takeIf { it.size == 2 }?.let { (d, m) -> (d.toIntOrNull() ?: return@let null) to (m.toIntOrNull() ?: return@let null) } }.toMap()
         set(v) { wakeDays = v.entries.joinToString(";") { "${it.key}=${it.value}" } }
 
-    /** Minutes after midnight of the next wake. */
+    var alarmDays: Set<Int>
+        get() = alarmMask.let { m -> (1..7).filter { m and (1 shl it) != 0 }.toSet() }
+        set(v) { alarmMask = v.sumOf { 1 shl it } }
+    var alarmStrength: AlarmStrength
+        get() = AlarmStrength.entries.firstOrNull { it.key == strengthKey } ?: AlarmStrength.STRONG
+        set(v) { strengthKey = v.key }
+    var alarmMode: AlarmMode
+        get() = AlarmMode.entries.firstOrNull { it.key == modeKey } ?: AlarmMode.EXACT
+        set(v) { modeKey = v.key }
+    val alarmTimes get() = WakeTimes(alarmMinutes, alarmDays, wakeSchedule)
+    /** Minutes after midnight on the next morning: the Schedule's time for that day, else the alarm's. */
+    fun wakeBy(now: Moment, cal: Cal = Cal()): Int = morning(now, cal, alarmMinutes)
+
+    /** Minutes after midnight of the next wake: the alarm if one is on and rings within a day, otherwise your usual time. */
     fun wakeMinutes(now: Moment, cal: Cal = Cal()): Int {
+        if (alarmOn || phoneAlarmOn) alarmTimes.next(now, cal)?.let { if (it.since(now) < 26 * 3600) return cal.minuteOfDay(it) }
+        return morning(now, cal, usualWake)
+    }
+    private fun morning(now: Moment, cal: Cal, usual: Int): Int {
         val morning = if (cal.minuteOfDay(now) < 4 * 60) now else cal.addingDays(now, 1)
-        return wakeSchedule[cal.weekday(morning)] ?: usualWake
+        return wakeSchedule[cal.weekday(morning)] ?: usual
     }
     /** Hours to aim for tonight. [week]: hours asleep on the last nights. */
     fun targetHours(week: List<Double>): Double {
