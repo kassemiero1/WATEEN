@@ -343,7 +343,7 @@ class PicturesTest(private val arabic: Boolean, private val dark: Boolean) {
             journal.save(com.wateen.shared.journal.JournalEntry(Samples.cal.startOfDay(d, -2), com.wateen.shared.journal.Habit.defaults.associateWith { a(false) })) }
         com.wateen.app.journal.JournalPage(Samples.now)
     }
-    @Test @Config(qualifiers = "w402dp-h1100dp-320dpi") fun journalStart() = fed("journal-start") { com.wateen.app.journal.JournalStart(Samples.now, {}) {} }
+    @Test @Config(qualifiers = "w402dp-h1100dp-320dpi") fun journalStart() = fed("journal-start") { com.wateen.app.journal.JournalStart(Samples.now, {}, com.wateen.shared.journal.JournalPicks.of(com.wateen.shared.journal.About(27, region = "SA", month = 12, active = true))) {} }
     @Test fun journalMorning() = fed("journal-morning") { choices.turn("journal.picked", true); com.wateen.app.journal.JournalPage(Samples.now, morning = true) }
     @Test fun journalHabits() = fed("journal-habits") { com.wateen.app.journal.HabitPicker {} }
     @Test @Config(qualifiers = "w402dp-h1500dp-320dpi") fun insightLinks() = picture("home-links") { w ->

@@ -38,8 +38,8 @@ fun rememberPicks(now: Moment = Moment.now()): List<Pick> {
 
 /** The first morning: habits picked for you, each with its reason, to keep or leave. */
 @Composable
-fun JournalStart(now: Moment, close: () -> Unit, done: () -> Unit) {
-    val log = LocalJournal.current; val picks = rememberPicks(now); val mine = remember { if (log.started) log.selected else emptyList() }
+fun JournalStart(now: Moment, close: () -> Unit, picks: List<Pick> = rememberPicks(now), done: () -> Unit) {
+    val log = LocalJournal.current; val mine = remember { if (log.started) log.selected else emptyList() }
     // Someone who already keeps a journal sees theirs ticked and the suggestions waiting; a new one starts with the suggestions.
     var ticked by remember { mutableStateOf(if (mine.isNotEmpty()) mine else picks.map { it.id }) }
     var all by remember { mutableStateOf(false) }
