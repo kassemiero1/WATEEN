@@ -34,6 +34,16 @@ import com.wateen.app.settings.DeviceInfo
 import com.wateen.app.settings.DeviceSettings
 import com.wateen.app.settings.Profile
 import com.wateen.app.setup.Setup
+import com.wateen.app.design.Icon
+import com.wateen.app.design.shortTime
+import com.wateen.app.pages.*
+import com.wateen.app.settings.LocalChoices
+import com.wateen.app.settings.LocalProfile
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.snapshotFlow
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.drop
 import com.wateen.app.setup.SetupActions
 import com.wateen.shared.band.Coverage
 import com.wateen.shared.band.SyncStatus
@@ -105,7 +115,7 @@ class MainActivity : ComponentActivity() {
             val today by wateen.insights.today.collectAsState()
             // Left open: worked out again at least every 10 minutes.
             LaunchedEffect(now) { if (today.let { it == null || now.since(it.at) > 600 }) wateen.insights.refresh() }
-            HomeTab(words, state, today, now) { device = true }
+            Tabs(words, state, today, now) { device = true }
             return
         }
         var name by remember { mutableStateOf(wateen.memory.bandName) }
@@ -140,8 +150,42 @@ class MainActivity : ComponentActivity() {
         ))
     }
 
+    /** Home with the pages that open over it. */
     @Composable
-    private fun HomeTab(words: Words, state: BandState, today: Today?, now: Moment, openBand: () -> Unit) {
+    private fun Tabs(words: Words, state: BandState, today: Today?, now: Moment, openBand: () -> Unit) {
+        val stack = rememberStack()
+        var profile by remember { mutableStateOf(draft ?: Profile()) }
+        var adding by remember { mutableStateOf(false) }
+        val choices = wateen.choices
+        LaunchedEffect(Unit) { withContext(Dispatchers.IO) { profile = wateen.profiles.read(); wateen.activities.manual.load(); wateen.activities.names.load() } }
+        // A new sleep need or heart-rate setting changes today's numbers.
+        LaunchedEffect(Unit) { snapshotFlow { Triple(choices.sleepNeed, choices.maxHR, choices.zoneBounds) }.drop(1).collectLatest { delay(500); wateen.insights.refresh() } }
+        LaunchedEffect(state.band.lastSync) { wateen.reader.forget() }
+        // A workout still being recorded comes back when the app is opened again.
+        LaunchedEffect(Unit) { if (wateen.live.started != null) stack.go("live") }
+        CompositionLocalProvider(LocalChoices provides choices, LocalProfile provides profile, LocalActivities provides wateen.activities, LocalPastStrain provides wateen.reader::strainOf) {
+            Paged(stack, { HomeTab(words, state, today, now, openBand) { if (it == "add" || it == "addActivity") adding = true else stack.go(it) } }) { route ->
+                val t = today
+                if (t == null) InnerPage("") {}
+                else PageOf(route, wateen.reader, t, now, remember(t, now) { wateen.insights.person(now) }, wateen.live, state.band.bpm, ::askPlace) {
+                    sleepSummary(t, words)?.let { text -> startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text), null)) }
+                }
+            }
+            if (adding) AddActivity({ wateen.activities.manual.change { all -> all + it } }) { adding = false }
+        }
+    }
+
+    /** For a workout's route, only when it is asked for. */
+    private fun askPlace(then: (Boolean) -> Unit) {
+        val fine = android.Manifest.permission.ACCESS_FINE_LOCATION
+        fun has() = checkSelfPermission(fine) == android.content.pm.PackageManager.PERMISSION_GRANTED
+        if (has()) return then(true)
+        allowed = { then(has()) }
+        permission.launch(arrayOf(fine, android.Manifest.permission.ACCESS_COARSE_LOCATION))
+    }
+
+    @Composable
+    private fun HomeTab(words: Words, state: BandState, today: Today?, now: Moment, openBand: () -> Unit, open: (String) -> Unit) {
         val insights = wateen.insights
         var offset by rememberSaveable { mutableIntStateOf(0) }
         var calendar by rememberSaveable { mutableStateOf(false) }
@@ -164,11 +208,22 @@ class MainActivity : ComponentActivity() {
             past = withContext(Dispatchers.Default) { insights.past(shown, now) }
         }
         BackHandler(offset < 0) { offset = 0 }
-        val home = remember(today, now, words.arabic, past, shown, offset < 0, name) {
-            if (offset < 0) pastState(past?.takeIf { cal.sameDay(it.span.label, shown) }, shown, now, words, name = name) else homeState(today, insights.person(now), now, words, name = name)
+        val names = wateen.activities.names.all; val manual = wateen.activities.manual.all; val types = activityTypes()
+        val plan = wateen.choices.plan(now, today?.nights.orEmpty().takeLast(7).map { it.asleepMinutes / 60 }, emptyList())
+        val home = remember(today, now, words.arabic, past, shown, offset < 0, name, names, manual, plan) {
+            val span = if (offset < 0) past?.span else today?.day
+            val from = span?.start ?: shown; val to = if (offset < 0) span?.end ?: cal.addingDays(shown, 1) else Moment(Double.MAX_VALUE)
+            fun icon(id: String?) = iconOf(types.firstOrNull { it.id == id }?.symbol)
+            val mine = Mine({ w ->
+                val n = wateen.activities.nameOf(w); val id = n?.type ?: Activities.guess(w)
+                Mine.Look(icon(id), n?.name ?: words.tr(if (id == "other" && n?.type == null) "Activity" else types.firstOrNull { it.id == id }?.name ?: "Activity"), n?.type != null)
+            }, manual.filter { it.start >= from && it.start < to }.map { Mine.Added(if (it.type == null) Icon.MIXED else icon(it.type), words.tr(it.name), it.start, it.start + it.minutes * 60, it.strain, "workout/${it.id}") }, wateen.activities.strengthWeek(now, types))
+            if (offset < 0) pastState(past?.takeIf { cal.sameDay(it.span.label, shown) }, shown, now, words, name = name, mine = mine)
+            else homeState(today, insights.person(now), now, words, name = name, mine = mine, tonight = Tonight(shortTime(plan.bedtime), shortTime(plan.wake)))
         }
         val scope = rememberCoroutineScope()
-        HomeScreen(
+        // An earlier day opens that day's pages, once it has loaded.
+        CompositionLocalProvider(LocalGo provides { r -> if (offset < 0 && r in setOf("sleep", "recovery", "strain")) { if (past != null) open("$r/${shown.t}") } else open(r) }) { HomeScreen(
             home.copy(battery = state.band.battery?.roundedInt(), connected = state.phase == Phase.Connected, paired = state.savedId != null, canGoBack = offset > back,
                 streak = today?.let { Streak.of(Streak.wornDays(it, cal), now, cal) } ?: 0, insights = if (offset < 0) emptyList() else cards, getStarted = home.nightsLeft > 0 && !hidden && offset == 0),
             actions = HomeActions(openBand, { offset = (offset + it).coerceIn(back, 0) }, { calendar = true },
@@ -179,7 +234,7 @@ class MainActivity : ComponentActivity() {
                     if (offset < 0) { past = withContext(Dispatchers.Default) { insights.past(shown, Moment.now()) }; null }
                     else { insights.refreshNow(); timeText(wateen.band.current.value.band.lastSync ?: Moment.now(), words.arabic) }
                 }),
-        )
+        ) }
         if (calendar) DayCalendar(shown, cal.startOfDay(label, back), label, { offset = cal.daysBetween(label, it).coerceIn(back, 0); calendar = false }) { calendar = false }
     }
 

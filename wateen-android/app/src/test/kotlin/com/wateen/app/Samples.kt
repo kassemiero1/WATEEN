@@ -38,4 +38,36 @@ object Samples {
         return SleepDetail(heart, stress, week)
     }
     val need = NightNeed(8.0, 0.12, 0.35, 0.0, 8.47)
+
+    val person = Person(31)
+    val zones = person.zones(56.0, null)
+    val baseline = Baseline(nights.dropLast(1))
+    private fun strain(back: Int) = (10 + 4 * sin(back * 1.9)).let { (it * 10).toInt() / 10.0 }
+    val days = (30 downTo 0).map { DaySummary(cal.startOfDay(day, -it), strain(it), (62 + 25 * sin(it * 0.9)).toInt(), steps = (8000 + 3000 * sin(it * 1.1)).toInt(), kcal = 2300 + 300 * cos(it.toDouble())) }
+    fun workout(hour: Double = 17.9, minutes: Double = 42.0, pace: Double = 105.0) = (day + hour * 3600).let { DetectedWorkout(it, it + minutes * 60, 132.0, 158.0, 9.4, pace) }
+    val workouts = listOf(workout(9.2, 31.0), workout(17.9, 42.0, 160.0), workout(20.0, 55.0, 20.0))
+    val history = (30 downTo 1).map { StrainDay(cal.startOfDay(day, -it), if (it == 4) null else listOf(40.0 + it, 22.0, 14.0, 6.0 + it % 5, it % 3.0), if (it % 4 == 0) listOf(workout()) else emptyList()) }
+
+    /** The baseline sentences and saved values, as the pages read them. */
+    private val store = object : DayStore {
+        override fun nights() = nights
+        override fun days() = days
+        override fun zones() = emptyList<ZoneDay>()
+        override fun records(from: Moment, to: Moment) = emptyList<com.wateen.shared.band.BandRecord>()
+        override fun save(night: SleepNight, cal: Cal) = true
+        override fun save(day: DaySummary, cal: Cal) = true
+        override fun save(zones: ZoneDay, cal: Cal) = true
+        override fun stamp(from: Moment, to: Moment) = ""
+    }
+    val evening = now + 40_000.0
+    fun week(m: List<TrendMetric>) = Week.load(m, store, 8.0, evening, cal)
+    val score = StrainScore(11.8, 95.0, listOf(48.0, 26.0, 15.0, 9.0, 2.0), zones)
+    val recovery = RecoveryScore.of(nights.last(), baseline, 8.47, nights.dropLast(1).takeLast(4), cal = cal)
+    val trends = object : com.wateen.app.pages.TrendSource {
+        override val now = evening; override val baseline = Samples.baseline; override val zones = Samples.zones
+        override suspend fun series(m: TrendMetric, days: Int, end: Moment) = Trends.series(m, store, 8.0, days, end, cal)
+        override suspend fun strainDays(count: Int, after: Moment) = (history + StrainDay(day, score.zoneMinutes, workouts)).filter { it.day < after }.takeLast(count)
+    }
+    /** One activity's heart rate, by the second kept every 30. */
+    val epochs = workouts[1].let { w -> generateSequence(w.start) { it + 30.0 }.takeWhile { it < w.end }.toList().mapIndexed { i, t -> Epoch(t, 118 + 24 * sin(i / 13.0) + 8 * sin(i / 2.0)) } }
 }

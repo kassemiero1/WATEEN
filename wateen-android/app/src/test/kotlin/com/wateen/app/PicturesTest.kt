@@ -147,7 +147,7 @@ class PicturesTest(private val arabic: Boolean, private val dark: Boolean) {
     }
 
     private val choices = Choices(RuntimeEnvironment.getApplication().getSharedPreferences("test", 0))
-    private fun inner(name: String, page: @Composable () -> Unit) = picture(name) { CompositionLocalProvider(LocalChoices provides choices) { page() } }
+    private fun inner(name: String, page: @Composable () -> Unit) = picture(name) { CompositionLocalProvider(LocalChoices provides choices, LocalActivities provides activities, LocalTrends provides Samples.trends) { page() } }
 
     private val sleep get() = Samples.nights.last().let { n -> SleepReading(Samples.now + 40_000.0, null, n, SleepScore(n, Samples.nights.dropLast(1).takeLast(4), Samples.need.total, cal = Samples.cal), Samples.need.total, Samples.need,
         Samples.nights.dropLast(1), Samples.sleep, true, 0, 34.5, Nap(Samples.day + 54_000.0, Samples.day + 58_600.0)) }
@@ -156,4 +156,33 @@ class PicturesTest(private val arabic: Boolean, private val dark: Boolean) {
     @Test @Config(qualifiers = "w402dp-h2500dp-320dpi") fun sleepGuide() = inner("sleep-guide") { SleepGuide() }
     @Test @Config(qualifiers = "w402dp-h1500dp-320dpi") fun sleepGoal() = inner("sleep-goal") { SleepGoalPage() }
     @Test @Config(qualifiers = "w402dp-h2600dp-320dpi") fun metricRecovery() = inner("metric-recovery") { MetricSheet("recovery", "Sample") {} }
+
+    private val activities = java.nio.file.Files.createTempDirectory("activities").toFile().let { f -> Activities(f, { javax.crypto.spec.SecretKeySpec(ByteArray(32), "AES") }, { error(it) }) }
+
+    private val recovery get() = RecoveryReading(null, Samples.nights.last(), Samples.recovery?.score, 53, Samples.week(RecoveryReading.metrics), listOf("Late meal", "Caffeine"), 12.0, Samples.recovery, Samples.baseline)
+    @Test @Config(qualifiers = "w402dp-h4600dp-320dpi") fun recoveryPage() = inner("recovery") { RecoveryPage(recovery) }
+    @Test @Config(qualifiers = "w402dp-h1500dp-320dpi") fun recoveryNew() = inner("recovery-new") { RecoveryPage(RecoveryReading(week = Week(Samples.week(emptyList()).days, emptyMap(), emptyMap()), nightsLeft = 3)) }
+    @Test @Config(qualifiers = "w402dp-h2600dp-320dpi") fun recoveryGuide() = inner("recovery-guide") { RecoveryGuide() }
+
+    private val strain get() = StrainReading(Samples.evening, null, 11.8, Samples.score, 45, 8421, 2263.0, 640.0, Samples.workouts, Samples.history, Samples.week(StrainReading.metrics), Samples.zones, Samples.baseline, Samples.person)
+    @Test @Config(qualifiers = "w402dp-h5600dp-320dpi") fun strainPage() = inner("strain") { StrainPage(strain) }
+    @Test @Config(qualifiers = "w402dp-h3200dp-320dpi") fun strainPast() = inner("strain-past") { StrainPage(strain.copy(label = Samples.day - 86400.0, score = Samples.score, workouts = Samples.workouts.take(2))) }
+    @Test @Config(qualifiers = "w402dp-h2600dp-320dpi") fun strainGuide() = inner("strain-guide") { StrainGuide() }
+    @Test @Config(qualifiers = "w402dp-h2900dp-320dpi") fun togetherGuide() = inner("together-guide") { TogetherGuide(45, 11.8, Samples.days) }
+    @Test @Config(qualifiers = "w402dp-h1100dp-320dpi") fun heartZones() = inner("heart-zones") { choices.maxHR = 0.0; choices.zoneBounds = null; HeartZonesPage(56.0, 31, 191.0) }
+    @Test @Config(qualifiers = "w402dp-h1100dp-320dpi") fun heartZonesOwn() = inner("heart-zones-own") { choices.maxHR = 188.0; choices.zoneBounds = listOf(110.0, 130.0, 145.0, 160.0, 172.0); HeartZonesPage(56.0, 31, null) }
+
+    private val stats get() = Samples.workouts[1].let { w -> ActivityStats.of(w, Samples.epochs, Samples.zones, BurnModel.of(56.0, 186.0, 31, false, 75.0, 175.0), (1..5).map { LoggedActivity(w.start - it * 86400.0 * 3, 40.0, 8.0 + it, 380.0, 128.0, 165.0, listOf(0.1, 0.1 + it * 0.03, 0.2, 0.3 - it * 0.02, 0.2, 0.05)) }) }
+    @Test @Config(qualifiers = "w402dp-h1500dp-320dpi") fun activityPage() = inner("activity") { ActivityPage(Samples.workouts[1], Samples.zones, stats, Samples.evening) }
+    private val manual get() = ManualActivity("Padel", Samples.day + 60_000.0, 74.0, "padel", "wrist", 129.0, 171.0, 12.6, 612.0, listOf(12.0, 20.0, 24.0, 14.0, 3.0), Samples.epochs.map { it.bpm!! }, (0..60).map { listOf(24.7 + kotlin.math.sin(it / 9.0) * 0.004, 46.7 + it * 0.0002) }, 5.42)
+    @Test @Config(qualifiers = "w402dp-h1500dp-320dpi") fun workoutPage() = inner("workout") { WorkoutPage(manual, null) }
+    @Test fun typePicker() = inner("type-picker") { TypePicker("padel", {}) {} }
+    @Test fun liveSetup() = inner("live-setup") { LivePage(LiveWorkout(RuntimeEnvironment.getApplication()) { null }, null, { error("") }, {}) {} }
+
+    private fun trend(name: String, m: TrendMetric, open: Boolean = false) = inner(name) { TrendPage(m, open) }
+    @Test @Config(qualifiers = "w402dp-h2600dp-320dpi") fun trendRecovery() = trend("trend-recovery", TrendMetric.RECOVERY)
+    @Test @Config(qualifiers = "w402dp-h2600dp-320dpi") fun trendHRV() = trend("trend-hrv", TrendMetric.HRV)
+    @Test @Config(qualifiers = "w402dp-h1100dp-320dpi") fun trendSteps() = trend("trend-steps", TrendMetric.STEPS, true)
+    @Test @Config(qualifiers = "w402dp-h2900dp-320dpi") fun zonesLow() = inner("zones-low") { ZoneTrendPage(ZoneKind.LOW) }
+    @Test @Config(qualifiers = "w402dp-h2600dp-320dpi") fun zonesStrength() = inner("zones-strength") { ZoneTrendPage(ZoneKind.STRENGTH) }
 }

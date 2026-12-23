@@ -54,6 +54,13 @@ fun week(now: Moment, arabic: Boolean, cal: Cal = Cal()): List<JournalDay> {
 /** Minutes as WHOOP writes them: 7:43. */
 private fun clock(minutes: Double): String = maxOf(0, minutes.roundedInt()).let { "${it / 60}:${"%02d".format(Locale.ROOT, it % 60)}" }
 
+/** Your own activities and names, for Home's rows. [strength]: minutes in the last 7 days. */
+class Mine(val look: (DetectedWorkout) -> Look, val added: List<Added> = emptyList(), val strength: Double = 0.0) {
+    class Look(val icon: Icon, val title: String, val confirmed: Boolean = false)
+    class Added(val icon: Icon, val title: String, val start: Moment, val end: Moment, val strain: Double?, val open: String)
+    companion object { fun none(words: Words) = Mine({ w -> kind(w).let { (i, n) -> Look(i, words.tr(n)) } }) }
+}
+
 /** Only what the steps make plain (WorkoutTypeGuess.swift); anything else is "Activity". */
 internal fun kind(w: DetectedWorkout): Pair<Icon, String> {
     val pace = w.stepsPerMinute ?: 0.0
@@ -65,26 +72,27 @@ internal fun kind(w: DetectedWorkout): Pair<Icon, String> {
 }
 
 /** The night first, then naps and workouts as they came. */
-private fun rows(night: SleepNight?, nap: Nap?, workouts: List<DetectedWorkout>, words: Words, tagged: Boolean): List<ActivityRow> {
+private fun rows(night: SleepNight?, nap: Nap?, workouts: List<DetectedWorkout>, words: Words, tagged: Boolean, mine: Mine): List<ActivityRow> {
     fun time(m: Moment) = timeText(m, words.arabic)
-    val rest = listOfNotNull(nap?.let { it.start to ActivityRow(Icon.ARMCHAIR, clock(it.minutes), words.tr("Nap"), time(it.start), time(it.end)) }) +
-        workouts.map { w -> val (icon, name) = kind(w); w.start to ActivityRow(icon, one(w.strain), words.tr(name), time(w.start), time(w.end), Palette.activity, if (tagged) words.tr("Auto-detected") else null) }
-    return listOfNotNull(night?.let { ActivityRow(Icon.MOON, clock(it.asleepMinutes), words.tr("Sleep"), time(it.inBed), time(it.outOfBed)) }) + rest.sortedBy { it.first.t }.map { it.second }
+    val rest = listOfNotNull(nap?.let { it.start to ActivityRow(Icon.ARMCHAIR, clock(it.minutes), words.tr("Nap"), time(it.start), time(it.end), open = if (tagged) "sleep" else null) }) +
+        workouts.map { w -> val l = mine.look(w); w.start to ActivityRow(l.icon, one(w.strain), l.title, time(w.start), time(w.end), Palette.activity, if (tagged && !l.confirmed) words.tr("Auto-detected") else null, "activity/${w.start.t}") } +
+        mine.added.map { m -> m.start to ActivityRow(m.icon, m.strain?.let(::one) ?: "—", m.title, time(m.start), time(m.end), Palette.activity, null, m.open) }
+    return listOfNotNull(night?.let { ActivityRow(Icon.MOON, clock(it.asleepMinutes), words.tr("Sleep"), time(it.inBed), time(it.outOfBed), open = "sleep") }) + rest.sortedBy { it.first.t }.map { it.second }
 }
 
 /** What the round profile picture shows: the name's first letter. */
 private fun initial(name: String) = name.ifEmpty { "و" }.let { it.substring(0, it.offsetByCodePoints(0, 1)) }
 
 /** Home on an earlier day; [p] is null while it loads. */
-fun pastState(p: PastDay?, day: Moment, now: Moment, words: Words, cal: Cal = Cal(), name: String = ""): HomeState =
+fun pastState(p: PastDay?, day: Moment, now: Moment, words: Words, cal: Cal = Cal(), name: String = "", mine: Mine = Mine.none(words)): HomeState =
     HomeState(initial(name), null, 0, null, false, p?.sleepPercent, p?.recovery, p?.strain, p?.recovery?.let(StrainPlanner::target), null, null,
-        p?.let { rows(it.night, it.nap, it.workouts, words, false) }.orEmpty(), week = week(day, words.arabic, cal),
+        p?.let { rows(it.night, it.nap, it.workouts, words, false, mine) }.orEmpty(), week = week(day, words.arabic, cal),
         dayTitle = dayTitle(day, words.arabic), past = PastView(p?.measured, bothDates(day, words.arabic)))
 
 /** Home from the band's data. The battery and connection come from the band itself. */
-fun homeState(t: Today?, person: Person, now: Moment, words: Words, cal: Cal = Cal(), name: String = ""): HomeState {
+fun homeState(t: Today?, person: Person, now: Moment, words: Words, cal: Cal = Cal(), name: String = "", mine: Mine = Mine.none(words), tonight: Tonight = tonight(now)): HomeState {
     fun time(m: Moment) = timeText(m, words.arabic)
-    val empty = HomeState(initial(name), null, 0, null, false, null, null, null, null, null, null, emptyList(), tonight(now), week(now, words.arabic, cal))
+    val empty = HomeState(initial(name), null, 0, null, false, null, null, null, null, null, null, emptyList(), tonight, week(now, words.arabic, cal))
     if (t == null) return empty.copy(dashboard = DashMetric.entries.map { DashItem(it) }, nightsLeft = 3)
 
     val stress = t.stress?.latest
@@ -100,7 +108,7 @@ fun homeState(t: Today?, person: Person, now: Moment, words: Words, cal: Cal = C
         DashMetric.STEPS -> item(m, d.steps, ::grouped)
         DashMetric.ZONES_LOW -> item(m, d.zonesLow, ::clock)
         DashMetric.ZONES_HIGH -> item(m, d.zonesHigh, ::clock)
-        DashMetric.STRENGTH -> DashItem(m, "0:00", "0:00")   // nothing can be logged on Android yet
+        DashMetric.STRENGTH -> clock(mine.strength).let { DashItem(m, it, it) }
         DashMetric.VO2 -> DashItem(m)
         DashMetric.CALORIES -> item(m, d.calories, ::grouped)
         DashMetric.SLEEP_DEBT -> item(m, d.sleepDebt, ::clock)
@@ -114,7 +122,7 @@ fun homeState(t: Today?, person: Person, now: Moment, words: Words, cal: Cal = C
     }
     return empty.copy(
         sleep = t.sleepPercent, recovery = t.recovery?.score, strain = t.strain?.strain, target = t.recovery?.let { StrainPlanner.target(it.score) },
-        stress = stress?.value, stressTime = stress?.let { time(it.readAt(now)) }, activities = rows(t.night, t.nap, t.workouts, words, true),
+        stress = stress?.value, stressTime = stress?.let { time(it.readAt(now)) }, activities = rows(t.night, t.nap, t.workouts, words, true, mine),
         dashboard = board, nightsLeft = t.nightsLeft, health = t.health, stressChart = StressChart(t.stress?.points.orEmpty(), now), days = days,
         nightHours = t.nights.takeLast(7).map { it.asleepMinutes / 60 },
         overMidnight = !cal.sameDay(t.day.label, now),

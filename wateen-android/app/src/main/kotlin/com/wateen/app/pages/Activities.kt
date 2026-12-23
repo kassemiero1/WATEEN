@@ -55,6 +55,9 @@ class Activities(folder: File, key: () -> SecretKey, log: (String) -> Unit, fail
     fun rename(w: DetectedWorkout, name: String) = put(w) { it.copy(name = name) }
     private fun put(w: DetectedWorkout, edit: (ActivityName) -> ActivityName) { val m = minute(w.start); names.change { all -> all.filter { it.minute != m } + edit(all.firstOrNull { it.minute == m } ?: ActivityName(m)) } }
 
+    /** Strength training you added in the last 7 days, in minutes (Home's dashboard). */
+    fun strengthWeek(now: Moment, types: List<ActivityType>) = manual.all.filter { it.start >= now - 7 * 86400.0 && isStrength(it.type, types) }.sumOf { it.minutes }
+
     fun typeId(w: DetectedWorkout): String = nameOf(w)?.type ?: guess(w)
     fun isStrength(id: String?, types: List<ActivityType>) = id == "gym" || types.firstOrNull { it.id == id }?.group == "strength"
     /** Minutes of strength training: detected workouts of a strength type, and ones you added. */
@@ -113,4 +116,7 @@ fun iconOf(symbol: String?): Icon = when (symbol?.removePrefix("figure.")) {
 }
 
 /** Calories for one activity (BurnProfile.kcal). */
-fun kcalOf(w: DetectedWorkout, epochs: List<Epoch>, model: BurnModel): Double = EnergyBurn.of(epochs.filter { it.start >= w.start && it.start < w.end }, w.minutes * 60, model).let { if (it.activeKcal > 0) it.totalKcal else model.kcal(w.avgHR, w.minutes) }
+fun kcalOf(w: DetectedWorkout, epochs: List<Epoch>, model: BurnModel): Double {
+    val inside = epochs.filter { it.start >= w.start && it.start < w.end }
+    return if (inside.none { it.bpm != null }) model.kcal(w.avgHR, w.minutes) else EnergyBurn.of(inside, w.minutes * 60, model).totalKcal
+}

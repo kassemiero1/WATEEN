@@ -1,0 +1,91 @@
+package com.wateen.app.pages
+
+import androidx.activity.compose.BackHandler
+import androidx.compose.animation.*
+import androidx.compose.animation.core.CubicBezierEasing
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.listSaver
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.saveable.rememberSaveableStateHolder
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import com.wateen.app.design.isArabic
+import com.wateen.shared.health.*
+import com.wateen.shared.time.Moment
+
+/** The pages open over Home, the newest last. Each is a word and, after a slash, what it is about: "trend/HRV". */
+class Stack(start: List<String> = emptyList()) {
+    var pages by mutableStateOf(start); private set
+    /** "" goes back; "=" closes this page on the way to another. */
+    fun go(to: String) { if (to == "" || to == "=") pages = pages.dropLast(1) else if (known(to) && pages.lastOrNull() != to) pages = pages + to }
+    companion object {
+        private val words = setOf("sleep", "recovery", "strain", "activity", "workout", "live", "zones", "trend", "heartZones", "guide", "articles", "sleepGoal")
+        fun known(page: String) = page.substringBefore('/') in words
+        val saver = listSaver<Stack, String>({ it.pages }, { Stack(it) })
+    }
+}
+@Composable fun rememberStack() = rememberSaveable(saver = Stack.saver) { Stack() }
+
+private val glide = CubicBezierEasing(0.2f, 0.8f, 0.2f, 1f)
+private const val SLIDE = 380
+
+/** [home] with the open pages over it. A new page slides in from the side reading ends on, and out again. */
+@Composable
+fun Paged(stack: Stack, home: @Composable () -> Unit, page: @Composable (String) -> Unit) {
+    val saved = rememberSaveableStateHolder()
+    val side = if (isArabic) -1 else 1
+    val pages = stack.pages
+    val covered by animateFloatAsState(if (pages.isEmpty()) 0f else 1f, tween(SLIDE, easing = glide), label = "home")
+    Box(Modifier.fillMaxSize().then(if (pages.isEmpty()) Modifier else Modifier.clearAndSetSemantics {}).graphicsLayer { translationX = -0.3f * covered * size.width * side }.drawWithContent { if (covered < 1f) drawContent() }) {
+        CompositionLocalProvider(LocalGo provides stack::go) { home() }
+    }
+    BackHandler(pages.isNotEmpty()) { stack.go("") }
+    AnimatedContent(pages, Modifier.fillMaxSize(), contentKey = { it.size to it.lastOrNull() }, label = "pages", transitionSpec = {
+        val on = targetState.size >= initialState.size
+        val move = tween<androidx.compose.ui.unit.IntOffset>(SLIDE, easing = glide)
+        val still = 0.3f
+        val enter = if (on) slideInHorizontally(move) { it * side } else slideInHorizontally(move) { (-it * still * side).toInt() }
+        val exit = if (on) slideOutHorizontally(move) { (-it * still * side).toInt() } else slideOutHorizontally(move) { it * side }
+        ContentTransform(enter, exit, if (on) 1f else -1f, null)
+    }) { shown ->
+        val top = shown.lastOrNull() ?: return@AnimatedContent
+        val key = "${shown.size} $top"
+        saved.SaveableStateProvider(key) { CompositionLocalProvider(LocalGo provides stack::go) { Box(Modifier.fillMaxSize()) { page(top) } } }
+    }
+    // What a closed page remembered goes with it.
+    var open by remember { mutableStateOf(emptySet<String>()) }
+    LaunchedEffect(pages) { val now = pages.mapIndexed { i, p -> "${i + 1} $p" }.toSet(); (open - now).forEach(saved::removeState); open = now }
+}
+
+/** One of the pages in [Stack], from the band's data. */
+@Composable
+fun PageOf(route: String, read: Reader, t: Today, now: Moment, person: Person, live: LiveWorkout, beat: Int?, askPlace: ((Boolean) -> Unit) -> Unit, share: ((SleepReading) -> Unit)?) {
+    val word = route.substringBefore('/'); val about = route.substringAfter('/', "")
+    val day = about.toDoubleOrNull()?.let(::Moment)
+    val mine = LocalActivities.current
+    CompositionLocalProvider(LocalTrends provides remember(t) { read.trends(t) }) {
+        when (word) {
+            "sleep" -> { val r by produceState(read.sleep(t, day, null, now), t) { value = read.sleepWhole(t, day, now) }; SleepPage(r, share?.let { s -> { s(r) } }) }
+            "recovery" -> { val r by produceState(read.recovery(t, day, null), t) { value = read.recoveryWhole(t, day, now) }; RecoveryPage(r) }
+            "strain" -> { val r by produceState(read.strain(t, day, null, now), t) { value = read.strainWhole(t, day, now) }; StrainPage(r) }
+            "activity" -> {
+                val found by produceState<Pair<DetectedWorkout, HeartZones>?>(null, t) { read.workout(t, day ?: return@produceState)?.let { value = it } }
+                found?.let { (w, zones) -> val stats by produceState(ActivityStats(), w) { value = read.stats(t, w, zones) }; ActivityPage(w, zones, stats, now) } ?: InnerPage("") {}
+            }
+            "workout" -> { val m = mine.manual.all.firstOrNull { it.id == about }; if (m == null) InnerPage("") {} else WorkoutPage(m, null) }
+            "live" -> LivePage(live, beat, read::meter, askPlace) { m -> mine.manual.change { it + m } }
+            "zones" -> ZoneTrendPage(ZoneKind.entries.firstOrNull { it.name.equals(about, true) } ?: ZoneKind.LOW)
+            "trend" -> TrendPage(TrendMetric.entries.firstOrNull { it.name == about } ?: TrendMetric.RECOVERY)
+            "heartZones" -> HeartZonesPage(t.baseline.effortRestingHR ?: t.effortRest, person.age, person.highestSeen)
+            "guide" -> when (about) { "sleep" -> SleepGuide(); "recovery" -> RecoveryGuide(); "strain" -> StrainGuide(); else -> TogetherGuide(t.recovery?.score, t.strain?.strain, t.days.filter { it.day >= now - 30 * 86400.0 }) }
+            "articles" -> Articles()
+            "sleepGoal" -> SleepGoalPage()
+        }
+    }
+}

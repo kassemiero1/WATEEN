@@ -453,7 +453,7 @@ private fun More(r: SleepReading) = Column(Modifier.padding(top = 34.dp), Arrang
     CalibrationStrip(3, 3 - r.nightsLeft, "Wear the band to sleep for %lld more nights to learn your sleep need and regularity.")
     val night = r.night
     if (night != null) {
-        NoticedCard { Claimed(Claim.ESTIMATE, qualityNote(night) ?: tr(when {
+        NoticedCard { Claimed(Claim.ESTIMATE, qualityNote(night, LocalWords.current) ?: tr(when {
             night.liveOnly == true -> "Measured from live heart rate only (the band's history isn't available), so sleep times and stages are rougher than usual."
             night.source == "whoop" -> "Imported from Whoop: these are Whoop's numbers."
             night.source == "apple" -> "Imported from Apple Health: these are its sleep stages."
@@ -482,10 +482,9 @@ private fun More(r: SleepReading) = Column(Modifier.padding(top = 34.dp), Arrang
 }
 
 /** Why a night isn't scored. */
-@Composable
-internal fun qualityNote(n: SleepNight): String? {
-    n.coverage?.let { if (it < 0.7) return tr("The band had a signal for only %lld %% of the night, so this night is not scored.", (it * 100).let { p -> kotlin.math.round(p).toInt() }) }
-    n.hrvCoverage?.let { if (it < 0.25) return tr("Too little beat-to-beat data for HRV (a loose fit, or movement), so this night is not scored.") }
+internal fun qualityNote(n: SleepNight, words: Words): String? {
+    n.coverage?.let { if (it < 0.7) return words.tr("The band had a signal for only %lld %% of the night, so this night is not scored.", (it * 100).let { p -> kotlin.math.round(p).toInt() }) }
+    n.hrvCoverage?.let { if (it < 0.25) return words.tr("Too little beat-to-beat data for HRV (a loose fit, or movement), so this night is not scored.") }
     return null
 }
 

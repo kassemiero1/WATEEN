@@ -27,7 +27,7 @@ import kotlinx.coroutines.withTimeoutOrNull
 
 /** Works today out again when the band's data changes, one at a time (BandInsights.swift). */
 class Insights(private val store: BandStore, private val listening: () -> Boolean, private val log: (String) -> Unit, on: CoroutineDispatcher = Dispatchers.Default,
-               private val profile: () -> Profile = { Profile() }) {
+               private val profile: () -> Profile = { Profile() }, private val chosen: (Person) -> Person = { it }) {
     private val current = MutableStateFlow<Today?>(null)
     val today: StateFlow<Today?> = current
     /** The app is on screen. */
@@ -58,12 +58,16 @@ class Insights(private val store: BandStore, private val listening: () -> Boolea
     fun refresh() { hurry.trySend(Unit); asked.trySend(Unit) }
 
     /** From setup; the iPhone's starting values (born 1995, 75 kg, 175 cm) until it's done. */
-    fun person(now: Moment): Person = profile().person(now, store.highestSeen)
+    fun person(now: Moment): Person = chosen(profile().person(now, store.highestSeen))
+
+    /** After each time today is worked out. */
+    var worked: (Today) -> Unit = {}
 
     @Synchronized fun compute(now: Moment) {
         val t = Today.of(store, naps, person(now), now, Cal())
         if (t.highestSeen != store.highestSeen) store.highestSeen = t.highestSeen
         current.value = t
+        worked(t)
     }
 
     /** Pull to refresh: done when it returns. */

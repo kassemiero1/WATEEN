@@ -45,10 +45,10 @@ enum class Trend { UP, DOWN, FLAT }
 data class DashItem(val metric: DashMetric, val value: String? = null, val normal: String? = null, val trend: Trend = Trend.FLAT, val good: Boolean? = null)
 
 /** The rows Home starts with, in the iPhone's order. */
-enum class DashMetric(val title: String, val icon: Icon) {
-    HRV("Heart rate variability", Icon.PULSE), RESTING_HR("Resting heart rate", Icon.HEART_LINE), STEPS("Steps", Icon.STEPS),
-    ZONES_LOW("HR zones 1-3 (weekly)", Icon.HEART_CARD), ZONES_HIGH("HR zones 4-5 (weekly)", Icon.HEART_CARD), STRENGTH("Strength activity time", Icon.DUMBBELL),
-    VO2("VO₂ max", Icon.LUNGS), CALORIES("Calories", Icon.FLAME_LINE), SLEEP_DEBT("Sleep debt", Icon.MOON_SLEEP)
+enum class DashMetric(val title: String, val icon: Icon, val page: String) {
+    HRV("Heart rate variability", Icon.PULSE, "trend/HRV"), RESTING_HR("Resting heart rate", Icon.HEART_LINE, "trend/RESTING_HR"), STEPS("Steps", Icon.STEPS, "trend/STEPS"),
+    ZONES_LOW("HR zones 1-3 (weekly)", Icon.HEART_CARD, "zones/low"), ZONES_HIGH("HR zones 4-5 (weekly)", Icon.HEART_CARD, "zones/high"), STRENGTH("Strength activity time", Icon.DUMBBELL, "zones/strength"),
+    VO2("VO₂ max", Icon.LUNGS, "trend/VO2"), CALORIES("Calories", Icon.FLAME_LINE, "trend/CALORIES"), SLEEP_DEBT("Sleep debt", Icon.MOON_SLEEP, "trend/SLEEP_DEBT")
 }
 
 private val good = Tone(0x1E9E5A, 0x6EEDA5)
@@ -60,7 +60,7 @@ private fun CardHead(title: String, size: Double = 11.3) = Row(Modifier.fillMaxW
 }
 
 @Composable
-fun TonightCard(t: Tonight, modifier: Modifier) = Column(modifier.fillMaxWidth().card().padding(start = 16.dp, end = 16.dp, top = 17.dp, bottom = 16.dp)) {
+fun TonightCard(t: Tonight, modifier: Modifier) = Column(modifier.fillMaxWidth().tap(onClick = opens("alarm")).card().padding(start = 16.dp, end = 16.dp, top = 17.dp, bottom = 16.dp)) {
     CardHead(tr("Tonight's sleep"))
     Row(Modifier.padding(top = 22.dp)) {
         Column(Modifier.weight(1f), Arrangement.spacedBy(10.dp), Alignment.CenterHorizontally) {
@@ -89,11 +89,11 @@ fun TonightCard(t: Tonight, modifier: Modifier) = Column(modifier.fillMaxWidth()
             }
         }
     }
-    HomeButton(Icon.PENCIL_SOLID, tr("Edit alarm"), Modifier.padding(top = 20.dp).fillMaxWidth())
+    HomeButton(Icon.PENCIL_SOLID, tr("Edit alarm"), Modifier.padding(top = 20.dp).fillMaxWidth(), "alarm")
 }
 
 @Composable
-fun JournalCard(days: List<JournalDay>, modifier: Modifier) = Column(modifier.fillMaxWidth().card().padding(start = 16.dp, end = 16.dp, top = 17.dp, bottom = 16.dp)) {
+fun JournalCard(days: List<JournalDay>, modifier: Modifier) = Column(modifier.fillMaxWidth().tap(onClick = opens("journal")).card().padding(start = 16.dp, end = 16.dp, top = 17.dp, bottom = 16.dp)) {
     CardHead(tr("My Journal"))
     Row(Modifier.fillMaxWidth().padding(top = 35.dp), Arrangement.Center) {
         for (d in days) {
@@ -104,7 +104,7 @@ fun JournalCard(days: List<JournalDay>, modifier: Modifier) = Column(modifier.fi
             }
         }
     }
-    HomeButton(Icon.BULB, tr("Behavior insights"), Modifier.padding(top = 31.dp).fillMaxWidth())
+    HomeButton(Icon.BULB, tr("Behavior insights"), Modifier.padding(top = 31.dp).fillMaxWidth(), "impacts")
 }
 
 private val emptyRing = Tone(0xC9CDD0, 0x55585A)
@@ -125,7 +125,7 @@ private fun JournalMark(logged: Boolean, today: Boolean) = Box(Modifier.size(20.
 
 /** Until Recovery knows you: nights left of three. */
 @Composable
-fun CalibrationCard(left: Int, modifier: Modifier) = Column(modifier.fillMaxWidth().tap {}.card().padding(horizontal = 20.dp, vertical = 22.dp), Arrangement.spacedBy(18.dp)) {
+fun CalibrationCard(left: Int, modifier: Modifier) = Column(modifier.fillMaxWidth().tap(onClick = opens("calibration")).card().padding(horizontal = 20.dp, vertical = 22.dp), Arrangement.spacedBy(18.dp)) {
     CardHead(tr("Calibration timeline"), 12.0)
     Row(horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.CenterVertically) {
         W(if (left == 1) tr("One more night to a fully personal Recovery.") else tr("%lld more nights to a fully personal Recovery.", left), 15.5, color = Palette.text2, modifier = Modifier.weight(1f), lineSpacing = 3.0)
@@ -135,7 +135,7 @@ fun CalibrationCard(left: Int, modifier: Modifier) = Column(modifier.fillMaxWidt
 }
 
 @Composable
-fun CustomizeButton() = Row(Modifier.height(36.dp).tap {}, Arrangement.spacedBy(10.dp), Alignment.CenterVertically) {
+fun CustomizeButton() = Row(Modifier.height(36.dp).tap(onClick = opens("dashboard")), Arrangement.spacedBy(10.dp), Alignment.CenterVertically) {
     Caps(tr("Customize"), 11.3)
     Glyph(Icon.PENCIL_SOLID, 18.dp, Palette.text)
 }
@@ -150,14 +150,14 @@ fun Dashboard(items: List<DashItem>, nightsLeft: Int, stress: StressChart?, days
         for (item in items) {
             DashRow(item)
             // The two charts sit after Calories.
-            if (item.metric == DashMetric.CALORIES) { stress?.let { StressCard(it, nightsLeft) }; if (days.isNotEmpty()) WeekCard(days) }
+            if (item.metric == DashMetric.CALORIES) { stress?.let { Box(Modifier.tap(onClick = opens("stress"))) { StressCard(it, nightsLeft) } }; if (days.isNotEmpty()) Box(Modifier.tap(onClick = opens("strain"))) { WeekCard(days) } }
         }
     }
 }
 
 @Composable
 private fun DashRow(d: DashItem) = Row(
-    Modifier.fillMaxWidth().tap {}.heightIn(min = 58.dp).card().padding(horizontal = 16.dp, vertical = 10.dp).semantics(mergeDescendants = true) {},
+    Modifier.fillMaxWidth().tap(onClick = opens(d.metric.page)).heightIn(min = 58.dp).card().padding(horizontal = 16.dp, vertical = 10.dp).semantics(mergeDescendants = true) {},
     Arrangement.spacedBy(9.dp), Alignment.CenterVertically,
 ) {
     Box(Modifier.width(20.dp), Alignment.Center) { Glyph(d.metric.icon, 20.dp, weight = 1.3.dp) }
