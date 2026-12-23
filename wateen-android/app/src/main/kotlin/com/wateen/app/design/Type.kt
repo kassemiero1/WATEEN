@@ -14,6 +14,7 @@ import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.text.style.TextDirection
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.Font
@@ -77,7 +78,8 @@ fun W(
  * its first line standing where the iPhone's does.
  */
 private fun Modifier.arabicLines(size: Double, spacing: Double) = layout { text, limits ->
-    val p = text.measure(limits.copy(minHeight = 0))
+    // Android's own height, not the shorter one given back below: a row as tall as its content offers only that, and the letters' tails were cut.
+    val p = text.measure(limits.copy(minHeight = 0, maxHeight = Constraints.Infinity))
     val line = ((size * 1.2 + spacing) * density).toFloat()
     val lines = maxOf(1, (p.height / line + 0.02f).toInt())
     val height = (lines * line - spacing * density).roundToInt().coerceIn(limits.minHeight, limits.maxHeight)
