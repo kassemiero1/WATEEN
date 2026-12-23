@@ -230,6 +230,14 @@ enum AlarmMode: String, CaseIterable, Identifiable {
         case .green: "Wakes you once your recovery is in the green, up to 30 minutes early, or at your wake-by time."
         }
     }
+    /// One line for the mode's card.
+    var short: String {
+        switch self {
+        case .exact: "Wake up at a set time."
+        case .sleepGoal: "Wake up once you've reached your sleep goal."
+        case .green: "Wake up once your Recovery is green."
+        }
+    }
     /// Smart modes need a few nights of your own data first.
     var nightsNeeded: Int { self == .exact ? 0 : 2 }
 }
@@ -250,7 +258,7 @@ enum BandAlarmSync {
         guard mode != .exact, BandStore.shared.nights().count >= mode.nightsNeeded else { return base }
         let windowStart = base.addingTimeInterval(-30 * 60)
         guard now >= windowStart.addingTimeInterval(-3 * 3600) else { return base }
-        let need = SleepGoal.targetHours(need: UserDefaults.standard.object(forKey: SettingsKey.sleepNeed) as? Double ?? 8)
+        let need = SleepPlanner.targetHours(now: now)
         // Sleep goal: in bed time tonight + need, clamped to the window.
         let ins = BandInsights.shared
         guard let tonight = ins.tonightSoFar(now: now) else { return base }

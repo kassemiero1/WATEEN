@@ -1671,6 +1671,656 @@
           }
         }
       }
+    },
+    "Did you fast?": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "صمت؟"
+          }
+        }
+      }
+    },
+    "Was it a stressful day?": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "كان يوم فيه ضغط؟"
+          }
+        }
+      }
+    },
+    "Did you travel?": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "سافرت؟"
+          }
+        }
+      }
+    },
+    "Alcohol": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الكحول"
+          }
+        }
+      }
+    },
+    "Did you drink alcohol?": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "شربت كحول؟"
+          }
+        }
+      }
+    },
+    "Sleep after Fajr": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "النوم بعد الفجر"
+          }
+        }
+      }
+    },
+    "Did you go back to sleep after Fajr?": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "رجعت نمت بعد الفجر؟"
+          }
+        }
+      }
+    },
+    "Woken by a child": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "صحّاك طفل"
+          }
+        }
+      }
+    },
+    "Did a child wake you at night?": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "صحّاك طفل في الليل؟"
+          }
+        }
+      }
+    },
+    "Joint or back pain": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ألم في الظهر أو المفاصل"
+          }
+        }
+      }
+    },
+    "Did your joints or back hurt?": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "آلمك ظهرك أو مفاصلك؟"
+          }
+        }
+      }
+    },
+    "Did you stretch?": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "سويت تمارين إطالة؟"
+          }
+        }
+      }
+    },
+    "Studying hard": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مذاكرة كثيرة"
+          }
+        }
+      }
+    },
+    "Did you have an exam or a long study day?": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "كان عندك اختبار أو يوم مذاكرة طويل؟"
+          }
+        }
+      }
+    },
+    "Often moves sleep and recovery": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "كثير يأثر على النوم والتعافي"
+          }
+        }
+      }
+    },
+    "For your region": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يناسب منطقتك"
+          }
+        }
+      }
+    },
+    "For your age": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يناسب عمرك"
+          }
+        }
+      }
+    },
+    "For your cycle": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "عشان دورتك"
+          }
+        }
+      }
+    },
+    "For Ramadan": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "عشان رمضان"
+          }
+        }
+      }
+    },
+    "For how active you are": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يناسب نشاطك"
+          }
+        }
+      }
+    },
+    "Open in the morning": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يفتح الصبح"
+          }
+        }
+      }
+    },
+    "Asks about yesterday the first time you open Wateen after you wake up.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يسألك عن أمس أول ما تفتح وتين بعد ما تصحى."
+          }
+        }
+      }
+    },
+    "How was yesterday?": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "كيف كان أمس؟"
+          }
+        }
+      }
+    },
+    "No to the rest": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لا على الباقي"
+          }
+        }
+      }
+    },
+    "Add or remove habits": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أضف أو شيل عادات"
+          }
+        }
+      }
+    },
+    "Suggested for you": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مقترح لك"
+          }
+        }
+      }
+    },
+    "From your age, sex, what you track and the region your phone is set to. Worked out on this phone.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "من عمرك وجنسك واللي تتابعه ومنطقة جوالك. ينحسب على جوالك."
+          }
+        }
+      }
+    },
+    "Your journal": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يومياتك"
+          }
+        }
+      }
+    },
+    "Picked for you": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اخترناها لك"
+          }
+        }
+      }
+    },
+    "A few quick questions each morning show what helps your sleep and recovery. We picked these from your age, sex, what you track and the region your phone is set to. Keep what fits.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "كم سؤال سريع كل صباح يوضح لك وش يفيد نومك وتعافيك. اخترناها من عمرك وجنسك واللي تتابعه ومنطقة جوالك. خلّ اللي يناسبك."
+          }
+        }
+      }
+    },
+    "See all habits": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "شوف كل العادات"
+          }
+        }
+      }
+    },
+    "Start with %lld habits": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ابدأ بعدد %lld عادات"
+          }
+        }
+      }
+    },
+    "You can change this any time with the pencil in your Journal.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تقدر تغيرها أي وقت من القلم في يومياتك."
+          }
+        }
+      }
+    },
+    "You chose this": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أنت اخترتها"
+          }
+        }
+      }
+    },
+    "Eat again": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "كلها مرة ثانية"
+          }
+        }
+      }
+    },
+    "Log %@ again": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "سجّل %@ مرة ثانية"
+          }
+        }
+      }
+    },
+    "Add to %@": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أضف إلى %@"
+          }
+        }
+      }
+    },
+    "Average a day": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "المتوسط باليوم"
+          }
+        }
+      }
+    },
+    "Protein a day": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "البروتين باليوم"
+          }
+        }
+      }
+    },
+    "g of %lld": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "غ من %lld"
+          }
+        }
+      }
+    },
+    "Log a few meals and your week shows up here.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "سجّل كم وجبة ويطلع أسبوعك هنا."
+          }
+        }
+      }
+    },
+    "The dashed line is your goal, %@ kcal. Days with nothing logged aren't counted.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الخط المتقطع هدفك، %@ سعرة. الأيام اللي ما سجلت فيها شي ما تنحسب."
+          }
+        }
+      }
+    },
+    "Breakfast": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الفطور"
+          }
+        }
+      }
+    },
+    "Lunch": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الغداء"
+          }
+        }
+      }
+    },
+    "Dinner": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "العشاء"
+          }
+        }
+      }
+    },
+    "Suhoor": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "السحور"
+          }
+        }
+      }
+    },
+    "Bed by %@": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "السرير %@"
+          }
+        }
+      }
+    },
+    "Wake times this week": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أوقات صحيانك هالأسبوع"
+          }
+        }
+      }
+    },
+    "Dim the lights and put the phone away.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "خفف الإضاءة واترك الجوال."
+          }
+        }
+      }
+    },
+    "Why this long": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ليش هالمدة"
+          }
+        }
+      }
+    },
+    "Your goal, %@": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "هدفك، %@"
+          }
+        }
+      }
+    },
+    "Time to fall asleep": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "وقت لين تنام"
+          }
+        }
+      }
+    },
+    "Edit the whole week": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "عدّل الأسبوع كله"
+          }
+        }
+      }
+    },
+    "The brighter times are your own; the alarm uses them. Other days use your usual time.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الأوقات الواضحة أنت حددتها والمنبه يمشي عليها. باقي الأيام على وقتك المعتاد."
+          }
+        }
+      }
+    },
+    "The brighter times are your own. Other days use your usual time.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الأوقات الواضحة أنت حددتها. باقي الأيام على وقتك المعتاد."
+          }
+        }
+      }
+    },
+    "In bed now, you get %@ less than your goal. Sleep soon, or set a later wake time.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لو نمت الحين ينقصك %@ عن هدفك. نم قريب أو أخّر وقت صحيانك."
+          }
+        }
+      }
+    },
+    "Your usual need": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "احتياجك المعتاد"
+          }
+        }
+      }
+    },
+    "Today's strain": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مجهود اليوم"
+          }
+        }
+      }
+    },
+    "Naps": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "القيلولات"
+          }
+        }
+      }
+    },
+    "Strain and naps update through the day. From bedtime the plan stays as it is until you wake.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "المجهود والقيلولات تتحدث طول اليوم. من وقت النوم تثبت الخطة لين تصحى."
+          }
+        }
+      }
+    },
+    "Strain, sleep debt and naps are added once the band has a recent night.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "المجهود ودين النوم والقيلولات تنضاف لما يكون عند السوار ليلة قريبة."
+          }
+        }
+      }
+    },
+    "Choose your alarm mode": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اختر نوع المنبه"
+          }
+        }
+      }
+    },
+    "Wake up at a set time.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يصحيك في وقت محدد."
+          }
+        }
+      }
+    },
+    "Wake up once you've reached your sleep goal.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يصحيك أول ما توصل هدف نومك."
+          }
+        }
+      }
+    },
+    "Wake up once your Recovery is green.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يصحيك أول ما يصير تعافيك أخضر."
+          }
+        }
+      }
     }
   }
 }

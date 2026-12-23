@@ -159,8 +159,7 @@ final class BandAlertCenter: ObservableObject {
 
     /// Tonight's bed time and wake, in minutes after midnight (same math as the wind-down reminder).
     static func sleepWindow(now: Date = .now) -> (bed: Int, wake: Int) {
-        let d = UserDefaults.standard
-        let need = SleepGoal.targetHours(need: d.object(forKey: SettingsKey.sleepNeed) as? Double ?? 8)
+        let need = SleepPlanner.targetHours(now: now)
         let wake = SleepPlanner.wakeMinutes(now: now)
         var bed = (wake - Int(need * 60) - 15) % 1440
         if bed < 0 { bed += 1440 }

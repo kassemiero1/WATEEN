@@ -83,7 +83,7 @@ class WateenApp : Application() {
     val lab: com.wateen.app.lab.Lab by lazy { com.wateen.app.lab.Lab(store, com.wateen.app.pages.Kept(File(File(filesDir, "log"), "experiments.sealed"), com.wateen.shared.health.Experiment.serializer(), { logKey }, log::add), { insights.person(com.wateen.shared.time.Moment.now()) }, { reader.forget(); insights.refresh() }, log::add) }
     val insights: Insights by lazy {
         Insights(store, { memory.listenOnly }, log::add, profile = profiles::read, demo = demo, chosen = { p -> p.copy(sleepNeed = choices.sleepNeed, maxHR = choices.maxHR.takeIf { it > 0 }, zoneBounds = choices.zoneBounds) })
-            .also { it.cycle = { p -> cycle.comparing(p) }; it.need = { h -> choices.sleepNeed = h }; store.onSaved = it::soon; it.worked = { t -> reader.note(t); main.post { alerts.check(force = true); notices.check(t) } }; it.written = { com.wateen.app.widget.Widgets.update(this) }
+            .also { it.cycle = { p -> cycle.comparing(p) }; it.need = { h -> choices.sleepNeed = h }; store.onSaved = it::soon; it.worked = { t -> reader.note(t); main.post { if (choices.note(t.tonight, t.at, t.nights.maxOfOrNull { it.outOfBed })) waker.schedule(); alerts.check(force = true); notices.check(t) } }; it.written = { com.wateen.app.widget.Widgets.update(this) }
                 it.watched = { listOf(BandAlertKind.STRESS, BandAlertKind.STRAIN_TARGET, BandAlertKind.WORKOUT).any { k -> choices.on(BandAlertCenter.onKey(k)) } } }
     }
     val reader: Reader by lazy { Reader(store, insights, choices, activities) { journal.moved(it) } }

@@ -92,7 +92,7 @@ class Waker(private val app: WateenApp) {
         if (mode == AlarmMode.EXACT || now < base - 3.5 * 3600) return base
         return withContext(Dispatchers.Default) {
             val nights = app.realStore.nights()
-            val need = choices.targetHours(nights.takeLast(7).map { it.asleepMinutes / 60 })
+            val need = choices.targetHours(nights.takeLast(7).map { it.asleepMinutes / 60 }, now = now)
             val cal = Cal(); val midnight = cal.startOfDay(now)
             val from = if (cal.minuteOfDay(now) < 720) midnight - 6 * 3600.0 else midnight + 18 * 3600.0
             val tonight = app.realStore.choice.night(Epoch.build(app.realStore.records(from, now)))?.takeIf { it.inBed >= from && now.since(it.outOfBed) < 20 * 60 }

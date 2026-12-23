@@ -204,6 +204,7 @@ final class BandInsights: ObservableObject {
                 StressSummary.scheduleIfNeeded(result.stress)
                 put(\.sleepNeedHours, result.need)
                 put(\.lastNightNeed, result.lastNightNeed)
+                if SleepPlanner.note(result.tonight, now: now, slept: result.month.map(\.outOfBed).max()) { SleepPlanner.syncReminder() }
                 self.updated = now
                 put(\.monthNights, result.month)
                 put(\.cycleMatched, result.cycleMatched)
@@ -240,6 +241,7 @@ final class BandInsights: ObservableObject {
         var stress: StressDay?
         var nap: Nap?
         var need: Double?
+        var tonight: TonightNeed.Parts?
         var lastNightNeed: NightNeed?
         var cycleMatched: Bool
         var workouts: [DetectedWorkout]
@@ -381,6 +383,13 @@ final class BandInsights: ObservableObject {
                                                               naps: NightNeed.chainNaps(split.mains, sleeps: split.naps, store: store))
         // Naps today lower tonight's need by their length (see NightNeed.lessNap).
         let need = rawNeed.map { NightNeed.lessNap($0, base: baseNeed, napMinutes: napsForNeed.map(\.minutes).reduce(0, +)) }
+        // The same in its parts, for the planner: only while the band's last sleep is recent.
+        var tonight: TonightNeed.Parts?
+        if let rawNeed, let need, lastMain != nil, let slept = history.map(\.outOfBed).max(), now.timeIntervalSince(slept) <= TonightNeed.fresh {
+            let p = SleepNeed.parts(base: baseNeed, strain: strain?.strain, recentNights: split.mains, strainOfDay: strainOfDay,
+                                    naps: NightNeed.chainNaps(split.mains, sleeps: split.naps, store: store))
+            tonight = TonightNeed.Parts(base: baseNeed, strain: p.strain, debt: p.debt, nap: max(0, rawNeed - need), total: need)
+        }
 
         let workouts = WorkoutDetector.detect(awakeEpochs, restingHR: resting, age: age, female: female, zones: zones)
         // Kept for each activity's "vs. 30 day average".
@@ -415,7 +424,7 @@ final class BandInsights: ObservableObject {
         }
 
         return Result(night: night, recovery: recovery, strain: strain, baseline: baseline,
-                      nights: Array(history.suffix(7)), steps: hasSteps ? stepCount : nil, burn: burn, zones: zones, stress: stress, nap: napFound, need: need, lastNightNeed: lastNightNeed,
+                      nights: Array(history.suffix(7)), steps: hasSteps ? stepCount : nil, burn: burn, zones: zones, stress: stress, nap: napFound, need: need, tonight: tonight, lastNightNeed: lastNightNeed,
                       cycleMatched: cycleMatched,
                       workouts: workouts,
                       month: month, recoveries: recoveries, week: week, resp: resp, span: span)

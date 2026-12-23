@@ -305,3 +305,22 @@ Evidence (Mazen allowed these day notes in the repo on 22 Dec 2026; raw backups 
   recovery colour right 9 -> 12 of 14.
 - **After two nights with the band**: recovery 5.4 -> 6.0, sleep % 5.5 -> 6.1, need 36 -> 41 min: slightly worse.
 - **Limits**: one person, about 20 days of WHOOP history. A long history wasn't tested on real data.
+
+## 23 Dec 2026: bedtime from tonight's real sleep need (approved by Mazen)
+
+The sleep planner, its reminder, the alarm's Sleep goal mode and the band's quiet hours counted
+bedtime from the fixed sleep need in Settings. WHOOP counts it from tonight's need: the baseline,
+plus today's strain, plus the sleep debt, minus naps. Wateen already worked that number out
+(NightNeed, SleepNeed) but only showed it.
+
+Tested before changing anything, on 18 nights of his WHOOP export with WHOOP's own strain, debt
+and naps as inputs, each night left out in turn: the fixed need missed WHOOP's by 72 minutes on
+average (worst 294), the full sum by 10 (worst 26), closer on 16 of 18 nights. On the second half
+alone, untouched: 121 against 23. With Wateen's own measurements as inputs the miss is larger,
+about 39 minutes.
+
+- Goal share is taken from tonight's need: Peak 100%, Perform 85%, Get by 70%.
+- The need follows the day until bedtime, then stays as it is until the wake time, so a night
+  still being recorded can't move the alarm. An early night still going doesn't count as a nap.
+- With no sleep from the band in the last 30 hours, the fixed need is used as before.
+- Same rules on both phones: TonightNeed.swift and TonightNeed.kt, with the same tests.

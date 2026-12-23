@@ -69,6 +69,12 @@ struct UITestScreen: View {
                 log.logCaffeine(130, label: "Coffee", at: .now.addingTimeInterval(-3 * 3600))
                 log.logCaffeine(90, label: "Tea", at: .now.addingTimeInterval(-40 * 60))
                 log.logWater(500, at: .now.addingTimeInterval(-2 * 3600))
+                // Meals today and over the week, for the meal cards, "Eat again" and the last 7 days.
+                log.logMeal("Omelette", kcal: 420, protein: 28, carbs: 30, fat: 18, at: .now.addingTimeInterval(-4 * 3600))
+                log.logMeal("Chicken kabsa", kcal: 650, protein: 38, carbs: 80, fat: 19, at: .now.addingTimeInterval(-3600))
+                for (i, kcal) in [2150.0, 1900, 2600, 1750, 2050].enumerated() {
+                    log.logMeal("Chicken kabsa", kcal: kcal, protein: kcal * 0.05, carbs: 210, fat: 70, at: .now.addingTimeInterval(-Double(i + 1) * 86_400))
+                }
             }
             guard !ready else { return }
             if !DemoMode.isOn { await DemoMode.turnOn() } else { BandInsights.shared.refresh() }
@@ -121,6 +127,8 @@ struct UITestScreen: View {
             StrengthExercise(name: "Bench press", sets: [StrengthSet(kg: 60, reps: 8, done: true), StrengthSet(kg: 60, reps: 8, done: true), StrengthSet(kg: 62.5, reps: 6)]),
             StrengthExercise(name: "Overhead press", sets: [StrengthSet(kg: 40, reps: 8), StrengthSet(kg: 40, reps: 8)])]))
         case "journal": JournalView()
+        case "journalStart": JournalStart(close: {}) {}
+        case "journalMorning": JournalView(morning: true)
         case "breathLive": BreathLiveView(kind: BreathKind(rawValue: UITestHook.arg("breathKind") ?? "") ?? .calm) { _ in }
         case "breathSafety": BreathSafetyView(kind: .energise, onStart: {}, onClose: {})
         default:

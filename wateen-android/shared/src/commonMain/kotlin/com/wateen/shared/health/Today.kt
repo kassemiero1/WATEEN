@@ -35,6 +35,8 @@ data class Today(
     val oxygen: TrendPoint? = null,
     /** This week's days from a WHOOP export. */
     val whoopDays: List<DaySummary> = emptyList(),
+    /** [tonightNeed] in its parts, while the band's last sleep is recent. */
+    val tonight: NightNeed? = null,
 ) {
     /** The band's own day, or WHOOP's where it has none. */
     fun summary(day: Moment, cal: Cal) = days.firstOrNull { cal.sameDay(it.day, day) } ?: whoopDays.firstOrNull { cal.sameDay(it.day, day) }
@@ -94,8 +96,11 @@ data class Today(
             val napped = split.naps.filter { s -> lastMain != null && s.inBed >= lastMain.outOfBed }
             val napsForNeed = if (napped.isEmpty() || lastMain == null) napsToday
                 else naps.between(lastMain.outOfBed + 1800.0, napped.last().outOfBed, napped) + napsToday
-            val tonightNeed = if (history.isEmpty()) null else NightNeed.lessNap(
-                SleepNeed.hours(person.sleepNeed, strain?.strain, split.mains, naps.chain(split.mains, split.naps), cal, strainOfDay), napsForNeed.sumOf { it.minutes })
+            val chainNaps = naps.chain(split.mains, split.naps)
+            val rawNeed = if (history.isEmpty()) null else SleepNeed.hours(person.sleepNeed, strain?.strain, split.mains, chainNaps, cal, strainOfDay)
+            val tonightNeed = rawNeed?.let { NightNeed.lessNap(it, napsForNeed.sumOf { n -> n.minutes }) }
+            val tonight = if (rawNeed == null || tonightNeed == null || lastMain == null || now.since(history.maxOf { it.outOfBed }) > TonightNeed.FRESH) null
+                else SleepNeed.parts(person.sleepNeed, strain?.strain, split.mains, chainNaps, cal, strainOfDay).let { NightNeed(person.sleepNeed, it.strain, it.debt, maxOf(0.0, rawNeed - tonightNeed), tonightNeed) }
 
             val workouts = WorkoutDetector.detect(awake, resting, person.age, person.female, zones = zones)
             if (strain != null || recovery != null) store.save(DaySummary(span.label, strain?.strain, recovery?.score, steps = steps, kcal = burn?.totalKcal), cal)
@@ -110,7 +115,7 @@ data class Today(
             val imported = export?.days.orEmpty().filter { it.morning(cal) > span.label - 8 * 86400.0 }.map { DaySummary(it.morning(cal), it.strain, it.recovery?.roundedInt(), source = "whoop") }
             return Today(now, span, shownNight, night?.let { SleepScore(it, history.takeLast(7).dropLast(1), need, cal = cal) }, lastNeed, tonightNeed,
                 recovery, baseline, strain, zones, steps, burn, stress, napsToday.maxByOrNull { it.minutes }, workouts,
-                shown, store.days(), store.zones(), HealthCheck.of(shownNight, shown, baseline, vitals, cal, export?.days.orEmpty().mapNotNull { d -> d.spo2?.let { d.morning(cal) to it } }), highest, oxygen, imported)
+                shown, store.days(), store.zones(), HealthCheck.of(shownNight, shown, baseline, vitals, cal, export?.days.orEmpty().mapNotNull { d -> d.spo2?.let { d.morning(cal) to it } }), highest, oxygen, imported, tonight)
         }
 
         /** The longest sleep in the window, then any long sleep after it, each saved. */

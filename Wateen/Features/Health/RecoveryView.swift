@@ -155,7 +155,7 @@ struct RecoveryView: View {
     /// Habits that can move the next morning's numbers.
     private static let affecting = ["late-meal", "heavy-dinner", "sweets-late", "shisha", "smoking", "caffeine", "screens-bed",
                                     "qiyam", "late-sleep", "late-workout", "sick", "sore", "stressful-day", "work-late",
-                                    "gaming", "travel", "long-drive", "hot-day", "nap", "sauna", "meditation", "outdoors"]
+                                    "gaming", "alcohol", "fajr-sleep", "child-woke", "exams", "travel", "long-drive", "hot-day", "nap", "sauna", "meditation", "outdoors"]
 
     private var behaviors: [String] {
         let cal = Fmt.calendar

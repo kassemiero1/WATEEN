@@ -68,7 +68,7 @@ class BandAlertCenter(private val app: WateenApp) {
         val t = app.insights.today.value; val cal = Cal(); val band = app.band.current.value.band
         // Tonight's bed time from the sleep goal and wake time, with 15 minutes to fall asleep.
         val wake = c.wakeMinutes(now, cal)
-        val bed = (wake - (c.targetHours(app.waker.week) * 60).toInt() - 15).mod(1440)
+        val bed = (wake - (c.targetHours(app.waker.week, now = now) * 60).toInt() - 15).mod(1440)
         return BandAlertInputs(now, (bed - 30).mod(1440), t?.stress?.points.orEmpty(), t?.strain?.strain, c.strainTarget(t?.recovery?.score), t?.workouts.orEmpty(), band.battery, band.charging,
             BandAlertRules.inQuietHours(cal.minuteOfDay(now), bed, wake))
     }

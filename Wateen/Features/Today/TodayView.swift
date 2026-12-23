@@ -52,6 +52,8 @@ private struct TodayContent: View {
     @State private var showMeal = false
     @State private var showCaffeine = false
     @State private var showJournal = false
+    /// The journal opened by itself after waking (WHOOP asks about yesterday first).
+    @State private var morningJournal = false
     @State private var showAddActivity = false
     @State private var showStrength = false
     @State private var recording = false
@@ -213,6 +215,8 @@ private struct TodayContent: View {
             }
         }
         .sheet(isPresented: $showJournal) { JournalView() }
+        .fullScreenCover(isPresented: $morningJournal) { JournalView(morning: true) }
+        .modifier(MorningJournalOpener(busy: somethingOpen, open: $morningJournal))
         .sheet(isPresented: $showCaffeine) {
             CustomCaffeineSheet { mg, date in logger.logCaffeine(mg, label: "Caffeine", at: date); logged += 1 }
                 .presentationDetents([.medium])
@@ -247,7 +251,7 @@ private struct TodayContent: View {
 
     /// A new streak milestone, once nothing lies over Home.
     private func celebrateStreak(_ streak: Int? = nil) {
-        guard introduced, celebrate == nil, !Self.screenCheck, let m = StreakCelebration.due(streak: streak ?? ach.streak) else { return }
+        guard introduced, celebrate == nil, !morningJournal, !Self.screenCheck, let m = StreakCelebration.due(streak: streak ?? ach.streak) else { return }
         celebrate = m
     }
 
@@ -256,7 +260,7 @@ private struct TodayContent: View {
 
     /// A sheet, a workout or a past day is open: a new achievement waits.
     private var somethingOpen: Bool {
-        showMeal || showCaffeine || showJournal || showAddActivity || showStrength || recording || customizing
+        morningJournal || showMeal || showCaffeine || showJournal || showAddActivity || showStrength || recording || customizing
             || showStreak || showCalendar || !(introduced || Self.screenCheck) || celebrate != nil || confirming != nil || dayOffset != 0
     }
 
@@ -1581,6 +1585,37 @@ extension View {
             // Arabic has no capitals; leave brand names inside it (Apple Health) as written.
             .textCase(AppLanguage.isArabic ? nil : .uppercase)
             .foregroundStyle(color)
+    }
+}
+
+/// Opens the journal once a morning, asking about yesterday, when Home is on screen and nothing lies over it.
+/// Before streaks and achievements: those wait until it is closed.
+struct MorningJournalOpener: ViewModifier {
+    let busy: Bool
+    @Binding var open: Bool
+    @ObservedObject private var insights = BandInsights.shared
+    @ObservedObject private var dock = DockState.shared
+    @AppStorage(SettingsKey.onboarded) private var onboarded = false
+    @Environment(\.tabVisible) private var tabVisible
+    @Environment(\.scenePhase) private var scenePhase
+
+    private var free: Bool {
+        insights.settled && !busy && tabVisible && onboarded && scenePhase == .active && !dock.deep.contains(.today)
+    }
+
+    func body(content: Content) -> some View {
+        content
+            .onAppear { look() }
+            .onChange(of: free) { look() }
+            .onChange(of: insights.updated) { look() }
+    }
+
+    private func look() {
+        guard free, !open, UserDefaults.standard.string(forKey: "wateen.ui.screen") == nil else { return }
+        let store = JournalStore.shared
+        guard store.due(woke: insights.night?.outOfBed) else { return }
+        store.asked()
+        open = true
     }
 }
 

@@ -81,6 +81,7 @@ struct AppSettingsView: View {
 /// WHOOP-136: Journal on or off, then Customize journal.
 struct JournalSettingsView: View {
     @AppStorage(TodaySection.journalKey) private var hidden = false
+    @AppStorage(JournalStore.morningKey) private var morning = true
     @State private var editing = false
 
     var body: some View {
@@ -90,6 +91,9 @@ struct JournalSettingsView: View {
                     .tint(Palette.recoveryHigh)
                 Text("Track how your habits and choices affect your sleep, recovery and stress. Off hides My Journal from Today; your answers stay.")
                     .font(.w(15)).foregroundStyle(.wBody).fixedSize(horizontal: false, vertical: true)
+                if !hidden {
+                    WToggleRow(title: "Open in the morning", isOn: $morning, note: "Asks about yesterday the first time you open Wateen after you wake up.").padding(.top, 8)
+                }
                 darkPill("Customize journal") { editing = true }.padding(.top, 12)
             }
             .padding(20)

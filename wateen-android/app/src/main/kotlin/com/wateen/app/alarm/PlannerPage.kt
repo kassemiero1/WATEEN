@@ -52,8 +52,9 @@ fun PlannerPage(now: Moment, week: List<Double>, doses: List<CaffeineDose>) {
     val tools = LocalAlarm.current
     val go = LocalGo.current
     val plan = c.plan(now, week, doses)
+    // Past bedtime: bed is now, and the night is shorter than the goal.
+    val late = now > plan.bedtime + 300.0; val bed = if (late) now else plan.bedtime
     var replay by remember { mutableStateOf(false) }
-    var modes by remember { mutableStateOf(false) }
     var time by remember { mutableStateOf(false) }
     var schedule by remember { mutableStateOf(false) }
     var said by remember(tools.band) { mutableStateOf<Note?>(null) }
@@ -66,12 +67,13 @@ fun PlannerPage(now: Moment, week: List<Double>, doses: List<CaffeineDose>) {
         }
     }) {
         Column(Modifier.fillMaxWidth().padding(top = 10.dp), Arrangement.spacedBy(16.dp)) {
-            SleepDial(plan.bedtime, plan.wake, Modifier.align(Alignment.CenterHorizontally))
+            SleepDial(bed, plan.wake, late, Modifier.align(Alignment.CenterHorizontally))
             Row(Modifier.fillMaxWidth()) {
-                BigTime(plan.bedtime, "In bed", Icon.MOON_SLEEP, Palette.sleep)
+                BigTime(if (late) tr("Now") else plan.bedtime.clock, "In bed", Icon.MOON_SLEEP, Palette.sleep)
                 Box(Modifier.align(Alignment.CenterVertically).size(1.dp, 44.dp).background(Palette.separator.now))
-                BigTime(plan.wake, "Wake up", Icon.SUN, Palette.caution)
+                BigTime(plan.wake.clock, "Wake up", Icon.SUN, if (late) Palette.recoveryLow else Palette.caution, late)
             }
+            if (late) W(tr("In bed now, you get %@ less than your goal. Sleep soon, or set a later wake time.", hoursText(now.since(plan.bedtime) / 3600)), 14.0, color = Palette.text2, align = TextAlign.Center, modifier = Modifier.fillMaxWidth())
 
             Box(Modifier.padding(top = 12.dp)) { SectionLine("Tomorrow I want to") }
             val shelf = rememberScrollState(with(androidx.compose.ui.platform.LocalDensity.current) { (c.sleepGoal.ordinal * 158 - 100).coerceAtLeast(0).dp.roundToPx() })
@@ -85,23 +87,17 @@ fun PlannerPage(now: Moment, week: List<Double>, doses: List<CaffeineDose>) {
 
             Box(Modifier.padding(top = 12.dp)) { SectionLine("Tonight") }
             Tonight(now, plan)
-            NeedCard(c.sleepNeed, c.targetHours(week), plan.wake.since(plan.bedtime) / 3600)
+            NeedCard(c.sleepNeed, c.tonight(now), c.targetHours(week, now = now), plan.wake.since(plan.bedtime) / 3600)
 
             Box(Modifier.padding(top = 12.dp)) { SectionLine("Wake times this week") }
             WakeWeek(now, plan.wake) { schedule = true }
 
             Box(Modifier.padding(top = 12.dp)) { SectionLine("Alarm") }
-            AlarmCard(now, { modes = true }, { time = true }) { said = it }
+            AlarmCard(now, { time = true }) { said = it }
             (said ?: tools.band)?.takeIf { it.key.isNotEmpty() }?.let { W(tr(it), 13.0, color = Palette.text2) }
         }
     }
     if (replay) FullSheet { IntroView(IntroSet.SP) { replay = false } }
-    if (modes) FullSheet { TallSheet({ modes = false }, 0.55f) {
-        SheetTitle("Alarm set to")
-        for (m in AlarmMode.entries) { val locked = tools.nights < m.nightsNeeded
-            ListRow(m.title, if (locked) tr("Unlocks after %lld nights with the band.", m.nightsNeeded) else tr(m.detail), m == c.alarmMode, locked) { c.alarmMode = m; modes = false } }
-        W(tr("Smart modes move the buzz earlier, never later, using what the band records tonight. The band must stay connected overnight; if it can't sync, it wakes you at your wake-by time."), 13.0, color = Palette.text2, modifier = Modifier.padding(top = 18.dp))
-    } }
     if (time) FullSheet { Sheet({ time = false }) { Column(Modifier.fillMaxWidth().padding(vertical = 12.dp), Arrangement.spacedBy(16.dp), Alignment.CenterHorizontally) {
         SheetTitle("Wake by") { time = false }
         TimeWheels(c.alarmMinutes) { c.alarmMinutes = it }
@@ -119,16 +115,16 @@ private fun Modifier.edges(side: Dp) = layout { m, limits ->
 private val cornered = RoundedCornerShape(16.dp)
 
 @Composable
-private fun RowScope.BigTime(m: Moment, label: String, icon: Icon, color: Tone) = Column(Modifier.weight(1f).semantics(mergeDescendants = true) {}, Arrangement.spacedBy(4.dp), Alignment.CenterHorizontally) {
+private fun RowScope.BigTime(time: String, label: String, icon: Icon, color: Tone, lit: Boolean = false) = Column(Modifier.weight(1f).semantics(mergeDescendants = true) {}, Arrangement.spacedBy(4.dp), Alignment.CenterHorizontally) {
     Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) { Glyph(icon, 15.dp, color); Caps(tr(label), 12.0, Palette.text2, lines = 1) }
-    W(m.clock, 32.0, FontWeight.Bold, face = Face.NUMBER, lines = 1, shrinkTo = 0.7)
+    W(time, 32.0, FontWeight.Bold, if (lit) color else Palette.text, face = Face.NUMBER, lines = 1, shrinkTo = 0.7)
 }
 
 /** A whole day round the clock, midnight at the top, with the night filled in and its length in the middle. */
 @Composable
-private fun SleepDial(bed: Moment, wake: Moment, modifier: Modifier) {
+private fun SleepDial(bed: Moment, wake: Moment, late: Boolean, modifier: Modifier) {
     val cal = remember { Cal() }; val from = cal.minuteOfDay(bed) / 4f - 90; val sweep = (wake.since(bed) / 240).toFloat()
-    val track = Palette.track.now; val tick = Palette.text3.now; val violet = Palette.sleep.now; val dawn = Palette.caution.now
+    val track = Palette.track.now; val tick = Palette.text3.now; val violet = Palette.sleep.now; val dawn = (if (late) Palette.recoveryLow else Palette.caution).now
     LeftToRight { Box(modifier.size(272.dp), Alignment.Center) {
         Canvas(Modifier.fillMaxSize()) {
             val line = 30.dp.toPx(); val r = (size.minDimension - line) / 2; val o = Offset(center.x - r, center.y - r); val s = Size(2 * r, 2 * r)
@@ -173,13 +169,19 @@ private fun Tonight(now: Moment, plan: com.wateen.shared.intake.SleepPlan) = Col
 
 /** How the time in bed is made up. */
 @Composable
-private fun NeedCard(need: Double, target: Double, bed: Double) = Column(Modifier.fillMaxWidth().card(16.dp).padding(16.dp), Arrangement.spacedBy(12.dp)) {
-    val c = LocalChoices.current
+private fun NeedCard(base: Double, tonight: com.wateen.shared.health.NightNeed?, target: Double, bed: Double) = Column(Modifier.fillMaxWidth().card(16.dp).padding(16.dp), Arrangement.spacedBy(12.dp)) {
+    val c = LocalChoices.current; val need = tonight?.total ?: base
     W(tr("Why this long"), 17.0, FontWeight.SemiBold)
     @Composable fun line(title: String, value: String, strong: Boolean = false) = Row(Modifier.fillMaxWidth().semantics(mergeDescendants = true) {}, Arrangement.SpaceBetween) { W(title, 15.0, if (strong) FontWeight.SemiBold else FontWeight.Normal, if (strong) Palette.text else Palette.text2, Modifier.weight(1f)); W(value, 15.0, FontWeight.SemiBold, face = Face.NUMBER, lines = 1) }
-    StepLine("Sleep need", hoursText(need), { c.sleepNeed -= 0.25 }.takeIf { need > 6 }, { c.sleepNeed += 0.25 }.takeIf { need < 10 })
+    StepLine("Your usual need", hoursText(base), { c.sleepNeed -= 0.25 }.takeIf { base > 6 }, { c.sleepNeed += 0.25 }.takeIf { base < 10 })
+    if (tonight != null) {
+        line(tr("Today's strain"), "+" + hoursText(tonight.strain)); line(tr("Sleep debt"), "+" + hoursText(tonight.debt))
+        if (tonight.nap > 1 / 60.0) line(tr("Naps"), "−" + hoursText(tonight.nap))
+        Rule(); line(tr("Tonight's need"), hoursText(need), true)
+    }
     if (target < need - 0.01) line(tr("Your goal, %@", tr(c.sleepGoal.title)), "−" + hoursText(need - target))
     line(tr("Time to fall asleep"), "+" + hoursText(bed - target)); Rule(); line(tr("Time in bed"), hoursText(bed), true)
+    W(tr(if (tonight != null) "Strain and naps update through the day. From bedtime the plan stays as it is until you wake." else "Strain, sleep debt and naps are added once the band has a recent night."), 12.0, color = Palette.text2)
 }
 
 /** The next seven mornings, each with its wake time. Touch one to change it. */
@@ -203,7 +205,7 @@ private fun WakeWeek(now: Moment, next: Moment, all: () -> Unit) = Column(Modifi
 }
 
 @Composable
-private fun AlarmCard(now: Moment, modes: () -> Unit, time: () -> Unit, said: (Note) -> Unit) {
+private fun AlarmCard(now: Moment, time: () -> Unit, said: (Note) -> Unit) {
     val c = LocalChoices.current
     val tools = LocalAlarm.current
     val scope = rememberCoroutineScope()
@@ -215,15 +217,22 @@ private fun AlarmCard(now: Moment, modes: () -> Unit, time: () -> Unit, said: (N
             Column(Modifier.weight(1f).tap(enabled = c.alarmOn, onClick = time).graphicsAlpha(if (c.alarmOn) 1f else 0.5f)) { Caps(tr("Wake by"), 11.0, Palette.text2, lines = 1); W(byText, 36.0, FontWeight.Bold, face = Face.NUMBER, lines = 1) }
             Switch(c.alarmOn, Palette.recoveryHigh) { on -> if (on && c.alarmDays.isEmpty()) c.alarmDays = (1..7).toSet(); c.alarmOn = on }
         }
-        Row(Modifier.fillMaxWidth().graphicsAlpha(if (c.alarmOn) 1f else 0.5f).background(Palette.track.now, CircleShape).padding(3.dp)) { for (m in AlarmMode.entries) { val on = m == c.alarmMode; val locked = tools.nights < m.nightsNeeded
-            Row(Modifier.weight(1f).heightIn(min = 40.dp).semantics { selected = on }.tap(enabled = c.alarmOn) { if (locked) modes() else c.alarmMode = m }.background(if (on) Palette.sleep.now else Color.Transparent, CircleShape).padding(horizontal = 8.dp), Arrangement.spacedBy(5.dp, Alignment.CenterHorizontally), Alignment.CenterVertically) {
-                if (locked) Glyph(Icon.LOCK, 11.dp, Palette.text2); W(tr(m.title), 13.0, FontWeight.SemiBold, if (on) always(0x000000) else if (locked) Palette.text2 else Palette.text, lines = 1, shrinkTo = 0.7) }
-        } }
+        Column(Modifier.graphicsAlpha(if (c.alarmOn) 1f else 0.5f), Arrangement.spacedBy(10.dp)) {
+            W(tr("Choose your alarm mode"), 15.0, FontWeight.SemiBold)
+            for (m in AlarmMode.entries) key(m) { val on = m == c.alarmMode; val locked = tools.nights < m.nightsNeeded; val shape = RoundedCornerShape(12.dp)
+                Column(Modifier.fillMaxWidth().semantics { selected = on }.tap(enabled = c.alarmOn && !locked) { c.alarmMode = m }.background(if (on) Palette.sleep.now.copy(alpha = 0.18f) else Palette.text.now.copy(alpha = 0.05f), shape)
+                    .border(if (on) 1.8.dp else 1.dp, if (on) Palette.sleep.now else Palette.text.now.copy(alpha = 0.12f), shape).padding(horizontal = 16.dp, vertical = 16.dp), Arrangement.spacedBy(5.dp), Alignment.CenterHorizontally) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(7.dp), verticalAlignment = Alignment.CenterVertically) { if (locked) Glyph(Icon.LOCK, 12.dp, Palette.text2); Caps(tr(m.title), 14.0, if (locked) Palette.text2 else Palette.text, lines = 1) }
+                    W(if (locked) tr("Unlocks after %lld nights with the band.", m.nightsNeeded) else tr(m.short), 13.0, color = Palette.text2, align = TextAlign.Center)
+                }
+            }
+        }
         W(when (c.alarmMode) {
             AlarmMode.EXACT -> tr("Wakes you at %@.", byText)
             AlarmMode.SLEEP_GOAL -> tr("Wakes you between %@ and %@ once you've slept your goal, or at %@ at the latest.", early, byText, byText)
             AlarmMode.GREEN -> tr("Wakes you between %@ and %@ once your recovery is in the green, or at %@ at the latest.", early, byText, byText)
         }, 14.0, color = Palette.text2)
+        if (c.alarmMode != AlarmMode.EXACT) W(tr("Smart modes move the buzz earlier, never later, using what the band records tonight. The band must stay connected overnight; if it can't sync, it wakes you at your wake-by time."), 12.0, color = Palette.text2)
         Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(10.dp)) {
             Well(Icon.WAVEFORM, "Test buzz", Modifier.weight(1f), !buzzing) { scope.launch { buzzing = true; said(tools.test(c.alarmStrength.pattern)); buzzing = false } }
             Well(Icon.STOP, "Stop buzz", Modifier.weight(1f)) { scope.launch { said(tools.stop()) } }
@@ -246,16 +255,6 @@ fun Well(icon: Icon, title: String, modifier: Modifier = Modifier, enabled: Bool
 fun SheetTitle(title: String, done: (() -> Unit)? = null) = Box(Modifier.fillMaxWidth().heightIn(min = 32.dp)) {
     W(tr(title), 17.0, FontWeight.SemiBold, modifier = Modifier.align(Alignment.Center))
     done?.let { Box(Modifier.align(Alignment.CenterEnd).tap(onClick = it).padding(6.dp)) { W(tr("Done"), 17.0, FontWeight.SemiBold, Palette.brand) } }
-}
-
-/** A choice in a list, with a tick or a lock. */
-@Composable
-private fun ListRow(title: String, detail: String, on: Boolean, locked: Boolean = false, tap: () -> Unit) = Column {
-    Row(Modifier.fillMaxWidth().semantics { selected = on }.tap(enabled = !locked, onClick = tap).padding(vertical = 14.dp), Arrangement.spacedBy(12.dp), Alignment.CenterVertically) {
-        Column(Modifier.weight(1f), Arrangement.spacedBy(2.dp)) { W(tr(title), 17.0, FontWeight.SemiBold, if (locked) Palette.text3 else Palette.text); W(tr(detail), 13.0, color = Palette.text2) }
-        if (locked) Glyph(Icon.LOCK, 16.dp, Palette.text3) else if (on) Glyph(Icon.CHECK, 16.dp, Palette.brand, 2.4.dp)
-    }
-    Rule()
 }
 
 /** A wake time per weekday. The alarm uses it by itself. */
@@ -283,3 +282,6 @@ fun ScheduleSheet(close: () -> Unit) = TallSheet(close) {
     W(tr("Days that are off use your usual wake time (%@). The alarm and tonight's bedtime follow the next day's time.", minuteText(c.usualWake)), 13.0, color = Palette.text2, modifier = Modifier.padding(top = 14.dp))
     editing?.let { d -> FullSheet { TimeSheet(weekday(cal.addingDays(sunday, d - 1), isArabic, false), times[d] ?: c.usualWake, { times = times + (d to it) }) { editing = null } } }
 }
+
+/** One line for the mode's card. */
+private val AlarmMode.short get() = when (this) { AlarmMode.EXACT -> "Wake up at a set time."; AlarmMode.SLEEP_GOAL -> "Wake up once you've reached your sleep goal."; AlarmMode.GREEN -> "Wake up once your Recovery is green." }

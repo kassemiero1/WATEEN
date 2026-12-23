@@ -26,7 +26,7 @@ fun PlanCard(now: Moment, week: List<Double>, doses: List<CaffeineDose>, control
         Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             W(timeText(plan.bedtime, isArabic), 28.0, FontWeight.Bold, face = Face.NUMBER, lines = 1, modifier = Modifier.alignByBaseline()); W(tr("in bed"), 15.0, color = Palette.text2, modifier = Modifier.alignByBaseline())
         }
-        W(tr("For %@ of sleep before %@.", hoursText(c.sleepNeed * c.sleepGoal.share), timeText(plan.wake, isArabic)), 13.0, color = Palette.text2)
+        W(tr("For %@ of sleep before %@.", hoursText(c.targetHours(week, now = now)), timeText(plan.wake, isArabic)), 13.0, color = Palette.text2)
         Rule()
         PlanLine(Icon.MOON_SLEEP, "Wind down", timeText(plan.windDown, isArabic))
         PlanLine(Icon.FORK, "Last big meal", timeText(plan.lastMeal, isArabic))

@@ -227,8 +227,11 @@ class PicturesTest(private val arabic: Boolean, private val dark: Boolean) {
     // MARK: Alarm. The iPhone's pictures show 11:57 PM to 7:00 AM.
     private val tools = com.wateen.app.alarm.AlarmTools(nights = 5, listenOnly = true)
     private fun alarm(name: String, set: (Choices) -> Unit = {}, page: @Composable () -> Unit) = inner(name) { choices.apply { alarmOn = false; phoneAlarmOn = false; sinkCode = ""; set(this) }; CompositionLocalProvider(com.wateen.app.alarm.LocalAlarm provides tools) { page() } }
-    @Test @Config(qualifiers = "w402dp-h1950dp-480dpi") fun planner() = alarm("planner") { com.wateen.app.alarm.PlannerPage(Samples.evening, emptyList(), emptyList()) }
-    @Test @Config(qualifiers = "w402dp-h1950dp-480dpi") fun plannerOn() = alarm("planner-on", { it.alarmOn = true; it.wakeSchedule = mapOf(5 to 330); it.alarmMode = AlarmMode.GREEN }) { com.wateen.app.alarm.PlannerPage(Samples.evening, emptyList(), emptyList()) }
+    @Test @Config(qualifiers = "w402dp-h2200dp-480dpi") fun planner() = alarm("planner") { com.wateen.app.alarm.PlannerPage(Samples.evening, emptyList(), emptyList()) }
+    @Test @Config(qualifiers = "w402dp-h2200dp-480dpi") fun plannerOn() = alarm("planner-on", { it.alarmOn = true; it.wakeSchedule = mapOf(5 to 330); it.alarmMode = AlarmMode.GREEN }) { com.wateen.app.alarm.PlannerPage(Samples.evening, emptyList(), emptyList()) }
+    private val need = com.wateen.shared.health.NightNeed(8.0, 0.3, 0.9, 0.5, 8.7)
+    @Test @Config(qualifiers = "w402dp-h2200dp-480dpi") fun plannerNeed() = alarm("planner-need", { it.alarmOn = true; it.sleepGoal = com.wateen.app.settings.SleepGoal.PEAK; it.note(need, Samples.evening) }) { com.wateen.app.alarm.PlannerPage(Samples.evening, emptyList(), emptyList()) }
+    @Test fun plannerLate() = alarm("planner-late", { it.sleepGoal = com.wateen.app.settings.SleepGoal.PEAK }) { com.wateen.app.alarm.PlannerPage(Samples.cal.startOfDay(Samples.evening, 1) + 1700.0, emptyList(), emptyList()) }
     @Test fun alarmTop() = alarm("alarm") { com.wateen.app.alarm.AlarmPage(Samples.evening) }
     @Test @Config(qualifiers = "w402dp-h1500dp-480dpi") fun alarmWhole() = alarm("alarm-whole", { it.alarmOn = true; it.phoneAlarmOn = true; it.alarmDays = setOf(1, 3) }) { com.wateen.app.alarm.AlarmPage(Samples.evening) }
     private fun check(name: String, step: com.wateen.app.alarm.CheckStep, sink: String = "") = alarm(name, { it.sinkCode = sink }) { com.wateen.app.alarm.WakeCheck(true, { choices.plan(Samples.evening, emptyList(), emptyList()) }, {}, {}, {}, {}, step) }
