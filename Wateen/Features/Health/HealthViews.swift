@@ -78,7 +78,7 @@ struct HealthView: View {
             NavigationLink { WateenAgeDetailView() } label: {
                 VStack(alignment: .leading, spacing: 14) {
                     if let r, ageRevealed {
-                        if r.pace != nil { PaceGauge(pace: r.pace, days: r.days) }
+                        PaceGauge(pace: r.pace, days: r.days)
                         Text(tr("Go to Wateen Age")).homeCaps(13).frame(maxWidth: .infinity, minHeight: 48)
                             .background(Palette.textPrimary.opacity(0.08), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
                     } else if r != nil {

@@ -128,6 +128,9 @@ struct UITestScreen: View {
                 case "sleepPlanner": SleepPlannerView()
                 case "breathSession": BreathSessionView(kind: .sigh)
                 case "wateenAge": WateenAgeDetailView()
+                case "wateenAgeLong":
+                    let _ = HealthspanModel.shared.weeks.isEmpty ? HealthspanModel.shared.showSample() : ()
+                    WateenAgeDetailView()
                 case "sleepSchedule": SleepScheduleView()
                 case "streak": StreakInfoView()
                 case "streakPopup": StreakCelebration(milestone: 5)

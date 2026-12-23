@@ -309,7 +309,7 @@ private struct InsightPicture: View {
             AgeOrb(size: 66, look: ageRevealed ? gap.map(OrbLook.of(gap:)) ?? .hidden : .hidden)
         case .article:
             if let a = DailyInsights.todaysArticle {
-                Image(a.art).resizable().scaledToFill().frame(width: 74, height: 58)
+                Image(decorative: a.art).resizable().scaledToFill().frame(width: 74, height: 58)
                     .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
             }
         case .icon(let name, let color):

@@ -100,6 +100,35 @@ final class HealthspanModel: ObservableObject {
     /// Days of data so far (for "unlocks in N days").
     var dataDays: Int { averages?.days ?? 0 }
 
+    /// This week and up to eight before it, stopping where there wasn't enough data yet.
+    nonisolated private static func weeks(_ d: [HealthspanDay], now r: (age: WateenAgeResult?, vo2: VO2Estimate?), profile p: HealthspanProfile, refs: [VO2Reference]) -> [AgeWeek] {
+        var weeks: [AgeWeek] = []
+        for back in 0..<9 {
+            let end = Fmt.calendar.date(byAdding: .day, value: -7 * back, to: .now) ?? .now
+            let then = back == 0 ? r : WateenAge.compute(days: d, profile: p, asOf: end, refs: refs.filter { $0.date <= end }, calendar: Fmt.calendar)
+            guard let age = then.age else { break }
+            weeks.append(AgeWeek(end: end, age: age, recent: WateenAge.averages(d, asOf: end, window: 30, profile: p, vo2: then.vo2, calendar: Fmt.calendar)))
+        }
+        return weeks
+    }
+
+    #if DEBUG
+    /// Six months of made-up days, slowly getting worse, for the screenshot check.
+    func showSample() {
+        let today = Fmt.calendar.startOfDay(for: .now)
+        let d = (0..<180).map { back -> HealthspanDay in
+            let worse = 1 - Double(back) / 180, turn = sin(Double(back) * 1.7)
+            return HealthspanDay(day: Fmt.calendar.date(byAdding: .day, value: -back, to: today)!, sleepHours: 7.4 - 1.5 * worse + 0.5 * turn, whoopConsistency: 78 - 18 * worse,
+                                 restingHR: 56 + 6 * worse, steps: 9000 - 4500 * worse + 900 * turn, zoneLowMin: 22 - 14 * worse, zoneHighMin: 3 - 2 * worse, strengthMin: 2)
+        }
+        let p = profile, r = WateenAge.compute(days: d, profile: p, asOf: .now, refs: [], calendar: Fmt.calendar)
+        days = d; age = r.age; vo2 = r.vo2
+        averages = WateenAge.averages(d, asOf: .now, window: 180, profile: p, vo2: r.vo2, calendar: Fmt.calendar)
+        weeks = Self.weeks(d, now: r, profile: p, refs: [])
+        lastRun = .now
+    }
+    #endif
+
     func refresh(force: Bool = false) async {
         if !force, let l = lastRun, Date.now.timeIntervalSince(l) < 600 { return }
         loading = true
@@ -108,14 +137,7 @@ final class HealthspanModel: ObservableObject {
             let d = HealthspanBuilder.build(profile: p)
             let r = WateenAge.compute(days: d, profile: p, asOf: .now, refs: refs, calendar: Fmt.calendar)
             let a = WateenAge.averages(d, asOf: .now, window: 180, profile: p, vo2: r.vo2, calendar: Fmt.calendar)
-            var weeks: [AgeWeek] = []
-            for back in 0..<9 {
-                let end = back == 0 ? Date.now : Fmt.calendar.date(byAdding: .day, value: -7 * back, to: .now) ?? .now
-                let then = back == 0 ? r : WateenAge.compute(days: d, profile: p, asOf: end, refs: refs.filter { $0.date <= end }, calendar: Fmt.calendar)
-                guard let age = then.age else { break }
-                weeks.append(AgeWeek(end: end, age: age, recent: WateenAge.averages(d, asOf: end, window: 30, profile: p, vo2: then.vo2, calendar: Fmt.calendar)))
-            }
-            return (d, r.age, r.vo2, a, weeks)
+            return (d, r.age, r.vo2, a, Self.weeks(d, now: r, profile: p, refs: refs))
         }.value
         days = out.0; age = out.1; vo2 = out.2; averages = out.3; weeks = out.4
         // Keep today's estimate so VO₂ max has a trend (demo numbers aren't kept).

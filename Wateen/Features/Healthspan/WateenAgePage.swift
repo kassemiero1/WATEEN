@@ -117,7 +117,7 @@ extension HealthspanInput {
         case .sleepRegularity, .leanMass: "\(Int(v))%"
         case .sleepHours: tr("%@h", "\(Int(v))")
         case .zoneLow, .zoneHigh, .strength: tr("%@h", "\(Int(v / 60))")
-        case .steps: v == 0 ? "0" : "\(Int(v / 1000))K"
+        case .steps: v == 0 ? "0" : AppLanguage.isArabic ? Fmt.number(v) : "\(Int(v / 1000))K"
         case .vo2max, .restingHR: "\(Int(v))"
         }
     }
@@ -365,7 +365,7 @@ struct WateenAgeDetailView: View {
         }
         .padding(.horizontal, 14).padding(.bottom, 10)
         .frame(maxWidth: .infinity)
-        .background(LinearGradient(stops: [.init(color: Palette.pageTop, location: 0), .init(color: Palette.pageTop, location: 0.72), .init(color: Palette.pageTop.opacity(0), location: 1)], startPoint: .top, endPoint: .bottom)
+        .background(LinearGradient(stops: [.init(color: Palette.pageTop, location: 0), .init(color: Palette.pageTop, location: 0.88), .init(color: Palette.pageTop.opacity(0), location: 1)], startPoint: .top, endPoint: .bottom)
             .ignoresSafeArea(edges: .top))
         .accessibilityHidden(true)
     }

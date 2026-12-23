@@ -15,6 +15,13 @@ struct IntroView: View {
     /// Which way the next page lies.
     private var side: CGFloat { AppLanguage.isArabic ? -1 : 1 }
 
+    init(set: IntroSet, done: (() -> Void)? = nil) {
+        self.set = set; self.done = done
+        #if DEBUG
+        if let page = UITestHook.arg("introPage").flatMap(Int.init), set.cards.indices.contains(page) { _index = State(initialValue: page) }
+        #endif
+    }
+
     var body: some View {
         let cards = set.cards
         let last = index == cards.count - 1
@@ -39,8 +46,9 @@ struct IntroView: View {
             bottom(cards.count, last: last)
         }
         .background { background }
-        .clipped()
         .environment(\.colorScheme, .dark)
+        // White clock and battery too, when it has the screen to itself.
+        .preferredColorScheme(done == nil ? .dark : nil)
         .sensoryFeedback(.selection, trigger: index)
     }
 
@@ -296,23 +304,30 @@ struct IntroReplayButton: View {
 }
 
 #if DEBUG
-/// Every card's picture and words, for the screenshot check.
+/// Every card's picture and words, small, for the screenshot check.
 struct IntroGallery: View {
     var body: some View {
+        let all = IntroSet.allCases.flatMap { s in s.cards.map { (s, $0) } }
         ScrollView {
-            LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 18) {
-                ForEach(IntroSet.allCases) { set in
-                    ForEach(set.cards.indices, id: \.self) { i in
-                        let card = set.cards[i]
-                        VStack(alignment: .leading, spacing: 4) {
-                            IntroArt(card: card, colors: set.colors, side: 160).frame(maxWidth: .infinity)
-                            Text(tr(card.title)).font(.w(13, .semibold)).foregroundStyle(.white)
-                            if let body = card.body { Text(tr(body)).font(.w(11)).foregroundStyle(.white.opacity(0.7)) }
+            // Not lazy: the check scrolls faster than lazy rows appear.
+            VStack(spacing: 8) {
+                ForEach(0..<(all.count + 3) / 4, id: \.self) { row in
+                    HStack(alignment: .top, spacing: 6) {
+                        ForEach(0..<4, id: \.self) { k in
+                            let i = row * 4 + k
+                            VStack(alignment: .leading, spacing: 2) {
+                                if i < all.count {
+                                    IntroArt(card: all[i].1, colors: all[i].0.colors, side: 88).frame(maxWidth: .infinity)
+                                    Text(tr(all[i].1.title)).font(.system(size: 7, weight: .semibold)).foregroundStyle(.white)
+                                    if let body = all[i].1.body { Text(tr(body)).font(.system(size: 6)).foregroundStyle(.white.opacity(0.7)) }
+                                }
+                            }
+                            .frame(maxWidth: .infinity, alignment: .topLeading)
                         }
                     }
                 }
             }
-            .padding(14)
+            .padding(10)
         }
         .background(Color(hex: 0x12171A).ignoresSafeArea())
         .environment(\.colorScheme, .dark)

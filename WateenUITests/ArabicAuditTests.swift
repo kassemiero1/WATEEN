@@ -112,6 +112,9 @@ final class ArabicAuditTests: XCTestCase {
         ("intro-ra", ["-wateen.ui.screen", "intro-ra"]),
         ("intro-ix", ["-wateen.ui.screen", "intro-ix"]),
         ("intro-wa", ["-wateen.ui.screen", "intro-wa"]),
+        ("introOrb", ["-wateen.ui.screen", "intro-wa", "-wateen.ui.introPage", "4"]),
+        ("introLast", ["-wateen.ui.screen", "intro-wa", "-wateen.ui.introPage", "8"]),
+        ("wateenAgeLong", ["-wateen.ui.screen", "wateenAgeLong", "-wateenAge.revealed", "<true/>"]),
         ("introGallery", ["-wateen.ui.screen", "introGallery"]),
         ("wateenAgeReveal", ["-wateen.ui.screen", "wateenAge"]),
         ("ageRevealed", ["-wateen.ui.screen", "ageRevealed"]),
@@ -181,7 +184,7 @@ final class ArabicAuditTests: XCTestCase {
     ]
 
     static let iconNames: Set<String> = ["lungs", "dumbbell", "drop", "target", "waveform", "gearshape", "scalemass",
-        "brain", "lightbulb", "sparkle", "sparkles", "figure", "stopwatch", "hourglass", "powersleep", "flame", "bolt", "heart", "exclamationmark", "checkmark"]
+        "brain", "lightbulb", "sparkle", "sparkles", "figure", "stopwatch", "hourglass", "powersleep", "flame", "bolt", "heart", "exclamationmark", "checkmark", "checklist"]
 
     /// Text drawn by iOS itself (emoji keyboard, share sheet), not by Wateen.
     static let systemUI = ["فئة ", "مثلاً صحن كبسة", "Search Emoji", "FREQUENTLY USED", "SMILEYS & PEOPLE", "Reminders", "Save to Files", "Save Password", "Securely store your password", "Vertical scroll bar", "Horizontal scroll bar", "App Explanation", "Allow “Wateen”", "Health Access"]
