@@ -30,6 +30,7 @@ android {
         isIncludeAndroidResources = true
         all {
             it.maxHeapSize = "2g"
+            it.maxParallelForks = 3
             it.systemProperty("robolectric.pixelCopyRenderMode", "hardware")
             System.getenv("ROBOLECTRIC_REPO")?.let { url -> it.systemProperty("robolectric.dependency.repo.url", url) }
         }

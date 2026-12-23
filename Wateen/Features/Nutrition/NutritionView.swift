@@ -53,6 +53,8 @@ private struct NutritionContent: View {
                     DialNumber(value: (over ? "+" : "") + Fmt.number(abs(kcalGoal - kcal).rounded()), size: 54)
                     Text(tr(over ? "kcal over" : "kcal left")).homeCaps(12)
                     Text(tr("%@ of %@ kcal", Fmt.number(kcal), Fmt.number(kcalGoal)).displayDigits)
+                        // The dial is laid out left to right; an Arabic sentence in it still reads from the right.
+                        .environment(\.layoutDirection, AppLanguage.isArabic ? .rightToLeft : .leftToRight)
                         .font(.w(13)).foregroundStyle(.wText2).padding(.top, 4)
                 }
             }

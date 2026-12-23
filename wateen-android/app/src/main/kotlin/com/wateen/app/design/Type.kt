@@ -12,6 +12,9 @@ import androidx.compose.ui.layout.AlignmentLine
 import androidx.compose.ui.layout.FirstBaseline
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.text.style.TextDirection
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
@@ -57,6 +60,8 @@ fun W(
         fontFamily = when { face == Face.LOGO -> fonts.logo; isArabic -> FontFamily.Default; face == Face.NUMBER -> fonts.number; else -> fonts.text },
         // Exact letter widths: Android otherwise rounds each to whole pixels.
         textMotion = TextMotion.Animated, shadow = shadow,
+        // Inside a ring or chart laid out left to right, an Arabic sentence still reads from the right; numbers alone stay as they are.
+        textDirection = if (isArabic && LocalLayoutDirection.current == LayoutDirection.Ltr) TextDirection.ContentOrLtr else TextDirection.Unspecified,
         // Digits of one width, so a changing number doesn't jump.
         fontFeatureSettings = if (face == Face.NUMBER) "tnum" else null,
         // Android's Arabic font asks for much taller lines than the iPhone's.
