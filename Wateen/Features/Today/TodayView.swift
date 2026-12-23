@@ -228,9 +228,18 @@ private struct TodayContent: View {
             StreakCelebration(milestone: m.id)
                 .onDisappear { StreakCelebration.markShown(m.id) }
         }
+        // Also fires with the current value when Home appears, so a launch from the icon counts.
+        .onReceive(AppRouter.shared.$startActivity) { if $0 { Task { startIfAsked() } } }
         .fullScreenCover(isPresented: $recording, onDismiss: { manual = ActivityStore.manual }) { LiveWorkoutView() }
         .fullScreenCover(isPresented: $showStrength, onDismiss: { manual = ActivityStore.manual }) { StrengthTrainerView() }
         .modifier(AchievementUnlocks(busy: somethingOpen))
+    }
+
+    /// "Start Activity" on the app icon.
+    private func startIfAsked() {
+        guard AppRouter.shared.startActivity else { return }
+        AppRouter.shared.startActivity = false
+        recording = true
     }
 
     /// A new streak milestone, once nothing lies over Home.

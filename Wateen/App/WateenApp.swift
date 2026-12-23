@@ -5,6 +5,7 @@ import WateenCore
 
 @main
 struct WateenApp: App {
+    @UIApplicationDelegateAdaptor(IconMenuDelegate.self) private var iconMenu
     /// Read so a change in setup or Settings re-renders the whole app at once.
     @AppStorage(AppLanguage.key) private var languageRaw = ""
     @AppStorage(AppDigits.key) private var digitsRaw = ""
@@ -45,7 +46,8 @@ struct WateenApp: App {
                 .environment(\.calendar, AppLanguage.formattingCalendar(raw: languageRaw, digits: digitsRaw))
                 .environment(\.layoutDirection, AppLanguage.resolved(raw: languageRaw) == .arabic ? .rightToLeft : .leftToRight)
                 .id(languageRaw + digitsRaw)
-                .onAppear { KeyboardDismissTap.shared.install() }
+                .onAppear { KeyboardDismissTap.shared.install(); IconMenu.refresh() }
+                .onOpenURL { AppRouter.shared.open($0) }
         }
         .modelContainer(for: [IntakeEntry.self, SavedFood.self])
     }
@@ -104,8 +106,11 @@ struct RootView: View {
             if tab == .coach { tab = .today }
             // A tap that launched the app arrives before this view exists.
             openRequestedPage()
+            openFromOutside()
         }
         .onChange(of: router.request?.id) { openRequestedPage() }
+        .onChange(of: router.nutrition) { openFromOutside() }
+        .onChange(of: router.startActivity) { openFromOutside() }
         .preferredColorScheme(appearance.colorScheme)
         .task {
             // Reconnect to a paired band and work out the latest scores.
@@ -153,6 +158,12 @@ struct RootView: View {
                 .preferredColorScheme(appearance.colorScheme)
         }
         .modifier(LaunchCovered(wanted: onboarded && router.request == nil && LaunchState.shared.covered))
+    }
+
+    /// The food widget shows Nutrition; "Start Activity" on the app icon shows Home, which starts it.
+    private func openFromOutside() {
+        if router.nutrition { router.nutrition = false; coachOpen = false; tab = .nutrition }
+        if router.startActivity { coachOpen = false; tab = .today; todayPath = NavigationPath() }
     }
 
     /// A notification was tapped: show Today with that page on top.

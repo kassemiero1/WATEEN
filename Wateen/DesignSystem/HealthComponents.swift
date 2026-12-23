@@ -5,26 +5,6 @@ import SwiftUI
 // Every screen: large title + subtitle, a ring-led summary, Wateen's AI card,
 // then solid cards. These are the building blocks.
 
-/// The Wateen waw mark, drawn from the logo geometry (100-unit box).
-struct WateenMark: Shape {
-    func path(in rect: CGRect) -> Path {
-        let s = min(rect.width, rect.height) / 100
-        let ox = rect.midX - 50 * s, oy = rect.midY - 50 * s
-        func p(_ x: CGFloat, _ y: CGFloat) -> CGPoint { CGPoint(x: ox + x * s, y: oy + y * s) }
-        var path = Path()
-        // One continuous stroke, the way و is handwritten: start where the head
-        // meets the tail, circle the head anticlockwise (up, left, down, back),
-        // then sweep down into the tail. Explicit cubics keep the direction fixed.
-        path.move(to: p(71, 38))
-        path.addCurve(to: p(57, 24), control1: p(71, 30.27), control2: p(64.73, 24))
-        path.addCurve(to: p(43, 38), control1: p(49.27, 24), control2: p(43, 30.27))
-        path.addCurve(to: p(57, 52), control1: p(43, 45.73), control2: p(49.27, 52))
-        path.addCurve(to: p(71, 38), control1: p(64.73, 52), control2: p(71, 45.73))
-        path.addCurve(to: p(29, 84), control1: p(71, 66), control2: p(55, 82))
-        return path
-    }
-}
-
 /// The approved mark (4 Dec 2026): a thin ring with the و inside, black and white.
 /// `ring: false` draws the bare و (inside dials, where a circle is already around it).
 struct WateenMarkView: View {

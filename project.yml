@@ -83,6 +83,8 @@ targets:
     sources:
       - path: WateenWidget
       - path: Shared
+      - path: Wateen/Resources/Fonts
+        includes: [Barlow-Bold.ttf, Figtree-Bold.ttf, ElMessiri-Bold.ttf]
     dependencies:
       - package: WateenCore
       - sdk: WidgetKit.framework
@@ -98,6 +100,7 @@ targets:
         CFBundleDisplayName: Wateen
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        UIAppFonts: [Barlow-Bold.ttf, Figtree-Bold.ttf, ElMessiri-Bold.ttf]
         NSExtension:
           NSExtensionPointIdentifier: com.apple.widgetkit-extension
     settings:

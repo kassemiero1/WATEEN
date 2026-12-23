@@ -219,6 +219,7 @@ final class BandInsights: ObservableObject {
                 self.running = false
                 if !self.settled { self.settled = true }
                 MorningSummary.update(night: result.night, recovery: result.recovery, strain: result.strain)
+                WidgetSync.body()
                 SmartNotices.check(self)
                 if self.again { self.again = false; self.refresh() }
             }

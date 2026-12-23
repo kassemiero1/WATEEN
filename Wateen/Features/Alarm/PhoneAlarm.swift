@@ -399,5 +399,23 @@ final class AppRouter: ObservableObject {
     static let shared = AppRouter()
     @Published private(set) var request: (route: HealthRoute, id: UUID)?
 
+    /// Home should start recording an activity (the app icon's menu).
+    @Published var startActivity = false
+    /// A tab to show (the food widget).
+    @Published var nutrition = false
+
     func open(_ route: HealthRoute) { request = (route, UUID()) }
+
+    /// A widget was tapped: its page.
+    func open(_ url: URL) {
+        guard url.scheme == "wateen" else { return }
+        switch url.host() {
+        case "sleep": open(.sleep)
+        case "recovery": open(.recovery)
+        case "strain": open(.strain)
+        case "age": open(.age)
+        case "nutrition": nutrition = true
+        default: break   // the Overview and the three rings open the app where it was
+        }
+    }
 }

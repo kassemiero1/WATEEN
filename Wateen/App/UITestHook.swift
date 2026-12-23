@@ -114,6 +114,7 @@ struct UITestScreen: View {
         case "articles": AllArticlesView()
         case "strength": StrengthTrainerView()
         case "strainTarget": StrainTargetView()
+        case "widgets": WidgetGallery()
         case "strengthIntro": IntroView(set: .st)
         case "exercisePicker": ExercisePicker { _ in }
         case "strengthSession": StrengthSessionView(session: StrengthSession(name: tr("Push day"), start: .now.addingTimeInterval(-1260), exercises: [
