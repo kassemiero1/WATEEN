@@ -20,7 +20,24 @@ object Trends {
         val from = cal.startOfDay(now, -(days - 1))
         val out = HashMap<Double, TrendPoint>()
         fun put(day: Moment, v: Double?, imported: Boolean = false) { if (v != null && day >= from) out[day.t] = TrendPoint(day, v, imported) }
-        val all = store.nights()
+        // WHOOP's numbers first, so the band's own overwrite them.
+        store.whoop()?.days?.forEach { d ->
+            put(d.morning(cal), when (metric) {
+                TrendMetric.RECOVERY -> d.recovery
+                TrendMetric.HRV -> d.hrv
+                TrendMetric.RESTING_HR -> d.restingHR
+                TrendMetric.SLEEP_HOURS -> d.asleepMin?.let { it / 60 }
+                TrendMetric.SLEEP_SCORE -> d.sleepPerformance
+                TrendMetric.EFFICIENCY -> d.efficiency
+                TrendMetric.STRAIN -> d.strain
+                TrendMetric.CALORIES -> d.kcal
+                TrendMetric.BREATHING -> d.respiratoryRate
+                // As a measured night: last night's shortfall counts half.
+                TrendMetric.SLEEP_DEBT -> d.asleepMin?.let { maxOf(0.0, need - it / 60) * 0.5 }
+                else -> null
+            }, true)
+        }
+        val all = store.shownNights(cal)
         val measured = all.filter { !it.isImported && !it.lowQuality }
         val tempMean = Stats.mean(measured.mapNotNull { it.skinTemp })
         fun of(n: SleepNight, before: List<SleepNight>): Double? = when (metric) {
@@ -35,8 +52,8 @@ object Trends {
             TrendMetric.SLEEP_DEBT -> SleepDebt.hours(listOf(n), need, cal = cal)
             else -> null
         }
-        // Imported nights first, so the band's own overwrite them.
-        for (n in all) if (n.isImported) put(cal.startOfDay(n.outOfBed), of(n, emptyList()), true)
+        // Nights from Apple Health or Health Connect fill what's left.
+        for (n in all) if (n.isImported && cal.startOfDay(n.outOfBed).t !in out) put(cal.startOfDay(n.outOfBed), of(n, emptyList()), true)
         measured.forEachIndexed { i, n -> if (n.outOfBed >= from) put(cal.startOfDay(n.outOfBed), of(n, measured.subList(maxOf(0, i - 4), i))) }
         for (d in store.days()) put(cal.startOfDay(d.day), when (metric) {
             TrendMetric.RECOVERY -> d.recovery?.toDouble()

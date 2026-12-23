@@ -1,6 +1,9 @@
 package com.wateen.shared.health
 
 import com.wateen.shared.band.BandRecord
+import com.wateen.shared.bakeoff.BakeoffChoice
+import com.wateen.shared.bakeoff.BakeoffMetric
+import com.wateen.shared.imports.WhoopImport
 import com.wateen.shared.time.Cal
 import com.wateen.shared.time.Moment
 import kotlinx.serialization.Serializable
@@ -20,6 +23,25 @@ interface DayStore {
     fun save(night: SleepNight, cal: Cal): Boolean
     fun save(day: DaySummary, cal: Cal): Boolean
     fun save(zones: ZoneDay, cal: Cal): Boolean
+
+    /** The WHOOP export, when one was imported. */
+    fun whoop(): WhoopImport? = null
+    /** The methods the Lab put in use. */
+    val choice: BakeoffChoice get() = BakeoffChoice()
+    /** Breathing rate by the method in use, one a wake-up day. */
+    fun breathing(): List<TrendPoint> = emptyList()
+    fun keepBreathing(day: Moment, value: Double) {}
+}
+
+/** Added to the band's breathing rate to read as WHOOP's; a method already corrected in the Lab needs none. */
+val DayStore.breathingOffset: Double get() = if (choice.calibrated(BakeoffMetric.respiratoryRate)) 0.0 else WhoopTuning.current.breathingOffset
+
+/** The nights as the pages show them: breathing by the method in use and on WHOOP's scale (RespStore). Scores use [DayStore.nights]. */
+fun DayStore.shownNights(cal: Cal, nights: List<SleepNight> = nights()): List<SleepNight> {
+    val kept = breathing(); val offset = breathingOffset
+    if (kept.isEmpty() && offset == 0.0) return nights
+    val byDay = kept.associate { it.day.t to it.value }
+    return nights.map { n -> if (n.isImported) n else (byDay[cal.startOfDay(n.outOfBed).t] ?: n.respiratoryRate)?.let { n.copy(respiratoryRate = it + offset) } ?: n }
 }
 
 /** How a list changes when something is saved: BandStore.upsert on the iPhone. */

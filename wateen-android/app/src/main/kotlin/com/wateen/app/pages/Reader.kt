@@ -14,7 +14,7 @@ import java.util.concurrent.ConcurrentHashMap
 
 /** The heart rate activities and calories are measured from. */
 val Today.effortRest get() = night?.effortRestHR ?: baseline.effortRestingHR ?: 60.0
-fun Today.burnModel(p: Person) = BurnModel.of(effortRest, zones.maxHR, p.age, p.female, p.weightKg, p.heightCm)
+fun Today.burnModel(p: Person) = p.burnModel(effortRest, zones.maxHR)
 
 /** Works out what the pages show, off the main thread. What takes long is remembered. */
 class Reader(private val store: BandStore, private val insights: Insights, private val choices: Choices, private val activities: Activities, private val moved: (Moment) -> List<String> = { emptyList() }) {
@@ -107,7 +107,7 @@ class Reader(private val store: BandStore, private val insights: Insights, priva
     fun meter(): WorkoutMeter {
         val now = Moment.now(); val p = insights.person(now); val t = insights.today.value
         val rest = t?.effortRest ?: 60.0; val zones = t?.zones ?: p.zones(rest, p.highestSeen)
-        return WorkoutMeter(zones, rest, p.female, BurnModel.of(rest, zones.maxHR, p.age, p.female, p.weightKg, p.heightCm))
+        return WorkoutMeter(zones, rest, p.female, p.burnModel(rest, zones.maxHR))
     }
 
     fun trends(t: Today): TrendSource = object : TrendSource {
@@ -160,6 +160,6 @@ class Reader(private val store: BandStore, private val insights: Insights, priva
         val manual = activities.manual.all
         val strength = if (manual.isEmpty()) null else manual.filter { Healthspan.isStrength(it.name) }.groupBy { cal.startOfDay(it.start) }.mapValues { (_, all) -> all.sumOf { it.minutes } }
         val p = HealthspanProfile(person.age, if (person.female) Sex.FEMALE else Sex.MALE, profile.heightCm, profile.weightKg, choices.leanMass.takeIf { it > 0 })
-        Healthspan.of(Healthspan.days(nights, store.days(), spans, strength, from, cal), p, now, activities.vo2Tests.all, cal).also { h -> h.vo2?.let { store.keepVo2(TrendPoint(today, kotlin.math.round(it.value * 10) / 10)) } }
+        Healthspan.of(Healthspan.days(nights, store.days(), spans, strength, from, cal, store.whoop()), p, now, activities.vo2Tests.all, cal).also { h -> h.vo2?.let { store.keepVo2(TrendPoint(today, kotlin.math.round(it.value * 10) / 10)) } }
     }
 }

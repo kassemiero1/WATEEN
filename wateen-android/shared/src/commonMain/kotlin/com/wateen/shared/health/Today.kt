@@ -1,9 +1,11 @@
 package com.wateen.shared.health
 
 import com.wateen.shared.cycle.CycleModel
+import com.wateen.shared.imports.WhoopWorkout
 import com.wateen.shared.time.Cal
 import com.wateen.shared.time.Moment
 import com.wateen.shared.time.rounded
+import com.wateen.shared.time.roundedInt
 import kotlinx.serialization.Serializable
 
 // Port of BandInsights.compute: the band's saved records become last night's sleep, recovery and today's strain.
@@ -12,7 +14,10 @@ import kotlinx.serialization.Serializable
 data class Person(
     val age: Int, val female: Boolean = false, val weightKg: Double = 75.0, val heightCm: Double = 175.0, val sleepNeed: Double = 8.0,
     val maxHR: Double? = null, val highestSeen: Double? = null, val zoneBounds: List<Double>? = null, val cycle: CycleModel? = null,
+    /** Imported from WHOOP: calories are scaled to theirs. */
+    val whoopWorkouts: List<WhoopWorkout> = emptyList(),
 ) {
+    fun burnModel(resting: Double, maxHR: Double?) = BurnModel.of(resting, maxHR, age, female, weightKg, heightCm).calibrated(whoopWorkouts)
     fun zones(resting: Double, highest: Double?) = HeartZones(resting.rounded(), HeartZones.maxHR(age, maxHR, highest), zoneBounds)
 }
 
@@ -26,12 +31,18 @@ data class Today(
     val nights: List<SleepNight>, val days: List<DaySummary>, val zoneDays: List<ZoneDay>, val health: HealthCheck?,
     /** The highest heart rate held for 2 minutes so far, to remember. */
     val highestSeen: Double?,
+    /** The last blood oxygen from a WHOOP export; the band doesn't share it. */
+    val oxygen: TrendPoint? = null,
+    /** This week's days from a WHOOP export. */
+    val whoopDays: List<DaySummary> = emptyList(),
 ) {
+    /** The band's own day, or WHOOP's where it has none. */
+    fun summary(day: Moment, cal: Cal) = days.firstOrNull { cal.sameDay(it.day, day) } ?: whoopDays.firstOrNull { cal.sameDay(it.day, day) }
     /** Nights still needed before Recovery has a baseline (3 with HRV and 3 with resting HR). */
     val nightsLeft: Int get() = if (baseline.isReady) 0 else maxOf(1, 3 - minOf(baseline.hrvNights, baseline.rhrNights))
     /** Without the saved lists, for the copy Home opens on; [filled] puts them back. */
     fun light() = copy(nights = emptyList(), days = emptyList(), zoneDays = emptyList())
-    fun filled(store: DayStore) = copy(nights = store.nights(), days = store.days(), zoneDays = store.zones())
+    fun filled(store: DayStore, cal: Cal) = copy(nights = store.shownNights(cal), days = store.days(), zoneDays = store.zones())
     /** Still the day at [now]: yesterday's numbers must never look like today's. */
     fun stillOn(now: Moment, nights: List<SleepNight>, cal: Cal) = at <= now && now.since(at) < 86400 && TrackingDay.current(now, nights, cal).label == day.label
     val sleepPercent: Int? get() = sleep?.score?.coerceIn(0, 100)
@@ -39,7 +50,7 @@ data class Today(
     /** The last 7 days, this one last. */
     fun week(cal: Cal): List<DaySummary> = (6 downTo 0).map { back ->
         val d = cal.startOfDay(day.label, -back)
-        days.firstOrNull { cal.sameDay(it.day, d) } ?: DaySummary(d, null, null)
+        summary(d, cal) ?: DaySummary(d, null, null)
     }
 
     companion object {
@@ -61,7 +72,7 @@ data class Today(
             val summaries = store.days()
             val strainOfDay = { d: Moment -> summaries.firstOrNull { cal.sameDay(it.day, d) }?.strain }
             val lastNeed = night?.let { NightNeed.of(it, history, person.sleepNeed, strainOfDay, naps, cal) }
-            val recovery = night?.let { RecoveryScore.of(it, baseline, lastNeed!!.total, past.takeLast(4), cal = cal) }
+            val recovery = night?.let { store.choice.recovery(RecoveryScore.of(it, baseline, lastNeed!!.total, past.takeLast(4), cal = cal), it, past, lastNeed.total, cal) }
 
             // Strain, steps, calories and activities count from falling asleep.
             val dayEpochs = all.filter { it.start >= span.start }
@@ -70,10 +81,10 @@ data class Today(
             val highest = highest(epochs, person.highestSeen)
             val zones = person.zones(baseline.effortRestingHR ?: resting, highest)
             val worn = dayEpochs.count { it.bpm != null } >= 20
-            val strain = if (worn) StrainScore.of(dayEpochs, resting, person.age, person.female, zones) else null
+            val strain = if (worn) store.choice.strain(StrainScore.of(dayEpochs, resting, person.age, person.female, zones), dayEpochs, resting, person.age, person.female) else null
             val hasSteps = dayEpochs.any { it.steps > 0 } || records.any { it.steps != null && it.time >= span.start }
             val steps = if (hasSteps) dayEpochs.sumOf { it.steps } else null
-            val model = BurnModel.of(resting, zones.maxHR, person.age, person.female, person.weightKg, person.heightCm)
+            val model = person.burnModel(resting, zones.maxHR)
             val burn = if (worn) EnergyBurn.of(dayEpochs, now.since(span.start), model) else null
             val napsToday = if (night == null) emptyList() else NapDetector.finished(all.filter { it.start >= night.outOfBed + 1800.0 })
             val stress = baseline.lnRMSSD?.let { StressMonitor.day(awake, baseline.effortRestingHR ?: resting, it.mean) }
@@ -92,10 +103,15 @@ data class Today(
             strain?.let { store.save(ZoneDay(span.label, it.zoneMinutes), cal) }
 
             val need = lastNeed?.total ?: tonightNeed ?: person.sleepNeed
-            val vitals = Vital.Kind.entries.map { Vital.of(it, history, now, cal) }
-            return Today(now, span, night, night?.let { SleepScore(it, history.takeLast(7).dropLast(1), need, cal = cal) }, lastNeed, tonightNeed,
+            val shown = store.shownNights(cal, history)
+            val shownNight = night?.let { n -> shown.firstOrNull { it.outOfBed == n.outOfBed && it.inBed == n.inBed } }
+            val vitals = Vital.Kind.entries.map { Vital.of(it, shown, now, cal) }
+            val export = store.whoop()
+            val oxygen = export?.days?.filter { it.spo2 != null }?.maxByOrNull { it.cycleStart.t }?.let { TrendPoint(it.morning(cal), it.spo2!!, true) }
+            val imported = export?.days.orEmpty().filter { it.morning(cal) > span.label - 8 * 86400.0 }.map { DaySummary(it.morning(cal), it.strain, it.recovery?.roundedInt(), source = "whoop") }
+            return Today(now, span, shownNight, night?.let { SleepScore(it, history.takeLast(7).dropLast(1), need, cal = cal) }, lastNeed, tonightNeed,
                 recovery, baseline, strain, zones, steps, burn, stress, napsToday.maxByOrNull { it.minutes }, workouts,
-                history, store.days(), store.zones(), HealthCheck.of(night, history, baseline, vitals, cal), highest)
+                shown, store.days(), store.zones(), HealthCheck.of(shownNight, shown, baseline, vitals, cal, export?.days.orEmpty().mapNotNull { d -> d.spo2?.let { d.morning(cal) to it } }), highest, oxygen, imported)
         }
 
         /** The longest sleep in the window, then any long sleep after it, each saved. */
@@ -103,7 +119,8 @@ data class Today(
             val history = store.nights()
             var rest = epochs
             repeat(3) {
-                var n = SleepAnalyzer.analyze(rest) ?: return
+                var n = store.choice.night(rest) ?: return
+                var from = epochs
                 val after = n.outOfBed + 1800.0
                 rest = rest.filter { it.start >= after }
                 if (n.outOfBed <= midnight - 3 * 3600.0) return@repeat
@@ -111,11 +128,15 @@ data class Today(
                 var whole = false
                 val cut = n.inBed <= windowStart + 60.0
                 if (cut) {
-                    val full = SleepAnalyzer.analyze(Epoch.build(store.records(windowStart - 6 * 3600.0, n.outOfBed + 1800.0)))
-                    if (full != null && full.inBed < n.inBed && full.outOfBed > n.inBed && full.outOfBed >= n.outOfBed - 1800.0) { n = full; whole = true }
+                    val early = Epoch.build(store.records(windowStart - 6 * 3600.0, n.outOfBed + 1800.0))
+                    val full = store.choice.night(early)
+                    if (full != null && full.inBed < n.inBed && full.outOfBed > n.inBed && full.outOfBed >= n.outOfBed - 1800.0) { n = full; from = early; whole = true }
                 }
                 // Still cut: keep the whole one saved before.
-                if (whole || !cut || history.none { it.inBed < windowStart && it.outOfBed > n.inBed }) store.save(n, cal)
+                if (whole || !cut || history.none { it.inBed < windowStart && it.outOfBed > n.inBed }) {
+                    store.save(n, cal)
+                    store.choice.respiratoryRate(n, from)?.let { store.keepBreathing(cal.startOfDay(n.outOfBed), (it * 10).rounded() / 10) }
+                }
             }
         }
 

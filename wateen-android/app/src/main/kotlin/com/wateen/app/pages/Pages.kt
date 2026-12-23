@@ -95,7 +95,7 @@ fun PageOf(route: String, read: Reader, t: Today, now: Moment, person: Person, l
             "stress" -> StressPage(remember(t) { read.stress(t) })
             "stressTrend" -> StressTrendPage(StressPart.entries.firstOrNull { it.name == about } ?: StressPart.TOTAL, remember(t) { read.stress(t) })
             "breath" -> BreathPage(BreathKind.entries.firstOrNull { it.name == about } ?: BreathKind.CALM, beat)
-            "vitals" -> VitalsPage(remember(t) { VitalsReading.of(t, now, com.wateen.shared.time.Cal()) }, beat, report = report)
+            "vitals" -> VitalsPage(remember(t) { VitalsReading.of(t, now, com.wateen.shared.time.Cal(), t.oxygen?.let { it.value to it.day }) }, beat, report = report)
             "calibration" -> CalibrationPage(t.nights.calibrating())
             "trends" -> TrendPage(TrendMetric.RECOVERY)
             "alarm" -> com.wateen.app.alarm.PlannerPage(now, t.nights.takeLast(7).map { it.asleepMinutes / 60 }, com.wateen.app.food.LocalFood.current.doses)

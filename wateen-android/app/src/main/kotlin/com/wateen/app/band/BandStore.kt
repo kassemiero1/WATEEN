@@ -109,7 +109,7 @@ class BandStore(private val folder: File, private val log: (String) -> Unit = {}
     }
     private val napType = kotlinx.serialization.builtins.MapSerializer(String.serializer(), kotlinx.serialization.builtins.ListSerializer(com.wateen.shared.health.Nap.serializer()))
     var lastToday: com.wateen.shared.health.Today?
-        get() = copy("last-today", com.wateen.shared.health.Today.serializer())?.filled(this)
+        get() = copy("last-today", com.wateen.shared.health.Today.serializer())?.filled(this, Cal())
         set(t) { if (t != null) keep("last-today", com.wateen.shared.health.Today.serializer(), t.light()) }
     var naps: Map<String, List<com.wateen.shared.health.Nap>>
         get() = copy("last-naps", napType).orEmpty()

@@ -141,7 +141,7 @@ fun homeState(t: Today?, person: Person, now: Moment, words: Words, cal: Cal = C
     val today = cal.startOfDay(now)
     val days = (6 downTo 0).map { back ->
         val day = cal.startOfDay(today, -back)
-        val saved = t.days.firstOrNull { cal.sameDay(it.day, day) }
+        val saved = t.summary(day, cal)
         // Today's strain is still growing, so only its recovery is drawn.
         WeekDay(weekday(day, words.arabic, true), dayNumber(day), if (back == 0) null else saved?.strain, if (back == 0) t.recovery?.score else saved?.recovery, back == 0)
     }

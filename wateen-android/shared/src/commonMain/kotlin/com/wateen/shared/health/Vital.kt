@@ -69,28 +69,34 @@ data class Vital(
 sealed class HealthCheck {
     /** Something is off: the worst one's [word] and name, and how many [more]. */
     @Serializable
-    data class Flag(val word: String, val kind: Vital.Kind, val more: Int, val severe: Boolean) : HealthCheck()
+    data class Flag(val word: String, /** null: blood oxygen, from a WHOOP export. */ val kind: Vital.Kind?, val more: Int, val severe: Boolean) : HealthCheck()
     @Serializable
     data class Range(val inRange: Int, val total: Int) : HealthCheck()
 
     companion object {
-        fun of(night: SleepNight?, nights: List<SleepNight>, baseline: Baseline, vitals: List<Vital>, cal: Cal): HealthCheck? {
+        fun of(night: SleepNight?, nights: List<SleepNight>, baseline: Baseline, vitals: List<Vital>, cal: Cal, oxygen: List<Pair<Moment, Double>> = emptyList()): HealthCheck? {
             val n = night ?: return null
+            val day = cal.startOfDay(n.outOfBed)
+            val spo2 = oxygen.lastOrNull { it.first == day }?.second
+            val low = if (spo2 != null && spo2 < 90) 1 else 0
             val off = vitals.filter { it.flag != null }
-            (off.firstOrNull { it.severe } ?: off.firstOrNull())?.let { return Flag(it.flag!!, it.kind, off.size - 1, it.severe) }
+            (off.firstOrNull { it.severe } ?: off.firstOrNull())?.let { return Flag(it.flag!!, it.kind, off.size - 1 + low, it.severe) }
+            if (low > 0) return Flag("Low", null, 0, false)
             // Once there are ranges (7 nights), count as the Health monitor page does.
             val judged = vitals.count { it.status != Vital.Status.CALIBRATING && it.status != Vital.Status.NONE }
-            if (judged > 0) return Range(judged, judged)
+            if (judged > 0) (judged + if (spo2 == null) 0 else 1).let { return Range(it, it) }
             // Before that: your mean, give or take 2 SD.
             val checks = mutableListOf<Boolean>()
             baseline.lnRMSSD?.let { b -> n.rmssd?.takeIf { it > 0 }?.let { checks += abs(ln(it) - b.mean) <= 2 * b.sd } }
             baseline.restingHR?.let { b -> n.restingHR?.let { checks += abs(it - b.mean) <= 2 * b.sd } }
             if (n.liveOnly != true) baseline.skinTemp?.let { b -> n.skinTemp?.let { checks += abs(it - b) <= 1 } }
             n.respiratoryRate?.let { r ->
-                val day = cal.startOfDay(n.outOfBed)
-                val prior = nights.filter { !it.isImported }.mapNotNull { x -> x.respiratoryRate?.let { cal.startOfDay(x.outOfBed) to (it * 10).rounded() / 10 } }
+                val prior = nights.mapNotNull { x -> x.respiratoryRate?.let { cal.startOfDay(x.outOfBed) to (it * 10).rounded() / 10 } }
                     .filter { it.first < day && it.first >= day - 30 * 86400.0 }.map { it.second }
                 if (prior.size >= 5) checks += abs(r - Stats.mean(prior)!!) <= maxOf(0.5, 2 * Stats.sd(prior)!!)
+            }
+            if (spo2 != null) oxygen.filter { it.first < day && it.first >= day - 30 * 86400.0 }.map { it.second }.let { prior ->
+                if (prior.size >= 5) checks += abs(spo2 - Stats.mean(prior)!!) <= maxOf(1.0, 2 * Stats.sd(prior)!!)
             }
             return if (checks.isEmpty()) null else Range(checks.count { it }, checks.size)
         }

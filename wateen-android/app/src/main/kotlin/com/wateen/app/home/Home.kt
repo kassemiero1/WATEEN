@@ -278,7 +278,7 @@ private fun HealthReading(s: HomeState) {
     val ok = (s.health as? HealthCheck.Range)?.let { it.inRange == it.total } ?: false
     val (word, detail) = when (val h = s.health) {
         null -> { NoReading(); return W(tr(if (s.nightsLeft == 0) "No night yet" else "Calibrating"), 12.5, color = Palette.text2) }
-        is HealthCheck.Flag -> tr(h.word) to tr(h.kind.title).let { if (h.more > 0) tr("%@ +%lld", it, h.more) else it }
+        is HealthCheck.Flag -> tr(h.word) to tr(h.kind?.title ?: "Blood Oxygen").let { if (h.more > 0) tr("%@ +%lld", it, h.more) else it }
         is HealthCheck.Range -> tr(if (ok) "Within range" else "Outside range") to tr("%lld/%lld Metrics", h.inRange, h.total)
     }
     val tone = if (ok) Palette.recoveryHigh else if ((s.health as? HealthCheck.Flag)?.severe == true) Palette.alert else Palette.caution

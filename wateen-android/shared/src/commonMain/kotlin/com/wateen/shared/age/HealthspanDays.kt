@@ -4,6 +4,7 @@ import com.wateen.shared.band.BandRecord
 import com.wateen.shared.health.DaySummary
 import com.wateen.shared.health.HeartZones
 import com.wateen.shared.health.SleepNight
+import com.wateen.shared.imports.WhoopImport
 import com.wateen.shared.time.Cal
 import com.wateen.shared.time.Moment
 import kotlinx.serialization.Serializable
@@ -44,13 +45,24 @@ class Healthspan(val age: WateenAgeResult?, val vo2: VO2Estimate?, val averages:
         fun isStrength(name: String) = name.lowercase().let { n -> strengthWords.any { it in n } }
 
         /** [strength]: minutes by day, null until a workout was ever logged. */
-        fun days(nights: List<SleepNight>, summaries: List<DaySummary>, zones: List<ZoneSpan>, strength: Map<Moment, Double>?, from: Moment, cal: Cal): List<HealthspanDay> {
+        fun days(nights: List<SleepNight>, summaries: List<DaySummary>, zones: List<ZoneSpan>, strength: Map<Moment, Double>?, from: Moment, cal: Cal, whoop: WhoopImport? = null): List<HealthspanDay> {
             val map = HashMap<Double, HealthspanDay>()
             fun add(d: HealthspanDay) { val k = cal.startOfDay(d.day); val row = d.copy(day = k); map[k.t] = map[k.t]?.merged(row) ?: row }
             for (n in nights) if (n.outOfBed >= from) add(HealthspanDay(n.outOfBed, n.asleepMinutes / 60, n.fellAsleep, n.outOfBed, restingHR = n.restingHR))
             for (d in summaries) if (d.day >= from) add(HealthspanDay(d.day, steps = d.steps?.toDouble()))
             for (z in zones) if (z.day >= from) add(HealthspanDay(z.day, zoneLowMin = z.low, zoneHighMin = z.high, maxHR = z.maxHR))
-            val byDay = strength?.mapKeys { it.key.t }
+            // The WHOOP export fills what the band has no reading for.
+            val workouts = whoop?.workouts.orEmpty().groupBy { cal.startOfDay(it.start).t }
+            for (d in whoop?.days.orEmpty()) if (d.cycleStart >= from) {
+                val done = workouts[cal.startOfDay(d.cycleStart).t].orEmpty()
+                add(HealthspanDay(d.wakeOnset ?: d.cycleStart, d.asleepMin?.let { it / 60 }, d.sleepOnset, d.wakeOnset, d.sleepConsistency, d.restingHR,
+                    zoneLowMin = done.sumOf { it.zoneMinutes.orEmpty().take(3).sum() }, zoneHighMin = done.sumOf { it.zoneMinutes.orEmpty().drop(3).sum() },
+                    maxHR = (done.map { it.maxHR } + d.maxHR).filterNotNull().maxOrNull()))
+            }
+            val byDay = if (strength == null && workouts.isEmpty()) null else HashMap<Double, Double>().also { m ->
+                strength?.forEach { (day, minutes) -> m[day.t] = minutes }
+                for ((day, all) in workouts) m[day] = (m[day] ?: 0.0) + all.filter { isStrength(it.name) }.sumOf { it.durationMin ?: 0.0 }
+            }
             return map.values.map { d -> if (byDay == null) d else d.copy(strengthMin = byDay[d.day.t] ?: 0.0) }.sortedBy { it.day.t }
         }
 

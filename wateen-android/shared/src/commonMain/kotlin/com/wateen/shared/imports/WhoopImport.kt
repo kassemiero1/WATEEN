@@ -2,6 +2,7 @@ package com.wateen.shared.imports
 
 import com.wateen.shared.health.SleepNight
 import com.wateen.shared.health.SleepStage
+import com.wateen.shared.time.Cal
 import com.wateen.shared.time.Moment
 import kotlinx.serialization.Serializable
 
@@ -33,7 +34,10 @@ data class WhoopDay(
     val sleepPerformance: Double? = null,
     val sleepDebtMin: Double? = null,
     val sleepConsistency: Double? = null,
-)
+) {
+    /** The day it is shown under: the one you woke up on. */
+    fun morning(cal: Cal): Moment = cal.startOfDay(wakeOnset ?: (cycleStart + 86400.0))
+}
 
 @Serializable
 data class WhoopNap(
