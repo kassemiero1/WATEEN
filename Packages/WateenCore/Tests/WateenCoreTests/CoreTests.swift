@@ -165,6 +165,7 @@ final class BandCommandTests: XCTestCase {
 
     /// NOOP's observed single-notification haptic body.
     func testNotificationHapticBody() {
+        XCTAssertTrue(BandAlarmRecord(fireAt: .now, pattern: .max, duration: 120).isValid)
         XCTAssertEqual(BandCommand.runHaptics(.notification).body,
                        [0x01, 0x2F, 0x98, 0, 0, 0, 0, 0, 0, 0, 0, 0])
     }

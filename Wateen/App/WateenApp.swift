@@ -135,6 +135,8 @@ struct RootView: View {
             if scenePhase == .active {
                 BandInsights.shared.refresh()
                 BandHub.ble.checkConnection()
+                WakeLoop.shared.tick()
+                Task { await PhoneAlarm.refresh() }
                 ClaudeConnector.syncIfDue(context: modelContext)
             }
             // Deletes and goal changes reach the widget when you leave the app.

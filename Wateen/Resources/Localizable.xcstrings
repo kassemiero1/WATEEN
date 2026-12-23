@@ -664,16 +664,6 @@
         }
       }
     },
-    "Breathing check to stop": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "اختبار تنفّس عشان يوقف"
-          }
-        }
-      }
-    },
     "Bring your history from the Whoop app: recovery, sleep, HRV, resting heart rate, strain and workouts. Imported data is marked as Whoop's, and Wateen uses it as your starting baseline.": {
       "localizations": {
         "ar": {
@@ -4901,16 +4891,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "هذا الأسبوع"
-          }
-        }
-      }
-    },
-    "Three slow breaths in Wateen. Until then it rings again every 3 minutes.": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ثلاث أنفاس بطيئة في وتين. ولين تسويها بيرجع يرن كل 3 دقايق."
           }
         }
       }

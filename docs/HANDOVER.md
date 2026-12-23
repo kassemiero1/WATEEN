@@ -157,7 +157,8 @@ Mazen needs to upload a **new Wateen backup with raw band data** (made before he
 4. **Band vibration "Max" alarm.** Band strength is fixed by the motor; Wateen can only buzz
    longer/denser. Waiting for Mazen to try in Settings > Band alerts > effect tester (Repeats 7):
    `47, 152` (today), `47,47,47,47,47,47,47,47`, `118`, `14 x8`, `52 x8`, and say which is
-   strongest. Then add a "Max" option to `AlarmStrength` (`Wateen/Services/AppSettings.swift`).
+   strongest. "Max" (`47 x8`) is now an option in `AlarmStrength`, still unfelt on a real band; while
+   waking someone, `WakeLoop.swift` alternates it with Strong.
    The band command also has a per-slot loop field (`HapticPattern.loopControl`, 2 bits per
    slot, now always 0) that can stretch each buzz; test it on the band before using it. The
    effect numbers look like a common vibration chip's library (47 = buzz 100 %, values 128+

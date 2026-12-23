@@ -286,12 +286,11 @@ struct SleepPlannerView: View {
         .presentationDetents([.medium, .large])
     }
 
-    private func arm() { Task { status = await BandAlarmSync.apply(); SleepPlanner.syncReminder() } }
+    private func arm() { Task { await PhoneAlarm.sync(); status = await BandAlarmSync.apply(); SleepPlanner.syncReminder() } }
 
     private func testBuzz() async -> String {
-        let strength = AlarmStrength(rawValue: UserDefaults.standard.string(forKey: SettingsKey.alarmStrength) ?? "") ?? .strong
         do {
-            try await BandHub.shared.send(.runHaptics(strength.pattern))
+            try await BandHub.shared.send(.runHaptics(AlarmStrength.current.pattern))
             try? await Task.sleep(for: .seconds(4))
             try? await BandHub.shared.send(.stopHaptics)
             return "Sent to the band."
@@ -380,7 +379,7 @@ struct SleepScheduleView: View {
             ToolbarItem(placement: .confirmationAction) {
                 Button("Save") {
                     WakeSchedule.minutes = schedule
-                    Task { _ = await BandAlarmSync.apply(); SleepPlanner.syncReminder() }
+                    Task { await PhoneAlarm.sync(); _ = await BandAlarmSync.apply(); SleepPlanner.syncReminder() }
                     dismiss()
                 }
             }

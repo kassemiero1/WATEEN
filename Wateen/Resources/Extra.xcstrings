@@ -611,6 +611,176 @@
           }
         }
       }
+    },
+    "Max": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أقصى"
+          }
+        }
+      }
+    },
+    "Don't stop until I'm up": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لا يوقف لين أصحى"
+          }
+        }
+      }
+    },
+    "Do three slow breaths in Wateen to end it. Until then the band keeps buzzing while it's connected, and the iPhone rings again a minute after each Stop.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "خذ ثلاث أنفاس بطيئة في وتين عشان ينتهي. لين تسويها يظل السوار يهز وهو متصل، والآيفون يرجع يرن بعد دقيقة من كل إيقاف."
+          }
+        }
+      }
+    },
+    "Or wash your face": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أو غسّل وجهك"
+          }
+        }
+      }
+    },
+    "Pick something with a barcode by your sink. Scanning it also ends the alarm.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اختر شي عليه باركود عند المغسلة. مسحه بعد ينهي المنبّه."
+          }
+        }
+      }
+    },
+    "Scanning your sink item also ends the alarm.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مسح الشي اللي عند المغسلة بعد ينهي المنبّه."
+          }
+        }
+      }
+    },
+    "Set up": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "جهّزه"
+          }
+        }
+      }
+    },
+    "The iPhone alarm follows the ringtone volume, and the check's sound follows the media volume. Turn both up before bed.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "منبّه الآيفون يمشي على مستوى صوت الرنين، وصوت الاختبار على مستوى صوت الوسائط. ارفع الاثنين قبل النوم."
+          }
+        }
+      }
+    },
+    "Benchmark mode is on, so the band can't hold this alarm itself. Wateen buzzes it at wake-up time instead, if the band is connected to this iPhone.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "وضع المقارنة شغّال، فالسوار ما يقدر يحفظ المنبّه بنفسه. وتين يهزّه وقت الصحيان إذا كان متصل بهالآيفون."
+          }
+        }
+      }
+    },
+    "Benchmark mode is on, so Wateen won't buzz the band. Turn on \"Buzz during benchmark mode\" in Band alerts.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "وضع المقارنة شغّال، فوتين ما راح يهز السوار. شغّل \"الهزات في وضع المقارنة\" من تنبيهات السوار."
+          }
+        }
+      }
+    },
+    "The camera isn't available. Allow it for Wateen in iPhone Settings, or do the breathing instead.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الكاميرا غير متاحة. اسمح لوتين يستخدمها من إعدادات الآيفون، أو سوّ التنفّس بدالها."
+          }
+        }
+      }
+    },
+    "That's a different barcode. Scan the one you picked.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "هذا باركود ثاني. امسح اللي اخترته."
+          }
+        }
+      }
+    },
+    "Scan the barcode on something you keep by the sink, like your toothpaste or face wash. Leave it there.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "امسح الباركود على شي تخليه عند المغسلة، مثل معجون الأسنان أو غسول الوجه. وخلّه مكانه."
+          }
+        }
+      }
+    },
+    "Wash your face, then scan the barcode you keep by the sink.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "غسّل وجهك، وبعدها امسح الباركود اللي عند المغسلة."
+          }
+        }
+      }
+    },
+    "Pick your sink item": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اختر شي عند المغسلة"
+          }
+        }
+      }
+    },
+    "Wash your face": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "غسّل وجهك"
+          }
+        }
+      }
+    },
+    "Or wash your face and scan": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أو غسّل وجهك وامسح"
+          }
+        }
+      }
     }
   }
 }

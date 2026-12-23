@@ -198,8 +198,8 @@ protection could be offered (ask Mazen; changes the backup format, so keep resto
 chat, those files go with it. Suggest a separate private folder for backups.
 
 ### A23. Band "Max" vibration (feature gap)
-Waiting for Mazen to test effect patterns (Settings → Band alerts, Repeats 7). Then add a "Max"
-option to `AlarmStrength` (`Wateen/Services/AppSettings.swift`). The per-slot `loopControl` field is
+Waiting for Mazen to test effect patterns (Settings → Band alerts, Repeats 7). "Max" is
+in `AlarmStrength` (`Wateen/Services/AppSettings.swift`) but unfelt on a real band. The per-slot `loopControl` field is
 untested on the band.
 
 ### A24. Migrations marked done after a failed read (Medium, new)
