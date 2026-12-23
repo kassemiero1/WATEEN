@@ -19,6 +19,8 @@ class JournalLog(folder: File, key: () -> SecretKey, log: (String) -> Unit, priv
     val custom = Kept(File(folder, "habits.sealed"), Habit.serializer(), key, log, failed)
 
     private var chosen by mutableStateOf(choices.text("journal.habits")?.split(',')?.filter { it.isNotEmpty() } ?: Habit.defaults)
+    /** You've chosen habits yourself, or answered some, so what's there stays. */
+    val started get() = choices.text("journal.habits") != null || days.all.any { it.answers.isNotEmpty() }
     var selected: List<String>
         get() = chosen
         set(v) { chosen = v; choices.text("journal.habits", v.joinToString(",")) }
@@ -26,6 +28,11 @@ class JournalLog(folder: File, key: () -> SecretKey, log: (String) -> Unit, priv
     val active get() = habits.associateBy { it.id }.let { h -> selected.mapNotNull(h::get) }
     fun toggle(id: String) { selected = if (id in selected) selected - id else selected + id }
     fun add(title: String) { val t = title.trim(); if (t.isEmpty()) return; val h = Habit("custom-" + UUID.randomUUID().toString().take(8), t, t, Group.CUSTOM); if (custom.change { it + h }) selected = selected + h.id }
+
+    /** Opens by itself after you wake up, asking about yesterday. */
+    var morning: Boolean get() = choices.on("journal.morning", true); set(v) = choices.turn("journal.morning", v)
+    fun due(now: Moment, woke: Moment?, cal: Cal = Cal()) = morning && !choices.hideJournal && MorningJournal.due(now, woke, choices.number("journal.asked").takeIf { it > 0 }?.let(::Moment), days.all, cal)
+    fun asked(now: Moment) = choices.number("journal.asked", now.t)
 
     fun day(d: Moment, cal: Cal = Cal()): JournalEntry { val k = cal.startOfDay(d); return days.all.firstOrNull { cal.sameDay(it.day, k) }?.copy(day = k) ?: JournalEntry(k) }
     fun has(d: Moment, cal: Cal = Cal()) = days.all.any { cal.sameDay(it.day, d) }

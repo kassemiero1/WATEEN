@@ -68,7 +68,7 @@ import kotlinx.coroutines.withContext
 // AddFoodSheet.swift: every way of logging a meal, ending in the same review form.
 
 @Composable
-fun AddFood(close: () -> Unit, start: Draft? = null, log: (Draft, Boolean) -> Unit) {
+fun AddFood(close: () -> Unit, start: Draft? = null, /** When it was eaten, for another meal or day. */ at: Moment? = null, log: (Draft, Boolean) -> Unit) {
     var review by remember { mutableStateOf(start) }
     var way by remember { mutableStateOf<String?>(null) }
     var query by remember { mutableStateOf("") }
@@ -91,19 +91,19 @@ fun AddFood(close: () -> Unit, start: Draft? = null, log: (Draft, Boolean) -> Un
                     Column {
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             Way("Scan", Icon.BARCODE, Palette.activity) { way = "scan" }; Way("Describe", Icon.BUBBLE, Palette.ai) { way = "describe" }
-                            Way("Photo", Icon.CAMERA, Palette.sleep) { way = "photo" }; Way("Manual", Icon.COMPOSE, Palette.nutrition) { review = Draft(Moment.now()) }
+                            Way("Photo", Icon.CAMERA, Palette.sleep) { way = "photo" }; Way("Manual", Icon.COMPOSE, Palette.nutrition) { review = Draft((at ?: Moment.now())) }
                         }
                         if (!connected) FormNote("Describe and Photo use your own AI. Connect one in Settings > AI.")
                     }
                 }
-                foods("My foods", saved.map { it.item }, null, { i -> food.foods.change { all -> all.filter { it.item.id != i.id } } }) { review = Draft.of(it, arabic, Moment.now(), savedID = it.id) }
+                foods("My foods", saved.map { it.item }, null, { i -> food.foods.change { all -> all.filter { it.item.id != i.id } } }) { review = Draft.of(it, arabic, (at ?: Moment.now()), savedID = it.id) }
                 val note = "Typical portions. Recipes and brands vary, so treat these as estimates."
-                if (found == null) for (c in built.categories) foods(c, built.all.filter { it.category == c }, note.takeIf { c == built.categories.last() }) { review = Draft.of(it, arabic, Moment.now(), true) }
-                else foods("Foods and drinks", found, note) { review = Draft.of(it, arabic, Moment.now(), true) }
+                if (found == null) for (c in built.categories) foods(c, built.all.filter { it.category == c }, note.takeIf { c == built.categories.last() }) { review = Draft.of(it, arabic, (at ?: Moment.now()), true) }
+                else foods("Foods and drinks", found, note) { review = Draft.of(it, arabic, (at ?: Moment.now()), true) }
             }
         }
     } }
-    val done: (Draft) -> Unit = { way = null; review = it }
+    val done: (Draft) -> Unit = { way = null; review = it.copy(date = at ?: it.date) }
     way?.let { FullSheet { FoodWay(it, { way = null }, done) } }
 }
 

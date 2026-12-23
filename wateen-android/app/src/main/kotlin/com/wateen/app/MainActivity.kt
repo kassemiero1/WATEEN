@@ -414,9 +414,11 @@ class MainActivity : ComponentActivity() {
         var milestone by remember { mutableStateOf<Int?>(null) }
         var earned by remember { mutableStateOf(emptyList<com.wateen.shared.health.Badge>()) }
         val quiet = free && !covered && choices.on(com.wateen.app.intro.IntroSet.TD.seen) && offset == 0 && !calendar
-        LaunchedEffect(quiet, medals.all, milestone, earned) {
+        LaunchedEffect(quiet, settled, today?.night?.outOfBed, cal.minuteOfDay(now) / 60, medals.all, milestone, earned) {
             if (!quiet || milestone != null || earned.isNotEmpty()) return@LaunchedEffect
             delay(600)
+            // The journal comes first, like WHOOP's; the rest waits until it is closed.
+            if (settled && wateen.journal.due(now, today?.night?.outOfBed)) { wateen.journal.asked(now); return@LaunchedEffect open("journal/morning") }
             milestone = medals.milestone()
             if (milestone == null) earned = medals.news()
         }

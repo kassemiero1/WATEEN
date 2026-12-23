@@ -41,6 +41,7 @@ import com.wateen.app.intro.FeatureIntro
 import com.wateen.app.intro.IntroSet
 import com.wateen.app.pages.*
 import com.wateen.app.settings.Field
+import com.wateen.app.settings.LocalChoices
 import com.wateen.app.settings.LocalProfile
 import com.wateen.app.settings.TimeField
 import com.wateen.shared.ai.AIMessage
@@ -58,14 +59,16 @@ private val sand = hex(0xC9AE8C)
 private val middle = Tone(0xD9D2C8, 0x6D6E6E)
 
 @Composable
-fun JournalPage(now: Moment, picking: Boolean = false) {
-    FeatureIntro(IntroSet.JR)
+fun JournalPage(now: Moment, picking: Boolean = false, morning: Boolean = false) {
+    if (!morning) FeatureIntro(IntroSet.JR)
     val go = LocalGo.current; val log = LocalJournal.current; val ai = LocalAI.current; val words = LocalWords.current; val arabic = isArabic
     val cal = remember { Cal() }; val today = cal.startOfDay(now); val scope = rememberCoroutineScope(); val feel = LocalHapticFeedback.current
-    val woman = LocalProfile.current.sex == "woman"
+    val woman = LocalProfile.current.sex == "woman"; val choices = LocalChoices.current; val name = LocalProfile.current.name.substringBefore(' ')
     val habits = log.active.filter { !it.womenOnly || woman }
-    var date by remember { mutableStateOf(today) }
-    var day by remember { mutableStateOf(log.day(today, cal)) }
+    var date by remember { mutableStateOf(if (morning) cal.startOfDay(today, -1) else today) }
+    var day by remember { mutableStateOf(log.day(date, cal)) }
+    // The first morning starts with the habits picked for you.
+    var starting by remember { mutableStateOf(morning && !LocalPicked.on(choices)) }
     var quick by remember { mutableStateOf("") }; var typing by remember { mutableStateOf(false) }
     var thinking by remember { mutableStateOf(false) }; var note by remember { mutableStateOf<String?>(null) }
     var editing by remember { mutableStateOf(picking) }; var saved by remember { mutableStateOf(false) }
@@ -95,6 +98,7 @@ fun JournalPage(now: Moment, picking: Boolean = false) {
     var heard by remember { mutableStateOf(false) }
     LaunchedEffect(talk.listening) { if (heard && !talk.listening && talk.text.isNotBlank()) { quick = talk.text; fill() }; heard = talk.listening }
 
+    if (starting) return JournalStart(now, { go("") }) { LocalPicked.done(choices); starting = false }
     Box(Modifier.fillMaxSize().background(Palette.pageBottom.now).background(Brush.verticalGradient(0f to sand, 0.22f to middle.now, 0.52f to Palette.pageBottom.now))) {
         Column(Modifier.fillMaxSize().imePadding().fadesUnder().verticalScroll(rememberScrollState())) {
             Spacer(Modifier.belowStatusBar().height(44.dp))
@@ -106,8 +110,9 @@ fun JournalPage(now: Moment, picking: Boolean = false) {
                     Arrow(Icon.FORWARD, "Next day", date < today) { show(cal.addingDays(date, 1)) }
                 }
                 DayPills(today, date, cal, Modifier.padding(top = 22.dp), { d -> val a = (if (d == day.day) day else log.day(d, cal)).answers.keys; val n = habits.count { it.id in a }; if (n == 0) 0f else if (n >= habits.size) 1f else n / habits.size.toFloat() }, ::show)
-                val about = dayMonthLong(date, arabic)
-                W(tr(if (cal.sameDay(date, today)) "What's happening today, %@?" else "What happened on %@?", about), 30.0, FontWeight.SemiBold, modifier = Modifier.padding(top = 34.dp))
+                val about = dayMonthLong(date, arabic); val greets = morning && cal.daysBetween(date, today) == 1
+                if (greets) W(if (name.isEmpty()) tr("Good morning") else tr("Good morning, %@", name), 17.0, FontWeight.Medium, Palette.text2, Modifier.padding(top = 34.dp))
+                W(if (greets) tr("How was yesterday?") else tr(if (cal.sameDay(date, today)) "What's happening today, %@?" else "What happened on %@?", about), 30.0, FontWeight.SemiBold, modifier = Modifier.padding(top = if (greets) 4.dp else 34.dp))
 
                 CompositionLocalProvider(LocalDark provides true) { Column(Modifier.padding(top = 26.dp).fillMaxWidth().background(Brush.horizontalGradient(listOf(hex(0x2A2A48), hex(0x273544))), RoundedCornerShape(26.dp)).border(1.5.dp, hex(0x4A47A0).copy(alpha = 0.7f), RoundedCornerShape(26.dp)).padding(20.dp), Arrangement.spacedBy(18.dp)) {
                     Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(12.dp), Alignment.CenterVertically) { Glyph(Icon.SPARKLES, 23.dp, Palette.ai); W(tr("Smart log with AI"), 18.0, FontWeight.Medium, modifier = Modifier.weight(1f)); if (thinking) Turning { Glyph(Icon.SYNC, 18.dp) } }
@@ -127,6 +132,10 @@ fun JournalPage(now: Moment, picking: Boolean = false) {
 
                 Box(Modifier.padding(top = 36.dp)) { SectionLine("Behaviors") }
                 Column(Modifier.padding(top = 14.dp), Arrangement.spacedBy(12.dp)) { for (h in habits) key(h.id, date) { Behavior(h, day.answers[h.id], cal, date) { a -> day = day.copy(answers = if (a == null) day.answers - h.id else day.answers + (h.id to a)) } } }
+
+                val left = habits.filter { it.id !in day.answers }
+                if (day.answers.isNotEmpty() && left.isNotEmpty()) Box(Modifier.padding(top = 14.dp).fillMaxWidth().heightIn(min = 48.dp).tap { day = day.copy(answers = day.answers + left.associate { it.id to Answer(false) }) }.border(1.dp, Palette.text.now.copy(alpha = 0.3f), CircleShape), Alignment.Center) { Caps(tr("No to the rest"), 13.0) }
+                Row(Modifier.padding(top = 14.dp).fillMaxWidth().tap { editing = true }.padding(vertical = 8.dp), Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally), Alignment.CenterVertically) { Glyph(Icon.PLUS, 15.dp, Palette.ai, 2.dp); W(tr("Add or remove habits"), 15.0, FontWeight.SemiBold, Palette.ai) }
 
                 Caps(tr("Notes"), 13.0, Palette.text2, Modifier.padding(top = 30.dp).semantics { heading() })
                 Box(Modifier.padding(top = 10.dp).fillMaxWidth().card(16.dp).heightIn(min = 93.dp).padding(16.dp)) { Field(day.notes, "Anything else about today?", Modifier.fillMaxWidth(), lines = 8) { day = day.copy(notes = it) } }
@@ -215,6 +224,10 @@ fun HabitPicker(close: () -> Unit) {
     Box {
         FormSheet("Choose habits", close, leave = "", action = "Done", onAction = close) {
             FormSection(null, null, false, { FormRow { Field(own, "Add your own habit", Modifier.weight(1f)) { own = it }; val on = own.isNotBlank(); Box(Modifier.tap(enabled = on) { log.add(own); own = "" }.padding(8.dp)) { W(tr("Add"), 17.0, color = if (on) Palette.brand else Palette.text3) } } })
+            val suggested = rememberPicks().filter { it.id !in picked }
+            if (q.isEmpty() && suggested.isNotEmpty()) FormSection("Suggested for you", "From your age, sex, what you track and the region your phone is set to. Worked out on this phone.", false, *suggested.mapNotNull { p -> log.habits.firstOrNull { it.id == p.id }?.let { p to it } }.map { (p, h) -> @Composable {
+                FormRow(Modifier.tap { log.toggle(h.id) }) { Column(Modifier.weight(1f), Arrangement.spacedBy(2.dp)) { W(tr(h.title), 17.0); W(tr(p.why), 12.0, color = Palette.ai) }; Glyph(Icon.PLUS, 18.dp, Palette.ai, 2.dp) }
+            } }.toTypedArray())
             for (g in Group.entries) {
                 val items = log.habits.filter { it.group == g && (!it.womenOnly || woman) && (q.isEmpty() || q in words.tr(it.title).lowercase() || q in it.title.lowercase()) }
                 if (items.isNotEmpty()) key(g) { FormSection(g.title, null, false, *items.map { h -> @Composable {

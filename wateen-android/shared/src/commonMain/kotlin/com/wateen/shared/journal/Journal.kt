@@ -26,28 +26,34 @@ data class Habit(val id: String, val title: String, val question: String, val gr
             Habit("sweets-late", "Sweets at night", "Did you have sweets or sugary drinks in the evening?", Group.FOOD),
             Habit("shisha", "Shisha", "Did you smoke shisha?", Group.FOOD, FollowUp.TIME),
             Habit("smoking", "Cigarettes", "Did you smoke cigarettes or vape?", Group.FOOD, FollowUp.COUNT),
+            Habit("alcohol", "Alcohol", "Did you drink alcohol?", Group.FOOD, FollowUp.COUNT),
             Habit("water-goal", "Enough water", "Did you drink enough water?", Group.FOOD),
-            Habit("fasting", "Fasting", "Did you fast today?", Group.FOOD),
+            Habit("fasting", "Fasting", "Did you fast?", Group.FOOD),
             Habit("screens-bed", "Phone in bed", "Did you use your phone or screen in bed?", Group.SLEEP),
             Habit("nap", "Nap", "Did you nap during the day?", Group.SLEEP, FollowUp.TIME),
             Habit("qiyam", "Up at night", "Did you wake for Qiyam, suhoor or a late prayer?", Group.SLEEP),
             Habit("late-sleep", "Late night", "Did you go to bed after 1 AM?", Group.SLEEP),
+            Habit("fajr-sleep", "Sleep after Fajr", "Did you go back to sleep after Fajr?", Group.SLEEP),
+            Habit("child-woke", "Woken by a child", "Did a child wake you at night?", Group.SLEEP),
             Habit("read-bed", "Read in bed", "Did you read before sleep?", Group.SLEEP),
             Habit("dark-room", "Dark, cool room", "Was your bedroom dark and cool?", Group.SLEEP),
             Habit("late-workout", "Late workout", "Did you train within 3 hours of bed?", Group.BODY),
             Habit("outdoors", "Time outdoors", "Did you spend time outside in daylight?", Group.BODY),
             Habit("sick", "Feeling sick", "Did you feel ill or run down?", Group.BODY),
             Habit("sore", "Sore muscles", "Were your muscles sore?", Group.BODY),
+            Habit("joint-pain", "Joint or back pain", "Did your joints or back hurt?", Group.BODY),
+            Habit("stretching", "Stretching", "Did you stretch?", Group.BODY),
             Habit("headache", "Headache", "Did you have a headache?", Group.BODY),
             Habit("medication", "Medication", "Did you take any medication?", Group.BODY),
             Habit("supplements", "Supplements", "Did you take supplements (magnesium, vitamin D…)?", Group.BODY),
             Habit("sauna", "Sauna or hot bath", "Did you use a sauna or have a hot bath?", Group.BODY),
-            Habit("stressful-day", "Stressful day", "Was today stressful?", Group.MIND),
+            Habit("stressful-day", "Stressful day", "Was it a stressful day?", Group.MIND),
             Habit("work-late", "Worked late", "Did you work late into the evening?", Group.MIND),
+            Habit("exams", "Studying hard", "Did you have an exam or a long study day?", Group.MIND),
             Habit("meditation", "Breathing or meditation", "Did you do breathing or meditation?", Group.MIND),
             Habit("social", "Time with people", "Did you spend good time with family or friends?", Group.MIND),
             Habit("gaming", "Late gaming", "Did you play games late at night?", Group.MIND),
-            Habit("travel", "Travel", "Did you travel today?", Group.LIFE),
+            Habit("travel", "Travel", "Did you travel?", Group.LIFE),
             Habit("long-drive", "Long drive", "Did you drive for more than an hour?", Group.LIFE),
             Habit("hot-day", "Very hot day", "Were you out in strong heat?", Group.LIFE),
             Habit("period", "Period", "Are you on your period?", Group.BODY, womenOnly = true),
@@ -58,7 +64,7 @@ data class Habit(val id: String, val title: String, val question: String, val gr
         val defaults = listOf("caffeine", "late-meal", "screens-bed", "nap", "stressful-day", "late-workout")
         /** Habits that can move the next morning's numbers. */
         val affecting = listOf("late-meal", "heavy-dinner", "sweets-late", "shisha", "smoking", "caffeine", "screens-bed", "qiyam", "late-sleep", "late-workout", "sick", "sore", "stressful-day", "work-late",
-            "gaming", "travel", "long-drive", "hot-day", "nap", "sauna", "meditation", "outdoors")
+            "gaming", "alcohol", "fajr-sleep", "child-woke", "exams", "travel", "long-drive", "hot-day", "nap", "sauna", "meditation", "outdoors")
     }
 }
 

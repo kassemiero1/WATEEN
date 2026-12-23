@@ -105,14 +105,13 @@ class Choices(private val prefs: SharedPreferences) {
         return wakeSchedule[cal.weekday(morning)] ?: usual
     }
     /** Hours to aim for tonight. [week]: hours asleep on the last nights. */
-    fun targetHours(week: List<Double>): Double {
-        val goal = sleepGoal
+    fun targetHours(week: List<Double>, goal: SleepGoal = sleepGoal): Double {
         if (goal != SleepGoal.IMPROVE) return sleepNeed * goal.share
         return if (week.isEmpty()) sleepNeed else minOf(sleepNeed, week.average() + 0.5)
     }
-    fun plan(now: Moment, week: List<Double>, doses: List<CaffeineDose>): SleepPlan {
+    fun plan(now: Moment, week: List<Double>, doses: List<CaffeineDose>, goal: SleepGoal = sleepGoal): SleepPlan {
         val m = CaffeineModel(halfLife)
-        return SleepPlan.of(now, wakeMinutes(now), targetHours(week), m, doses.filter { it.time > now - m.lookback }, sleepSafe)
+        return SleepPlan.of(now, wakeMinutes(now), targetHours(week, goal), m, doses.filter { it.time > now - m.lookback }, sleepSafe)
     }
 
     // Switches that only need a name: pages seen, notifications, hidden sections.

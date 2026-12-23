@@ -163,6 +163,8 @@ private fun JournalSettings() {
         Column(Modifier.padding(top = 20.dp), Arrangement.spacedBy(16.dp)) {
             ToggleRow("Journal", !c.hideJournal, null) { c.turn("today.hide.journal", !it) }
             W(tr("Track how your habits and choices affect your sleep, recovery and stress. Off hides My Journal from Today; your answers stay."), 15.0, color = Palette.body)
+            val log = com.wateen.app.journal.LocalJournal.current
+            ToggleRow("Open in the morning", log.morning, "Asks about yesterday the first time you open Wateen after you wake up.") { log.morning = it }
             var pick by remember { mutableStateOf(false) }
             DarkPill("Customize journal", Modifier.padding(top = 12.dp)) { pick = true }
             if (pick) FullSheet { com.wateen.app.journal.HabitPicker { pick = false } }

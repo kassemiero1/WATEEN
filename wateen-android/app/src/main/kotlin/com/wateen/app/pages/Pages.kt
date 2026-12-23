@@ -106,7 +106,7 @@ fun PageOf(route: String, read: Reader, t: Today, now: Moment, person: Person, l
             "streak" -> com.wateen.app.profile.StreakPage(now)
             "achievements" -> com.wateen.app.profile.AchievementsPage()
             "achievement" -> com.wateen.app.profile.AchievementPage(com.wateen.app.profile.LocalMedals.current.badges.firstOrNull { it.id == about })
-            "journal" -> com.wateen.app.journal.JournalPage(now)
+            "journal" -> com.wateen.app.journal.JournalPage(now, morning = about == "morning")
             "strength" -> com.wateen.app.strength.StrengthPage(now, beat)
             "labs" -> com.wateen.app.labs.LabResultsPage()
             "biomarkers" -> com.wateen.app.labs.BiomarkersPage()

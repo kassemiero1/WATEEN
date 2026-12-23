@@ -60,6 +60,8 @@ class Cal(val zone: TimeZone = TimeZoneContext.System.currentTimeZone()) {
         return moment(local.date.plus(n, DateTimeUnit.DAY).atTime(local.time))
     }
     fun daysBetween(a: Moment, b: Moment): Int = date(a).daysUntil(date(b))
+    /** 1 is January. */
+    fun month(m: Moment): Int = date(m).toString().substring(5, 7).toInt()
     fun minuteOfDay(m: Moment): Int = m.instant.toLocalDateTime(zone).let { it.hour * 60 + it.minute }
     /** 1 = Sunday ... 7 = Saturday. */
     fun weekday(m: Moment): Int = date(m).dayOfWeek.isoDayNumber % 7 + 1

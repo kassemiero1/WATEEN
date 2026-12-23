@@ -21,22 +21,32 @@ class FoodLog(folder: File, key: () -> SecretKey, log: (String) -> Unit, failed:
     val foods = Kept(File(folder, "foods.sealed"), SavedFood.serializer(), key, log, failed)
 
     private fun add(e: IntakeEntry) { val n = e.copy(id = UUID.randomUUID().toString()); if (entries.change { all -> (all + n).sortedBy { it.date.t } }) changed(n, null) }
-    fun water(ml: Double) = add(IntakeEntry(IntakeEntry.WATER, ml, Moment.now(), "Water"))
+    fun water(ml: Double, at: Moment = Moment.now()) = add(IntakeEntry(IntakeEntry.WATER, ml, at, "Water"))
     fun caffeine(mg: Double, label: String, at: Moment = Moment.now()) = add(IntakeEntry(IntakeEntry.CAFFEINE, mg, at, label))
     fun meal(name: String, kcal: Double, protein: Double?, carbs: Double?, fat: Double?, at: Moment) = add(IntakeEntry(IntakeEntry.MEAL, kcal, at, name, protein, carbs, fat))
     fun delete(e: IntakeEntry) { if (entries.change { all -> all.filter { it.id != e.id } }) changed(null, e) }
+
+    /** Logs a meal eaten before, as it was, with its caffeine. */
+    fun again(a: Again, at: Moment) { a.meal.let { meal(it.label, it.amount, it.protein, it.carbs, it.fat, at) }; a.caffeine?.let { caffeine(it, a.meal.label, at) } }
+    /** Puts [d] in the place of [e], in one save. [shown] is what [e] was called in the form. */
+    fun replace(e: IntakeEntry, d: Draft, shown: String) {
+        val n = e.copy(id = UUID.randomUUID().toString(), amount = d.kcal, date = d.date, label = d.name.trim().let { if (it == shown || it.isEmpty()) e.label else it }, protein = d.protein, carbs = d.carbs, fat = d.fat)
+        if (entries.change { all -> (all.filter { it.id != e.id } + n).sortedBy { it.date.t } }) changed(n, e)
+    }
 
     /** Logs a reviewed meal, with its caffeine, and keeps it in My foods if asked. */
     fun log(d: Draft, save: Boolean) {
         meal(d.name.trim().ifEmpty { "Meal" }, d.kcal, d.protein, d.carbs, d.fat, d.date)
         d.caffeine?.takeIf { it > 0 }?.let { caffeine(it, d.name, d.date) }
         val now = Moment.now()
-        if (save) d.perServing()?.let { f ->
-            // The same product has the same barcode; without one, the same name.
-            foods.change { all -> all.filterNot { if (f.barcode != null) it.item.barcode == f.barcode else it.item.barcode == null && it.item.name == f.name } + SavedFood(f, now, 1) }
-        }
+        if (save) keep(d)
         if (d.savedID != null) foods.change { all -> all.map { if (it.item.id == d.savedID) it.copy(lastUsed = now, uses = it.uses + 1) else it } }
     }
+    /** Saves it in My foods. */
+    fun keep(d: Draft) { d.perServing()?.let { f ->
+        // The same product has the same barcode; without one, the same name.
+        foods.change { all -> all.filterNot { if (f.barcode != null) it.item.barcode == f.barcode else it.item.barcode == null && it.item.name == f.name } + SavedFood(f, Moment.now(), 1) }
+    } }
     val doses get() = entries.all.doses
     fun eaten(now: Moment, cal: Cal = Cal()): Eaten = entries.all.on(now, cal).let { t -> Eaten(t.water(), t.filter { it.kind == IntakeEntry.CAFFEINE }.sumOf { it.amount }, t.filter { it.kind == IntakeEntry.MEAL }.sumOf { it.protein ?: 0.0 }) }
 }

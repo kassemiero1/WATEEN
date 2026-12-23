@@ -227,8 +227,8 @@ class PicturesTest(private val arabic: Boolean, private val dark: Boolean) {
     // MARK: Alarm. The iPhone's pictures show 11:57 PM to 7:00 AM.
     private val tools = com.wateen.app.alarm.AlarmTools(nights = 5, listenOnly = true)
     private fun alarm(name: String, set: (Choices) -> Unit = {}, page: @Composable () -> Unit) = inner(name) { choices.apply { alarmOn = false; phoneAlarmOn = false; sinkCode = ""; set(this) }; CompositionLocalProvider(com.wateen.app.alarm.LocalAlarm provides tools) { page() } }
-    @Test @Config(qualifiers = "w402dp-h1330dp-480dpi") fun planner() = alarm("planner") { com.wateen.app.alarm.PlannerPage(Samples.evening, emptyList(), emptyList()) }
-    @Test @Config(qualifiers = "w402dp-h1330dp-480dpi") fun plannerOn() = alarm("planner-on", { it.alarmOn = true; it.wakeSchedule = mapOf(5 to 330); it.alarmMode = AlarmMode.GREEN }) { com.wateen.app.alarm.PlannerPage(Samples.evening, emptyList(), emptyList()) }
+    @Test @Config(qualifiers = "w402dp-h1950dp-480dpi") fun planner() = alarm("planner") { com.wateen.app.alarm.PlannerPage(Samples.evening, emptyList(), emptyList()) }
+    @Test @Config(qualifiers = "w402dp-h1950dp-480dpi") fun plannerOn() = alarm("planner-on", { it.alarmOn = true; it.wakeSchedule = mapOf(5 to 330); it.alarmMode = AlarmMode.GREEN }) { com.wateen.app.alarm.PlannerPage(Samples.evening, emptyList(), emptyList()) }
     @Test fun alarmTop() = alarm("alarm") { com.wateen.app.alarm.AlarmPage(Samples.evening) }
     @Test @Config(qualifiers = "w402dp-h1500dp-480dpi") fun alarmWhole() = alarm("alarm-whole", { it.alarmOn = true; it.phoneAlarmOn = true; it.alarmDays = setOf(1, 3) }) { com.wateen.app.alarm.AlarmPage(Samples.evening) }
     private fun check(name: String, step: com.wateen.app.alarm.CheckStep, sink: String = "") = alarm(name, { it.sinkCode = sink }) { com.wateen.app.alarm.WakeCheck(true, { choices.plan(Samples.evening, emptyList(), emptyList()) }, {}, {}, {}, {}, step) }
@@ -318,11 +318,12 @@ class PicturesTest(private val arabic: Boolean, private val dark: Boolean) {
         if (logged && food.entries.all.isEmpty()) {
             fun put(kind: String, amount: Double, hours: Double, label: String, p: Double? = null, c: Double? = null, f: Double? = null) = food.entries.change { it + com.wateen.shared.intake.IntakeEntry(kind, amount, now - hours * 3600, label, p, c, f, "$label$hours") }
             put("meal", 420.0, 5.0, "Omelette", 28.0, 30.0, 18.0); put("caffeine", 95.0, 4.5, "Coffee"); put("water", 500.0, 4.0, "Water"); put("meal", 650.0, 2.0, "Chicken kabsa", 38.0, 80.0, 19.0); put("caffeine", 125.0, 1.0, "Caffeine"); put("water", 750.0, 0.5, "Water")
+            for ((d, k) in listOf(1 to 2210.0, 2 to 2540.0, 3 to 1890.0, 5 to 2300.0, 6 to 2050.0)) { put("meal", k * 0.55, d * 24.0 - 5, "Chicken kabsa", 52.0, 90.0, 24.0); put("meal", k * 0.45, d * 24.0 + 1, "Omelette", 44.0, 30.0, 18.0) }
             food.foods.change { it + com.wateen.shared.intake.SavedFood(com.wateen.shared.intake.FoodItem("Greek yogurt", null, "100 g", 97.0, 9.0, 4.0, 5.0, "6281", "Almarai"), now, 1) }
         }
         CompositionLocalProvider(LocalProfile provides Profile(name = "Sara", kcalGoal = 2370.0, proteinGoal = 120.0, carbsGoal = 313.0, fatGoal = 71.0), com.wateen.app.food.LocalFood provides food, com.wateen.app.ai.LocalAI provides ai, com.wateen.app.journal.LocalJournal provides journal, com.wateen.app.strength.LocalStrength provides lifting, com.wateen.app.labs.LocalLabs provides labs, com.wateen.app.lab.LocalLab provides room, com.wateen.app.cycle.LocalCycle provides cycle, LocalTab provides Tab(1)) { page() }
     }
-    @Test @Config(qualifiers = "w402dp-h1500dp-320dpi") fun nutrition() = fed("nutrition", true) { com.wateen.app.food.NutritionPage(Samples.now) }
+    @Test @Config(qualifiers = "w402dp-h2100dp-320dpi") fun nutrition() = fed("nutrition", true) { com.wateen.app.food.NutritionPage(Samples.now) }
     @Test fun nutritionNew() = fed("nutrition-new") { com.wateen.app.food.NutritionPage(Samples.now) }
     @Test fun addFood() = fed("add-food", true) { com.wateen.app.food.AddFood({}) { _, _ -> } }
     private fun draft(serving: String) = com.wateen.shared.intake.Draft.of(com.wateen.shared.intake.FoodItem("Latte", "لاتيه", serving, 190.0, 12.0, 18.0, 7.0, arabicServing = null, caffeine = 75.0), arabic, Samples.now, true)
@@ -342,6 +343,8 @@ class PicturesTest(private val arabic: Boolean, private val dark: Boolean) {
             journal.save(com.wateen.shared.journal.JournalEntry(Samples.cal.startOfDay(d, -2), com.wateen.shared.journal.Habit.defaults.associateWith { a(false) })) }
         com.wateen.app.journal.JournalPage(Samples.now)
     }
+    @Test @Config(qualifiers = "w402dp-h1100dp-320dpi") fun journalStart() = fed("journal-start") { com.wateen.app.journal.JournalStart(Samples.now, {}) {} }
+    @Test fun journalMorning() = fed("journal-morning") { choices.turn("journal.picked", true); com.wateen.app.journal.JournalPage(Samples.now, morning = true) }
     @Test fun journalHabits() = fed("journal-habits") { com.wateen.app.journal.HabitPicker {} }
     @Test @Config(qualifiers = "w402dp-h1500dp-320dpi") fun insightLinks() = picture("home-links") { w ->
         val s = homeState(w)
