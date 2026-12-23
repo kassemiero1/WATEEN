@@ -51,8 +51,7 @@ struct NightNeed: Sendable, Equatable, Codable {
         // Debt counts only when the last sleep ended within 30 hours.
         let recent = earlier.last.map { night.inBed.timeIntervalSince($0.outOfBed) < 30 * 3600 } ?? false
         let previous = recent ? before.last : nil
-        let summaries = store.days()
-        let strainOfDay: (Date) -> Double? = { d in summaries.first { cal.isDate($0.day, inSameDayAs: d) }?.strain }
+        let strainOfDay = store.strainOfDay(calendar: cal)
         let dayBefore = cal.date(byAdding: .day, value: -1, to: cal.startOfDay(for: night.outOfBed))
         let strain = dayBefore.flatMap(strainOfDay)
         // Naps: after the night before (half an hour on, so its tail isn't read as one) until bed.
@@ -112,13 +111,26 @@ struct NightNeed: Sendable, Equatable, Codable {
         return out
     }
 
-    /// Every nap in the window (see NapDetector.all).
+    /// Every nap in the window (see NapDetector.all), and WHOOP's own from an import where the band
+    /// recorded nothing (under 60 readings): the days before it was worn with Wateen
+    /// (23 Dec 2026, approved by Mazen).
     static func naps(from: Date, to: Date, store: BandStore = .shared) -> [Nap] {
+        let theirs = (store.savedImport()?.naps ?? []).filter { n in
+            n.onset >= from && n.asleepMin != nil && (n.wake.map { $0 <= to } ?? false)
+        }
         let key = "\(from.timeIntervalSince1970)-\(to.timeIntervalSince1970)|" + store.recordsStamp(from: from, to: to)
+            + theirs.map { "|w\($0.onset.timeIntervalSince1970)" }.joined()
         lock.lock()
         if let hit = napCache[key] { lock.unlock(); return hit }
         lock.unlock()
-        let found = NapDetector.all(Epoch.build(from: store.records(from: from, to: to)))
+        var found = NapDetector.all(Epoch.build(from: store.records(from: from, to: to)))
+        let own = found
+        for w in theirs {
+            guard let wake = w.wake, let asleep = w.asleepMin else { continue }
+            let nap = Nap(start: w.onset, end: w.onset.addingTimeInterval(asleep * 60))
+            if own.contains(where: { $0.start < nap.end && nap.start < $0.end }) { continue }
+            if store.records(from: w.onset, to: wake).count < 60 { found.append(nap) }
+        }
         lock.lock()
         if napCache.count > 400 { napCache.removeAll() }
         napCache[key] = found

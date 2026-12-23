@@ -2,6 +2,9 @@ package com.wateen.shared.health
 
 import com.wateen.shared.band.BandRecord
 import com.wateen.shared.band.MotionState
+import com.wateen.shared.imports.WhoopDay
+import com.wateen.shared.imports.WhoopImport
+import com.wateen.shared.imports.WhoopNap
 import com.wateen.shared.time.Cal
 import com.wateen.shared.time.Moment
 import kotlin.math.PI
@@ -52,6 +55,19 @@ class PastAndInsightsTest {
         assertNull(PastDay.of(store, naps, person, at(5, 0.0), at(4, 20.0), cal), "tomorrow")
         val empty = PastDay.of(store, naps, person, at(-3, 0.0), at(4, 20.0), cal)!!
         assertFalse(empty.measured); assertTrue(empty.night == null && empty.strain == null && empty.recovery == null && empty.steps == null && empty.sleepPercent == null)
+    }
+
+    @Test fun theSleepNeedCountsWhoopsNapsAndStrainFromBeforeTheBand() {
+        val nap = WhoopNap(at(-1, 15.0), at(-1, 17.0), asleepMin = 110.0)
+        // A nap while the band was recording is left to the band.
+        val seen = WhoopNap(at(1, 15.0), at(1, 17.0), asleepMin = 110.0)
+        val with = object : DayStore by store { override fun whoop() = WhoopImport(listOf(WhoopDay(at(-2, 23.0), strain = 12.5, wakeOnset = at(-1, 7.0)), WhoopDay(at(0, 23.0), strain = 3.0, wakeOnset = at(1, 7.0))), emptyList(), 0, listOf(nap, seen)) }
+        store.save(DaySummary(at(1, 0.0), 9.0, null), cal)
+        val find = NapFinder(with)
+        assertEquals(listOf(110.0), find.between(at(-1, 8.0), at(-1, 23.0), emptyList()).map { it.minutes })
+        assertEquals(naps.between(at(1, 8.0), at(1, 22.0), emptyList()), find.between(at(1, 8.0), at(1, 22.0), emptyList()))
+        val strain = with.strainOf(cal)
+        assertEquals(listOf(12.5, 9.0, null), listOf(strain(at(-1, 3.0)), strain(at(1, 0.0)), strain(at(2, 0.0))))
     }
 
     @Test fun streakCountsDaysInARowAndStopsAtAGap() {

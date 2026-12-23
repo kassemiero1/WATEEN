@@ -33,6 +33,13 @@ interface DayStore {
     fun keepBreathing(day: Moment, value: Double) {}
 }
 
+/** A day's strain for the sleep need: the band's, or WHOOP's from before the band was worn. */
+fun DayStore.strainOf(cal: Cal): (Moment) -> Double? {
+    val own = days().associate { cal.startOfDay(it.day).t to it.strain }
+    val theirs = whoop()?.days.orEmpty().associate { it.morning(cal).t to it.strain }
+    return { d -> val k = cal.startOfDay(d).t; own[k] ?: theirs[k] }
+}
+
 /** Added to the band's breathing rate to read as WHOOP's; a method already corrected in the Lab needs none. */
 val DayStore.breathingOffset: Double get() = if (choice.calibrated(BakeoffMetric.respiratoryRate)) 0.0 else WhoopTuning.current.breathingOffset
 

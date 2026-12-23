@@ -69,8 +69,7 @@ data class Today(
             val night = TrackingDay.night(span.label, history, cal)?.takeIf { it.outOfBed <= now && it.fellAsleep <= span.start + 60.0 }
             val past = history.filter { n -> night == null || !cal.sameDay(n.outOfBed, night.outOfBed) }
             val baseline = if (person.cycle != null && night != null) Baseline.cycleAware(past, person.cycle, night.inBed).first else Baseline(past)
-            val summaries = store.days()
-            val strainOfDay = { d: Moment -> summaries.firstOrNull { cal.sameDay(it.day, d) }?.strain }
+            val strainOfDay = store.strainOf(cal)
             val lastNeed = night?.let { NightNeed.of(it, history, person.sleepNeed, strainOfDay, naps, cal) }
             val recovery = night?.let { store.choice.recovery(RecoveryScore.of(it, baseline, lastNeed!!.total, past.takeLast(4), cal = cal), it, past, lastNeed.total, cal) }
 

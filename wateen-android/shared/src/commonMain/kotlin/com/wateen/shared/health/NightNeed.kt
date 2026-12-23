@@ -34,7 +34,7 @@ data class NightNeed(val base: Double, val strain: Double, val debt: Double, val
     }
 }
 
-/** Naps in any stretch of the saved records. A day takes a while to read, so each answer is kept until its records change. */
+/** Naps in any stretch of the saved records and, from before the band was worn, the WHOOP export. A day takes a while to read, so each answer is kept until its records change. */
 class NapFinder(private val store: DayStore) {
     private val found = LinkedHashMap<String, List<Nap>>()
     /** Windows long over that aren't kept for the next launch yet (one still growing changes every minute). */
@@ -46,8 +46,14 @@ class NapFinder(private val store: DayStore) {
     @Synchronized fun forget() { found.clear(); unsaved = false }
 
     private fun detect(from: Moment, to: Moment): List<Nap> {
-        val key = "${from.t}-${to.t}|" + store.stamp(from, to)
-        return kept(key) ?: NapDetector.all(Epoch.build(store.records(from, to))).also {
+        val theirs = store.whoop()?.naps.orEmpty().filter { it.onset >= from && it.wake != null && it.wake <= to && it.asleepMin != null }
+        val key = "${from.t}-${to.t}|" + store.stamp(from, to) + theirs.joinToString("") { "|w${it.onset.t}" }
+        return kept(key) ?: run {
+            val own = NapDetector.all(Epoch.build(store.records(from, to)))
+            // WHOOP's own naps count only where the band recorded nothing (under 60 readings), as before it was worn with Wateen.
+            own + theirs.map { it to Nap(it.onset, it.onset + it.asleepMin!! * 60) }
+                .filter { (w, n) -> own.none { it.start < n.end && n.start < it.end } && store.records(w.onset, w.wake!!).size < 60 }.map { it.second }
+        }.also {
             keep(key, it, to < Moment.now() - 3600.0)
         }
     }

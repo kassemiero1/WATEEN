@@ -30,7 +30,7 @@ data class PastDay(
             val baseline = Baseline(before)
             val days = store.days()
             val saved = days.firstOrNull { cal.sameDay(it.day, span.label) }
-            val need = night?.let { n -> NightNeed.of(n, nights, person.sleepNeed, { d -> days.firstOrNull { cal.sameDay(it.day, d) }?.strain }, naps, cal) }
+            val need = night?.let { n -> NightNeed.of(n, nights, person.sleepNeed, store.strainOf(cal), naps, cal) }
             val sleep = night?.let { SleepScore(it, before.filter { n -> !n.isImported && !n.lowQuality }.takeLast(4), need!!.total, cal = cal) }
             val recovery = night?.let { store.choice.recovery(RecoveryScore.of(it, baseline, need!!.total, before.takeLast(4), cal = cal), it, before, need.total, cal) }
             val whoop = store.whoop()

@@ -308,6 +308,17 @@ final class BandStore: @unchecked Sendable {
 
     func days() -> [DaySummary] { cachedList(daysURL, as: DaySummary.self) }
 
+    /// A day's strain for the sleep need: the band's, or WHOOP's from an import for days it has
+    /// none (23 Dec 2026, approved by Mazen).
+    func strainOfDay(calendar cal: Calendar) -> (Date) -> Double? {
+        var byDay: [Date: Double] = [:]
+        for d in savedImport()?.days ?? [] {
+            if let s = d.strain { byDay[cal.startOfDay(for: d.wakeOnset ?? d.cycleStart.addingTimeInterval(86400))] = s }
+        }
+        for d in days() { if let s = d.strain { byDay[cal.startOfDay(for: d.day)] = s } }
+        return { byDay[cal.startOfDay(for: $0)] }
+    }
+
     // MARK: Read cache
 
     /// nights.json and days.json are read by many screens on every draw. Keep the last

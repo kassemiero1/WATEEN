@@ -291,3 +291,17 @@ Evidence (Mazen allowed these day notes in the repo on 22 Dec 2026; raw backups 
   (very elevated) stay as WHOOP had them.
 - **Average distance from WHOOP**: need 60 -> 36 min, sleep % 5.9 -> 4.5, recovery 6.6 -> 5.4. Without
   21 Dec: need 37 -> 36, sleep % 5.0 -> 4.8, recovery 5.1 -> 4.9.
+
+## Sleep need right after a WHOOP import (tuning method 9)
+
+23 Dec 2026, approved by Mazen ("Yes add the fix to both apps").
+
+- **What**: for days the band recorded nothing, sleep need uses the import's naps and day strain. Before,
+  both were left out, so the sleep debt came out too high on the first nights.
+- **How it was tested**: his WHOOP history up to a day imported into an empty app, the band put on for the
+  next night only, 14 mornings (7-21 Dec 2026), each compared with WHOOP's number for it. Run in the Kotlin
+  port of the same code.
+- **First morning, average distance from WHOOP**: need 94 -> 28 min, sleep % 6.9 -> 2.2, recovery 9.9 -> 6.1,
+  recovery colour right 9 -> 12 of 14.
+- **After two nights with the band**: recovery 5.4 -> 6.0, sleep % 5.5 -> 6.1, need 36 -> 41 min: slightly worse.
+- **Limits**: one person, about 20 days of WHOOP history. A long history wasn't tested on real data.

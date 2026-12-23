@@ -329,8 +329,7 @@ final class BandInsights: ObservableObject {
             baseline = aware.baseline; cycleMatched = aware.matched
         }
         // Past days' strain feeds the chained sleep debt (each night's full need).
-        let summaries = store.days()
-        let strainOfDay: (Date) -> Double? = { d in summaries.first { cal.isDate($0.day, inSameDayAs: d) }?.strain }
+        let strainOfDay = store.strainOfDay(calendar: cal)
         // Last night's own need (Whoop's way): last night's sleep % and recovery are scored against it.
         let lastNightNeed = night.map { NightNeed.of($0, nights: history, base: baseNeed, store: store, calendar: cal) }
         let recovery = night.flatMap { n -> RecoveryScore? in
