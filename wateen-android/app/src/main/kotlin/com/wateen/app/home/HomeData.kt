@@ -116,6 +116,7 @@ fun homeState(t: Today?, person: Person, now: Moment, words: Words, cal: Cal = C
         sleep = t.sleepPercent, recovery = t.recovery?.score, strain = t.strain?.strain, target = t.recovery?.let { StrainPlanner.target(it.score) },
         stress = stress?.value, stressTime = stress?.let { time(it.readAt(now)) }, activities = rows(t.night, t.nap, t.workouts, words, true),
         dashboard = board, nightsLeft = t.nightsLeft, health = t.health, stressChart = StressChart(t.stress?.points.orEmpty(), now), days = days,
+        nightHours = t.nights.takeLast(7).map { it.asleepMinutes / 60 },
         overMidnight = !cal.sameDay(t.day.label, now),
         dayTitle = if (cal.sameDay(t.day.label, now)) null else words.tr("%@ to Today", dayMonth(t.day.label, words.arabic)))
 }

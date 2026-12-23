@@ -44,6 +44,7 @@ object Palette {
     val water = Tone(0x0A7AAF, 0x5EC8F2)
     val caution = Tone(0xC9A800, 0xFFDE00)
     val alert = Tone(0xE0001F, 0xFF3346)
+    val mint = Tone(0x0FA86A, 0x5FE3A1)
     val streak = Tone(0xE07000, 0xFF8A00)
 
     val recoveryHigh = Tone(0x11A904, 0x16EC06)

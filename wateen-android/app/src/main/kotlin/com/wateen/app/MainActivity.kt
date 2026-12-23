@@ -156,7 +156,7 @@ class MainActivity : ComponentActivity() {
         // Until something is saved the arrows go a week back, as on the iPhone.
         val back = first?.let { minOf(0, cal.daysBetween(label, it)) } ?: -6
         LaunchedEffect(today) {
-            withContext(Dispatchers.IO) { if (draft == null) name = wateen.profiles.read().name; first = wateen.store.firstDay(Cal()); cards = today?.let { insights.cards(it, now, words.arabic) }.orEmpty() }
+            withContext(Dispatchers.IO) { if (draft == null) name = wateen.profiles.read().name; first = wateen.store.firstDay(Cal()); cards = today?.let { insights.cards(it, now, words.arabic, state.band.battery?.roundedInt(), state.band.charging == true) }.orEmpty() }
         }
         LaunchedEffect(shown, offset < 0, today?.at) {
             if (offset >= 0) { past = null; return@LaunchedEffect }

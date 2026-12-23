@@ -5,9 +5,10 @@ import com.wateen.shared.time.Moment
 import com.wateen.shared.time.rounded
 import com.wateen.shared.time.roundedInt
 import kotlin.math.abs
+import kotlin.math.ln
 import kotlinx.serialization.Serializable
 
-// Port of DailyInsights.swift. The water and protein cards wait for Nutrition.
+// Port of DailyInsights.swift. The water, protein, Journal, Wateen Age and article cards wait for their pages.
 
 /** What the rules look at. */
 data class InsightContext(
@@ -21,11 +22,16 @@ data class InsightContext(
     val zones13: Double = 0.0, val zones45: Double = 0.0, val steps: Int? = null, val stressHigh: Double = 0.0, val stressLowShare: Double? = null,
     val workoutsToday: Int = 0, val workoutSeenBefore: Boolean = false, val nap: Double? = null, val nightsMeasured: Int = 0, val baselineReady: Boolean = false,
     val streak: Int = 0, val streakAtRisk: Boolean = false, val ramadan: Boolean = false,
+    /** Sleep debt paid since yesterday, in minutes, and what's left, in hours. */
+    val debtDrop: Double = 0.0, val debt: Double = 0.0,
+    val hrvLow: Boolean = false, val vitalsNormal: Boolean = false,
+    /** The band's charge, when it's low and not charging. */
+    val batteryLow: Int? = null, val hour: Int = 12,
 ) {
     val greenEver: Int get() = recoveries.count { it >= 67 }
 
     companion object {
-        fun of(t: Today, memory: InsightMemory, now: Moment, cal: Cal, ramadan: Boolean): InsightContext {
+        fun of(t: Today, memory: InsightMemory, now: Moment, cal: Cal, ramadan: Boolean, need: Double = 8.0, battery: Int? = null, charging: Boolean = false): InsightContext {
             val recoveries = t.days.filter { it.recovery != null }.sortedBy { it.day.t }.map { it.recovery!! }
             val n = t.night
             val month = t.nights.filter { it.outOfBed > now - 30 * 86400.0 }
@@ -35,11 +41,16 @@ data class InsightContext(
             fun evening(m: Moment) = ((cal.minuteOfDay(m) - 18 * 60 + 1440) % 1440).toDouble()
             val beds = earlier.takeLast(14).map { evening(it.inBed) }
             val lastDays = t.week(cal).dropLast(1).takeLast(3)
-            val zones = t.strain?.zoneMinutes?.takeIf { it.size >= 5 }
+            // The last 7 days, as Home's weekly zone rows.
+            val week = t.zoneDays.filter { it.day >= cal.startOfDay(now, -6) }
+            fun zones(z: IntRange) = week.sumOf { d -> z.sumOf { d.minutes.getOrElse(it) { 0.0 } } }
             val s = t.stress
             val stressed = s?.let { it.highMinutes + it.mediumMinutes + it.lowMinutes } ?: 0.0
             val worn = Streak.wornDays(t, cal)
             val streak = Streak.of(worn, now, cal)
+            // As Home's Sleep debt row, last night's against the night before's.
+            val debt = if (n != null && month.size >= 2) SleepDebt.hours(month, need, cal = cal) else null
+            val base = t.baseline.lnRMSSD?.takeIf { t.baseline.isReady }
             return InsightContext(
                 t.recovery?.score, if (recoveries.size >= 2) recoveries[recoveries.size - 2] else null, recoveries,
                 n?.rmssd, earlier.mapNotNull { it.rmssd }.maxOrNull(), n?.restingHR, t.baseline.restingHR?.mean, n?.respiratoryRate,
@@ -47,10 +58,14 @@ data class InsightContext(
                 n?.minutes?.get(SleepStage.REM), usual(SleepStage.REM), n?.wakeups, if (n != null && beds.size >= 4) evening(n.inBed) - beds.average() else null,
                 t.strain?.strain, t.recovery?.let { StrainPlanner.target(it.score) }, t.days.filter { !cal.sameDay(it.day, t.day.label) }.mapNotNull { it.strain }.maxOrNull(),
                 lastDays.size == 3 && lastDays.all { it.strain != null && it.strain < 6 },
-                zones?.take(3)?.sum() ?: 0.0, zones?.let { it[3] + it[4] } ?: 0.0, t.steps, s?.highMinutes ?: 0.0, if (stressed >= 240) s!!.lowMinutes / stressed else null,
+                zones(0..2), zones(3..4), t.steps, s?.highMinutes ?: 0.0, if (stressed >= 240) s!!.lowMinutes / stressed else null,
                 t.workouts.size, memory.firstWorkout.let { it != null && it != cal.startOfDay(now).t }, t.nap?.minutes,
                 t.nights.count { !it.isImported && !it.lowQuality }, t.baseline.isReady,
                 streak, streak > 0 && cal.startOfDay(now) !in worn && cal.minuteOfDay(now) >= 14 * 60, ramadan,
+                debtDrop = debt?.let { (SleepDebt.hours(earlier, need, cal = cal) - it) * 60 } ?: 0.0, debt = debt ?: 0.0,
+                hrvLow = both(base, n?.rmssd?.takeIf { it > 0 }) { b, v -> ln(v) < b.mean - 1.5 * b.sd } == true,
+                vitalsNormal = (t.health as? HealthCheck.Range)?.let { it.total >= 4 && it.inRange == it.total } == true,
+                batteryLow = battery?.takeIf { it <= 25 && !charging }, hour = cal.minuteOfDay(now) / 60,
             )
         }
     }
@@ -77,13 +92,16 @@ data class InsightMemory(val shown: Map<String, Double> = emptyMap(), val goneDa
 /** A card with the number that goes in its words ("" for none). */
 data class InsightCard(val id: String, val title: String, val body: String, val arg: String)
 
+private fun <A, B, R> both(a: A?, b: B?, then: (A, B) -> R?): R? = if (a != null && b != null) then(a, b) else null
+
 private class Rule(val id: String, val priority: Int, val title: String, val body: String, val test: (InsightContext, (Double) -> String) -> String?)
 
 object DailyInsights {
     private fun on(applies: Boolean): String? = if (applies) "" else null
     private fun i(v: Double) = "${v.roundedInt()}"
     private fun one(v: Double) = ((v * 10).rounded() / 10).toString()
-    private fun <A, B, R> both(a: A?, b: B?, then: (A, B) -> R?): R? = if (a != null && b != null) then(a, b) else null
+
+    private val milestones = listOf(5, 10, 25, 50, 100, 200, 365)
 
     private val all: List<Rule> = buildList {
         class Scope(val c: InsightContext, val time: (Double) -> String)
@@ -105,6 +123,11 @@ object DailyInsights {
             if (b > 0 && a / b >= 1.08) i((a / b - 1) * 100) else null
         } }
         rule("resp-up", 72, "Breathing faster at night", "Your breathing rate was higher than usual. If you also feel off, rest and watch for symptoms.") { on((c.breathing ?: 0.0) >= 20.5) }
+        rule("hrv-low", 63, "HRV is below your normal", "A hard day, a short night or stress can do this. Go easy if you feel it.") { on(c.hrvLow) }
+        rule("rhr-down", 48, "Resting heart rate is down", "It's %@ bpm below your normal, usually a sign that you're well rested.") { both(c.restingHR, c.rhrNormal) { r, n -> if (n - r >= 4) i(n - r) else null } }
+        rule("vitals-normal", 32, "Your vitals look normal", "Everything measured last night is inside your usual range.") { on(c.vitalsNormal) }
+        rule("strain-target", 31, "Today's strain target", "Aim for %@ today, based on your recovery.") { both(c.strain, c.target) { s, t -> if (s < t.start && c.hour < 20) "${one(t.start)}–${one(t.endInclusive)}" else null } }
+        rule("walk", 36, "Time for a walk", "You're at %@ steps so far. A short walk this evening helps.") { c.steps?.takeIf { it < 4000 && c.hour in 16..21 }?.let { if (it < 1000) "$it" else "${it / 1000},${(it % 1000).toString().padStart(3, '0')}" } }
         rule("optimal-strain", 60, "Reaching optimal strain", "You're in your best range for today. Keep going toward %@ for a little more fitness gain.") { both(c.strain, c.target) { s, t -> if (s in t && s < t.endInclusive - 0.3) one(t.endInclusive) else null } }
         rule("over-target", 58, "Past your target", "You went above today's target. Fine now and then, just make tonight's sleep count.") { on(both(c.strain, c.target) { s, t -> s > t.endInclusive + 0.5 } == true) }
         rule("quiet-days", 40, "A quiet few days", "Strain has been low for three days. A walk or short session would keep you moving.") { on(c.quietDays) }
@@ -115,6 +138,7 @@ object DailyInsights {
         rule("strain-record", 66, "New strain record", "%@ is your highest strain since you started. Recovery matters most now.") { both(c.strain, c.strainMax) { s, m -> if (s > m && s >= 10) one(s) else null } }
         rule("need-met", 55, "You got all the sleep you needed", "100% of your sleep need last night. Your body has what it needs for today.") { on(both(c.asleep, c.need) { a, n -> a >= n } == true) }
         rule("debt-cleared", 57, "Sleep debt paid off", "A longer night cleared most of your sleep debt. Try to keep bedtime close to tonight's plan.") { on(both(c.asleep, c.need) { a, n -> a >= n + 0.75 } == true) }
+        rule("debt-down", 71, "Less sleep debt", "You paid off %@ of sleep debt last night. An early night helps clear the rest.") { if (c.debtDrop >= 20 && c.debt * 60 >= 10) time(c.debtDrop) else null }
         rule("short-night", 75, "A short night", "You slept %@. Even a 20-minute nap before 4 PM can take the edge off.") { c.asleep?.takeIf { it < 6 }?.let { time(it * 60) } }
         rule("deep-up", 44, "Extra deep sleep", "More deep sleep than usual. That's when your body does most of its physical repair.") { on(both(c.deep, c.deepUsual) { x, n -> x >= n * 1.2 } == true) }
         rule("rem-up", 43, "Plenty of REM", "REM was above your normal. REM supports memory and mood.") { on(both(c.rem, c.remUsual) { x, n -> x >= n * 1.2 } == true) }
@@ -125,7 +149,9 @@ object DailyInsights {
         rule("nap", 52, "Nap counted", "Wateen found a %@ nap and counted it toward today's sleep need.") { c.nap?.let(time) }
         rule("calm-day", 30, "A calm day", "Stress stayed low for most of the day.") { on((c.stressLowShare ?: 0.0) >= 0.7) }
         rule("stress-long", 68, "A stressful stretch", "Stress stayed high for %@. A 3-minute breathing session can help you settle.") { if (c.stressHigh >= 60) time(c.stressHigh) else null }
-        rule("streak", 54, "%@-day streak", "You've worn your band %@ days in a row. Keep it going for your next milestone.") { if (c.streak in listOf(5, 10, 25, 50, 100, 200, 365)) "${c.streak}" else null }
+        rule("charge", 81, "Charge your band before bed", "It's at %@%%. A full charge makes sure tonight's sleep is recorded.") { if (c.hour >= 16) c.batteryLow?.toString() else null }
+        rule("streak-near", 53, "Almost at a milestone", "%@ days left to your next streak badge. Keep your band on.") { milestones.firstOrNull { it > c.streak }?.let { it - c.streak }?.takeIf { c.streak > 0 && it in 2..3 }?.toString() }
+        rule("streak", 54, "%@-day streak", "You've worn your band %@ days in a row. Keep it going for your next milestone.") { if (c.streak in milestones) "${c.streak}" else null }
         rule("streak-risk", 82, "Keep your streak alive", "Your band has been off for a while. Put it back on today to keep your %@-day streak.") { if (c.streakAtRisk && c.streak >= 2) "${c.streak}" else null }
         rule("ramadan-sleep", 77, "Split sleep in Ramadan", "Your core sleep was short. A nap after Dhuhr helps fill the gap.") { on(c.ramadan && (c.asleep ?: 9.0) < 5.5) }
         rule("calibrating", 5, "Getting to know you", "Wear the band to sleep tonight. Recovery becomes fully personal after 3 nights.") { on(!c.baselineReady) }
@@ -143,7 +169,7 @@ object DailyInsights {
         val fresh = firing.filter { (r, _) -> memory.shown[r.id].let { it == null || it == day || day - it >= 6 * 86400 } }
         var cards = fresh.filter { it.first.priority > 5 }.sortedByDescending { it.first.priority }
         if (cards.isEmpty() && gone.isEmpty()) cards = listOfNotNull(firing.filter { it.first.priority <= 5 }.maxByOrNull { it.first.priority })
-        val left = cards.filter { it.first.id !in gone }.take(5).map { (r, arg) -> InsightCard(r.id, r.title, r.body, arg) }
+        val left = cards.take(5).filter { it.first.id !in gone }.map { (r, arg) -> InsightCard(r.id, r.title, r.body, arg) }
         var after = memory
         // The card on top counts as shown today.
         left.firstOrNull()?.let { if (memory.shown[it.id] != day) after = after.copy(shown = after.shown + (it.id to day)) }

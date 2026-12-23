@@ -207,8 +207,8 @@ struct InsightCard: View {
         .padding(.trailing, 38)   // the check's place
         .opacity(dimmed ? 0.4 : 1)
         .frame(maxHeight: .infinity)
-        // Solid: WCardFill is see-through in dark mode and the card below would show.
-        .background(Color(light: 0xFFFFFF, dark: 0x2A2E31), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+        // A waiting card is a shade off, so its edge shows. Solid: WCardFill is see-through in dark mode and the card below would show.
+        .background(dimmed ? Color(light: 0xEFF1F3, dark: 0x222629) : Color(light: 0xFFFFFF, dark: 0x2A2E31), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
         .accessibilityElement(children: .contain)
         .sheet(isPresented: $journal) { JournalView() }
     }

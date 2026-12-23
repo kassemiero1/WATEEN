@@ -75,6 +75,19 @@ class PastAndInsightsTest {
         assertEquals(5, ids(c.copy(streak = 5, wakeups = 9, steps = 12000, nap = 25.0)).size, "never more than five")
     }
 
+    @Test fun theNewerCards() {
+        val ready = InsightContext(baselineReady = true, nightsMeasured = 20)
+        fun arg(c: InsightContext) = DailyInsights.stack(c, InsightMemory(), at(0, 9.0), cal, time).first.single().let { it.id to it.arg }
+        assertEquals("charge" to "18", arg(ready.copy(batteryLow = 18, hour = 21))); assertEquals("plan-tonight" to "", arg(ready.copy(batteryLow = 18, hour = 9)))
+        assertEquals("walk" to "2,040", arg(ready.copy(steps = 2040, hour = 17))); assertEquals("walk" to "640", arg(ready.copy(steps = 640, hour = 17)))
+        assertEquals("strain-target" to "12.5–15.5", arg(ready.copy(strain = 3.0, target = 12.5..15.5)))
+        assertEquals("debt-down" to "83m", arg(ready.copy(debtDrop = 83.0, debt = 0.5))); assertEquals("streak-near" to "2", arg(ready.copy(streak = 8)))
+        assertEquals("rhr-down" to "5", arg(ready.copy(restingHR = 50.0, rhrNormal = 55.0))); assertEquals("hrv-low" to "", arg(ready.copy(hrvLow = true)))
+        val five = ready.copy(recovery = 80, recoveryYesterday = 40, asleep = 8.0, need = 8.0, efficiency = 0.93, wakeups = 9, steps = 12000, nap = 25.0)
+        val first = DailyInsights.stack(five, InsightMemory(), at(0, 9.0), cal, time).first
+        assertEquals(4, ids(five, InsightMemory().dismiss(first.first().id, at(0, 9.0), cal)).size, "a removed card doesn't bring up a sixth")
+    }
+
     @Test fun aCardShownOnceRestsForAWeekAndADismissedOneIsGoneToday() {
         val c = InsightContext(recovery = 20, baselineReady = true, nightsMeasured = 9)
         val m = DailyInsights.stack(c, InsightMemory(), at(0, 9.0), cal, time).second

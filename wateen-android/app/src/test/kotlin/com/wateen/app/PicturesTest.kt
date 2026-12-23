@@ -1,5 +1,8 @@
 package com.wateen.app
 
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.test.junit4.createComposeRule
@@ -88,6 +91,17 @@ class PicturesTest(private val arabic: Boolean, private val dark: Boolean) {
     @Test fun homeRefreshing() = picture("home-refreshing") { w ->
         HomeScreen(homeState(w).copy(insights = listOf(card("bounce", "Big bounce back", "Recovery rose %@ points since yesterday. Whatever you did last night worked.", "34"), card("a", "", ""), card("b", "", ""))),
             pull = HomePull(3f, androidx.compose.runtime.rememberCoroutineScope(), { null }, 60f, true))
+    }
+    /** The cards' pictures, a few at a time on top, then the last one gone. */
+    @Test fun insightCards() = picture("home-cards") { w ->
+        val s = homeState(w).copy(nightHours = listOf(6.2, 7.0, 5.5, 7.6, 6.6, 7.1, 8.0))
+        androidx.compose.foundation.layout.Column(androidx.compose.ui.Modifier.padding(16.dp), androidx.compose.foundation.layout.Arrangement.spacedBy(8.dp)) {
+            for (c in listOf(card("debt-down", "Less sleep debt", "You paid off %@ of sleep debt last night. An early night helps clear the rest.", "1:23"), card("strain-target", "Today's strain target", "Aim for %@ today, based on your recovery.", "12.5–15.5"),
+                card("green-twice", "Back-to-back green", "Two green days in a row. Your body is handling your load well."), card("vitals-normal", "Your vitals look normal", "Everything measured last night is inside your usual range."),
+                card("charge", "Charge your band before bed", "It's at %@%%. A full charge makes sure tonight's sleep is recorded.", "18"), card("calibrating", "Getting to know you", "Wear the band to sleep tonight. Recovery becomes fully personal after 3 nights.")))
+                com.wateen.app.home.InsightStack(s.copy(insights = listOf(c, card("walk", "Time for a walk", ""), card("x", "", ""))), false, {}, androidx.compose.ui.Modifier)
+            com.wateen.app.home.AllSet(androidx.compose.ui.Modifier.fillMaxWidth().height(100.dp))
+        }
     }
     @Test fun homeCaughtUp() = picture("home-caught-up") { w -> HomeScreen(homeState(w), pull = HomePull(3f, androidx.compose.runtime.rememberCoroutineScope(), { null }, caughtUp = "3:43 PM")) }
     @Test fun calendar() = picture("calendar") { w ->

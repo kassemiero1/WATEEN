@@ -73,10 +73,10 @@ class Insights(private val store: BandStore, private val listening: () -> Boolea
     fun past(label: Moment, now: Moment): PastDay? = PastDay.of(store, naps, person(now), label, now, Cal())
 
     /** Today's cards, remembering the one on top as shown. */
-    @Synchronized fun cards(t: Today, now: Moment, arabic: Boolean): List<InsightCard> {
+    @Synchronized fun cards(t: Today, now: Moment, arabic: Boolean, battery: Int? = null, charging: Boolean = false): List<InsightCard> {
         val cal = Cal()
         val before = store.insightMemory
-        val (cards, after) = DailyInsights.stack(InsightContext.of(t, before, now, cal, HijriDate.of(now).isRamadan), before, now, cal) { duration(it, arabic) }
+        val (cards, after) = DailyInsights.stack(InsightContext.of(t, before, now, cal, HijriDate.of(now).isRamadan, person(now).sleepNeed, battery, charging), before, now, cal) { duration(it, arabic) }
         if (after != before) store.insightMemory = after
         return cards
     }

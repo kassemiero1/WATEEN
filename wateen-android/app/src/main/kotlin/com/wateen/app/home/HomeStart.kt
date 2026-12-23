@@ -59,57 +59,6 @@ import kotlinx.coroutines.launch
 private val aiColors = listOf(hex(0xFF5ED9), hex(0xC04BE0), hex(0x8A5CFF))
 val aiBrush = Brush.linearGradient(aiColors)
 
-/** Today's insights stacked, the next ones peeking out below (InsightStack in DailyInsights.swift). The check or a swipe removes the top one. */
-@Composable
-fun InsightStack(cards: List<InsightCard>, refreshing: Boolean, dismiss: (String) -> Unit, modifier: Modifier) {
-    val top = cards.firstOrNull() ?: return
-    val still = LocalStill.current
-    val scope = rememberCoroutineScope()
-    val density = LocalDensity.current.density
-    val touch = LocalHapticFeedback.current
-    val left = if (cards.size > 1) tr("%lld more insights after this one", cards.size - 1) else ""
-    val remove = tr("Dismiss")
-    Column(modifier.fillMaxWidth()) {
-        key(top.id) {
-            val dx = remember { Animatable(0f) }
-            fun fly(way: Int) { scope.launch { if (!still) dx.animateTo(way * 520 * density, tween(200)); dismiss(top.id) } }
-            Box(Modifier.graphicsLayer {
-                translationX = dx.value; rotationZ = if (still) 0f else dx.value / density / 45; transformOrigin = TransformOrigin(0.5f, 1f)
-                alpha = 1 - minOf(0.6f, abs(dx.value) / density / 500)
-            }.draggable(rememberDraggableState { d -> scope.launch { dx.snapTo(dx.value + d) } }, Orientation.Horizontal, onDragStopped = { v ->
-                val far = abs(dx.value) > 100 * density || abs(dx.value + v * 0.25f) > 260 * density
-                if (far) fly(if (dx.value > 0) 1 else -1) else dx.animateTo(0f, spring(0.8f, 400f))
-            }).semantics { customActions = listOf(CustomAccessibilityAction(remove) { fly(1); true }); if (left.isNotEmpty()) contentDescription = left }) {
-                Insight(top, cards.size, refreshing) { touch.performHapticFeedback(HapticFeedbackType.Confirm); fly(1) }
-            }
-        }
-        for (i in 1 until minOf(cards.size, 3))
-            Spacer(Modifier.fillMaxWidth().padding(horizontal = 12.dp * i).height(7.dp).background(cardEdge.now.copy(alpha = if (i == 1) 0.75f else 0.45f), RoundedCornerShape(bottomStart = 12.dp, bottomEnd = 12.dp)))
-    }
-}
-
-private val cardEdge = Tone(0xFFFFFF, 0x2A2E31)
-
-@Composable
-private fun Insight(card: InsightCard, left: Int, refreshing: Boolean, done: () -> Unit) {
-    fun words(w: Words, key: String) = if (card.arg.isEmpty()) w.tr(key) else w.tr(key, card.arg)
-    val w = LocalWords.current
-    Row(Modifier.fillMaxWidth().card(14.dp).padding(16.dp), Arrangement.spacedBy(12.dp)) {
-        Column(Modifier.weight(1f).padding(end = 12.dp), Arrangement.spacedBy(4.dp)) {
-            W(words(w, card.title), 17.0, FontWeight.SemiBold)
-            W(words(w, card.body), 15.0, color = Palette.body)
-        }
-        Column(Modifier.size(38.dp, 58.dp).tap(tr("Mark as read"), onClick = done).background(Palette.text.now.copy(alpha = 0.08f), RoundedCornerShape(8.dp)), Arrangement.spacedBy(6.dp, Alignment.CenterVertically), Alignment.CenterHorizontally) {
-            if (refreshing) Box(Modifier.size(22.dp), Alignment.Center) {
-                WateenMark(13.dp)
-                val c = Palette.text.now
-                Turning { Canvas(Modifier.size(22.dp)) { drawArc(c, -90f, 100f, false, style = Stroke(2.dp.toPx(), cap = StrokeCap.Round)) } }
-            } else Glyph(Icon.CHECK, 18.dp, Palette.text, 2.2.dp)
-            W("$left", 13.0, FontWeight.SemiBold, lines = 1)
-        }
-    }
-}
-
 /** The first days' cards. */
 @Composable
 fun GetStarted(paired: Boolean, actions: HomeActions, modifier: Modifier) = Column(modifier, Arrangement.spacedBy(12.dp)) {

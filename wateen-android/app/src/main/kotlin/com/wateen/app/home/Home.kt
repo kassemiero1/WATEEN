@@ -70,7 +70,9 @@ data class HomeState(
     val stressChart: StressChart? = null, val days: List<WeekDay> = emptyList(),
     /** The day began before midnight and is still going. */
     val overMidnight: Boolean = false,
-    val insights: List<InsightCard> = emptyList(), val getStarted: Boolean = false, val paired: Boolean = false,
+    val insights: List<InsightCard> = emptyList(),
+    /** Hours asleep on the last nights, for the cards' small picture. */
+    val nightHours: List<Double> = emptyList(), val getStarted: Boolean = false, val paired: Boolean = false,
     /** What the pager says: Today, or an earlier day. */
     val dayTitle: String? = null, val canGoBack: Boolean = false,
     /** Set while an earlier day is on show. */
@@ -99,7 +101,7 @@ fun HomeScreen(s: HomeState, scroll: ScrollState = rememberScrollState(), action
         Box(Modifier.padding(top = 26.dp)) { Wordmark(Modifier); Box(Modifier.matchParentSize().wrapContentSize(unbounded = true)) { PullLogo(pull, Modifier) } }
         Rings(s, Modifier.onPlaced { ringsEnd = (it.positionInParent().y + it.size.height).toInt() }.padding(top = 22.dp))
         if (s.past != null) { PastSections(s); return@Column }
-        InsightStack(s.insights, pull.refreshing, actions.dismiss, Modifier.padding(top = 27.dp))
+        InsightStack(s, pull.refreshing, actions.dismiss, Modifier.padding(top = 27.dp))
         Row(Modifier.padding(top = if (s.insights.isEmpty()) 27.dp else 17.dp), Arrangement.spacedBy(12.dp)) {
             HalfCard(tr("Health monitor")) {
                 HealthReading(s)
