@@ -5,6 +5,10 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.unit.dp
@@ -185,4 +189,48 @@ class PicturesTest(private val arabic: Boolean, private val dark: Boolean) {
     @Test @Config(qualifiers = "w402dp-h1100dp-320dpi") fun trendSteps() = trend("trend-steps", TrendMetric.STEPS, true)
     @Test @Config(qualifiers = "w402dp-h2900dp-320dpi") fun zonesLow() = inner("zones-low") { ZoneTrendPage(ZoneKind.LOW) }
     @Test @Config(qualifiers = "w402dp-h2600dp-320dpi") fun zonesStrength() = inner("zones-strength") { ZoneTrendPage(ZoneKind.STRENGTH) }
+
+    /** Every state of the orb: older, younger, on track, locked, before the reveal. */
+    @Test @Config(qualifiers = "w402dp-h1900dp-320dpi") fun ageOrbs() = inner("age-orbs") { Page {
+        fun age(gap: Double) = com.wateen.shared.age.WateenAgeResult(31, 31 + gap, 1.7, emptyList(), 180, 2.0)
+        androidx.compose.foundation.layout.Column {
+            for ((gap, pace) in listOf(1.6 to 3.0, -2.5 to 1.0, 0.1 to 0.2)) com.wateen.app.age.AgeOrb(330.dp, com.wateen.app.age.OrbLook.of(gap), pace) { com.wateen.app.age.AgeWords(age(gap)) }
+            com.wateen.app.age.AgeOrb(330.dp, com.wateen.app.age.OrbLook.locked)
+            com.wateen.app.age.AgeOrb(330.dp, com.wateen.app.age.OrbLook.hidden, 1.5)
+        }
+    } }
+
+    @Test @Config(qualifiers = "w402dp-h3000dp-320dpi") fun stressPage() = inner("stress") { StressPage(Samples.stress) }
+    @Test @Config(qualifiers = "w402dp-h2200dp-320dpi") fun stressNew() = inner("stress-new") { StressPage(object : StressSource by Samples.stress { override val today = null; override val nightsLeft = 3; override val ready = false }) }
+    @Test @Config(qualifiers = "w402dp-h1500dp-320dpi") fun stressTrend() = inner("stress-trend") { StressTrendPage(StressPart.TOTAL, Samples.stress) }
+    @Test fun breathCalm() = inner("breath-calm") { BreathPage(BreathKind.CALM, 72) }
+    @Test fun breathSigh() = inner("breath-sigh") { BreathPage(BreathKind.SIGH, 72) }
+    @Test fun breathEnergise() = inner("breath-energise") { BreathPage(BreathKind.ENERGISE, null) }
+    @Test fun breathDone() = inner("breath-done") { BreathPage(BreathKind.CALM, 66, BreathResult(76, 66, 300.0)) }
+    @Test fun breathLive() = inner("breath-live") { black { BreathLive(BreathKind.CALM, 68, 12.0) {} } }
+    @Test fun breathSafety() = inner("breath-safety") { black { BreathSafety(BreathKind.ENERGISE, {}) {} } }
+    @Composable private fun black(page: @Composable () -> Unit) = CompositionLocalProvider(com.wateen.app.design.LocalDark provides true) { androidx.compose.foundation.layout.Box(androidx.compose.ui.Modifier.fillMaxSize().background(androidx.compose.ui.graphics.Color.Black)) { page() } }
+
+    private val vitals get() = VitalsReading.of(Samples.today, Samples.evening, Samples.cal)
+    @Test @Config(qualifiers = "w402dp-h1300dp-320dpi") fun vitalsPage() = inner("vitals") { VitalsPage(vitals, 72, List(60) { 70 + 6 * kotlin.math.sin(it / 5.0) }) {} }
+    @Test @Config(qualifiers = "w402dp-h1300dp-320dpi") fun vitalsNew() = inner("vitals-new") { VitalsPage(VitalsReading(Vital.Kind.entries.map { Vital.of(it, emptyList(), Samples.evening, Samples.cal) }, 2, Samples.zones), null) {} }
+    @Test @Config(qualifiers = "w402dp-h2100dp-320dpi") fun calibrationPage() = inner("calibration") { CalibrationPage(9) }
+
+    private val connected = BandState(Phase.Connected, savedId = "x", band = com.wateen.shared.band.BandStatus(battery = 71.0, bpm = 72, lastSync = Samples.evening - 300.0))
+    private fun health(name: String, h: com.wateen.shared.age.Healthspan?, open: Boolean, t: Today? = Samples.today, band: BandState = connected) = inner(name) { choices.ageRevealed = open
+        CompositionLocalProvider(com.wateen.app.age.LocalAge provides h, com.wateen.app.home.LocalTab provides com.wateen.app.home.Tab(2)) { HealthTab(t, band, Samples.evening) } }
+    @Test @Config(qualifiers = "w402dp-h2500dp-320dpi") fun healthTab() = health("health", Samples.healthspan(true, 40), true)
+    @Test @Config(qualifiers = "w402dp-h2700dp-320dpi") fun healthNew() = health("health-new", null, false, null, BandState())
+    @Test fun healthReveal() = health("health-reveal", Samples.healthspan(true, 40), false)
+    private fun age(name: String, h: com.wateen.shared.age.Healthspan?, open: Boolean = true) = inner(name) { choices.ageRevealed = open; com.wateen.app.age.AgePage(h) {} }
+    @Test @Config(qualifiers = "w402dp-h4000dp-320dpi") fun agePage() = age("age", Samples.healthspan(true, 40))
+    @Test @Config(qualifiers = "w402dp-h4000dp-320dpi") fun ageLong() = age("age-long", Samples.healthspan(false, 180))
+    @Test fun ageReveal() = age("age-reveal", Samples.healthspan(true, 40), false)
+    @Test fun ageRevealed() = inner("age-revealed") { com.wateen.app.age.AgeReveal(Samples.healthspan(true, 40).age, start = true) {} }
+    @Test @Config(qualifiers = "w402dp-h2900dp-320dpi") fun ageInfo() = inner("age-info") { com.wateen.app.age.AgeInfo {} }
+    @Test fun report() = inner("health-report") {
+        val r by androidx.compose.runtime.produceState<ReportNumbers?>(null) { value = ReportNumbers.of(Samples.today, Samples.trends, Samples.evening) }
+        val w = LocalWords.current
+        androidx.compose.foundation.Canvas(androidx.compose.ui.Modifier.fillMaxSize()) { r?.let { n -> drawContext.canvas.nativeCanvas.let { c -> c.save(); c.scale(size.width / 595, size.width / 595); drawReport(c, RuntimeEnvironment.getApplication(), w, n); c.restore() } } }
+    }
 }

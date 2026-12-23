@@ -16,6 +16,9 @@ class Tone(val light: Color, val dark: Color) {
     fun alpha(a: Float) = Tone(light.copy(alpha = a), dark.copy(alpha = a))
 }
 
+/** The same colour in light and dark. */
+fun always(rgb: Long, alpha: Float = 1f) = Tone(rgb, rgb, alpha, alpha)
+
 fun hex(rgb: Long) = Color(0xFF000000 or rgb)
 
 object Palette {

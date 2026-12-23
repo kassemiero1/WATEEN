@@ -17,6 +17,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.BlurredEdgeTreatment
@@ -78,15 +79,21 @@ private fun Modifier.glass(page: GraphicsLayer, shape: Shape): Modifier {
     }
 }
 
-/** The floating tab pill and the square Coach key. Only Home is built; the others don't open yet. */
+/** The tab showing (0 Today, 1 Nutrition, 2 Health, 3 Lab) and how to change it. */
+class Tab(val now: Int = 0, val pick: (Int) -> Unit = {})
+val LocalTab = staticCompositionLocalOf { Tab() }
+
+/** The floating tab pill and the square Coach key. */
 @Composable
-fun Dock(page: GraphicsLayer, modifier: Modifier) =
+fun Dock(page: GraphicsLayer, modifier: Modifier) {
+    val tab = LocalTab.current
+    val go = com.wateen.app.pages.LocalGo.current
     Row(modifier.fillMaxWidth().aboveNavigation().padding(start = 12.dp, end = 12.dp, bottom = 2.dp), Arrangement.spacedBy(10.dp), Alignment.CenterVertically) {
         Row(Modifier.weight(1f).glass(page, CircleShape).border(1.dp, Palette.separator.now, CircleShape).padding(5.dp)) {
             for ((i, item) in listOf(Icon.HOUSE to "Today", Icon.FORK to "Nutrition", Icon.HEART_BOOK to "Health", Icon.BARS to "Lab").withIndex()) {
-                val on = i == 0
+                val on = i == tab.now
                 val tone = if (on) Palette.text else Palette.text2
-                Column(Modifier.weight(1f).height(50.dp).tap {}.semantics(mergeDescendants = true) { selected = on }, Arrangement.spacedBy(3.dp, Alignment.CenterVertically), Alignment.CenterHorizontally) {
+                Column(Modifier.weight(1f).height(50.dp).tap { tab.pick(i) }.semantics(mergeDescendants = true) { selected = on }, Arrangement.spacedBy(3.dp, Alignment.CenterVertically), Alignment.CenterHorizontally) {
                     Glyph(item.first, 22.dp, tone, if (on) 2.dp else 1.5.dp)
                     W(tr(item.second), 10.0, FontWeight.Medium, tone, lines = 1, shrinkTo = 0.7)
                 }
@@ -95,7 +102,7 @@ fun Dock(page: GraphicsLayer, modifier: Modifier) =
         val name = tr("Coach")
         val dark = LocalDark.current
         LeftToRight {
-            Box(Modifier.size(64.dp).tap {}.semantics { contentDescription = name }, Alignment.Center) {
+            Box(Modifier.size(64.dp).tap { go("coach") }.semantics { contentDescription = name }, Alignment.Center) {
                 val spin = Brush.sweepGradient(listOf(hex(0x8A5CFF), hex(0xC04BE0), hex(0xFF5ED9), Color.White.copy(alpha = if (dark) 0.85f else 0.6f), hex(0x8A5CFF).copy(alpha = 0.15f), hex(0x8A5CFF).copy(alpha = 0.05f), hex(0x8A5CFF)))
                 // The glow: the same light, wider and soft, behind the key.
                 Canvas(Modifier.size(64.dp).blur(5.dp, BlurredEdgeTreatment.Unbounded)) { drawRoundRect(spin, cornerRadius = CornerRadius(22.dp.toPx()), alpha = if (dark) 0.55f else 0.35f, style = Stroke(5.6.dp.toPx())) }
@@ -104,3 +111,4 @@ fun Dock(page: GraphicsLayer, modifier: Modifier) =
             }
         }
     }
+}

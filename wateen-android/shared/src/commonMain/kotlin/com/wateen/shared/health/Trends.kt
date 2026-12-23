@@ -5,6 +5,7 @@ import com.wateen.shared.time.Moment
 
 // Port of TrendData.swift: one value a day for the Trends pages.
 
+@kotlinx.serialization.Serializable
 data class TrendPoint(val day: Moment, val value: Double, val imported: Boolean = false)
 
 enum class TrendMetric(val title: String, val higherIsBetter: Boolean = true) {

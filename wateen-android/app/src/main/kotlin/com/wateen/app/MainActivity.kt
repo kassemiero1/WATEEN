@@ -21,6 +21,9 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.saveable.rememberSaveableStateHolder
+import com.wateen.app.age.LocalAge
+import com.wateen.shared.age.Healthspan
 import androidx.compose.runtime.setValue
 import com.wateen.app.band.BandRadio
 import com.wateen.app.band.BandService
@@ -163,13 +166,25 @@ class MainActivity : ComponentActivity() {
         LaunchedEffect(state.band.lastSync) { wateen.reader.forget() }
         // A workout still being recorded comes back when the app is opened again.
         LaunchedEffect(Unit) { if (wateen.live.started != null) stack.go("live") }
-        CompositionLocalProvider(LocalChoices provides choices, LocalProfile provides profile, LocalActivities provides wateen.activities, LocalPastStrain provides wateen.reader::strainOf) {
-            Paged(stack, { HomeTab(words, state, today, now, openBand) { if (it == "add" || it == "addActivity") adding = true else stack.go(it) } }) { route ->
+        var tab by rememberSaveable { mutableIntStateOf(0) }
+        val tabs = rememberSaveableStateHolder()
+        // Wateen Age is only worked out when something shows it.
+        var age by remember { mutableStateOf<Healthspan?>(null) }
+        var ageChanges by remember { mutableIntStateOf(0) }
+        LaunchedEffect(tab == 2 || stack.pages.any { it == "age" }, today?.at, ageChanges, choices.leanMass, profile) { if (today != null && (tab == 2 || "age" in stack.pages)) age = wateen.reader.healthspan(profile, Moment.now()) }
+        val receiving = state.band.bpm != null || state.band.sync is SyncStatus.Syncing
+        BackHandler(tab != 0 && stack.pages.isEmpty()) { tab = 0 }
+        CompositionLocalProvider(LocalChoices provides choices, LocalProfile provides profile, LocalActivities provides wateen.activities, LocalPastStrain provides wateen.reader::strainOf,
+            LocalAge provides age, LocalReceiving provides receiving, LocalTab provides Tab(tab) { if (it in setOf(0, 2)) tab = it }) {
+            Paged(stack, { tabs.SaveableStateProvider(tab) { when (tab) {
+                2 -> CompositionLocalProvider(LocalGo provides { if (it == "device") openBand() else stack.go(it) }) { HealthTab(today, state, now) }
+                else -> HomeTab(words, state, today, now, openBand) { if (it == "add" || it == "addActivity") adding = true else stack.go(it) }
+            } } }) { route ->
                 val t = today
                 if (t == null) InnerPage("") {}
-                else PageOf(route, wateen.reader, t, now, remember(t, now) { wateen.insights.person(now) }, wateen.live, state.band.bpm, ::askPlace) {
+                else PageOf(route, wateen.reader, t, now, remember(t, now) { wateen.insights.person(now) }, wateen.live, state.band.bpm, ::askPlace, report = { saving.launch { shareReport(this@MainActivity, words, t, wateen.reader.trends(t)) } }, ageAgain = { ageChanges++ }, share = {
                     sleepSummary(t, words)?.let { text -> startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text), null)) }
-                }
+                })
             }
             if (adding) AddActivity({ wateen.activities.manual.change { all -> all + it } }) { adding = false }
         }

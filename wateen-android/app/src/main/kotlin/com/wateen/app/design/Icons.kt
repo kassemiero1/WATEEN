@@ -9,6 +9,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.PathFillType
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.DrawScope
@@ -45,6 +46,7 @@ enum class Icon(val line: String = "", val fill: String = "", val mirrors: Boole
     PENCIL_SOLID(fill = "M3 21.4 L4.3 16.9 L15.9 5.3 L18.9 8.3 L7.3 19.9 Z M17 4.2 L18.3 2.9 Q19.3 2.1 20.3 3 L21.3 4 Q22 4.9 21.2 5.8 L19.9 7.1 Z"),
     SUNSET("M1.6 20.4 H22.4 M6.9 17 A5.1 5.1 0 0 1 17.1 17 M2.6 15.8 H4.3 M19.7 15.8 H21.4 M5.3 9.2 L6.6 10.5 M18.7 9.2 L17.4 10.5 M12 2.2 V8.6 M9.4 6.2 L12 8.8 L14.6 6.2"),
     BULB("M9.6 17.2 C9.6 14.6 7.2 13.7 7.2 10.4 A4.8 4.8 0 0 1 16.8 10.4 C16.8 13.7 14.4 14.6 14.4 17.2 Z M9.8 19.6 H14.2 M10.8 21.8 H13.2 M12 .9 V2.5 M4.9 3.6 L6.1 4.8 M19.1 3.6 L17.9 4.8 M1.8 10.6 H3.6 M20.4 10.6 H22.2"),
+    WAVE("M2.4 11 V13 M4.8 9 V15 M7.2 6 V18 M9.6 9.4 V14.6 M12 2.4 V21.6 M14.4 7 V17 M16.8 4.6 V19.4 M19.2 9 V15 M21.6 11 V13"),
     PULSE("M1.6 12.6 H5.6 L7.6 8.6 L10.2 21 L13.4 2.6 L16 16.6 L17.6 12.6 H22.4"),
     HEART_LINE("M12 20.6 C6.2 16.4 2.2 13 2.2 8.8 C2.2 5.7 4.5 3.6 7.2 3.6 C9.2 3.6 11 4.6 12 6.4 C13 4.6 14.8 3.6 16.8 3.6 C19.5 3.6 21.8 5.7 21.8 8.8 C21.8 13 17.8 16.4 12 20.6 Z"),
     STEPS(fill = "M6.6 1.8 C9 1.8 10.4 4.4 10.4 7.4 C10.4 9.6 9.6 11 9.2 12.8 L4.6 13.2 C4 11.2 2.6 9.6 2.6 6.8 C2.6 4 4.2 1.8 6.6 1.8 Z M4.9 14.7 L9 14.3 C9.4 16.4 8.8 18 7.2 18.2 C5.6 18.3 4.9 16.8 4.9 14.7 Z " +
@@ -167,8 +169,25 @@ enum class Icon(val line: String = "", val fill: String = "", val mirrors: Boole
     SHARE("M8 9 H6.6 Q4.8 9 4.8 10.8 V19.4 Q4.8 21.2 6.6 21.2 H17.4 Q19.2 21.2 19.2 19.4 V10.8 Q19.2 9 17.4 9 H16 M12 14.6 V2.6 M8 6.4 L12 2.4 L16 6.4"),
     OPEN_OUT("M6 3.4 H18 Q20.6 3.4 20.6 6 V18 Q20.6 20.6 18 20.6 H6 Q3.4 20.6 3.4 18 V6 Q3.4 3.4 6 3.4 Z M8.6 15.4 L15.4 8.6 M10 8.4 H15.6 V14", mirrors = true),
     ARROW_OUT("M5 19 L19 5 M8.4 5 H19 V15.6", mirrors = true),
+    ZOOM("M10.6 3.2 A7.4 7.4 0 1 1 10.59 3.2 Z M16 16 L21.4 21.4 M10.6 7.6 V13.6 M7.6 10.6 H13.6"),
+    GEAR("M12 8.4 A3.6 3.6 0 1 1 11.99 8.4 Z M10.4 2.4 H13.6 L14.2 5.2 L16.3 6.4 L19 5.5 L20.6 8.3 L18.5 10.3 V13.7 L20.6 15.7 L19 18.5 L16.3 17.6 L14.2 18.8 L13.6 21.6 H10.4 L9.8 18.8 L7.7 17.6 L5 18.5 L3.4 15.7 L5.5 13.7 V10.3 L3.4 8.3 L5 5.5 L7.7 6.4 L9.8 5.2 Z"),
+    HEART_DOWN("M12 20.6 C6.2 16.4 2.2 13 2.2 8.8 C2.2 5.7 4.5 3.6 7.2 3.6 C9.2 3.6 11 4.6 12 6.4 C13 4.6 14.8 3.6 16.8 3.6 C19.5 3.6 21.8 5.7 21.8 8.8 C21.8 13 17.8 16.4 12 20.6 Z M12 9 V15.6 M9.4 13.2 L12 15.8 L14.6 13.2"),
+    OXYGEN("M9.4 6.4 C12.4 10.4 14.8 13.2 14.8 16.4 A5.4 5.4 0 0 1 4 16.4 C4 13.2 6.4 10.4 9.4 6.4 Z M19 4 A2.9 2.9 0 1 1 18.99 4 Z M15.2 2 A1.7 1.7 0 1 1 15.19 2 Z"),
+    BOLT_HEART(fill = "M12 21 C6 16.8 2 13.4 2 8.9 C2 5.7 4.4 3.4 7.2 3.4 C9.2 3.4 11 4.5 12 6.3 C13 4.5 14.8 3.4 16.8 3.4 C19.6 3.4 22 5.7 22 8.9 C22 13.4 18 16.8 12 21 Z M13.4 7 L8.4 13 H11.4 L10.4 17.4 L15.6 11.2 H12.4 Z"),
+    TURN_BACK("M12 2.8 A9.2 9.2 0 1 1 11.99 2.8 Z M8.4 9.6 A4.4 4.4 0 1 1 7.6 12.4 M8.2 6.8 V9.8 H11.2"),
+    TURN_ON("M12 2.8 A9.2 9.2 0 1 1 11.99 2.8 Z M15.6 9.6 A4.4 4.4 0 1 0 16.4 12.4 M15.8 6.8 V9.8 H12.8"),
+    INFINITY("M12 12 C9.6 8.6 7.8 7.4 5.8 7.4 A4.6 4.6 0 0 0 5.8 16.6 C7.8 16.6 9.6 15.4 12 12 C14.4 8.6 16.2 7.4 18.2 7.4 A4.6 4.6 0 0 1 18.2 16.6 C16.2 16.6 14.4 15.4 12 12 Z"),
+    CLOCK("M12 2.6 A9.4 9.4 0 1 1 11.99 2.6 Z M12 6.8 V12.4 L15.6 14.6"),
+    LOCK(fill = "M6 10.4 H7 V7.6 A5 5 0 0 1 17 7.6 V10.4 H18 Q19.6 10.4 19.6 12 V20.2 Q19.6 21.8 18 21.8 H6 Q4.4 21.8 4.4 20.2 V12 Q4.4 10.4 6 10.4 Z M9 10.4 H15 V7.6 A3 3 0 0 0 9 7.6 Z"),
+    TUBES(fill = "M2.6 2.6 H10.4 V4.4 H9.6 V18.4 A3.1 3.1 0 0 1 3.4 18.4 V4.4 H2.6 Z M4.9 4.4 V8 H6.6 V9.2 H4.9 V11.4 H6.6 V12.6 H4.9 V14.8 H8.1 V4.4 Z M13.6 2.6 H21.4 V4.4 H20.6 V18.4 A3.1 3.1 0 0 1 14.4 18.4 V4.4 H13.6 Z M15.9 4.4 V7 H17.6 V8.2 H15.9 V11 H19.1 V4.4 Z"),
+    CHART("M3.4 3 V20.6 H21.4 M7 15.4 L11 10.6 L14.4 13.2 L20 6"),
+    ALARM("M12 5 A8.2 8.2 0 1 1 11.99 5 Z M12 8.8 V13.4 L15 15.2 M2.6 6.8 L6.4 3.2 M21.4 6.8 L17.6 3.2"),
+    CALENDAR("M5.6 4.6 H18.4 Q21 4.6 21 7.2 V18.4 Q21 21 18.4 21 H5.6 Q3 21 3 18.4 V7.2 Q3 4.6 5.6 4.6 Z M3 9.6 H21 M7.6 2.6 V6 M16.4 2.6 V6"),
     BOOK("M12 6 Q8.4 3.6 3 4.2 V18.6 Q8.4 18 12 20.4 Q15.6 18 21 18.6 V4.2 Q15.6 3.6 12 6 Z M12 6 V20.4"),
 }
+
+/** Their fill has holes. */
+private val holed = setOf(Icon.BOLT_HEART, Icon.LOCK, Icon.TUBES)
 
 @Composable
 fun Glyph(icon: Icon, size: Dp, color: Tone = Palette.text2, weight: Dp = 1.5.dp, modifier: Modifier = Modifier) {
@@ -178,7 +197,7 @@ fun Glyph(icon: Icon, size: Dp, color: Tone = Palette.text2, weight: Dp = 1.5.dp
         val k = this.size.width / 24
         scale(k, k, Offset.Zero) {
             if (icon.line.isNotEmpty()) drawPath(PathParser().parsePathString(icon.line).toPath(), c, style = Stroke(weight.toPx() / k, cap = StrokeCap.Round, join = StrokeJoin.Round))
-            if (icon.fill.isNotEmpty()) drawPath(PathParser().parsePathString(icon.fill).toPath(), c, style = Fill)
+            if (icon.fill.isNotEmpty()) drawPath(PathParser().parsePathString(icon.fill).toPath().also { if (icon in holed) it.fillType = PathFillType.EvenOdd }, c, style = Fill)
         }
     }
 }

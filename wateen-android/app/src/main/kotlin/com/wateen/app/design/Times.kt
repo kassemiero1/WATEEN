@@ -1,6 +1,7 @@
 package com.wateen.app.design
 
 import android.icu.text.DateFormat
+import android.icu.text.RelativeDateTimeFormatter
 import android.icu.text.SimpleDateFormat
 import android.icu.util.GregorianCalendar
 import android.icu.util.ULocale
@@ -54,3 +55,10 @@ fun dayMonthShortYear(m: Moment, arabic: Boolean): String = SimpleDateFormat(if 
 fun month(m: Moment, arabic: Boolean): String = SimpleDateFormat(if (arabic) "MMMM" else "MMM", locale(arabic)).format(Date((m.t * 1000).toLong()))
 /** Wednesday 23 */
 fun weekdayNumber(m: Moment, arabic: Boolean): String = weekday(m, arabic, false) + " " + dayNumber(m)
+/** "5 minutes ago", "yesterday". */
+fun ago(m: Moment, now: Moment, arabic: Boolean): String {
+    val f = RelativeDateTimeFormatter.getInstance(locale(arabic)); val s = maxOf(0.0, now.since(m))
+    val (n, unit) = if (s < 60) return clean(f.format(RelativeDateTimeFormatter.Direction.PLAIN, RelativeDateTimeFormatter.AbsoluteUnit.NOW)) else if (s < 3600) s / 60 to RelativeDateTimeFormatter.RelativeUnit.MINUTES
+    else if (s < 86400) s / 3600 to RelativeDateTimeFormatter.RelativeUnit.HOURS else if (s < 7 * 86400) s / 86400 to RelativeDateTimeFormatter.RelativeUnit.DAYS else return dayMonth(m, arabic)
+    return clean(f.format(kotlin.math.floor(n), RelativeDateTimeFormatter.Direction.LAST, unit))
+}

@@ -70,4 +70,22 @@ object Samples {
     }
     /** One activity's heart rate, by the second kept every 30. */
     val epochs = workouts[1].let { w -> generateSequence(w.start) { it + 30.0 }.takeWhile { it < w.end }.toList().mapIndexed { i, t -> Epoch(t, 118 + 24 * sin(i / 13.0) + 8 * sin(i / 2.0)) } }
+
+    private fun levels(a: Double, b: Double, c: Double) = StressLevels(a, b, c)
+    fun stressDay(from: Moment, to: Moment, phase: Double) = StressDay(generateSequence(from) { it + StressMonitor.STEP }.takeWhile { it < to }.toList().mapIndexed { i, t -> StressPoint(t, if (i % 211 in 60..70) null else (1.25 + 0.9 * sin(i / 90.0 + phase) + 0.35 * sin(i / 11.0)).coerceIn(0.0, 3.0), i % 300 in 100..140) })
+    fun span(back: Int): StressSpan { val from = if (back == 0) evening - 86400.0 else cal.startOfDay(evening, -back); return StressSpan(from, if (back == 0) evening else cal.startOfDay(from, 1), stressDay(from, from + 86400.0, back * 0.7).points, listOf(nights[nights.size - 1 - minOf(back, 29)].let { it.inBed..it.outOfBed }), if (back == 0) workouts.map { it.start..it.end } else emptyList()) }
+    val stress = object : com.wateen.app.pages.StressSource {
+        override val now = evening; override val today = stressDay(day, evening, 0.0); override val nightsLeft = 0; override val ready = true; override val dayStart = nights.last().inBed
+        override suspend fun read(back: Int) = span(back) to (1..7).map { span(back + it) }
+        override suspend fun days(count: Int) = (count - 1 downTo 0).map { span(it) }
+    }
+    val today by lazy { Today.of(store, NapFinder(store), person, evening, cal) }
+
+    /** Half a year of habits, better or worse than the guidelines. */
+    fun healthspan(good: Boolean, days: Int): com.wateen.shared.age.Healthspan {
+        val rows = (0 until days).map { i -> val d = cal.startOfDay(day, -i); val late = if (i < 30) 0.3 else 0.0
+            com.wateen.shared.age.HealthspanDay(d, (if (good) 7.3 else 6.7) + 0.5 * sin(i * 1.3) - late, d + (0.2 + (if (good) 0.4 else 0.9) * sin(i * 2.1)) * 3600, d + (7.4 + 0.6 * cos(i * 1.7)) * 3600, null, (if (good) 57.0 else 60.0) + 3 * sin(i * 0.9),
+                (if (good) 9400.0 else 6600.0) + 1800 * sin(i * 1.1), if (good) 22.0 + 9 * sin(i.toDouble()) else 15.0 + 9 * sin(i.toDouble()), if (good) 7.0 else 2.0, if (i % 4 == 0) (if (good) 50.0 else 8.0) else 0.0, 171.0) }
+        return com.wateen.shared.age.Healthspan.of(rows, com.wateen.shared.age.HealthspanProfile(31, com.wateen.shared.age.Sex.MALE, 176.0, 76.0), evening, emptyList(), cal)
+    }
 }

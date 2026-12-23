@@ -67,7 +67,7 @@ data class WeekDay(val name: String, val number: String, val strain: Double?, va
 
 @Composable
 private fun ChartCard(title: String, trailing: @Composable () -> Unit, content: @Composable () -> Unit) =
-    Column(Modifier.fillMaxWidth().tap {}.card().padding(14.dp), Arrangement.spacedBy(10.dp)) {
+    Column(Modifier.fillMaxWidth().card().padding(14.dp), Arrangement.spacedBy(10.dp)) {
         Row(Modifier.fillMaxWidth(), Arrangement.SpaceBetween, Alignment.CenterVertically) { Caps(title, 12.0, spread = 0.12, lines = 1); trailing() }
         content()
     }

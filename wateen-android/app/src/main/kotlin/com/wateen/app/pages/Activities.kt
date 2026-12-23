@@ -48,6 +48,8 @@ class Activities(folder: File, key: () -> SecretKey, log: (String) -> Unit, fail
     val manual = Kept(File(folder, "activities.sealed"), ManualActivity.serializer(), key, log, failed)
     val names = Kept(File(folder, "activity-names.sealed"), ActivityName.serializer(), key, log, failed)
     val log = Kept(File(folder, "activity-log.sealed"), LoggedActivity.serializer(), key, log)
+    /** VO2 max results you typed in. */
+    val vo2Tests = Kept(File(folder, "vo2-tests.sealed"), com.wateen.shared.age.VO2Reference.serializer(), key, log, failed)
 
     private fun minute(m: Moment) = (m.t / 60).toLong()
     fun nameOf(w: DetectedWorkout) = names.all.firstOrNull { it.minute == minute(w.start) }

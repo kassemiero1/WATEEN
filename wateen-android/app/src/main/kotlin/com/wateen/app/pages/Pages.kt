@@ -25,7 +25,8 @@ class Stack(start: List<String> = emptyList()) {
     /** "" goes back; "=" closes this page on the way to another. */
     fun go(to: String) { if (to == "" || to == "=") pages = pages.dropLast(1) else if (known(to) && pages.lastOrNull() != to) pages = pages + to }
     companion object {
-        private val words = setOf("sleep", "recovery", "strain", "activity", "workout", "live", "zones", "trend", "heartZones", "guide", "articles", "sleepGoal")
+        private val words = setOf("sleep", "recovery", "strain", "activity", "workout", "live", "zones", "trend", "heartZones", "guide", "articles", "sleepGoal",
+            "stress", "stressTrend", "breath", "vitals", "calibration", "trends", "age")
         fun known(page: String) = page.substringBefore('/') in words
         val saver = listSaver<Stack, String>({ it.pages }, { Stack(it) })
     }
@@ -65,7 +66,7 @@ fun Paged(stack: Stack, home: @Composable () -> Unit, page: @Composable (String)
 
 /** One of the pages in [Stack], from the band's data. */
 @Composable
-fun PageOf(route: String, read: Reader, t: Today, now: Moment, person: Person, live: LiveWorkout, beat: Int?, askPlace: ((Boolean) -> Unit) -> Unit, share: ((SleepReading) -> Unit)?) {
+fun PageOf(route: String, read: Reader, t: Today, now: Moment, person: Person, live: LiveWorkout, beat: Int?, askPlace: ((Boolean) -> Unit) -> Unit, share: ((SleepReading) -> Unit)?, report: () -> Unit = {}, ageAgain: () -> Unit = {}) {
     val word = route.substringBefore('/'); val about = route.substringAfter('/', "")
     val day = about.toDoubleOrNull()?.let(::Moment)
     val mine = LocalActivities.current
@@ -86,6 +87,13 @@ fun PageOf(route: String, read: Reader, t: Today, now: Moment, person: Person, l
             "guide" -> when (about) { "sleep" -> SleepGuide(); "recovery" -> RecoveryGuide(); "strain" -> StrainGuide(); else -> TogetherGuide(t.recovery?.score, t.strain?.strain, t.days.filter { it.day >= now - 30 * 86400.0 }) }
             "articles" -> Articles()
             "sleepGoal" -> SleepGoalPage()
+            "stress" -> StressPage(remember(t) { read.stress(t) })
+            "stressTrend" -> StressTrendPage(StressPart.entries.firstOrNull { it.name == about } ?: StressPart.TOTAL, remember(t) { read.stress(t) })
+            "breath" -> BreathPage(BreathKind.entries.firstOrNull { it.name == about } ?: BreathKind.CALM, beat)
+            "vitals" -> VitalsPage(remember(t) { VitalsReading.of(t, now, com.wateen.shared.time.Cal()) }, beat, report = report)
+            "calibration" -> CalibrationPage(t.nights.calibrating())
+            "trends" -> TrendPage(TrendMetric.RECOVERY)
+            "age" -> com.wateen.app.age.AgePage(com.wateen.app.age.LocalAge.current, ageAgain)
         }
     }
 }

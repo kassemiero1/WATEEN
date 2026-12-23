@@ -1,5 +1,6 @@
 package com.wateen.app.band
 
+import com.wateen.shared.age.ZoneSpan
 import com.wateen.shared.band.BandRecord
 import com.wateen.shared.band.BandVault
 import com.wateen.shared.band.Channel
@@ -8,6 +9,7 @@ import com.wateen.shared.health.DayStore
 import com.wateen.shared.health.DaySummary
 import com.wateen.shared.health.InsightMemory
 import com.wateen.shared.health.SleepNight
+import com.wateen.shared.health.TrendPoint
 import com.wateen.shared.health.Upsert
 import com.wateen.shared.health.ZoneDay
 import com.wateen.shared.time.Cal
@@ -78,6 +80,14 @@ class BandStore(private val folder: File, private val log: (String) -> Unit = {}
     override fun save(night: SleepNight, cal: Cal) = nights.change { all -> Upsert.night(all, night, cal)?.let { archive(it, 200, oldNights) { a, b -> a.inBed < b.outOfBed && b.inBed < a.outOfBed } } }
     override fun save(day: DaySummary, cal: Cal) = days.change { all -> archive(Upsert.day(all, day, cal), 400, oldDays) { a, b -> cal.sameDay(a.day, b.day) } }
     override fun save(zones: ZoneDay, cal: Cal) = this.zones.change { Upsert.zones(it, zones, cal) }
+    private val zoneSpans = list("zone-spans", ZoneSpan.serializer())
+    private val vo2 = list("vo2", TrendPoint.serializer())
+    /** Each finished day's zone minutes for Wateen Age; working them out again takes long. */
+    fun spans() = zoneSpans.read()
+    fun keepSpans(new: List<ZoneSpan>, from: Moment) { zoneSpans.change { all -> (all.filter { a -> a.day >= from && new.none { it.day == a.day } } + new).sortedBy { it.day.t } } }
+    /** One VO2 max estimate a day, for its trend. */
+    fun vo2Days() = vo2.read()
+    fun keepVo2(p: TrendPoint) { vo2.change { all -> (all.filter { it.day != p.day } + p).sortedBy { it.day.t }.takeLast(400) } }
     private val insights = list("insights", InsightMemory.serializer())
     /** Which insight cards were shown and removed. Sealed too: a card's name says something about a day. */
     var insightMemory: InsightMemory
@@ -126,6 +136,6 @@ class BandStore(private val folder: File, private val log: (String) -> Unit = {}
             raw = java.io.ByteArrayOutputStream()
             folder.listFiles().orEmpty().filter { it.name.endsWith(".sealed") || it.name.endsWith(".tmp") }.forEach { it.delete() }
         }
-        listOf(nights, oldNights, days, oldDays, zones, highest, insights).forEach { it.forget() }
+        listOf(nights, oldNights, days, oldDays, zones, highest, insights, zoneSpans, vo2).forEach { it.forget() }
     }
 }

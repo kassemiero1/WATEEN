@@ -76,6 +76,7 @@ fun BoxWithConstraintsScope.Scrub(points: List<Pair<Dp, Dp>?>, bottom: Dp, top: 
         if (dot != null) { val c = Offset(x.toPx(), y.toPx()); drawCircle(ground, 6.5.dp.toPx(), c); drawCircle(dot, 4.5.dp.toPx(), c) }
     }
     val r = reading(i)
+    if (r.value == null && r.detail == null) return
     val wide = maxWidth
     Box(Modifier.layout { m, _ ->
         val p = m.measure(androidx.compose.ui.unit.Constraints())

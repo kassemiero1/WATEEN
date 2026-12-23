@@ -29,6 +29,15 @@ class Choices(private val prefs: SharedPreferences) {
 
     var strainTargetOn by Live("strain.targetOn", true)
     var ownStrainGoal by Live("strain.ownGoal", 0.0)
+    var breathSessions by Live("achievements.breathSessions", 0)
+    var howHidden by Live("stress.howItWorksHidden", false)
+    /** You've opened your first Wateen Age. */
+    var ageRevealed by Live("wateenAge.revealed", false)
+    var ageSettlingHidden by Live("wateenAge.settlingHidden", false)
+    var ageHidden by Live("hide.wateenAge", false)
+    /** The share of your weight that isn't fat; 0 is not set. */
+    var leanMass by Live("profile.leanMassPct", 0.0)
+
     /** Your own max heart rate; 0 is automatic. */
     var maxHR by Live("hr.maxUser", 0.0)
     private var manualZones by Live("hr.manualZones", "")

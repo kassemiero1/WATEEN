@@ -3,6 +3,8 @@ package com.wateen.app.pages
 import com.wateen.app.band.BandStore
 import com.wateen.app.home.Insights
 import com.wateen.app.settings.Choices
+import com.wateen.app.settings.Profile
+import com.wateen.shared.age.*
 import com.wateen.shared.health.*
 import com.wateen.shared.time.Cal
 import com.wateen.shared.time.Moment
@@ -20,7 +22,8 @@ class Reader(private val store: BandStore, private val insights: Insights, priva
     @Volatile private var lastPast: PastDay? = null
     /** Finished days' zones and workouts; [forget] when the band has sent more. */
     private val days = ConcurrentHashMap<List<Any?>, StrainDay>()
-    fun forget() { days.clear(); lastPast = null }
+    private val stressDays = ConcurrentHashMap<List<Any?>, StressSpan>()
+    fun forget() { days.clear(); stressDays.clear(); lastPast = null }
 
     private fun noon(label: Moment) = label + 12 * 3600.0
     private val need get() = choices.sleepNeed
@@ -109,10 +112,54 @@ class Reader(private val store: BandStore, private val insights: Insights, priva
 
     fun trends(t: Today): TrendSource = object : TrendSource {
         override val now = Moment.now(); override val baseline = t.baseline; override val zones = t.zones
-        override suspend fun series(m: TrendMetric, days: Int, end: Moment) = withContext(Dispatchers.Default) { Trends.series(m, store, need, days, end, Cal()) }
+        override suspend fun series(m: TrendMetric, days: Int, end: Moment) = withContext(Dispatchers.Default) {
+            val cal = Cal()
+            if (m == TrendMetric.VO2) store.vo2Days().filter { it.day >= cal.startOfDay(end, -(days - 1)) && it.day <= end } else Trends.series(m, store, need, days, end, cal)
+        }
         override suspend fun strainDays(count: Int, after: Moment) = withContext(Dispatchers.Default) {
             val cal = Cal()
             before(t, count, after).map { d -> if (cal.sameDay(d.day, now)) StrainDay(d.day, t.strain?.zoneMinutes, t.workouts) else d }
         }
+    }
+
+    fun stress(t: Today): StressSource = object : StressSource {
+        private val person = insights.person(t.at); private val rest = t.baseline.effortRestingHR ?: t.effortRest
+        private val logged = activities.manual.all.filter { it.minutes > 0 }.map { it.start..(it.start + it.minutes * 60) }
+        override val now = Moment.now(); override val today = t.stress; override val nightsLeft = t.nightsLeft
+        override val ready = t.baseline.lnRMSSD != null; override val dayStart = t.day.start
+        /** Finished days don't change until the band sends more. */
+        private fun span(from: Moment, to: Moment): StressSpan {
+            fun load() = StressSpan.load(from, to, store, rest, t.baseline.lnRMSSD!!.mean, person, t.zones, logged)
+            return if (to >= now) load() else stressDays.getOrPut(listOf(from, to, rest, t.baseline.lnRMSSD!!.mean, logged.size, t.zones.lowerBounds)) { load() }
+        }
+        override suspend fun read(back: Int) = withContext(Dispatchers.Default) {
+            val cal = Cal(); val day = cal.startOfDay(now, -back)
+            // Today: the last 24 hours. An earlier day: that calendar day.
+            val main = if (back == 0) StressSpan.load(now - 86400.0, now, store, rest, t.baseline.lnRMSSD!!.mean, person, t.zones, logged) else span(day, cal.startOfDay(day, 1))
+            main to StressSpan.days(7, cal.startOfDay(day, -1), now, cal, ::span)
+        }
+        override suspend fun days(count: Int) = withContext(Dispatchers.Default) { StressSpan.days(count, now, now, Cal(), ::span) }
+    }
+
+    /** Wateen Age and what it is made of. Slow the first time: it reads half a year of heart rate, then keeps each finished day. */
+    suspend fun healthspan(profile: Profile, now: Moment): Healthspan = withContext(Dispatchers.Default) {
+        val cal = Cal(); val today = cal.startOfDay(now); val from = cal.startOfDay(now, -Healthspan.DAYS)
+        val person = insights.person(now)
+        val nights = store.nights().filter { it.outOfBed >= from }
+        val rest = nights.mapNotNull { n -> n.effortRestHR?.let { cal.startOfDay(n.outOfBed) to it } }.reversed().toMap()
+        val usual = rest.values.sorted().let { it.getOrNull(it.size / 2) } ?: 60.0
+        val kept = store.spans().associateBy { it.day }
+        val fresh = mutableListOf<ZoneSpan>()
+        val spans = (0..Healthspan.DAYS).mapNotNull { i ->
+            val day = cal.startOfDay(from, i)
+            if (day > today) return@mapNotNull null
+            val next = cal.startOfDay(day, 1); val stamp = store.stamp(day, next - 1.0)
+            kept[day]?.takeIf { day < today && it.stamp == stamp } ?: ZoneSpan.of(day, store.records(day, next), person.zones(rest[day] ?: usual, person.highestSeen), stamp)?.also { if (day < today) fresh += it }
+        }
+        if (fresh.isNotEmpty()) store.keepSpans(fresh, from)
+        val manual = activities.manual.all
+        val strength = if (manual.isEmpty()) null else manual.filter { Healthspan.isStrength(it.name) }.groupBy { cal.startOfDay(it.start) }.mapValues { (_, all) -> all.sumOf { it.minutes } }
+        val p = HealthspanProfile(person.age, if (person.female) Sex.FEMALE else Sex.MALE, profile.heightCm, profile.weightKg, choices.leanMass.takeIf { it > 0 })
+        Healthspan.of(Healthspan.days(nights, store.days(), spans, strength, from, cal), p, now, activities.vo2Tests.all, cal).also { h -> h.vo2?.let { store.keepVo2(TrendPoint(today, kotlin.math.round(it.value * 10) / 10)) } }
     }
 }

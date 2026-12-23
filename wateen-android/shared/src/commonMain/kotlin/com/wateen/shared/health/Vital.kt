@@ -25,8 +25,9 @@ data class Vital(
     private val worseIsHigh get() = kind != Kind.HRV
     /** Outside the range on the worse side. */
     val concern: Boolean get() = status == if (worseIsHigh) Status.ABOVE else Status.BELOW
-    val severe: Boolean get() = concern && latest != null && wideLow != null && wideHigh != null &&
-        (if (worseIsHigh) shown(latest) > shown(wideHigh) else shown(latest) < shown(wideLow))
+    /** Outside your average ± 2 SD on the worse side. */
+    val unusual: Boolean get() = latest != null && wideLow != null && wideHigh != null && (if (worseIsHigh) shown(latest) > shown(wideHigh) else shown(latest) < shown(wideLow))
+    val severe: Boolean get() = concern && unusual
     val flag: String? get() = when {
         !concern -> null
         status == Status.ABOVE -> if (severe) "Very elevated" else "High"

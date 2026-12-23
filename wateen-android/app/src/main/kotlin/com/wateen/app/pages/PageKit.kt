@@ -50,16 +50,17 @@ private val fadeTop = Tone(0xEEF0F2, 0x2A3136)
 
 /**
  * A pushed page: its content scrolls under the bar, blurred there, with the title in the middle and back at the start.
- * [bottom] floats over the page's end.
+ * [bottom] floats over the page's end, and [behind] is drawn under everything.
  */
 @Composable
 fun InnerPage(
     title: String, back: (() -> Unit)? = null, scroll: ScrollState = rememberScrollState(), trailing: @Composable RowScope.() -> Unit = {}, closes: Boolean = false,
-    side: Dp = 16.dp, titleView: (@Composable () -> Unit)? = null, bottom: @Composable BoxScope.() -> Unit = {}, content: @Composable ColumnScope.() -> Unit,
+    side: Dp = 16.dp, titleView: (@Composable () -> Unit)? = null, behind: @Composable BoxScope.() -> Unit = {}, blurs: Boolean = true, bottom: @Composable BoxScope.() -> Unit = {}, content: @Composable ColumnScope.() -> Unit,
 ) = Page {
     val go = LocalGo.current
     val leave = back ?: { go("") }
     val layer = rememberGraphicsLayer()
+    behind()
     Box(Modifier.fillMaxSize().seenThrough(layer)) {
         Column(Modifier.fillMaxSize().verticalScroll(scroll)) {
             Spacer(Modifier.belowStatusBar().height(54.dp))
@@ -67,13 +68,33 @@ fun InnerPage(
             Spacer(Modifier.aboveNavigation().height(40.dp))
         }
     }
-    TopBlur(layer, scroll)
+    if (blurs) TopBlur(layer, scroll)
     Box(Modifier.belowStatusBar().fillMaxWidth().height(44.dp).padding(horizontal = 16.dp)) {
         BarButton(if (closes) Icon.CLOSE else Icon.BACK, tr(if (closes) "Close" else "Back"), Modifier.align(Alignment.CenterStart), leave)
         Box(Modifier.align(Alignment.Center).padding(horizontal = 56.dp).semantics { heading() }) { titleView?.invoke() ?: Caps(tr(title), 14.0, lines = 1, shrinkTo = 0.7) }
         Row(Modifier.align(Alignment.CenterEnd).padding(end = 6.dp), Arrangement.spacedBy(24.dp), verticalAlignment = Alignment.CenterVertically, content = trailing)
     }
     bottom()
+}
+
+/** A tab's own page: its title in the bar, the dock at the end. */
+@Composable
+fun TabPage(title: String, behind: @Composable BoxScope.() -> Unit = {}, trailing: @Composable RowScope.() -> Unit = {}, scroll: ScrollState = rememberScrollState(), gap: Dp = 22.dp, content: @Composable ColumnScope.() -> Unit) = Page {
+    val layer = rememberGraphicsLayer()
+    Box(Modifier.fillMaxSize().seenThrough(layer)) {
+        behind()
+        Column(Modifier.fillMaxSize().verticalScroll(scroll)) {
+            Spacer(Modifier.belowStatusBar().height(54.dp))
+            Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp).padding(top = 16.dp), Arrangement.spacedBy(gap), content = content)
+            Spacer(Modifier.aboveNavigation().height(com.wateen.app.home.dockHeight + 40.dp))
+        }
+    }
+    TopBlur(layer, scroll)
+    Box(Modifier.belowStatusBar().fillMaxWidth().height(44.dp).padding(horizontal = 16.dp)) {
+        Box(Modifier.align(Alignment.Center).padding(horizontal = 56.dp).semantics { heading() }) { Caps(tr(title), 15.0, lines = 1, shrinkTo = 0.7) }
+        Row(Modifier.align(Alignment.CenterEnd), verticalAlignment = Alignment.CenterVertically, content = trailing)
+    }
+    com.wateen.app.home.Dock(layer, Modifier.align(Alignment.BottomCenter))
 }
 
 /** What scrolls under the bar shows blurred and pale, clear again just below it. */
