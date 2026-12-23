@@ -151,3 +151,23 @@ fun DaySheet(title: String, at: Moment, change: (Moment) -> Unit, close: () -> U
         } }
     }
 } }
+
+private val listGround = Tone(0xF2F2F7, 0x000000)
+
+/** A pushed page of rounded groups, like the iPhone's lists. */
+@Composable
+fun GroupPage(title: String, content: @Composable ColumnScope.() -> Unit) = InnerPage(title, titleView = { W(tr(title), 17.0, FontWeight.SemiBold, lines = 1, shrinkTo = 0.7) }, behind = { Box(Modifier.fillMaxSize().background(listGround.now)) }) {
+    Column(Modifier.padding(top = 22.dp), Arrangement.spacedBy(28.dp), content = content)
+}
+
+/** A value at the row's end; tapping it opens the choices. */
+@Composable
+fun <T> FormPick(title: String, picked: T, options: List<Pair<T, String>>, pick: (T) -> Unit) = FormRow {
+    var open by remember { mutableStateOf(false) }
+    W(tr(title), 17.0)
+    Row(Modifier.weight(1f).tap(tr(title)) { open = true }, Arrangement.spacedBy(4.dp, Alignment.End), Alignment.CenterVertically) {
+        W(tr(options.firstOrNull { it.first == picked }?.second ?: ""), 17.0, color = Palette.brand, modifier = Modifier.weight(1f, fill = false), align = TextAlign.End, lines = 2)
+        Glyph(Icon.UP_DOWN, 14.dp, Palette.brand, 1.9.dp)
+        if (open) DropMenu({ open = false }, options.map { (v, name) -> Line(tr(name), on = v == picked) { pick(v) } })
+    }
+}

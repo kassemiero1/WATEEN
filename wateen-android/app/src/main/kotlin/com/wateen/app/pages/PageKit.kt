@@ -80,13 +80,13 @@ fun InnerPage(
 
 /** A tab's own page: its title in the bar, the dock at the end. */
 @Composable
-fun TabPage(title: String, behind: @Composable BoxScope.() -> Unit = {}, trailing: @Composable RowScope.() -> Unit = {}, scroll: ScrollState = rememberScrollState(), gap: Dp = 22.dp, content: @Composable ColumnScope.() -> Unit) = Page {
+fun TabPage(title: String, behind: @Composable BoxScope.() -> Unit = {}, trailing: @Composable RowScope.() -> Unit = {}, scroll: ScrollState = rememberScrollState(), gap: Dp = 22.dp, side: Dp = 16.dp, top: Dp = 16.dp, content: @Composable ColumnScope.() -> Unit) = Page {
     val layer = rememberGraphicsLayer()
     Box(Modifier.fillMaxSize().seenThrough(layer)) {
         behind()
         Column(Modifier.fillMaxSize().verticalScroll(scroll)) {
             Spacer(Modifier.belowStatusBar().height(54.dp))
-            Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp).padding(top = 16.dp), Arrangement.spacedBy(gap), content = content)
+            Column(Modifier.fillMaxWidth().padding(horizontal = side).padding(top = top), Arrangement.spacedBy(gap), content = content)
             Spacer(Modifier.aboveNavigation().height(com.wateen.app.home.dockHeight + 40.dp))
         }
     }

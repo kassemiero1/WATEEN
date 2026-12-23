@@ -79,7 +79,7 @@ import java.util.Locale
  * First-run setup (OnboardingView.swift). The iPhone's pages for Apple Health and a WHOOP export
  * come back in their places when Android can do those things.
  */
-enum class SetupStep { WELCOME, SEX, FEATURES, BODY, GOALS, AI, BAND, DONE }
+enum class SetupStep { WELCOME, SEX, FEATURES, BODY, GOALS, AI, BAND, WHOOP, DONE }
 
 class SetupActions(
     /** Every edit; [SetupActions.keep] saves. */
@@ -132,6 +132,7 @@ fun Setup(profile: Profile, band: BandState, act: SetupActions, start: SetupStep
                 SetupStep.GOALS -> Goals(profile, act.change)
                 SetupStep.AI -> YourAI()
                 SetupStep.BAND -> BandPage(clip, band, at == step && clip == page, act, { help = it }, { act.pair(it); go(1) })
+                SetupStep.WHOOP -> FromWhoop()
                 SetupStep.DONE -> Done()
             }
         }
@@ -150,6 +151,21 @@ private fun YourAI() = SetupPage("Your AI", "Optional. Connect your own Claude, 
     val ai = com.wateen.app.ai.LocalAI.current; var provider by remember { mutableStateOf(ai.provider) }
     Box(Modifier.border(1.5.dp, com.wateen.app.home.aiBrush, RoundedCornerShape(12.dp))) { SetupCard { com.wateen.app.ai.AIConnect(setup = true) { provider = it } } }
     SetupNote(com.wateen.app.ai.aiPrivacy(provider))
+}
+
+/** Your WHOOP history, so Recovery has a baseline from day one. */
+@Composable
+private fun FromWhoop() = SetupPage("Coming from Whoop?", "Optional. Import your Whoop history so recovery has a baseline from day one. You can do this later in Settings.") {
+    val r = com.wateen.app.lab.LocalLab.current.imported; val doing = com.wateen.app.lab.rememberWhoopImport()
+    SetupCard {
+        if (r == null) com.wateen.app.lab.ImportSteps() else Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
+            Row { Caps(tr("Whoop data imported"), 12.0, modifier = Modifier.weight(1f)); Glyph(Icon.CHECK, 14.dp, Palette.recoveryHigh, 2.4.dp) }
+            Row { for ((n, title) in listOf(r.days.size to "Days", r.nights.size to "Nights", r.workouts.size to "Workouts")) Column(Modifier.weight(1f).semantics(mergeDescendants = true) {}, Arrangement.spacedBy(2.dp)) { W("$n", 34.0, FontWeight.Bold, face = Face.NUMBER, lines = 1); W(tr(title), 13.0, color = Palette.text2) } }
+            W(tr(com.wateen.app.lab.baselineNote(r)), 13.0, color = Palette.text2)
+        }
+    }
+    SetupButton(com.wateen.app.lab.importWord(doing.busy, r != null), Modifier.fillMaxWidth(), filled = false, enabled = !doing.busy, height = 46.dp, onClick = doing.choose)
+    doing.error?.let { com.wateen.app.lab.ImportError(it) }
 }
 
 // Welcome

@@ -320,7 +320,7 @@ class PicturesTest(private val arabic: Boolean, private val dark: Boolean) {
             put("meal", 420.0, 5.0, "Omelette", 28.0, 30.0, 18.0); put("caffeine", 95.0, 4.5, "Coffee"); put("water", 500.0, 4.0, "Water"); put("meal", 650.0, 2.0, "Chicken kabsa", 38.0, 80.0, 19.0); put("caffeine", 125.0, 1.0, "Caffeine"); put("water", 750.0, 0.5, "Water")
             food.foods.change { it + com.wateen.shared.intake.SavedFood(com.wateen.shared.intake.FoodItem("Greek yogurt", null, "100 g", 97.0, 9.0, 4.0, 5.0, "6281", "Almarai"), now, 1) }
         }
-        CompositionLocalProvider(LocalProfile provides Profile(name = "Sara", kcalGoal = 2370.0, proteinGoal = 120.0, carbsGoal = 313.0, fatGoal = 71.0), com.wateen.app.food.LocalFood provides food, com.wateen.app.ai.LocalAI provides ai, com.wateen.app.journal.LocalJournal provides journal, com.wateen.app.strength.LocalStrength provides lifting, com.wateen.app.labs.LocalLabs provides labs, com.wateen.app.cycle.LocalCycle provides cycle, LocalTab provides Tab(1)) { page() }
+        CompositionLocalProvider(LocalProfile provides Profile(name = "Sara", kcalGoal = 2370.0, proteinGoal = 120.0, carbsGoal = 313.0, fatGoal = 71.0), com.wateen.app.food.LocalFood provides food, com.wateen.app.ai.LocalAI provides ai, com.wateen.app.journal.LocalJournal provides journal, com.wateen.app.strength.LocalStrength provides lifting, com.wateen.app.labs.LocalLabs provides labs, com.wateen.app.lab.LocalLab provides room, com.wateen.app.cycle.LocalCycle provides cycle, LocalTab provides Tab(1)) { page() }
     }
     @Test @Config(qualifiers = "w402dp-h1500dp-320dpi") fun nutrition() = fed("nutrition", true) { com.wateen.app.food.NutritionPage(Samples.now) }
     @Test fun nutritionNew() = fed("nutrition-new") { com.wateen.app.food.NutritionPage(Samples.now) }
@@ -443,4 +443,33 @@ class PicturesTest(private val arabic: Boolean, private val dark: Boolean) {
     @Test fun aiConnected() = told("ai-connected") { com.wateen.app.ai.AISettingsPage() }
     @Test fun aiModels() = told("ai-models") { com.wateen.app.ai.ModelList(listOf(com.wateen.shared.ai.AIModelInfo("google/gemini-2.5-flash:free", "Gemini 2.5 Flash", true, true), com.wateen.shared.ai.AIModelInfo("acme/vision-7b:free", "Acme Vision 7B", true, true), com.wateen.shared.ai.AIModelInfo("x/paid", "Paid", false, true)), null, {}) {} }
     @Test fun setupAI() = told("setup-6", false) { com.wateen.app.setup.Setup(Profile("Sara", "woman"), BandState(), com.wateen.app.setup.SetupActions(), com.wateen.app.setup.SetupStep.AI) }
+
+    // The Lab (LabView, PatternViews, ScoreboardView, ComparisonView, WhoopImportView).
+    private val room by lazy {
+        fun folder() = java.nio.file.Files.createTempDirectory("lab").toFile()
+        com.wateen.app.lab.Lab(BandStore(folder(), { error(it) }, "1", aes), Kept(java.io.File(folder(), "x.sealed"), Experiment.serializer(), aes, { error(it) }))
+    }
+    private fun ago(d: Int) = Samples.cal.startOfDay(Samples.day, -d)
+    private fun export() = com.wateen.shared.imports.WhoopImport((0 until 45).map { i -> com.wateen.shared.imports.WhoopDay(ago(i) - 3600.0, recovery = 60.0, hrv = 60.0, restingHR = 55.0, strain = 10.0, sleepOnset = ago(i) + 1800.0, wakeOnset = ago(i) + 27000.0, asleepMin = 400.0) }, emptyList(), 0)
+    private fun boards(): List<com.wateen.shared.bakeoff.MetricBoard> {
+        fun v(id: String, name: String, miss: Double, bias: Double) = com.wateen.shared.bakeoff.VersionScore(com.wateen.shared.bakeoff.MethodInfo(id, name, "1", "The mean of 5-minute windows over the whole night."), 12, miss, bias, null, 0.4, 4, miss + 0.6)
+        return listOf(com.wateen.shared.bakeoff.BakeoffMetric.hrv, com.wateen.shared.bakeoff.BakeoffMetric.restingHR).map { m -> com.wateen.shared.bakeoff.MetricBoard(m, listOf(v("a", "Wateen", 3.2, 0.4), v("b", "Last deep sleep mean", 2.1, -1.2), v("c", "NOOP session mean", 4.4, 2.0), v("d", "Whole night, median", 5.0, 3.0)),
+            (15 downTo 0).map { i -> val r = 55 + 9 * kotlin.math.sin(i * 1.1); com.wateen.shared.bakeoff.NightValues(ago(i), null, r, mapOf("a" to r + 3, "b" to r - 2, "c" to r + 4 * kotlin.math.cos(i * 1.0), "d" to r + 5)) }) }
+    }
+    private fun labTab(name: String, tab: Int, set: () -> Unit = {}) = fed(name) { androidx.compose.runtime.remember { choices.turn(com.wateen.app.intro.IntroSet.LB.seen, true); set() }
+        CompositionLocalProvider(LocalTab provides Tab(3)) { com.wateen.app.lab.LabPage(com.wateen.app.lab.LabNumbers(Samples.nights, Samples.baseline, Samples.days.mapNotNull { it.recovery?.toDouble() }, "82.4 MB", "Whoop 5.0"), tab) } }
+    @Test fun roomTrends() = labTab("lab-trends", 0)
+    @Test fun roomPatterns() = labTab("lab-patterns", 1) { if (room.experiments.all.isEmpty()) room.experiments.change { listOf(Experiment("e", "Evening walk", Experiment.Metric.RESTING_HR, Moment.now() - 4 * 86400.0)) } }
+    @Test fun roomScores() = labTab("lab-scores", 3) { room.boards = boards() }
+    @Test fun roomData() = labTab("lab-data", 4)
+    @Test fun roomPattern() = fed("lab-pattern") { InnerPage("Behavior insights") { com.wateen.app.lab.PatternsSection(listOf(PatternResult("late-meal-deep", "Late meal", "deep sleep", "min", (0 until 22).map { PatternPoint(ago(it), 70 + 14 * kotlin.math.sin(it * 1.7) - if (it % 3 == 0) 18 else 0, it % 3 == 0) }, 55.0, 71.0, 0.004, 0.86, true))) } }
+    @Test @Config(qualifiers = "w402dp-h1700dp-320dpi") fun roomBoard() = fed("lab-board") { room.boards = boards(); com.wateen.app.lab.BoardPage("hrv") }
+    @Test fun roomCompare() = fed("lab-compare") { fun c(r: Double, h: Double, b: Double, s: Double, t: Double) = com.wateen.shared.imports.CompareValues(r, h, b, s, t)
+        com.wateen.app.lab.ComparePage((0..8).map { com.wateen.shared.imports.CompareRow(ago(it), c(42.0 + 5 * it, 45.0 + it, 54.0 - it % 3, 6.27, 16.0 - it), c(43.0 + 4 * it, 40.0 + it, 57.0 - it % 4, 7.2, 11.4 - it % 5)) }) }
+    @Test fun roomExperiment() = fed("lab-experiment") { com.wateen.app.lab.NewExperiment({}) {} }
+    @Test fun roomShot() = fed("lab-shot") { val t = ago(0) + 1800.0; com.wateen.app.lab.ScreenshotImport({}, listOf(SleepStage.LIGHT, SleepStage.DEEP, SleepStage.REM).mapIndexed { i, s -> com.wateen.shared.bakeoff.StageSegment(s, t + i * 3600.0, t + (i + 1) * 3600.0) }) {} }
+    @Test fun roomImport() = fed("lab-import") { choices.turn(com.wateen.app.intro.IntroSet.IX.seen, true); com.wateen.app.lab.WhoopImportPage() }
+    @Test fun roomImported() = fed("lab-imported") { androidx.compose.runtime.remember { room.take(export()) }; com.wateen.app.lab.WhoopImportPage() }
+    @Test fun roomSetup() = fed("setup-whoop") { Setup(Profile("Sara", "woman"), BandState(), SetupActions(), SetupStep.WHOOP) }
+    @Test fun roomIntegrations() = fed("settings-integrations") { SettingsOf("integrations") }
 }

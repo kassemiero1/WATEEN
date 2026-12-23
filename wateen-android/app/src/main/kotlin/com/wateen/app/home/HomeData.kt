@@ -91,7 +91,8 @@ private fun initial(name: String) = name.ifEmpty { "و" }.let { it.substring(0, 
 /** Home on an earlier day; [p] is null while it loads. */
 fun pastState(p: PastDay?, day: Moment, now: Moment, words: Words, cal: Cal = Cal(), name: String = "", mine: Mine = Mine.none(words), answered: List<Moment> = emptyList()): HomeState =
     HomeState(initial(name), null, 0, null, false, p?.sleepPercent, p?.recovery, p?.strain, p?.recovery?.let(StrainPlanner::target), null, null,
-        p?.let { rows(it.night, it.nap, it.workouts, words, false, mine) }.orEmpty(), week = week(day, words.arabic, cal, answered),
+        // WHOOP's own activities on days the band didn't record.
+        p?.let { rows(it.night, it.nap, it.workouts, words, false, mine) + if (it.measured) emptyList() else it.whoopWorkouts.map { w -> ActivityRow(Icon.MIXED, w.strain?.let(::one) ?: "—", w.name, timeText(w.start, words.arabic), timeText(w.end ?: w.start, words.arabic), Palette.activity, words.tr("From Whoop")) } }.orEmpty(), week = week(day, words.arabic, cal, answered),
         dayTitle = dayTitle(day, words.arabic), past = PastView(p?.measured, bothDates(day, words.arabic)))
 
 /** Home from the band's data. The battery and connection come from the band itself. */

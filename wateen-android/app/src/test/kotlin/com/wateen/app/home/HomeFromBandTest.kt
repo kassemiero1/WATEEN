@@ -150,7 +150,7 @@ class HomeFromBandTest {
             val tuned = store().tuned
             assertTrue("weights ${tuned.tuning}", tuned.tuning.recoveryPoints > 20); assertTrue("need $need", need in 7.0..8.0); assertEquals(8.0, tuned.needBefore!!, 0.0)
             val stamp = tuned.import; insights.compute(at(3, 21.5)); assertEquals("fitted once", stamp, store().tuned.import)
-            val lab = com.wateen.app.lab.Lab(store); val boards = lab.run(insights.person(at(3, 21.0)), at(3, 21.0), cal)
+            val lab = com.wateen.app.lab.Lab(store, com.wateen.app.pages.Kept(java.io.File(java.nio.file.Files.createTempDirectory("x").toFile(), "x.sealed"), com.wateen.shared.health.Experiment.serializer(), { javax.crypto.spec.SecretKeySpec(ByteArray(32), "AES") }, { error(it) })); val boards = lab.run(insights.person(at(3, 21.0)), at(3, 21.0), cal)
             assertTrue(boards.first { it.metric == com.wateen.shared.bakeoff.BakeoffMetric.hrv }.whoopNights >= 3)
             lab.pick(com.wateen.shared.bakeoff.BakeoffMetric.hrv, "hrv.none"); lab.lock(at(3, 22.0)); assertEquals("hrv.none", store().picks.manual[com.wateen.shared.bakeoff.BakeoffMetric.hrv]); assertNotNull(store().picks.locked)
             lab.unlock(); assertNull(store().picks.locked)

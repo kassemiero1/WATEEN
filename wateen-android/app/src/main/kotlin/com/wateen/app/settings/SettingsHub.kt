@@ -57,6 +57,7 @@ fun SettingsOf(page: String) = when (page) {
     "hide" -> HidePage()
     "alerts" -> BandAlertsPage()
     "hormonal" -> HormonalPage()
+    "integrations" -> IntegrationsPage()
     else -> InnerPage("") {}
 }
 
@@ -212,4 +213,12 @@ private fun DataExport() {
             }
         }
     }
+}
+
+/** Where data comes in from. */
+@Composable
+private fun IntegrationsPage() = SettingsPage("Integrations") {
+    val go = LocalGo.current; val lab = com.wateen.app.lab.LocalLab.current
+    SettingsRow("Import from Whoop", Icon.DOWNLOAD, if (lab.imported == null) null else "Imported") { go("whoopImport") }
+    SettingsNote("Moving from the Whoop app? Bring your history over from its data export.")
 }
