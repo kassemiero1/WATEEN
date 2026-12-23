@@ -164,6 +164,19 @@ private struct IntroPage: View {
     private func pace(_ s: IntroCard.Scale) -> Double { if case .pace(let v) = s { v } else { 1.1 } }
 }
 
+/// A card's picture on its own, for small places.
+struct IntroArt: View {
+    let card: IntroCard
+    let colors: (Int, Int)
+    let side: CGFloat
+    var body: some View {
+        switch card.art {
+        case .scene(let id): LiveScene(id: id, colors: colors, running: true).frame(width: side, height: side)
+        case .orb(let look, _): AgeOrb(size: side * 0.9, look: look)
+        }
+    }
+}
+
 /// Plays one scene from the moment its page arrives.
 private struct LiveScene: View {
     let id: String
@@ -292,10 +305,7 @@ struct IntroGallery: View {
                     ForEach(set.cards.indices, id: \.self) { i in
                         let card = set.cards[i]
                         VStack(alignment: .leading, spacing: 4) {
-                            switch card.art {
-                            case .scene(let id): LiveScene(id: id, colors: set.colors, running: true).frame(height: 165)
-                            case .orb(let look, _): AgeOrb(size: 150, look: look).frame(maxWidth: .infinity, minHeight: 165)
-                            }
+                            IntroArt(card: card, colors: set.colors, side: 160).frame(maxWidth: .infinity)
                             Text(tr(card.title)).font(.w(13, .semibold)).foregroundStyle(.white)
                             if let body = card.body { Text(tr(body)).font(.w(11)).foregroundStyle(.white.opacity(0.7)) }
                         }

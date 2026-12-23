@@ -788,7 +788,10 @@ private struct HowCard: View {
     let card: IntroCard
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            ReadMoreArt(name: card.image, width: 240, height: 150)
+            IntroArt(card: card, colors: IntroSet.sm.colors, side: 144)
+                .frame(width: 240, height: 150)
+                .background(LinearGradient(colors: [Color(hex: 0x1F2A30), Color(hex: 0x0F1518)], startPoint: .top, endPoint: .bottom))
+                .accessibilityHidden(true)
             Text(tr(card.title)).homeCaps(12.5).padding(.top, 14).padding(.horizontal, 14)
             if let body = card.body {
                 Text(tr(body)).font(.w(14)).foregroundStyle(.wBody).fixedSize(horizontal: false, vertical: true)

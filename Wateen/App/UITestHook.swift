@@ -109,7 +109,7 @@ struct UITestScreen: View {
         case "stressSettings": StressSettingsSheet()
         case let n where n.hasPrefix("intro-"): IntroView(set: IntroSet(rawValue: String(n.dropFirst(6))) ?? .sm)
         case "introGallery": IntroGallery()
-        case "ageRevealed": AgeRevealView(result: WateenAgeResult(chronological: 30, age: 27.4, range: 3, contributions: [], days: 120, pace: 0.7), shown: true) {}.whoopPage()
+        case "ageRevealed": AgeRevealView(result: WateenAge.score(HealthspanAverages(values: [.sleepHours: 7.9, .sleepRegularity: 88, .steps: 11_000, .zoneLow: 320, .zoneHigh: 40, .restingHR: 50], days: 120), profile: HealthspanSettings.profile), shown: true) {}.whoopPage()
         case "articles": AllArticlesView()
         case "strength": StrengthTrainerView()
         case "strainTarget": StrainTargetView()
