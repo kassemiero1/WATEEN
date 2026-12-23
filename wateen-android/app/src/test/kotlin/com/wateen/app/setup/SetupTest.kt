@@ -36,8 +36,12 @@ class SetupTest {
     private var profile by mutableStateOf(Profile())
     private var band by mutableStateOf(BandState())
 
+    private val lab by lazy {
+        val aes = { javax.crypto.spec.SecretKeySpec(ByteArray(32), "AES") }; val place = java.nio.file.Files.createTempDirectory("lab").toFile()
+        com.wateen.app.lab.Lab(BandStore(place, { error(it) }, "1", aes), com.wateen.app.pages.Kept(File(place, "x.sealed"), com.wateen.shared.health.Experiment.serializer(), aes, { error(it) }))
+    }
     private fun show(step: SetupStep, page: Int = 0, act: SetupActions = SetupActions(change = { profile = it })) =
-        rule.setContent { WateenTheme(Words(false, emptyMap()), false) { Setup(profile, band, act, step, page) } }
+        rule.setContent { WateenTheme(Words(false, emptyMap()), false) { androidx.compose.runtime.CompositionLocalProvider(com.wateen.app.lab.LocalLab provides lab) { Setup(profile, band, act, step, page) } } }
 
     @Test fun showingAPageChangesNothing() {
         profile = Profile("Sara", "woman", 1901, 175.4, 260.0)
@@ -101,7 +105,7 @@ class SetupTest {
         band = BandState(Phase.Scanning, listOf(Found("a", "WHOOP 5AG01", -50), Found("b", "WHOOP 5AG02", -60))); rule.waitForIdle()
         rule.onNodeWithText("WHOOP 5AG02").performClick(); rule.waitForIdle()
         assertEquals("b", paired); assertEquals(1, searches)
-        rule.onNodeWithText("You're set").assertExists()
+        rule.onNodeWithText("Coming from Whoop?").assertExists()
     }
 
     @Test fun aPairedBandIsNotSearchedFor() {
@@ -110,7 +114,7 @@ class SetupTest {
         show(SetupStep.BAND, 4, SetupActions(search = { searches++ })); rule.waitForIdle()
         assertEquals(0, searches)
         rule.onNodeWithText("ALREADY PAIRED").assertExists(); rule.onNodeWithText("PAIR LATER").assertDoesNotExist()
-        rule.onNodeWithText("CONTINUE").performClick(); rule.waitForIdle(); rule.onNodeWithText("You're set").assertExists()
+        rule.onNodeWithText("CONTINUE").performClick(); rule.waitForIdle(); rule.onNodeWithText("Coming from Whoop?").assertExists()
     }
 
     @Test fun helpOpensAndCloses() {

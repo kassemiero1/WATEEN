@@ -67,6 +67,7 @@ class WholeAppTest {
         rule.onNodeWithText("FEMALE").performClick()
         for (title in listOf("Your features", "Body basics", "Daily goals", "Your AI", "Unbox your band")) { rule.onNodeWithText("CONTINUE").performClick(); rule.waitForIdle(); rule.onNodeWithText(title).assertExists() }
         rule.onNodeWithText("PAIR LATER").performClick(); rule.waitForIdle()
+        rule.onNodeWithText("Coming from Whoop?").assertExists(); rule.onNodeWithText("CONTINUE").performClick(); rule.waitForIdle()
         rule.onNodeWithText("You're set").assertExists()
         rule.onNodeWithText("OPEN WATEEN").performClick(); rule.waitForIdle()
         // Home's introduction, once.

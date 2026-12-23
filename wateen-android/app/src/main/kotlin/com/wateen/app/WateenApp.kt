@@ -35,6 +35,17 @@ class WateenApp : Application() {
     var opened = false
     private val folder by lazy { File(filesDir, "band") }
     val log by lazy { ConnectionLog(File(folder, "connection-log.txt")) }
+    val backup by lazy { com.wateen.app.backup.Backup(filesDir, cacheDir, log::add) }
+    /** When the backup that was just put back was made, until Home has said so. */
+    var restored: com.wateen.shared.time.Moment? = null
+    override fun onCreate() {
+        super.onCreate()
+        // A restored backup moves into place before anything else reads or saves.
+        restored = backup.finish { all ->
+            getSharedPreferences("choices", MODE_PRIVATE).edit().also { e -> for ((k, v) in all) when (v) { is Boolean -> e.putBoolean(k, v); is Int -> e.putInt(k, v); is Double -> e.putString(k, v.toString()); is String -> e.putString(k, v) } }.commit()
+        }
+        if (restored != null) { choices.turn("ai.connected", ai.key(ai.provider).isNotEmpty()); waker.schedule() }
+    }
     val memory by lazy { Memory(getSharedPreferences("band", MODE_PRIVATE)) }
     val store by lazy { BandStore(folder, log::add, version = packageManager.getPackageInfo(packageName, 0).let { "${androidx.core.content.pm.PackageInfoCompat.getLongVersionCode(it)} ${it.lastUpdateTime}" }) }
     val profiles by lazy { ProfileStore(File(filesDir, "profile"), log::add) }

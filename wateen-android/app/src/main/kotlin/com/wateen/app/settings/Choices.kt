@@ -25,6 +25,9 @@ import kotlin.reflect.KProperty
  * (SettingsKey, SleepGoals.swift). Pages that read one are drawn again when it changes.
  */
 class Choices(private val prefs: SharedPreferences) {
+    /** Each setting's starting value, which says how it's saved. */
+    val types = HashMap<String, Any>()
+    val saved: Map<String, Any?> get() = prefs.all
     var sleepNeed by Live("sleep.needHours", 8.0)
     /** Minutes after midnight. */
     var usualWake by Live("sleep.usualWakeMinutes", 7 * 60)
@@ -145,6 +148,7 @@ class Choices(private val prefs: SharedPreferences) {
 
     @Suppress("UNCHECKED_CAST")
     private inner class Live<T : Any>(val key: String, val start: T) : ReadWriteProperty<Any?, T> {
+        init { types[key] = start }
         private var now by mutableStateOf(when (start) {
             is Boolean -> prefs.getBoolean(key, start); is Int -> prefs.getInt(key, start); is String -> prefs.getString(key, start) ?: start
             is Double -> prefs.getString(key, null)?.toDoubleOrNull() ?: start; else -> error(key)

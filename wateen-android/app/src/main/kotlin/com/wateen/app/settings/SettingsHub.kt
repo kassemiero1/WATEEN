@@ -34,6 +34,10 @@ class SettingsTools(
     val edit: (Profile) -> Unit = {}, val setupAgain: () -> Unit = {}, val arabic: (Boolean) -> Unit = {}, val arabicDigits: (Boolean) -> Unit = {},
     /** Asks for notifications when a switch that needs them is turned on. */
     val notices: () -> Unit = {}, val icon: (String) -> Unit = {}, val export: suspend () -> List<File> = { emptyList() }, val share: (File) -> Unit = {},
+    /** Makes a backup, with the raw frames if asked. */
+    val backup: suspend (Boolean) -> File = { error("no backup") },
+    /** Null when it worked and the app is starting again; otherwise what went wrong. */
+    val restore: suspend (android.net.Uri) -> String? = { null },
     val version: String = "1.0", val build: String = "1",
 )
 val LocalSettings = staticCompositionLocalOf { SettingsTools() }
@@ -58,6 +62,7 @@ fun SettingsOf(page: String) = when (page) {
     "alerts" -> BandAlertsPage()
     "hormonal" -> HormonalPage()
     "integrations" -> IntegrationsPage()
+    "backup" -> BackupPage()
     else -> InnerPage("") {}
 }
 

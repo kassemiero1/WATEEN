@@ -472,4 +472,5 @@ class PicturesTest(private val arabic: Boolean, private val dark: Boolean) {
     @Test fun roomImported() = fed("lab-imported") { androidx.compose.runtime.remember { room.take(export()) }; com.wateen.app.lab.WhoopImportPage() }
     @Test fun roomSetup() = fed("setup-whoop") { Setup(Profile("Sara", "woman"), BandState(), SetupActions(), SetupStep.WHOOP) }
     @Test fun roomIntegrations() = fed("settings-integrations") { SettingsOf("integrations") }
+    @Test fun roomBackup() = set("settings-backup") { com.wateen.app.settings.BackupPage(java.io.File("Wateen-backup-2026-12-23.zip")) }
 }

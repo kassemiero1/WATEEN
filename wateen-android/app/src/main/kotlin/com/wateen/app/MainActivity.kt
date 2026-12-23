@@ -84,6 +84,7 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        wateen.restored?.let { wateen.restored = null; android.widget.Toast.makeText(this, wateen.words.let { w -> w.tr("Restored the backup from %@.", com.wateen.app.design.dayMonthYear(it, w.arabic) + ", " + com.wateen.app.design.timeText(it, w.arabic)) }, android.widget.Toast.LENGTH_LONG).show() }
         setContent {
             var words by remember { mutableStateOf(wateen.words) }
             val dark = when (wateen.choices.appearance) { "light" -> false; "dark" -> true; else -> isSystemInDarkTheme() }
@@ -230,7 +231,8 @@ class MainActivity : ComponentActivity() {
         var buzzes by remember { mutableStateOf(wateen.memory.buzzWhileListening) }
         val version = remember { packageManager.getPackageInfo(packageName, 0).let { it.versionName.orEmpty() to "${androidx.core.content.pm.PackageInfoCompat.getLongVersionCode(it)}" } }
         val tools = remember(words, profile) { SettingsTools(::edit, { setupAgain(profile) }, { wateen.memory.language = if (it) "arabic" else "english"; reword() }, { wateen.memory.arabicDigits = it; reword() }, { askNotices() }, ::setIcon,
-            { withContext(Dispatchers.IO) { exportFiles(this@MainActivity, wateen) } }, { shareFile(this@MainActivity, it, "text/csv") }, version.first, version.second) }
+            { withContext(Dispatchers.IO) { exportFiles(this@MainActivity, wateen) } }, { shareFile(this@MainActivity, it, if (it.extension == "zip") "application/zip" else "text/csv") },
+            { raw -> withContext(Dispatchers.IO) { wateen.store.flushRaw(); val now = Moment.now(); wateen.backup.export(java.time.LocalDate.now().toString(), version.first, now, raw, wateen.choices.saved) } }, ::restore, version.first, version.second) }
         var eating by rememberSaveable { mutableStateOf<String?>(null) }
         var adding by remember { mutableStateOf(false) }
         val choices = wateen.choices
@@ -287,6 +289,18 @@ class MainActivity : ComponentActivity() {
             if (customizing) CustomizeDashboard { customizing = false }
             if (adding) AddActivity({ wateen.activities.manual.change { all -> all + it } }) { adding = false }
         }
+    }
+
+    /** Gets a backup ready, then starts the app again so it takes the old data's place. */
+    private suspend fun restore(from: android.net.Uri): String? {
+        try { withContext(Dispatchers.IO) { wateen.backup.prepare(contentResolver.openInputStream(from) ?: throw java.io.IOException("can't open"), wateen.choices.types) } }
+        catch (e: kotlinx.coroutines.CancellationException) { throw e }
+        catch (_: com.wateen.app.backup.Backup.NotBackup) { return "That isn't a Wateen backup." }
+        catch (_: com.wateen.app.backup.Backup.Newer) { return "This backup is from a newer Wateen. Install the latest build first." }
+        catch (e: Exception) { wateen.log.add("the backup couldn't be read: ${e.javaClass.simpleName}"); return "The backup couldn't be read, or there isn't enough space. Nothing was changed." }
+        startActivity(android.content.Intent.makeRestartActivityTask(android.content.ComponentName(this, MainActivity::class.java)))
+        Runtime.getRuntime().exit(0)
+        return null
     }
 
     /** The last 30 days for the Lab. */

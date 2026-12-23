@@ -40,5 +40,9 @@
   "Allow the microphone for Wateen in Settings to talk.": "اسمح لوتين بالمايك من الإعدادات عشان تتكلم.",
   "Was Wateen stopped, or the band off? Keep Wateen running at night, and allow it to work in the background.": "هل توقف وتين، أو كان السوار مو على يدك؟ خل وتين شغال بالليل، واسمح له يشتغل في الخلفية.",
   "Your key couldn't be saved on this phone. Try again.": "ما قدرنا نحفظ المفتاح في جوالك. جرّب مرة ثانية.",
-  "Show more": "اعرض أكثر"
+  "Show more": "اعرض أكثر",
+  "A backup from the iOS version of Wateen can be restored here too.": "تقدر تسترجع هنا نسخة احتياطية من وتين على iOS بعد.",
+  "The backup couldn't be read, or there isn't enough space. Nothing was changed.": "ما قدرنا نقرأ النسخة، أو ما فيه مساحة كافية. ما تغيّر شي.",
+  "not saved": "ما انحفظ",
+  "Moving from the Whoop app? Bring your history over from its data export.": "جاي من تطبيق Whoop؟ جيب بياناتك السابقة من ملف التصدير حقه."
 }
