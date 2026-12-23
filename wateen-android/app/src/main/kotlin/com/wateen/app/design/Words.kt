@@ -14,7 +14,7 @@ class Words(val arabic: Boolean, private val table: Map<String, String>, digits:
     val arabicDigits = arabic && digits
 
     fun tr(key: String, vararg args: Any): String {
-        val format = here(if (arabic) table[key] ?: key else english[key] ?: key)
+        val format = here(if (arabic) table[key] ?: key else english[key] ?: key, FROM_APPLE.containsMatchIn(key))
         if (args.isEmpty()) return format
         // Swift's %lld and %@ are Java's %d and %s.
         val text = format.let { f -> if (args.any { it is String }) f.replace("%lld", "%s").replace("\$lld", "\$s") else f }.replace("lld", "d").replace("%@", "%s").replace("\$@", "\$s").let { String.format(Locale.ROOT, it, *args) }
@@ -25,8 +25,11 @@ class Words(val arabic: Boolean, private val table: Map<String, String>, digits:
     fun tr(note: Note): String = tr(note.key, *note.args.map { if (it is Note) tr(it) else it }.toTypedArray())
 
     companion object {
+        /** About Apple's own export, not this phone's Health Connect. In Arabic too: a title can come through here twice. */
+        private val FROM_APPLE = Regex("import|export|history|استيراد|تصدير", RegexOption.IGNORE_CASE)
+
         /** The iPhone's sentences, said about this phone. */
-        fun here(text: String): String = text.replace("آيفون", "جوال").replace(Regex("^iPhone"), "Phone").replace("iPhone", "phone").replace("'s Keychain", "'s secure storage").replace("in the Keychain", "in this phone's secure storage").replace("سلسلة المفاتيح", "خزنة الجوال الآمنة").replace("Apple Health", "Health Connect")
+        fun here(text: String, apple: Boolean = false): String = text.replace("آيفون", "جوال").replace(Regex("^iPhone"), "Phone").replace("iPhone", "phone").replace("'s Keychain", "'s secure storage").replace("in the Keychain", "in this phone's secure storage").replace("سلسلة المفاتيح", "خزنة الجوال الآمنة").let { if (apple) it else it.replace("Apple Health", "Health Connect") }
 
         fun load(context: Context, arabic: Boolean, digits: Boolean = false) = Words(arabic,
             if (arabic) context.assets.open("ar.json").use { Json.decodeFromString(it.reader().readText()) } else emptyMap(), digits)

@@ -49,6 +49,7 @@ class IPhone(private val files: Map<String, ByteArray>, private val cal: Cal = C
         for (n in listOf("days", "days-archive")) put("band/$n", file("band/$n.json")?.each { d -> JsonObject(mapOf("strain" to JsonNull, "recovery" to JsonNull) + d) })
         put("band/reference-stages", file("band/reference-stages.json")?.each { r -> r.with("segments" to r["segments"]!!.each { it.with("stage" to stage(it["stage"]!!)) }) })
         put("band/whoop-import", file("band/whoop-import.json")?.let { w -> JsonArray(listOf(JsonObject(mapOf("at" to JsonPrimitive(num("import.whoop.stamp") ?: 0.0), "data" to w)))) })
+        put("band/apple-health-import", file("band/apple-health-import.json")?.jsonObject?.let { h -> JsonArray(listOf(JsonObject(h - "whoopReference").with("nights" to h["nights"]!!.each(::night)))) })
         num("calibration.sleepNeedBefore")?.let { put("band/whoop-tuning", JsonArray(listOf(JsonObject(mapOf("needBefore" to JsonPrimitive(it)))))) }
         num("hr.highestSeen")?.let { put("band/highest", JsonArray(listOf(JsonPrimitive(it)))) }
         fun points(all: List<Pair<Moment, Any?>>) = JsonArray(all.sortedBy { it.first.t }.mapNotNull { (d, v) -> (v as? Number)?.let { JsonObject(mapOf("day" to JsonPrimitive(d.t), "value" to JsonPrimitive(it.toDouble()))) } })

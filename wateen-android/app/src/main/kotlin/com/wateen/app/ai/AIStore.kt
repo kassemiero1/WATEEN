@@ -50,6 +50,9 @@ class AIStore(folder: File, private val choices: Choices, log: (String) -> Unit,
         choices.turn("ai.connected", true); connected = true
         return true
     }
+    /** Another key kept the same way (the Claude connector's). */
+    fun secret(name: String): String? = keys.read().firstOrNull { it.provider == name }?.key?.ifEmpty { null }
+    fun keep(name: String, value: String): Boolean = keys.change { all -> all.filter { it.provider != name } + Key(name, value) }
     fun unlink() { val p = provider.key; keys.change { all -> all.filter { it.provider != p } }; choices.turn("ai.connected", false); connected = false }
 
     /** The connected AI, or null. Reads a file. */

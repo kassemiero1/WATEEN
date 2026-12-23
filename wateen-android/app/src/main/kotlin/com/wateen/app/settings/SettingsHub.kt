@@ -38,6 +38,8 @@ class SettingsTools(
     val backup: suspend (Boolean) -> File = { error("no backup") },
     /** Null when it worked and the app is starting again; otherwise what went wrong. */
     val restore: suspend (android.net.Uri) -> String? = { null },
+    /** What "Ask Claude" and the connector send. */
+    val claude: () -> com.wateen.app.claude.ClaudeExport = { error("no export") },
     val version: String = "1.0", val build: String = "1",
 )
 val LocalSettings = staticCompositionLocalOf { SettingsTools() }
@@ -62,6 +64,9 @@ fun SettingsOf(page: String) = when (page) {
     "alerts" -> BandAlertsPage()
     "hormonal" -> HormonalPage()
     "integrations" -> IntegrationsPage()
+    "claude" -> LocalSettings.current.claude.let { com.wateen.app.claude.ClaudePage(it) }
+    "connector" -> com.wateen.app.claude.ConnectorPage()
+    "health" -> com.wateen.app.health.HealthPage()
     "backup" -> BackupPage()
     else -> InnerPage("") {}
 }
@@ -223,7 +228,12 @@ private fun DataExport() {
 /** Where data comes in from. */
 @Composable
 private fun IntegrationsPage() = SettingsPage("Integrations") {
-    val go = LocalGo.current; val lab = com.wateen.app.lab.LocalLab.current
-    SettingsRow("Import from Whoop", Icon.DOWNLOAD, if (lab.imported == null) null else "Imported") { go("whoopImport") }
-    SettingsNote("Moving from the Whoop app? Bring your history over from its data export.")
+    val go = LocalGo.current; val lab = com.wateen.app.lab.LocalLab.current; val choices = LocalChoices.current
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        SettingsRow("Claude", Icon.SPARKLES, "Ask Claude about your data") { go("settings/claude") }
+        SettingsRow("Apple Health", Icon.HEART_LINE, if (choices.on(com.wateen.app.health.HealthLink.SYNC)) "On" else "Off") { go("settings/health") }
+        SettingsRow("Import from Whoop", Icon.DOWNLOAD, if (lab.imported == null) null else "Imported") { go("whoopImport") }
+        SettingsRow("Import from Apple Health", Icon.CLOCK_BACK, if (lab.apple == null) null else "Imported") { go("appleImport") }
+    }
+    SettingsNote("Moving from the Whoop app, or have years of sleep in Apple Health? Bring your history over from their data exports.")
 }

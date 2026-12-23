@@ -54,7 +54,11 @@ class WateenApp : Application() {
     val activities by lazy { Activities(File(filesDir, "log"), { logKey }, log::add) }
     private val logKey by lazy { File(filesDir, "log").let { it.mkdirs(); dataKey(it, ::keystoreKey) } }
     /** What you ate and drank. */
-    val food by lazy { com.wateen.app.food.FoodLog(File(filesDir, "log"), { logKey }, log::add) }
+    val food by lazy { com.wateen.app.food.FoodLog(File(filesDir, "log"), { logKey }, log::add) { added, removed -> health.follow(added, removed) } }
+    val health by lazy { com.wateen.app.health.HealthLink(this, choices, log::add) }
+    /** For "Ask Claude" and the connector. Reads files. */
+    fun claudeExport() = com.wateen.app.claude.ClaudeExport(store.nights(), store.days(), store.whoop(), store.breathing(), activities.manual.all, journal.days.all, journal.habits, food.entries.all, profiles.read(), choices.sleepNeed, packageManager.getPackageInfo(packageName, 0).versionName.orEmpty(), words.arabic)
+    val connector by lazy { com.wateen.app.claude.Connector(ai, choices, ::claudeExport) }
     val journal by lazy { com.wateen.app.journal.JournalLog(File(filesDir, "log"), { logKey }, log::add, choices) }
     val strength by lazy { com.wateen.app.strength.StrengthLog(File(filesDir, "log"), { logKey }, log::add, activities) }
     val cycle by lazy { com.wateen.app.cycle.CycleLog(File(filesDir, "log"), { logKey }, log::add) }

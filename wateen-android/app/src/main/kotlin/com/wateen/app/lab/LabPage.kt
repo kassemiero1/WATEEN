@@ -155,10 +155,11 @@ fun logCsv(entries: List<IntakeEntry>): String = (listOf("time,kind,label,amount
     listOf(iso(e.date), e.kind, "\"" + e.label.replace("\"", "\"\"") + "\"", n(e.amount), if (e.kind == IntakeEntry.CAFFEINE) "mg" else if (e.kind == IntakeEntry.WATER) "ml" else "kcal", n(e.protein), n(e.carbs), n(e.fat)).joinToString(",")
 }).joinToString("\n")
 
-val labPages = setOf("impacts", "board", "comparison", "whoopImport")
+val labPages = setOf("impacts", "board", "comparison", "whoopImport", "appleImport")
 
 @Composable
 fun LabPageOf(route: String) = when (route.substringBefore('/')) {
     "impacts" -> ImpactsPage(); "board" -> BoardPage(route.substringAfter('/')); "comparison" -> ComparePage()
+    "appleImport" -> AppleImportPage()
     else -> { WhoopImportPage(); com.wateen.app.intro.FeatureIntro(com.wateen.app.intro.IntroSet.IX) }
 }

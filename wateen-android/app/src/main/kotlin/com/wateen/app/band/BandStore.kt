@@ -114,6 +114,16 @@ class BandStore(private val folder: File, private val log: (String) -> Unit = {}
     }
     fun removeImport(): Boolean = imported.change { emptyList() } && listOf(nights, oldNights).all { list -> list.change { all -> all.filter { it.source != "whoop" } } }
 
+    private val appleImport = list("apple-health-import", com.wateen.shared.imports.HealthExport.serializer())
+    /** What came from the iPhone Health app's own export. */
+    fun apple() = appleImport.read().lastOrNull()
+    /** Its nights only fill mornings nothing else has, archived ones too. */
+    fun saveApple(data: com.wateen.shared.imports.HealthExport, cal: Cal): Boolean = removeApple() && appleImport.change { listOf(data) } && nights.change { all ->
+        val had = (all + oldNights.read()).map { cal.startOfDay(it.outOfBed) }.toSet()
+        archive((all + data.nights.filter { cal.startOfDay(it.outOfBed) !in had }).sortedBy { it.outOfBed.t }, 200, oldNights) { a, b -> a.inBed < b.outOfBed && b.inBed < a.outOfBed }
+    }
+    fun removeApple(): Boolean = appleImport.change { emptyList() } && listOf(nights, oldNights).all { list -> list.change { all -> all.filter { it.source != "apple" } } }
+
     private val tuning = list("whoop-tuning", Tuned.serializer())
     var tuned: Tuned
         get() = tuning.read().lastOrNull() ?: Tuned()
@@ -198,6 +208,6 @@ class BandStore(private val folder: File, private val log: (String) -> Unit = {}
             raw = java.io.ByteArrayOutputStream()
             folder.listFiles().orEmpty().filter { it.name.endsWith(".sealed") || it.name.endsWith(".tmp") }.forEach { it.delete() }
         }
-        listOf(nights, oldNights, days, oldDays, zones, highest, insights, zoneSpans, vo2, imported, tuning, labPicks, shots, breaths).forEach { it.forget() }
+        listOf(nights, oldNights, days, oldDays, zones, highest, insights, zoneSpans, vo2, imported, appleImport, tuning, labPicks, shots, breaths).forEach { it.forget() }
     }
 }

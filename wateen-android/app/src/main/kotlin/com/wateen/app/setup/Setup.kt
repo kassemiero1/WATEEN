@@ -76,10 +76,9 @@ import com.wateen.shared.time.roundedInt
 import java.util.Locale
 
 /**
- * First-run setup (OnboardingView.swift). The iPhone's pages for Apple Health and a WHOOP export
- * come back in their places when Android can do those things.
+ * First-run setup (OnboardingView.swift).
  */
-enum class SetupStep { WELCOME, SEX, FEATURES, BODY, GOALS, AI, BAND, WHOOP, DONE }
+enum class SetupStep { WELCOME, SEX, FEATURES, HEALTH, BODY, GOALS, AI, BAND, WHOOP, DONE }
 
 class SetupActions(
     /** Every edit; [SetupActions.keep] saves. */
@@ -98,8 +97,12 @@ fun Setup(profile: Profile, band: BandState, act: SetupActions, start: SetupStep
     var help by remember { mutableStateOf<Help?>(null) }
     val touch = LocalHapticFeedback.current
     val focus = LocalFocusManager.current
+    // Left out on a phone that can't have Health Connect.
+    val link = com.wateen.app.health.LocalHealth.current; val healthy = link == null || link.state != com.wateen.app.health.HealthLink.State.UNAVAILABLE
+    LaunchedEffect(link) { link?.look() }
     fun go(by: Int) {
-        val next = SetupStep.entries.getOrNull(step.ordinal + by) ?: return
+        var next = SetupStep.entries.getOrNull(step.ordinal + by) ?: return
+        if (next == SetupStep.HEALTH && !healthy) next = SetupStep.entries[next.ordinal + by]
         focus.clearFocus()
         act.keep()
         forward = by > 0
@@ -128,6 +131,7 @@ fun Setup(profile: Profile, band: BandState, act: SetupActions, start: SetupStep
                 SetupStep.WELCOME -> Welcome(act)
                 SetupStep.SEX -> About(profile, act.change)
                 SetupStep.FEATURES -> Features(profile, act.change)
+                SetupStep.HEALTH -> com.wateen.app.health.HealthStep(profile, act.change)
                 SetupStep.BODY -> Body(profile, act.change)
                 SetupStep.GOALS -> Goals(profile, act.change)
                 SetupStep.AI -> YourAI()
@@ -138,7 +142,7 @@ fun Setup(profile: Profile, band: BandState, act: SetupActions, start: SetupStep
         }
         Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp).padding(bottom = 10.dp), Arrangement.spacedBy(12.dp)) {
             if (step == SetupStep.BAND) BandButtons(page, band, { forward = true; page += 1; touch.performHapticFeedback(HapticFeedbackType.SegmentTick) }) { go(1) }
-            else SetupButton(when (step) { SetupStep.WELCOME -> "Get started"; SetupStep.DONE -> "Open Wateen"; else -> "Continue" }, Modifier.weight(1f), enabled = step != SetupStep.SEX || profile.sex != "unset") {
+            else SetupButton(when (step) { SetupStep.WELCOME -> "Get started"; SetupStep.DONE -> "Open Wateen"; SetupStep.HEALTH -> if (link?.state == com.wateen.app.health.HealthLink.State.CONNECTED) "Continue" else "Skip for now"; else -> "Continue" }, Modifier.weight(1f), enabled = step != SetupStep.SEX || profile.sex != "unset") {
                 if (step == SetupStep.DONE) act.finish() else go(1)
             }
         }

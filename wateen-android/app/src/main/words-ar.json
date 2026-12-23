@@ -44,5 +44,15 @@
   "A backup from the iOS version of Wateen can be restored here too.": "تقدر تسترجع هنا نسخة احتياطية من وتين على iOS بعد.",
   "The backup couldn't be read, or there isn't enough space. Nothing was changed.": "ما قدرنا نقرأ النسخة، أو ما فيه مساحة كافية. ما تغيّر شي.",
   "not saved": "ما انحفظ",
-  "Moving from the Whoop app? Bring your history over from its data export.": "جاي من تطبيق Whoop؟ جيب بياناتك السابقة من ملف التصدير حقه."
+  "Health Connect isn't on this phone yet.": "Health Connect مو موجود في هالجوال للحين.",
+  "This phone can't use Health Connect.": "هالجوال ما يقدر يستخدم Health Connect.",
+  "Get Health Connect": "نزّل Health Connect",
+  "Free, from Google Play": "مجاني، من Google Play",
+  "Turn it on and Health Connect will ask which data Wateen may use.": "شغّله وراح يسألك Health Connect أي بيانات تسمح لوتين يستخدمها.",
+  "Health Connect is Google's own place for health data. Once it's on this phone, come back here to turn it on.": "Health Connect هو مكان قوقل لبيانات الصحة. إذا نزّلته في جوالك، ارجع هنا وشغّله.",
+  "Everything else in Wateen works without it.": "كل شي ثاني في وتين يشتغل بدونه.",
+  "In Apple's Health app, tap your picture, then Export All Health Data.": "في تطبيق Health من Apple، اضغط على صورتك، وبعدين «تصدير كل البيانات الصحية».",
+  "Send the ZIP to this phone, for example with Google Drive or by email.": "أرسل ملف ZIP لهالجوال، مثلًا عن طريق Google Drive أو البريد.",
+  "Syncing…": "نزامن…",
+  "It couldn't be saved. Free some space and try again.": "ما قدرنا نحفظه. فضّ مساحة وجرّب مرة ثانية."
 }

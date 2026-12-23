@@ -180,16 +180,27 @@ private fun TargetBar(strain: Double, target: ClosedFloatingPointRange<Double>) 
     }
 }
 
-/** Calories, steps, distance and active time of today. */
+/** Calories, steps, distance and active time of today. The band comes first; Health Connect fills what it doesn't give. */
 @Composable
 private fun Movement(r: StrainReading) = Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-    val cal = remember { Cal() }
-    val active = r.workouts.sumOf { it.minutes } + LocalActivities.current.manual.all.filter { cal.sameDay(it.start, r.now) }.sumOf { it.minutes }
-    Title("Movement", Modifier.padding(top = 8.dp)) { if (r.kcal != null) ClaimChip(Claim.ESTIMATE) }
-    Tiles(r.kcal?.let(::grouped) to "Calories burned", r.activeKcal?.let(::grouped) to "Active calories", r.steps?.let { grouped(it.toDouble()) } to "Steps")
-    // Distance is a stride estimate from the steps (height × 0.415).
-    Tiles(r.steps?.let { tr("%@ km", decimal(it * r.person.heightCm * 0.415 / 100_000)) } to "Distance", active.takeIf { it > 0 }?.let { lasting(it) } to "Active time", null to "Floors climbed")
-    W(tr(if (r.kcal != null) "Calories are estimated from your band's heart rate, your body and your age. Distance is estimated from your steps." else "Calories, steps and distance appear here once the band is on."), 12.0, color = Palette.text2)
+    val cal = remember { Cal() }; val link = com.wateen.app.health.LocalHealth.current; val sync = LocalChoices.current.on(com.wateen.app.health.HealthLink.SYNC)
+    val h by produceState<com.wateen.app.health.PhoneMovement?>(null, link, sync, r.now) { value = link?.movement(r.now) }
+    MovementTiles(r, r.workouts.sumOf { it.minutes } + LocalActivities.current.manual.all.filter { cal.sameDay(it.start, r.now) }.sumOf { it.minutes }, h, sync || link?.state == com.wateen.app.health.HealthLink.State.UNAVAILABLE)
+}
+
+@Composable
+internal fun MovementTiles(r: StrainReading, active: Double, h: com.wateen.app.health.PhoneMovement?, asked: Boolean) {
+    Title("Movement", Modifier.padding(top = 8.dp)) { if (r.kcal != null) ClaimChip(Claim.ESTIMATE) else if (h?.empty == false) ClaimChip(Claim.MEASURED) }
+    Tiles((r.kcal ?: h?.totalKcal)?.let(::grouped) to "Calories burned", (r.activeKcal ?: h?.activeKcal)?.let(::grouped) to "Active calories", (r.steps?.toDouble() ?: h?.steps)?.let(::grouped) to "Steps")
+    // Without Health Connect the distance is a stride estimate from the band's steps (height × 0.415).
+    val km = h?.distanceKm ?: r.steps?.let { it * r.person.heightCm * 0.415 / 100_000 }
+    Tiles(km?.let { tr("%@ km", decimal(it)) } to "Distance", (active.takeIf { it > 0 } ?: h?.exerciseMin)?.let { lasting(it) } to "Active time", h?.flights?.let(::grouped) to "Floors climbed")
+    W(tr(when {
+        r.kcal != null -> if (h == null) "Calories are estimated from your band's heart rate, your body and your age. Distance is estimated from your steps." else "Calories are estimated from your band's heart rate. Distance and floors come from Apple Health."
+        h?.empty == false -> "From Apple Health (your iPhone's own counts) until the band is on."
+        !asked -> "Wear the band, or turn on Apple Health in Settings to see your iPhone's steps and distance here."
+        else -> "Calories, steps and distance appear here once the band is on."
+    }), 12.0, color = Palette.text2)
 }
 
 /** Minutes in each zone today, with its heart rates. */

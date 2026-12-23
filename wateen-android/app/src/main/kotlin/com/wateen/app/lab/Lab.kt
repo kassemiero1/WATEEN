@@ -60,6 +60,10 @@ class Lab(private val store: BandStore, val experiments: Kept<Experiment>, priva
     /** Saves it and works today out again. False: it couldn't be saved. */
     fun take(data: WhoopImport): Boolean = store.saveImport(data, Moment.now(), Cal()).also { moved() }
     fun removeImport() { store.removeImport(); moved() }
+    /** The iPhone Health app's export. */
+    val apple: HealthExport? get() { stamp; return store.apple() }
+    fun take(data: HealthExport): Boolean = store.saveApple(data, Cal()).also { moved() }
+    fun removeApple() { store.removeApple(); moved() }
     private fun moved() { Handler(Looper.getMainLooper()).post { stamp++; boards = emptyList() }; changed() }
     fun save(s: ReferenceStages) { store.save(s, Cal()) }
 

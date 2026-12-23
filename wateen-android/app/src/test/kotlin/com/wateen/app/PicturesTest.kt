@@ -473,4 +473,15 @@ class PicturesTest(private val arabic: Boolean, private val dark: Boolean) {
     @Test fun roomSetup() = fed("setup-whoop") { Setup(Profile("Sara", "woman"), BandState(), SetupActions(), SetupStep.WHOOP) }
     @Test fun roomIntegrations() = fed("settings-integrations") { SettingsOf("integrations") }
     @Test fun roomBackup() = set("settings-backup") { com.wateen.app.settings.BackupPage(java.io.File("Wateen-backup-2026-12-23.zip")) }
+    private fun link(address: String) = com.wateen.app.claude.Connector(keyed, choices, ::claude) { _, _, _, _ -> 200 }.also { it.server = address }
+    private val keyed by lazy { com.wateen.app.ai.AIStore(java.nio.file.Files.createTempDirectory("ai").toFile(), choices, { error(it) }, aes).also { it.keep("claude-connector", "p3Vn0Zq7rT1xL9sW5bK2mD8fH4gJ6cY0aE3uQ7iO1zR") } }
+    private fun claude() = com.wateen.app.claude.ClaudeExport(emptyList(), emptyList(), null, emptyList(), emptyList(), emptyList(), emptyList(), emptyList(), Profile("Sara", "woman"), 8.0, "1.0", arabic)
+    @Test fun roomClaude() = fed("settings-claude") { CompositionLocalProvider(com.wateen.app.claude.LocalConnector provides link("")) { com.wateen.app.claude.ClaudePage(::claude) } }
+    @Test @Config(qualifiers = "w402dp-h1500dp-320dpi") fun roomConnector() = fed("settings-connector") { CompositionLocalProvider(com.wateen.app.claude.LocalConnector provides link("https://wateen.sara.workers.dev")) { com.wateen.app.claude.ConnectorPage() } }
+    @Test fun roomHealth() = fed("settings-health") { com.wateen.app.health.HealthPage(com.wateen.app.health.HealthLink.State.CONNECTED) }
+    @Test fun roomHealthOff() = fed("settings-health-off") { com.wateen.app.health.HealthPage(com.wateen.app.health.HealthLink.State.OFF) }
+    @Test fun roomHealthMissing() = fed("settings-health-missing") { com.wateen.app.health.HealthPage(com.wateen.app.health.HealthLink.State.NOT_INSTALLED) }
+    @Test fun roomApple() = fed("apple-import") { com.wateen.app.lab.AppleImportPage() }
+    @Test fun roomAppleDone() = fed("apple-imported") { androidx.compose.runtime.remember { room.take(com.wateen.shared.imports.HealthExport(Samples.nights, (0 until 900).map { com.wateen.shared.imports.HealthExportDay(ago(it), steps = 5000.0) }, 9)) }; com.wateen.app.lab.AppleImportPage() }
+    @Test fun setupHealth() = setup("setup-3", SetupStep.HEALTH)
 }
