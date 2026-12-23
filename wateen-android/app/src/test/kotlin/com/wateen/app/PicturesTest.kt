@@ -259,6 +259,23 @@ class PicturesTest(private val arabic: Boolean, private val dark: Boolean) {
     @Test fun ageReveal() = age("age-reveal", Samples.healthspan(true, 40), false)
     @Test fun ageRevealed() = inner("age-revealed") { com.wateen.app.age.AgeReveal(Samples.healthspan(true, 40).age, start = true) {} }
     @Test @Config(qualifiers = "w402dp-h2900dp-320dpi") fun ageInfo() = inner("age-info") { com.wateen.app.age.AgeInfo {} }
+    // MARK: Profile, levels, streak, achievements
+    private val medals by lazy { val cal = Samples.cal; val nights = (0 until 34).map { i -> Samples.nights.last().let { n -> n.copy(inBed = n.inBed - i * 86400.0, outOfBed = n.outOfBed - i * 86400.0) } }.reversed()
+        val types = com.wateen.app.pages.Learn.of(RuntimeEnvironment.getApplication()).types.associateBy { it.id }
+        val done = listOf("padel" to 12, "run" to 6, "gym" to 3).flatMap { (id, n) -> (1..n).map { com.wateen.shared.health.LoggedType(id, types.getValue(id).name, types.getValue(id).symbol, Samples.day - it * 2 * 86400.0) } }
+        com.wateen.shared.health.Achievements.of(nights, (0 until 34).map { i -> com.wateen.shared.health.DaySummary(cal.startOfDay(Samples.day, -i), 9.0 + (i * 7 % 9), 50 + (i * 13 % 48), steps = 7000 + i * 977 % 6000) }, 8.0, done, emptyList(), 7, Samples.healthspan(true, 40).age, Samples.evening, cal) }
+    private fun mine(name: String, a: com.wateen.shared.health.Achievements = medals, page: @Composable () -> Unit) = inner(name) { choices.ageRevealed = true; CompositionLocalProvider(com.wateen.app.profile.LocalMedals provides a, com.wateen.app.age.LocalAge provides Samples.healthspan(true, 40), com.wateen.app.settings.LocalProfile provides Profile("Sara", "woman")) { page() } }
+    @Test @Config(qualifiers = "w402dp-h2900dp-320dpi") fun profilePage() = mine("profile") { com.wateen.app.profile.ProfilePage(Samples.evening) }
+    @Test @Config(qualifiers = "w402dp-h2500dp-320dpi") fun levels() = mine("levels") { com.wateen.app.profile.LevelsPage() }
+    @Test @Config(qualifiers = "w402dp-h1200dp-320dpi") fun streak() = mine("streak") { com.wateen.app.profile.StreakPage(Samples.evening) }
+    @Test fun streakPopup() = mine("streak-popup") { com.wateen.app.profile.StreakPopup(5, Samples.evening) {} }
+    @Test @Config(qualifiers = "w402dp-h2300dp-320dpi") fun achievementsPage() = mine("achievements") { com.wateen.app.profile.AchievementsPage() }
+    @Test fun achievementNew() = mine("achievement") { com.wateen.app.profile.AchievementPage(medals.badges.first { it.id == "sleep-specialist" }.copy(count = 0, dates = emptyList())) }
+    private val steps get() = com.wateen.shared.health.Badge("steady-stepper", "Steady Stepper", "Total days with 10,000+ steps", com.wateen.shared.health.Badge.Category.STRAIN, com.wateen.shared.health.Badge.Outline.DIAMOND, dates = (0..6).map { Samples.day - (12 - it) * 86400.0 }, count = 7)
+    @Test @Config(qualifiers = "w402dp-h1000dp-480dpi") fun achievementEarned() = mine("achievement-earned") { com.wateen.app.profile.AchievementPage(steps) }
+    @Test fun achievementCard() = mine("achievement-card") { com.wateen.app.profile.BadgeCard(steps) }
+    @Test fun unlocked() = mine("achievement-unlocked") { com.wateen.app.profile.Celebration(listOf(com.wateen.shared.health.Badge("green-monster", "Green Monster", "Total green Recoveries", com.wateen.shared.health.Badge.Category.RECOVERY, com.wateen.shared.health.Badge.Outline.SHIELD, count = 100), steps), null, {}) {} }
+
     @Test fun report() = inner("health-report") {
         val r by androidx.compose.runtime.produceState<ReportNumbers?>(null) { value = ReportNumbers.of(Samples.today, Samples.trends, Samples.evening) }
         val w = LocalWords.current

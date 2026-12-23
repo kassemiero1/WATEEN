@@ -45,6 +45,12 @@ class Choices(private val prefs: SharedPreferences) {
     var strainTargetOn by Live("strain.targetOn", true)
     var ownStrainGoal by Live("strain.ownGoal", 0.0)
     var breathSessions by Live("achievements.breathSessions", 0)
+    var streakCelebrated by Live("streak.celebrated", 0)
+    private var celebratedList by Live("achievements.celebrated", "")
+    /** How far each achievement was when it was last celebrated; null before the first look. */
+    var celebrated: Map<String, Int>?
+        get() = celebratedList.takeIf { it.isNotEmpty() }?.split(';')?.mapNotNull { p -> p.substringAfterLast('=').toIntOrNull()?.let { p.substringBeforeLast('=') to it } }?.toMap()
+        set(v) { celebratedList = v.orEmpty().entries.joinToString(";") { "${it.key}=${it.value}" } }
     var howHidden by Live("stress.howItWorksHidden", false)
     /** You've opened your first Wateen Age. */
     var ageRevealed by Live("wateenAge.revealed", false)

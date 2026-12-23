@@ -93,7 +93,7 @@ private val alertFill = Tone(0xF9F9F9, 0x252528)
 
 /** A question in the middle of the screen, like the iPhone's alerts. */
 @Composable
-fun Question(title: String, message: String?, confirm: String, danger: Boolean, dismiss: () -> Unit, extra: @Composable () -> Unit = {}, onConfirm: () -> Unit) {
+fun Question(title: String, message: String?, confirm: String, danger: Boolean, dismiss: () -> Unit, extra: @Composable () -> Unit = {}, single: Boolean = false, onConfirm: () -> Unit) {
     BackHandler(onBack = dismiss)
     Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.4f)).clickable(null, null, onClick = dismiss), Alignment.Center) {
         Column(Modifier.width(300.dp).background(alertFill.now, RoundedCornerShape(26.dp)).clickable(null, null) {}.padding(20.dp), Arrangement.spacedBy(10.dp)) {
@@ -101,7 +101,7 @@ fun Question(title: String, message: String?, confirm: String, danger: Boolean, 
             message?.let { W(tr(it), 15.0, color = Palette.text2) }
             extra()
             Row(Modifier.padding(top = 8.dp), Arrangement.spacedBy(10.dp)) {
-                for ((word, action) in listOf("Cancel" to dismiss, confirm to { dismiss(); onConfirm() }))
+                for ((word, action) in listOf("Cancel" to dismiss, confirm to { dismiss(); onConfirm() }).drop(if (single) 1 else 0))
                     Box(Modifier.weight(1f).height(46.dp).tap(onClick = action).background(quiet.now, CircleShape), Alignment.Center) {
                         W(tr(word), 16.0, FontWeight.SemiBold, if (danger && word == confirm) Palette.alert else Palette.text)
                     }

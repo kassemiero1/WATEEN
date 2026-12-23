@@ -50,12 +50,12 @@ private val fadeTop = Tone(0xEEF0F2, 0x2A3136)
 
 /**
  * A pushed page: its content scrolls under the bar, blurred there, with the title in the middle and back at the start.
- * [bottom] floats over the page's end, and [behind] is drawn under everything.
+ * [bar] is a solid colour behind the title. [bottom] floats over the page's end, and [behind] is drawn under everything.
  */
 @Composable
 fun InnerPage(
     title: String, back: (() -> Unit)? = null, scroll: ScrollState = rememberScrollState(), trailing: @Composable RowScope.() -> Unit = {}, closes: Boolean = false,
-    side: Dp = 16.dp, titleView: (@Composable () -> Unit)? = null, behind: @Composable BoxScope.() -> Unit = {}, blurs: Boolean = true, bottom: @Composable BoxScope.() -> Unit = {}, content: @Composable ColumnScope.() -> Unit,
+    side: Dp = 16.dp, titleView: (@Composable () -> Unit)? = null, behind: @Composable BoxScope.() -> Unit = {}, blurs: Boolean = true, bar: Color? = null, bottom: @Composable BoxScope.() -> Unit = {}, content: @Composable ColumnScope.() -> Unit,
 ) = Page {
     val go = LocalGo.current
     val leave = back ?: { go("") }
@@ -68,7 +68,7 @@ fun InnerPage(
             Spacer(Modifier.aboveNavigation().height(40.dp))
         }
     }
-    if (blurs) TopBlur(layer, scroll)
+    if (bar != null) Box(Modifier.fillMaxWidth().background(bar)) { Spacer(Modifier.belowStatusBar().height(50.dp)) } else if (blurs) TopBlur(layer, scroll)
     Box(Modifier.belowStatusBar().fillMaxWidth().height(44.dp).padding(horizontal = 16.dp)) {
         BarButton(if (closes) Icon.CLOSE else Icon.BACK, tr(if (closes) "Close" else "Back"), Modifier.align(Alignment.CenterStart), leave)
         Box(Modifier.align(Alignment.Center).padding(horizontal = 56.dp).semantics { heading() }) { titleView?.invoke() ?: Caps(tr(title), 14.0, lines = 1, shrinkTo = 0.7) }

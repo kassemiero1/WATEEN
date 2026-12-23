@@ -157,9 +157,7 @@ private val streakFill = Tone(0xE4E7EA, 0x2F373C)
 @Composable
 private fun TopBar(s: HomeState, actions: HomeActions) = Box(Modifier.fillMaxWidth().height(32.dp)) {
     Box(Modifier.align(Alignment.CenterStart)) {
-        Box(Modifier.size(32.dp).background(hex(0x050505), CircleShape).tap(tr("Profile"), onClick = opens("profile")), Alignment.Center) {
-            W(s.initial, 12.8, FontWeight.SemiBold, tint = Color.White.copy(alpha = 0.85f))
-        }
+        com.wateen.app.profile.Avatar(s.initial, 32.dp, Modifier.tap(tr("Profile"), onClick = opens("profile")))
         val days = tr("Day streak, %lld days", s.streak)
         Row(
             Modifier.padding(start = 27.dp).height(32.dp).background(streakFill.now, RoundedCornerShape(12.dp)).tap(onClick = opens("streak")).padding(start = 16.dp, end = 10.dp)

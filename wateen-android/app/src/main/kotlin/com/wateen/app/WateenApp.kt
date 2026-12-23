@@ -11,6 +11,8 @@ import com.wateen.app.home.Insights
 import com.wateen.app.band.dataKey
 import com.wateen.app.band.keystoreKey
 import com.wateen.app.pages.Activities
+import com.wateen.app.profile.MedalCenter
+import com.wateen.app.profile.Photo
 import com.wateen.app.pages.LiveWorkout
 import com.wateen.app.pages.Reader
 import com.wateen.app.settings.Choices
@@ -31,6 +33,8 @@ class WateenApp : Application() {
             .also { store.onSaved = it::soon; it.worked = { t -> reader.note(t) } }
     }
     val reader: Reader by lazy { Reader(store, insights, choices, activities) }
+    val medals by lazy { MedalCenter(store, choices, activities) }
+    val photo by lazy { Photo(File(filesDir, "profile"), log::add) }
     val live by lazy { LiveWorkout(this) { band.current.value.band.bpm } }
     val band by lazy { insights; BandRadio(this, memory, store, log) }
     val waker by lazy { Waker(this) }

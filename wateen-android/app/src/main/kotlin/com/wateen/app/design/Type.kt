@@ -7,6 +7,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.layout.AlignmentLine
 import androidx.compose.ui.layout.FirstBaseline
 import androidx.compose.ui.layout.layout
@@ -43,7 +44,7 @@ enum class Face { TEXT, NUMBER, LOGO }
 @Composable
 fun W(
     text: String, size: Double, weight: FontWeight = FontWeight.Normal, color: Tone = Palette.text, modifier: Modifier = Modifier, face: Face = Face.TEXT,
-    tracking: Double = 0.0, lines: Int = Int.MAX_VALUE, align: TextAlign = TextAlign.Unspecified, lineSpacing: Double = 0.0, shrinkTo: Double = 1.0, tint: Color? = null, asTyped: Boolean = false,
+    tracking: Double = 0.0, lines: Int = Int.MAX_VALUE, align: TextAlign = TextAlign.Unspecified, lineSpacing: Double = 0.0, shrinkTo: Double = 1.0, tint: Color? = null, asTyped: Boolean = false, shadow: Shadow? = null,
 ) {
     val fonts = LocalFonts.current
     val shown = if (LocalWords.current.arabicDigits && !asTyped) arabicIndic(text) else text
@@ -55,7 +56,7 @@ fun W(
         color = tint ?: color.now, fontSize = pt(size), fontWeight = weight, letterSpacing = if (tracking == 0.0) 0.em else pt(tracking), textAlign = align,
         fontFamily = when { face == Face.LOGO -> fonts.logo; isArabic -> FontFamily.Default; face == Face.NUMBER -> fonts.number; else -> fonts.text },
         // Exact letter widths: Android otherwise rounds each to whole pixels.
-        textMotion = TextMotion.Animated,
+        textMotion = TextMotion.Animated, shadow = shadow,
         // Digits of one width, so a changing number doesn't jump.
         fontFeatureSettings = if (face == Face.NUMBER) "tnum" else null,
         // Android's Arabic font asks for much taller lines than the iPhone's.

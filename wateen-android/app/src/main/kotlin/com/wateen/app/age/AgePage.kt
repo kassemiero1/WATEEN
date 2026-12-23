@@ -237,6 +237,13 @@ private fun ColumnScope.Body(h: Healthspan, shown: WateenAgeResult?, week: AgeWe
                 for (i in inputs) { if (i != inputs[0]) Rule(Modifier.padding(horizontal = 18.dp)); HabitRow(i, shown.contributions.firstOrNull { it.input == i }, week?.recent?.values?.get(i), h.profile, open == i) { open = if (open == i) null else i } }
             }
         }
+        val go = com.wateen.app.pages.LocalGo.current
+        val earned = com.wateen.app.profile.LocalMedals.current.badges.count { it.category == com.wateen.shared.health.Badge.Category.HEALTHSPAN && it.earned }
+        Row(Modifier.padding(top = 24.dp).fillMaxWidth().tap { go("achievements") }.border(1.dp, Palette.separator.now, RoundedCornerShape(14.dp)).padding(16.dp), Arrangement.spacedBy(16.dp), Alignment.CenterVertically) {
+            AgeOrb(56.dp, OrbLook.younger, 1.6)
+            Column(Modifier.weight(1f), Arrangement.spacedBy(3.dp)) { W(tr("Explore achievements"), 17.0, FontWeight.SemiBold); W(tr("Healthspan achievements earned: %lld", earned), 14.0, color = Palette.text2) }
+            Glyph(Icon.FORWARD, 15.dp, Palette.text2, 1.8.dp)
+        }
         if (h.weeks.size > 1) AgeTrends(h.weeks.reversed())
         Box(Modifier.padding(top = 34.dp)) { WhatIf(h) }
     }
