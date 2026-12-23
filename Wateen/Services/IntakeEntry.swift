@@ -83,7 +83,7 @@ extension Array where Element == IntakeEntry {
             let drink = recent.first { $0.kind == .caffeine && $0.date == last.date && $0.label == last.label }
             return MealAgain(meal: last, caffeine: drink?.amount, times: same.count)
         }
-        return Array(all.sorted { ($0.times, $0.meal.date) > ($1.times, $1.meal.date) }.prefix(most))
+        return [MealAgain](all.sorted { ($0.times, $0.meal.date) > ($1.times, $1.meal.date) }.prefix(most))
     }
 
     /// Calories and protein for the seven days ending on `last`, oldest first.
