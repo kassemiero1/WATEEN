@@ -414,7 +414,7 @@ private struct SleepDial: View {
                     .offset(place(Double(h) * 15 - 90, h % 12 == 0 ? 78 : 72))
             }
             VStack(spacing: 2) {
-                Text(Fmt.duration(hours: hours)).font(.wNum(27, .bold)).monospacedDigit().foregroundStyle(.wText)
+                Text(Fmt.duration(hours: hours)).font(.wNum(AppLanguage.isArabic ? 23 : 27, .bold)).monospacedDigit().foregroundStyle(.wText)
                     .environment(\.layoutDirection, AppLanguage.isArabic ? .rightToLeft : .leftToRight)
                 Text(tr("Time in bed")).homeCaps(10, color: Palette.textSecondary)
             }

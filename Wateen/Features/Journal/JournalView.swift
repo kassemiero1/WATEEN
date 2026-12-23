@@ -90,7 +90,7 @@ struct JournalView: View {
 
                     VStack(alignment: .leading, spacing: 10) {
                         Text("Notes").homeCaps(13, color: Palette.textSecondary).accessibilityAddTraits(.isHeader)
-                        TextField(tr("Anything else about today?"), text: $day.notes, axis: .vertical)
+                        TextField(tr(Fmt.calendar.isDateInToday(date) ? "Anything else about today?" : "Anything else about that day?"), text: $day.notes, axis: .vertical)
                             .lineLimit(3...8)
                             .padding(16)
                             .background(WCardFill(), in: RoundedRectangle(cornerRadius: 16, style: .continuous))

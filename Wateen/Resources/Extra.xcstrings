@@ -2321,6 +2321,16 @@
           }
         }
       }
+    },
+    "Anything else about that day?": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "فيه شي ثاني عن ذاك اليوم؟"
+          }
+        }
+      }
     }
   }
 }
