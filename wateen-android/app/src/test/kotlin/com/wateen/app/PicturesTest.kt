@@ -287,7 +287,7 @@ class PicturesTest(private val arabic: Boolean, private val dark: Boolean) {
     private fun set(name: String, c: (Choices) -> Unit = {}, p: Profile = Profile(name = "Sara", sex = "woman", cycle = true), page: @Composable () -> Unit) = inner(name) { c(choices); CompositionLocalProvider(LocalProfile provides p, LocalSettings provides SettingsTools(version = "1.0", build = "390")) { page() } }
     @Test fun settings() = set("settings") { SettingsHome() }
     @Test @Config(qualifiers = "w402dp-h1300dp-320dpi") fun settingsApp() = set("settings-app") { SettingsOf("app") }
-    @Test fun settingsJournal() = set("settings-journal") { SettingsOf("journal") }
+    @Test fun settingsJournal() = set("settings-journal") { CompositionLocalProvider(com.wateen.app.journal.LocalJournal provides journal) { SettingsOf("journal") } }
     @Test fun settingsPrivacy() = set("settings-privacy") { SettingsOf("privacy") }
     @Test @Config(qualifiers = "w402dp-h3900dp-320dpi") fun settingsTutorials() = set("settings-tutorials") { SettingsOf("tutorials") }
     @Test fun settingsExport() = set("settings-export") { SettingsOf("export") }

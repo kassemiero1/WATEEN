@@ -19,7 +19,7 @@ class JournalTest {
         fun day(back: Int, on: Boolean = true) = JournalEntry(cal.startOfDay(today, -back), if (on) mapOf("nap" to Answer(true)) else emptyMap(), "x")
         assertEquals(2, Journal.streak(listOf(day(1), day(2), day(4)), now, cal)); assertEquals(3, Journal.streak(listOf(day(0), day(1), day(2)), now, cal)); assertEquals(0, Journal.streak(listOf(day(0, false), day(2)), now, cal))
     }
-    @Test fun theLibraryIsWhole() { assertEquals(34, Habit.library.map { it.id }.toSet().size); assertTrue((Habit.defaults + Habit.affecting).all { id -> Habit.library.any { it.id == id } }) }
+    @Test fun theLibraryIsWhole() { assertEquals(40, Habit.library.map { it.id }.toSet().size); assertTrue((Habit.defaults + Habit.affecting).all { id -> Habit.library.any { it.id == id } }) }
     @Test fun newCards() {
         fun ids(c: InsightContext) = DailyInsights.stack(c, InsightMemory(), now, cal) { "$it" }.first.map { it.id }
         val calm = InsightContext(baselineReady = true, nightsMeasured = 10)

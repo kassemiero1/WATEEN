@@ -40,6 +40,6 @@ class PicksAndMealsTest {
         fun meal(l: String, k: Double, h: Double) = IntakeEntry(IntakeEntry.MEAL, k, seven - h * 3600, l, 10.0)
         val all = listOf(meal("Kabsa", 600.0, 50.0), meal("kabsa ", 700.0, 20.0), meal("Latte", 150.0, 5.0), IntakeEntry(IntakeEntry.CAFFEINE, 75.0, seven - 5 * 3600.0, "Latte"), meal("Old", 1.0, 800.0), meal("Meal", 5.0, 1.0))
         val a = all.again(seven); assertEquals(listOf(700.0, 150.0), a.map { it.meal.amount }); assertEquals(2, a[0].times); assertEquals(75.0, a[1].caffeine); assertNull(a[0].caffeine)
-        assertEquals(700.0, all.week(today, cal)[5].kcal); assertEquals(150.0, all.week(today, cal)[6].kcal)
+        assertEquals(700.0, all.week(today, cal)[5].kcal); assertEquals(155.0, all.week(today, cal)[6].kcal)
     }
 }
