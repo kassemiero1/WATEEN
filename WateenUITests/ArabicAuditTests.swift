@@ -292,6 +292,8 @@ final class ArabicAuditTests: XCTestCase {
         if ["Turn On All", "Don’t Allow", "Allow", "Weight", "Height", "Steps", "Water", "Protein", "Caffeine", "Carbohydrates",
             "Total Fat", "Dietary Energy", "Active Energy", "Resting Energy", "Exercise Minutes", "Stand Minutes",
             "Flights Climbed", "Walking + Running Distance", "Flame"].contains(text) { return [] }
+        // Names two buttons of WHOOP's own app, which is in English; this exact sentence only.
+        if text == "في تطبيق Whoop افتح App settings بعدها Data export، ويرسلون لك الملف على الإيميل." { return [] }
         // A generated key: one long run of letters and digits.
         if text.count >= 30, text.range(of: #"^[A-Za-z0-9_-]+$"#, options: .regularExpression) != nil { return [] }
         if iconNames.contains(text.lowercased()) || text.hasPrefix("intro-") { return [] }

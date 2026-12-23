@@ -217,7 +217,7 @@ private struct HabitRow<Extra: View>: View {
         .padding(18)
     }
 
-    private func signed(_ y: Double) -> String { (y < -0.04 ? "−" : y > 0.04 ? "+" : "") + Fmt.decimal(abs(y)).displayDigits }
+    private func signed(_ y: Double) -> String { Fmt.signed(y).displayDigits }
 
     @ViewBuilder private var details: some View {
         VStack(alignment: .leading, spacing: 8) {
