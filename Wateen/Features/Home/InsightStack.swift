@@ -290,6 +290,7 @@ struct InsightLook {
 /// The small picture on a card, drawn from your own numbers where there are any.
 private struct InsightPicture: View {
     let art: InsightLook.Art
+    @AppStorage(AgeReveal.key) private var ageRevealed = false
 
     var body: some View {
         let ins = BandInsights.shared
@@ -303,7 +304,9 @@ private struct InsightPicture: View {
         case .sleep: bars(ins.monthNights.suffix(7).map { $0.asleepMinutes / 60 })
         case .pulse: Pulse().stroke(Palette.heartRate, style: StrokeStyle(lineWidth: 2.5, lineCap: .round, lineJoin: .round)).frame(height: 40)
         case .stress: stress
-        case .age: dial
+        case .age:
+            let gap = HealthspanModel.shared.age?.gap
+            AgeOrb(size: 66, look: ageRevealed ? gap.map(OrbLook.of(gap:)) ?? .hidden : .hidden)
         case .article:
             if let a = DailyInsights.todaysArticle {
                 Image(a.art).resizable().scaledToFill().frame(width: 74, height: 58)
@@ -348,19 +351,6 @@ private struct InsightPicture: View {
                     .frame(width: 4, height: [10, 16, 26, 34, 46, 30, 18, 24, 12][i])
             }
         }
-    }
-
-    /// A row of ticks with one lit, like Pace of Aging's.
-    private var dial: some View {
-        HStack(spacing: 3.5) {
-            ForEach(0..<11, id: \.self) { i in
-                let far = abs(i - 4)
-                Capsule().fill(far == 0 ? AnyShapeStyle(LinearGradient(colors: CategoryGradient.ai, startPoint: .top, endPoint: .bottom))
-                               : AnyShapeStyle(Palette.textSecondary.opacity(0.7 - 0.08 * Double(far))))
-                    .frame(width: far == 0 ? 4 : 3, height: far == 0 ? 44 : max(12, 28 - 2 * CGFloat(far)))
-            }
-        }
-        .environment(\.layoutDirection, .leftToRight)
     }
 
     private struct Pulse: Shape {
