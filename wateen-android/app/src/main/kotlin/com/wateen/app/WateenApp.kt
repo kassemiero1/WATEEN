@@ -1,6 +1,17 @@
 package com.wateen.app
 
 import android.app.Application
+import android.os.Handler
+import android.os.Looper
+import com.wateen.app.band.BandAlertCenter
+import com.wateen.app.home.SmartNotices
+import com.wateen.shared.band.BandAlertKind
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.launch
 import com.wateen.app.alarm.Waker
 import com.wateen.app.band.BandRadio
 import com.wateen.app.band.BandStore
@@ -30,13 +41,23 @@ class WateenApp : Application() {
     val activities by lazy { File(filesDir, "log").let { f -> val key by lazy { f.mkdirs(); dataKey(f, ::keystoreKey) }; Activities(f, { key }, log::add) } }
     val insights by lazy {
         Insights(store, { memory.listenOnly }, log::add, profile = profiles::read, chosen = { p -> p.copy(sleepNeed = choices.sleepNeed, maxHR = choices.maxHR.takeIf { it > 0 }, zoneBounds = choices.zoneBounds) })
-            .also { store.onSaved = it::soon; it.worked = { t -> reader.note(t) } }
+            .also { store.onSaved = it::soon; it.worked = { t -> reader.note(t); main.post { alerts.check(force = true); notices.check(t) } }
+                it.watched = { listOf(BandAlertKind.STRESS, BandAlertKind.STRAIN_TARGET, BandAlertKind.WORKOUT).any { k -> choices.on(BandAlertCenter.onKey(k)) } } }
     }
     val reader: Reader by lazy { Reader(store, insights, choices, activities) }
     val medals by lazy { MedalCenter(store, choices, activities) }
     val photo by lazy { Photo(File(filesDir, "profile"), log::add) }
     val live by lazy { LiveWorkout(this) { band.current.value.band.bpm } }
-    val band by lazy { insights; BandRadio(this, memory, store, log) }
+    val band: BandRadio by lazy {
+        insights
+        BandRadio(this, memory, store, log).also { b ->
+            b.listen({ bpm, at -> main.post { notices.beat(bpm, b.current.value.band.charging, at); alerts.check() } }, { sign -> main.post { alerts.saw(sign) } })
+            CoroutineScope(SupervisorJob() + Dispatchers.Main).launch { b.current.map { it.band.battery to it.band.charging }.distinctUntilChanged().collect { (percent, charging) -> notices.battery(percent, charging); alerts.check(force = true) } }
+        }
+    }
+    private val main by lazy { Handler(Looper.getMainLooper()) }
+    val alerts by lazy { BandAlertCenter(this) }
+    val notices by lazy { SmartNotices(this) }
     val waker by lazy { Waker(this) }
     fun noticesOn() = getSystemService(android.app.NotificationManager::class.java).areNotificationsEnabled()
     val words: Words get() = Words.load(this, memory.language?.let { it == "arabic" } ?: (resources.configuration.locales[0].language == "ar"), memory.arabicDigits)

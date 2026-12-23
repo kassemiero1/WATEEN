@@ -2,13 +2,18 @@ package com.wateen.app.settings
 
 import android.content.SharedPreferences
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.core.content.edit
 import com.wateen.shared.band.AlarmMode
 import com.wateen.shared.band.AlarmStrength
+import com.wateen.shared.band.BandAlertKind
+import com.wateen.shared.band.BuzzStyle
 import com.wateen.shared.band.WakeTimes
+import com.wateen.shared.health.StrainPlanner
+import com.wateen.app.home.DashMetric
 import com.wateen.shared.intake.*
 import com.wateen.shared.time.Cal
 import com.wateen.shared.time.Moment
@@ -107,9 +112,36 @@ class Choices(private val prefs: SharedPreferences) {
         return SleepPlan.of(now, wakeMinutes(now), targetHours(week), m, doses.filter { it.time > now - m.lookback }, sleepSafe)
     }
 
-    /** Things shown once, by name. */
-    fun flag(key: String) = prefs.getBoolean(key, false)
-    fun flag(key: String, on: Boolean) = prefs.edit { putBoolean(key, on) }
+    // Switches that only need a name: pages seen, notifications, hidden sections.
+    private val switches = mutableStateMapOf<String, Boolean>()
+    fun on(key: String, start: Boolean = false): Boolean = switches[key] ?: prefs.getBoolean(key, start)
+    fun turn(key: String, on: Boolean) { switches[key] = on; prefs.edit { putBoolean(key, on) } }
+    /** Small things to remember that no page shows. */
+    fun number(key: String): Double = prefs.getString("n.$key", null)?.toDoubleOrNull() ?: 0.0
+    fun number(key: String, v: Double) = prefs.edit { putString("n.$key", v.toString()) }
+    fun text(key: String): String? = prefs.getString("t.$key", null)
+    fun text(key: String, v: String?) = prefs.edit { putString("t.$key", v) }
+
+    /** Today's Strain target: from Recovery when there is one, else your own goal; null when switched off. */
+    fun strainTarget(recovery: Int?): ClosedFloatingPointRange<Double>? =
+        if (!strainTargetOn) null else if (recovery != null) StrainPlanner.target(recovery) else ownStrainGoal.takeIf { it > 0 }?.let { maxOf(0.0, it - 0.5)..minOf(21.0, it + 0.5) }
+
+    /** "automatic", "light" or "dark". */
+    var appearance by Live("ui.appearance", "automatic")
+    var appIcon by Live("ui.appIcon", "automatic")
+    /** The rows of My Dashboard, by their saved names. */
+    var dashboard by Live("dashboard.metrics", DashMetric.START.joinToString(",") { it.key })
+    val board: List<DashMetric> get() = dashboard.split(',').mapNotNull { k -> DashMetric.entries.firstOrNull { it.key == k } }
+    /** The one line each page's coach shows the first time comes back. */
+    fun tipsAgain() { val seen = (prefs.all.keys + switches.keys).filter { it.startsWith("coachmark.seen.") }; for (k in seen) turn(k, false) }
+    val hideRecovery get() = on("hide.recoverySleep")
+    val hideWeight get() = on("hide.weightBody")
+    val hideJournal get() = on("today.hide.journal")
+
+    /** The buzz pattern of one of the band's alerts. */
+    fun buzz(k: BandAlertKind): BuzzStyle = styles[k] ?: BuzzStyle.entries.firstOrNull { it.name == prefs.getString("bandAlerts.style.${k.key}", null) } ?: k.defaultStyle
+    fun buzz(k: BandAlertKind, s: BuzzStyle) { styles[k] = s; prefs.edit { putString("bandAlerts.style.${k.key}", s.name) } }
+    private val styles = mutableStateMapOf<BandAlertKind, BuzzStyle>()
 
     @Suppress("UNCHECKED_CAST")
     private inner class Live<T : Any>(val key: String, val start: T) : ReadWriteProperty<Any?, T> {

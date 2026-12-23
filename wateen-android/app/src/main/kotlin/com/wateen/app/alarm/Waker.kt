@@ -206,7 +206,7 @@ class Waker(private val app: WateenApp) {
     /** Wind-down half an hour before bed, and at bedtime that the band is recording. */
     private fun remind(now: Moment) {
         val bed = choices.plan(now, week, emptyList()).bedtime
-        for ((word, at, on) in listOf(Triple(WIND_DOWN, bed - 30 * 60.0, choices.windDown), Triple(RECORDING, bed, app.memory.address != null))) {
+        for ((word, at, on) in listOf(Triple(WIND_DOWN, bed - 30 * 60.0, choices.windDown), Triple(RECORDING, bed, app.memory.address != null), Triple(EVENING, Cal().startOfDay(now) + 21 * 3600.0, choices.on(com.wateen.app.settings.Notice.STRESS_EVENING)))) {
             if (!on) { clock.cancel(timer(word)); continue }
             var t = at
             while (t <= now + 1.0) t = Cal().addingDays(t, 1)
@@ -217,6 +217,7 @@ class Waker(private val app: WateenApp) {
     val week: List<Double> get() = app.insights.today.value?.nights.orEmpty().takeLast(7).map { it.asleepMinutes / 60 }
 
     fun reminder(word: String) {
+        if (word == EVENING) { app.notices.evening(); schedule(); return }
         val words = app.words
         val (title, body) = if (word == WIND_DOWN) words.tr("Time to wind down") to words.tr("Lights low, screens away. Bed in 30 minutes for %@ of sleep before you wake.", duration(choices.targetHours(week) * 60, words.arabic))
             else words.tr("Wateen is recording tonight") to words.tr("Keep the band on, and the phone nearby.")
@@ -228,7 +229,7 @@ class Waker(private val app: WateenApp) {
     }
 
     companion object {
-        const val WAKE = "wake"; const val WIND_DOWN = "winddown"; const val RECORDING = "recording"
+        const val WAKE = "wake"; const val WIND_DOWN = "winddown"; const val RECORDING = "recording"; const val EVENING = "evening"
         /** It gives up after an hour, so a phone left at home doesn't ring all day. */
         const val LIMIT = 3600.0
     }

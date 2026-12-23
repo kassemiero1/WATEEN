@@ -43,7 +43,7 @@ class Insights(private val store: BandStore, private val listening: () -> Boolea
             var last = -GAP_BACKGROUND
             for (x in asked) {
                 // New data comes in bursts: one pass every few seconds, and rarely while nobody is looking.
-                val gap = if (!active) GAP_BACKGROUND else if (listening()) GAP_LISTENING else GAP
+                val gap = if (!active) { if (watched()) GAP_WATCHED else GAP_BACKGROUND } else if (listening()) GAP_LISTENING else GAP
                 val wait = last + gap - SystemClock.elapsedRealtime()
                 if (wait > 0) withTimeoutOrNull(wait) { hurry.receive() }
                 hurry.tryReceive()
@@ -59,6 +59,9 @@ class Insights(private val store: BandStore, private val listening: () -> Boolea
 
     /** From setup; the iPhone's starting values (born 1995, 75 kg, 175 cm) until it's done. */
     fun person(now: Moment): Person = chosen(profile().person(now, store.highestSeen))
+
+    /** A band alert that needs fresh numbers is on. */
+    var watched: () -> Boolean = { false }
 
     /** After each time today is worked out. */
     var worked: (Today) -> Unit = {}
@@ -89,5 +92,5 @@ class Insights(private val store: BandStore, private val listening: () -> Boolea
     /** Waits for a pass that is running, so it can't save what was just erased. */
     @Synchronized fun eraseAll() { store.eraseAll(); current.value = null }
 
-    private companion object { const val GAP = 5_000L; const val GAP_LISTENING = 30_000L; const val GAP_BACKGROUND = 600_000L }
+    private companion object { const val GAP = 5_000L; const val GAP_LISTENING = 30_000L; const val GAP_BACKGROUND = 600_000L; const val GAP_WATCHED = 300_000L }
 }

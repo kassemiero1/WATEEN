@@ -60,7 +60,7 @@ class PicturesTest(private val arabic: Boolean, private val dark: Boolean) {
             ActivityRow(Icon.ARMCHAIR, "1:17", w.tr("Nap"), time("3:46", true), time("5:09", true))), Tonight("11:57", "07:00"), week(Moment(1_797_930_000.0), arabic), listOf(
             DashItem(DashMetric.HRV, "49", "46", Trend.UP, true), DashItem(DashMetric.RESTING_HR, "57", "58"), DashItem(DashMetric.STEPS, null, "9,452"),
             DashItem(DashMetric.ZONES_LOW, "0:22", "0:22"), DashItem(DashMetric.ZONES_HIGH, "0:30", "0:30"), DashItem(DashMetric.STRENGTH, "0:00", "0:00"),
-            DashItem(DashMetric.VO2), DashItem(DashMetric.CALORIES, "2,263", "1,970", Trend.UP), DashItem(DashMetric.SLEEP_DEBT, "1:24", "0:12", Trend.UP, false)),
+            DashItem(DashMetric.VO2), DashItem(DashMetric.CALORIES, "2,263", "1,970", Trend.UP), DashItem(DashMetric.STRESS_CHART), DashItem(DashMetric.WEEK_CHART), DashItem(DashMetric.SLEEP_DEBT, "1:24", "0:12", Trend.UP, false)),
             stressChart = stress(), days = listOf(81 to 11.3, 87 to 11.3, 67 to 10.8, 66 to 8.3, 53 to 12.1, 82 to 12.2, 82 to null).mapIndexed { i, (r, s) ->
                 val day = Moment(1_797_930_000.0) + (i - 6) * 86400.0; WeekDay(weekday(day, arabic, true), dayNumber(day), s, r, i == 6) })
     }
@@ -275,6 +275,26 @@ class PicturesTest(private val arabic: Boolean, private val dark: Boolean) {
     @Test @Config(qualifiers = "w402dp-h1000dp-480dpi") fun achievementEarned() = mine("achievement-earned") { com.wateen.app.profile.AchievementPage(steps) }
     @Test fun achievementCard() = mine("achievement-card") { com.wateen.app.profile.BadgeCard(steps) }
     @Test fun unlocked() = mine("achievement-unlocked") { com.wateen.app.profile.Celebration(listOf(com.wateen.shared.health.Badge("green-monster", "Green Monster", "Total green Recoveries", com.wateen.shared.health.Badge.Category.RECOVERY, com.wateen.shared.health.Badge.Outline.SHIELD, count = 100), steps), null, {}) {} }
+
+    private fun set(name: String, c: (Choices) -> Unit = {}, p: Profile = Profile(name = "Sara", sex = "woman", cycle = true), page: @Composable () -> Unit) = inner(name) { c(choices); CompositionLocalProvider(LocalProfile provides p, LocalSettings provides SettingsTools(version = "1.0", build = "390")) { page() } }
+    @Test fun settings() = set("settings") { SettingsHome() }
+    @Test @Config(qualifiers = "w402dp-h1300dp-320dpi") fun settingsApp() = set("settings-app") { SettingsOf("app") }
+    @Test fun settingsJournal() = set("settings-journal") { SettingsOf("journal") }
+    @Test fun settingsPrivacy() = set("settings-privacy") { SettingsOf("privacy") }
+    @Test @Config(qualifiers = "w402dp-h3900dp-320dpi") fun settingsTutorials() = set("settings-tutorials") { SettingsOf("tutorials") }
+    @Test fun settingsExport() = set("settings-export") { SettingsOf("export") }
+    @Test @Config(qualifiers = "w402dp-h1500dp-320dpi") fun settingsAccount() = set("settings-account") { SettingsOf("account") }
+    @Test fun settingsLanguage() = set("settings-language") { SettingsOf("language") }
+    @Test fun settingsLook() = set("settings-look", { it.appIcon = "light" }) { SettingsOf("look") }
+    @Test fun settingsToday() = set("settings-today") { SettingsOf("today") }
+    @Test @Config(qualifiers = "w402dp-h1100dp-320dpi") fun settingsNutrition() = set("settings-nutrition") { SettingsOf("nutrition") }
+    @Test fun settingsRamadan() = set("settings-ramadan", p = Profile(iftar = 1062)) { SettingsOf("ramadan") }
+    @Test fun settingsAbout() = set("settings-about") { SettingsOf("about") }
+    @Test @Config(qualifiers = "w402dp-h1600dp-320dpi") fun settingsNotifications() = set("settings-notifications") { SettingsOf("notifications") }
+    @Test fun settingsHide() = set("settings-hide") { SettingsOf("hide") }
+    @Test @Config(qualifiers = "w402dp-h2300dp-320dpi") fun settingsAlerts() = set("settings-alerts", { it.turn("bandAlerts.on.bedtime", true) }) { CompositionLocalProvider(LocalListening provides Listening(true, false) {}) { SettingsOf("alerts") } }
+    @Test @Config(qualifiers = "w402dp-h1900dp-320dpi") fun customize() = set("customize") { com.wateen.app.home.CustomizeDashboard {} }
+    @Test @Config(qualifiers = "w402dp-h3200dp-320dpi") fun homeAll() = picture("home-all") { w -> HomeScreen(homeState(Samples.today, Person(31), Samples.evening, w, rows = DashMetric.entries, bpm = 62).copy(hidden = true)) }
 
     @Test fun report() = inner("health-report") {
         val r by androidx.compose.runtime.produceState<ReportNumbers?>(null) { value = ReportNumbers.of(Samples.today, Samples.trends, Samples.evening) }

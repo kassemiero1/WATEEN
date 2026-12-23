@@ -81,6 +81,9 @@ class BandRadio(private val app: Context, private val memory: Memory, vault: Ban
     private val awake = app.getSystemService(PowerManager::class.java).newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "wateen:sync").apply { setReferenceCounted(false) }
     private val session = BandSession(vault, memory, { enqueue(Op.Write(it)) }, ::show)
 
+    /** Set before connecting; both are called on the band's thread. */
+    fun listen(beat: (Int, Moment) -> Unit, sign: (String) -> Unit) { session.onBeat = beat; session.onSign = sign }
+
     private var gatt: BluetoothGatt? = null
     private var stopped = false
     private var listening = false

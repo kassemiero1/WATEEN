@@ -71,7 +71,21 @@ class WholeAppTest {
         rule.onNodeWithText("OPEN WATEEN").performClick(); rule.waitForIdle()
     }
 
-    @Test fun setupThenHomeWithTheirLetter() { setUp(); rule.onNodeWithText("S").assertExists(); rule.onNodeWithText("TODAY").assertExists() }
+    @Test fun setupThenHomeWithTheirLetter() { setUp(); rule.onNodeWithText("S", useUnmergedTree = true).assertExists(); rule.onNodeWithText("TODAY").assertExists() }
+
+    @Test fun settingsKeepWhatIsChanged() {
+        setUp()
+        fun tap(text: String) { rule.onNodeWithText(text).performScrollTo().performClick(); rule.waitForIdle() }
+        fun back() { rule.activityRule.scenario.onActivity { it.onBackPressedDispatcher.onBackPressed() }; rule.waitForIdle() }
+        rule.onNodeWithText("S", useUnmergedTree = true).performClick(); rule.waitForIdle()
+        rule.onNode(hasClickLabel("Settings")).performClick(); rule.waitForIdle()
+        tap("MY ACCOUNT"); rule.onNode(hasSetTextAction()).performTextReplacement("Noor"); rule.waitForIdle(); back()
+        tap("DEVICE SETTINGS"); rule.onNodeWithText("DEVICE SETTINGS").assertExists(); back()
+        tap("APP SETTINGS"); tap("LANGUAGE PREFERENCES"); back()
+        tap("HIDE METRICS"); rule.onNodeWithText("HIDE RECOVERY & SLEEP").assertExists(); back()
+        back(); back(); back()
+        rule.onNodeWithText("N", useUnmergedTree = true).assertExists()
+    }
 
     @Test fun goingBackInSetup() {
         rule.onNodeWithText("GET STARTED").performClick(); rule.waitForIdle()

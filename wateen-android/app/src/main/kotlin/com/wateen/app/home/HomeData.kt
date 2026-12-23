@@ -13,6 +13,8 @@ import com.wateen.app.design.bothDates
 import com.wateen.app.design.dayMonth
 import com.wateen.app.design.dayNumber
 import com.wateen.app.design.dayTitle
+import com.wateen.app.design.duration
+import com.wateen.app.design.water
 import com.wateen.app.design.shortTime
 import com.wateen.app.design.timeText
 import com.wateen.app.design.weekday
@@ -55,7 +57,7 @@ fun week(now: Moment, arabic: Boolean, cal: Cal = Cal()): List<JournalDay> {
 private fun clock(minutes: Double): String = maxOf(0, minutes.roundedInt()).let { "${it / 60}:${"%02d".format(Locale.ROOT, it % 60)}" }
 
 /** Your own activities and names, for Home's rows. [strength]: minutes in the last 7 days. */
-class Mine(val look: (DetectedWorkout) -> Look, val added: List<Added> = emptyList(), val strength: Double = 0.0) {
+class Mine(val look: (DetectedWorkout) -> Look, val added: List<Added> = emptyList(), val strength: Double = 0.0, val vo2: Double? = null) {
     class Look(val icon: Icon, val title: String, val confirmed: Boolean = false)
     class Added(val icon: Icon, val title: String, val start: Moment, val end: Moment, val strain: Double?, val open: String)
     companion object { fun none(words: Words) = Mine({ w -> kind(w).let { (i, n) -> Look(i, words.tr(n)) } }) }
@@ -80,6 +82,9 @@ private fun rows(night: SleepNight?, nap: Nap?, workouts: List<DetectedWorkout>,
     return listOfNotNull(night?.let { ActivityRow(Icon.MOON, clock(it.asleepMinutes), words.tr("Sleep"), time(it.inBed), time(it.outOfBed), open = "sleep") }) + rest.sortedBy { it.first.t }.map { it.second }
 }
 
+/** What was logged today. */
+data class Eaten(val waterML: Double = 0.0, val caffeineMG: Double = 0.0, val protein: Double = 0.0)
+
 /** What the round profile picture shows: the name's first letter. */
 private fun initial(name: String) = name.ifEmpty { "و" }.let { it.substring(0, it.offsetByCodePoints(0, 1)) }
 
@@ -90,10 +95,10 @@ fun pastState(p: PastDay?, day: Moment, now: Moment, words: Words, cal: Cal = Ca
         dayTitle = dayTitle(day, words.arabic), past = PastView(p?.measured, bothDates(day, words.arabic)))
 
 /** Home from the band's data. The battery and connection come from the band itself. */
-fun homeState(t: Today?, person: Person, now: Moment, words: Words, cal: Cal = Cal(), name: String = "", mine: Mine = Mine.none(words), tonight: Tonight = tonight(now)): HomeState {
+fun homeState(t: Today?, person: Person, now: Moment, words: Words, cal: Cal = Cal(), name: String = "", mine: Mine = Mine.none(words), tonight: Tonight = tonight(now), rows: List<DashMetric> = DashMetric.START, bpm: Int? = null, eaten: Eaten = Eaten()): HomeState {
     fun time(m: Moment) = timeText(m, words.arabic)
     val empty = HomeState(initial(name), null, 0, null, false, null, null, null, null, null, null, emptyList(), tonight, week(now, words.arabic, cal))
-    if (t == null) return empty.copy(dashboard = DashMetric.entries.map { DashItem(it) }, nightsLeft = 3)
+    if (t == null) return empty.copy(dashboard = rows.map { DashItem(it) }, nightsLeft = 3)
 
     val stress = t.stress?.latest
 
@@ -102,14 +107,34 @@ fun homeState(t: Today?, person: Person, now: Moment, words: Words, cal: Cal = C
         DashItem(m, c.value?.let(text), c.usual?.let(text), if (c.direction > 0) Trend.UP else if (c.direction < 0) Trend.DOWN else Trend.FLAT, c.good)
     fun whole(v: Double) = "${v.roundedInt()}"
     fun grouped(v: Double) = "%,d".format(Locale.ROOT, v.roundedInt())
-    val board = DashMetric.entries.map { m -> when (m) {
+    fun share(v: Double) = "${v.roundedInt()}%"
+    val board = rows.map { m -> when (m) {
         DashMetric.HRV -> item(m, d.hrv, ::whole)
         DashMetric.RESTING_HR -> item(m, d.restingHR, ::whole)
         DashMetric.STEPS -> item(m, d.steps, ::grouped)
         DashMetric.ZONES_LOW -> item(m, d.zonesLow, ::clock)
         DashMetric.ZONES_HIGH -> item(m, d.zonesHigh, ::clock)
         DashMetric.STRENGTH -> clock(mine.strength).let { DashItem(m, it, it) }
-        DashMetric.VO2 -> DashItem(m)
+        DashMetric.VO2 -> DashItem(m, mine.vo2?.let(::whole))
+        DashMetric.STRESS_CHART, DashMetric.WEEK_CHART -> DashItem(m)
+        DashMetric.AVG_HR -> DashItem(m, bpm?.toString())
+        DashMetric.DAY_STRAIN -> item(m, d.dayStrain, ::one)
+        DashMetric.ASLEEP -> item(m, d.asleep, ::clock)
+        DashMetric.ZONES_ALL -> item(m, d.zonesAll, ::clock)
+        DashMetric.RECOVERY -> item(m, d.recovery, ::share)
+        DashMetric.BREATHING -> item(m, d.breathing, ::one)
+        DashMetric.RESTORATIVE -> item(m, d.restorativeShare, ::share)
+        DashMetric.RESTORATIVE_HOURS -> item(m, d.restorativeMinutes, ::clock)
+        DashMetric.CONSISTENCY -> item(m, d.consistency, ::share)
+        DashMetric.PERFORMANCE -> item(m, d.performance, ::share)
+        DashMetric.EFFICIENCY -> item(m, d.efficiency, ::share)
+        DashMetric.NEEDED -> item(m, d.needed) { duration(it * 60, words.arabic) }
+        DashMetric.IN_BED -> item(m, d.inBed, ::clock)
+        DashMetric.WEIGHT -> DashItem(m, words.tr("%@ kg", one(person.weightKg)))
+        DashMetric.WATER -> DashItem(m, water(eaten.waterML, words))
+        DashMetric.CAFFEINE -> DashItem(m, words.tr("%lld mg", eaten.caffeineMG.roundedInt()))
+        DashMetric.PROTEIN -> DashItem(m, words.tr("%lld g", eaten.protein.roundedInt()))
+        DashMetric.SKIN_TEMP -> item(m, d.skinTemp) { one(it) + "°" }
         DashMetric.CALORIES -> item(m, d.calories, ::grouped)
         DashMetric.SLEEP_DEBT -> item(m, d.sleepDebt, ::clock)
     } }

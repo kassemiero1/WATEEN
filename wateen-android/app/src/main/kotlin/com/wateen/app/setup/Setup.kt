@@ -232,10 +232,10 @@ private fun Body(p: Profile, change: (Profile) -> Unit) = SetupPage("Body basics
 
 // Daily goals
 
-private val levels = mapOf(ActivityLevel.SEDENTARY to "Mostly sitting", ActivityLevel.LIGHT to "Light (1-3 workouts a week)", ActivityLevel.MODERATE to "Moderate (3-5 a week)",
+internal val levels = mapOf(ActivityLevel.SEDENTARY to "Mostly sitting", ActivityLevel.LIGHT to "Light (1-3 workouts a week)", ActivityLevel.MODERATE to "Moderate (3-5 a week)",
     ActivityLevel.ACTIVE to "Active (6-7 a week)", ActivityLevel.VERY_ACTIVE to "Very active (hard daily training)")
-private val goals = mapOf(WeightGoal.LOSE to "Lose weight", WeightGoal.CUT to "Cut", WeightGoal.RECOMP to "Recomp", WeightGoal.MAINTAIN to "Maintain", WeightGoal.MUSCLE to "Gain muscle", WeightGoal.GAIN to "Bulk")
-private val why = mapOf(
+internal val goals = mapOf(WeightGoal.LOSE to "Lose weight", WeightGoal.CUT to "Cut", WeightGoal.RECOMP to "Recomp", WeightGoal.MAINTAIN to "Maintain", WeightGoal.MUSCLE to "Gain muscle", WeightGoal.GAIN to "Bulk")
+internal val why = mapOf(
     WeightGoal.LOSE to "About 20% under maintenance.", WeightGoal.CUT to "About 20% under maintenance, high protein to keep muscle.", WeightGoal.RECOMP to "Slightly under maintenance, high protein. Lose fat and build muscle slowly.",
     WeightGoal.MAINTAIN to "Eat what you burn.", WeightGoal.MUSCLE to "A small surplus (lean bulk) for muscle with little fat.", WeightGoal.GAIN to "A bigger surplus to gain size and strength faster.")
 
@@ -260,9 +260,6 @@ private fun Goals(p: Profile, change: (Profile) -> Unit) = SetupPage("Daily goal
     val words = LocalWords.current
     SetupNote(words.tr("Resting energy %lld kcal (Mifflin-St Jeor), maintenance %lld kcal.", whole(target.restingKcal), whole(target.maintenanceKcal)))
 }
-
-/** Litres with up to 2 decimals: 2.45, 2.5, 3. */
-internal fun litres(ml: Double) = "%.2f".format(Locale.ROOT, ml / 1000).trimEnd('0').trimEnd('.')
 
 // You're set
 

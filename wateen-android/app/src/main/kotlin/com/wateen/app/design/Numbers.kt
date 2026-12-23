@@ -24,3 +24,8 @@ fun signed(v: Double, digits: Int = 1): String {
 @Composable @ReadOnlyComposable fun bpm(v: Double): String = tr("%lld bpm", v.roundedInt())
 @Composable @ReadOnlyComposable fun minutesText(v: Double): String = tr("%lld min", v.roundedInt())
 @Composable @ReadOnlyComposable fun lasting(minutes: Double): String = duration(minutes, isArabic)
+/** Litres with up to 2 decimals: 2.45, 2.5, 3. */
+fun litres(ml: Double) = decimal(ml / 1000, 2).trimEnd('0').trimEnd('.')
+/** 750 ml, 2.5 L */
+fun water(ml: Double, w: Words): String = if (ml < 1000) w.tr("%lld ml", ml.roundedInt()) else w.tr("%@ L", litres(ml))
+@Composable @ReadOnlyComposable fun water(ml: Double): String = water(ml, LocalWords.current)

@@ -1,5 +1,6 @@
 package com.wateen.app.intro
 
+import androidx.compose.animation.core.withInfiniteAnimationFrameNanos
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.animateFloatAsState
@@ -61,8 +62,8 @@ val LocalIntros = staticCompositionLocalOf { false }
 fun FeatureIntro(set: IntroSet) {
     if (!LocalIntros.current) return
     val choices = LocalChoices.current
-    var show by remember { mutableStateOf(!choices.flag(set.seen)) }
-    if (show) FullSheet { IntroView(set) { choices.flag(set.seen, true); show = false } }
+    var show by remember { mutableStateOf(!choices.on(set.seen)) }
+    if (show) FullSheet { IntroView(set) { choices.turn(set.seen, true); show = false } }
 }
 
 /**
@@ -165,7 +166,7 @@ private fun LiveScene(id: String, colors: Pair<Int, Int>, running: Boolean, modi
     LaunchedEffect(running, still) {
         if (still || !running) return@LaunchedEffect
         var last = withFrameNanos { it }
-        while (true) withFrameNanos { t += (it - last) / 1e9; last = it }
+        while (true) withInfiniteAnimationFrameNanos { t += (it - last) / 1e9; last = it }
     }
     // The scenes read left to right in both languages, as the app's charts do.
     Canvas(modifier.clipToBounds()) { with(pen) { scene(id, t, if (still) 1.0 else minOf(1.0, t / 1.1), colors) } }

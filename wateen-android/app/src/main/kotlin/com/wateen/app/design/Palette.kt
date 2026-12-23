@@ -29,6 +29,7 @@ object Palette {
     /** Cards: a 9.5% white layer over the page in dark, white in light. */
     val card = Tone(0xFFFFFF, 0xFFFFFF, 1f, 0.095f)
     val pageTop = Tone(0xEEF0F2, 0x2B3237)
+    val pageBottom = Tone(0xF9FAFB, 0x0E1214)
 
     val text = Tone(0x121315, 0xFFFFFF)
     val text2 = Tone(0x5B6168, 0xA4A9AE)

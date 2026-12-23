@@ -1,5 +1,6 @@
 package com.wateen.app.age
 
+import androidx.compose.animation.core.withInfiniteAnimationFrameNanos
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
@@ -170,7 +171,7 @@ fun AgeOrb(size: Dp, look: OrbLook, pace: Double = 1.0, touchable: Boolean = fal
     val uneven = 0.008 + 0.085 * ((pace + 1) / 4).coerceIn(0.0, 1.0).pow(1.6)
     var now by remember { mutableDoubleStateOf(0.0) }
     // The small ones move at half the rate.
-    LaunchedEffect(still, size) { if (!still) while (true) withFrameNanos { val t = it / 1e9; if (size > 150.dp || t - now > 1 / 31.0) now = t } }
+    LaunchedEffect(still, size) { if (!still) while (true) withInfiniteAnimationFrameNanos { val t = it / 1e9; if (size > 150.dp || t - now > 1 / 31.0) now = t } }
     val feel = LocalHapticFeedback.current
     val shade = if (LocalDark.current) 0.75f else 0.22f
     val finger = if (!touchable) Modifier else Modifier.pointerInput(Unit) {

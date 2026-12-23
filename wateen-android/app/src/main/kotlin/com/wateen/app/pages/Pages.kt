@@ -28,8 +28,9 @@ class Stack(start: List<String> = emptyList()) {
     fun go(to: String) { if (to == "" || to == "=") pages = pages.dropLast(1) else if (known(to) && pages.lastOrNull() != to) pages = pages + to }
     companion object {
         private val words = setOf("sleep", "recovery", "strain", "activity", "workout", "live", "zones", "trend", "heartZones", "guide", "articles", "sleepGoal",
-            "stress", "stressTrend", "breath", "vitals", "calibration", "trends", "age", "alarm", "alarmSettings", "profile", "levels", "streak", "achievements", "achievement")
-        fun known(page: String) = page.substringBefore('/') in words
+            "stress", "stressTrend", "breath", "vitals", "calibration", "trends", "age", "alarm", "alarmSettings", "profile", "levels", "streak", "achievements", "achievement", "device", "settings")
+        private val settings = setOf("", "app", "journal", "privacy", "tutorials", "export", "account", "language", "look", "today", "nutrition", "ramadan", "about", "notifications", "hide", "alerts")
+        fun known(page: String) = page.substringBefore('/') in words && (!page.startsWith("settings/") || page.substringAfter('/') in settings)
         val saver = listSaver<Stack, String>({ it.pages }, { Stack(it) })
     }
 }

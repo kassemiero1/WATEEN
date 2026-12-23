@@ -53,6 +53,10 @@ data class BandStatus(
 class BandSession(
     private val vault: BandVault, private val memory: BandMemory, private val write: (ByteArray) -> Unit, private val changed: (BandStatus) -> Unit,
 ) {
+    /** Every heart rate message: the pulse, 0 when it felt none, and when. */
+    var onBeat: (Int, Moment) -> Unit = { _, _ -> }
+    /** Every message that could be a tap on the band ([TapLearner]). */
+    var onSign: (String) -> Unit = {}
     var status = BandStatus(lastSync = memory.lastSync, listenOnly = memory.listenOnly)
         private set(v) { if (v != field) { field = v; changed(v) } }
 
@@ -203,7 +207,7 @@ class BandSession(
         if (channel == Channel.STANDARD_HR) {
             vault.logRaw(bytes, channel, now)
             // The band's own message is richer; the standard one fills in when it's absent.
-            if (lastRealtime?.let { now.since(it) > 5 } != false) HeartRateDecoder.standard(bytes, now.t.toLong())?.let(::beat)
+            if (lastRealtime?.let { now.since(it) > 5 } != false) HeartRateDecoder.standard(bytes, now.t.toLong())?.let { beat(it); onBeat(it.bpm, now) }
         } else for (p in assemblers.getOrPut(channel) { FrameAssembler() }.feed(bytes)) handle(p, channel, now)
         step(now)
     }
@@ -217,6 +221,7 @@ class BandSession(
             // 2 means the answer is still coming.
             waiting.firstOrNull { r.result != 2 && it.number == r.command && it.sequence == r.originSeq }?.let { waiting.remove(it); it.reply(if (r.success) BandReply.Done else BandReply.Rejected(r.result)) }
         }
+        TapLearner.signature(p)?.let(onSign)
         when (p.kind) {
             WhoopPacket.Kind.COMMAND_RESPONSE -> CommandResponse.from(p)?.takeIf { it.success }?.let { r ->
                 if (hello) {
@@ -228,7 +233,7 @@ class BandSession(
                     if (percent > 0 && percent <= 100) ownBattery(percent)
                 }
             }
-            WhoopPacket.Kind.REALTIME_HR -> HeartRateDecoder.realtime(p)?.let { lastRealtime = now; beat(it) }
+            WhoopPacket.Kind.REALTIME_HR -> HeartRateDecoder.realtime(p)?.let { lastRealtime = now; beat(it); onBeat(it.bpm, now) }
             WhoopPacket.Kind.HISTORY -> {
                 if (memory.wasLocked) { memory.wasLocked = false; protectHistory(Note("the band unlocked after being locked")) }
                 detector.sawHistoryData()

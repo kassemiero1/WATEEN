@@ -9,6 +9,7 @@ import android.provider.Settings
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
+import androidx.activity.SystemBarStyle
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
@@ -39,16 +40,11 @@ import com.wateen.app.design.Words
 import com.wateen.app.profile.*
 import com.wateen.app.home.seenThrough
 import com.wateen.app.home.*
-import com.wateen.app.settings.DeviceActions
-import com.wateen.app.settings.DeviceInfo
-import com.wateen.app.settings.DeviceSettings
-import com.wateen.app.settings.Profile
+import com.wateen.app.settings.*
 import com.wateen.app.setup.Setup
 import com.wateen.app.design.Icon
 import com.wateen.app.design.shortTime
 import com.wateen.app.pages.*
-import com.wateen.app.settings.LocalChoices
-import com.wateen.app.settings.LocalProfile
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.snapshotFlow
 import kotlinx.coroutines.delay
@@ -82,7 +78,10 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent {
             var words by remember { mutableStateOf(wateen.words) }
-            WateenTheme(words, isSystemInDarkTheme()) { App(words) { words = wateen.words } }
+            val dark = when (wateen.choices.appearance) { "light" -> false; "dark" -> true; else -> isSystemInDarkTheme() }
+            // The clock and battery at the top follow the app's own look, not the phone's.
+            LaunchedEffect(dark) { val bar = if (dark) SystemBarStyle.dark(android.graphics.Color.TRANSPARENT) else SystemBarStyle.light(android.graphics.Color.TRANSPARENT, android.graphics.Color.TRANSPARENT); enableEdgeToEdge(bar, bar) }
+            WateenTheme(words, dark) { App(words) { words = wateen.words } }
         }
         if (savedInstanceState == null) { wateen.band.resume(); turnTo(intent) }
     }
@@ -106,7 +105,7 @@ class MainActivity : ComponentActivity() {
     private fun alarmTools(nights: Int, listenOnly: Boolean): AlarmTools {
         val c = wateen.choices; val waker = wateen.waker
         LaunchedEffect(Unit) {
-            snapshotFlow { listOf(c.alarmOn, c.alarmMinutes, c.alarmDays, c.alarmStrength, c.alarmMode, c.phoneAlarmOn, c.breathCheck, c.wakeSchedule, c.sleepGoal, c.sleepNeed, c.usualWake, c.windDown) }
+            snapshotFlow { listOf(c.alarmOn, c.alarmMinutes, c.alarmDays, c.alarmStrength, c.alarmMode, c.phoneAlarmOn, c.breathCheck, c.wakeSchedule, c.sleepGoal, c.sleepNeed, c.usualWake, c.windDown, c.on(Notice.STRESS_EVENING)) }
                 .drop(1).collectLatest { delay(400); phoneAlarm = waker.schedule(); bandAlarm = waker.setBand() }
         }
         val blocked = c.phoneAlarmOn && phoneAlarm?.key?.startsWith("Allow") == true
@@ -153,21 +152,22 @@ class MainActivity : ComponentActivity() {
     private fun App(words: Words, reword: () -> Unit) {
         val band = wateen.band
         val state by band.current.collectAsState()
-        var device by rememberSaveable { mutableStateOf(false) }
         var setup by rememberSaveable { mutableStateOf(!wateen.memory.onboarded) }
         LaunchedEffect(state.savedId, setup) {
             BandService.update(this@MainActivity)
             if (state.savedId != null && !setup) askToKeepRunning()
         }
         if (setup) return SetupPages(state, reword) { setup = false }
-        if (!device) {
-            val now = everyMinute()
-            val today by wateen.insights.today.collectAsState()
-            // Left open: worked out again at least every 10 minutes.
-            LaunchedEffect(now) { if (today.let { it == null || now.since(it.at) > 600 }) wateen.insights.refresh() }
-            Tabs(words, state, today, now) { device = true }
-            return
-        }
+        val now = everyMinute()
+        val today by wateen.insights.today.collectAsState()
+        // Left open: worked out again at least every 10 minutes.
+        LaunchedEffect(now) { if (today.let { it == null || now.since(it.at) > 600 }) wateen.insights.refresh() }
+        Tabs(words, state, today, now, reword) { p -> draft = p; wateen.memory.onboarded = false; setup = true }
+    }
+
+    @Composable
+    private fun DevicePage(words: Words, state: BandState, leave: () -> Unit) {
+        val band = wateen.band
         var name by remember { mutableStateOf(wateen.memory.bandName) }
         var asked by remember { mutableStateOf(wateen.memory.membershipAsked) }
         var changes by remember { mutableIntStateOf(0) }
@@ -182,10 +182,9 @@ class MainActivity : ComponentActivity() {
                 owner = wateen.profiles.read().name.substringBefore(' ').ifEmpty { null }
             }
         }
-        val close = { band.stopSearch(); device = false }
-        BackHandler(onBack = close)
+        androidx.compose.runtime.DisposableEffect(Unit) { onDispose { band.stopSearch() } }
         DeviceSettings(DeviceInfo(state, name, !asked, if (bytes == 0L) "" else words.tr("Using %@.", size(bytes, words.arabic)), night, owner), DeviceActions(
-            close = close,
+            close = leave,
             search = { withPermission(band::search) },
             pair = band::pair,
             connect = { withPermission(band::resume) },
@@ -202,12 +201,25 @@ class MainActivity : ComponentActivity() {
 
     /** Home with the pages that open over it. */
     @Composable
-    private fun Tabs(words: Words, state: BandState, today: Today?, now: Moment, openBand: () -> Unit) {
+    private fun Tabs(words: Words, state: BandState, today: Today?, now: Moment, reword: () -> Unit, setupAgain: (Profile) -> Unit) {
         val stack = rememberStack()
         var profile by remember { mutableStateOf(draft ?: Profile()) }
+        val openBand = { stack.go("device") }
+        fun edit(p: Profile) {
+            profile = p
+            // Setup's answers are saved again when the app is left: they must be the same.
+            if (draft != null) draft = p
+            saving.launch { wateen.profiles.save(p) }
+        }
+        LaunchedEffect(Unit) { snapshotFlow { profile }.drop(1).collectLatest { delay(700); wateen.insights.refresh() } }
+        var customizing by remember { mutableStateOf(false) }
+        var buzzes by remember { mutableStateOf(wateen.memory.buzzWhileListening) }
+        val version = remember { packageManager.getPackageInfo(packageName, 0).let { it.versionName.orEmpty() to "${androidx.core.content.pm.PackageInfoCompat.getLongVersionCode(it)}" } }
+        val tools = remember(words, profile) { SettingsTools(::edit, { setupAgain(profile) }, { wateen.memory.language = if (it) "arabic" else "english"; reword() }, { wateen.memory.arabicDigits = it; reword() }, { askNotices() }, ::setIcon,
+            { withContext(Dispatchers.IO) { exportFiles(this@MainActivity, wateen) } }, { shareFile(this@MainActivity, it, "text/csv") }, version.first, version.second) }
         var adding by remember { mutableStateOf(false) }
         val choices = wateen.choices
-        LaunchedEffect(Unit) { withContext(Dispatchers.IO) { profile = wateen.profiles.read(); wateen.activities.manual.load(); wateen.activities.names.load(); wateen.photo.load() } }
+        LaunchedEffect(Unit) { withContext(Dispatchers.IO) { if (draft == null) profile = wateen.profiles.read(); wateen.activities.manual.load(); wateen.activities.names.load(); wateen.photo.load() } }
         // A new sleep need or heart-rate setting changes today's numbers.
         LaunchedEffect(Unit) { snapshotFlow { Triple(choices.sleepNeed, choices.maxHR, choices.zoneBounds) }.drop(1).collectLatest { delay(500); wateen.insights.refresh() } }
         LaunchedEffect(state.band.lastSync) { wateen.reader.forget() }
@@ -228,18 +240,21 @@ class MainActivity : ComponentActivity() {
         BadgeShare(sharing) { sharing = null }
         val receiving = state.band.bpm != null || state.band.sync is SyncStatus.Syncing
         BackHandler(tab != 0 && stack.pages.isEmpty()) { tab = 0 }
-        CompositionLocalProvider(com.wateen.app.intro.LocalIntros provides true, LocalChoices provides choices, LocalProfile provides profile, LocalActivities provides wateen.activities, LocalPastStrain provides wateen.reader::strainOf,
+        CompositionLocalProvider(com.wateen.app.intro.LocalIntros provides true, LocalChoices provides choices, LocalSettings provides tools, LocalBandAlerts provides wateen.alerts, LocalListening provides Listening(state.band.listenOnly, buzzes) { buzzes = it; wateen.memory.buzzWhileListening = it }, LocalProfile provides profile, LocalActivities provides wateen.activities, LocalPastStrain provides wateen.reader::strainOf,
             LocalAge provides age, LocalMedals provides wateen.medals.all, LocalShareBadge provides { sharing = it }, LocalShareText provides ::shareText, LocalPhoto provides wateen.photo, LocalPickPhoto provides { pickPhoto.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) }, LocalReceiving provides receiving, LocalAlarm provides alarmTools(today?.nights?.size ?: 0, state.band.listenOnly), LocalRemind provides { on -> if (on) askNotices { choices.windDown = wateen.noticesOn() } else choices.windDown = false }, LocalTab provides Tab(tab) { if (it in setOf(0, 2)) tab = it }) {
             Paged(stack, { tabs.SaveableStateProvider(tab) { when (tab) {
-                2 -> CompositionLocalProvider(LocalGo provides { if (it == "device") openBand() else stack.go(it) }) { HealthTab(today, state, now) }
-                else -> HomeTab(words, state, today, now, age != null && stack.pages.isEmpty() && !adding, openBand) { if (it == "add" || it == "addActivity") adding = true else stack.go(it) }
+                2 -> HealthTab(today, state, now)
+                else -> HomeTab(words, state, today, now, age != null && stack.pages.isEmpty() && !adding && !customizing, openBand) { if (it == "add" || it == "addActivity") adding = true else if (it == "dashboard") customizing = true else stack.go(it) }
             } } }) { route ->
                 val t = today
-                if (t == null) InnerPage("") {}
+                if (route == "device") DevicePage(words, state) { stack.go("") }
+                else if (route.substringBefore('/') == "settings") SettingsOf(route.substringAfter('/', ""))
+                else if (t == null) InnerPage("") {}
                 else PageOf(route, wateen.reader, t, now, remember(t, now) { wateen.insights.person(now) }, wateen.live, state.band.bpm, ::askPlace, report = { saving.launch { shareReport(this@MainActivity, words, t, wateen.reader.trends(t)) } }, ageAgain = { ageChanges++ }, share = {
                     sleepSummary(t, words)?.let(::shareText)
                 })
             }
+            if (customizing) CustomizeDashboard { customizing = false }
             if (adding) AddActivity({ wateen.activities.manual.change { all -> all + it } }) { adding = false }
         }
     }
@@ -264,14 +279,14 @@ class MainActivity : ComponentActivity() {
         var cards by remember { mutableStateOf(emptyList<InsightCard>()) }
         var past by remember { mutableStateOf<PastDay?>(null) }
         var first by remember { mutableStateOf<Moment?>(null) }
-        var name by remember { mutableStateOf(draft?.name.orEmpty()) }
+        val name = LocalProfile.current.name; val choices = wateen.choices
         val cal = remember(now) { Cal() }
         val label = today?.day?.label ?: cal.startOfDay(now)
         val shown = cal.startOfDay(label, offset)
         // Until something is saved the arrows go a week back, as on the iPhone.
         val back = first?.let { minOf(0, cal.daysBetween(label, it)) } ?: -6
         LaunchedEffect(today) {
-            withContext(Dispatchers.IO) { if (draft == null) name = wateen.profiles.read().name; first = wateen.store.firstDay(Cal()); cards = today?.let { insights.cards(it, now, words.arabic, state.band.battery?.roundedInt(), state.band.charging == true) }.orEmpty() }
+            withContext(Dispatchers.IO) { first = wateen.store.firstDay(Cal()); cards = today?.let { insights.cards(it, now, words.arabic, state.band.battery?.roundedInt(), state.band.charging == true) }.orEmpty() }
         }
         LaunchedEffect(shown, offset < 0, today?.at) {
             if (offset >= 0) { past = null; return@LaunchedEffect }
@@ -282,22 +297,24 @@ class MainActivity : ComponentActivity() {
         val names = wateen.activities.names.all; val manual = wateen.activities.manual.all; val types = activityTypes()
         val plan = wateen.choices.plan(now, today?.nights.orEmpty().takeLast(7).map { it.asleepMinutes / 60 }, emptyList())
         val alarmed = wateen.choices.alarmOn || wateen.choices.phoneAlarmOn; val mode = wateen.choices.alarmMode
-        val home = remember(alarmed, mode, today, now, words.arabic, past, shown, offset < 0, name, names, manual, plan) {
+        val rows = choices.board.filter { !(choices.hideRecovery && it.sleepy) && !(choices.hideWeight && it == DashMetric.WEIGHT) }
+        val bpm = if (DashMetric.AVG_HR in rows) state.band.bpm else null; val vo2 = LocalAge.current?.vo2?.value
+        val home = remember(rows, bpm, vo2, alarmed, mode, today, now, words.arabic, past, shown, offset < 0, name, names, manual, plan) {
             val span = if (offset < 0) past?.span else today?.day
             val from = span?.start ?: shown; val to = if (offset < 0) span?.end ?: cal.addingDays(shown, 1) else Moment(Double.MAX_VALUE)
             fun icon(id: String?) = iconOf(types.firstOrNull { it.id == id }?.symbol)
             val mine = Mine({ w ->
                 val n = wateen.activities.nameOf(w); val id = n?.type ?: Activities.guess(w)
                 Mine.Look(icon(id), n?.name ?: words.tr(if (id == "other" && n?.type == null) "Activity" else types.firstOrNull { it.id == id }?.name ?: "Activity"), n?.type != null)
-            }, manual.filter { it.start >= from && it.start < to }.map { Mine.Added(if (it.type == null) Icon.MIXED else icon(it.type), words.tr(it.name), it.start, it.start + it.minutes * 60, it.strain, "workout/${it.id}") }, wateen.activities.strengthWeek(now, types))
+            }, manual.filter { it.start >= from && it.start < to }.map { Mine.Added(if (it.type == null) Icon.MIXED else icon(it.type), words.tr(it.name), it.start, it.start + it.minutes * 60, it.strain, "workout/${it.id}") }, wateen.activities.strengthWeek(now, types), vo2)
             if (offset < 0) pastState(past?.takeIf { cal.sameDay(it.span.label, shown) }, shown, now, words, name = name, mine = mine)
-            else homeState(today, insights.person(now), now, words, name = name, mine = mine, tonight = Tonight(shortTime(plan.bedtime), shortTime(plan.wake), if (alarmed) words.tr(wateen.choices.alarmMode.title) else null))
+            else homeState(today, insights.person(now), now, words, name = name, mine = mine, tonight = Tonight(shortTime(plan.bedtime), shortTime(plan.wake), if (alarmed) words.tr(wateen.choices.alarmMode.title) else null), rows = rows, bpm = bpm).let { it.copy(target = choices.strainTarget(it.recovery)) }
         }
         val scope = rememberCoroutineScope()
         // An earlier day opens that day's pages, once it has loaded.
         val layer = androidx.compose.ui.graphics.rememberGraphicsLayer()
         CompositionLocalProvider(LocalGo provides { r -> if (offset < 0 && r in setOf("sleep", "recovery", "strain")) { if (past != null) open("$r/${shown.t}") } else open(r) }) { androidx.compose.foundation.layout.Box(androidx.compose.ui.Modifier.seenThrough(layer)) { HomeScreen(
-            home.copy(battery = state.band.battery?.roundedInt(), connected = state.phase == Phase.Connected, paired = state.savedId != null, canGoBack = offset > back,
+            home.copy(hidden = choices.hideRecovery, week = if (choices.hideJournal) emptyList() else home.week, battery = state.band.battery?.roundedInt(), connected = state.phase == Phase.Connected, paired = state.savedId != null, canGoBack = offset > back,
                 streak = today?.let { Streak.of(Streak.wornDays(it, cal), now, cal) } ?: 0, insights = if (offset < 0) emptyList() else cards, getStarted = home.nightsLeft > 0 && !hidden && offset == 0),
             actions = HomeActions(openBand, { offset = (offset + it).coerceIn(back, 0) }, { calendar = true },
                 { id -> cards = cards.filter { it.id != id }; scope.launch(Dispatchers.IO) { insights.dismiss(id, Moment.now()) } },
@@ -322,6 +339,13 @@ class MainActivity : ComponentActivity() {
         milestone?.let { m -> StreakPopup(m, now) { medals.shown(m); milestone = null } }
         if (earned.isNotEmpty()) Celebration(earned, layer, medals::shown) { earned = emptyList() }
         if (calendar) DayCalendar(shown, cal.startOfDay(label, back), label, { offset = cal.daysBetween(label, it).coerceIn(back, 0); calendar = false }) { calendar = false }
+    }
+
+    /** The icon on the home screen: one of three names for the same app. */
+    private fun setIcon(pick: String) {
+        for ((key, name) in listOf("automatic" to "IconAutomatic", "light" to "IconLight", "dark" to "IconDark").sortedBy { it.first != pick })
+            packageManager.setComponentEnabledSetting(android.content.ComponentName(packageName, "com.wateen.app.$name"),
+                if (key == pick) android.content.pm.PackageManager.COMPONENT_ENABLED_STATE_ENABLED else android.content.pm.PackageManager.COMPONENT_ENABLED_STATE_DISABLED, android.content.pm.PackageManager.DONT_KILL_APP)
     }
 
     private fun withPermission(then: () -> Unit) {

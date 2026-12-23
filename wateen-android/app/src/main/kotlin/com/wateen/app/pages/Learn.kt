@@ -11,6 +11,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -225,4 +226,39 @@ internal fun RecoveryScale() {
             At((135 + 36 * k).dp, (135 + 40 * k).dp) { W("33%", 17.1, FontWeight.Bold, tint = colors[0], lines = 1) }
         }
     }
+}
+
+private val groups = listOf(
+    "Recovery and heart" to listOf("recovery", "hrv", "restingHR", "respiratoryRate", "skinTemp", "vitals", "stress", "breathing"),
+    "Sleep" to listOf("sleep", "sleepStages", "sleepScore", "sleepNeed", "naps", "sleepGoal", "alarm"),
+    "Training" to listOf("strain", "strainTarget", "zones", "activities", "calories", "steps", "vo2max", "longevity"),
+    "Habits and food" to listOf("nutrition", "hydration", "caffeine", "journal", "patterns", "achievements", "ramadan"),
+    "Women's health" to listOf("cycle"), "Coach, labs and limits" to listOf("coach", "labs", "limits"),
+)
+
+/** Every explainer, with a search (LearnView.swift). */
+@Composable
+fun LearnSection() = Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+    val learn = Learn.of(LocalContext.current); val go = LocalGo.current; val words = LocalWords.current
+    var typed by rememberSaveable { mutableStateOf("") }
+    var open by remember { mutableStateOf<String?>(null) }
+    val q = typed.trim().lowercase()
+    fun has(vararg texts: String) = q.isEmpty() || texts.any { words.tr(it).lowercase().contains(q) || it.lowercase().contains(q) }
+    Row(Modifier.fillMaxWidth().card(14.dp).padding(10.dp), Arrangement.spacedBy(8.dp), Alignment.CenterVertically) { Glyph(Icon.SEARCH, 18.dp, Palette.text3, 2.dp); com.wateen.app.settings.Field(typed, "Search topics", Modifier.weight(1f)) { typed = it } }
+    W(tr("Short explanations of every number in Wateen, the science behind it with sources, and how sure that science is."), 13.0, color = Palette.text2)
+    if (has("Strain and recovery")) LinkRow("Strain and recovery", "How the two work together, and your training zones", Icon.SYNC, Palette.activity) { go("guide/together") }
+    for ((title, ids) in groups) {
+        val shown = ids.filter { learn.metrics.getValue(it).let { i -> has(i.title, i.line, i.science) } }
+        if (shown.isEmpty()) continue
+        Title(title)
+        Column(Modifier.fillMaxWidth().card(20.dp)) {
+            for (id in shown) { val i = learn.metrics.getValue(id)
+                Row(Modifier.fillMaxWidth().tap { open = id }.padding(16.dp), Arrangement.spacedBy(10.dp), Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f), Arrangement.spacedBy(2.dp)) { W(tr(i.title), 15.0, FontWeight.SemiBold); W(tr(i.line), 12.0, color = Palette.text2, lines = 2) }
+                    Glyph(Icon.FORWARD, 13.dp, Palette.text3, 2.dp)
+                }
+            }
+        }
+    }
+    open?.let { id -> FullSheet { MetricSheet(id) { open = null } } }
 }

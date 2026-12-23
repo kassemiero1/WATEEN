@@ -71,7 +71,7 @@ class WakeActivity : ComponentActivity() {
         val waker = wateen.waker
         val began = waker.ring.value ?: return finish()
         setContent {
-            WateenTheme(wateen.words, isSystemInDarkTheme()) {
+            WateenTheme(wateen.words, when (wateen.choices.appearance) { "light" -> false; "dark" -> true; else -> isSystemInDarkTheme() }) {
                 CompositionLocalProvider(LocalChoices provides wateen.choices) {
                     val ring by waker.ring.collectAsState(began)
                     // It gave up, or was ended elsewhere.

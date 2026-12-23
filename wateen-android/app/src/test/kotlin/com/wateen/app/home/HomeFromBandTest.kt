@@ -62,7 +62,7 @@ class HomeFromBandTest {
         assertEquals("Sleep", s.activities.first().title); assertEquals("6:30 AM", s.activities.first().end)
         val run = s.activities.single { it.icon == Icon.RUN }
         assertEquals("Run", run.title); assertEquals("Auto-detected", run.tag)
-        assertEquals(listOf(DashMetric.VO2), s.dashboard.filter { it.value == null }.map { it.metric })
+        assertEquals(listOf(DashMetric.VO2, DashMetric.STRESS_CHART, DashMetric.WEEK_CHART), s.dashboard.filter { it.value == null }.map { it.metric })
         assertEquals(listOf(false, false, false, true, true, true, false), s.days.map { it.strain != null })
         assertTrue(s.stressChart!!.points.size > 300)
         // The same after the app is closed and opened again, from disk alone.

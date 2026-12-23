@@ -54,7 +54,7 @@ private val fadeTop = Tone(0xEEF0F2, 0x2A3136)
  */
 @Composable
 fun InnerPage(
-    title: String, back: (() -> Unit)? = null, scroll: ScrollState = rememberScrollState(), trailing: @Composable RowScope.() -> Unit = {}, closes: Boolean = false,
+    title: String, back: (() -> Unit)? = null, scroll: ScrollState = rememberScrollState(), trailing: @Composable RowScope.() -> Unit = {}, closes: Boolean = false, bare: Boolean = false,
     side: Dp = 16.dp, titleView: (@Composable () -> Unit)? = null, behind: @Composable BoxScope.() -> Unit = {}, blurs: Boolean = true, bar: Color? = null, bottom: @Composable BoxScope.() -> Unit = {}, content: @Composable ColumnScope.() -> Unit,
 ) = Page {
     val go = LocalGo.current
@@ -70,8 +70,9 @@ fun InnerPage(
     }
     if (bar != null) Box(Modifier.fillMaxWidth().background(bar)) { Spacer(Modifier.belowStatusBar().height(50.dp)) } else if (blurs) TopBlur(layer, scroll)
     Box(Modifier.belowStatusBar().fillMaxWidth().height(44.dp).padding(horizontal = 16.dp)) {
-        BarButton(if (closes) Icon.CLOSE else Icon.BACK, tr(if (closes) "Close" else "Back"), Modifier.align(Alignment.CenterStart), leave)
-        Box(Modifier.align(Alignment.Center).padding(horizontal = 56.dp).semantics { heading() }) { titleView?.invoke() ?: Caps(tr(title), 14.0, lines = 1, shrinkTo = 0.7) }
+        if (bare) Box(Modifier.align(Alignment.CenterStart).size(44.dp).tap(tr("Close"), onClick = leave), Alignment.Center) { Glyph(Icon.CLOSE, 19.dp, Palette.text, 1.8.dp) }
+        else BarButton(if (closes) Icon.CLOSE else Icon.BACK, tr(if (closes) "Close" else "Back"), Modifier.align(Alignment.CenterStart), leave)
+        Box(Modifier.align(Alignment.Center).padding(horizontal = 56.dp).semantics { heading() }) { titleView?.invoke() ?: Caps(tr(title), if (bare) 13.0 else 14.0, lines = 1, shrinkTo = 0.7) }
         Row(Modifier.align(Alignment.CenterEnd).padding(end = 6.dp), Arrangement.spacedBy(24.dp), verticalAlignment = Alignment.CenterVertically, content = trailing)
     }
     bottom()

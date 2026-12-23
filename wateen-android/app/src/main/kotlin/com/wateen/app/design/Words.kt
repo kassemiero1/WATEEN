@@ -14,7 +14,7 @@ class Words(val arabic: Boolean, private val table: Map<String, String>, digits:
     val arabicDigits = arabic && digits
 
     fun tr(key: String, vararg args: Any): String {
-        val format = here(if (arabic) table[key] ?: key else key)
+        val format = here(if (arabic) table[key] ?: key else english[key] ?: key)
         if (args.isEmpty()) return format
         // Swift's %lld and %@ are Java's %d and %s.
         val text = format.let { f -> if (args.any { it is String }) f.replace("%lld", "%s").replace("\$lld", "\$s") else f }.replace("lld", "d").replace("%@", "%s").replace("\$@", "\$s").let { String.format(Locale.ROOT, it, *args) }
@@ -30,6 +30,9 @@ class Words(val arabic: Boolean, private val table: Map<String, String>, digits:
 
         fun load(context: Context, arabic: Boolean, digits: Boolean = false) = Words(arabic,
             if (arabic) context.assets.open("ar.json").use { Json.decodeFromString(it.reader().readText()) } else emptyMap(), digits)
+
+        /** Keys that say more than their English. */
+        private val english = mapOf("Light (appearance)" to "Light", "Caffeine (logged)" to "Caffeine")
 
         private val nouns = listOf(
             Triple("يوم", "يومين", "أيام"), Triple("ليلة", "ليلتين", "ليالي"), Triple("ساعة", "ساعتين", "ساعات"), Triple("دقيقة", "دقيقتين", "دقائق"),

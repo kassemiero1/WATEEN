@@ -77,6 +77,8 @@ data class HomeState(
     val dayTitle: String? = null, val canGoBack: Boolean = false,
     /** Set while an earlier day is on show. */
     val past: PastView? = null,
+    /** Sleep and Recovery are hidden in Settings. */
+    val hidden: Boolean = false,
 )
 
 /** [measured] is null while the day is still loading. */
@@ -200,16 +202,19 @@ private fun Wordmark(modifier: Modifier) = LeftToRight {
 
 @Composable
 private fun Rings(s: HomeState, modifier: Modifier) = Row(modifier.fillMaxWidth()) {
-    Ring(tr("Sleep"), "sleep") { Dial(s.sleep?.let { it / 100.0 }, Palette.sleep, 82.dp, 6.dp) { DialNumber(s.sleep?.toString(), "%", 27.0) } }
+    Ring(tr("Sleep"), "sleep") { if (s.hidden) HiddenDial() else Dial(s.sleep?.let { it / 100.0 }, Palette.sleep, 82.dp, 6.dp) { DialNumber(s.sleep?.toString(), "%", 27.0) } }
     Ring(tr("Recovery"), "recovery") {
-        Dial(s.recovery?.let { it / 100.0 }, s.recovery?.let(Palette::recovery) ?: Palette.recoveryHigh, 82.dp, 6.dp) { DialNumber(s.recovery?.toString(), "%", 27.0) }
+        if (s.hidden) HiddenDial() else Dial(s.recovery?.let { it / 100.0 }, s.recovery?.let(Palette::recovery) ?: Palette.recoveryHigh, 82.dp, 6.dp) { DialNumber(s.recovery?.toString(), "%", 27.0) }
     }
     Ring(tr("Strain"), "strain") {
-        Dial(s.strain?.let { it / 21 }, Palette.activity, 82.dp, 6.dp, s.target?.let { it.start / 21..it.endInclusive / 21 }, s.target?.let { (it.start + it.endInclusive) / 42 }) {
+        Dial(s.strain?.let { it / 21 }, Palette.activity, 82.dp, 6.dp, s.target?.takeIf { !s.hidden }?.let { it.start / 21..it.endInclusive / 21 }, s.target?.takeIf { !s.hidden }?.let { (it.start + it.endInclusive) / 42 }) {
             DialNumber(s.strain?.let(::one), size = 27.0)
         }
     }
 }
+
+@Composable
+private fun HiddenDial() = Dial(null, Palette.text3, 82.dp, 6.dp) { val name = tr("Hidden"); Glyph(Icon.EYE_OFF, 25.dp, Palette.text3, 1.8.dp, Modifier.semantics { contentDescription = name }) }
 
 @Composable
 private fun RowScope.Ring(title: String, page: String, dial: @Composable () -> Unit) {
@@ -228,8 +233,8 @@ private fun RowScope.Ring(title: String, page: String, dial: @Composable () -> U
 private fun PinnedRings(s: HomeState, modifier: Modifier) {
     val top = Palette.pageTop.now
     Row(modifier.fillMaxWidth().background(Brush.verticalGradient(0f to top, 0.78f to top, 1f to top.copy(alpha = 0f))).belowStatusBar().padding(start = 16.dp, end = 40.dp, bottom = 28.dp)) {
-        PinnedRing(tr("Sleep"), "sleep", s.sleep?.let { it / 100.0 }, Palette.sleep)
-        PinnedRing(tr("Recovery"), "recovery", s.recovery?.let { it / 100.0 }, s.recovery?.let(Palette::recovery) ?: Palette.recoveryHigh)
+        PinnedRing(tr("Sleep"), "sleep", s.sleep?.takeIf { !s.hidden }?.let { it / 100.0 }, Palette.sleep)
+        PinnedRing(tr("Recovery"), "recovery", s.recovery?.takeIf { !s.hidden }?.let { it / 100.0 }, s.recovery?.let(Palette::recovery) ?: Palette.recoveryHigh)
         PinnedRing(tr("Strain"), "strain", s.strain?.let { it / 21 }, Palette.activity)
     }
 }

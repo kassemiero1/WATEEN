@@ -44,11 +44,26 @@ enum class Trend { UP, DOWN, FLAT }
 /** A dashboard row: today's value over the 30-day normal. Null means no reading. [good] is null when neither way is better. */
 data class DashItem(val metric: DashMetric, val value: String? = null, val normal: String? = null, val trend: Trend = Trend.FLAT, val good: Boolean? = null)
 
-/** The rows Home starts with, in the iPhone's order. */
-enum class DashMetric(val title: String, val icon: Icon, val page: String) {
-    HRV("Heart rate variability", Icon.PULSE, "trend/HRV"), RESTING_HR("Resting heart rate", Icon.HEART_LINE, "trend/RESTING_HR"), STEPS("Steps", Icon.STEPS, "trend/STEPS"),
-    ZONES_LOW("HR zones 1-3 (weekly)", Icon.HEART_CARD, "zones/low"), ZONES_HIGH("HR zones 4-5 (weekly)", Icon.HEART_CARD, "zones/high"), STRENGTH("Strength activity time", Icon.DUMBBELL, "zones/strength"),
-    VO2("VO₂ max", Icon.LUNGS, "trend/VO2"), CALORIES("Calories", Icon.FLAME_LINE, "trend/CALORIES"), SLEEP_DEBT("Sleep debt", Icon.MOON_SLEEP, "trend/SLEEP_DEBT")
+/** My Dashboard's rows, in the iPhone's order. [key] is the name it saves. [page] is null for rows that open nothing. */
+enum class DashMetric(val key: String, val title: String, val icon: Icon, val page: String?) {
+    HRV("hrv", "Heart rate variability", Icon.PULSE, "trend/HRV"), RESTING_HR("restingHR", "Resting heart rate", Icon.HEART_LINE, "trend/RESTING_HR"), STEPS("steps", "Steps", Icon.STEPS, "trend/STEPS"),
+    ZONES_LOW("zones13", "HR zones 1-3 (weekly)", Icon.HEART_CARD, "zones/low"), ZONES_HIGH("zones45", "HR zones 4-5 (weekly)", Icon.HEART_CARD, "zones/high"), STRENGTH("strengthTime", "Strength activity time", Icon.DUMBBELL, "zones/strength"),
+    VO2("vo2max", "VO₂ max", Icon.LUNGS, "trend/VO2"), CALORIES("calories", "Calories", Icon.FLAME_LINE, "trend/CALORIES"),
+    STRESS_CHART("stressChart", "Stress monitor", Icon.WAVEFORM, "stress"), WEEK_CHART("strainRecoveryChart", "Strain & recovery", Icon.CHART, "strain"), SLEEP_DEBT("sleepDebt", "Sleep debt", Icon.MOON_SLEEP, "trend/SLEEP_DEBT"),
+    AVG_HR("avgHR", "Average heart rate", Icon.HEART_LINE, null), DAY_STRAIN("dayStrain", "Day strain", Icon.BOLT, "trend/STRAIN"), ASLEEP("hoursOfSleep", "Hours of sleep", Icon.BED, "trend/SLEEP_HOURS"),
+    ZONES_ALL("zonesAll", "HR zones all (weekly)", Icon.HEART_CARD, null), RECOVERY("recovery", "Recovery", Icon.SYNC, "trend/RECOVERY"), BREATHING("respiratoryRate", "Respiratory rate", Icon.LUNGS, "trend/BREATHING"),
+    RESTORATIVE("restorativePct", "Restorative sleep (%)", Icon.MOON_LINE, null), RESTORATIVE_HOURS("restorativeHours", "Restorative sleep (hours)", Icon.MOON_LINE, null),
+    CONSISTENCY("sleepConsistency", "Sleep consistency", Icon.CLOCK_BACK, null), EFFICIENCY("sleepEfficiency", "Sleep efficiency", Icon.BARS, "trend/EFFICIENCY"), NEEDED("sleepNeeded", "Sleep needed", Icon.BED, null),
+    PERFORMANCE("sleepPerformance", "Sleep performance", Icon.MOON_LINE, "trend/SLEEP_SCORE"), IN_BED("timeInBed", "Time in bed", Icon.BED, null), WEIGHT("weight", "Weight", Icon.SCALES, null),
+    WATER("water", "Water", Icon.DROP, null), CAFFEINE("caffeine", "Caffeine", Icon.CUP, null), PROTEIN("protein", "Protein", Icon.FORK, null), SKIN_TEMP("skinTemp", "Skin temperature", Icon.THERMOMETER, "trend/SKIN_TEMP");
+
+    val chart get() = this == STRESS_CHART || this == WEEK_CHART
+    /** Taken off Home by "Hide recovery & sleep". */
+    val sleepy get() = this in setOf(RECOVERY, WEEK_CHART, ASLEEP, RESTORATIVE, RESTORATIVE_HOURS, CONSISTENCY, EFFICIENCY, NEEDED, PERFORMANCE, IN_BED, SLEEP_DEBT)
+    companion object {
+        /** What Home starts with. */
+        val START = entries.take(11)
+    }
 }
 
 private val good = Tone(0x1E9E5A, 0x6EEDA5)
@@ -148,16 +163,18 @@ fun Dashboard(items: List<DashItem>, nightsLeft: Int, stress: StressChart?, days
     }
     Column(Modifier.padding(top = 8.dp), Arrangement.spacedBy(14.dp)) {
         for (item in items) {
-            DashRow(item)
-            // The two charts sit after Calories.
-            if (item.metric == DashMetric.CALORIES) { stress?.let { Box(Modifier.tap(onClick = opens("stress"))) { StressCard(it, nightsLeft) } }; if (days.isNotEmpty()) Box(Modifier.tap(onClick = opens("strain"))) { WeekCard(days) } }
+            when (item.metric) {
+                DashMetric.STRESS_CHART -> stress?.let { Box(Modifier.tap(onClick = opens("stress"))) { StressCard(it, nightsLeft) } }
+                DashMetric.WEEK_CHART -> if (days.isNotEmpty()) Box(Modifier.tap(onClick = opens("strain"))) { WeekCard(days) }
+                else -> DashRow(item)
+            }
         }
     }
 }
 
 @Composable
 private fun DashRow(d: DashItem) = Row(
-    Modifier.fillMaxWidth().tap(onClick = opens(d.metric.page)).heightIn(min = 58.dp).card().padding(horizontal = 16.dp, vertical = 10.dp).semantics(mergeDescendants = true) {},
+    Modifier.fillMaxWidth().then(d.metric.page?.let { Modifier.tap(onClick = opens(it)) } ?: Modifier).heightIn(min = 58.dp).card().padding(horizontal = 16.dp, vertical = 10.dp).semantics(mergeDescendants = true) {},
     Arrangement.spacedBy(9.dp), Alignment.CenterVertically,
 ) {
     Box(Modifier.width(20.dp), Alignment.Center) { Glyph(d.metric.icon, 20.dp, weight = 1.3.dp) }
