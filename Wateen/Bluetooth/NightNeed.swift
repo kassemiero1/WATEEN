@@ -5,7 +5,7 @@ import WateenCore
 /// your baseline, plus the strain of the day before, plus the sleep debt carried
 /// in (chained over the nights before), minus any nap that day. Today's sleep %
 /// and every past day use the need of the night being scored, never tonight's.
-struct NightNeed: Sendable, Equatable {
+struct NightNeed: Sendable, Equatable, Codable {
     let base: Double
     /// Hours each part adds (strain, debt) or takes off (nap).
     let strain: Double
@@ -76,8 +76,26 @@ struct NightNeed: Sendable, Equatable {
     }
 
     // A day's records take a while to decode: keep each window's answer while its records don't change.
-    private static var napCache: [String: [Nap]] = [:]
+    // Also between launches (AppCache), or opening the app read a month of days again.
+    private static var napCache: [String: [Nap]] = AppCache.read([String: [Nap]].self, from: napFile) ?? [:]
+    /// Windows long over that the file doesn't have yet (one still growing changes every minute).
+    private static var unsaved = false
+    private static let napFile = AppCache.url("naps.json")
     private static let lock = NSLock()
+
+    /// Keeps the answers for the next launch, when there are new ones.
+    static func keepNaps() {
+        lock.lock()
+        let now = unsaved ? napCache : nil
+        unsaved = false
+        lock.unlock()
+        if let now { AppCache.write(now, to: napFile) }
+    }
+
+    static func forgetNaps() {
+        lock.lock(); napCache = [:]; unsaved = false; lock.unlock()
+        AppCache.remove(napFile)
+    }
 
     /// Every nap in the window: the saved sleeps in it that count as naps, and what the
     /// detector finds in the time around them.
@@ -102,8 +120,9 @@ struct NightNeed: Sendable, Equatable {
         lock.unlock()
         let found = NapDetector.all(Epoch.build(from: store.records(from: from, to: to)))
         lock.lock()
-        if napCache.count > 64 { napCache.removeAll() }
+        if napCache.count > 400 { napCache.removeAll() }
         napCache[key] = found
+        if to < Date.now.addingTimeInterval(-3600) { unsaved = true }
         lock.unlock()
         return found
     }

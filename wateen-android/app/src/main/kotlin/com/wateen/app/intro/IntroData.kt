@@ -103,6 +103,36 @@ enum class IntroSet(val colors: Pair<Int, Int>, val title: String, val last: Str
         IntroCard(OrbLook.hidden, Under.Pace(1.0), "Steady", "At 1.0x, you're aging one year for every year that passes."),
         IntroCard(OrbLook.hidden, Under.Pace(3.0), "Fast and restless", "Above 1.0x, your last month is behind your last six. The edge gets rougher, so you'll see it before you read it."),
     )),
+    TD(0x4AA8FF to 0x19EC8A, "Home", "Let's go", listOf(
+        IntroCard("td1", "Your day at a glance", "How you slept, how ready you are and how hard you've pushed, in three rings."),
+        IntroCard("td2", "Swipe through your cards", "Each card picks out something worth knowing today. Swipe to see the next one."),
+        IntroCard("td3", "Go back to any day", "Use the arrows at the top to see an earlier day. Tap a ring or a card to see more."),
+    )),
+    RC(0x19EC8A to 0x4AA8FF, "Recovery", "Done", listOf(
+        IntroCard("rc1", "How ready is your body?", "Every morning Wateen reads your HRV, resting heart rate and sleep, and turns them into one score."),
+        IntroCard("rc2", "Compared only with you", "Your numbers are set against your own usual, never against other people."),
+        IntroCard("rc3", "Green, yellow, red", "Green means your body can take more today. Yellow is steady. Red means go easier and rest."),
+    )),
+    SL(0x6F8BFF to 0xB08CFF, "Sleep", "Done", listOf(
+        IntroCard("sl1", "How did you sleep?", "Wear the band to bed. In the morning this page shows how long you slept, and how well."),
+        IntroCard("sl2", "Your night, stage by stage", "See when you were awake, and how much light, deep and REM sleep you got."),
+        IntroCard("sl3", "Your need changes every night", "A hard day or a short night raises it, and a nap lowers it. Wateen works out what you need tonight."),
+    )),
+    VI(0xFF6F7D to 0x4AA8FF, "Vitals", "Done", listOf(
+        IntroCard("vi1", "Your overnight vitals", "Breathing rate, resting heart rate, HRV and skin temperature, measured while you sleep."),
+        IntroCard("vi2", "Your own normal range", "Each one is shown against the range your body usually stays in."),
+        IntroCard("vi3", "Spot a change early", "When a number leaves your range, it stands out here. One odd night can happen, so look for a few in a row."),
+    )),
+    TR(0xA06BFF to 0x4AD6FF, "Trends", "Done", listOf(
+        IntroCard("tr1", "See the bigger picture", "Your numbers over weeks and months, not only today."),
+        IntroCard("tr2", "Look for direction", "Single days go up and down. What matters is where the line is heading."),
+        IntroCard("tr3", "Your bests and lows", "Highlights picks out days like your best recovery, longest sleep and highest strain."),
+    )),
+    HE(0x19EC8A to 0x4AA8FF, "Health", "Done", listOf(
+        IntroCard("he1", "Everything your band measures", "Sleep, recovery, strain, stress and vitals, together in one place."),
+        IntroCard("he2", "Every row opens its own page", "Tap one to see your numbers, your usual, and what they mean."),
+        IntroCard("he3", "For wellness, not diagnosis", "Wateen isn't a medical device. If something feels wrong, see a doctor."),
+    )),
     ;
 
     /** The moving cards of 23 Dec 2026, shown once to people who saw older ones. */

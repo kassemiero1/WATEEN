@@ -174,6 +174,7 @@ struct VitalsView: View {
             }
         }
         .pageCoach(.vitals)
+        .featureIntro(.vi)
         .task {
             vitals = [.respiratoryRate, .restingHR, .hrv, .skinTemp].map { Vital.make($0, measured: $0 != .respiratoryRate) }
             let last = BandStore.shared.savedImport()?.days.sorted { $0.cycleStart < $1.cycleStart }.last { $0.spo2 != nil }

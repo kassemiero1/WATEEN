@@ -31,10 +31,12 @@ import com.wateen.app.settings.ProfileStore
 import java.io.File
 
 class WateenApp : Application() {
+    /** The opening was shown since the app was started. */
+    var opened = false
     private val folder by lazy { File(filesDir, "band") }
     val log by lazy { ConnectionLog(File(folder, "connection-log.txt")) }
     val memory by lazy { Memory(getSharedPreferences("band", MODE_PRIVATE)) }
-    val store by lazy { BandStore(folder, log::add) }
+    val store by lazy { BandStore(folder, log::add, version = packageManager.getPackageInfo(packageName, 0).let { "${androidx.core.content.pm.PackageInfoCompat.getLongVersionCode(it)} ${it.lastUpdateTime}" }) }
     val profiles by lazy { ProfileStore(File(filesDir, "profile"), log::add) }
     val choices by lazy { Choices(getSharedPreferences("choices", MODE_PRIVATE)) }
     /** In their own folder with their own key, so erasing the band's data keeps them. */

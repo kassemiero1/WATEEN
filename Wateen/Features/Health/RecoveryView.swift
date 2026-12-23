@@ -91,6 +91,7 @@ struct RecoveryView: View {
         }
         .modifier(PageGuideButton(label: "About recovery") { RecoveryGuideView() })
         .pageCoach(.recovery, past: past)
+        .featureIntro(.rc)
         .onAppear { if past == nil { insights.refresh() } }
         .task(id: insights.updated) { week = RecoveryWeek.load(now: past.map { $0.label.addingTimeInterval(12 * 3600) } ?? .now) }
     }

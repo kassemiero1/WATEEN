@@ -82,9 +82,17 @@ data class Epoch(
         fun build(records: List<BandRecord>): List<Epoch> {
             val sorted = records.sortedBy { it.time.t }
             val stepsIn = stepIncrements(sorted)
-            val groups = sorted.groupBy { bucket(it.time).t }
-            return groups.keys.sorted().map { start ->
-                val g = groups.getValue(start)
+            // In order, so each 30 seconds is one run of records.
+            val groups = ArrayList<Pair<Double, List<BandRecord>>>()
+            var from = 0
+            while (from < sorted.size) {
+                val start = bucket(sorted[from].time).t
+                var to = from + 1
+                while (to < sorted.size && bucket(sorted[to].time).t == start) to += 1
+                groups += start to sorted.subList(from, to)
+                from = to
+            }
+            return groups.map { (start, g) ->
                 val hrs = g.mapNotNull { it.bpm?.toDouble() }
                 Epoch(
                     start = Moment(start), bpm = Stats.mean(hrs), rr = g.flatMap { it.rr },

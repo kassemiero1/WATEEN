@@ -69,9 +69,11 @@ class WholeAppTest {
         rule.onNodeWithText("PAIR LATER").performClick(); rule.waitForIdle()
         rule.onNodeWithText("You're set").assertExists()
         rule.onNodeWithText("OPEN WATEEN").performClick(); rule.waitForIdle()
-        // The first visit's card, once.
+        // Home's introduction, once.
         rule.mainClock.advanceTimeBy(1500); rule.waitForIdle()
-        rule.onNodeWithText("GOT IT").performClick(); rule.mainClock.advanceTimeBy(500); rule.waitForIdle()
+        rule.onNodeWithText("Your day at a glance").assertExists()
+        rule.onNodeWithText("SKIP").performClick(); rule.mainClock.advanceTimeBy(500); rule.waitForIdle()
+        rule.onNodeWithText("Your day at a glance").assertDoesNotExist()
     }
 
     @Test fun coachOpensFromTheDock() {

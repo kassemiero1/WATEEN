@@ -272,6 +272,9 @@ struct FeatureIntro: ViewModifier {
     @AppStorage private var seen: Bool
     @State private var show = false
     @Environment(\.tabVisible) private var visible
+    /// Setup and the opening logo lie over Home: the introduction waits until they are gone.
+    @AppStorage(SettingsKey.onboarded) private var onboarded = false
+    @ObservedObject private var launch = LaunchState.shared
     init(set: IntroSet) {
         self.set = set
         _seen = AppStorage(wrappedValue: false, set.seenKey)
@@ -280,11 +283,23 @@ struct FeatureIntro: ViewModifier {
         content
             .onAppear { showIfDue() }
             .onChange(of: visible) { showIfDue() }
+            .onChange(of: onboarded) { showIfDue(after: 0.7) }
+            .onChange(of: launch.covered) { showIfDue(after: 0.4) }
             .fullScreenCover(isPresented: $show, onDismiss: { seen = true }) { IntroView(set: set) }
     }
 
-    private func showIfDue() {
-        if visible && !seen && UserDefaults.standard.string(forKey: "wateen.ui.screen") == nil { show = true }
+    private var due: Bool {
+        // A notification can open a page over Home before Home was ever seen.
+        visible && !seen && onboarded && !launch.covered && !(set == .td && DockState.shared.deep.contains(.today)) && UserDefaults.standard.string(forKey: "wateen.ui.screen") == nil
+    }
+
+    private func showIfDue(after wait: Double = 0) {
+        guard due else { return }
+        guard wait > 0 else { show = true; return }
+        Task { @MainActor in
+            try? await Task.sleep(nanoseconds: UInt64(wait * 1_000_000_000))
+            if due { show = true }
+        }
     }
 }
 

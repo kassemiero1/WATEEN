@@ -930,6 +930,403 @@ internal object IntroScenes {
         p.glow(x, 0.0, 80.0, A, 0.7)
     }
 
+    // Home
+    private fun td1(p: Pen, t: Double, a: Double, A: Int, B: Int) {
+        for (i in 0 until 3) {
+            val c = pick2(i == 0, 0x9DB2D6, pick2(i == 1, GREEN, BLUE))
+            val x = -106 + num(i) * 106
+            val y = 10 * sin(t * 0.8 + num(i) * 1.1)
+            val r = pick(i == 1, 52.0, 40.0)
+            val part = pick(i == 0, 0.84, pick(i == 1, 0.72, 0.56)) + 0.03 * sin(t * 0.9 + num(i))
+            val q80 = ease(a * 1.6 - num(i) * 0.2)
+            p.glow(x, y, r * 2, c, 0.35)
+            p.ring(x, y, r, 11.0, W, 0.09, 0.0, 1.0)
+            p.ring(x, y, r, 11.0, c, 1.0, 0.0, max(0.02, part * q80))
+            if (i == 0) { moon(p, x, y, 13.0, W, 0.95) }
+            if (i == 1) {
+                heart(p, x, y + 1, 17 + 2 * pulse(t, 0.25))
+                p.fill(W, 0.95)
+            }
+            if (i == 2) {
+                p.to(x + 4, y - 17)
+                p.to(x - 11, y + 3)
+                p.to(x - 1, y + 3)
+                p.to(x - 4, y + 17)
+                p.to(x + 11, y - 3)
+                p.to(x + 1, y - 3)
+                p.fill(W, 0.95)
+            }
+        }
+    }
+    private fun td2(p: Pen, t: Double, a: Double, A: Int, B: Int) {
+        val k = frac(t * 0.3)
+        val go = ease(k * 2.6 - 1.4)
+        p.glow(0.0, 0.0, 180.0, A, 0.35)
+        for (i in 0 until 4) {
+            val d = 3 - i
+            val deep = num(d) - pick(d > 0, go, 0.0)
+            val x = pick(d == 0, -330 * go, 0.0)
+            val q81 = deep * 26 * ease(a)
+            val y = 26 - q81
+            val w = 250 - deep * 24
+            val q82 = pick(d == 3, go, 1.0)
+            val c = pick2(d % 2 == 0, A, B)
+            p.bar(x, y, w, 118.0, 20.0, K, 0.9 * q82)
+            p.glass(x, y, w, 118.0, 20.0, c, 0.5 * q82)
+            if (d < 2) {
+                val o = pick(d == 0, 1.0, go)
+                p.disc(x - w / 2 + 38, y - 22, 17.0, c, 0.9 * o)
+                p.bar(x + 12, y - 28, 120.0, 9.0, 4.5, W, 0.9 * o)
+                p.bar(x - 8, y - 10, 80.0, 7.0, 3.5, W, 0.4 * o)
+                p.bar(x, y + 24, w - 44, 10.0, 5.0, W, 0.12 * o)
+                val q83 = (w - 44) * 0.62
+                p.bar(x - (w - 44 - q83) / 2, y + 24, q83, 10.0, 5.0, c, o)
+            }
+        }
+    }
+    private fun td3(p: Pen, t: Double, a: Double, A: Int, B: Int) {
+        val step = floor(t * 0.5) + ease(frac(t * 0.5) * 2.4 - 1.4)
+        p.glow(0.0, 0.0, 170.0, B, 0.3)
+        for (i in 0 until 7) {
+            val at = num(i) - 3 + frac(step)
+            val near = ease(1 - abs(at))
+            val x = at * 66
+            val id = num(i) - floor(step)
+            val part = 0.35 + 0.55 * frac(sin(id * 7.3 + 2) * 91.7)
+            val r = 23 + 27 * near
+            val c = pick2(part < 0.5, YELLOW, GREEN)
+            val q84 = ease(a) * (1 - 0.24 * abs(at))
+            p.glow(x, 0.0, r * 2, c, 0.5 * near)
+            p.ring(x, 0.0, r, 6 + 6 * near, W, 0.1 * q84, 0.0, 1.0)
+            p.ring(x, 0.0, r, 6 + 6 * near, c, q84, 0.0, part)
+        }
+        val nudge = 5 * pulse(t * 0.5 - 0.6, 0.3)
+        p.to(-92 - nudge, 88.0)
+        p.to(-104 - nudge, 100.0)
+        p.to(-92 - nudge, 112.0)
+        p.stroke(5.0, W, 0.95)
+        p.to(92.0, 88.0)
+        p.to(104.0, 100.0)
+        p.to(92.0, 112.0)
+        p.stroke(5.0, W, 0.35)
+        p.bar(0.0, 100.0, 92.0, 11.0, 5.5, W, 0.5)
+    }
+
+    // Recovery
+    private fun rc1(p: Pen, t: Double, a: Double, A: Int, B: Int) {
+        val e = ease(a)
+        p.glow(0.0, 0.0, 150.0, GREEN, 0.3)
+        p.ring(0.0, 0.0, 62.0, 13.0, W, 0.08, 0.0, 1.0)
+        p.ring(0.0, 0.0, 62.0, 13.0, GREEN, 1.0, 0.0, max(0.02, 0.78 * e))
+        for (i in 0 until 3) {
+            val g = (num(i) / 3 + t * 0.018) * TAU
+            val x = sin(g) * 116 * e
+            val y = -cos(g) * 116 * e
+            for (j in 0 until 3) {
+                val k = frac(t * 0.45 + num(j) / 3 + num(i) * 0.21)
+                val q85 = 0.72 - 0.16 * k
+                p.dot(x * q85, y * q85, 2.6, W, 0.8 * pulse(k - 0.5, 0.5))
+            }
+            p.disc(x, y, 34.0, pick2(i == 0, A, pick2(i == 1, RED, BLUE)), 0.5)
+            if (i == 0) {
+                p.to(x - 21, y)
+                p.to(x - 9, y)
+                p.to(x - 4, y - 14)
+                p.to(x + 4, y + 11)
+                p.to(x + 8, y)
+                p.to(x + 21, y)
+                p.stroke(3.2, W, 0.75 + 0.25 * pulse(t, 0.25))
+            }
+            if (i == 1) {
+                heart(p, x, y + 1, 13 + 1.6 * pulse(t, 0.25))
+                p.fill(W, 0.95)
+            }
+            if (i == 2) { moon(p, x - 1, y, 15.0, W, 0.95) }
+        }
+        p.dot(0.0, 0.0, 7 + 1.5 * pulse(t * 0.5, 0.4), W, 1.0)
+    }
+    private fun rc2(p: Pen, t: Double, a: Double, A: Int, B: Int) {
+        val e = ease(a)
+        p.glow(0.0, 0.0, 158.0, GREEN, 0.16)
+        p.bar(0.0, 0.0, 300.0, 86 * e, 2.0, GREEN, 0.16)
+        p.line(-150.0, -43 * e, 150.0, -43 * e, 1.6, GREEN, 0.7)
+        p.line(-150.0, 43 * e, 150.0, 43 * e, 1.6, GREEN, 0.7)
+        for (i in 0 until 8) {
+            val q86 = 26 * sin(num(i) * 1.9 + 0.6) - 8 * cos(num(i) * 3.1)
+            p.dot(-136 + num(i) * 34, q86, 5.5 * unit(a * 9 - num(i)), W, 0.45)
+        }
+        val z = -72 + 5 * sin(t * 1.6)
+        p.line(136.0, z + 16, 136.0, -46.0, 2.0, W, 0.35)
+        p.glow(136.0, z, 46.0, GREEN, 0.8)
+        p.knob(136.0, z, 12 * unit(a * 9 - 8), GREEN)
+    }
+    private fun rc3(p: Pen, t: Double, a: Double, A: Int, B: Int) {
+        val now = floor(frac(t / 6.6 + 0.34) * 3)
+        for (i in 0 until 3) {
+            val c = pick2(i == 0, RED, pick2(i == 1, YELLOW, GREEN))
+            val y = 92 - num(i) * 92
+            val on = pick(now == num(i), 1.0, 0.0)
+            val part = pick(i == 0, 0.24, pick(i == 1, 0.52, 0.86)) * ease(a * 1.4)
+            p.glow(-96.0, y, 80.0, c, 0.15 + 0.45 * on)
+            p.ring(-96.0, y, 30.0, 8.0, W, 0.1, 0.0, 1.0)
+            p.ring(-96.0, y, 30.0, 8.0, c, 0.55 + 0.45 * on, 0.0, max(0.02, part))
+            p.bar(38.0, y, 178.0, 16.0, 8.0, W, 0.08)
+            val w = max(16.0, 178 * part)
+            p.bar(-51 + w / 2, y, w, 16.0, 8.0, c, 0.45 + 0.55 * on)
+        }
+    }
+
+    // Sleep
+    private fun sl1(p: Pen, t: Double, a: Double, A: Int, B: Int) {
+        val breath = ease(0.5 - 0.5 * cos(t * 1.1))
+        stars(p, t, 0.8)
+        p.glow(0.0, -34.0, 170.0, A, 0.45)
+        for (i in 0 until 3) {
+            val k = frac(t * 0.16 + num(i) / 3)
+            p.ring(0.0, -34.0, 58 + 74 * k, 2.0, B, 0.5 * (1 - k), 0.0, 1.0)
+        }
+        moon(p, -5.0, -34 - 4 * breath, (46 + 3 * breath) * ease(a * 1.4), W, 0.97)
+        for (k in 0 until 3) {
+            for (i in 0 until 61) {
+                val x = -160 + num(i) * 5.334
+                val q87 = sin(x * 0.03 + t * 0.7 + num(k) * 1.4) * (15 - num(k) * 3)
+                p.to(x, 104 + num(k) * 17 + q87)
+            }
+            p.stroke(pick(k == 0, 4.0, 2.4), pick2(k == 0, W, A), 0.9 - 0.28 * num(k))
+        }
+    }
+    private fun sl2(p: Pen, t: Double, a: Double, A: Int, B: Int) {
+        // Awake on top, then REM, light and deep; a light passes through the night.
+        val head = frac(t * 0.13 + 0.55)
+        p.glow(0.0, 0.0, 170.0, A, 0.25)
+        for (k in 0 until 4) { p.line(-150.0, -72 + num(k) * 48, 150.0, -72 + num(k) * 48, 1.0, W, 0.1) }
+        for (i in 0 until 18) {
+            val n = num(i)
+            // Awake, down to deep twice early on, more and longer REM toward the morning, awake once.
+            val deep = pick(i >= 2 && i <= 4, 1.0, 0.0) + pick(i == 7 || i == 8, 1.0, 0.0)
+            val rem = pick(i == 6, 1.0, 0.0) + pick(i == 10 || i == 11, 1.0, 0.0) + pick(i >= 14 && i <= 16, 1.0, 0.0)
+            val up = pick(i == 0 || i == 12 || i == 17, 1.0, 0.0)
+            val level = 2 + deep - rem - up * 2
+            val x = -142 + n * 16.7
+            val y = -72 + level * 48
+            val c = pick2(level < 0.5, 0xE8ECF2, pick2(level < 1.5, 0xB08CFF, pick2(level < 2.5, 0x7FA6FF, 0x4A62F0)))
+            val near = ease(1 - abs(head * 18 - 0.5 - n) / 2.2)
+            val q89 = ease(a * 2.4 - n * 0.075)
+            p.glow(x, y, 46.0, c, 0.7 * near)
+            p.bar(x, y, 15.4 * q89, 20 + 6 * near, 6.0, c, 0.6 + 0.4 * near)
+        }
+        p.line(-150 + 300 * head, -98.0, -150 + 300 * head, 98.0, 1.6, W, 0.55)
+        p.dot(-150 + 300 * head, -98.0, 4.0, W, 1.0)
+    }
+    private fun sl3(p: Pen, t: Double, a: Double, A: Int, B: Int) {
+        // The base, a hard day and a short night on top, and a nap that takes some off.
+        val k = frac(t * 0.13 + 0.5) * 4
+        val day = ease((k - 0.2) * 2)
+        val night = ease((k - 1.1) * 2)
+        val nap = ease((k - 2.2) * 1.6)
+        val gone = ease((k - 3.6) * 2.6)
+        val h1 = 44 * day * (1 - gone)
+        val h2 = 38 * night * (1 - nap * 0.6) * (1 - gone)
+        val top = 24 - h1 - h2
+        p.glow(0.0, 20.0, 170.0, A, 0.4)
+        p.bar(0.0, 76.0, 128.0, 104 * ease(a), 16.0, A, 0.95)
+        moon(p, -2.0, 76.0, 19 * ease(a), W, 0.95)
+        if (h1 > 3) { p.bar(0.0, 21 - h1 / 2, 128.0, h1 - 2, min(14.0, h1 / 2), GOLD, 0.95) }
+        if (h2 > 3) { p.bar(0.0, 18 - h1 - h2 / 2, 128.0, h2 - 2, min(14.0, h2 / 2), B, 0.95) }
+        p.line(-112.0, top - 8, 112.0, top - 8, 2.4, W, 0.75)
+        p.glow(112.0, top - 8, 36.0, W, 0.6)
+        p.knob(112.0, top - 8, 9.0, A)
+        for (i in 0 until 9) { p.line(-150.0, 128 - num(i) * 30, -140 + pick(i % 2 == 0, 8.0, 0.0), 128 - num(i) * 30, 2.0, W, 0.28) }
+    }
+
+    // Vitals
+    private fun vi1(p: Pen, t: Double, a: Double, A: Int, B: Int) {
+        p.glow(0.0, 0.0, 180.0, A, 0.25)
+        for (i in 0 until 4) {
+            val c = pick2(i == 0, 0x4AD6FF, pick2(i == 1, RED, pick2(i == 2, GREEN, 0xFF9A4A)))
+            val x = pick(i % 2 == 0, -72.0, 72.0) * ease(a * 1.4)
+            val y = pick(i < 2, -72.0, 72.0) * ease(a * 1.4) + 4 * sin(t * 0.9 + num(i) * 1.5)
+            p.glow(x, y, 84.0, c, 0.3)
+            p.glass(x, y, 124.0, 124.0, 26.0, c, 0.42)
+            if (i == 0) {
+                for (j in 0 until 31) {
+                    val u = -40 + num(j) * 2.667
+                    p.to(x + u, y + sin(u * 0.13 + t * 1.6) * 16)
+                }
+                p.stroke(4.5, W, 0.95)
+            }
+            if (i == 1) {
+                heart(p, x, y + 2, 27 + 4 * pulse(t, 0.25))
+                p.fill(W, 0.95)
+            }
+            if (i == 2) { beat(p, x - 44, x + 44, y, 28.0, frac(t * 0.42), 4.0, W) }
+            if (i == 3) {
+                p.bar(x, y - 9, 16.0, 58.0, 8.0, W, 0.3)
+                p.dot(x, y + 24, 15.0, W, 0.95)
+                val h = 26 + 8 * sin(t * 0.9)
+                p.bar(x, y + 20 - h / 2, 8.0, h, 4.0, W, 0.95)
+            }
+        }
+    }
+    private fun vi2(p: Pen, t: Double, a: Double, A: Int, B: Int) {
+        for (i in 0 until 4) {
+            val c = pick2(i == 0, 0x4AD6FF, pick2(i == 1, RED, pick2(i == 2, GREEN, 0xFF9A4A)))
+            val x = -114 + num(i) * 76
+            val mid = 10 * sin(num(i) * 2.2)
+            val high = 96 * ease(a * 1.6 - num(i) * 0.18)
+            val y = mid + sin(t * 0.8 + num(i) * 1.7) * 30
+            p.bar(x, 0.0, 30.0, 260.0, 15.0, W, 0.07)
+            p.bar(x, mid, 30.0, max(30.0, high), 15.0, c, 0.42)
+            p.line(x - 15, mid - high / 2, x + 15, mid - high / 2, 1.6, c, 0.9)
+            p.line(x - 15, mid + high / 2, x + 15, mid + high / 2, 1.6, c, 0.9)
+            p.glow(x, y, 40.0, c, 0.75)
+            p.knob(x, y, 11.0, c)
+        }
+    }
+    private fun vi3(p: Pen, t: Double, a: Double, A: Int, B: Int) {
+        val e = ease(a)
+        p.bar(0.0, 20.0, 310.0, 84 * e, 2.0, B, 0.16)
+        p.line(-155.0, 20 - 42 * e, 155.0, 20 - 42 * e, 1.6, B, 0.7)
+        p.line(-155.0, 20 + 42 * e, 155.0, 20 + 42 * e, 1.6, B, 0.7)
+        for (i in 0 until 61) {
+            val u = num(i) / 60
+            val q90 = sin(u * 17 + t * 0.35) * 15
+            val q91 = ease((u - 0.68) * 4.4) * 104
+            p.to(-150 + 286 * u, 24 + q90 * (1 - ease((u - 0.6) * 3)) - q91)
+        }
+        p.stroke(4.5, W, 0.9)
+        for (i in 0 until 2) {
+            val k = frac(t * 0.55 + num(i) / 2)
+            p.ring(136.0, -80.0, 14 + 34 * k, 2.4, 0xFF9A4A, 0.8 * (1 - k), 0.0, 1.0)
+        }
+        p.glow(136.0, -80.0, 70.0, 0xFF9A4A, 0.8)
+        p.knob(136.0, -80.0, 12 * e, 0xFF9A4A)
+    }
+
+    // Trends
+    private fun tr1(p: Pen, t: Double, a: Double, A: Int, B: Int) {
+        p.glow(0.0, 10.0, 190.0, A, 0.3)
+        for (i in 0 until 24) {
+            val n = num(i)
+            val q92 = 62 + n * 2.6 + 24 * sin(n * 0.9 + 1) + 12 * sin(n * 2.3)
+            val h = q92 * ease(a * 2.2 - n * 0.05)
+            val near = ease(1 - abs(frac(t * 0.14) * 28 - 2 - n) / 3)
+            val x = -150 + n * 13.04
+            p.beam(x, 110 - h / 2, 8.0, max(8.0, h), 4.0, pick2(i > 16, B, A), 0.5 + 0.5 * near)
+            p.dot(x, 110 - h, 3 + 2 * near, W, 0.35 + 0.65 * near)
+        }
+        p.line(-156.0, 116.0, 156.0, 116.0, 1.6, W, 0.25)
+    }
+    private fun tr2(p: Pen, t: Double, a: Double, A: Int, B: Int) {
+        p.glow(40.0, -20.0, 180.0, B, 0.3)
+        for (i in 0 until 30) {
+            val n = num(i)
+            val q93 = 78 - n * 4.6 + (rnd(i + 11) - 0.5) * 92
+            p.dot(-145 + n * 10, q93, 4 * unit(a * 30 - n), A, 0.55 + 0.35 * sin(t * 1.4 + n))
+        }
+        val e = ease(a * 1.2)
+        for (i in 0 until 41) {
+            val u = num(i) / 40 * e
+            p.to(-145 + 284 * u, 82 - 138 * u + 7 * sin(u * 6 + t * 0.5))
+        }
+        p.stroke(6.0, W, 0.95)
+        val x = -145 + 284 * e
+        val y = 82 - 138 * e + 7 * sin(e * 6 + t * 0.5)
+        p.glow(x, y, 70.0, B, 0.9)
+        p.knob(x, y, 12.0, B)
+    }
+    private fun tr3(p: Pen, t: Double, a: Double, A: Int, B: Int) {
+        for (i in 0 until 3) {
+            val h = pick(i == 1, 150.0, pick(i == 0, 104.0, 78.0)) * ease(a * 1.6 - num(i) * 0.15)
+            val x = -96 + num(i) * 96
+            val c = pick2(i == 1, GOLD, pick2(i == 0, A, B))
+            val y = 118 - h
+            val up = 5 * sin(t * 1.1 + num(i) * 1.3)
+            p.glow(x, y - 30, 80.0, c, 0.4)
+            p.beam(x, 118 - h / 2, 78.0, max(16.0, h), 14.0, c, 0.55)
+            p.disc(x, y - 38 + up, 26.0, c, 0.8)
+            for (j in 0 until 10) {
+                val g = num(j) / 10 * TAU
+                val r = pick(j % 2 == 0, 13.0, 5.6)
+                p.to(x + sin(g) * r, y - 38 + up - cos(g) * r)
+            }
+            p.fill(W, 0.95)
+        }
+        dust(p, t, 26, 70.0, 160.0, GOLD, 0.6)
+    }
+
+    // Health
+    private fun he1(p: Pen, t: Double, a: Double, A: Int, B: Int) {
+        p.glow(0.0, 0.0, 170.0, A, 0.4)
+        p.ring(0.0, 0.0, 122.0, 1.6, W, 0.16, 0.0, 1.0)
+        p.ring(0.0, 0.0, 80.0, 1.6, W, 0.12, 0.0, 1.0)
+        for (i in 0 until 5) {
+            val c = pick2(i == 0, 0x9DB2D6, pick2(i == 1, GREEN, pick2(i == 2, BLUE, pick2(i == 3, 0x35C8E0, RED))))
+            val g = (num(i) / 5 + t * 0.02) * TAU
+            val x = sin(g) * 122 * ease(a * 1.4)
+            val y = -cos(g) * 122 * ease(a * 1.4)
+            p.line(x * 0.44, y * 0.44, x * 0.8, y * 0.8, 1.8, c, 0.5)
+            val k = frac(t * 0.5 + num(i) * 0.37)
+            p.dot(x * (0.8 - 0.36 * k), y * (0.8 - 0.36 * k), 3.0, W, pulse(k - 0.5, 0.5))
+            p.glow(x, y, 46.0, c, 0.6)
+            p.ball(x, y, 20.0, c, 1.0)
+        }
+        p.disc(0.0, 0.0, 50.0, A, 0.55)
+        heart(p, 0.0, 2.0, 25 + 3 * pulse(t, 0.25))
+        p.fill(W, 0.95)
+    }
+    private fun he2(p: Pen, t: Double, a: Double, A: Int, B: Int) {
+        val now = floor(frac(t * 0.16) * 4)
+        val press = pulse(frac(t * 0.64) - 0.35, 0.3)
+        p.glow(0.0, 0.0, 180.0, A, 0.28)
+        for (i in 0 until 4) {
+            val on = pick(now == num(i), press, 0.0)
+            val c = pick2(i == 0, GREEN, pick2(i == 1, BLUE, pick2(i == 2, 0x35C8E0, RED)))
+            val y = -105 + num(i) * 70
+            val q94 = 60 * (1 - ease(a * 1.8 - num(i) * 0.2))
+            p.glow(q94, y, 150.0, c, 0.5 * on)
+            p.glass(q94, y, 290 - 8 * on, 58.0, 16.0, c, 0.25 + 0.4 * on)
+            p.disc(q94 - 112, y, 17.0, c, 0.9)
+            p.bar(q94 - 34, y - 7, 92.0, 8.0, 4.0, W, 0.9)
+            p.bar(q94 - 48, y + 10, 64.0, 6.0, 3.0, W, 0.35)
+            val q95 = q94 + 116 + 6 * on
+            p.to(q95, y - 8)
+            p.to(q95 + 8, y)
+            p.to(q95, y + 8)
+            p.stroke(3.4, W, 0.5 + 0.5 * on)
+        }
+    }
+    private fun he3(p: Pen, t: Double, a: Double, A: Int, B: Int) {
+        val s = (1 + 0.015 * sin(t * 1.1)) * ease(a * 1.5)
+        p.glow(0.0, 0.0, 185.0, A, 0.4)
+        for (i in 0 until 41) {
+            val u = num(i) / 40
+            val q96 = 96 * (1 - pow(u, 3.2))
+            p.to(q96 * s, (-88 + 206 * u) * s)
+        }
+        for (i in 0 until 41) {
+            val u = 1 - num(i) / 40
+            val q97 = -96 * (1 - pow(u, 3.2))
+            p.to(q97 * s, (-88 + 206 * u) * s)
+        }
+        p.to(0.0, -116 * s)
+        p.fill(A, 0.34)
+        for (i in 0 until 41) {
+            val u = num(i) / 40
+            val q98 = 96 * (1 - pow(u, 3.2))
+            p.to(q98 * s, (-88 + 206 * u) * s)
+        }
+        for (i in 0 until 41) {
+            val u = 1 - num(i) / 40
+            val q99 = -96 * (1 - pow(u, 3.2))
+            p.to(q99 * s, (-88 + 206 * u) * s)
+        }
+        p.to(0.0, -116 * s)
+        p.to(96 * s, -88 * s)
+        p.stroke(4.0, A, 0.95)
+        beat(p, -70.0, 70.0, 0.0, 34.0, frac(t * 0.42), 5.0, W)
+    }
+
     /** The picture for one card. */
     fun draw(id: String, p: Pen, t: Double, a: Double, A: Int, B: Int) = when (id) {
         "sp1" -> sp1(p, t, a, A, B)
@@ -983,6 +1380,24 @@ internal object IntroScenes {
         "im3" -> im3(p, t, a, A, B)
         "wa1" -> wa1(p, t, a, A, B)
         "wa2" -> wa2(p, t, a, A, B)
+        "td1" -> td1(p, t, a, A, B)
+        "td2" -> td2(p, t, a, A, B)
+        "td3" -> td3(p, t, a, A, B)
+        "rc1" -> rc1(p, t, a, A, B)
+        "rc2" -> rc2(p, t, a, A, B)
+        "rc3" -> rc3(p, t, a, A, B)
+        "sl1" -> sl1(p, t, a, A, B)
+        "sl2" -> sl2(p, t, a, A, B)
+        "sl3" -> sl3(p, t, a, A, B)
+        "vi1" -> vi1(p, t, a, A, B)
+        "vi2" -> vi2(p, t, a, A, B)
+        "vi3" -> vi3(p, t, a, A, B)
+        "tr1" -> tr1(p, t, a, A, B)
+        "tr2" -> tr2(p, t, a, A, B)
+        "tr3" -> tr3(p, t, a, A, B)
+        "he1" -> he1(p, t, a, A, B)
+        "he2" -> he2(p, t, a, A, B)
+        "he3" -> he3(p, t, a, A, B)
         else -> Unit
     }
 }

@@ -465,6 +465,7 @@ final class AndroidParityTests: XCTestCase {
         put("burn.scale", burn.scale); put("burn.kcal", burn.kcal(avgHR: 140, minutes: 45))
 
         life(x, nights, cal)
+        lab(x, epochs, cal)
         try JSONEncoder().encode(out).write(to: folder.appendingPathComponent("swift.json"))
     }
 }

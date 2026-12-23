@@ -30,6 +30,10 @@ class Insights(private val store: BandStore, private val listening: () -> Boolea
                private val profile: () -> Profile = { Profile() }, private val chosen: (Person) -> Person = { it }) {
     private val current = MutableStateFlow<Today?>(null)
     val today: StateFlow<Today?> = current
+    private val done = MutableStateFlow(false)
+    /** Worked out since the app was opened; until then [today] is the last saved copy. */
+    val settled: StateFlow<Boolean> = done
+    private var kept = 0L
     /** The app is on screen. */
     @Volatile var active = false
         set(v) { field = v; if (v) refresh() }
@@ -41,6 +45,7 @@ class Insights(private val store: BandStore, private val listening: () -> Boolea
     init {
         CoroutineScope(SupervisorJob() + on).launch {
             var last = -GAP_BACKGROUND
+            naps.start(store.naps)
             for (x in asked) {
                 // New data comes in bursts: one pass every few seconds, and rarely while nobody is looking.
                 val gap = if (!active) { if (watched()) GAP_WATCHED else GAP_BACKGROUND } else if (listening()) GAP_LISTENING else GAP
@@ -51,6 +56,13 @@ class Insights(private val store: BandStore, private val listening: () -> Boolea
                 try { compute(Moment.now()) } catch (e: Exception) { log("today couldn't be worked out: ${e.javaClass.simpleName}") }
             }
         }
+    }
+
+    /** Opens on the last numbers, until the first pass is done. */
+    fun open(now: Moment) {
+        if (current.value != null) return
+        val last = store.lastToday?.takeIf { it.stillOn(now, it.nights, Cal()) } ?: return
+        current.compareAndSet(null, last)
     }
 
     /** After new band data. */
@@ -73,7 +85,11 @@ class Insights(private val store: BandStore, private val listening: () -> Boolea
         val t = Today.of(store, naps, person(now), now, Cal())
         if (t.highestSeen != store.highestSeen) store.highestSeen = t.highestSeen
         current.value = t
+        done.value = true
         worked(t)
+        // At most once a minute: new band data can work today out again every few seconds.
+        if (kept == 0L || SystemClock.elapsedRealtime() - kept > 60_000) { kept = SystemClock.elapsedRealtime(); store.lastToday = t }
+        naps.news()?.let { store.naps = it }
     }
 
     /** Pull to refresh: done when it returns. */
@@ -93,7 +109,7 @@ class Insights(private val store: BandStore, private val listening: () -> Boolea
     @Synchronized fun dismiss(id: String, now: Moment) { store.insightMemory = store.insightMemory.dismiss(id, now, Cal()) }
 
     /** Waits for a pass that is running, so it can't save what was just erased. */
-    @Synchronized fun eraseAll() { store.eraseAll(); current.value = null }
+    @Synchronized fun eraseAll() { naps.forget(); store.eraseAll(); kept = 0; current.value = null }
 
     private companion object { const val GAP = 5_000L; const val GAP_LISTENING = 30_000L; const val GAP_BACKGROUND = 600_000L; const val GAP_WATCHED = 300_000L }
 }

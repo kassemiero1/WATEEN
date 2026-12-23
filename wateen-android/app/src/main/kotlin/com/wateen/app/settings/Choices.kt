@@ -132,8 +132,8 @@ class Choices(private val prefs: SharedPreferences) {
     /** The rows of My Dashboard, by their saved names. */
     var dashboard by Live("dashboard.metrics", DashMetric.START.joinToString(",") { it.key })
     val board: List<DashMetric> get() = dashboard.split(',').mapNotNull { k -> DashMetric.entries.firstOrNull { it.key == k } }
-    /** The one line each page's coach shows the first time comes back. */
-    fun tipsAgain() { val seen = (prefs.all.keys + switches.keys).filter { it.startsWith("coachmark.seen.") }; for (k in seen) turn(k, false) }
+    /** Every introduction shows once more. */
+    fun introsAgain() { val seen = (prefs.all.keys + switches.keys).filter { it.startsWith("intro3.seen.") }; for (k in seen) turn(k, false) }
     val hideRecovery get() = on("hide.recoverySleep")
     val hideWeight get() = on("hide.weightBody")
     val hideJournal get() = on("today.hide.journal")

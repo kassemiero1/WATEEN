@@ -79,6 +79,7 @@ struct UITestScreen: View {
     @ViewBuilder private var content: some View {
         switch name {
         case "tabs": RootView()
+        case "launch": ZStack { Color.black; LaunchMark(at: UITestHook.arg("at").flatMap(Double.init) ?? 1.5) }.ignoresSafeArea()
         case "onboarding": OnboardingView()
         case "pairing": PairingFlow(onBack: {}, onSkip: {}, onFinish: {})
         case "breathing": BreathingCheckView {}

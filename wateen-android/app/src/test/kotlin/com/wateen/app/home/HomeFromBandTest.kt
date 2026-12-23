@@ -68,6 +68,13 @@ class HomeFromBandTest {
         // The same after the app is closed and opened again, from disk alone.
         val again = Insights(store(), { false }, { said += it }, Dispatchers.Unconfined).apply { compute(now) }
         assertEquals(s, homeState(again.today.value, again.person(now), now, words, cal))
+        // Opened again, Home shows the same numbers before anything is worked out, but never on another day or in another version.
+        fun opened(at: Moment, version: String = "") = Insights(BandStore(folder, { said += it }, version) { master }, { false }, { said += it }, Dispatchers.Unconfined).also { it.open(at) }
+        val last = opened(now + 60.0)
+        assertFalse(last.settled.value); assertEquals(s, homeState(last.today.value, last.person(now), now, words, cal))
+        last.compute(now); assertTrue(last.settled.value); assertEquals(s, homeState(last.today.value, last.person(now), now, words, cal))
+        assertNull(opened(at(4, 20.0)).today.value); assertNull(opened(now + 60.0, "2").today.value)
+        assertFalse(File(folder, "last-today.sealed").readBytes().toString(Charsets.ISO_8859_1).contains("recovery"))
         // An earlier day, from the same files.
         val past = pastState(again.past(at(2, 0.0), now), at(2, 0.0), now, words, cal)
         assertEquals(true, past.past!!.measured); assertNotNull(past.sleep); assertTrue(past.strain!! > 1); assertEquals("Sleep", past.activities.first().title)
@@ -79,6 +86,7 @@ class HomeFromBandTest {
         assertEquals(emptyList<String>(), said)
 
         insights.eraseAll()
+        assertNull(opened(now + 60.0).today.value); assertTrue(store.naps.isEmpty())
         assertNull(insights.today.value); assertTrue(store.nights().isEmpty() && store().days().isEmpty() && store().highestSeen == null)
     }
 

@@ -180,9 +180,9 @@ private fun Tutorials() {
     var reset by remember { mutableStateOf(false) }
     InnerPage("Tutorials", side = 20.dp) {
         Column(Modifier.padding(top = 20.dp), Arrangement.spacedBy(18.dp)) {
-            Row(Modifier.fillMaxWidth().alpha(if (reset) 0.5f else 1f).tap(enabled = !reset) { c.tipsAgain(); reset = true }.card().heightIn(min = 56.dp).padding(horizontal = 18.dp), Arrangement.spacedBy(14.dp), Alignment.CenterVertically) {
+            Row(Modifier.fillMaxWidth().alpha(if (reset) 0.5f else 1f).tap(enabled = !reset) { c.introsAgain(); reset = true }.card().heightIn(min = 56.dp).padding(horizontal = 18.dp), Arrangement.spacedBy(14.dp), Alignment.CenterVertically) {
                 Box(Modifier.width(28.dp), Alignment.Center) { Glyph(Icon.BULB, 23.dp, weight = 1.5.dp) }
-                Caps(tr(if (reset) "Page tips will show again" else "Show page tips again"), 13.5)
+                Caps(tr(if (reset) "Introductions will show again" else "Show introductions again"), 13.5)
             }
             LearnSection()
         }

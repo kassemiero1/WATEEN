@@ -102,7 +102,7 @@ public struct BurnModel: Sendable, Equatable {
     }
 }
 
-public struct EnergyBurn: Sendable, Equatable {
+public struct EnergyBurn: Sendable, Equatable, Codable {
     /// Calories above resting, from heart rate.
     public let activeKcal: Double
     /// Resting calories so far today.

@@ -5,6 +5,7 @@ import com.wateen.shared.time.Moment
 import com.wateen.shared.time.rounded
 import kotlin.math.abs
 import kotlin.math.ln
+import kotlinx.serialization.Serializable
 
 /** One night-time reading against your own range (7 nights needed). Port of Vital in VitalsView.swift. */
 data class Vital(
@@ -64,9 +65,12 @@ data class Vital(
 }
 
 /** Home's Health monitor tile: null [total] of 0 never happens; no tile state means still calibrating. */
+@Serializable
 sealed class HealthCheck {
     /** Something is off: the worst one's [word] and name, and how many [more]. */
+    @Serializable
     data class Flag(val word: String, val kind: Vital.Kind, val more: Int, val severe: Boolean) : HealthCheck()
+    @Serializable
     data class Range(val inRange: Int, val total: Int) : HealthCheck()
 
     companion object {

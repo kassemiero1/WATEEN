@@ -72,7 +72,7 @@ final class BandStore: @unchecked Sendable {
         }
         lock.unlock()
         var out: [BandRecord] = []
-        for d in files { out += RecordCodec.decode(d).filter { $0.time >= start && $0.time <= end } }
+        for d in files { out += RecordCodec.decode(d, from: start.timeIntervalSince1970, to: end.timeIntervalSince1970) }
         return RecordCodec.merge(out)
     }
 
@@ -437,6 +437,8 @@ final class BandStore: @unchecked Sendable {
     func eraseAll() {
         lock.lock(); defer { lock.unlock() }
         rawBuffer.removeAll()
+        LastInsights.erase()
+        NightNeed.forgetNaps()
         for u in (try? FileManager.default.contentsOfDirectory(at: realFolder, includingPropertiesForKeys: nil)) ?? [] {
             try? FileManager.default.removeItem(at: u)
         }

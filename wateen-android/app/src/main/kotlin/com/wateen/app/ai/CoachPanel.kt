@@ -73,7 +73,7 @@ fun teaser(page: CoachPage, t: Today?, name: String, w: Words): String {
     return if (first.isEmpty()) line else if (w.arabic) "$first، $line" else "$first, ${line.replaceFirstChar { it.lowercase() }}"
 }
 
-/** A page with its Coach bar (null [page]: only the key, about today) and its first-visit card. */
+/** A page with its Coach bar (null [page]: only the key, about today). */
 @Composable
 fun WithCoach(page: CoachPage?, day: Moment? = null, text: String? = null, content: @Composable () -> Unit) {
     val layer = rememberGraphicsLayer(); val open = LocalAskCoach.current
@@ -83,29 +83,6 @@ fun WithCoach(page: CoachPage?, day: Moment? = null, text: String? = null, conte
             if (page == null) Box(Modifier.align(Alignment.CenterEnd)) { CoachKey(layer) { open(CoachAsk(CoachPage.TODAY)) } }
             else CoachBar(page, day, text, layer) { open(CoachAsk(page, day)) }
         }
-        if (page != null) FirstTip(page)
-    }
-}
-
-/** Shown once per page, soon after its first visit. */
-@Composable
-fun FirstTip(page: CoachPage) {
-    if (LocalStill.current) return
-    val choices = LocalChoices.current; var shown by remember { mutableStateOf(false) }
-    LaunchedEffect(page) { if (!choices.on(page.tipKey)) { delay(450); shown = true } }
-    AnimatedVisibility(shown, enter = fadeIn(tween(250)), exit = fadeOut(tween(200))) { CoachMark(page) { choices.turn(page.tipKey, true); shown = false } }
-}
-
-@Composable
-fun CoachMark(page: CoachPage, done: () -> Unit) = Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.55f)).clickable(null, null, onClick = done)) {
-    Column(Modifier.belowStatusBar().padding(horizontal = 16.dp).padding(top = 120.dp).fillMaxWidth().clickable(null, null) {}.background(Palette.card.now, RoundedCornerShape(28.dp)).padding(22.dp), Arrangement.spacedBy(10.dp)) {
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.size(19.dp).background(Palette.ai.now, CircleShape), Alignment.Center) { Glyph(Icon.INFO, 15.dp, Palette.card, 1.7.dp) }
-            W(tr(page.title), 17.0, FontWeight.SemiBold)
-        }
-        W(tr(page.tip), 15.0, color = Palette.text2)
-        if (page.hasInfo) W(tr("Tap the (i) button on this page any time to read more, with sources."), 12.0, color = Palette.text3)
-        Box(Modifier.fillMaxWidth().padding(top = 4.dp).heightIn(min = 52.dp).tap(onClick = done).background(Palette.ink.now, CircleShape), Alignment.Center) { Caps(tr("Got it"), 14.0, Palette.onInk) }
     }
 }
 

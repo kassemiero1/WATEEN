@@ -41,7 +41,13 @@ public struct Baseline: Sendable, Equatable {
     public let effortRestingHR: Double?
     public let skinTemp: Double?
 
-    public static func == (a: Baseline, b: Baseline) -> Bool { a.nights == b.nights }
+    /// Every part: by the count alone, a baseline of 30 nights never looked new.
+    public static func == (a: Baseline, b: Baseline) -> Bool {
+        func same(_ x: (mean: Double, sd: Double)?, _ y: (mean: Double, sd: Double)?) -> Bool { x?.mean == y?.mean && x?.sd == y?.sd }
+        return a.nights == b.nights && a.hrvNights == b.hrvNights && a.rhrNights == b.rhrNights
+            && same(a.lnRMSSD, b.lnRMSSD) && same(a.restingHR, b.restingHR) && same(a.respiratoryRate, b.respiratoryRate)
+            && a.effortRestingHR == b.effortRestingHR && a.skinTemp == b.skinTemp
+    }
 
     public init(history: [SleepNight]) {
         let recent = Array(history.filter { !$0.lowQuality }.suffix(30))
@@ -75,6 +81,73 @@ public struct Baseline: Sendable, Equatable {
     }
 
     public var isReady: Bool { lnRMSSD != nil && restingHR != nil }
+}
+
+// Saved with the last numbers, so Home opens on them (LastInsights in the app).
+extension Baseline: Codable {
+    private struct Usual: Codable { let mean, sd: Double }
+    private enum Key: String, CodingKey { case nights, hrvNights, rhrNights, lnRMSSD, restingHR, respiratoryRate, effortRestingHR, skinTemp }
+
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: Key.self)
+        func usual(_ k: Key) throws -> (mean: Double, sd: Double)? {
+            try c.decodeIfPresent(Usual.self, forKey: k).map { (mean: $0.mean, sd: $0.sd) }
+        }
+        nights = try c.decode(Int.self, forKey: .nights)
+        hrvNights = try c.decode(Int.self, forKey: .hrvNights)
+        rhrNights = try c.decode(Int.self, forKey: .rhrNights)
+        lnRMSSD = try usual(.lnRMSSD)
+        restingHR = try usual(.restingHR)
+        respiratoryRate = try usual(.respiratoryRate)
+        effortRestingHR = try c.decodeIfPresent(Double.self, forKey: .effortRestingHR)
+        skinTemp = try c.decodeIfPresent(Double.self, forKey: .skinTemp)
+    }
+
+    public func encode(to encoder: Encoder) throws {
+        var c = encoder.container(keyedBy: Key.self)
+        try c.encode(nights, forKey: .nights)
+        try c.encode(hrvNights, forKey: .hrvNights)
+        try c.encode(rhrNights, forKey: .rhrNights)
+        try c.encodeIfPresent(lnRMSSD.map { Usual(mean: $0.mean, sd: $0.sd) }, forKey: .lnRMSSD)
+        try c.encodeIfPresent(restingHR.map { Usual(mean: $0.mean, sd: $0.sd) }, forKey: .restingHR)
+        try c.encodeIfPresent(respiratoryRate.map { Usual(mean: $0.mean, sd: $0.sd) }, forKey: .respiratoryRate)
+        try c.encodeIfPresent(effortRestingHR, forKey: .effortRestingHR)
+        try c.encodeIfPresent(skinTemp, forKey: .skinTemp)
+    }
+}
+
+extension RecoveryScore: Codable {
+    private enum Key: String, CodingKey { case score, hrvZ, rhrZ, breathingZ, sleepScore, sleepPerformance, tempDelta, weights, ownScore, blend }
+
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: Key.self)
+        score = try c.decode(Int.self, forKey: .score)
+        hrvZ = try c.decode(Double.self, forKey: .hrvZ)
+        rhrZ = try c.decode(Double.self, forKey: .rhrZ)
+        breathingZ = try c.decodeIfPresent(Double.self, forKey: .breathingZ)
+        sleepScore = try c.decode(Double.self, forKey: .sleepScore)
+        sleepPerformance = try c.decode(Double.self, forKey: .sleepPerformance)
+        tempDelta = try c.decodeIfPresent(Double.self, forKey: .tempDelta)
+        let w = try c.decode([Double].self, forKey: .weights)
+        guard w.count == 4 else { throw DecodingError.dataCorruptedError(forKey: .weights, in: c, debugDescription: "4 weights") }
+        weights = (hrv: w[0], rhr: w[1], sleep: w[2], breathing: w[3])
+        ownScore = try c.decode(Int.self, forKey: .ownScore)
+        blend = try c.decode(Double.self, forKey: .blend)
+    }
+
+    public func encode(to encoder: Encoder) throws {
+        var c = encoder.container(keyedBy: Key.self)
+        try c.encode(score, forKey: .score)
+        try c.encode(hrvZ, forKey: .hrvZ)
+        try c.encode(rhrZ, forKey: .rhrZ)
+        try c.encodeIfPresent(breathingZ, forKey: .breathingZ)
+        try c.encode(sleepScore, forKey: .sleepScore)
+        try c.encode(sleepPerformance, forKey: .sleepPerformance)
+        try c.encodeIfPresent(tempDelta, forKey: .tempDelta)
+        try c.encode([weights.hrv, weights.rhr, weights.sleep, weights.breathing], forKey: .weights)
+        try c.encode(ownScore, forKey: .ownScore)
+        try c.encode(blend, forKey: .blend)
+    }
 }
 
 public struct RecoveryScore: Sendable, Equatable {
@@ -193,7 +266,7 @@ public struct RecoveryScore: Sendable, Equatable {
     }
 }
 
-public struct StrainScore: Sendable, Equatable {
+public struct StrainScore: Sendable, Equatable, Codable {
     public private(set) var strain: Double
     public let trimp: Double
     /// Minutes in zones 1-5 (50-60 ... 90-100 % of heart-rate reserve, or the user's manual zones).

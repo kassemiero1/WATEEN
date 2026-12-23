@@ -122,6 +122,7 @@ struct TrendsView: View {
         .navigationBarTitleDisplayMode(.inline)
         .toolbar { ToolbarItem(placement: .principal) { Text("Trend view").homeCaps(14).accessibilityAddTraits(.isHeader) } }
         .pageCoach(.trends)
+        .featureIntro(.tr)
         .task(id: "\(metric.rawValue)-\(period.rawValue)-\(back)") { picked = nil; load() }
         .onChange(of: metric) { _, _ in back = 0 }
     }

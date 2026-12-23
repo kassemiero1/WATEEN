@@ -90,6 +90,8 @@ private struct TodayContent: View {
     @ObservedObject private var insights = BandInsights.shared
     @ObservedObject private var band = BandHub.ble
     @ObservedObject private var ach = Achievements.shared
+    @ObservedObject private var launch = LaunchState.shared
+    @AppStorage(IntroSet.td.seenKey) private var introSeen = false
     @ObservedObject private var responses = ResponseCenter.shared
     @ObservedObject private var journal = JournalStore.shared
     /// Whether the big rings have scrolled away; watched only by the small pinned rings, so
@@ -156,6 +158,7 @@ private struct TodayContent: View {
         }
         .whoopPage()
         .pageCoach(.today, bar: false)
+        .featureIntro(.td)
         .sensoryFeedback(.success, trigger: logged)
         .onAppear {
             pickInsight(protein: protein)
@@ -163,8 +166,9 @@ private struct TodayContent: View {
             respHistory = RespStore.all()
             responses.evaluate(entries.filter { $0.kind != .water && $0.date > now.addingTimeInterval(-86400) }.map(\.date))
             if let z = insights.strain?.zoneMinutes { ZoneLog.record(z) }
-            if celebrate == nil, !Self.screenCheck, let m = StreakCelebration.due(streak: ach.streak) { celebrate = m }
+            celebrateStreak()
         }
+        .onChange(of: introduced) { celebrateStreak() }
         .onChange(of: now) {
             // Night 3: with the app left open all night, sleep debt and tonight's
             // need stayed on yesterday's numbers. Re-score every 10 minutes.
@@ -201,7 +205,7 @@ private struct TodayContent: View {
         }
         .sheet(isPresented: $showCalendar) { calendarSheet }
         .onChange(of: ach.streak) { _, s in
-            if celebrate == nil, !Self.screenCheck, let m = StreakCelebration.due(streak: s) { celebrate = m }
+            celebrateStreak(s)
         }
         .sheet(isPresented: $showMeal) {
             AddFoodSheet { name, kcal, p, c, f, date in
@@ -229,10 +233,19 @@ private struct TodayContent: View {
         .modifier(AchievementUnlocks(busy: somethingOpen))
     }
 
+    /// A new streak milestone, once nothing lies over Home.
+    private func celebrateStreak(_ streak: Int? = nil) {
+        guard introduced, celebrate == nil, !Self.screenCheck, let m = StreakCelebration.due(streak: streak ?? ach.streak) else { return }
+        celebrate = m
+    }
+
+    /// Home's introduction was seen and the opening logo is gone.
+    private var introduced: Bool { introSeen && !launch.covered }
+
     /// A sheet, a workout or a past day is open: a new achievement waits.
     private var somethingOpen: Bool {
         showMeal || showCaffeine || showJournal || showAddActivity || showStrength || recording || customizing
-            || showStreak || showCalendar || celebrate != nil || confirming != nil || dayOffset != 0
+            || showStreak || showCalendar || !(introduced || Self.screenCheck) || celebrate != nil || confirming != nil || dayOffset != 0
     }
 
     // MARK: Page sections
@@ -485,7 +498,8 @@ private struct TodayContent: View {
             Spacer(minLength: 4)
             batteryView
         }
-        pager
+        // WHOOP: just opened, its logo turns here until today is worked out; the last numbers show meanwhile.
+        if insights.settled || dayOffset != 0 || Self.screenCheck { pager } else { TurningMark(size: 24).transition(.opacity) }
         }
         .frame(height: 32)
     }

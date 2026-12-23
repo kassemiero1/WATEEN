@@ -203,4 +203,12 @@ class BandSessionTest {
         val c = Coverage(r, Moment(T0.toDouble()), Moment(T0 + 1000.0))
         assertEquals(80.0, c.missing); assertEquals(22, c.stored)
     }
+
+    @Test fun secondsAreReadInOrderAndOnlyTheOnesAskedFor() {
+        val t = 1_800_000_000.0
+        val history = BandRecord(Moment(t), 55, listOf(1090.0), motion = MotionState.SLEEP); val live = BandRecord(Moment(t), 57)
+        assertEquals(listOf(55), RecordCodec.merge(listOf(history, live)).map { it.bpm }); assertEquals(listOf(55), RecordCodec.merge(listOf(live, history)).map { it.bpm })
+        assertEquals(listOf(58, 60), RecordCodec.merge(listOf(BandRecord(Moment(t + 1), 60), live, BandRecord(Moment(t), 58))).map { it.bpm })
+        assertEquals(listOf(63, 64, 65), RecordCodec.decode(RecordCodec.encode(List(10) { BandRecord(Moment(t + it), 60 + it) }), t + 3, t + 5).map { it.bpm })
+    }
 }

@@ -11,38 +11,35 @@ import kotlinx.serialization.Serializable
 
 // Port of the baseline and recovery parts of Recovery.swift.
 
+@Serializable
 data class MeanSD(val mean: Double, val sd: Double) { fun z(v: Double) = (v - mean) / sd }
 
 /** Your usual values over the last 30 good nights (each needs 3). */
-class Baseline(history: List<SleepNight>) {
-    val nights: Int
-    val hrvNights: Int
-    val rhrNights: Int
-    val lnRMSSD: MeanSD?
-    val restingHR: MeanSD?
-    val respiratoryRate: MeanSD?
-    val effortRestingHR: Double?
-    val skinTemp: Double?
-
-    init {
-        val recent = history.filter { !it.lowQuality }.takeLast(30)
-        nights = recent.size
-        fun pair(x: List<Double>, floor: Double): MeanSD? =
-            if (x.size < 3) null else MeanSD(Stats.mean(x)!!, maxOf(Stats.sd(x)!!, 0.01, floor))
-        val hrv = recent.mapNotNull { it.rmssd }.filter { it > 0 }.map { ln(it) }
-        val rhr = recent.mapNotNull { it.restingHR }
-        hrvNights = hrv.size
-        rhrNights = rhr.size
-        lnRMSSD = pair(hrv, RecoveryScore.FLOOR_LN_RMSSD)
-        restingHR = pair(rhr, RecoveryScore.FLOOR_RHR)
-        respiratoryRate = pair(recent.mapNotNull { it.respiratoryRate }, RecoveryScore.FLOOR_BREATHING)
-        effortRestingHR = recent.mapNotNull { it.effortRestHR }.let { if (it.size >= 3) Stats.mean(it) else null }
-        skinTemp = recent.filter { it.liveOnly != true }.mapNotNull { it.skinTemp }.let { if (it.size >= 3) Stats.mean(it) else null }
-    }
-
+@Serializable
+class Baseline private constructor(
+    val nights: Int, val hrvNights: Int, val rhrNights: Int,
+    val lnRMSSD: MeanSD?, val restingHR: MeanSD?, val respiratoryRate: MeanSD?,
+    val effortRestingHR: Double?, val skinTemp: Double?,
+) {
     val isReady: Boolean get() = lnRMSSD != null && restingHR != null
 
     companion object {
+        operator fun invoke(history: List<SleepNight>): Baseline {
+            val recent = history.filter { !it.lowQuality }.takeLast(30)
+            fun pair(x: List<Double>, floor: Double): MeanSD? =
+                if (x.size < 3) null else MeanSD(Stats.mean(x)!!, maxOf(Stats.sd(x)!!, 0.01, floor))
+            fun usual(x: List<Double>) = if (x.size >= 3) Stats.mean(x) else null
+            val hrv = recent.mapNotNull { it.rmssd }.filter { it > 0 }.map { ln(it) }
+            val rhr = recent.mapNotNull { it.restingHR }
+            return Baseline(
+                recent.size, hrv.size, rhr.size,
+                lnRMSSD = pair(hrv, RecoveryScore.FLOOR_LN_RMSSD), restingHR = pair(rhr, RecoveryScore.FLOOR_RHR),
+                respiratoryRate = pair(recent.mapNotNull { it.respiratoryRate }, RecoveryScore.FLOOR_BREATHING),
+                effortRestingHR = usual(recent.mapNotNull { it.effortRestHR }),
+                skinTemp = usual(recent.filter { it.liveOnly != true }.mapNotNull { it.skinTemp }),
+            )
+        }
+
         /** Compares tonight with nights from the same half of the cycle once there are 3. */
         fun cycleAware(history: List<SleepNight>, cycle: CycleModel, tonight: Moment): Pair<Baseline, Boolean> {
             val phase = cycle.phase(tonight) ?: return Baseline(history) to false
@@ -53,6 +50,7 @@ class Baseline(history: List<SleepNight>) {
     }
 }
 
+@Serializable
 data class RecoveryScore(
     val score: Int,
     val hrvZ: Double,
@@ -67,6 +65,7 @@ data class RecoveryScore(
     val ownScore: Int,
     val blend: Double,
 ) {
+    @Serializable
     data class Weights(val hrv: Double, val rhr: Double, val sleep: Double, val breathing: Double)
     enum class Level { LOW, MEDIUM, HIGH }
     enum class Kind { HRV, RESTING_HR, SLEEP }

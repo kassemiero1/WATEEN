@@ -22,6 +22,8 @@ final class BandInsights: ObservableObject {
     /// Last night's need, which last night's sleep % is scored against (as Whoop does).
     @Published private(set) var lastNightNeed: NightNeed?
     @Published private(set) var updated: Date?
+    /// Worked out since the app was opened; until then the numbers are the last saved ones.
+    @Published private(set) var settled = false
     /// Last 30 nights (measured and imported), oldest first.
     @Published private(set) var monthNights: [SleepNight] = []
     /// Recovery per night where a baseline existed, oldest first.
@@ -102,10 +104,22 @@ final class BandInsights: ObservableObject {
     private init() {
         // The numbers tuned to the person's Whoop export, before anything is scored.
         WhoopTuningStore.activate()
+        if let last = LastInsights.load() { show(last) }
         // New band data arrives in bursts (a history sync, or the Whoop app's frames in
         // benchmark mode can be hundreds a minute): fold them into one refresh at most
         // every few seconds instead of one per frame.
         BandHub.ble.onNewData = { [weak self] in Task { @MainActor in self?.refreshSoon() } }
+    }
+
+    /// Opens on the last numbers, until the first refresh is done.
+    private func show(_ l: LastInsights) {
+        night = l.night; recovery = l.recovery; strain = l.strain; baseline = l.baseline
+        let nights = BandStore.shared.nights()
+        recentNights = Array(nights.suffix(7)); monthNights = nights.filter { $0.outOfBed > l.saved.addingTimeInterval(-30 * 86400) }; steps = l.steps; burn = l.burn; zones = l.zones
+        stress = l.stress; nap = l.nap; sleepNeedHours = l.need; lastNightNeed = l.lastNightNeed
+        cycleMatched = l.cycleMatched; workouts = l.workouts; respiratoryRate = l.resp
+        recoveryHistory = l.recoveries.map { (day: $0.day, score: $0.score) }
+        week = l.week; day = l.span; updated = l.saved
     }
 
     /// When the last refresh started, and a refresh waiting to run.
@@ -167,7 +181,9 @@ final class BandInsights: ObservableObject {
         let cycle: CycleModel? = cycleOn && !starts.isEmpty ? CycleModel(periodStarts: starts, typicalLength: CycleStore.typicalLength) : nil
         let body = (weight: UserDefaults.standard.object(forKey: SettingsKey.weightKg) as? Double ?? 75,
                     height: UserDefaults.standard.object(forKey: SettingsKey.heightCm) as? Double ?? 175)
-        Task.detached(priority: .utility) {
+        // You are waiting for the first one.
+        let first = !settled && UIApplication.shared.applicationState != .background
+        Task.detached(priority: first ? .userInitiated : .utility) {
             let result = Self.compute(now: now, age: age, female: female, baseNeed: baseNeed, cycle: cycle,
                                       weightKg: body.weight, heightCm: body.height)
             await MainActor.run {
@@ -201,10 +217,13 @@ final class BandInsights: ObservableObject {
                 put(\.week, result.week)
                 put(\.day, result.span)
                 self.running = false
+                if !self.settled { self.settled = true }
                 MorningSummary.update(night: result.night, recovery: result.recovery, strain: result.strain)
                 SmartNotices.check(self)
                 if self.again { self.again = false; self.refresh() }
             }
+            result.last(now).save()
+            NightNeed.keepNaps()
         }
     }
 
@@ -228,6 +247,13 @@ final class BandInsights: ObservableObject {
         var week: [DaySummary]
         var resp: Double?
         var span: TrackingDay.Span
+
+        func last(_ now: Date) -> LastInsights {
+            LastInsights(saved: now, span: span, night: night, recovery: recovery, strain: strain, baseline: baseline,
+                         steps: steps, burn: burn, zones: zones, stress: stress, nap: nap,
+                         need: need, lastNightNeed: lastNightNeed, cycleMatched: cycleMatched, workouts: workouts,
+                         resp: resp.map(RespStore.shown), recoveries: recoveries.map { .init(day: $0.day, score: $0.score) }, week: week)
+        }
     }
 
     nonisolated private static func compute(now: Date, age: Int, female: Bool, baseNeed baseNeedSetting: Double, cycle: CycleModel?,

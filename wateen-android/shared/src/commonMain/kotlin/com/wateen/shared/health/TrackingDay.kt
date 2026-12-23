@@ -2,12 +2,14 @@ package com.wateen.shared.health
 
 import com.wateen.shared.time.Cal
 import com.wateen.shared.time.Moment
+import kotlinx.serialization.Serializable
 
 /** Your day runs from falling asleep to falling asleep again, dated by the day you woke. Port of TrackingDay.swift. */
 object TrackingDay {
     const val MAX_AWAKE_HOURS = 22.0
 
     /** [end] is null while the day is still going. */
+    @Serializable
     data class Span(val label: Moment, val start: Moment, val end: Moment?) {
         fun until(now: Moment): Moment = if (end == null) now else minOf(end, now)
     }

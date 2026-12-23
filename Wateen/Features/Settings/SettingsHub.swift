@@ -123,24 +123,24 @@ struct PrivacySettingsView: View {
     }
 }
 
-/// Support > Tutorials: replay page tips and read the guides.
+/// Support > Tutorials: replay the introductions and read the guides.
 struct TutorialsView: View {
-    @State private var tipsReset = false
+    @State private var introsReset = false
 
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 18) {
-                Button { CoachPage.resetTips(); tipsReset = true } label: {
+                Button { IntroSet.showAgain(); introsReset = true } label: {
                     HStack(spacing: 14) {
                         Image(systemName: "lightbulb").font(.w(20)).foregroundStyle(.wText2).frame(width: 28).accessibilityHidden(true)
-                        Text(tr(tipsReset ? "Page tips will show again" : "Show page tips again")).homeCaps(13.5)
+                        Text(tr(introsReset ? "Introductions will show again" : "Show introductions again")).homeCaps(13.5)
                         Spacer()
                     }
                     .padding(.horizontal, 18).frame(minHeight: 56)
                     .background(WCardFill(), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
                 }
                 .buttonStyle(.plain)
-                .disabled(tipsReset)
+                .disabled(introsReset)
                 LearnSection()
             }
             .padding(20)

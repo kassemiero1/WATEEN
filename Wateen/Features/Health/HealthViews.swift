@@ -300,6 +300,7 @@ struct HealthView: View {
                 .buttonStyle(.plain)
         }
         .pageCoach(.health)
+        .featureIntro(.he)
         .background(alignment: .top) {
             RadialGradient(colors: [Color(light: 0xEBDDF5, dark: 0x4A2358), .clear], center: .topTrailing, startRadius: 10, endRadius: 520)
                 .frame(height: 560).ignoresSafeArea().allowsHitTesting(false)

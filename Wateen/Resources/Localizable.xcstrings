@@ -18655,96 +18655,6 @@
         }
       }
     },
-    "Your day at a glance: how ready you are, how you slept and how hard you've pushed. Tap any card to see more.": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "يومك بنظرة وحدة: قد إيش أنت جاهز، كيف نمت، وقد إيش أجهدت نفسك. اضغط على أي بطاقة عشان تشوف أكثر."
-          }
-        }
-      }
-    },
-    "How ready your body is today, from your HRV, resting heart rate and sleep, compared only with your own usual.": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "قد إيش جسمك جاهز اليوم، من HRV ونبض الراحة والنوم، مقارنة بمعدّلك أنت بس."
-          }
-        }
-      }
-    },
-    "How long and how well you slept, and how much sleep you need tonight. Wear the band to bed to fill this page.": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "كم نمت وكيف كانت جودة نومك، وكم تحتاج نوم الليلة. البس السوار وأنت نايم عشان تتعبى هذي الصفحة."
-          }
-        }
-      }
-    },
-    "How much load your heart has carried today, on a 0 to 21 scale. Your target comes from this morning's recovery.": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "قد إيش تحمّل قلبك جهد اليوم، على مقياس من 0 إلى 21. هدفك يجي من تعافيك هذا الصباح."
-          }
-        }
-      }
-    },
-    "How hard your body is working while you're still, from heart rate and HRV. 0 is calm, 3 is high.": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "قد إيش جسمك شغّال وأنت مرتاح، من النبض وHRV. صفر يعني هادي، و3 يعني مرتفع."
-          }
-        }
-      }
-    },
-    "Your overnight vitals next to your own normal range, so a change stands out early.": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "مؤشراتك الحيوية بالليل جنب معدّلك الطبيعي، عشان أي تغيّر يبان بدري."
-          }
-        }
-      }
-    },
-    "How your numbers move over weeks and months. Look for direction, not single days.": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "كيف تتحرك أرقامك على مدى أسابيع وشهور. ركّز على الاتجاه، مو على يوم واحد."
-          }
-        }
-      }
-    },
-    "Everything the band measures, in one place. Each row opens its own page.": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "كل اللي يقيسه السوار في مكان واحد. كل سطر يفتح صفحته."
-          }
-        }
-      }
-    },
-    "Meals, water and caffeine you log, against the goals you set.": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "الوجبات والموية والكافيين اللي تسجّلها، مقارنة بالأهداف اللي حطيتها."
-          }
-        }
-      }
-    },
     "Recovery is %@ today. Ask what moved it.": {
       "localizations": {
         "ar": {
@@ -18821,16 +18731,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "اسأل المدرّب"
-          }
-        }
-      }
-    },
-    "Tap the (i) button on this page any time to read more, with sources.": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "اضغط زر (i) في هذي الصفحة متى ما تبي عشان تقرأ أكثر، مع المصادر."
           }
         }
       }
@@ -19721,26 +19621,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "البس السوار وأنت نايم %lld ليالي زيادة عشان يطلع لك هدف الإجهاد اليومي الخاص فيك."
-          }
-        }
-      }
-    },
-    "Page tips will show again": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "النصائح بتطلع مرة ثانية"
-          }
-        }
-      }
-    },
-    "Show page tips again": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "اعرض نصائح الصفحات مرة ثانية"
           }
         }
       }
@@ -33726,6 +33606,396 @@
           "stringUnit": {
             "state": "translated",
             "value": "وسام ألماسي"
+          }
+        }
+      }
+    },
+    "Your day at a glance": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يومك في نظرة"
+          }
+        }
+      }
+    },
+    "How you slept, how ready you are and how hard you've pushed, in three rings.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "كم نمت، وكم أنت مستعد، وكم تعبت اليوم، في ثلاث دوائر."
+          }
+        }
+      }
+    },
+    "Swipe through your cards": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مرّر بين البطاقات"
+          }
+        }
+      }
+    },
+    "Each card picks out something worth knowing today. Swipe to see the next one.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "كل بطاقة تختار لك شيء يستاهل تعرفه اليوم. مرّر عشان تشوف اللي بعدها."
+          }
+        }
+      }
+    },
+    "Go back to any day": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ارجع لأي يوم"
+          }
+        }
+      }
+    },
+    "Use the arrows at the top to see an earlier day. Tap a ring or a card to see more.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "استخدم الأسهم فوق عشان تشوف يوم سابق. اضغط على دائرة أو بطاقة عشان تشوف أكثر."
+          }
+        }
+      }
+    },
+    "How ready is your body?": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "كم جسمك مستعد؟"
+          }
+        }
+      }
+    },
+    "Every morning Wateen reads your HRV, resting heart rate and sleep, and turns them into one score.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "كل صباح يقرأ وتين تقلّب نبضك ونبض الراحة ونومك، ويحوّلها لدرجة وحدة."
+          }
+        }
+      }
+    },
+    "Compared only with you": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مقارنة معك أنت بس"
+          }
+        }
+      }
+    },
+    "Your numbers are set against your own usual, never against other people.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أرقامك تنقارن بالمعتاد عندك أنت، مو بغيرك."
+          }
+        }
+      }
+    },
+    "Green, yellow, red": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أخضر، أصفر، أحمر"
+          }
+        }
+      }
+    },
+    "Green means your body can take more today. Yellow is steady. Red means go easier and rest.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الأخضر يعني جسمك يتحمّل أكثر اليوم. الأصفر مستقر. الأحمر يعني خفّف وارتاح."
+          }
+        }
+      }
+    },
+    "How did you sleep?": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "كيف كان نومك؟"
+          }
+        }
+      }
+    },
+    "Wear the band to bed. In the morning this page shows how long you slept, and how well.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "البس السوار وأنت نايم. الصباح تلقى في هذي الصفحة كم نمت، وكيف كانت جودة نومك."
+          }
+        }
+      }
+    },
+    "Your night, stage by stage": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ليلتك مرحلة بمرحلة"
+          }
+        }
+      }
+    },
+    "See when you were awake, and how much light, deep and REM sleep you got.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "شوف متى كنت صاحي، وكم نمت نوم خفيف وعميق ونوم الأحلام."
+          }
+        }
+      }
+    },
+    "Your need changes every night": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "حاجتك تتغيّر كل ليلة"
+          }
+        }
+      }
+    },
+    "A hard day or a short night raises it, and a nap lowers it. Wateen works out what you need tonight.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يوم متعب أو ليلة قصيرة تزيدها، والقيلولة تنقصها. وتين يحسب لك كم تحتاج الليلة."
+          }
+        }
+      }
+    },
+    "Your overnight vitals": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مؤشراتك أثناء الليل"
+          }
+        }
+      }
+    },
+    "Breathing rate, resting heart rate, HRV and skin temperature, measured while you sleep.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "معدل التنفس ونبض الراحة وتقلّب النبض وحرارة الجلد، تنقاس وأنت نايم."
+          }
+        }
+      }
+    },
+    "Your own normal range": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "نطاقك الطبيعي أنت"
+          }
+        }
+      }
+    },
+    "Each one is shown against the range your body usually stays in.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "كل مؤشر يظهر مع النطاق اللي جسمك متعوّد عليه."
+          }
+        }
+      }
+    },
+    "Spot a change early": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لاحظ التغيّر بدري"
+          }
+        }
+      }
+    },
+    "When a number leaves your range, it stands out here. One odd night can happen, so look for a few in a row.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "إذا طلع رقم عن نطاقك، يبان لك هنا. ليلة وحدة غريبة عادي تصير، فانتبه إذا تكررت كم ليلة ورا بعض."
+          }
+        }
+      }
+    },
+    "See the bigger picture": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "شوف الصورة كاملة"
+          }
+        }
+      }
+    },
+    "Your numbers over weeks and months, not only today.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أرقامك على مدى أسابيع وشهور، مو اليوم بس."
+          }
+        }
+      }
+    },
+    "Look for direction": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ركّز على الاتجاه"
+          }
+        }
+      }
+    },
+    "Single days go up and down. What matters is where the line is heading.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الأيام تطلع وتنزل. المهم وين رايح الخط."
+          }
+        }
+      }
+    },
+    "Your bests and lows": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أفضل أيامك وأقلها"
+          }
+        }
+      }
+    },
+    "Highlights picks out days like your best recovery, longest sleep and highest strain.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أبرز الملاحظات تختار لك أيام مثل أفضل تعافي وأطول نوم وأعلى إجهاد."
+          }
+        }
+      }
+    },
+    "Everything your band measures": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "كل اللي يقيسه سوارك"
+          }
+        }
+      }
+    },
+    "Sleep, recovery, strain, stress and vitals, together in one place.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "النوم والتعافي والإجهاد والتوتر والمؤشرات الحيوية، كلها في مكان واحد."
+          }
+        }
+      }
+    },
+    "Every row opens its own page": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "كل سطر يفتح صفحته"
+          }
+        }
+      }
+    },
+    "Tap one to see your numbers, your usual, and what they mean.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اضغط على أي سطر عشان تشوف أرقامك والمعتاد عندك ووش معناها."
+          }
+        }
+      }
+    },
+    "For wellness, not diagnosis": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "للعافية، مو للتشخيص"
+          }
+        }
+      }
+    },
+    "Wateen isn't a medical device. If something feels wrong, see a doctor.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "وتين مو جهاز طبي. إذا حسّيت إن فيه شيء مو طبيعي، راجع الطبيب."
+          }
+        }
+      }
+    },
+    "Updating": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "جاري التحديث"
+          }
+        }
+      }
+    },
+    "Introductions will show again": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "بتظهر المقدمات من جديد"
+          }
+        }
+      }
+    },
+    "Show introductions again": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اعرض المقدمات من جديد"
           }
         }
       }

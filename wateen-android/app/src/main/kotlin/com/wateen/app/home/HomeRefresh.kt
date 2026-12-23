@@ -1,5 +1,7 @@
 package com.wateen.app.home
 
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
@@ -136,7 +138,8 @@ fun PullArrow(p: HomePull, modifier: Modifier) {
 
 /** The ring and the و over the wordmark: drawn by the pull, turning and writing itself while the data loads. */
 @Composable
-fun PullLogo(p: HomePull, modifier: Modifier) {
+fun PullLogo(p: HomePull, place: Modifier) {
+    val modifier = place.offset(y = (-37.7).dp)
     val still = LocalStill.current
     if (p.refreshing && !still) {
         val run = rememberInfiniteTransition(label = "logo")
@@ -149,10 +152,21 @@ fun PullLogo(p: HomePull, modifier: Modifier) {
     }
 }
 
+/** The logo turning and writing itself while Home works today out. */
 @Composable
-private fun Logo(modifier: Modifier, shown: () -> Float, look: () -> Triple<Float, Float, Float>) {
+fun TurningMark(side: androidx.compose.ui.unit.Dp, modifier: Modifier) {
+    val name = tr("Updating"); val said = modifier.semantics { contentDescription = name }
+    if (LocalStill.current) return Logo(said, { 1f }, side) { Triple(0.8f, 0.15f, 1f) }
+    val run = rememberInfiniteTransition(label = "logo")
+    val turn by run.animateFloat(0f, 1f, infiniteRepeatable(tween(1100, easing = LinearEasing), RepeatMode.Restart), "turn")
+    val mark by run.animateFloat(0f, 1f, infiniteRepeatable(tween(1400, easing = LinearEasing), RepeatMode.Restart), "mark")
+    Logo(said, { 1f }, side) { Triple(0.8f, turn, mark) }
+}
+
+@Composable
+private fun Logo(modifier: Modifier, shown: () -> Float, side: androidx.compose.ui.unit.Dp = 31.7.dp, look: () -> Triple<Float, Float, Float>) {
     val c = pullGrey.now
-    Canvas(modifier.offset(y = (-37.7).dp).size(31.7.dp).graphicsLayer { alpha = shown() }) {
+    Canvas(modifier.size(side).graphicsLayer { alpha = shown() }) {
         val (ring, turn, mark) = look()
         if (ring > 0) drawArc(c, -90 + 360 * turn, 360 * ring, false, style = Stroke(1.1.dp.toPx(), cap = StrokeCap.Round))
         if (mark <= 0) return@Canvas

@@ -9,15 +9,12 @@ import kotlinx.serialization.Serializable
 // Port of HeartZones.swift, StrainScore (Recovery.swift), StrainPlanner.swift and Workouts.swift.
 
 /** Five zones from heart-rate reserve (Karvonen), or the user's own. */
-class HeartZones(restingHR: Double, maxHR: Double, manualLowerBounds: List<Double>? = null) {
-    val restingHR: Double = maxOf(30.0, restingHR)
-    val maxHR: Double = maxOf(this.restingHR + 20, maxHR)
-    val manual: Boolean = manualLowerBounds != null && manualLowerBounds.size == 5 &&
-        manualLowerBounds.zipWithNext().all { it.first < it.second } &&
-        manualLowerBounds[0] > this.restingHR && manualLowerBounds[4] < this.maxHR
+@Serializable
+class HeartZones private constructor(
+    val restingHR: Double, val maxHR: Double, val manual: Boolean,
     /** Lowest bpm of zones 1-5. */
-    val lowerBounds: List<Double> = if (manual) manualLowerBounds!!
-    else SHARES.map { (this.restingHR + it * (this.maxHR - this.restingHR)).rounded() }
+    val lowerBounds: List<Double>,
+) {
     val upperBounds: List<Double> get() = List(5) { if (it < 4) lowerBounds[it + 1] - 1 else maxHR }
 
     /** 0-4, or null below zone 1. */
@@ -26,6 +23,11 @@ class HeartZones(restingHR: Double, maxHR: Double, manualLowerBounds: List<Doubl
 
     companion object {
         val SHARES = listOf(0.4, 0.6, 0.7, 0.8, 0.9)
+        operator fun invoke(restingHR: Double, maxHR: Double, manualLowerBounds: List<Double>? = null): HeartZones {
+            val rest = maxOf(30.0, restingHR); val top = maxOf(rest + 20, maxHR)
+            val own = manualLowerBounds?.takeIf { b -> b.size == 5 && b.zipWithNext().all { it.first < it.second } && b[0] > rest && b[4] < top }
+            return HeartZones(rest, top, own != null, own ?: SHARES.map { (rest + it * (top - rest)).rounded() })
+        }
         /** Tanaka 2001. */
         fun ageMax(age: Int): Double = (208 - 0.7 * age).rounded()
         fun maxHR(age: Int, userSet: Double?, highestSeen: Double?): Double {
@@ -36,6 +38,7 @@ class HeartZones(restingHR: Double, maxHR: Double, manualLowerBounds: List<Doubl
     }
 }
 
+@Serializable
 data class StrainScore(val strain: Double, val trimp: Double, val zoneMinutes: List<Double>, val zones: HeartZones) {
     val maxHR: Double get() = zones.maxHR
     fun overriding(strain: Double) = copy(strain = (strain.coerceIn(0.0, 21.0) * 10).rounded() / 10)

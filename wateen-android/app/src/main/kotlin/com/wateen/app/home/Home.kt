@@ -74,6 +74,8 @@ data class HomeState(
     val insights: List<InsightCard> = emptyList(),
     /** Hours asleep on the last nights, for the cards' small picture. */
     val nightHours: List<Double> = emptyList(), val getStarted: Boolean = false, val paired: Boolean = false,
+    /** Still the last saved numbers. */
+    val updating: Boolean = false,
     /** Today's outlook has been opened. */
     val outlookSeen: Boolean = false,
     /** What the pager says: Today, or an earlier day. */
@@ -176,7 +178,9 @@ private fun TopBar(s: HomeState, actions: HomeActions) = Box(Modifier.fillMaxWid
             W("${s.streak}", 13.5, FontWeight.Bold, face = Face.NUMBER)
         }
     }
-    Row(Modifier.align(Alignment.Center).widthIn(min = 138.dp).height(30.dp).background(pagerFill.now, CircleShape), verticalAlignment = Alignment.CenterVertically) {
+    // Just opened, the logo turns here until today is worked out; the last numbers show meanwhile.
+    if (s.updating && s.past == null) TurningMark(24.dp, Modifier.align(Alignment.Center))
+    else Row(Modifier.align(Alignment.Center).widthIn(min = 138.dp).height(30.dp).background(pagerFill.now, CircleShape), verticalAlignment = Alignment.CenterVertically) {
         Arrow(Icon.BACK, tr("Previous day"), s.canGoBack) { actions.move(-1) }
         Box(Modifier.widthIn(min = 82.dp).height(26.dp).background(pagerDay.now, CircleShape).tap(tr("Opens a calendar"), onClick = actions.calendar).padding(horizontal = 10.dp), Alignment.Center) {
             Caps(s.dayTitle ?: tr("Today"), 11.5, lines = 1, shrinkTo = 0.7)

@@ -3,6 +3,7 @@ package com.wateen.shared.health
 import com.wateen.shared.imports.WhoopWorkout
 import com.wateen.shared.time.rounded
 import kotlin.math.abs
+import kotlinx.serialization.Serializable
 
 // Port of EnergyBurn.swift.
 
@@ -49,6 +50,7 @@ class BurnModel private constructor(
     }
 }
 
+@Serializable
 data class EnergyBurn(val activeKcal: Double, val restingKcal: Double) {
     val totalKcal: Double get() = activeKcal + restingKcal
 

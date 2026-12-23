@@ -37,25 +37,28 @@ object RecordCodec {
         return out.toByteArray()
     }
 
-    fun decode(d: ByteArray): List<BandRecord> {
-        val out = mutableListOf<BandRecord>()
+    /** The records from [from] to [to] (unix time); a day holds up to 86,400 and many days are read when the app opens, so the others are skipped first. */
+    fun decode(d: ByteArray, from: Double = Double.NEGATIVE_INFINITY, to: Double = Double.POSITIVE_INFINITY): List<BandRecord> {
+        val out = ArrayList<BandRecord>(d.size / 20)
         var i = 0
         while (i < d.size) {
             val n = d.u8(i); i += 1
             if (n < 16 || i + n > d.size) break
-            val r = d.copyOfRange(i, i + n); i += n
-            val rrCount = r.u8(5)
+            val r = i; i += n
+            val rrCount = d.u8(r + 5)
             if (6 + rrCount * 2 + 10 > n) continue
-            val rr = (0 until rrCount).map { r.u16(6 + 2 * it).toDouble() }
-            var o = 6 + rrCount * 2
-            val steps = r.u16(o); o += 2
-            val activity = r.u8(o); o += 1
-            val temp = r.u16(o).toShort().toInt(); o += 2
-            val motion = r.u8(o); o += 1
-            val accel = Float.fromBits(r.u32(o).toInt())
+            val time = d.u32(r).toDouble()
+            if (time < from || time > to) continue
+            var o = r + 6 + rrCount * 2
+            val steps = d.u16(o); o += 2
+            val activity = d.u8(o); o += 1
+            val temp = d.u16(o).toShort().toInt(); o += 2
+            val motion = d.u8(o); o += 1
+            val accel = Float.fromBits(d.u32(o).toInt())
+            val bpm = d.u8(r + 4)
             out += BandRecord(
-                time = Moment(r.u32(0).toDouble()),
-                bpm = if (r.u8(4) == 0) null else r.u8(4), rr = rr,
+                time = Moment(time), bpm = if (bpm == 0) null else bpm,
+                rr = if (rrCount == 0) emptyList() else List(rrCount) { d.u16(r + 6 + 2 * it).toDouble() },
                 steps = if (steps == 0xFFFF) null else steps,
                 activity = if (activity == 0xFF) null else activity,
                 skinTemp = if (temp == Short.MIN_VALUE.toInt()) null else temp / 100.0,
@@ -66,16 +69,20 @@ object RecordCodec {
         return out
     }
 
-    /** One record per second; a history record (has motion) beats a live one. */
+    /** One record per second; a history record (has motion) beats a live one, else the last one wins. */
     fun merge(records: List<BandRecord>): List<BandRecord> {
-        val best = HashMap<Long, BandRecord>()
-        for (r in records) {
-            val k = maxOf(0.0, r.time.t).toLong()
-            val e = best[k]
-            if (e != null && e.motion != null && r.motion == null) continue
-            best[k] = r
+        fun second(r: BandRecord) = maxOf(0.0, r.time.t).toLong()
+        // Usually already in order, one a second.
+        var ordered = true
+        for (i in 1 until records.size) if (second(records[i - 1]) >= second(records[i])) { ordered = false; break }
+        if (ordered) return records
+        val out = ArrayList<BandRecord>(records.size)
+        for (r in records.sortedBy(::second)) {
+            val last = out.lastOrNull()
+            if (last == null || second(last) != second(r)) out += r
+            else if (last.motion == null || r.motion != null) out[out.size - 1] = r
         }
-        return best.values.sortedBy { it.time.t }
+        return out
     }
 }
 

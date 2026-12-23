@@ -152,6 +152,7 @@ struct RootView: View {
             OnboardingView()
                 .preferredColorScheme(appearance.colorScheme)
         }
+        .modifier(LaunchCovered(wanted: onboarded && router.request == nil && LaunchState.shared.covered))
     }
 
     /// A notification was tapped: show Today with that page on top.

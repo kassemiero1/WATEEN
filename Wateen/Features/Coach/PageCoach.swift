@@ -2,7 +2,7 @@ import SwiftData
 import SwiftUI
 import WateenCore
 
-/// The main pages that carry a Coach bar and a first-visit tip.
+/// The main pages that carry a Coach bar.
 enum CoachPage: String, CaseIterable, Identifiable {
     case today, recovery, sleep, strain, stress, vitals, trends, health, nutrition
     var id: Self { self }
@@ -21,21 +21,6 @@ enum CoachPage: String, CaseIterable, Identifiable {
         case .trends: "Trends"
         case .health: "Health"
         case .nutrition: "Nutrition"
-        }
-    }
-
-    /// First-visit tip, in Wateen's own words.
-    var tip: String {
-        switch self {
-        case .today: "Your day at a glance: how ready you are, how you slept and how hard you've pushed. Tap any card to see more."
-        case .recovery: "How ready your body is today, from your HRV, resting heart rate and sleep, compared only with your own usual."
-        case .sleep: "How long and how well you slept, and how much sleep you need tonight. Wear the band to bed to fill this page."
-        case .strain: "How much load your heart has carried today, on a 0 to 21 scale. Your target comes from this morning's recovery."
-        case .stress: "How hard your body is working while you're still, from heart rate and HRV. 0 is calm, 3 is high."
-        case .vitals: "Your overnight vitals next to your own normal range, so a change stands out early."
-        case .trends: "How your numbers move over weeks and months. Look for direction, not single days."
-        case .health: "Everything the band measures, in one place. Each row opens its own page."
-        case .nutrition: "Meals, water and caffeine you log, against the goals you set."
         }
     }
 
@@ -83,15 +68,6 @@ enum CoachPage: String, CaseIterable, Identifiable {
         }
     }
 
-    /// Whether the page has an (i) button at all.
-    var hasInfo: Bool { self != .today }
-
-    var tipKey: String { "coachmark.seen." + rawValue }
-
-    static func resetTips() {
-        for p in allCases { UserDefaults.standard.removeObject(forKey: p.tipKey) }
-    }
-
     /// One line built on the phone, no AI needed.
     @MainActor var teaser: String {
         let i = BandInsights.shared
@@ -132,8 +108,8 @@ enum CoachPage: String, CaseIterable, Identifiable {
 }
 
 extension View {
-    /// Adds the Coach bar at the bottom and the first-visit tip.
-    /// `bar: false` keeps the first-visit tip, sheet and toolbar but leaves out the floating Coach bar
+    /// Adds the Coach bar at the bottom.
+    /// `bar: false` keeps the sheet and toolbar but leaves out the floating Coach bar
     /// (Today has its own Coach bar in the page).
     /// `past`: an earlier day on show (the bar and Coach talk about that day). `text`: the page's own line.
     func pageCoach(_ page: CoachPage, bar: Bool = true, past: PastDay? = nil, text: String? = nil) -> some View {
@@ -147,7 +123,6 @@ private struct PageCoachModifier: ViewModifier {
     var past: PastDay? = nil
     var text: String? = nil
     @State private var open = false
-    @State private var showTip = false
     @ObservedObject private var insights = BandInsights.shared
     @Environment(\.dockTab) private var dockTab
 
@@ -165,29 +140,11 @@ private struct PageCoachModifier: ViewModifier {
                         .onDisappear { DockState.shared.bar(dockTab, -1) }
                 }
             }
-            .overlay {
-                if showTip {
-                    CoachMark(page: page) {
-                        UserDefaults.standard.set(true, forKey: page.tipKey)
-                        withAnimation(.easeOut(duration: 0.2)) { showTip = false }
-                    }
-                    .transition(.opacity)
-                }
-            }
             .sheet(isPresented: $open) { CoachSheet(page: page, past: past) }
             .toolbar {
                 if let id = page.toolbarInfo {
                     ToolbarItem(placement: .topBarTrailing) { InfoButton(id: id) }
                 }
-            }
-            .task {
-                guard !UserDefaults.standard.bool(forKey: page.tipKey) else { return }
-                #if DEBUG
-                // UI tests and screenshots: no tips unless asked for (-wateen.ui.tips 1).
-                if UITestHook.screen != nil && UITestHook.arg("tips") != "1" { return }
-                #endif
-                try? await Task.sleep(nanoseconds: 450_000_000)
-                withAnimation(.easeOut(duration: 0.25)) { showTip = true }
             }
     }
 }
@@ -283,47 +240,6 @@ struct CoachBar: View {
             appeared = true
             openings.start(key: key, ask: CoachOpenings.ask(.page, page: page, past: past),
                            system: CoachOpenings.system(entries: entries, past: past))
-        }
-    }
-}
-
-/// Reports whether the page's scroll view has moved down from the top (iOS 18 and later;
-/// on iOS 17 the bar simply stays full).
-/// Dimmed first-visit card explaining the page.
-struct CoachMark: View {
-    let page: CoachPage
-    let done: () -> Void
-
-    var body: some View {
-        ZStack(alignment: .top) {
-            Color.black.opacity(0.55).ignoresSafeArea()
-                .onTapGesture(perform: done)
-                .accessibilityHidden(true)
-            VStack(alignment: .leading, spacing: Spacing.s) {
-                HStack(spacing: Spacing.xs) {
-                    Image(systemName: "info.circle.fill").foregroundStyle(Palette.ai)
-                    Text(tr(page.title)).font(.w(.headline)).foregroundStyle(.wText)
-                }
-                Text(tr(page.tip))
-                    .font(.w(.subheadline)).foregroundStyle(.wText2)
-                    .fixedSize(horizontal: false, vertical: true)
-                if page.hasInfo {
-                    Text("Tap the (i) button on this page any time to read more, with sources.")
-                        .font(.w(.caption)).foregroundStyle(.wText3)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-                Button(action: done) {
-                    Text("Got it").frame(maxWidth: .infinity)
-                }
-                .buttonStyle(.wPrimary)
-                .padding(.top, Spacing.xxs)
-            }
-            .padding(Spacing.l)
-            .background(.wSurface, in: RoundedRectangle(cornerRadius: Radius.card, style: .continuous))
-            .padding(.horizontal, Spacing.gutter)
-            .padding(.top, 120)
-            .accessibilityElement(children: .contain)
-            .accessibilityAddTraits(.isModal)
         }
     }
 }

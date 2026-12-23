@@ -366,6 +366,29 @@ final class RecordCodecTests: XCTestCase {
         XCTAssertNil(back[1].motion)
         let live = BandRecord(time: t, bpm: 57)
         XCTAssertEqual(RecordCodec.merge([a, live]).first?.bpm, 55)
+        XCTAssertEqual(RecordCodec.merge([live, a]).first?.bpm, 55)
+        // Two live ones: the later. Out of order comes back in order.
+        XCTAssertEqual(RecordCodec.merge([b, live, BandRecord(time: t, bpm: 58)]).map(\.bpm), [58, nil])
+        // Only the stretch asked for, both ends included.
+        let many = RecordCodec.encode((0..<10).map { BandRecord(time: t.addingTimeInterval(Double($0)), bpm: 60 + $0) })
+        XCTAssertEqual(RecordCodec.decode(many, from: 1_800_000_003, to: 1_800_000_005).map(\.bpm), [63, 64, 65])
+    }
+
+    /// Home opens on the last numbers: they come back as they were saved.
+    func testLastNumbersRoundTrip() throws {
+        func night(_ i: Int) -> SleepNight {
+            let bed = Date(timeIntervalSince1970: 1_800_000_000 + Double(i) * 86400)
+            return SleepNight(inBed: bed, outOfBed: bed.addingTimeInterval(8 * 3600), stages: [], asleepMinutes: 440, efficiency: 0.92,
+                              latencyMinutes: 8, wakeups: 2, minutes: [:], rmssd: 48 + Double(i), restingHR: 58 - Double(i) / 2, skinTemp: 33.1)
+        }
+        let base = Baseline(history: (0..<5).map(night))
+        let score = try XCTUnwrap(RecoveryScore(night: night(5), baseline: base, sleepNeedHours: 8))
+        XCTAssertEqual(try JSONDecoder().decode(RecoveryScore.self, from: JSONEncoder().encode(score)).drivers, score.drivers)
+        let again = try JSONDecoder().decode(Baseline.self, from: JSONEncoder().encode(base))
+        XCTAssertEqual(again.lnRMSSD?.mean, base.lnRMSSD?.mean)
+        XCTAssertEqual(again.restingHR?.sd, base.restingHR?.sd)
+        XCTAssertNil(again.respiratoryRate)
+        XCTAssertEqual(again.skinTemp, base.skinTemp)
     }
 }
 

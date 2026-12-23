@@ -32,7 +32,7 @@ import kotlinx.serialization.builtins.serializer
  *   nights / days / zones / highest.sealed   what was worked out from them, for baselines
  *   (the newest 200 nights and 400 days; older ones move to nights-archive and days-archive)
  */
-class BandStore(private val folder: File, private val log: (String) -> Unit = {}, private val master: () -> SecretKey = ::keystoreKey) : BandVault, DayStore {
+class BandStore(private val folder: File, private val log: (String) -> Unit = {}, private val version: String = "", private val master: () -> SecretKey = ::keystoreKey) : BandVault, DayStore {
     /** Told after records are saved. */
     @Volatile var onSaved: () -> Unit = {}
     private var key: SecretKey? = null
@@ -58,7 +58,7 @@ class BandStore(private val folder: File, private val log: (String) -> Unit = {}
             try { key() } catch (e: Exception) { log("the key couldn't be opened: ${e.javaClass.simpleName}"); return emptyList() }
             generateSequence(cal.startOfDay(from)) { cal.startOfDay(it, 1) }.takeWhile { it <= to }.map { file("records", it) }.toList()
         }
-        return RecordCodec.merge(files.flatMap { it.blocks() }.flatMap(RecordCodec::decode).filter { it.time >= from && it.time <= to })
+        return RecordCodec.merge(files.flatMap { it.blocks() }.flatMap { RecordCodec.decode(it, from.t, to.t) })
     }
 
     override fun stamp(from: Moment, to: Moment): String {
@@ -93,6 +93,27 @@ class BandStore(private val folder: File, private val log: (String) -> Unit = {}
     var insightMemory: InsightMemory
         get() = insights.read().lastOrNull() ?: InsightMemory()
         set(v) { insights.change { listOf(v) } }
+
+    /**
+     * The last numbers Home showed and the naps already found, so the app opens on them while today is worked out again
+     * (LastInsights.swift). Only copies: a file that can't be read, or from another version of the app, is ignored.
+     */
+    private fun <T> copy(name: String, type: KSerializer<T>): T? = synchronized(this) {
+        val f = File(folder, "$name.sealed"); if (!f.exists()) return null
+        runCatching { SealedFile(f, key()).blocks().single().decodeToString().split('\n', limit = 2).let { (v, text) -> if (v == version) kotlinx.serialization.json.Json.decodeFromString(type, text) else null } }.getOrNull()
+    }
+    private fun <T> keep(name: String, type: KSerializer<T>, value: T) = synchronized(this) {
+        val temp = File(folder, "$name.sealed.tmp"); temp.delete()
+        runCatching { SealedFile(temp, key(), "$name.sealed").append((version + "\n" + kotlinx.serialization.json.Json.encodeToString(type, value)).encodeToByteArray()); temp.renameTo(File(folder, "$name.sealed")) }
+        Unit
+    }
+    private val napType = kotlinx.serialization.builtins.MapSerializer(String.serializer(), kotlinx.serialization.builtins.ListSerializer(com.wateen.shared.health.Nap.serializer()))
+    var lastToday: com.wateen.shared.health.Today?
+        get() = copy("last-today", com.wateen.shared.health.Today.serializer())?.filled(this)
+        set(t) { if (t != null) keep("last-today", com.wateen.shared.health.Today.serializer(), t.light()) }
+    var naps: Map<String, List<com.wateen.shared.health.Nap>>
+        get() = copy("last-naps", napType).orEmpty()
+        set(v) = keep("last-naps", napType, v)
 
     /** The first day with anything saved. */
     fun firstDay(cal: Cal): Moment? {

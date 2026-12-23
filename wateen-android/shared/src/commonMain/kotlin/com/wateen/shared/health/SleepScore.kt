@@ -10,22 +10,24 @@ import kotlinx.serialization.Serializable
 
 // Port of SleepScore.swift, and SleepNeed from Recovery.swift.
 
-class SleepScore(
-    night: SleepNight, previous: List<SleepNight>, needHours: Double, naps: List<Nap> = emptyList(), cal: Cal = Cal(),
+@Serializable
+class SleepScore private constructor(
+    /** Hours slept against hours needed, 0-100. */
+    val hours: Double,
+    /** Same hours as the last nights, 0-100; null without earlier nights. */
+    val regularity: Double?,
+    val efficiency: Double,
+    val score: Int?,
 ) {
     enum class Band { GOOD, FAIR, LOW }
 
-    /** Hours slept against hours needed, 0-100. */
-    val hours: Double
-    /** Same hours as the last nights, 0-100; null without earlier nights. */
-    val regularity: Double?
-    val efficiency: Double
-    val score: Int?
+    val band: Band? get() = score?.let { if (it >= 85) Band.GOOD else if (it >= 70) Band.FAIR else Band.LOW }
 
-    init {
-        if (needHours > 0 && night.asleepMinutes > 0) {
-            hours = minOf(100.0, night.asleepMinutes / 60 / needHours * 100)
-            efficiency = (night.efficiency * 100).coerceIn(0.0, 100.0)
+    companion object {
+        operator fun invoke(night: SleepNight, previous: List<SleepNight>, needHours: Double, naps: List<Nap> = emptyList(), cal: Cal = Cal()): SleepScore {
+            if (needHours <= 0 || night.asleepMinutes <= 0) return SleepScore(0.0, null, 0.0, null)
+            val hours = minOf(100.0, night.asleepMinutes / 60 / needHours * 100)
+            val efficiency = (night.efficiency * 100).coerceIn(0.0, 100.0)
             val all = previous + night
             fun dayMask(n: SleepNight): BooleanArray {
                 val m = clockMask(n.fellAsleep, n.outOfBed, cal)
@@ -36,17 +38,13 @@ class SleepScore(
                 return m
             }
             val prev = previous.takeLast(4)
-            regularity = if (prev.isEmpty()) null else {
+            val regularity = if (prev.isEmpty()) null else {
                 val tonight = dayMask(night)
                 100 * prev.sumOf { overlap(tonight, dayMask(it)) } / prev.size
             }
-            score = WhoopTuning.current.sleepScore(hours, regularity, efficiency).roundedInt()
-        } else { hours = 0.0; regularity = null; efficiency = 0.0; score = null }
-    }
+            return SleepScore(hours, regularity, efficiency, WhoopTuning.current.sleepScore(hours, regularity, efficiency).roundedInt())
+        }
 
-    val band: Band? get() = score?.let { if (it >= 85) Band.GOOD else if (it >= 70) Band.FAIR else Band.LOW }
-
-    companion object {
         /** The minutes of the clock covered by a sleep. */
         internal fun clockMask(from: Moment, to: Moment, cal: Cal): BooleanArray {
             val length = (to.since(from) / 60).roundedInt()

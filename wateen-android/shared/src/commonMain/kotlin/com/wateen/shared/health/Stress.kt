@@ -4,11 +4,14 @@ import com.wateen.shared.time.Moment
 import com.wateen.shared.time.rounded
 import kotlin.math.floor
 import kotlin.math.ln
+import kotlinx.serialization.Serializable
 
 // Port of Stress.swift: 0-3, each minute, from the last 5 minutes.
 
+@Serializable
 data class StressPoint(val time: Moment, val value: Double?, val active: Boolean)
 
+@Serializable
 data class StressDay(val points: List<StressPoint>) {
     private fun minutes(test: (Double) -> Boolean) = points.count { it.value != null && test(it.value) } * StressMonitor.STEP / 60
     val latest: StressPoint? get() = points.lastOrNull { it.value != null }

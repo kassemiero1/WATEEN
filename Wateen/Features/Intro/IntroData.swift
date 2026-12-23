@@ -23,10 +23,12 @@ struct IntroCard {
 }
 
 enum IntroSet: String, CaseIterable, Identifiable {
-    case sp, jr, st, sm, co, cm, hc, sv, lb, nu, ra, ix, wa
+    case sp, jr, st, sm, co, cm, hc, sv, lb, nu, ra, ix, wa, td, rc, sl, vi, tr, he
     var id: String { rawValue }
     /// "intro3": the moving cards of 23 Dec 2026, shown once to people who saw older ones.
     var seenKey: String { "intro3.seen." + rawValue }
+    /// Settings: every introduction shows once more.
+    static func showAgain() { for s in allCases { UserDefaults.standard.removeObject(forKey: s.seenKey) } }
 
     /// The feature's two colours.
     var colors: (Int, Int) {
@@ -44,6 +46,12 @@ enum IntroSet: String, CaseIterable, Identifiable {
         case .ra: (0xF0A94A, 0xFFD98A)
         case .ix: (0x7D8CFF, 0x19EC8A)
         case .wa: (0xC23BE0, 0xFF8FA0)
+        case .td: (0x4AA8FF, 0x19EC8A)
+        case .rc: (0x19EC8A, 0x4AA8FF)
+        case .sl: (0x6F8BFF, 0xB08CFF)
+        case .vi: (0xFF6F7D, 0x4AA8FF)
+        case .tr: (0xA06BFF, 0x4AD6FF)
+        case .he: (0x19EC8A, 0x4AA8FF)
         }
     }
 
@@ -62,6 +70,12 @@ enum IntroSet: String, CaseIterable, Identifiable {
         case .ra: "Ramadan mode"
         case .ix: "Import Whoop export"
         case .wa: "Wateen Age"
+        case .td: "Home"
+        case .rc: "Recovery"
+        case .sl: "Sleep"
+        case .vi: "Vitals"
+        case .tr: "Trends"
+        case .he: "Health"
         }
     }
 
@@ -81,6 +95,12 @@ enum IntroSet: String, CaseIterable, Identifiable {
         case .ra: "Done"
         case .ix: "Import"
         case .wa: "Done"
+        case .td: "Let's go"
+        case .rc: "Done"
+        case .sl: "Done"
+        case .vi: "Done"
+        case .tr: "Done"
+        case .he: "Done"
         }
     }
 
@@ -170,6 +190,36 @@ enum IntroSet: String, CaseIterable, Identifiable {
             .init(art: .orb(.hidden, .pace(-1)), title: "Slow and smooth", body: "Below 1.0x, your last month is better than your last six. The orb turns round and calm."),
             .init(art: .orb(.hidden, .pace(1)), title: "Steady", body: "At 1.0x, you're aging one year for every year that passes."),
             .init(art: .orb(.hidden, .pace(3)), title: "Fast and restless", body: "Above 1.0x, your last month is behind your last six. The edge gets rougher, so you'll see it before you read it.")
+        ]
+        case .td: return [
+            .init(art: .scene("td1"), title: "Your day at a glance", body: "How you slept, how ready you are and how hard you've pushed, in three rings."),
+            .init(art: .scene("td2"), title: "Swipe through your cards", body: "Each card picks out something worth knowing today. Swipe to see the next one."),
+            .init(art: .scene("td3"), title: "Go back to any day", body: "Use the arrows at the top to see an earlier day. Tap a ring or a card to see more.")
+        ]
+        case .rc: return [
+            .init(art: .scene("rc1"), title: "How ready is your body?", body: "Every morning Wateen reads your HRV, resting heart rate and sleep, and turns them into one score."),
+            .init(art: .scene("rc2"), title: "Compared only with you", body: "Your numbers are set against your own usual, never against other people."),
+            .init(art: .scene("rc3"), title: "Green, yellow, red", body: "Green means your body can take more today. Yellow is steady. Red means go easier and rest.")
+        ]
+        case .sl: return [
+            .init(art: .scene("sl1"), title: "How did you sleep?", body: "Wear the band to bed. In the morning this page shows how long you slept, and how well."),
+            .init(art: .scene("sl2"), title: "Your night, stage by stage", body: "See when you were awake, and how much light, deep and REM sleep you got."),
+            .init(art: .scene("sl3"), title: "Your need changes every night", body: "A hard day or a short night raises it, and a nap lowers it. Wateen works out what you need tonight.")
+        ]
+        case .vi: return [
+            .init(art: .scene("vi1"), title: "Your overnight vitals", body: "Breathing rate, resting heart rate, HRV and skin temperature, measured while you sleep."),
+            .init(art: .scene("vi2"), title: "Your own normal range", body: "Each one is shown against the range your body usually stays in."),
+            .init(art: .scene("vi3"), title: "Spot a change early", body: "When a number leaves your range, it stands out here. One odd night can happen, so look for a few in a row.")
+        ]
+        case .tr: return [
+            .init(art: .scene("tr1"), title: "See the bigger picture", body: "Your numbers over weeks and months, not only today."),
+            .init(art: .scene("tr2"), title: "Look for direction", body: "Single days go up and down. What matters is where the line is heading."),
+            .init(art: .scene("tr3"), title: "Your bests and lows", body: "Highlights picks out days like your best recovery, longest sleep and highest strain.")
+        ]
+        case .he: return [
+            .init(art: .scene("he1"), title: "Everything your band measures", body: "Sleep, recovery, strain, stress and vitals, together in one place."),
+            .init(art: .scene("he2"), title: "Every row opens its own page", body: "Tap one to see your numbers, your usual, and what they mean."),
+            .init(art: .scene("he3"), title: "For wellness, not diagnosis", body: "Wateen isn't a medical device. If something feels wrong, see a doctor.")
         ]
         }
     }

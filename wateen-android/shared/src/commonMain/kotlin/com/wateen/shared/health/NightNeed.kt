@@ -2,8 +2,10 @@ package com.wateen.shared.health
 
 import com.wateen.shared.time.Cal
 import com.wateen.shared.time.Moment
+import kotlinx.serialization.Serializable
 
 /** One night's sleep need: baseline, the day before's strain, the debt carried in, less naps. Port of NightNeed.swift. */
+@Serializable
 data class NightNeed(val base: Double, val strain: Double, val debt: Double, val nap: Double, val total: Double) {
     companion object {
         /** A nap lowers the need by its whole length. */
@@ -35,13 +37,25 @@ data class NightNeed(val base: Double, val strain: Double, val debt: Double, val
 /** Naps in any stretch of the saved records. A day takes a while to read, so each answer is kept until its records change. */
 class NapFinder(private val store: DayStore) {
     private val found = LinkedHashMap<String, List<Nap>>()
+    /** Windows long over that aren't kept for the next launch yet (one still growing changes every minute). */
+    private var unsaved = false
+
+    @Synchronized fun start(from: Map<String, List<Nap>>) { found.putAll(from) }
+    /** The answers to keep for the next launch, or null when there is nothing new. */
+    @Synchronized fun news(): Map<String, List<Nap>>? = if (unsaved) found.toMap().also { unsaved = false } else null
+    @Synchronized fun forget() { found.clear(); unsaved = false }
 
     private fun detect(from: Moment, to: Moment): List<Nap> {
         val key = "${from.t}-${to.t}|" + store.stamp(from, to)
-        return found[key] ?: NapDetector.all(Epoch.build(store.records(from, to))).also {
-            if (found.size > 64) found.clear()
-            found[key] = it
+        return kept(key) ?: NapDetector.all(Epoch.build(store.records(from, to))).also {
+            keep(key, it, to < Moment.now() - 3600.0)
         }
+    }
+
+    @Synchronized private fun kept(key: String) = found[key]
+    @Synchronized private fun keep(key: String, naps: List<Nap>, over: Boolean) {
+        if (found.size > 400) found.clear()
+        found[key] = naps; if (over) unsaved = true
     }
 
     /** The saved [sleeps] that count as naps, and what the detector finds around them. */

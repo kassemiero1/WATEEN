@@ -143,6 +143,14 @@ class PicturesTest(private val arabic: Boolean, private val dark: Boolean) {
         }
     }
 
+    /** The newest introductions, larger. */
+    @Test @Config(qualifiers = "w402dp-h860dp-480dpi") fun introPages() = picture("intro-pages") {
+        val all = com.wateen.app.intro.IntroSet.entries.takeLast(6).flatMap { s -> s.cards.map { s to it } }
+        androidx.compose.foundation.layout.Column(androidx.compose.ui.Modifier.fillMaxSize().background(androidx.compose.ui.graphics.Color(0xFF12171A))) {
+            for (row in all.chunked(3)) androidx.compose.foundation.layout.Row { for ((s, c) in row) com.wateen.app.intro.IntroArt(c, s.colors, 134.dp) }
+        }
+    }
+
     @Test fun question() = picture("question") { Question("Forget this band?", "Your data stays on this phone. To pair again, also unpair it in the phone's Bluetooth settings.", "Forget", true, {}) {} }
 
     // Setup, as the iPhone's "onboarding" and "pairing" pictures: the starting profile, nothing chosen yet.
@@ -430,7 +438,7 @@ class PicturesTest(private val arabic: Boolean, private val dark: Boolean) {
     @Test fun panelOutlook() = panel("panel-outlook", com.wateen.shared.ai.CoachOpening.OUTLOOK, text = answer + "\n[commit: ${if (arabic) "نام قبل 11:00 م" else "In bed by 11:00 PM"}]")
     @Test fun coachBar() = told("coach-bar", false) { com.wateen.app.ai.WithCoach(com.wateen.shared.ai.CoachPage.RECOVERY) { RecoveryPage(recovery) } }
     @Test fun coachKey() = told("coach-key", false) { com.wateen.app.ai.WithCoach(com.wateen.shared.ai.CoachPage.VITALS) { HeartZonesPage(56.0, 31, 191.0) } }
-    @Test fun coachMark() = told("coach-mark", false) { RecoveryPage(recovery); com.wateen.app.ai.CoachMark(com.wateen.shared.ai.CoachPage.RECOVERY) {} }
+    @Test fun launch() = told("launch", false) { androidx.compose.foundation.layout.Column(androidx.compose.ui.Modifier.fillMaxSize().background(androidx.compose.ui.graphics.Color.Black)) { for (t in listOf(0f, 0.4f, 0.55f, 0.75f, 1.08f, 1.4f, 1.55f, 3f)) androidx.compose.foundation.layout.Box(androidx.compose.ui.Modifier.weight(1f)) { LaunchMark { t } } } }
     @Test fun aiPage() = told("ai", false) { com.wateen.app.ai.AISettingsPage() }
     @Test fun aiConnected() = told("ai-connected") { com.wateen.app.ai.AISettingsPage() }
     @Test fun aiModels() = told("ai-models") { com.wateen.app.ai.ModelList(listOf(com.wateen.shared.ai.AIModelInfo("google/gemini-2.5-flash:free", "Gemini 2.5 Flash", true, true), com.wateen.shared.ai.AIModelInfo("acme/vision-7b:free", "Acme Vision 7B", true, true), com.wateen.shared.ai.AIModelInfo("x/paid", "Paid", false, true)), null, {}) {} }

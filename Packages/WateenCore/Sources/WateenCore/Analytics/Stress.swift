@@ -22,7 +22,7 @@ import Foundation
 // alerts and notices can leave them out.
 // Bands: 0-0.9 low, 1-1.9 medium, 2-3 high.
 
-public struct StressPoint: Hashable, Sendable, Identifiable {
+public struct StressPoint: Hashable, Sendable, Identifiable, Codable {
     /// The minute this reading belongs to (scored over the 5 minutes ending with it).
     public let time: Date
     /// nil without enough heart-rate data.
@@ -35,7 +35,7 @@ public struct StressPoint: Hashable, Sendable, Identifiable {
     public func readAt(now: Date = .now) -> Date { min(now, time.addingTimeInterval(StressMonitor.step)) }
 }
 
-public struct StressDay: Sendable, Equatable {
+public struct StressDay: Sendable, Equatable, Codable {
     public let points: [StressPoint]
     public init(points: [StressPoint]) { self.points = points }
     public var latest: StressPoint? { points.last { $0.value != nil } }

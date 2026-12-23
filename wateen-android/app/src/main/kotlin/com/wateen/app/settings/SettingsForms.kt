@@ -103,7 +103,7 @@ fun LookPage() {
             SettingsRow("Customise Today", Icon.LAYOUT) { go("settings/today") }
             SettingsRow("Sleep goal and wake times", Icon.BED) { go("sleepGoal") }
         }
-        OutlinedPill(if (reset) "Page tips will show again" else "Show page tips again", enabled = !reset) { c.tipsAgain(); reset = true }
+        OutlinedPill(if (reset) "Introductions will show again" else "Show introductions again", enabled = !reset) { c.introsAgain(); reset = true }
         SettingsGroup("Appearance") { ChoiceChips(c.appearance, looks) { c.appearance = it } }
         SettingsGroup("App icon", "Pick the icon on your home screen. Some phones take a moment to show it.") {
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {

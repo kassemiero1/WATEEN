@@ -4,6 +4,7 @@ import com.wateen.shared.cycle.CycleModel
 import com.wateen.shared.time.Cal
 import com.wateen.shared.time.Moment
 import com.wateen.shared.time.rounded
+import kotlinx.serialization.Serializable
 
 // Port of BandInsights.compute: the band's saved records become last night's sleep, recovery and today's strain.
 
@@ -16,6 +17,7 @@ data class Person(
 }
 
 /** Everything Home shows about today. Null means there's no reading. */
+@Serializable
 data class Today(
     val at: Moment, val day: TrackingDay.Span,
     val night: SleepNight?, val sleep: SleepScore?, val lastNeed: NightNeed?, val tonightNeed: Double?,
@@ -27,6 +29,11 @@ data class Today(
 ) {
     /** Nights still needed before Recovery has a baseline (3 with HRV and 3 with resting HR). */
     val nightsLeft: Int get() = if (baseline.isReady) 0 else maxOf(1, 3 - minOf(baseline.hrvNights, baseline.rhrNights))
+    /** Without the saved lists, for the copy Home opens on; [filled] puts them back. */
+    fun light() = copy(nights = emptyList(), days = emptyList(), zoneDays = emptyList())
+    fun filled(store: DayStore) = copy(nights = store.nights(), days = store.days(), zoneDays = store.zones())
+    /** Still the day at [now]: yesterday's numbers must never look like today's. */
+    fun stillOn(now: Moment, nights: List<SleepNight>, cal: Cal) = at <= now && now.since(at) < 86400 && TrackingDay.current(now, nights, cal).label == day.label
     val sleepPercent: Int? get() = sleep?.score?.coerceIn(0, 100)
 
     /** The last 7 days, this one last. */

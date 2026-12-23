@@ -21,40 +21,29 @@ data class ChatSession(val id: String, val started: Moment, val updated: Moment,
 }
 @Serializable data class ChatLine(val mine: Boolean, val text: String)
 
-/** The pages with a Coach bar and a first-visit tip. */
-enum class CoachPage(val title: String, /** First-visit tip. */ val tip: String, val focus: String, private val topic: String?, val suggestions: List<String>) {
-    TODAY("Today", "Your day at a glance: how ready you are, how you slept and how hard you've pushed. Tap any card to see more.",
-        "their whole day so far (recovery, sleep, strain, food)", null,
+/** The pages with a Coach bar. */
+enum class CoachPage(val title: String, val focus: String, private val topic: String?, val suggestions: List<String>) {
+    TODAY("Today", "their whole day so far (recovery, sleep, strain, food)", null,
         listOf("How should I plan my day?", "Why is my recovery where it is?")),
-    RECOVERY("Recovery", "How ready your body is today, from your HRV, resting heart rate and sleep, compared only with your own usual.",
-        "today's recovery score and what moved it", "recovery",
+    RECOVERY("Recovery", "today's recovery score and what moved it", "recovery",
         listOf("What moved my recovery today?", "How can I recover better tonight?")),
-    SLEEP("Sleep", "How long and how well you slept, and how much sleep you need tonight. Wear the band to bed to fill this page.",
-        "last night's sleep and tonight's sleep need", "sleep",
+    SLEEP("Sleep", "last night's sleep and tonight's sleep need", "sleep",
         listOf("How can I sleep better tonight?", "When should I go to bed?")),
-    STRAIN("Strain", "How much load your heart has carried today, on a 0 to 21 scale. Your target comes from this morning's recovery.",
-        "today's strain so far against today's target", "strain",
+    STRAIN("Strain", "today's strain so far against today's target", "strain",
         listOf("How hard should I train today?", "What counts toward my strain?")),
-    STRESS("Stress", "How hard your body is working while you're still, from heart rate and HRV. 0 is calm, 3 is high.",
-        "today's stress readings: where it is now, its peak and when, how long they spent in high, medium and low stress, and what to do about it", "stress",
+    STRESS("Stress", "today's stress readings: where it is now, its peak and when, how long they spent in high, medium and low stress, and what to do about it", "stress",
         listOf("How can I bring my stress down?", "What raised my stress today?")),
-    VITALS("Vitals", "Your overnight vitals next to your own normal range, so a change stands out early.",
-        "their overnight vitals against their usual range", "vitals",
+    VITALS("Vitals", "their overnight vitals against their usual range", "vitals",
         listOf("What stands out in my numbers?")),
-    TRENDS("Trends", "How your numbers move over weeks and months. Look for direction, not single days.",
-        "how their numbers have moved over recent weeks", null,
+    TRENDS("Trends", "how their numbers have moved over recent weeks", null,
         listOf("What stands out in my numbers?")),
-    HEALTH("Health", "Everything the band measures, in one place. Each row opens its own page.",
-        "the overall picture from the band", null,
+    HEALTH("Health", "the overall picture from the band", null,
         listOf("What stands out in my numbers?")),
-    NUTRITION("Nutrition", "Meals, water and caffeine you log, against the goals you set.",
-        "what they ate and drank today against their goals", "food and drink",
+    NUTRITION("Nutrition", "what they ate and drank today against their goals", "food and drink",
         listOf("What stands out in my numbers?"));
     val key get() = name.lowercase()
-    val tipKey get() = "coachmark.seen.$key"
     /** The pages whose bar stays long, with a line about the page. */
     val longBar get() = this in setOf(RECOVERY, SLEEP, STRAIN, STRESS)
-    val hasInfo get() = this != TODAY
     /** Other pages' topics, which this page's opening should leave alone; null for overview pages. */
     val offTopic: String? get() = topic?.let { entries.filter { it != this }.mapNotNull { it.topic }.sorted().joinToString(", ") }
 }
