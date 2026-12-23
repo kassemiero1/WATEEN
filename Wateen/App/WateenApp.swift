@@ -110,7 +110,8 @@ struct RootView: View {
         }
         .onChange(of: router.request?.id) { openRequestedPage() }
         .onChange(of: router.nutrition) { openFromOutside() }
-        .onChange(of: router.startActivity) { openFromOutside() }
+        // As it is asked, before Home takes the request.
+        .onReceive(router.$startActivity) { if $0 { coachOpen = false; tab = .today; todayPath = NavigationPath() } }
         .preferredColorScheme(appearance.colorScheme)
         .task {
             // Reconnect to a paired band and work out the latest scores.
@@ -160,10 +161,9 @@ struct RootView: View {
         .modifier(LaunchCovered(wanted: onboarded && router.request == nil && LaunchState.shared.covered))
     }
 
-    /// The food widget shows Nutrition; "Start Activity" on the app icon shows Home, which starts it.
+    /// The food widget shows Nutrition.
     private func openFromOutside() {
         if router.nutrition { router.nutrition = false; coachOpen = false; tab = .nutrition }
-        if router.startActivity { coachOpen = false; tab = .today; todayPath = NavigationPath() }
     }
 
     /// A notification was tapped: show Today with that page on top.

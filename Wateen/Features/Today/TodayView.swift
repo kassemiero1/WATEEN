@@ -229,7 +229,10 @@ private struct TodayContent: View {
                 .onDisappear { StreakCelebration.markShown(m.id) }
         }
         // Also fires with the current value when Home appears, so a launch from the icon counts.
-        .onReceive(AppRouter.shared.$startActivity) { if $0 { Task { startIfAsked() } } }
+        .onReceive(AppRouter.shared.$startActivity) { asked in
+            // A moment for an open Coach sheet to close: iOS shows only one thing at a time.
+            if asked { Task { try? await Task.sleep(nanoseconds: 450_000_000); startIfAsked() } }
+        }
         .fullScreenCover(isPresented: $recording, onDismiss: { manual = ActivityStore.manual }) { LiveWorkoutView() }
         .fullScreenCover(isPresented: $showStrength, onDismiss: { manual = ActivityStore.manual }) { StrengthTrainerView() }
         .modifier(AchievementUnlocks(busy: somethingOpen))
