@@ -485,18 +485,30 @@ class PicturesTest(private val arabic: Boolean, private val dark: Boolean) {
     @Test fun roomAppleDone() = fed("apple-imported") { androidx.compose.runtime.remember { room.take(com.wateen.shared.imports.HealthExport(Samples.nights, (0 until 900).map { com.wateen.shared.imports.HealthExportDay(ago(it), steps = 5000.0) }, 9)) }; com.wateen.app.lab.AppleImportPage() }
     @Test fun setupHealth() = setup("setup-3", SetupStep.HEALTH)
 
-    // Home-screen widgets, small and wide (WateenWidget.swift, WateenBodyWidget.swift).
-    private fun widgets(name: String, vararg views: (android.content.Context, Words, Boolean) -> android.widget.RemoteViews) = picture(name) {
-        val words = LocalWords.current; val dark = LocalDark.current; val base = androidx.compose.ui.platform.LocalContext.current
-        val context = base.createConfigurationContext(android.content.res.Configuration(base.resources.configuration).apply { uiMode = if (dark) 0x21 else 0x11 })
-        androidx.compose.foundation.layout.Column(androidx.compose.ui.Modifier.background(androidx.compose.ui.graphics.Color.Gray).padding(16.dp), androidx.compose.foundation.layout.Arrangement.spacedBy(16.dp)) {
-            for (v in views) for (wide in listOf(false, true)) androidx.compose.ui.viewinterop.AndroidView({ c -> android.widget.FrameLayout(c).also { f -> f.addView(v(context, words, wide).apply(context, f)) } }, androidx.compose.ui.Modifier.width(if (wide) 330.dp else 155.dp).height(155.dp))
+    // Home-screen widgets (WidgetFaces.swift), in the order of the iPhone's gallery page.
+    private fun widgets(name: String, vararg rows: List<(android.content.Context, Words, Int, Int) -> android.widget.RemoteViews>) = picture(name) {
+        val words = LocalWords.current; val context = androidx.compose.ui.platform.LocalContext.current
+        androidx.compose.foundation.layout.Column(androidx.compose.ui.Modifier.background(androidx.compose.ui.graphics.Color(0xFF595959)).padding(horizontal = 24.dp, vertical = 20.dp), androidx.compose.foundation.layout.Arrangement.spacedBy(14.dp)) {
+            for (row in rows) androidx.compose.foundation.layout.Row(horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(14.dp)) { for (v in row) { val wide = if (row.size == 1) 354 else 170
+                androidx.compose.ui.viewinterop.AndroidView({ c -> android.widget.FrameLayout(c).also { f -> f.addView(v(context, words, wide, 170).apply(context, f)) } }, androidx.compose.ui.Modifier.width(wide.dp).height(170.dp)) } }
         }
     }
+    private val best = com.wateen.app.widget.Scores(true, true, 87, 82, 15.6, 54.0, 2300.0, 30, 80, 15.2..17.6, 25.6, -5.5)
+    private val worse = com.wateen.app.widget.Scores(true, true, 48, 64, 6.1, 41.0, 980.0, 4, 15, 9.2..12.4, 34.2, 2.2)
+    private val none = com.wateen.app.widget.Scores(false, false)
+    private fun look(l: com.wateen.app.widget.Look, s: com.wateen.app.widget.Scores) = { c: android.content.Context, w: Words, x: Int, y: Int -> com.wateen.app.widget.Widgets.face(c, w, l, s, x, y) }
+    private fun food(kcal: Double, p: Profile) = { c: android.content.Context, w: Words, x: Int, y: Int -> com.wateen.app.widget.Widgets.fuel(c, w, eaten(kcal), p, 5.0, Samples.now, x, y) }
     private fun eaten(kcal: Double) = listOf(com.wateen.shared.intake.IntakeEntry("meal", kcal, Samples.now, "Kabsa", 62.0), com.wateen.shared.intake.IntakeEntry("water", 1250.0, Samples.now, "Water"), com.wateen.shared.intake.IntakeEntry("caffeine", 95.0, Samples.now, "Coffee"))
-    @Test @Config(qualifiers = "w402dp-h1100dp-320dpi") fun widgetFuel() = widgets("widget-fuel", { c, w, wide -> com.wateen.app.widget.Widgets.fuel(c, w, eaten(1240.0), Profile("Sara", "woman"), 5.0, Samples.now, wide) },
-        { c, w, wide -> com.wateen.app.widget.Widgets.fuel(c, w, eaten(3000.0), Profile("Sara", "woman", ramadan = "on"), 5.0, Samples.now, wide) })
-    @Test @Config(qualifiers = "w402dp-h1100dp-320dpi") fun widgetBody() = widgets("widget-body", { c, w, wide -> com.wateen.app.widget.Widgets.body(c, w, Samples.today, Samples.today.at, wide) }, { c, w, wide -> com.wateen.app.widget.Widgets.body(c, w, null, Samples.now, wide) })
+    @Test @Config(qualifiers = "w402dp-h1700dp-320dpi") fun widgetFaces() = com.wateen.app.widget.Look.entries.let { (over, sleep, recovery, strain, rings) -> val age = com.wateen.app.widget.Look.AGE
+        widgets("widgets", listOf(look(over, best), look(sleep, best)), listOf(look(recovery, best), look(strain, best)), listOf(look(over, best)), listOf(look(rings, best)), listOf(look(age, best), look(age, worse)),
+            listOf(look(recovery, worse), look(over, none)), listOf(look(rings, none)), listOf(food(1240.0, Profile("Sara", "woman")), look(age, none)), listOf(food(1240.0, Profile("Sara", "woman")))) }
+    @Test @Config(qualifiers = "w402dp-h500dp-320dpi") fun widgetFood() = widgets("widget-food", listOf(food(3000.0, Profile("Sara", "woman")), food(0.0, Profile("Sara", "woman"))), listOf(food(3000.0, Profile("Sara", "woman", ramadan = "on"))))
+    /** Today's numbers reach the widgets; yesterday's don't. */
+    @Test fun widgetScores() {
+        val t = Samples.today; val s = com.wateen.app.widget.Widgets.scores(t, t.at, 61, { null }, null)
+        org.junit.Assert.assertTrue(s.today); org.junit.Assert.assertEquals(t.recovery?.score, s.recovery); org.junit.Assert.assertEquals(t.sleepPercent, s.sleep); org.junit.Assert.assertEquals(61, s.battery)
+        org.junit.Assert.assertEquals(com.wateen.app.widget.Scores(false), com.wateen.app.widget.Widgets.scores(t, t.at + 86400.0 * 2, 61, { null }, null)); org.junit.Assert.assertFalse(com.wateen.app.widget.Widgets.scores(null, t.at, 61, { null }, null).ever)
+    }
     @Test fun aboutDemo() = fed("settings-about-demo") { CompositionLocalProvider(com.wateen.app.demo.LocalDemo provides com.wateen.app.demo.Demo(true)) { com.wateen.app.settings.AboutPage() } }
     @Test @Config(qualifiers = "w402dp-h1500dp-320dpi") fun stressSettings() = fed("stress-settings") { androidx.compose.runtime.remember { choices.howHidden = true }; com.wateen.app.pages.StressSettings {} }
 }

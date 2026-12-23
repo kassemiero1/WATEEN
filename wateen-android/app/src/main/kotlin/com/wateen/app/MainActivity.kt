@@ -87,6 +87,7 @@ class MainActivity : ComponentActivity() {
         wateen.restored?.let { wateen.restored = null; android.widget.Toast.makeText(this, wateen.words.let { w -> w.tr("Restored the backup from %@.", com.wateen.app.design.dayMonthYear(it, w.arabic) + ", " + com.wateen.app.design.timeText(it, w.arabic)) }, android.widget.Toast.LENGTH_LONG).show() }
         setContent {
             var words by remember { mutableStateOf(wateen.words) }
+            LaunchedEffect(words) { withContext(Dispatchers.Default) { com.wateen.app.widget.Widgets.iconMenu(this@MainActivity, words); com.wateen.app.widget.Widgets.update(wateen) } }
             val dark = when (wateen.choices.appearance) { "light" -> false; "dark" -> true; else -> isSystemInDarkTheme() }
             // The clock and battery at the top follow the app's own look, not the phone's.
             LaunchedEffect(dark) { val bar = if (dark) SystemBarStyle.dark(android.graphics.Color.TRANSPARENT) else SystemBarStyle.light(android.graphics.Color.TRANSPARENT, android.graphics.Color.TRANSPARENT); enableEdgeToEdge(bar, bar) }

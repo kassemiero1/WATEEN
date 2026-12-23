@@ -17,7 +17,7 @@ Matching the iPhone does not prove accuracy. Wateen has been compared with WHOOP
 
 ## 2. Features
 
-Built: setup, pairing, Home with earlier days and insight cards, Sleep, Recovery, Strain, activities and live workouts with a route line, Health, vitals, trends, Stress and breathing, Wateen Age, alarm with the wake-up check, sleep planner, Nutrition with barcode and AI photo, Journal, Strength, lab results, cycle, Ramadan, Coach with memory and chats, the Lab scoreboard, patterns and experiments, profile, levels, streaks and achievements, WHOOP import, Apple Health export import, Health Connect, Claude summary and connector, notifications, band alerts, backup and restore, demo mode, two home-screen widgets.
+Built: setup, pairing, Home with earlier days and insight cards, Sleep, Recovery, Strain, activities and live workouts with a route line, Health, vitals, trends, Stress and breathing, Wateen Age, alarm with the wake-up check, sleep planner, Nutrition with barcode and AI photo, Journal, Strength, lab results, cycle, Ramadan, Coach with memory and chats, the Lab scoreboard, patterns and experiments, profile, levels, streaks and achievements, WHOOP import, Apple Health export import, Health Connect, Claude summary and connector, notifications, band alerts, backup and restore, demo mode, seven home-screen widgets and the app icon's press-and-hold menu.
 
 Different from the iPhone, on purpose:
 
@@ -27,6 +27,7 @@ Different from the iPhone, on purpose:
 - A workout's route is a line without a map behind it.
 - Turning demo mode on or off starts the app again. The band keeps saving to the real data meanwhile.
 - An iPhone backup can be restored on Android. An Android backup can't be opened on the iPhone.
+- The widgets are drawn as pictures, with the text given to screen readers, because Android's widgets can't use the app's fonts or draw a ring.
 - Weather and prayer times are left out.
 
 ## 3. The band

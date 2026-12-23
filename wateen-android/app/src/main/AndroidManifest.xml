@@ -78,13 +78,33 @@
         <provider android:name="androidx.core.content.FileProvider" android:authorities="${applicationId}.files" android:exported="false" android:grantUriPermissions="true">
             <meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/shared_files" />
         </provider>
-        <receiver android:name=".widget.FuelWidget" android:exported="false" android:label="@string/widget_fuel">
-            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
-            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_fuel" />
-        </receiver>
         <receiver android:name=".widget.BodyWidget" android:exported="false" android:label="@string/widget_body">
             <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_body" />
+        </receiver>
+        <receiver android:name=".widget.SleepWidget" android:exported="false" android:label="@string/widget_sleep">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_sleep" />
+        </receiver>
+        <receiver android:name=".widget.RecoveryWidget" android:exported="false" android:label="@string/widget_recovery">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_recovery" />
+        </receiver>
+        <receiver android:name=".widget.StrainWidget" android:exported="false" android:label="@string/widget_strain">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_strain" />
+        </receiver>
+        <receiver android:name=".widget.RingsWidget" android:exported="false" android:label="@string/widget_rings">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_rings" />
+        </receiver>
+        <receiver android:name=".widget.AgeWidget" android:exported="false" android:label="@string/widget_age">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_age" />
+        </receiver>
+        <receiver android:name=".widget.FuelWidget" android:exported="false" android:label="@string/widget_fuel">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_fuel" />
         </receiver>
         <service android:name=".band.BandService" android:exported="false" android:foregroundServiceType="connectedDevice" />
         <!-- Over the lock screen, so it holds only the wake-up check. -->
