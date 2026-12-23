@@ -17,7 +17,7 @@ val Today.effortRest get() = night?.effortRestHR ?: baseline.effortRestingHR ?: 
 fun Today.burnModel(p: Person) = BurnModel.of(effortRest, zones.maxHR, p.age, p.female, p.weightKg, p.heightCm)
 
 /** Works out what the pages show, off the main thread. What takes long is remembered. */
-class Reader(private val store: BandStore, private val insights: Insights, private val choices: Choices, private val activities: Activities) {
+class Reader(private val store: BandStore, private val insights: Insights, private val choices: Choices, private val activities: Activities, private val moved: (Moment) -> List<String> = { emptyList() }) {
     private val naps = NapFinder(store)
     @Volatile private var lastPast: PastDay? = null
     /** Finished days' zones and workouts; [forget] when the band has sent more. */
@@ -49,8 +49,8 @@ class Reader(private val store: BandStore, private val insights: Insights, priva
 
     fun recovery(t: Today, label: Moment?, past: PastDay?, week: Week = emptyWeek): RecoveryReading {
         val cal = Cal()
-        return if (label != null) RecoveryReading(label, past?.night, past?.recovery, past?.sleepPercent, week)
-        else RecoveryReading(null, t.night, t.recovery?.score, t.sleepPercent, week, yesterdayStrain = t.days.firstOrNull { cal.sameDay(it.day, cal.startOfDay(t.day.label, -1)) }?.strain, recovery = t.recovery, baseline = t.baseline, nightsLeft = t.nightsLeft)
+        return if (label != null) RecoveryReading(label, past?.night, past?.recovery, past?.sleepPercent, week, habits = moved(label))
+        else RecoveryReading(null, t.night, t.recovery?.score, t.sleepPercent, week, yesterdayStrain = t.days.firstOrNull { cal.sameDay(it.day, cal.startOfDay(t.day.label, -1)) }?.strain, habits = moved(t.day.label), recovery = t.recovery, baseline = t.baseline, nightsLeft = t.nightsLeft)
     }
     suspend fun recoveryWhole(t: Today, label: Moment?, now: Moment) = withContext(Dispatchers.Default) {
         recovery(t, label, label?.let { past(it) }, Week.load(RecoveryReading.metrics, store, need, label?.let(::noon) ?: now, Cal()))

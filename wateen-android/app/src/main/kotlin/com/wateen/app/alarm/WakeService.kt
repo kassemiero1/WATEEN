@@ -78,7 +78,7 @@ class WakeActivity : ComponentActivity() {
                     LaunchedEffect(ring) { if (ring == null && !finished) finish() }
                     val done = { finished = true; waker.finish() }
                     if (!(ring ?: began).check) RingingPage(began.since, done = { done(); finish() })
-                    else WakeCheck(closable = ring?.practice == true, plan = { wateen.choices.plan(Moment.now(), waker.week, emptyList()) }, soften = waker::soften, done = done,
+                    else WakeCheck(closable = ring?.practice == true, plan = { wateen.choices.plan(Moment.now(), waker.week, wateen.food.doses) }, soften = waker::soften, done = done,
                         close = { waker.endPractice(); finish() }, start = { startActivity(Intent(this, MainActivity::class.java)); finish() })
                 }
             }

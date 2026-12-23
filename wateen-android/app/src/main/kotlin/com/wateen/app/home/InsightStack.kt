@@ -133,9 +133,37 @@ private fun Insight(card: InsightCard, s: HomeState, depth: Float, tallest: Int,
         Column(Modifier.weight(1f), Arrangement.spacedBy(4.dp)) {
             W(words(card.title), 17.0, FontWeight.SemiBold)
             W(words(card.body), 15.0, color = Palette.body)
+            linkOf(card.id)?.let { (page, title) ->
+                val go = com.wateen.app.pages.LocalGo.current; val open = androidx.compose.ui.platform.LocalUriHandler.current; val learn = com.wateen.app.pages.Learn.of(androidx.compose.ui.platform.LocalContext.current)
+                Row(Modifier.padding(top = 6.dp).heightIn(min = 24.dp).tap(enabled = depth == 0f) { if (page == "article") learn.today(com.wateen.shared.time.Moment.now())?.let { runCatching { open.openUri(it.address) } } else go(page) }, Arrangement.spacedBy(6.dp), Alignment.CenterVertically) {
+                    Caps(tr(title), 12.0, Palette.brand); Glyph(Icon.ARROW, 14.dp, Palette.brand, 2.2.dp)
+                }
+            }
         }
         Box(Modifier.size(74.dp, 58.dp).clearAndSetSemantics {}, Alignment.Center) { Picture(card.id, s) }
     }
+}
+
+/** The page a card opens, and what its link says (InsightLook). */
+private fun linkOf(id: String): Pair<String, String>? = when (id) {
+    "first-green", "green-twice", "red", "bounce", "three-red", "trend-up", "hard-on-red" -> "recovery" to "See recovery"
+    "first-night", "need-met", "debt-cleared", "debt-down", "short-night", "deep-up", "rem-up", "on-schedule", "efficient", "restless", "ramadan-sleep", "nap" -> "sleep" to "See sleep"
+    "late-night", "plan-tonight" -> "alarm" to "Open Sleep planner"
+    "first-big-day", "optimal-strain", "over-target", "quiet-days", "zones-hard", "zones-150", "strain-record", "strain-target", "first-workout" -> "strain" to "See strain"
+    "10k", "walk" -> "trend/STEPS" to "See your trend"
+    "hrv-high", "hrv-low" -> "trend/HRV" to "See your trend"
+    "rhr-up", "rhr-down" -> "trend/RESTING_HR" to "See your trend"
+    "resp-up" -> "trend/BREATHING" to "See your trend"
+    "vitals-normal" -> "vitals" to "See your vitals"
+    "calm-day", "stress-long" -> "stress" to "See stress"
+    "age-update" -> "age" to "See your Wateen Age"
+    "water-5", "protein" -> null
+    "journal" -> "journal" to "Open Journal"
+    "charge" -> "device" to "See your band"
+    "streak", "streak-risk", "streak-near" -> "profile" to "See your progress"
+    "one-week" -> "trends" to "See your trend"
+    "article" -> "article" to "Read more"
+    else -> "calibration" to "See your progress"
 }
 
 /** The small picture on a card, drawn from the person's own numbers where there are any. */
@@ -156,6 +184,11 @@ private fun Picture(id: String, s: HomeState) = when (id) {
     "calm-day", "stress-long" -> StressBars()
     "charge" -> Badge(Icon.BATTERY_LOW, Palette.alert)
     "streak", "streak-risk", "streak-near" -> Badge(Icon.FLAME_LINE, Palette.streak)
+    "age-update" -> { val a = com.wateen.app.age.LocalAge.current?.age; com.wateen.app.age.AgeOrb(58.dp, if (a == null || !com.wateen.app.settings.LocalChoices.current.ageRevealed) com.wateen.app.age.OrbLook.hidden else com.wateen.app.age.OrbLook.of(a.gap)) }
+    "water-5" -> Badge(Icon.DROP_FILL, Palette.water)
+    "protein" -> Badge(Icon.FORK, Palette.nutrition)
+    "journal" -> Badge(Icon.CHECKLIST, Palette.mint)
+    "article" -> com.wateen.app.pages.Learn.of(androidx.compose.ui.platform.LocalContext.current).today(com.wateen.shared.time.Moment.now())?.let { Box(Modifier.background(Color.Transparent, RoundedCornerShape(10.dp)).then(Modifier.graphicsLayer { clip = true; shape = RoundedCornerShape(10.dp) })) { com.wateen.app.pages.Art(it.art, 74.dp, 58.dp) } } ?: Unit
     "one-week" -> Badge(Icon.BARS, Palette.brand)
     else -> Badge(Icon.SPARKLES, Palette.ai)
 }

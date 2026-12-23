@@ -46,6 +46,9 @@ import kotlin.math.sin
 @Serializable data class ActivityType(val id: String, val name: String, val symbol: String, val group: String, val outdoor: Boolean)
 @Serializable data class Learn(val metrics: Map<String, Explainer>, val items: Map<String, Article>, val of: Map<String, List<String>>, val topics: List<Topic>, val types: List<ActivityType>) {
     fun reading(id: String) = of.getValue(id).map { items.getValue(it) }
+    /** A different article each day. */
+    fun today(now: com.wateen.shared.time.Moment): Article? = topics.take(4).flatMap { it.items }.let { all -> if (all.isEmpty()) null else items[all[((now.t / 86400).toInt()) * 7 % all.size]] }
+
     companion object {
         @Volatile private var known: Learn? = null
         fun of(c: Context): Learn = known ?: Json.decodeFromString<Learn>(c.assets.open("learn.json").reader().use { it.readText() }).also { known = it }

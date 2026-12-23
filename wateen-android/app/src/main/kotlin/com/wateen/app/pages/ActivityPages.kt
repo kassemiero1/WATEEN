@@ -341,21 +341,25 @@ fun DateTimeField(title: String, at: Moment, days: Int, change: (Moment) -> Unit
         W(tr(title), 17.0, modifier = Modifier.weight(1f))
         Box(Modifier.tap(tr(title)) { open = true }.background(Palette.raised.now, CircleShape).padding(horizontal = 12.dp, vertical = 7.dp)) { W(dayMonth(at, isArabic) + (if (isArabic) "، " else ", ") + timeText(at, isArabic), 16.0, lines = 1) }
     }
-    if (open) FullSheet { Sheet({ open = false }) {
-        Column(Modifier.fillMaxWidth().padding(bottom = 12.dp)) {
-            SheetTitle(title) { open = false }
-            val today = cal.startOfDay(Moment.now())
-            val list = remember { (days - 1 downTo 0).map { cal.startOfDay(today, -it) } }
-            val latest by rememberUpdatedState(at)
-            fun put(day: Moment, minutes: Int) = change(cal.startOfDay(day) + minutes * 60.0)
-            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                val arabic = isArabic
-                Wheel(list.map { dayTitle(it, arabic) }, list.indexOfFirst { cal.sameDay(it, at) }.coerceAtLeast(0), Modifier.weight(1f)) { put(list[it], cal.minuteOfDay(latest)) }
-                Box(Modifier.weight(1.2f)) { TimeWheels(cal.minuteOfDay(at)) { put(latest, it) } }
-            }
-        }
-    } }
+    if (open) DateTimeSheet(title, at, days, change) { open = false }
 }
+
+@Composable
+fun DateTimeSheet(title: String, at: Moment, days: Int, change: (Moment) -> Unit, close: () -> Unit) = FullSheet { Sheet(close) {
+    val cal = remember { Cal() }
+    Column(Modifier.fillMaxWidth().padding(bottom = 12.dp)) {
+        SheetTitle(title, close)
+        val today = cal.startOfDay(Moment.now())
+        val list = remember { (days - 1 downTo 0).map { cal.startOfDay(today, -it) } }
+        val latest by rememberUpdatedState(at)
+        fun put(day: Moment, minutes: Int) = change(cal.startOfDay(day) + minutes * 60.0)
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            val arabic = isArabic
+            Wheel(list.map { dayTitle(it, arabic) }, list.indexOfFirst { cal.sameDay(it, at) }.coerceAtLeast(0), Modifier.weight(1f)) { put(list[it], cal.minuteOfDay(latest)) }
+            Box(Modifier.weight(1.2f)) { TimeWheels(cal.minuteOfDay(at)) { put(latest, it) } }
+        }
+    }
+} }
 
 // An activity you recorded or added
 

@@ -38,14 +38,19 @@ class WateenApp : Application() {
     val profiles by lazy { ProfileStore(File(filesDir, "profile"), log::add) }
     val choices by lazy { Choices(getSharedPreferences("choices", MODE_PRIVATE)) }
     /** In their own folder with their own key, so erasing the band's data keeps them. */
-    val activities by lazy { File(filesDir, "log").let { f -> val key by lazy { f.mkdirs(); dataKey(f, ::keystoreKey) }; Activities(f, { key }, log::add) } }
+    val activities by lazy { Activities(File(filesDir, "log"), { logKey }, log::add) }
+    private val logKey by lazy { File(filesDir, "log").let { it.mkdirs(); dataKey(it, ::keystoreKey) } }
+    /** What you ate and drank. */
+    val food by lazy { com.wateen.app.food.FoodLog(File(filesDir, "log"), { logKey }, log::add) }
+    val journal by lazy { com.wateen.app.journal.JournalLog(File(filesDir, "log"), { logKey }, log::add, choices) }
+    val ai by lazy { File(filesDir, "ai").let { f -> val key by lazy { f.mkdirs(); dataKey(f, ::keystoreKey) }; com.wateen.app.ai.AIStore(f, choices, log::add) { key } } }
     val insights by lazy {
         Insights(store, { memory.listenOnly }, log::add, profile = profiles::read, chosen = { p -> p.copy(sleepNeed = choices.sleepNeed, maxHR = choices.maxHR.takeIf { it > 0 }, zoneBounds = choices.zoneBounds) })
             .also { store.onSaved = it::soon; it.worked = { t -> reader.note(t); main.post { alerts.check(force = true); notices.check(t) } }
                 it.watched = { listOf(BandAlertKind.STRESS, BandAlertKind.STRAIN_TARGET, BandAlertKind.WORKOUT).any { k -> choices.on(BandAlertCenter.onKey(k)) } } }
     }
-    val reader: Reader by lazy { Reader(store, insights, choices, activities) }
-    val medals by lazy { MedalCenter(store, choices, activities) }
+    val reader: Reader by lazy { Reader(store, insights, choices, activities) { journal.moved(it) } }
+    val medals by lazy { MedalCenter(store, choices, activities) { journal.answered } }
     val photo by lazy { Photo(File(filesDir, "profile"), log::add) }
     val live by lazy { LiveWorkout(this) { band.current.value.band.bpm } }
     val band: BandRadio by lazy {

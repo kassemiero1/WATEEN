@@ -41,6 +41,7 @@ abstract class SharedAssets : DefaultTask() {
     @get:InputDirectory abstract val ios: DirectoryProperty
     @get:InputDirectory abstract val learn: DirectoryProperty
     @get:InputFile abstract val activityTypes: RegularFileProperty
+    @get:InputFile abstract val food: RegularFileProperty
     @get:InputFile abstract val ownWords: RegularFileProperty
     @get:OutputDirectory abstract val out: DirectoryProperty
 
@@ -58,6 +59,7 @@ abstract class SharedAssets : DefaultTask() {
         for ((key, value) in JsonSlurper().parse(ownWords.get().asFile) as Map<*, *>) check(arabic.put(key as String, value as String) == null) { "The iPhone already has: $key" }
         dir.resolve("ar.json").writeText(JsonOutput.toJson(arabic))
         dir.resolve("learn.json").writeText(JsonOutput.toJson(learnTables()))
+        food.get().asFile.copyTo(dir.resolve("foods.txt"), overwrite = true)
         ios.dir("Fonts").get().asFile.listFiles()!!.forEach { it.copyTo(dir.resolve("fonts/${it.name}"), overwrite = true) }
         ios.dir("Assets.xcassets/BandRender.imageset").get().asFile.listFiles { f -> f.extension == "png" }!!.single().copyTo(dir.resolve("band.png"), overwrite = true)
         for (group in listOf("IntroArt", "BadgeArt")) ios.dir("Assets.xcassets/$group").get().asFile.listFiles { f -> f.extension == "imageset" }!!.forEach { set ->
@@ -98,7 +100,7 @@ abstract class SharedAssets : DefaultTask() {
     }
 }
 val sharedAssets = tasks.register<SharedAssets>("sharedAssets") {
-    ios.set(layout.projectDirectory.dir("../../Wateen/Resources")); activityTypes.set(layout.projectDirectory.file("../../Wateen/Features/Activity/ActivityTypes.swift")); learn.set(layout.projectDirectory.dir("../../Wateen/Features/Learn")); ownWords.set(layout.projectDirectory.file("src/main/words-ar.json"))
+    ios.set(layout.projectDirectory.dir("../../Wateen/Resources")); food.set(layout.projectDirectory.file("../../Packages/WateenCore/Sources/WateenCore/Nutrition/FoodLibraryData.swift")); activityTypes.set(layout.projectDirectory.file("../../Wateen/Features/Activity/ActivityTypes.swift")); learn.set(layout.projectDirectory.dir("../../Wateen/Features/Learn")); ownWords.set(layout.projectDirectory.file("src/main/words-ar.json"))
 }
 androidComponents.onVariants { it.sources.assets?.addGeneratedSourceDirectory(sharedAssets, SharedAssets::out) }
 

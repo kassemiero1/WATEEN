@@ -54,7 +54,7 @@ fun SinkScan(expected: String?, close: () -> Unit, code: (String) -> Unit) = Fix
             Box(Modifier.align(Alignment.CenterStart).height(44.dp).tap(onClick = close).border(0.5.dp, Palette.text.now.copy(alpha = 0.12f), CircleShape).padding(horizontal = 16.dp), Alignment.Center) { W(tr("Cancel"), 17.0, color = Palette.brand, lines = 1) }
             W(tr(if (expected == null) "Pick your sink item" else "Wash your face"), 17.0, FontWeight.SemiBold, modifier = Modifier.align(Alignment.Center))
         }
-        if (ready && !broken) Camera({ broken = true }) { c -> if (expected == null || c == expected) code(c) else wrong = true }
+        if (ready && !broken) BarcodeCamera(420.dp, { broken = true }) { c -> if (expected == null || c == expected) code(c) else wrong = true }
         else if (asked) PendingNote(tr("The camera isn't available. Allow it for Wateen in Settings, or do the breathing instead."))
         W(tr(if (wrong) "That's a different barcode. Scan the one you picked." else if (expected == null) "Scan the barcode on something you keep by the sink, like your toothpaste or face wash. Leave it there."
             else "Wash your face, then scan the barcode you keep by the sink."), 15.0, color = Palette.text2, align = TextAlign.Center)
@@ -62,7 +62,7 @@ fun SinkScan(expected: String?, close: () -> Unit, code: (String) -> Unit) = Fix
 }
 
 @Composable
-private fun Camera(broken: () -> Unit, code: (String) -> Unit) {
+fun BarcodeCamera(tall: androidx.compose.ui.unit.Dp, broken: () -> Unit, code: (String) -> Unit) {
     val context = LocalContext.current
     val owner = LocalLifecycleOwner.current
     val view = remember { PreviewView(context) }
@@ -83,7 +83,7 @@ private fun Camera(broken: () -> Unit, code: (String) -> Unit) {
         }, main)
         onDispose { gone = true; provider?.unbindAll(); worker.shutdown() }
     }
-    AndroidView({ view }, Modifier.fillMaxWidth().height(420.dp).clip(RoundedCornerShape(12.dp)))
+    AndroidView({ view }, Modifier.fillMaxWidth().height(tall).clip(RoundedCornerShape(12.dp)))
 }
 
 private fun read(image: ImageProxy): String? {

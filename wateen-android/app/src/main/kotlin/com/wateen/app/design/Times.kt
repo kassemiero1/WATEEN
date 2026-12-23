@@ -62,3 +62,5 @@ fun ago(m: Moment, now: Moment, arabic: Boolean): String {
     else if (s < 86400) s / 3600 to RelativeDateTimeFormatter.RelativeUnit.HOURS else if (s < 7 * 86400) s / 86400 to RelativeDateTimeFormatter.RelativeUnit.DAYS else return dayMonth(m, arabic)
     return clean(f.format(kotlin.math.floor(n), RelativeDateTimeFormatter.Direction.LAST, unit))
 }
+/** 5 December */
+fun dayMonthLong(m: Moment, arabic: Boolean): String = SimpleDateFormat("d MMMM", locale(arabic)).format(Date((m.t * 1000).toLong()))

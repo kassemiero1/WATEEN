@@ -46,11 +46,11 @@ fun everyMinute(): Moment {
 /** SleepPlanner on the iPhone, with its starting settings (wake 7:00, 8 hours) until Android has those settings. */
 fun tonight(now: Moment): Tonight = SleepPlan.of(now, 7 * 60, 8.0, CaffeineModel(), emptyList(), 50.0).let { Tonight(shortTime(it.bedtime), shortTime(it.wake)) }
 
-/** This week, Sunday to Saturday. Nothing is logged until Android has a Journal. */
-fun week(now: Moment, arabic: Boolean, cal: Cal = Cal()): List<JournalDay> {
+/** This week, Sunday to Saturday; [answered]: the days with Journal answers. */
+fun week(now: Moment, arabic: Boolean, cal: Cal = Cal(), answered: List<Moment> = emptyList()): List<JournalDay> {
     val today = cal.startOfDay(now)
     val sunday = cal.addingDays(today, 1 - cal.weekday(today))
-    return (0..6).map { cal.addingDays(sunday, it) }.map { JournalDay(weekday(it, arabic, true), weekday(it, arabic, false), false, it == today) }
+    return (0..6).map { cal.addingDays(sunday, it) }.map { JournalDay(weekday(it, arabic, true), weekday(it, arabic, false), answered.any { d -> cal.sameDay(d, it) }, it == today) }
 }
 
 /** Minutes as WHOOP writes them: 7:43. */
@@ -89,15 +89,15 @@ data class Eaten(val waterML: Double = 0.0, val caffeineMG: Double = 0.0, val pr
 private fun initial(name: String) = name.ifEmpty { "و" }.let { it.substring(0, it.offsetByCodePoints(0, 1)) }
 
 /** Home on an earlier day; [p] is null while it loads. */
-fun pastState(p: PastDay?, day: Moment, now: Moment, words: Words, cal: Cal = Cal(), name: String = "", mine: Mine = Mine.none(words)): HomeState =
+fun pastState(p: PastDay?, day: Moment, now: Moment, words: Words, cal: Cal = Cal(), name: String = "", mine: Mine = Mine.none(words), answered: List<Moment> = emptyList()): HomeState =
     HomeState(initial(name), null, 0, null, false, p?.sleepPercent, p?.recovery, p?.strain, p?.recovery?.let(StrainPlanner::target), null, null,
-        p?.let { rows(it.night, it.nap, it.workouts, words, false, mine) }.orEmpty(), week = week(day, words.arabic, cal),
+        p?.let { rows(it.night, it.nap, it.workouts, words, false, mine) }.orEmpty(), week = week(day, words.arabic, cal, answered),
         dayTitle = dayTitle(day, words.arabic), past = PastView(p?.measured, bothDates(day, words.arabic)))
 
 /** Home from the band's data. The battery and connection come from the band itself. */
-fun homeState(t: Today?, person: Person, now: Moment, words: Words, cal: Cal = Cal(), name: String = "", mine: Mine = Mine.none(words), tonight: Tonight = tonight(now), rows: List<DashMetric> = DashMetric.START, bpm: Int? = null, eaten: Eaten = Eaten()): HomeState {
+fun homeState(t: Today?, person: Person, now: Moment, words: Words, cal: Cal = Cal(), name: String = "", mine: Mine = Mine.none(words), tonight: Tonight = tonight(now), rows: List<DashMetric> = DashMetric.START, bpm: Int? = null, eaten: Eaten = Eaten(), answered: List<Moment> = emptyList()): HomeState {
     fun time(m: Moment) = timeText(m, words.arabic)
-    val empty = HomeState(initial(name), null, 0, null, false, null, null, null, null, null, null, emptyList(), tonight, week(now, words.arabic, cal))
+    val empty = HomeState(initial(name), null, 0, null, false, null, null, null, null, null, null, emptyList(), tonight, week(now, words.arabic, cal, answered))
     if (t == null) return empty.copy(dashboard = rows.map { DashItem(it) }, nightsLeft = 3)
 
     val stress = t.stress?.latest

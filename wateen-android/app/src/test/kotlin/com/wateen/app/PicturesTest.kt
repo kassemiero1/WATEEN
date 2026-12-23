@@ -301,4 +301,45 @@ class PicturesTest(private val arabic: Boolean, private val dark: Boolean) {
         val w = LocalWords.current
         androidx.compose.foundation.Canvas(androidx.compose.ui.Modifier.fillMaxSize()) { r?.let { n -> drawContext.canvas.nativeCanvas.let { c -> c.save(); c.scale(size.width / 595, size.width / 595); drawReport(c, RuntimeEnvironment.getApplication(), w, n); c.restore() } } }
     }
+
+    // Food (NutritionView, AddFoodSheet).
+    private val food by lazy { com.wateen.app.food.FoodLog(java.nio.file.Files.createTempDirectory("food").toFile(), { javax.crypto.spec.SecretKeySpec(ByteArray(32), "AES") }, { error(it) }) }
+    private val ai by lazy { com.wateen.app.ai.AIStore(java.nio.file.Files.createTempDirectory("ai").toFile(), choices, { error(it) }) { javax.crypto.spec.SecretKeySpec(ByteArray(32), "AES") } }
+    private fun fed(name: String, logged: Boolean = false, page: @Composable () -> Unit) = inner(name) {
+        val now = Samples.now
+        if (logged && food.entries.all.isEmpty()) {
+            fun put(kind: String, amount: Double, hours: Double, label: String, p: Double? = null, c: Double? = null, f: Double? = null) = food.entries.change { it + com.wateen.shared.intake.IntakeEntry(kind, amount, now - hours * 3600, label, p, c, f, "$label$hours") }
+            put("meal", 420.0, 5.0, "Omelette", 28.0, 30.0, 18.0); put("caffeine", 95.0, 4.5, "Coffee"); put("water", 500.0, 4.0, "Water"); put("meal", 650.0, 2.0, "Chicken kabsa", 38.0, 80.0, 19.0); put("caffeine", 125.0, 1.0, "Caffeine"); put("water", 750.0, 0.5, "Water")
+            food.foods.change { it + com.wateen.shared.intake.SavedFood(com.wateen.shared.intake.FoodItem("Greek yogurt", null, "100 g", 97.0, 9.0, 4.0, 5.0, "6281", "Almarai"), now, 1) }
+        }
+        CompositionLocalProvider(LocalProfile provides Profile(name = "Sara", kcalGoal = 2370.0, proteinGoal = 120.0, carbsGoal = 313.0, fatGoal = 71.0), com.wateen.app.food.LocalFood provides food, com.wateen.app.ai.LocalAI provides ai, com.wateen.app.journal.LocalJournal provides journal, LocalTab provides Tab(1)) { page() }
+    }
+    @Test @Config(qualifiers = "w402dp-h1500dp-320dpi") fun nutrition() = fed("nutrition", true) { com.wateen.app.food.NutritionPage(Samples.now) }
+    @Test fun nutritionNew() = fed("nutrition-new") { com.wateen.app.food.NutritionPage(Samples.now) }
+    @Test fun addFood() = fed("add-food", true) { com.wateen.app.food.AddFood({}) { _, _ -> } }
+    private fun draft(serving: String) = com.wateen.shared.intake.Draft.of(com.wateen.shared.intake.FoodItem("Latte", "لاتيه", serving, 190.0, 12.0, 18.0, 7.0, arabicServing = null, caffeine = 75.0), arabic, Samples.now, true)
+    @Test fun foodReview() = fed("food-review", true) { com.wateen.app.food.AddFood({}, draft("1 cup (240 ml)")) { _, _ -> } }
+    @Test fun foodReview100() = fed("food-review100", true) { com.wateen.app.food.AddFood({}, draft("100 ml")) { _, _ -> } }
+    @Test fun foodCaffeine() = fed("food-caffeine") { com.wateen.app.food.CustomCaffeineSample() }
+    @Test fun foodScan() = fed("food-scan") { com.wateen.app.food.FoodWay("scan") }
+    @Test fun foodDescribe() = fed("food-describe") { com.wateen.app.food.FoodWay("describe") }
+    @Test fun foodPhoto() = fed("food-photo") { com.wateen.app.food.FoodWay("photo") }
+
+    private val journal by lazy { com.wateen.app.journal.JournalLog(java.nio.file.Files.createTempDirectory("journal").toFile(), { javax.crypto.spec.SecretKeySpec(ByteArray(32), "AES") }, { error(it) }, choices) }
+    @Test fun journal() = fed("journal") { com.wateen.app.journal.JournalPage(Samples.now) }
+    @Test @Config(qualifiers = "w402dp-h1900dp-320dpi") fun journalWhole() = fed("journal-whole") {
+        fun a(yes: Boolean, h: Double? = null, n: Int? = null) = com.wateen.shared.journal.Answer(yes, h?.let { Samples.now + it * 3600 }, n)
+        if (journal.days.all.isEmpty()) { val d = Samples.cal.startOfDay(Samples.now)
+            journal.save(com.wateen.shared.journal.JournalEntry(d, mapOf("caffeine" to a(true, n = 2), "late-meal" to a(true, 10.0), "nap" to a(false)), "Long day"))
+            journal.save(com.wateen.shared.journal.JournalEntry(Samples.cal.startOfDay(d, -2), com.wateen.shared.journal.Habit.defaults.associateWith { a(false) })) }
+        com.wateen.app.journal.JournalPage(Samples.now)
+    }
+    @Test fun journalHabits() = fed("journal-habits") { com.wateen.app.journal.HabitPicker {} }
+    @Test @Config(qualifiers = "w402dp-h1500dp-320dpi") fun insightLinks() = picture("home-links") { w ->
+        val s = homeState(w)
+        androidx.compose.foundation.layout.Column(androidx.compose.ui.Modifier.padding(16.dp), androidx.compose.foundation.layout.Arrangement.spacedBy(8.dp)) {
+            CompositionLocalProvider(LocalChoices provides choices) { for (c in listOf(card("age-update", "Wateen Age update", "Your Wateen Age is ready to view. See which habits are moving it."), card("water-5", "Well hydrated", "You hit your water goal five days this week."), card("protein", "Protein target reached", "You reached %@ g of protein today, right on your goal.", "128"),
+                card("journal", "Fill in your Journal", "A few taps a day show which habits move your recovery."), card("article", "Worth a read", "%@", "Sleep and health"))) InsightStack(s.copy(insights = listOf(c)), false, {}, androidx.compose.ui.Modifier) }
+        }
+    }
 }

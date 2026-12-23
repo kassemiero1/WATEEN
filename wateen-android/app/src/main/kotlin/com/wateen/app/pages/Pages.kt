@@ -28,7 +28,7 @@ class Stack(start: List<String> = emptyList()) {
     fun go(to: String) { if (to == "" || to == "=") pages = pages.dropLast(1) else if (known(to) && pages.lastOrNull() != to) pages = pages + to }
     companion object {
         private val words = setOf("sleep", "recovery", "strain", "activity", "workout", "live", "zones", "trend", "heartZones", "guide", "articles", "sleepGoal",
-            "stress", "stressTrend", "breath", "vitals", "calibration", "trends", "age", "alarm", "alarmSettings", "profile", "levels", "streak", "achievements", "achievement", "device", "settings")
+            "stress", "stressTrend", "breath", "vitals", "calibration", "trends", "age", "alarm", "alarmSettings", "profile", "levels", "streak", "achievements", "achievement", "device", "settings", "journal")
         private val settings = setOf("", "app", "journal", "privacy", "tutorials", "export", "account", "language", "look", "today", "nutrition", "ramadan", "about", "notifications", "hide", "alerts")
         fun known(page: String) = page.substringBefore('/') in words && (!page.startsWith("settings/") || page.substringAfter('/') in settings)
         val saver = listSaver<Stack, String>({ it.pages }, { Stack(it) })
@@ -97,13 +97,14 @@ fun PageOf(route: String, read: Reader, t: Today, now: Moment, person: Person, l
             "vitals" -> VitalsPage(remember(t) { VitalsReading.of(t, now, com.wateen.shared.time.Cal()) }, beat, report = report)
             "calibration" -> CalibrationPage(t.nights.calibrating())
             "trends" -> TrendPage(TrendMetric.RECOVERY)
-            "alarm" -> com.wateen.app.alarm.PlannerPage(now, t.nights.takeLast(7).map { it.asleepMinutes / 60 }, emptyList())
+            "alarm" -> com.wateen.app.alarm.PlannerPage(now, t.nights.takeLast(7).map { it.asleepMinutes / 60 }, com.wateen.app.food.LocalFood.current.doses)
             "alarmSettings" -> com.wateen.app.alarm.AlarmPage(now)
             "profile" -> com.wateen.app.profile.ProfilePage(now)
             "levels" -> com.wateen.app.profile.LevelsPage()
             "streak" -> com.wateen.app.profile.StreakPage(now)
             "achievements" -> com.wateen.app.profile.AchievementsPage()
             "achievement" -> com.wateen.app.profile.AchievementPage(com.wateen.app.profile.LocalMedals.current.badges.firstOrNull { it.id == about })
+            "journal" -> com.wateen.app.journal.JournalPage(now)
             "age" -> com.wateen.app.age.AgePage(com.wateen.app.age.LocalAge.current, ageAgain)
         }
     }

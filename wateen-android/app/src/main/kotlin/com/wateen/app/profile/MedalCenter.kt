@@ -33,7 +33,7 @@ import kotlinx.coroutines.withContext
 import java.io.File
 
 /** Works the achievements out again, and remembers which ones were celebrated. */
-class MedalCenter(private val store: BandStore, private val choices: Choices, private val activities: Activities) {
+class MedalCenter(private val store: BandStore, private val choices: Choices, private val activities: Activities, private val journal: () -> List<Moment> = { emptyList() }) {
     var all by mutableStateOf(Achievements.NONE); private set
 
     suspend fun refresh(age: WateenAgeResult?, types: List<ActivityType>, now: Moment) {
@@ -42,7 +42,7 @@ class MedalCenter(private val store: BandStore, private val choices: Choices, pr
         val named = activities.names.all.associateBy { it.minute }
         val done = activities.manual.all.mapNotNull { typed(byId[it.type] ?: byName[it.name], it.start) } +
             activities.log.all.mapNotNull { e -> named[(e.start.t / 60).toLong()]?.let { typed(byId[it.type] ?: byName[it.name], e.start) } }
-        all = withContext(Dispatchers.Default) { Achievements.of(store.nights(), store.days(), choices.sleepNeed, done, emptyList(), choices.breathSessions, age, now, Cal()) }
+        all = withContext(Dispatchers.Default) { Achievements.of(store.nights(), store.days(), choices.sleepNeed, done, journal(), choices.breathSessions, age, now, Cal()) }
     }
 
     /** A streak milestone reached and not shown yet. */

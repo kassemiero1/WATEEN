@@ -205,7 +205,7 @@ class Waker(private val app: WateenApp) {
 
     /** Wind-down half an hour before bed, and at bedtime that the band is recording. */
     private fun remind(now: Moment) {
-        val bed = choices.plan(now, week, emptyList()).bedtime
+        val bed = choices.plan(now, week, app.food.doses).bedtime
         for ((word, at, on) in listOf(Triple(WIND_DOWN, bed - 30 * 60.0, choices.windDown), Triple(RECORDING, bed, app.memory.address != null), Triple(EVENING, Cal().startOfDay(now) + 21 * 3600.0, choices.on(com.wateen.app.settings.Notice.STRESS_EVENING)))) {
             if (!on) { clock.cancel(timer(word)); continue }
             var t = at

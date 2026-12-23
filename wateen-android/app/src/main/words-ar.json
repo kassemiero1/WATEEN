@@ -35,5 +35,7 @@
   "Move down": "انقل تحت",
   "Reorder %@": "غيّر ترتيب %@",
   "Updates from your band": "تحديثات من سوارك",
-  "Pick the icon on your home screen. Some phones take a moment to show it.": "اختر أيقونة التطبيق في الشاشة الرئيسية. بعض الجوالات تاخذ لحظة لين تتغير."
+  "Pick the icon on your home screen. Some phones take a moment to show it.": "اختر أيقونة التطبيق في الشاشة الرئيسية. بعض الجوالات تاخذ لحظة لين تتغير.",
+  "The AI took too long to answer. Try again.": "الذكاء الاصطناعي تأخر في الرد. جرّب مرة ثانية.",
+  "Allow the microphone for Wateen in Settings to talk.": "اسمح لوتين بالمايك من الإعدادات عشان تتكلم."
 }

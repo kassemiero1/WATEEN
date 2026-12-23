@@ -8,7 +8,7 @@ import kotlin.math.abs
 import kotlin.math.ln
 import kotlinx.serialization.Serializable
 
-// Port of DailyInsights.swift. The water, protein, Journal, Wateen Age and article cards wait for their pages.
+// Port of DailyInsights.swift.
 
 /** What the rules look at. */
 data class InsightContext(
@@ -27,6 +27,11 @@ data class InsightContext(
     val hrvLow: Boolean = false, val vitalsNormal: Boolean = false,
     /** The band's charge, when it's low and not charging. */
     val batteryLow: Int? = null, val hour: Int = 12,
+    /** Days this week the water goal was met; protein eaten today and its goal, in grams. */
+    val waterDays: Int = 0, val protein: Double = 0.0, val proteinGoal: Double = 0.0,
+    val ageReady: Boolean = false, val journalMissing: Boolean = false,
+    /** Today's article, in the person's language. */
+    val article: String? = null,
 ) {
     val greenEver: Int get() = recoveries.count { it >= 67 }
 
@@ -154,6 +159,11 @@ object DailyInsights {
         rule("streak", 54, "%@-day streak", "You've worn your band %@ days in a row. Keep it going for your next milestone.") { if (c.streak in milestones) "${c.streak}" else null }
         rule("streak-risk", 82, "Keep your streak alive", "Your band has been off for a while. Put it back on today to keep your %@-day streak.") { if (c.streakAtRisk && c.streak >= 2) "${c.streak}" else null }
         rule("ramadan-sleep", 77, "Split sleep in Ramadan", "Your core sleep was short. A nap after Dhuhr helps fill the gap.") { on(c.ramadan && (c.asleep ?: 9.0) < 5.5) }
+        rule("age-update", 73, "Wateen Age update", "Your Wateen Age is ready to view. See which habits are moving it.") { on(c.ageReady) }
+        rule("water-5", 34, "Well hydrated", "You hit your water goal five days this week.") { on(c.waterDays >= 5) }
+        rule("protein", 33, "Protein target reached", "You reached %@ g of protein today, right on your goal.") { if (c.proteinGoal > 0 && c.protein >= c.proteinGoal) i(c.protein) else null }
+        rule("journal", 25, "Fill in your Journal", "A few taps a day show which habits move your recovery.") { on(c.journalMissing) }
+        rule("article", 10, "Worth a read", "%@") { c.article }
         rule("calibrating", 5, "Getting to know you", "Wear the band to sleep tonight. Recovery becomes fully personal after 3 nights.") { on(!c.baselineReady) }
         rule("plan-tonight", 2, "Plan tonight's sleep", "Open the Sleep planner to see when to go to bed for tomorrow's goal.") { "" }
     }
@@ -169,6 +179,8 @@ object DailyInsights {
         val fresh = firing.filter { (r, _) -> memory.shown[r.id].let { it == null || it == day || day - it >= 6 * 86400 } }
         var cards = fresh.filter { it.first.priority > 5 }.sortedByDescending { it.first.priority }
         if (cards.isEmpty() && gone.isEmpty()) cards = listOfNotNull(firing.filter { it.first.priority <= 5 }.maxByOrNull { it.first.priority })
+        // Something to read only when the day has little else to say.
+        if (cards.size > 3) cards = cards.filter { it.first.id != "article" }
         val left = cards.take(5).filter { it.first.id !in gone }.map { (r, arg) -> InsightCard(r.id, r.title, r.body, arg) }
         var after = memory
         // The card on top counts as shown today.
