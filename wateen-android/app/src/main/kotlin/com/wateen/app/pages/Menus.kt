@@ -33,7 +33,7 @@ import com.wateen.app.design.*
 import kotlinx.coroutines.launch
 
 /** One line of a menu; a null [Line] is a divider. */
-class Line(val title: String, val icon: Icon? = null, val danger: Boolean = false, val on: Boolean = false, val tap: () -> Unit)
+class Line(val title: String, val icon: Icon? = null, val danger: Boolean = false, val on: Boolean = false, /** Opens another menu in this one's place. */ val stays: Boolean = false, val tap: () -> Unit)
 
 private val menuGround = Tone(0xFBFBFD, 0x2A2D30)
 
@@ -57,10 +57,10 @@ fun DropMenu(close: () -> Unit, lines: List<Line?>) {
         Column(Modifier.widthIn(min = 200.dp, max = 300.dp).width(IntrinsicSize.Max).shadow(24.dp, shape).background(menuGround.now, shape).border(0.5.dp, Palette.separator.now, shape).verticalScroll(rememberScrollState()).padding(vertical = 10.dp)) {
             val icons = lines.any { it?.icon != null || it?.on == true }
             for (l in lines) if (l == null) Rule(Modifier.padding(horizontal = 24.dp, vertical = 8.dp)) else
-                Row(Modifier.fillMaxWidth().tap { close(); l.tap() }.heightIn(min = 42.dp).padding(horizontal = 26.dp, vertical = 8.dp), Arrangement.spacedBy(14.dp), Alignment.CenterVertically) {
+                Row(Modifier.fillMaxWidth().tap { if (!l.stays) close(); l.tap() }.heightIn(min = 42.dp).padding(horizontal = 26.dp, vertical = 8.dp), Arrangement.spacedBy(14.dp), Alignment.CenterVertically) {
                     val color = if (l.danger) Palette.alert else Palette.text
                     if (icons) Box(Modifier.size(20.dp), Alignment.Center) { if (l.on) Glyph(Icon.CHECK, 16.dp, color, 2.4.dp) else l.icon?.let { Glyph(it, 19.dp, color, 1.8.dp) } }
-                    W(l.title, 17.0, color = color)
+                    W(l.title, 17.0, color = color, modifier = if (l.stays) Modifier.weight(1f) else Modifier); if (l.stays) Glyph(Icon.FORWARD, 13.dp, Palette.text2, 2.dp)
                 }
         }
     }

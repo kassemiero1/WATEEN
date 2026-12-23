@@ -11,6 +11,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.SolidColor
@@ -71,7 +72,7 @@ fun FormNote(text: String, color: Tone = Palette.text2) = W(tr(text), 13.0, colo
 @Composable
 fun FormSection(header: String? = null, footer: String? = null, alert: Boolean = false, vararg rows: (@Composable () -> Unit)?) = Column {
     if (header != null) FormHeader(header)
-    Column(Modifier.fillMaxWidth().background(formCell.now, RoundedCornerShape(26.dp))) {
+    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(26.dp)).background(formCell.now)) {
         rows.filterNotNull().forEachIndexed { i, row -> Box { row(); if (i > 0) Rule(Modifier.padding(horizontal = 16.dp)) } }
     }
     if (footer != null) FormNote(footer, if (alert) Palette.alert else Palette.text2)

@@ -28,8 +28,8 @@ class Stack(start: List<String> = emptyList()) {
     fun go(to: String) { if (to == "" || to == "=") pages = pages.dropLast(1) else if (known(to) && pages.lastOrNull() != to) pages = pages + to }
     companion object {
         private val words = setOf("sleep", "recovery", "strain", "activity", "workout", "live", "zones", "trend", "heartZones", "guide", "articles", "sleepGoal",
-            "stress", "stressTrend", "breath", "vitals", "calibration", "trends", "age", "alarm", "alarmSettings", "profile", "levels", "streak", "achievements", "achievement", "device", "settings", "journal")
-        private val settings = setOf("", "app", "journal", "privacy", "tutorials", "export", "account", "language", "look", "today", "nutrition", "ramadan", "about", "notifications", "hide", "alerts")
+            "stress", "stressTrend", "breath", "vitals", "calibration", "trends", "age", "alarm", "alarmSettings", "profile", "levels", "streak", "achievements", "achievement", "device", "settings", "journal", "strength", "labs", "biomarkers", "marker", "cycle")
+        private val settings = setOf("", "app", "journal", "privacy", "tutorials", "export", "account", "language", "look", "today", "nutrition", "ramadan", "about", "notifications", "hide", "alerts", "hormonal")
         fun known(page: String) = page.substringBefore('/') in words && (!page.startsWith("settings/") || page.substringAfter('/') in settings)
         val saver = listSaver<Stack, String>({ it.pages }, { Stack(it) })
     }
@@ -105,6 +105,11 @@ fun PageOf(route: String, read: Reader, t: Today, now: Moment, person: Person, l
             "achievements" -> com.wateen.app.profile.AchievementsPage()
             "achievement" -> com.wateen.app.profile.AchievementPage(com.wateen.app.profile.LocalMedals.current.badges.firstOrNull { it.id == about })
             "journal" -> com.wateen.app.journal.JournalPage(now)
+            "strength" -> com.wateen.app.strength.StrengthPage(now, beat)
+            "labs" -> com.wateen.app.labs.LabResultsPage()
+            "biomarkers" -> com.wateen.app.labs.BiomarkersPage()
+            "marker" -> com.wateen.app.labs.MarkerPage(about)
+            "cycle" -> com.wateen.app.cycle.CyclePage(now)
             "age" -> com.wateen.app.age.AgePage(com.wateen.app.age.LocalAge.current, ageAgain)
         }
     }

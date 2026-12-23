@@ -130,7 +130,8 @@ private val barFill = Tone(0xFFFFFF, 0xFFFFFF, 0.72f, 0.10f)
 @Composable
 fun BarButton(icon: Icon, label: String, modifier: Modifier = Modifier, tap: () -> Unit) =
     Box(modifier.size(44.dp).tap(label, onClick = tap).background(barFill.now, CircleShape).border(0.5.dp, Palette.text.now.copy(alpha = 0.08f), CircleShape), Alignment.Center) {
-        Glyph(icon, 17.dp, Palette.text, 2.2.dp, if (icon == Icon.BACK) Modifier.offset(x = (-1).dp) else Modifier)
+        if (icon == Icon.INFO) Box(Modifier.size(21.dp).border(1.7.dp, Palette.text.now, CircleShape), Alignment.Center) { Glyph(icon, 14.dp, Palette.text, 1.9.dp) }
+        else Glyph(icon, 17.dp, Palette.text, 2.2.dp, if (icon == Icon.BACK) Modifier.offset(x = (-1).dp) else Modifier)
     }
 
 /** The outlined (i), or another small icon, in a ring. */

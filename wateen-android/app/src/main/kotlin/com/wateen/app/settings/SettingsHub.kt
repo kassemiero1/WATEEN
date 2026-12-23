@@ -56,6 +56,7 @@ fun SettingsOf(page: String) = when (page) {
     "notifications" -> NotificationsPage()
     "hide" -> HidePage()
     "alerts" -> BandAlertsPage()
+    "hormonal" -> HormonalPage()
     else -> InnerPage("") {}
 }
 

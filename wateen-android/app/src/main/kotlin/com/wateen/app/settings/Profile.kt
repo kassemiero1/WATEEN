@@ -30,7 +30,7 @@ data class Profile(
     val hijriShift: Int = 0,
     /** Minutes after midnight; -1 is not set (4:50, and sunset in Riyadh). */
     val suhoorEnd: Int = -1, val iftar: Int = -1,
-    val cycleSetUp: Boolean = false, val contraception: String = "none", val cycleGoals: String = "", val periodLength: Int = 5, val cycleLength: Int = 28,
+    val cycleSetUp: Boolean = false, val contraception: String = "none", val cycleGoals: String = "", val cycleSymptoms: String = "", val periodLength: Int = 5, val cycleLength: Int = 28,
 ) {
     val woman get() = sex == "woman"
     val level get() = ActivityLevel.entries.firstOrNull { it.key == activity } ?: ActivityLevel.MODERATE

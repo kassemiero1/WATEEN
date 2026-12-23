@@ -261,12 +261,12 @@ fun Bitmap.jpeg(quality: Int = 70): ByteArray = ByteArrayOutputStream().also { c
 
 /** Take a photo or pick one: the two actions. A taken photo is deleted from the phone once read. */
 @Composable
-fun rememberPictures(picked: (Bitmap) -> Unit): Pair<() -> Unit, () -> Unit> {
+fun rememberPictures(longest: Int = 1024, picked: (Bitmap) -> Unit): Pair<() -> Unit, () -> Unit> {
     if (LocalStill.current) return ({}) to ({})
     val context = LocalContext.current; val scope = rememberCoroutineScope()
     val file = remember { File(File(context.cacheDir, "shared").apply { mkdirs() }, "camera.jpg") }
     val uri = remember { FileProvider.getUriForFile(context, "${context.packageName}.files", file) }
-    fun read(from: Uri, then: () -> Unit = {}) { scope.launch { withContext(Dispatchers.IO) { smallPicture(context, from).also { then() } }?.let(picked) } }
+    fun read(from: Uri, then: () -> Unit = {}) { scope.launch { withContext(Dispatchers.IO) { smallPicture(context, from, longest).also { then() } }?.let(picked) } }
     val take = rememberLauncherForActivityResult(ActivityResultContracts.TakePicture()) { ok -> if (ok) read(uri) { file.delete() } else file.delete() }
     val allow = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { if (it) runCatching { take.launch(uri) } }
     val pick = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { it?.let { u -> read(u) } }

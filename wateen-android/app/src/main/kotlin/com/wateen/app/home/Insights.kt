@@ -57,8 +57,11 @@ class Insights(private val store: BandStore, private val listening: () -> Boolea
     fun soon() { asked.trySend(Unit) }
     fun refresh() { hurry.trySend(Unit); asked.trySend(Unit) }
 
+    /** The cycle Recovery is compared in, for a woman who logs it. */
+    var cycle: (Profile) -> com.wateen.shared.cycle.CycleModel? = { null }
+
     /** From setup; the iPhone's starting values (born 1995, 75 kg, 175 cm) until it's done. */
-    fun person(now: Moment): Person = chosen(profile().person(now, store.highestSeen))
+    fun person(now: Moment): Person = profile().let { p -> chosen(p.person(now, store.highestSeen)).copy(cycle = cycle(p)) }
 
     /** A band alert that needs fresh numbers is on. */
     var watched: () -> Boolean = { false }

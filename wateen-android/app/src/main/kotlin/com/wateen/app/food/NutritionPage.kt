@@ -149,7 +149,7 @@ private fun MealRow(e: IntakeEntry, delete: () -> Unit) = Box {
 }
 
 @Composable
-private fun CustomCaffeine(close: () -> Unit, save: (Double, Moment) -> Unit) {
+fun CustomCaffeine(close: () -> Unit, save: (Double, Moment) -> Unit) {
     var mg by remember { mutableDoubleStateOf(80.0) }
     var at by remember { mutableStateOf(Moment.now()) }
     FormSheet("Log caffeine", close, action = "Log", share = 0.5f, onAction = { save(mg, at) }) {

@@ -38,9 +38,9 @@ fun dayTitle(m: Moment, arabic: Boolean): String = weekday(m, arabic, true) + (i
 fun dayMonth(m: Moment, arabic: Boolean): String = SimpleDateFormat(if (arabic) "d MMMM" else "d MMM", locale(arabic)).format(Date((m.t * 1000).toLong()))
 fun monthYear(m: Moment, arabic: Boolean): String = SimpleDateFormat("MMMM yyyy", locale(arabic)).format(Date((m.t * 1000).toLong()))
 /** Both calendars: Monday 21 December · 12 Rajab 1448. */
-fun bothDates(m: Moment, arabic: Boolean): String {
-    val h = HijriDate.of(m)
-    return SimpleDateFormat("EEEE d MMMM", locale(arabic)).format(Date((m.t * 1000).toLong())) + " · ${h.day} ${if (arabic) h.arabicMonth else h.englishMonth} ${h.year}"
+fun bothDates(m: Moment, arabic: Boolean, shift: Int = 0, hijri: Boolean = true): String {
+    val h = HijriDate.of(m, shift)
+    return SimpleDateFormat(if (arabic) "EEEE، d MMMM" else "EEEE, d MMMM", locale(arabic)).format(Date((m.t * 1000).toLong())) + if (hijri) " · ${h.day} ${if (arabic) h.arabicMonth else h.englishMonth} ${h.year}" else ""
 }
 /** Minutes as 7h 13m / 7 س 13 د, without a zero part. */
 fun duration(minutes: Double, arabic: Boolean): String {

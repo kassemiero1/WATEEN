@@ -1,5 +1,8 @@
 package com.wateen.app.journal
 
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import com.wateen.app.pages.Kept
 import com.wateen.app.settings.Choices
@@ -15,9 +18,10 @@ class JournalLog(folder: File, key: () -> SecretKey, log: (String) -> Unit, priv
     val days = Kept(File(folder, "journal.sealed"), JournalEntry.serializer(), key, log, failed)
     val custom = Kept(File(folder, "habits.sealed"), Habit.serializer(), key, log, failed)
 
+    private var chosen by mutableStateOf(choices.text("journal.habits")?.split(',')?.filter { it.isNotEmpty() } ?: Habit.defaults)
     var selected: List<String>
-        get() = choices.text("journal.habits")?.split(',')?.filter { it.isNotEmpty() } ?: Habit.defaults
-        set(v) { choices.text("journal.habits", v.joinToString(",")) }
+        get() = chosen
+        set(v) { chosen = v; choices.text("journal.habits", v.joinToString(",")) }
     val habits get() = Habit.library + custom.all
     val active get() = habits.associateBy { it.id }.let { h -> selected.mapNotNull(h::get) }
     fun toggle(id: String) { selected = if (id in selected) selected - id else selected + id }

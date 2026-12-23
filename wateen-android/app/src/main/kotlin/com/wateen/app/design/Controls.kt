@@ -63,6 +63,12 @@ fun SecondaryButton(title: String, enabled: Boolean = true, onClick: () -> Unit)
         Caps(tr(title), 13.0, align = TextAlign.Center)
     }
 
+/** The outlined pill with an icon, as wide as its card unless [wide] is off. */
+@Composable
+fun WideButton(title: String, icon: Icon, enabled: Boolean = true, wide: Boolean = true, onClick: () -> Unit) =
+    Row(Modifier.then(if (wide) Modifier.fillMaxWidth() else Modifier).alpha(if (enabled) 1f else 0.4f).heightIn(min = 48.dp).tap(enabled = enabled, onClick = onClick).border(1.5.dp, Palette.text.now.copy(alpha = 0.7f), CircleShape).padding(horizontal = 20.dp, vertical = 10.dp),
+        Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally), Alignment.CenterVertically) { Glyph(icon, 16.dp, Palette.text, 2.2.dp); Caps(tr(title), 13.0, align = TextAlign.Center) }
+
 private val switchOff = Tone(0x787880, 0x787880, 0.43f, 0.82f)
 private val quiet = Tone(0x787880, 0x787880, 0.16f, 0.32f)
 

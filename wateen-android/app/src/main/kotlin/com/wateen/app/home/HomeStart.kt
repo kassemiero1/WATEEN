@@ -80,11 +80,6 @@ private fun StartCard(title: String, text: String, link: String, outlined: Boole
 @Composable
 fun DayCalendar(shown: Moment, first: Moment, today: Moment, pick: (Moment) -> Unit, close: () -> Unit) {
     val cal = remember { Cal() }
-    val arabic = isArabic
-    var month by remember { mutableStateOf(cal.addingDays(shown, 1 - dayNumber(shown).toInt())) }
-    val lead = cal.weekday(month) - 1
-    val next = cal.addingDays(month, 32).let { cal.addingDays(it, 1 - dayNumber(it).toInt()) }
-    val count = cal.daysBetween(month, next)
     Sheet(close) {
         Column {
             Box(Modifier.fillMaxWidth().height(60.dp)) {
@@ -92,26 +87,38 @@ fun DayCalendar(shown: Moment, first: Moment, today: Moment, pick: (Moment) -> U
                 W(tr("Go to a day"), 17.0, FontWeight.SemiBold, modifier = Modifier.align(Alignment.Center))
                 if (!cal.sameDay(shown, today)) Box(Modifier.align(Alignment.CenterEnd).tap { pick(today) }.padding(8.dp)) { W(tr("Today"), 16.0, FontWeight.SemiBold, Palette.brand) }
             }
-            Row(Modifier.fillMaxWidth().height(44.dp).padding(horizontal = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                W(monthYear(month, arabic), 17.0, FontWeight.SemiBold, modifier = Modifier.weight(1f))
-                for ((icon, label, to) in listOf(Triple(Icon.BACK, "Previous month", cal.addingDays(month, -1).let { cal.addingDays(it, 1 - dayNumber(it).toInt()) }), Triple(Icon.FORWARD, "Next month", next))) {
-                    val on = if (icon == Icon.BACK) month > first else next <= today
-                    Box(Modifier.size(44.dp).tap(tr(label), on) { month = to }, Alignment.Center) { Glyph(icon, 17.dp, if (on) Palette.brand else Palette.text3, 2.dp) }
-                }
-            }
-            Row { for (d in 0..6) Box(Modifier.weight(1f).height(26.dp), Alignment.Center) { val day = cal.addingDays(month, d - lead); W(weekday(day, arabic, true).let { if (arabic) it else it.uppercase() }, if (arabic) 11.0 else 12.0, FontWeight.SemiBold, Palette.text3, lines = 1, shrinkTo = 0.7) } }
-            for (week in 0..5) Row(Modifier.height(44.dp)) {
-                for (d in 0..6) {
-                    val n = week * 7 + d - lead
-                    val day = cal.addingDays(month, n)
-                    val on = n in 0 until count && day >= cal.startOfDay(first) && day <= today
-                    val chosen = n in 0 until count && cal.sameDay(day, shown)
-                    val name = dayTitle(day, arabic)
-                    Box(Modifier.weight(1f).height(44.dp), Alignment.Center) {
-                        if (n in 0 until count) Box(Modifier.size(42.dp).tap(name, on) { pick(day) }.background(if (chosen) Palette.brand.now.copy(alpha = 0.16f) else Color.Transparent, CircleShape), Alignment.Center) {
-                            W("${n + 1}", 19.0, if (chosen) FontWeight.SemiBold else FontWeight.Normal, if (chosen || cal.sameDay(day, today)) Palette.brand else if (on) Palette.text else Palette.text3)
-                        }
-                    }
+            MonthGrid(shown, first, today, pick = pick)
+        }
+    }
+}
+
+/** A month to pick a day in, as the iPhone's own calendar. */
+@Composable
+fun MonthGrid(shown: Moment, first: Moment, today: Moment, tint: Tone = Palette.brand, pick: (Moment) -> Unit) = Column {
+    val cal = remember { Cal() }
+    val arabic = isArabic
+    var month by remember { mutableStateOf(cal.addingDays(shown, 1 - dayNumber(shown).toInt())) }
+    val lead = cal.weekday(month) - 1
+    val next = cal.addingDays(month, 32).let { cal.addingDays(it, 1 - dayNumber(it).toInt()) }
+    val count = cal.daysBetween(month, next)
+    Row(Modifier.fillMaxWidth().height(44.dp).padding(horizontal = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+        W(monthYear(month, arabic), 17.0, FontWeight.SemiBold, modifier = Modifier.weight(1f))
+        for ((icon, label, to) in listOf(Triple(Icon.BACK, "Previous month", cal.addingDays(month, -1).let { cal.addingDays(it, 1 - dayNumber(it).toInt()) }), Triple(Icon.FORWARD, "Next month", next))) {
+            val on = if (icon == Icon.BACK) month > first else next <= today
+            Box(Modifier.size(44.dp).tap(tr(label), on) { month = to }, Alignment.Center) { Glyph(icon, 17.dp, if (on) tint else Palette.text3, 2.dp) }
+        }
+    }
+    Row { for (d in 0..6) Box(Modifier.weight(1f).height(26.dp), Alignment.Center) { val day = cal.addingDays(month, d - lead); W(weekday(day, arabic, true).let { if (arabic) it else it.uppercase() }, if (arabic) 11.0 else 12.0, FontWeight.SemiBold, Palette.text3, lines = 1, shrinkTo = 0.7) } }
+    for (week in 0..5) Row(Modifier.height(44.dp)) {
+        for (d in 0..6) {
+            val n = week * 7 + d - lead
+            val day = cal.addingDays(month, n)
+            val on = n in 0 until count && day >= cal.startOfDay(first) && day <= today
+            val chosen = n in 0 until count && cal.sameDay(day, shown)
+            val name = dayTitle(day, arabic)
+            Box(Modifier.weight(1f).height(44.dp), Alignment.Center) {
+                if (n in 0 until count) Box(Modifier.size(42.dp).tap(name, on) { pick(day) }.background(if (chosen) tint.now.copy(alpha = 0.16f) else Color.Transparent, CircleShape), Alignment.Center) {
+                    W("${n + 1}", 19.0, if (chosen) FontWeight.SemiBold else FontWeight.Normal, if (chosen || cal.sameDay(day, today)) tint else if (on) Palette.text else Palette.text3)
                 }
             }
         }

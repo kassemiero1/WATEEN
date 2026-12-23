@@ -21,6 +21,9 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.wateen.app.R
+import com.wateen.app.cycle.Contraception
+import com.wateen.app.cycle.CycleGoal
+import com.wateen.app.cycle.HormonalSetup
 import com.wateen.app.design.*
 import com.wateen.app.pages.*
 import com.wateen.app.setup.goals
@@ -230,4 +233,39 @@ fun HidePage() = InnerPage("Hide metrics", side = 20.dp) {
         NoticeRow("Hide weight & body composition", "This setting hides your Weight from Home.", c.hideWeight, 16) { c.turn("hide.weightBody", it) }
         NoticeRow("Hide Wateen Age", "This setting hides your Wateen Age and pace of aging. Its card leaves the Health tab.", c.ageHidden, 16) { c.ageHidden = it }
     }
+}
+
+@Composable
+fun HormonalPage() {
+    val p = LocalProfile.current; val edit = LocalSettings.current.edit; var setup by remember { mutableStateOf(false) }
+    SettingsPage("Hormonal insights") {
+        MenuRow("Sex", p.sex, sexes) { edit(p.copy(sex = it)) }
+        if (p.woman) {
+            ToggleRow("Hormonal insights", p.cycle, "Cycle tracking adds a cycle card and calendar to Health, and lets Coach take your cycle into account.") { if (it && !p.cycleSetUp) setup = true else edit(p.copy(cycle = it)) }
+            if (p.cycle) {
+                InfoRow("Mode", tr("Menstruating"))
+                GoalsRow(p) { edit(p.copy(cycleGoals = it)) }
+                MenuRow("Contraception type", p.contraception, Contraception.entries.map { it.key to it.title }) { edit(p.copy(contraception = it)) }
+                StepRow("Period length", p.periodLength.toDouble(), 2.0..10.0, format = { tr(if (it == 1.0) "%lld day" else "%lld days", it.toInt()) }) { edit(p.copy(periodLength = it.toInt())) }
+                StepRow("Typical cycle length", p.cycleLength.toDouble(), 21.0..45.0, format = { tr("%lld days", it.toInt()) }) { edit(p.copy(cycleLength = it.toInt())) }
+                OutlinedPill(tr("Run setup again")) { setup = true }
+            }
+        } else SettingsNote("Cycle tracking is for women. Set Sex to Female to turn it on.")
+        Column(Modifier.padding(top = 10.dp), Arrangement.spacedBy(8.dp)) { W(tr("Privacy"), 19.0, FontWeight.SemiBold); SettingsNote("Your cycle data stays on this iPhone. Turning this off hides it; Data export and Backup include it.") }
+    }
+    if (setup) HormonalSetup(Moment.now()) { setup = false }
+}
+
+/** Several goals at once. */
+@Composable
+private fun GoalsRow(p: Profile, save: (String) -> Unit) {
+    val picked = CycleGoal.of(p.cycleGoals); var open by remember { mutableStateOf(false) }
+    ValueBox("Goal", Modifier.tap(tr("Goal")) { open = true }) { Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+        W(if (picked.isEmpty()) tr("None") else CycleGoal.entries.filter(picked::contains).map { tr(it.title) }.joinToString(tr(", ")), 15.0, FontWeight.Medium, lines = 2, align = androidx.compose.ui.text.style.TextAlign.End, modifier = Modifier.widthIn(max = 200.dp)); Glyph(Icon.UP_DOWN, 13.dp, Palette.text2, 2.dp) } }
+    if (open) FullSheet { Sheet({ open = false }) { Column(Modifier.fillMaxWidth().padding(bottom = 12.dp)) {
+        Caps(tr("Goal"), 12.0, Palette.text2, Modifier.padding(bottom = 6.dp))
+        for (g in CycleGoal.entries) Row(Modifier.fillMaxWidth().tap { save(CycleGoal.save(if (g in picked) picked - g else picked + g)) }.heightIn(min = 50.dp), verticalAlignment = Alignment.CenterVertically) {
+            W(tr(g.title), 17.0, if (g in picked) FontWeight.SemiBold else FontWeight.Normal, modifier = Modifier.weight(1f)); if (g in picked) Glyph(Icon.CHECK, 16.dp, Palette.recoveryHigh, 2.4.dp)
+        }
+    } } }
 }

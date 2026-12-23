@@ -43,10 +43,15 @@ class WateenApp : Application() {
     /** What you ate and drank. */
     val food by lazy { com.wateen.app.food.FoodLog(File(filesDir, "log"), { logKey }, log::add) }
     val journal by lazy { com.wateen.app.journal.JournalLog(File(filesDir, "log"), { logKey }, log::add, choices) }
+    val strength by lazy { com.wateen.app.strength.StrengthLog(File(filesDir, "log"), { logKey }, log::add, activities) }
+    val cycle by lazy { com.wateen.app.cycle.CycleLog(File(filesDir, "log"), { logKey }, log::add) }
+    val responses by lazy { com.wateen.app.home.Responses(store) }
+    val fastNotice by lazy { com.wateen.app.home.FastNotice(this) }
+    val labs by lazy { com.wateen.app.pages.Kept(File(File(filesDir, "log"), "labs.sealed"), com.wateen.shared.labs.LabReport.serializer(), { logKey }, log::add) }
     val ai by lazy { File(filesDir, "ai").let { f -> val key by lazy { f.mkdirs(); dataKey(f, ::keystoreKey) }; com.wateen.app.ai.AIStore(f, choices, log::add) { key } } }
     val insights by lazy {
         Insights(store, { memory.listenOnly }, log::add, profile = profiles::read, chosen = { p -> p.copy(sleepNeed = choices.sleepNeed, maxHR = choices.maxHR.takeIf { it > 0 }, zoneBounds = choices.zoneBounds) })
-            .also { store.onSaved = it::soon; it.worked = { t -> reader.note(t); main.post { alerts.check(force = true); notices.check(t) } }
+            .also { it.cycle = { p -> cycle.comparing(p) }; store.onSaved = it::soon; it.worked = { t -> reader.note(t); main.post { alerts.check(force = true); notices.check(t) } }
                 it.watched = { listOf(BandAlertKind.STRESS, BandAlertKind.STRAIN_TARGET, BandAlertKind.WORKOUT).any { k -> choices.on(BandAlertCenter.onKey(k)) } } }
     }
     val reader: Reader by lazy { Reader(store, insights, choices, activities) { journal.moved(it) } }

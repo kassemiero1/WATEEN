@@ -95,6 +95,9 @@ fun BoxWithConstraintsScope.Scrub(points: List<Pair<Dp, Dp>?>, bottom: Dp, top: 
 val cardTop = Tone(0xFFFFFF, 0x2E3338)
 val cardBottom = Tone(0xFFFFFF, 0x222529)
 
+/** The next of 1, 2, 5 and 10 (and their tenfolds) at or over [v], for an axis. */
+fun roundStep(v: Double): Double { val p = Math.pow(10.0, kotlin.math.floor(kotlin.math.log10(v))); return listOf(1.0, 2.0, 5.0, 10.0).first { it * p >= v * 0.999 } * p }
+
 fun dashes(on: Float, off: Float) = PathEffect.dashPathEffect(floatArrayOf(on, off))
 
 private val plotHeight = 200.dp

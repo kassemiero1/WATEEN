@@ -70,6 +70,8 @@ fun HealthTab(t: Today?, band: BandState, now: Moment) {
             HealthRow("Trends", "Every metric by week, month or 6 months", Icon.CHART, Palette.ai, "") { go("trends") }
             HealthRow("Alarm", "Band vibration, iPhone alarm, breathing check", Icon.ALARM, Palette.sleep, if (choices.alarmOn || choices.phoneAlarmOn) minuteText(choices.wakeBy(now)) else tr("Off"), quiet = true) { go("alarm") }
         }
+        val who = com.wateen.app.settings.LocalProfile.current
+        if (who.woman && who.cycle) { com.wateen.app.cycle.CycleCard(now); HealthRow("Cycle calendar", "Phases, symptoms and settings", Icon.CALENDAR, Palette.sleep, "") { go("cycle") } }
         val v = age?.vo2
         if (!choices.ageHidden && v != null) FitnessSummary(v, age.profile) { go("age") }
         BandRow(band, now) { go("device") }

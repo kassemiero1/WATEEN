@@ -26,5 +26,6 @@ fun exportFiles(context: Context, app: WateenApp): List<File> {
         write("days.csv", "date,strain,recovery,steps,kcal,source", app.store.days().map { d -> listOf(day(d.day), n(d.strain), d.recovery?.toString().orEmpty(), d.steps?.toString().orEmpty(), n(d.kcal, 0), d.source ?: "band") }),
         write("activities.csv", "start,type,name,minutes,strain,avg_hr,max_hr,kcal,distance_km", app.activities.manual.all.map { a ->
             listOf(iso(a.start), a.type.orEmpty(), quoted(a.name), n(a.minutes, 0), n(a.strain), n(a.avgHR, 0), n(a.maxHR, 0), n(a.kcal, 0), n(a.distanceKm, 2)) }),
+        write("labs.csv", "date,lab,marker,value,unit,low,high", app.labs.all.flatMap { r -> r.markers.map { m -> listOf(day(r.date), quoted(r.lab), quoted(m.name), n(m.value, 3), m.unit, n(m.low, 3), n(m.high, 3)) } }),
     )
 }

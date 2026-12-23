@@ -312,7 +312,7 @@ class PicturesTest(private val arabic: Boolean, private val dark: Boolean) {
             put("meal", 420.0, 5.0, "Omelette", 28.0, 30.0, 18.0); put("caffeine", 95.0, 4.5, "Coffee"); put("water", 500.0, 4.0, "Water"); put("meal", 650.0, 2.0, "Chicken kabsa", 38.0, 80.0, 19.0); put("caffeine", 125.0, 1.0, "Caffeine"); put("water", 750.0, 0.5, "Water")
             food.foods.change { it + com.wateen.shared.intake.SavedFood(com.wateen.shared.intake.FoodItem("Greek yogurt", null, "100 g", 97.0, 9.0, 4.0, 5.0, "6281", "Almarai"), now, 1) }
         }
-        CompositionLocalProvider(LocalProfile provides Profile(name = "Sara", kcalGoal = 2370.0, proteinGoal = 120.0, carbsGoal = 313.0, fatGoal = 71.0), com.wateen.app.food.LocalFood provides food, com.wateen.app.ai.LocalAI provides ai, com.wateen.app.journal.LocalJournal provides journal, LocalTab provides Tab(1)) { page() }
+        CompositionLocalProvider(LocalProfile provides Profile(name = "Sara", kcalGoal = 2370.0, proteinGoal = 120.0, carbsGoal = 313.0, fatGoal = 71.0), com.wateen.app.food.LocalFood provides food, com.wateen.app.ai.LocalAI provides ai, com.wateen.app.journal.LocalJournal provides journal, com.wateen.app.strength.LocalStrength provides lifting, com.wateen.app.labs.LocalLabs provides labs, com.wateen.app.cycle.LocalCycle provides cycle, LocalTab provides Tab(1)) { page() }
     }
     @Test @Config(qualifiers = "w402dp-h1500dp-320dpi") fun nutrition() = fed("nutrition", true) { com.wateen.app.food.NutritionPage(Samples.now) }
     @Test fun nutritionNew() = fed("nutrition-new") { com.wateen.app.food.NutritionPage(Samples.now) }
@@ -342,4 +342,63 @@ class PicturesTest(private val arabic: Boolean, private val dark: Boolean) {
                 card("journal", "Fill in your Journal", "A few taps a day show which habits move your recovery."), card("article", "Worth a read", "%@", "Sleep and health"))) InsightStack(s.copy(insights = listOf(c)), false, {}, androidx.compose.ui.Modifier) }
         }
     }
+
+    private val lifting by lazy { com.wateen.app.strength.StrengthLog(java.nio.file.Files.createTempDirectory("lifting").toFile(), { javax.crypto.spec.SecretKeySpec(ByteArray(32), "AES") }, { error(it) }, activities) }
+    private fun lifted(name: String, w: Int, reps: Int, days: Int) = com.wateen.shared.strength.Session(name, Samples.now - days * 86400.0, listOf("Bench press", "Back squat", "Pull-up").mapIndexed { i, e -> com.wateen.shared.strength.Exercise(e, List(3) { com.wateen.shared.strength.LiftSet(if (i == 2) null else (w + i * 20).toDouble(), reps, true) }) }, 52.0)
+    private fun trained() { if (lifting.sessions.all.isEmpty()) { for ((d, w) in listOf(47 to 50, 40 to 55, 26 to 55, 19 to 60, 12 to 65, 5 to 67, 1 to 70)) lifting.finish(lifted("Full body", w, 8, d)); lifting.save(com.wateen.shared.strength.Strength.workouts[0]) } }
+    private fun strength(name: String, tab: Int, full: Boolean) = fed(name) { choices.turn(com.wateen.app.intro.IntroSet.ST.seen, true); if (full) trained(); com.wateen.app.strength.StrengthPage(Samples.now, null, tab) }
+    @Test fun strengthNew() = strength("strength-new", 1, false)
+    @Test fun strengthMine() = strength("strength-mine", 1, true)
+    @Test @Config(qualifiers = "w402dp-h1300dp-320dpi") fun strengthProgress() = strength("strength-progress", 0, true)
+    @Test fun strengthPlans() = strength("strength-plans", 2, false)
+    @Test fun strengthPicker() = fed("strength-picker") { com.wateen.app.strength.ExercisePicker({}, listOf("Back squat", "Chest fly")) {} }
+    @Test fun strengthBuilder() = fed("strength-builder") { com.wateen.app.strength.WorkoutBuilder(com.wateen.shared.strength.Strength.workouts[0]) {} }
+    @Test fun strengthGenerate() = fed("strength-generate") { com.wateen.app.strength.GenerateSheet({}) {} }
+    @Test fun strengthCount() = fed("strength-count") { com.wateen.app.strength.Countdown(true) {} }
+    @Test fun strengthLive() = fed("strength-live") { val s = lifted("Workout", 60, 8, 0).let { it.copy(exercises = it.exercises.mapIndexed { i, e -> if (i == 0) e else e.copy(sets = e.sets.map { x -> x.copy(done = false) }) }) }; com.wateen.app.strength.SessionPage(s, 118, false, {}) {} }
+    @Test fun strengthEmpty() = fed("strength-empty") { com.wateen.app.strength.SessionPage(com.wateen.shared.strength.Session("Workout", Samples.now, emptyList()), 92, false, {}) {} }
+    @Test fun strengthSaved() = fed("strength-saved") { val s = lifted("Workout", 60, 8, 0); com.wateen.app.strength.WorkoutSaved(s, com.wateen.shared.strength.Strength.broken(emptyList(), s)) {} }
+
+    private val aes = { javax.crypto.spec.SecretKeySpec(ByteArray(32), "AES") }
+    private val labs by lazy { com.wateen.app.pages.Kept(java.io.File(java.nio.file.Files.createTempDirectory("labs").toFile(), "labs.sealed"), com.wateen.shared.labs.LabReport.serializer(), aes, { error(it) }) }
+    private val cycle by lazy { com.wateen.app.cycle.CycleLog(java.nio.file.Files.createTempDirectory("cycle").toFile(), aes) { error(it) } }
+    private fun report(days: Int, d: Double) = com.wateen.shared.labs.LabReport(Samples.now - days * 86400.0, "Al Borg", listOf(com.wateen.shared.labs.LabMarker("Vitamin D (25-OH)", d, "ng/mL", 30.0, 100.0, "d$days"), com.wateen.shared.labs.LabMarker("Ferritin", 44.0, "ng/mL", 15.0, 150.0), com.wateen.shared.labs.LabMarker("LDL cholesterol", 138.0, "mg/dL", null, 130.0), com.wateen.shared.labs.LabMarker("TSH", 2.1, "mIU/L")))
+    private fun lab(name: String, full: Boolean, page: @Composable () -> Unit) = fed(name) { if (full && labs.all.isEmpty()) labs.change { listOf(report(0, 34.5), report(120, 24.0), report(300, 18.2)) }; page() }
+    @Test @Config(qualifiers = "w402dp-h1100dp-320dpi") fun labsNew() = lab("labs-new", false) { com.wateen.app.labs.LabResultsPage() }
+    @Test @Config(qualifiers = "w402dp-h1700dp-320dpi") fun labsMine() = lab("labs-mine", true) { com.wateen.app.labs.LabResultsPage() }
+    @Test fun labsMarkers() = lab("labs-markers", true) { com.wateen.app.labs.BiomarkersPage() }
+    @Test fun labsMarker() = lab("labs-marker", true) { com.wateen.app.labs.MarkerPage("d0") }
+    @Test fun labsAdd() = lab("labs-add", false) { com.wateen.app.labs.AddLab({}) }
+    @Test fun labsReview() = lab("labs-review", false) { com.wateen.app.labs.AddLab({}, report(0, 18.2)) }
+    private fun hers(name: String, full: Boolean, page: @Composable () -> Unit) = fed(name) {
+        choices.turn(com.wateen.app.intro.IntroSet.HC.seen, true)
+        if (full && cycle.starts.all.isEmpty()) { for (d in listOf(66, 38, 9)) cycle.add(Samples.now - d * 86400.0); for (d in listOf(9, 37)) for (s in listOf(com.wateen.app.cycle.Symptom.CRAMPS, com.wateen.app.cycle.Symptom.FATIGUE)) cycle.toggle(s, Samples.now - d * 86400.0); cycle.toggle(com.wateen.app.cycle.Symptom.CRAVINGS, Samples.now) }
+        CompositionLocalProvider(LocalProfile provides Profile(name = "Sara", sex = "woman", cycle = true, cycleSetUp = full, cycleGoals = "symptoms,training", cycleSymptoms = "fatigue,cramps")) { page() }
+    }
+    @Test @Config(qualifiers = "w402dp-h1700dp-320dpi") fun cycleMine() = hers("cycle-mine", true) { com.wateen.app.cycle.CyclePage(Samples.now) }
+    @Test fun cycleNew() = hers("cycle-new", false) { com.wateen.app.cycle.CyclePage(Samples.now) }
+    @Test fun cycleLog() = hers("cycle-log", true) { com.wateen.app.cycle.PeriodSheet(Samples.now) {} }
+    @Test fun cycleSettings() = hers("cycle-settings", true) { com.wateen.app.settings.HormonalPage() }
+    private fun setup(step: com.wateen.app.cycle.CycleStep) = hers("cycle-setup-${step.ordinal}", step != com.wateen.app.cycle.CycleStep.SYMPTOMS) { com.wateen.app.cycle.HormonalPages(Samples.now, step) {} }
+    @Test fun cycleSetup0() = setup(com.wateen.app.cycle.CycleStep.INTRO)
+    @Test fun cycleSetup1() = setup(com.wateen.app.cycle.CycleStep.PRIVACY)
+    @Test fun cycleSetup2() = setup(com.wateen.app.cycle.CycleStep.PREGNANT)
+    @Test fun cycleSetup3() = setup(com.wateen.app.cycle.CycleStep.GOALS)
+    @Test fun cycleSetup4() = setup(com.wateen.app.cycle.CycleStep.STORY)
+    @Test fun cycleSetup5() = setup(com.wateen.app.cycle.CycleStep.CONTRACEPTION)
+    @Test fun cycleSetup6() = setup(com.wateen.app.cycle.CycleStep.LAST_PERIOD)
+    @Test fun cycleSetup7() = setup(com.wateen.app.cycle.CycleStep.LENGTH)
+    @Test fun cycleSetup8() = setup(com.wateen.app.cycle.CycleStep.SYMPTOMS)
+
+    private fun more(name: String, mode: String, full: Boolean, at: Moment = Samples.now) = fed(name, full) {
+        choices.turn(com.wateen.app.intro.IntroSet.RA.seen, true); choices.turn(com.wateen.app.settings.TodaySection.TIMELINE.hide, !full); choices.turn(com.wateen.app.settings.TodaySection.RESPONSES.hide, false)
+        val t = if (full) Samples.today else null; val w = LocalWords.current
+        val found = if (full) food.entries.all.filter { it.kind != "water" }.mapIndexed { i, e -> e.date.t to com.wateen.shared.health.InstantResponse(e.date, 62.0, if (i % 2 == 0) 71.0 else 63.0, 48.0, 36.0, 40.0) }.toMap() else emptyMap()
+        CompositionLocalProvider(LocalProfile provides Profile(name = "Sara", ramadan = mode)) { com.wateen.app.design.Page { androidx.compose.foundation.layout.Column(androidx.compose.ui.Modifier.padding(16.dp)) {
+            HomeMore(com.wateen.app.home.MoreData(t, at, if (full) 71 else null, full, found, com.wateen.app.home.Mine.none(w).look, choices.plan(at, emptyList(), food.doses))) } } }
+    }
+    @Test @Config(qualifiers = "w402dp-h1900dp-320dpi") fun moreFull() = more("more-full", "on", true)
+    @Test fun moreNew() = more("more-new", "off", false)
+    @Test fun moreFasting() = more("more-fasting", "on", false, Samples.cal.startOfDay(Samples.now) + 12 * 3600.0)
+    @Test fun moreMenu() = fed("more-menu") { androidx.compose.foundation.layout.Box(androidx.compose.ui.Modifier.padding(start = 340.dp, top = 80.dp)) { androidx.compose.foundation.layout.Box(androidx.compose.ui.Modifier.then(androidx.compose.ui.Modifier.width(32.dp).height(32.dp))) { com.wateen.app.home.AddMenu {} } } }
 }

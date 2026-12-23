@@ -29,6 +29,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -91,7 +92,7 @@ class HomeActions(
 )
 
 @Composable
-fun HomeScreen(s: HomeState, scroll: ScrollState = rememberScrollState(), actions: HomeActions = HomeActions(), pull: HomePull = rememberHomePull(actions.refresh)) = Page {
+fun HomeScreen(s: HomeState, scroll: ScrollState = rememberScrollState(), actions: HomeActions = HomeActions(), pull: HomePull = rememberHomePull(actions.refresh), more: @Composable () -> Unit = {}) = Page {
     val behind = rememberGraphicsLayer()
     var ringsEnd by remember { mutableIntStateOf(Int.MAX_VALUE) }
     val pinned by remember { derivedStateOf { scroll.value > ringsEnd } }
@@ -124,6 +125,7 @@ fun HomeScreen(s: HomeState, scroll: ScrollState = rememberScrollState(), action
             SectionTitle(tr("My Dashboard"), Modifier.padding(top = 26.dp)) { CustomizeButton() }
             Dashboard(s.dashboard, s.nightsLeft, s.stressChart, s.days)
         }
+        more()
     }
     val fade by animateFloatAsState(if (pinned && s.past == null) 1f else 0f, if (LocalStill.current) snap() else tween(180, easing = EaseOut), label = "rings")
     if (fade > 0) PinnedRings(s, Modifier.alpha(fade))
@@ -137,8 +139,10 @@ internal fun opens(page: String): () -> Unit { val go = com.wateen.app.pages.Loc
 
 @Composable
 private fun MyDayTitle() = SectionTitle(tr("My Day"), Modifier.padding(top = 33.dp)) {
-    Box(Modifier.size(32.dp).background(Palette.ink.now, RoundedCornerShape(8.dp)).tap(tr("Add to my day"), onClick = opens("add")), Alignment.Center) {
+    var adding by remember { mutableStateOf(false) }
+    Box(Modifier.size(32.dp).background(Palette.ink.now, RoundedCornerShape(8.dp)).tap(tr("Add to my day")) { adding = true }, Alignment.Center) {
         Glyph(Icon.PLUS, 16.dp, Palette.onInk, 2.3.dp)
+        if (adding) AddMenu { adding = false }
     }
 }
 
