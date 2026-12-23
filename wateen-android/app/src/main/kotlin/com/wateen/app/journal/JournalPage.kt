@@ -138,7 +138,7 @@ fun JournalPage(now: Moment, picking: Boolean = false, morning: Boolean = false)
                 Row(Modifier.padding(top = 14.dp).fillMaxWidth().tap { editing = true }.padding(vertical = 8.dp), Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally), Alignment.CenterVertically) { Glyph(Icon.PLUS, 15.dp, Palette.ai, 2.dp); W(tr("Add or remove habits"), 15.0, FontWeight.SemiBold, Palette.ai) }
 
                 Caps(tr("Notes"), 13.0, Palette.text2, Modifier.padding(top = 30.dp).semantics { heading() })
-                Box(Modifier.padding(top = 10.dp).fillMaxWidth().card(16.dp).heightIn(min = 93.dp).padding(16.dp)) { Field(day.notes, "Anything else about today?", Modifier.fillMaxWidth(), lines = 8) { day = day.copy(notes = it) } }
+                Box(Modifier.padding(top = 10.dp).fillMaxWidth().card(16.dp).heightIn(min = 93.dp).padding(16.dp)) { Field(day.notes, if (date == today) "Anything else about today?" else "Anything else about that day?", Modifier.fillMaxWidth(), lines = 8) { day = day.copy(notes = it) } }
                 W(tr("After about 2 weeks of answers, Lab > Patterns shows which habits go with better or worse nights for you."), 13.0, color = Palette.text2, modifier = Modifier.padding(top = 14.dp))
             }
             Spacer(Modifier.aboveNavigation().height(130.dp))
