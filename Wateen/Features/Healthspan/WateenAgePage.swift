@@ -55,6 +55,8 @@ struct PaceGauge: View {
                     }
                 }
                 .frame(height: 44)
+                // Near either end the number would sit on the words, so it gets its own row.
+                .padding(.top, x < 0.25 || x > 0.75 ? 22 : 0)
                 .environment(\.layoutDirection, .leftToRight)
                 HStack {
                     Text(verbatim: "-1.0x"); Spacer(); Text(verbatim: "1.0x"); Spacer(); Text(verbatim: "3.0x")
