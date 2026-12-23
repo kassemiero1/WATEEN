@@ -296,3 +296,16 @@ In order (details in `PROJECT_AUDIT.md`):
 - Follow `WORKFLOW_AND_ENGINEERING_STANDARDS.md`; improve it if you find a better way, and say why.
 - Propose a prioritised plan and wait for Mazen's yes before big or risky changes.
 - Keep Claude Code memory notes for durable rules only; the repo docs hold the details.
+
+## Added 23 Dec 2026 (working branch, not on `main` until Mazen says so)
+
+- **Introductions** (`Features/Intro`): every card's picture is drawn live by the app (`IntroScenes.swift`, one
+  function per card, through `IntroPen.swift`); no photos. Laid out after WHOOP's Healthspan introduction. Shown once
+  per feature (`intro3.seen.*`). Preview without a Mac: `node Tools/intro-art/preview.js out.png [seconds] [ids]`.
+  `art-*` pictures left in the assets belong to the Read more articles.
+- **Wateen Age** (`Features/Healthspan/WateenAgePage.swift`, `AgeOrb.swift`): design after WHOOP's Healthspan; the
+  calculation is unchanged. Orb colours: purple locked, grey not yet revealed, green younger, blue same, gold older.
+  Its edge gets rougher with Pace of Aging. Preview: `node Tools/intro-art/orb.js out.png`. The first look is a reveal
+  (`wateenAge.revealed`). Earlier weeks are worked out again from saved days, not stored.
+- **Home cards** (`Features/Home/InsightStack.swift`): each card keeps its own place while leaving; five a day at most.
+- **Alarm** (`WakeLoop.swift`): keeps going until the breathing check or the sink scan is done.
