@@ -19,6 +19,7 @@ import com.wateen.app.design.isArabic
 import com.wateen.app.intro.FeatureIntro
 import com.wateen.app.intro.IntroSet
 import com.wateen.shared.health.*
+import com.wateen.shared.ai.CoachPage
 import com.wateen.shared.time.Moment
 
 /** The pages open over Home, the newest last. Each is a word and, after a slash, what it is about: "trend/HRV". */
@@ -27,7 +28,7 @@ class Stack(start: List<String> = emptyList()) {
     /** "" goes back; "=" closes this page on the way to another. */
     fun go(to: String) { if (to == "" || to == "=") pages = pages.dropLast(1) else if (known(to) && pages.lastOrNull() != to) pages = pages + to }
     companion object {
-        private val words = setOf("sleep", "recovery", "strain", "activity", "workout", "live", "zones", "trend", "heartZones", "guide", "articles", "sleepGoal",
+        private val words = setOf("coach", "chat", "memory", "memoryItem", "snapshot", "chats", "ai", "sleep", "recovery", "strain", "activity", "workout", "live", "zones", "trend", "heartZones", "guide", "articles", "sleepGoal",
             "stress", "stressTrend", "breath", "vitals", "calibration", "trends", "age", "alarm", "alarmSettings", "profile", "levels", "streak", "achievements", "achievement", "device", "settings", "journal", "strength", "labs", "biomarkers", "marker", "cycle")
         private val settings = setOf("", "app", "journal", "privacy", "tutorials", "export", "account", "language", "look", "today", "nutrition", "ramadan", "about", "notifications", "hide", "alerts", "hormonal")
         fun known(page: String) = page.substringBefore('/') in words && (!page.startsWith("settings/") || page.substringAfter('/') in settings)
@@ -75,7 +76,7 @@ fun PageOf(route: String, read: Reader, t: Today, now: Moment, person: Person, l
     val mine = LocalActivities.current
     CompositionLocalProvider(LocalTrends provides remember(t) { read.trends(t) }) {
         when (word) { "strain" -> FeatureIntro(IntroSet.SV); "stress" -> FeatureIntro(IntroSet.SM); "age" -> FeatureIntro(IntroSet.WA) }
-        when (word) {
+        Coached(word, about, day) { when (word) {
             "sleep" -> { val r by produceState(read.sleep(t, day, null, now), t) { value = read.sleepWhole(t, day, now) }; SleepPage(r, share?.let { s -> { s(r) } }) }
             "recovery" -> { val r by produceState(read.recovery(t, day, null), t) { value = read.recoveryWhole(t, day, now) }; RecoveryPage(r) }
             "strain" -> { val r by produceState(read.strain(t, day, null, now), t) { value = read.strainWhole(t, day, now) }; StrainPage(r) }
@@ -111,6 +112,18 @@ fun PageOf(route: String, read: Reader, t: Today, now: Moment, person: Person, l
             "marker" -> com.wateen.app.labs.MarkerPage(about)
             "cycle" -> com.wateen.app.cycle.CyclePage(now)
             "age" -> com.wateen.app.age.AgePage(com.wateen.app.age.LocalAge.current, ageAgain)
-        }
+            in com.wateen.app.ai.coachPages -> com.wateen.app.ai.CoachPageOf(route, now)
+        } }
     }
+}
+
+/** Pages with a bar of their own, and those that keep only the Coach key. */
+private val barred = mapOf("sleep" to CoachPage.SLEEP, "recovery" to CoachPage.RECOVERY, "strain" to CoachPage.STRAIN, "activity" to CoachPage.STRAIN, "stress" to CoachPage.STRESS, "vitals" to CoachPage.VITALS, "trend" to CoachPage.TRENDS, "trends" to CoachPage.TRENDS)
+private val keyed = setOf("workout", "zones", "heartZones", "guide", "sleepGoal", "stressTrend", "calibration", "age", "alarm", "alarmSettings", "profile", "levels", "achievements", "achievement", "labs", "biomarkers", "marker", "cycle", "memory", "memoryItem", "snapshot", "chats")
+
+@Composable
+private fun Coached(word: String, about: String, day: Moment?, content: @Composable () -> Unit) {
+    val page = barred[word]
+    if (page != null) com.wateen.app.ai.WithCoach(page, day.takeIf { word != "activity" }, if (word == "activity") com.wateen.app.design.tr("Ask Coach about this activity") else null, content)
+    else if (word in keyed) com.wateen.app.ai.WithCoach(null, content = content) else content()
 }

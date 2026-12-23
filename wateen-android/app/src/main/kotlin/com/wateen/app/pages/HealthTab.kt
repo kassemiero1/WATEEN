@@ -48,7 +48,9 @@ fun HealthTab(t: Today?, band: BandState, now: Moment) {
     val choices = LocalChoices.current
     val age = LocalAge.current
     val glow = Tone(0xD8B4F2, 0x6E2FA8, 0.5f, 0.45f).now
-    TabPage("Health", behind = {
+    var info by remember { mutableStateOf(false) }
+    if (info) FullSheet { MetricSheet("limits") { info = false } }
+    TabPage("Health", trailing = { BarButton(Icon.INFO, tr("About %@", tr("Limits"))) { info = true } }, behind = {
         // The purple light goes once your age is in.
         if (age?.age == null && !choices.ageHidden) Box(Modifier.fillMaxWidth().height(500.dp).drawBehind { drawRect(Brush.radialGradient(listOf(glow, glow.copy(alpha = 0f)), Offset(size.width / 2, 180.dp.toPx()), 300.dp.toPx())) })
     }) {

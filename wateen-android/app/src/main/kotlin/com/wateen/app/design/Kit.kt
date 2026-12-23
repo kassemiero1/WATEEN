@@ -53,8 +53,11 @@ val LocalStill = staticCompositionLocalOf { false }
 /** Set by picture tests, which have no status bar. */
 val LocalStatusBar = staticCompositionLocalOf<Dp?> { null }
 
+/** Set inside a sheet, whose pages start below its own edge. */
+val LocalTopRoom = staticCompositionLocalOf<Dp?> { null }
+
 @Composable
-fun Modifier.belowStatusBar(): Modifier = LocalStatusBar.current?.let { padding(top = it) } ?: statusBarsPadding()
+fun Modifier.belowStatusBar(): Modifier = (LocalTopRoom.current ?: LocalStatusBar.current)?.let { padding(top = it) } ?: statusBarsPadding()
 
 /** Clear of the phone's navigation bar; in picture tests, of the iPhone's home line. */
 @Composable

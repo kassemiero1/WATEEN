@@ -65,10 +65,28 @@ class WholeAppTest {
         rule.onNodeWithText("Your first name", useUnmergedTree = true).assertExists()
         rule.onNode(hasSetTextAction()).performTextInput("Sara")
         rule.onNodeWithText("FEMALE").performClick()
-        for (title in listOf("Your features", "Body basics", "Daily goals", "Unbox your band")) { rule.onNodeWithText("CONTINUE").performClick(); rule.waitForIdle(); rule.onNodeWithText(title).assertExists() }
+        for (title in listOf("Your features", "Body basics", "Daily goals", "Your AI", "Unbox your band")) { rule.onNodeWithText("CONTINUE").performClick(); rule.waitForIdle(); rule.onNodeWithText(title).assertExists() }
         rule.onNodeWithText("PAIR LATER").performClick(); rule.waitForIdle()
         rule.onNodeWithText("You're set").assertExists()
         rule.onNodeWithText("OPEN WATEEN").performClick(); rule.waitForIdle()
+        // The first visit's card, once.
+        rule.mainClock.advanceTimeBy(1500); rule.waitForIdle()
+        rule.onNodeWithText("GOT IT").performClick(); rule.mainClock.advanceTimeBy(500); rule.waitForIdle()
+    }
+
+    @Test fun coachOpensFromTheDock() {
+        setUp()
+        fun back() { rule.activityRule.scenario.onActivity { it.onBackPressedDispatcher.onBackPressed() }; rule.waitForIdle() }
+        rule.onAllNodes(androidx.compose.ui.test.hasContentDescription("Coach")).onFirst().performClick(); rule.waitForIdle()
+        rule.onNodeWithText("CONNECT AI").assertExists()
+        rule.onNodeWithText("Memory").performClick(); rule.waitForIdle()
+        rule.onNodeWithText("TEXT").performClick(); rule.waitForIdle()
+        rule.onNode(hasSetTextAction()).performTextInput("Run a half marathon"); rule.waitForIdle()
+        rule.onNodeWithText("ADD").assertExists()
+        back(); rule.onNodeWithText("CONNECT AI").performClick(); rule.waitForIdle()
+        rule.onNodeWithText("TEST AND CONNECT").performScrollTo().performClick(); rule.waitForIdle()
+        rule.onNodeWithText("Paste your API key first.").assertExists()
+        back(); back(); rule.onNodeWithText("CONNECT AI").assertDoesNotExist()
     }
 
     @Test fun setupThenHomeWithTheirLetter() { setUp(); rule.onNodeWithText("S", useUnmergedTree = true).assertExists(); rule.onNodeWithText("TODAY").assertExists() }

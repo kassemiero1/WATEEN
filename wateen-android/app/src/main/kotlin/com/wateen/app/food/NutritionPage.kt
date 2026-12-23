@@ -62,7 +62,9 @@ fun NutritionPage(clock: Moment) {
     val kcal = meals.sumOf { it.amount }; val water = today.water()
     var adding by remember { mutableStateOf(false) }
     var custom by remember { mutableStateOf(false) }
-    TabPage("Nutrition", gap = 0.dp) { Column(Modifier.padding(horizontal = 4.dp)) {
+    var info by remember { mutableStateOf(false) }
+    if (info) com.wateen.app.pages.FullSheet { com.wateen.app.pages.MetricSheet("nutrition") { info = false } }
+    TabPage("Nutrition", trailing = { com.wateen.app.pages.BarButton(Icon.INFO, tr("About %@", tr("Nutrition"))) { info = true } }, gap = 0.dp) { Column(Modifier.padding(horizontal = 4.dp)) {
         Caps(weekday(now, arabic, false) + (if (arabic) "، " else ", ") + dayMonthLong(now, arabic), 12.0, Palette.text2, Modifier.align(Alignment.CenterHorizontally), lines = 1)
         val over = kcal.rounded() > goals.kcalGoal.rounded()
         Box(Modifier.align(Alignment.CenterHorizontally).padding(top = 18.dp).semantics(mergeDescendants = true) {}) {

@@ -49,6 +49,12 @@ class WateenApp : Application() {
     val fastNotice by lazy { com.wateen.app.home.FastNotice(this) }
     val labs by lazy { com.wateen.app.pages.Kept(File(File(filesDir, "log"), "labs.sealed"), com.wateen.shared.labs.LabReport.serializer(), { logKey }, log::add) }
     val ai by lazy { File(filesDir, "ai").let { f -> val key by lazy { f.mkdirs(); dataKey(f, ::keystoreKey) }; com.wateen.app.ai.AIStore(f, choices, log::add) { key } } }
+    /** Coach: its memory, chats and answers. */
+    val coach by lazy {
+        com.wateen.app.ai.CoachDesk(File(filesDir, "log"), { logKey }, log::add, ai, choices, { words }, { now ->
+            val p = profiles.read(); com.wateen.app.ai.CoachFacts.lines(p, choices, food.entries.all, cycle.comparing(p), insights.today.value, band.current.value, now, words)
+        })
+    }
     val insights by lazy {
         Insights(store, { memory.listenOnly }, log::add, profile = profiles::read, chosen = { p -> p.copy(sleepNeed = choices.sleepNeed, maxHR = choices.maxHR.takeIf { it > 0 }, zoneBounds = choices.zoneBounds) })
             .also { it.cycle = { p -> cycle.comparing(p) }; store.onSaved = it::soon; it.worked = { t -> reader.note(t); main.post { alerts.check(force = true); notices.check(t) } }

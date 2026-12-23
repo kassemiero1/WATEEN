@@ -33,6 +33,9 @@ import com.wateen.app.alarm.WakeActivity
 import com.wateen.shared.band.Note
 import com.wateen.shared.age.Healthspan
 import androidx.compose.runtime.setValue
+import com.wateen.app.ai.*
+import com.wateen.shared.ai.CoachOpening
+import com.wateen.shared.ai.CoachPage
 import com.wateen.app.band.BandRadio
 import com.wateen.app.band.BandService
 import com.wateen.app.band.BandState
@@ -140,7 +143,7 @@ class MainActivity : ComponentActivity() {
     private fun SetupPages(state: BandState, reword: () -> Unit, done: () -> Unit) {
         val memory = wateen.memory
         LaunchedEffect(Unit) { if (draft == null) draft = withContext(Dispatchers.IO) { wateen.profiles.read() } }
-        Setup(draft ?: return, state, SetupActions(
+        CompositionLocalProvider(LocalAI provides wateen.ai) { Setup(draft ?: return@CompositionLocalProvider, state, SetupActions(
             change = { draft = it },
             keep = { keepProfile() },
             // If the answers couldn't be saved, setup comes back at the next start.
@@ -148,7 +151,7 @@ class MainActivity : ComponentActivity() {
             arabic = { memory.language = if (it) "arabic" else "english"; reword() },
             arabicDigits = { memory.arabicDigits = it; reword() },
             search = { withPermission(wateen.band::search) }, stopSearch = wateen.band::stopSearch, pair = wateen.band::pair,
-        ))
+        )) }
     }
 
     @Composable
@@ -223,7 +226,7 @@ class MainActivity : ComponentActivity() {
         var eating by rememberSaveable { mutableStateOf<String?>(null) }
         var adding by remember { mutableStateOf(false) }
         val choices = wateen.choices
-        LaunchedEffect(Unit) { withContext(Dispatchers.IO) { if (draft == null) profile = wateen.profiles.read(); wateen.activities.manual.load(); wateen.activities.names.load(); wateen.photo.load(); wateen.food.entries.load(); wateen.food.foods.load(); wateen.journal.days.load(); wateen.journal.custom.load(); wateen.strength.templates.load(); wateen.strength.sessions.load(); wateen.labs.load(); wateen.cycle.load(); com.wateen.app.food.library(this@MainActivity) } }
+        LaunchedEffect(Unit) { withContext(Dispatchers.IO) { if (draft == null) profile = wateen.profiles.read(); wateen.activities.manual.load(); wateen.activities.names.load(); wateen.photo.load(); wateen.food.entries.load(); wateen.food.foods.load(); wateen.journal.days.load(); wateen.journal.custom.load(); wateen.strength.templates.load(); wateen.strength.sessions.load(); wateen.labs.load(); wateen.cycle.load(); wateen.coach.load(); com.wateen.app.food.library(this@MainActivity) } }
         // A new sleep need or heart-rate setting changes today's numbers.
         LaunchedEffect(Unit) { snapshotFlow { Triple(choices.sleepNeed, choices.maxHR, choices.zoneBounds) }.drop(1).collectLatest { delay(500); wateen.insights.refresh() } }
         LaunchedEffect(state.band.lastSync) { wateen.reader.forget() }
@@ -244,21 +247,29 @@ class MainActivity : ComponentActivity() {
         BadgeShare(sharing) { sharing = null }
         val receiving = state.band.bpm != null || state.band.sync is SyncStatus.Syncing
         BackHandler(tab != 0 && stack.pages.isEmpty()) { tab = 0 }
+        var asked by remember { mutableStateOf<Pair<CoachAsk, PastDay?>?>(null) }
+        val asking = rememberCoroutineScope()
+        val ask: (CoachAsk) -> Unit = { a -> asking.launch { asked = a to a.day?.let { d -> withContext(Dispatchers.Default) { wateen.insights.past(d, Moment.now()) } } } }
+        val coachPage = when (tab) { 1 -> CoachPage.NUTRITION; 2 -> CoachPage.HEALTH; else -> CoachPage.TODAY }
+        val ai = wateen.ai
         CompositionLocalProvider(com.wateen.app.intro.LocalIntros provides true, LocalChoices provides choices, LocalSettings provides tools, LocalBandAlerts provides wateen.alerts, LocalListening provides Listening(state.band.listenOnly, buzzes) { buzzes = it; wateen.memory.buzzWhileListening = it }, LocalProfile provides profile, LocalActivities provides wateen.activities, LocalPastStrain provides wateen.reader::strainOf,
-            LocalAge provides age, LocalMedals provides wateen.medals.all, LocalShareBadge provides { sharing = it }, LocalShareText provides ::shareText, LocalPhoto provides wateen.photo, com.wateen.app.food.LocalFood provides wateen.food, com.wateen.app.home.LocalFast provides wateen.fastNotice, com.wateen.app.labs.LocalLabs provides wateen.labs, com.wateen.app.cycle.LocalCycle provides wateen.cycle, com.wateen.app.strength.LocalStrength provides wateen.strength, com.wateen.app.journal.LocalJournal provides wateen.journal, com.wateen.app.ai.LocalAI provides wateen.ai, LocalPickPhoto provides { pickPhoto.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) }, LocalReceiving provides receiving, LocalAlarm provides alarmTools(today?.nights?.size ?: 0, state.band.listenOnly), LocalRemind provides { on -> if (on) askNotices { choices.windDown = wateen.noticesOn() } else choices.windDown = false }, LocalTab provides Tab(tab) { if (it in setOf(0, 1, 2)) tab = it }) {
-            Paged(stack, { tabs.SaveableStateProvider(tab) { when (tab) {
-                1 -> com.wateen.app.food.NutritionPage(now)
-                2 -> HealthTab(today, state, now)
-                else -> HomeTab(words, state, today, now, age != null && stack.pages.isEmpty() && !adding && !customizing && eating == null, openBand) { if (it == "add" || it == "addActivity") adding = true else if (it == "meal" || it == "caffeine") eating = it else if (it == "dashboard") customizing = true else stack.go(it) }
+            LocalCoach provides wateen.coach, LocalAskCoach provides ask, LocalToday provides today, com.wateen.app.settings.LocalAIName provides (if (ai.connected) words.tr(ai.provider.title) else null),
+            LocalAge provides age, LocalMedals provides wateen.medals.all, LocalShareBadge provides { sharing = it }, LocalShareText provides ::shareText, LocalPhoto provides wateen.photo, com.wateen.app.food.LocalFood provides wateen.food, com.wateen.app.home.LocalFast provides wateen.fastNotice, com.wateen.app.labs.LocalLabs provides wateen.labs, com.wateen.app.cycle.LocalCycle provides wateen.cycle, com.wateen.app.strength.LocalStrength provides wateen.strength, com.wateen.app.journal.LocalJournal provides wateen.journal, com.wateen.app.ai.LocalAI provides wateen.ai, LocalPickPhoto provides { pickPhoto.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) }, LocalReceiving provides receiving, LocalAlarm provides alarmTools(today?.nights?.size ?: 0, state.band.listenOnly), LocalRemind provides { on -> if (on) askNotices { choices.windDown = wateen.noticesOn() } else choices.windDown = false }, LocalTab provides Tab(tab, { ask(CoachAsk(coachPage)) }) { if (it in setOf(0, 1, 2)) tab = it }) {
+            androidx.compose.foundation.layout.Box { Paged(stack, { tabs.SaveableStateProvider(tab) { when (tab) {
+                1 -> { com.wateen.app.food.NutritionPage(now); FirstTip(CoachPage.NUTRITION) }
+                2 -> { HealthTab(today, state, now); FirstTip(CoachPage.HEALTH) }
+                else -> HomeTab(words, state, today, now, age != null && stack.pages.isEmpty() && !adding && !customizing && eating == null && asked == null, asked == null, openBand) { if (it == "add" || it == "addActivity") adding = true else if (it == "meal" || it == "caffeine") eating = it else if (it == "dashboard") customizing = true else stack.go(it) }
             } } }) { route ->
                 val t = today
                 if (route == "device") DevicePage(words, state) { stack.go("") }
+                else if (route.substringBefore('/') in coachPages && t == null) CoachPageOf(route, now)
                 else if (route.substringBefore('/') == "settings") SettingsOf(route.substringAfter('/', ""))
                 else if (t == null) InnerPage("") {}
                 else PageOf(route, wateen.reader, t, now, remember(t, now) { wateen.insights.person(now) }, wateen.live, state.band.bpm, ::askPlace, report = { saving.launch { shareReport(this@MainActivity, words, t, wateen.reader.trends(t)) } }, ageAgain = { ageChanges++ }, share = {
                     sleepSummary(t, words)?.let(::shareText)
                 })
             }
+            asked?.let { (a, past) -> CoachPanel(a, past, now) { asked = null } } }
             when (eating) {
                 "meal" -> com.wateen.app.pages.FullSheet { com.wateen.app.food.AddFood({ eating = null }) { d, save -> eating = null; wateen.food.log(d, save) } }
                 "caffeine" -> com.wateen.app.pages.FullSheet { com.wateen.app.food.CustomCaffeine({ eating = null }) { mg, at -> eating = null; wateen.food.caffeine(mg, "Caffeine", at) } }
@@ -280,7 +291,7 @@ class MainActivity : ComponentActivity() {
     }
 
     @Composable
-    private fun HomeTab(words: Words, state: BandState, today: Today?, now: Moment, free: Boolean, openBand: () -> Unit, open: (String) -> Unit) {
+    private fun HomeTab(words: Words, state: BandState, today: Today?, now: Moment, free: Boolean, unasked: Boolean, openBand: () -> Unit, open: (String) -> Unit) {
         val insights = wateen.insights
         var offset by rememberSaveable { mutableIntStateOf(0) }
         var calendar by rememberSaveable { mutableStateOf(false) }
@@ -328,8 +339,9 @@ class MainActivity : ComponentActivity() {
         val scope = rememberCoroutineScope()
         // An earlier day opens that day's pages, once it has loaded.
         val layer = androidx.compose.ui.graphics.rememberGraphicsLayer()
-        CompositionLocalProvider(LocalGo provides { r -> if (offset < 0 && r in setOf("sleep", "recovery", "strain")) { if (past != null) open("$r/${shown.t}") } else open(r) }) { androidx.compose.foundation.layout.Box(androidx.compose.ui.Modifier.seenThrough(layer)) { HomeScreen(
-            home.copy(hidden = choices.hideRecovery, week = if (choices.hideJournal) emptyList() else home.week, battery = state.band.battery?.roundedInt(), connected = state.phase == Phase.Connected, paired = state.savedId != null, canGoBack = offset > back,
+        val coach = LocalAskCoach.current
+        CompositionLocalProvider(LocalGo provides { r -> if (r == "outlook") coach(if (offset < 0) CoachAsk(CoachPage.TODAY, shown, CoachOpening.REVIEW) else CoachAsk(CoachPage.TODAY, opening = CoachOpening.OUTLOOK)) else if (offset < 0 && r in setOf("sleep", "recovery", "strain")) { if (past != null) open("$r/${shown.t}") } else open(r) }) { androidx.compose.foundation.layout.Box(androidx.compose.ui.Modifier.seenThrough(layer)) { HomeScreen(
+            home.copy(outlookSeen = remember(unasked, label) { choices.number("outlook.seenDay") == label.t }, hidden = choices.hideRecovery, week = if (choices.hideJournal) emptyList() else home.week, battery = state.band.battery?.roundedInt(), connected = state.phase == Phase.Connected, paired = state.savedId != null, canGoBack = offset > back,
                 streak = today?.let { Streak.of(Streak.wornDays(it, cal), now, cal) } ?: 0, insights = if (offset < 0) emptyList() else cards, getStarted = home.nightsLeft > 0 && !hidden && offset == 0),
             actions = HomeActions(openBand, { offset = (offset + it).coerceIn(back, 0) }, { calendar = true },
                 { id -> cards = cards.filter { it.id != id }; scope.launch(Dispatchers.IO) { insights.dismiss(id, Moment.now()) } },
@@ -340,6 +352,7 @@ class MainActivity : ComponentActivity() {
                     else { insights.refreshNow(); timeText(wateen.band.current.value.band.lastSync ?: Moment.now(), words.arabic) }
                 }),
         ) { com.wateen.app.home.HomeMore(com.wateen.app.home.MoreData(today, now, state.band.bpm, state.savedId != null, wateen.responses.found, look, plan)) } } }
+        FirstTip(CoachPage.TODAY)
         // A new streak milestone or achievement, when nothing else is open.
         val medals = wateen.medals
         var milestone by remember { mutableStateOf<Int?>(null) }

@@ -74,6 +74,8 @@ data class HomeState(
     val insights: List<InsightCard> = emptyList(),
     /** Hours asleep on the last nights, for the cards' small picture. */
     val nightHours: List<Double> = emptyList(), val getStarted: Boolean = false, val paired: Boolean = false,
+    /** Today's outlook has been opened. */
+    val outlookSeen: Boolean = false,
     /** What the pager says: Today, or an earlier day. */
     val dayTitle: String? = null, val canGoBack: Boolean = false,
     /** Set while an earlier day is on show. */
@@ -304,7 +306,7 @@ private val outlookTo = Tone(0xD5DCE3, 0x3A434B)
 @Composable
 private fun Outlook(s: HomeState, modifier: Modifier) {
     val review = s.past != null
-    val ends = (if (review) listOf(Palette.card.now, Palette.card.now) else listOf(outlookFrom.now, outlookTo.now)).let { if (isArabic) it.reversed() else it }
+    val ends = (if (review || s.outlookSeen) listOf(Palette.card.now, Palette.card.now) else listOf(outlookFrom.now, outlookTo.now)).let { if (isArabic) it.reversed() else it }
     val title = if (review) "Day In Review" else "Daily Outlook"
     Row(modifier.fillMaxWidth().height(46.dp).tap(onClick = opens("outlook")).background(Brush.horizontalGradient(ends), RoundedCornerShape(12.dp)).padding(horizontal = 16.dp),
         Arrangement.spacedBy(10.dp), Alignment.CenterVertically) {

@@ -65,7 +65,7 @@ fun InnerPage(
         Column(Modifier.fillMaxSize().verticalScroll(scroll)) {
             Spacer(Modifier.belowStatusBar().height(54.dp))
             Column(Modifier.fillMaxWidth().padding(horizontal = side), content = content)
-            Spacer(Modifier.aboveNavigation().height(40.dp))
+            Spacer(Modifier.aboveNavigation().height(40.dp + com.wateen.app.ai.LocalBarRoom.current))
         }
     }
     if (bar != null) Box(Modifier.fillMaxWidth().background(bar)) { Spacer(Modifier.belowStatusBar().height(50.dp)) } else if (blurs) TopBlur(layer, scroll)
@@ -380,9 +380,9 @@ fun TallSheet(close: () -> Unit, share: Float = 0.94f, page: Boolean = false, co
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(top = 22.dp).padding(horizontal = 20.dp)) { content(); Spacer(Modifier.aboveNavigation().height(24.dp)) }
 }
 
-/** The same sheet, for content that places itself. */
+/** The same sheet, for content that places itself. [grow]: pulled up. */
 @Composable
-fun FixedSheet(close: () -> Unit, share: Float = 0.94f, page: Boolean = true, content: @Composable ColumnScope.() -> Unit) {
+fun FixedSheet(close: () -> Unit, share: Float = 0.94f, page: Boolean = true, grow: (() -> Unit)? = null, content: @Composable ColumnScope.() -> Unit) {
     BackHandler(onBack = close)
     val still = LocalStill.current
     val scope = rememberCoroutineScope()
@@ -395,8 +395,9 @@ fun FixedSheet(close: () -> Unit, share: Float = 0.94f, page: Boolean = true, co
             if (page) Page {}
             Column(Modifier.fillMaxSize(), content = content)
             Box(Modifier.fillMaxWidth().height(28.dp).pointerInput(Unit) {
-                detectVerticalDragGestures(onDragEnd = { if (down.value > 0.2f) leave() else scope.launch { down.animateTo(0f) } }) { change, y ->
-                    change.consume(); scope.launch { down.snapTo((down.value + y / (this@pointerInput.size.height * 28f)).coerceIn(0f, 1f)) }
+                var up = 0f
+                detectVerticalDragGestures(onDragStart = { up = 0f }, onDragEnd = { if (up > 40.dp.toPx()) grow?.invoke(); if (down.value > 0.2f) leave() else scope.launch { down.animateTo(0f) } }) { change, y ->
+                    change.consume(); up -= y; scope.launch { down.snapTo((down.value + y / (this@pointerInput.size.height * 28f)).coerceIn(0f, 1f)) }
                 }
             }, Alignment.TopCenter) { Box(Modifier.padding(top = 6.dp).size(36.dp, 5.dp).background(Palette.text3.now.copy(alpha = 0.6f), CircleShape)) }
         }

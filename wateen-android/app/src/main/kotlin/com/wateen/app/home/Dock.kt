@@ -1,5 +1,15 @@
 package com.wateen.app.home
 
+import com.wateen.app.design.LocalStill
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.SweepGradientShader
+import androidx.compose.ui.graphics.ShaderBrush
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.LinearEasing
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -61,7 +71,7 @@ private val pageEnd = Tone(0xF9FAFB, 0x0E1214)
 
 /** The page behind, blurred, under a tint. Android 10 and 11 can't blur, so the tint is nearly solid there. */
 @Composable
-private fun Modifier.glass(page: GraphicsLayer, shape: Shape): Modifier {
+internal fun Modifier.glass(page: GraphicsLayer, shape: Shape): Modifier {
     val blurred = rememberGraphicsLayer()
     var at by remember { mutableStateOf(Offset.Zero) }
     val blurs = android.os.Build.VERSION.SDK_INT >= 31
@@ -79,15 +89,14 @@ private fun Modifier.glass(page: GraphicsLayer, shape: Shape): Modifier {
     }
 }
 
-/** The tab showing (0 Today, 1 Nutrition, 2 Health, 3 Lab) and how to change it. */
-class Tab(val now: Int = 0, val pick: (Int) -> Unit = {})
+/** The tab showing (0 Today, 1 Nutrition, 2 Health, 3 Lab) how to change it, and what opens Coach. */
+class Tab(val now: Int = 0, val coach: () -> Unit = {}, val pick: (Int) -> Unit = {})
 val LocalTab = staticCompositionLocalOf { Tab() }
 
 /** The floating tab pill and the square Coach key. */
 @Composable
 fun Dock(page: GraphicsLayer, modifier: Modifier) {
     val tab = LocalTab.current
-    val go = com.wateen.app.pages.LocalGo.current
     Row(modifier.fillMaxWidth().aboveNavigation().padding(start = 12.dp, end = 12.dp, bottom = 2.dp), Arrangement.spacedBy(10.dp), Alignment.CenterVertically) {
         Row(Modifier.weight(1f).glass(page, CircleShape).border(1.dp, Palette.separator.now, CircleShape).padding(5.dp)) {
             for ((i, item) in listOf(Icon.HOUSE to "Today", Icon.FORK to "Nutrition", Icon.HEART_BOOK to "Health", Icon.BARS to "Lab").withIndex()) {
@@ -99,16 +108,34 @@ fun Dock(page: GraphicsLayer, modifier: Modifier) {
                 }
             }
         }
-        val name = tr("Coach")
-        val dark = LocalDark.current
-        LeftToRight {
-            Box(Modifier.size(64.dp).tap { go("coach") }.semantics { contentDescription = name }, Alignment.Center) {
-                val spin = Brush.sweepGradient(listOf(hex(0x8A5CFF), hex(0xC04BE0), hex(0xFF5ED9), Color.White.copy(alpha = if (dark) 0.85f else 0.6f), hex(0x8A5CFF).copy(alpha = 0.15f), hex(0x8A5CFF).copy(alpha = 0.05f), hex(0x8A5CFF)))
-                // The glow: the same light, wider and soft, behind the key.
-                Canvas(Modifier.size(64.dp).blur(5.dp, BlurredEdgeTreatment.Unbounded)) { drawRoundRect(spin, cornerRadius = CornerRadius(22.dp.toPx()), alpha = if (dark) 0.55f else 0.35f, style = Stroke(5.6.dp.toPx())) }
-                Box(Modifier.size(64.dp).glass(page, RoundedCornerShape(22.dp)), Alignment.Center) { WateenMark(38.dp, gradient = aiBrush) }
-                Canvas(Modifier.size(64.dp)) { drawRoundRect(spin, cornerRadius = CornerRadius(22.dp.toPx()), style = Stroke(1.4.dp.toPx())) }
-            }
+        CoachKey(page) { tab.coach() }
+    }
+}
+
+/** The square Coach key: on the tabs, and in the corner of the pages without a bar of their own. */
+@Composable
+fun CoachKey(page: GraphicsLayer, open: () -> Unit) {
+    val name = tr("Coach")
+    LeftToRight {
+        Box(Modifier.size(64.dp).tap(onClick = open).semantics { contentDescription = name }, Alignment.Center) {
+            Box(Modifier.size(64.dp).glass(page, RoundedCornerShape(22.dp)), Alignment.Center) { WateenMark(38.dp, gradient = aiBrush) }
+            AiRing(22.dp, Modifier.matchParentSize())
         }
     }
+}
+
+/** The light round the Coach's keys, with its glow. It runs only while Coach is thinking. */
+@Composable
+fun AiRing(radius: Dp?, modifier: Modifier, spinning: Boolean = false) {
+    val dark = LocalDark.current
+    val turn = if (!spinning || LocalStill.current) null else rememberInfiniteTransition(label = "light").animateFloat(0f, 360f, infiniteRepeatable(tween(4500, easing = LinearEasing)), "turn")
+    val colors = listOf(hex(0x8A5CFF), hex(0xC04BE0), hex(0xFF5ED9), Color.White.copy(alpha = if (dark) 0.85f else 0.6f), hex(0x8A5CFF).copy(alpha = 0.15f), hex(0x8A5CFF).copy(alpha = 0.05f), hex(0x8A5CFF))
+    fun DrawScope.ring(width: Dp, alpha: Float) {
+        val shader = SweepGradientShader(center, colors).apply { setLocalMatrix(android.graphics.Matrix().apply { setRotate(turn?.value ?: 0f, center.x, center.y) }) }
+        drawRoundRect(ShaderBrush(shader), cornerRadius = CornerRadius(radius?.toPx() ?: (size.height / 2)), alpha = alpha, style = Stroke(width.toPx()))
+    }
+    LeftToRight { Box(modifier) {
+        Canvas(Modifier.matchParentSize().blur(5.dp, BlurredEdgeTreatment.Unbounded)) { ring(5.6.dp, if (dark) 0.55f else 0.35f) }
+        Canvas(Modifier.matchParentSize()) { ring(1.4.dp, 1f) }
+    } }
 }

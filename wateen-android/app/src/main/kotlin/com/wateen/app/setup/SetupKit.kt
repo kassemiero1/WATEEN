@@ -143,8 +143,8 @@ internal fun SetupPage(title: String, subtitle: String, content: @Composable Col
 
 /** Ink for the way forward, grey for everything else. */
 @Composable
-internal fun SetupButton(title: String, modifier: Modifier = Modifier, filled: Boolean = true, enabled: Boolean = true, onClick: () -> Unit) =
-    Box(modifier.alpha(if (enabled) 1f else 0.4f).heightIn(min = 52.dp).tap(enabled = enabled, onClick = onClick).background(if (filled) Palette.ink.now else well.now, RoundedCornerShape(12.dp)).padding(horizontal = 12.dp), Alignment.Center) {
+internal fun SetupButton(title: String, modifier: Modifier = Modifier, filled: Boolean = true, enabled: Boolean = true, height: Dp = 52.dp, onClick: () -> Unit) =
+    Box(modifier.alpha(if (enabled) 1f else 0.4f).heightIn(min = height).tap(enabled = enabled, onClick = onClick).background(if (filled) Palette.ink.now else well.now, RoundedCornerShape(12.dp)).padding(horizontal = 12.dp), Alignment.Center) {
         Caps(tr(title), 12.0, if (filled) Palette.onInk else Palette.text, lines = 1, align = TextAlign.Center, shrinkTo = 0.7)
     }
 
@@ -171,7 +171,7 @@ internal fun SetupRow(icon: Icon, title: String, detail: String, modifier: Modif
 
 /** Every choice in sight, the picked one in ink. Several rows when there are many. */
 @Composable
-internal fun <T> SetupChoices(options: List<T>, selected: T, perRow: Int, title: @Composable (T) -> String, modifier: Modifier = Modifier, pick: (T) -> Unit) {
+internal fun <T> SetupChoices(options: List<T>, selected: T, perRow: Int = 4, title: @Composable (T) -> String, modifier: Modifier = Modifier, pick: (T) -> Unit) {
     val touch = LocalHapticFeedback.current
     Column(modifier.fillMaxWidth().background(well.now, RoundedCornerShape(10.dp)).padding(3.dp)) {
         for (row in options.chunked(perRow)) Row {

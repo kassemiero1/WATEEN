@@ -26,7 +26,7 @@ class Words(val arabic: Boolean, private val table: Map<String, String>, digits:
 
     companion object {
         /** The iPhone's sentences, said about this phone. */
-        fun here(text: String): String = text.replace("آيفون", "جوال").replace(Regex("^iPhone"), "Phone").replace("iPhone", "phone").replace("Apple Health", "Health Connect")
+        fun here(text: String): String = text.replace("آيفون", "جوال").replace(Regex("^iPhone"), "Phone").replace("iPhone", "phone").replace("'s Keychain", "'s secure storage").replace("سلسلة المفاتيح", "خزنة الجوال الآمنة").replace("Apple Health", "Health Connect")
 
         fun load(context: Context, arabic: Boolean, digits: Boolean = false) = Words(arabic,
             if (arabic) context.assets.open("ar.json").use { Json.decodeFromString(it.reader().readText()) } else emptyMap(), digits)

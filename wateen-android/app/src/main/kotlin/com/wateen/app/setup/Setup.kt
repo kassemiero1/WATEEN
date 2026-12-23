@@ -76,10 +76,10 @@ import com.wateen.shared.time.roundedInt
 import java.util.Locale
 
 /**
- * First-run setup (OnboardingView.swift). The iPhone's pages for Apple Health, the person's own AI and a WHOOP export
+ * First-run setup (OnboardingView.swift). The iPhone's pages for Apple Health and a WHOOP export
  * come back in their places when Android can do those things.
  */
-enum class SetupStep { WELCOME, SEX, FEATURES, BODY, GOALS, BAND, DONE }
+enum class SetupStep { WELCOME, SEX, FEATURES, BODY, GOALS, AI, BAND, DONE }
 
 class SetupActions(
     /** Every edit; [SetupActions.keep] saves. */
@@ -130,6 +130,7 @@ fun Setup(profile: Profile, band: BandState, act: SetupActions, start: SetupStep
                 SetupStep.FEATURES -> Features(profile, act.change)
                 SetupStep.BODY -> Body(profile, act.change)
                 SetupStep.GOALS -> Goals(profile, act.change)
+                SetupStep.AI -> YourAI()
                 SetupStep.BAND -> BandPage(clip, band, at == step && clip == page, act, { help = it }, { act.pair(it); go(1) })
                 SetupStep.DONE -> Done()
             }
@@ -142,6 +143,13 @@ fun Setup(profile: Profile, band: BandState, act: SetupActions, start: SetupStep
         }
     }
     help?.let { HelpSheet(it) { help = null } }
+}
+
+@Composable
+private fun YourAI() = SetupPage("Your AI", "Optional. Connect your own Claude, ChatGPT or Gemini to switch on Coach and meal logging by photo or text. You can do this later in Settings.") {
+    val ai = com.wateen.app.ai.LocalAI.current; var provider by remember { mutableStateOf(ai.provider) }
+    Box(Modifier.border(1.5.dp, com.wateen.app.home.aiBrush, RoundedCornerShape(12.dp))) { SetupCard { com.wateen.app.ai.AIConnect(setup = true) { provider = it } } }
+    SetupNote(com.wateen.app.ai.aiPrivacy(provider))
 }
 
 // Welcome

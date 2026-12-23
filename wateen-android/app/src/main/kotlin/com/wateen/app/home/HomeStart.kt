@@ -56,7 +56,7 @@ import com.wateen.shared.time.Moment
 import kotlin.math.abs
 import kotlinx.coroutines.launch
 
-private val aiColors = listOf(hex(0xFF5ED9), hex(0xC04BE0), hex(0x8A5CFF))
+val aiColors = listOf(hex(0xFF5ED9), hex(0xC04BE0), hex(0x8A5CFF))
 val aiBrush = Brush.linearGradient(aiColors)
 
 /** The first days' cards. */

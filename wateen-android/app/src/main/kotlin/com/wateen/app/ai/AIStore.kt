@@ -17,13 +17,17 @@ import java.net.URL
 import java.net.UnknownHostException
 import javax.crypto.SecretKey
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.awaitCancellation
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.job
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.Serializable
 
@@ -81,19 +85,19 @@ class AIClient(private val config: AIConfig) {
             open(AIRequest(AI.base(baseURL) + "/models", if (key.isEmpty()) emptyMap() else mapOf("Authorization" to "Bearer $key"), "")) { AIModelInfo.parseList(it.inputStream.bufferedReader().readText()) }
         }
 
-        private suspend fun <T> open(r: AIRequest, read: suspend (HttpURLConnection) -> T): T {
+        private suspend fun <T> open(r: AIRequest, read: suspend (HttpURLConnection) -> T): T = coroutineScope {
             val c = URL(r.url).openConnection() as HttpURLConnection
-            // Leaving the page hangs up.
-            val left = currentCoroutineContext().job.invokeOnCompletion { if (it != null) c.disconnect() }
-            val stop = currentCoroutineContext().job
+            // Stopping hangs up at once: a read that waits for the model doesn't notice it by itself.
+            val hangUp = launch(Dispatchers.IO, CoroutineStart.UNDISPATCHED) { try { awaitCancellation() } finally { c.disconnect() } }
+            val here = currentCoroutineContext().job
             try {
                 c.connectTimeout = 30_000; c.readTimeout = 120_000; c.instanceFollowRedirects = r.body.isEmpty()
                 for ((k, v) in r.headers) c.setRequestProperty(k, v)
                 if (r.body.isNotEmpty()) { c.requestMethod = "POST"; c.doOutput = true; val b = r.body.encodeToByteArray(); c.setFixedLengthStreamingMode(b.size); c.outputStream.use { it.write(b) } }
                 val code = c.responseCode
                 if (code !in 200..299) throw AIError.Http(code, AI.errorMessage(c.errorStream?.use { s -> s.bufferedReader().readText().take(64_000) } ?: ""))
-                return read(c)
-            } catch (e: IOException) { stop.ensureActive(); throw e } finally { left.dispose(); c.disconnect() }
+                read(c)
+            } catch (e: IOException) { here.ensureActive(); throw e } finally { hangUp.cancel() }
         }
     }
 }
