@@ -94,15 +94,17 @@ fun BreathPage(kind: BreathKind, bpm: Int?, start: BreathResult? = null) {
         W(if (isArabic) title else title.uppercase(), 30.0, FontWeight.Bold, white, Modifier.padding(top = 16.dp).semantics { heading() }, tracking = if (isArabic) 0.0 else 2.4)
         W(tr(kind.about), 15.0, color = white(0.78f), modifier = Modifier.padding(top = 22.dp))
         result?.let { LastSession(it) }
+        // The header's own dark color in light mode, where the header has already faded to white behind the rows.
+        val rowFill = if (LocalDark.current) Color.White.copy(alpha = 0.08f) else kind.hero[1].copy(alpha = 0.88f)
         Column(Modifier.padding(top = 34.dp), Arrangement.spacedBy(12.dp)) {
             val rows = when (kind) {
                 BreathKind.CALM -> listOf(Triple("Breathing rate", tr("4s | 6s"), Icon.LUNGS), Triple("Duration", tr("%lld min", 3), Icon.STOPWATCH))
                 BreathKind.SIGH -> listOf(Triple("Breathing rate", tr("2s+1s | 6s"), Icon.LUNGS), Triple("Duration", tr("%lld min", 5), Icon.STOPWATCH))
                 BreathKind.ENERGISE -> listOf(Triple("Breathing reps", "30", Icon.LUNGS), Triple("Rounds", "3", Icon.SYNC))
             }
-            for ((name, value, icon) in rows) Row(Modifier.fillMaxWidth().heightIn(min = 70.dp).background(Color.White.copy(alpha = 0.08f), RoundedCornerShape(16.dp)).padding(horizontal = 22.dp).semantics(mergeDescendants = true) {}, verticalAlignment = Alignment.CenterVertically) {
+            for ((name, value, icon) in rows) Row(Modifier.fillMaxWidth().heightIn(min = 70.dp).background(rowFill, RoundedCornerShape(16.dp)).padding(horizontal = 22.dp, vertical = 8.dp).semantics(mergeDescendants = true) {}, verticalAlignment = Alignment.CenterVertically) {
                 Box(Modifier.width(52.dp)) { Glyph(icon, 25.dp, white(0.7f), 1.1.dp) }
-                Caps(tr(name), 14.0, white, Modifier.weight(1f)); W(value, 22.0, FontWeight.Bold, white, face = Face.NUMBER, lines = 1)
+                Caps(tr(name), 14.0, white, Modifier.weight(1f)); W(value, if ('\n' in value) 18.0 else 22.0, FontWeight.Bold, white, face = Face.NUMBER, lines = 2, align = TextAlign.End)
             }
         }
         W(tr("How to do it"), 21.0, FontWeight.Medium, modifier = Modifier.padding(top = 40.dp).semantics { heading() })
