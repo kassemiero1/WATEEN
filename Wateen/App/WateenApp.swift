@@ -119,7 +119,7 @@ struct RootView: View {
             BandInsights.shared.refresh()
             SigningExpiry.reschedule()
             SleepPlanner.syncReminder()
-            BandStore.shared.keepPastOxygen()
+            BandStore.shared.catchUp()
             #if DEBUG
             // Responsiveness test: -wateen.ui.route <page> acts like a notification tap;
             // -wateen.ui.flood 1 sends "new band data" 50 times a second for a minute,
@@ -421,12 +421,16 @@ enum ArabicCount {
         ("ثانية", "ثانيتين", "ثوانٍ", "ثانية"), ("مؤشر", "مؤشرين", "مؤشرات", "مؤشرًا"), ("صفحة", "صفحتين", "صفحات", "صفحة"), ("سنة", "سنتين", "سنوات", "سنة"),
     ]
 
-    /// Built once: making them for every label with a number took most of the time of
-    /// Today's stutters in Arabic (19 Dec 2026).
-    private static let rules: [(regex: NSRegularExpression, one: String, two: String, few: String, many: String)] = nouns.compactMap { one, two, few, many in
-        let pattern = "(?<![0-9.,])([0-9]+) (\(one)|\(few)|\(many))(?![\\p{L}\\p{M}])"
-        return (try? NSRegularExpression(pattern: pattern)).map { ($0, one, two, few, many) }
-    }
+    /// Every form of every noun in one pattern, longest first, built once: tr() runs this for most
+    /// labels, and it took most of the time of Today's stutters in Arabic (19 Dec 2026). A pattern
+    /// per noun was 20 passes over each text.
+    private static let forms: [String: (one: String, two: String, few: String, many: String)] = {
+        var out: [String: (one: String, two: String, few: String, many: String)] = [:]
+        for n in nouns { for f in [n.0, n.2, n.3] where out[f] == nil { out[f] = (n.0, n.1, n.2, n.3) } }
+        return out
+    }()
+    private static let regex = try? NSRegularExpression(
+        pattern: "(?<![0-9.,])([0-9]+) (" + forms.keys.sorted { ($0.count, $0) > ($1.count, $1) }.joined(separator: "|") + ")(?![\\p{L}\\p{M}])")
 
     /// A digit, a space, then an Arabic letter: one quick pass over the text.
     private static func numberThenWord(_ text: String) -> Bool {
@@ -443,30 +447,28 @@ enum ArabicCount {
 
     static func fix(_ text: String) -> String {
         // Only text with a digit followed by a counted noun needs any work.
-        guard numberThenWord(text) else { return text }
-        var out = text
-        for (regex, one, two, few, many) in rules {
-            let ns = out as NSString
-            var result = ""
-            var last = 0
-            for m in regex.matches(in: out, range: NSRange(location: 0, length: ns.length)) {
-                result += ns.substring(with: NSRange(location: last, length: m.range.location - last))
-                let n = Int(ns.substring(with: m.range(at: 1))) ?? 0
-                switch n % 100 {
-                case 2 where n == 2:
-                    // The subject of a sentence, or on its own: يومان. Elsewhere: يومين.
-                    let before = result.trimmingCharacters(in: .whitespaces)
-                    result += before.isEmpty || before.hasSuffix("بقي") || before.hasSuffix("بقيت") ? String(two.dropLast(2)) + "ان" : two
-                case 3...10: result += "\(n) \(few)"
-                case 11...99: result += "\(n) \(many)"
-                default: result += "\(n) \(one)"
-                }
-                last = m.range.location + m.range.length
+        guard numberThenWord(text), let regex else { return text }
+        let ns = text as NSString
+        let found = regex.matches(in: text, range: NSRange(location: 0, length: ns.length))
+        guard !found.isEmpty else { return text }
+        var result = ""
+        var last = 0
+        for m in found {
+            result += ns.substring(with: NSRange(location: last, length: m.range.location - last))
+            last = m.range.location + m.range.length
+            guard let (one, two, few, many) = forms[ns.substring(with: m.range(at: 2))] else { result += ns.substring(with: m.range); continue }
+            let n = Int(ns.substring(with: m.range(at: 1))) ?? 0
+            switch n % 100 {
+            case 2 where n == 2:
+                // The subject of a sentence, or on its own: يومان. Elsewhere: يومين.
+                let before = result.trimmingCharacters(in: .whitespaces)
+                result += before.isEmpty || before.hasSuffix("بقي") || before.hasSuffix("بقيت") ? String(two.dropLast(2)) + "ان" : two
+            case 3...10: result += "\(n) \(few)"
+            case 11...99: result += "\(n) \(many)"
+            default: result += "\(n) \(one)"
             }
-            result += ns.substring(from: last)
-            out = result
         }
-        return out
+        return result + ns.substring(from: last)
     }
 }
 

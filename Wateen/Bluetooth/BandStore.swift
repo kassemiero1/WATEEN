@@ -130,27 +130,34 @@ final class BandStore: @unchecked Sendable {
         if append(rawBuffer, to: url("raw", .now, in: realFolder)) { rawBuffer.removeAll() }
     }
 
+    /// One-time work on past nights. It waits until the app has opened and rests between files:
+    /// done all at once as the app opened, it made Wateen lag (24 Dec 2026).
+    func catchUp() {
+        Task.detached(priority: .background) {
+            try? await Task.sleep(nanoseconds: 20_000_000_000)
+            if await self.updateSkinTemps() > 0 { await MainActor.run { BandInsights.shared.refresh() } }
+            await self.keepPastOxygen()
+        }
+    }
+
     /// Once: the possible blood oxygen bytes of past nights, out of the raw logs and into a small
     /// file that backups carry. The logs are only read. If one can't be, it tries again next time.
-    func keepPastOxygen() {
+    private func keepPastOxygen() async {
         let target = realFolder.appendingPathComponent("oxygen-past.bin")
         guard !FileManager.default.fileExists(atPath: target.path) else { return }
-        Task.detached(priority: .background) {
-            var found: [OxygenLog.Sample] = []
-            for file in self.files where file.lastPathComponent.hasPrefix("raw-") {
-                let read = autoreleasepool { () -> Bool in
-                    guard let data = try? Data(contentsOf: file, options: .mappedIfSafe) else { return false }
-                    found += OxygenLog.samples(inRawLog: data)
-                    return true
-                }
-                guard read else { return }
+        var found: [OxygenLog.Sample] = []
+        for file in files where file.lastPathComponent.hasPrefix("raw-") {
+            let read = autoreleasepool { () -> [OxygenLog.Sample]? in
+                (try? Data(contentsOf: file, options: .mappedIfSafe)).map(OxygenLog.samples(inRawLog:))
             }
-            let data = OxygenLog.encode(found)
-            if (try? data.write(to: target, options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])) != nil {
-                let count = data.count / 6
-                DispatchQueue.main.async { ConnectionLog.add("oxygen byte: \(count) past seconds kept") }
-            }
+            guard let read else { return }
+            found += read
+            try? await Task.sleep(nanoseconds: 1_000_000_000)
         }
+        let data = OxygenLog.encode(found)
+        guard (try? data.write(to: target, options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])) != nil else { return }
+        let count = data.count / 6
+        await MainActor.run { ConnectionLog.add("oxygen byte: \(count) past seconds kept") }
     }
 
     /// Writes demo records straight into the demo folder.
@@ -326,23 +333,18 @@ final class BandStore: @unchecked Sendable {
         return changed
     }
 
-    /// Nights whose skin temperature couldn't be worked out again since the app opened.
-    private var skinTempTried: Set<Date> = []
-
     /// Skin temperature became the middle value of the night, as WHOOP's (24 Dec 2026, approved by
     /// Mazen). A band night saved with the average is worked out again from its own records, its
     /// old value kept as `skinTempMean`; that also marks it as done, so a restored older backup is
     /// put right too. A night whose records are gone keeps its number. Nothing else changes.
-    @discardableResult
-    func updateSkinTemps() -> Int {
+    private func updateSkinTemps() async -> Int {
         // Worked out first (slow), then put into the nights as saved at that moment.
         var found: [Date: SleepNight] = [:]
         for n in nights() where !n.isImported && n.skinTemp != nil && n.skinTempMean == nil {
-            saveLock.lock()
-            let first = skinTempTried.insert(n.inBed).inserted
-            saveLock.unlock()
-            guard first else { continue }
-            found[n.inBed] = SleepAnalyzer.middleSkinTemp(of: n, epochs: Epoch.build(from: records(from: n.inBed, to: n.outOfBed)))
+            found[n.inBed] = autoreleasepool {
+                SleepAnalyzer.middleSkinTemp(of: n, epochs: Epoch.build(from: records(from: n.inBed, to: n.outOfBed)))
+            }
+            try? await Task.sleep(nanoseconds: 500_000_000)
         }
         guard !found.isEmpty else { return 0 }
         var changed = 0

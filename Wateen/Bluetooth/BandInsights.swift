@@ -268,8 +268,6 @@ final class BandInsights: ObservableObject {
         store.migrateBreathing()
         // ... and once more the steadier way, on Whoop's scale (see BandStore.migrateBreathingSteady).
         store.migrateBreathingSteady()
-        // Nights saved with the average skin temperature get the middle one (see BandStore.updateSkinTemps).
-        store.updateSkinTemps()
         // Tuned to the person's Whoop export after each import; saved days worked out again (see WhoopTuningStore).
         WhoopTuningStore.update(age: age, female: female)
         // Tuning can set the baseline sleep need: read it again.
