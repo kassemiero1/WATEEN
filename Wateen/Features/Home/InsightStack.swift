@@ -141,6 +141,7 @@ struct InsightStack: View {
         .allowsHitTesting(!finished)
         .padding(10)
         .accessibilityLabel(tr("Mark as read"))
+        .accessibilityIdentifier("insight.check")
         .accessibilityValue(tr("%lld left", left))
     }
 }

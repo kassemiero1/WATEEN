@@ -71,9 +71,22 @@ final class ResponsivenessTests: XCTestCase {
         XCTAssertTrue(tab(app, "Nutrition").waitForExistence(timeout: 240), "The dock never appeared")
         let height = app.frame.height
         var stuck: [String] = []
+        // The cards under the rings slide away sideways; up or down over them scrolls too.
+        let tick = app.buttons["insight.check"]
+        if tick.waitForExistence(timeout: 10) {
+            let y = tick.frame.midY
+            let a = app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: 150, dy: y))
+            a.press(forDuration: 0.15, thenDragTo: a.withOffset(CGVector(dx: 0, dy: -180)))
+            let moved = tick.exists ? y - tick.frame.midY : -1
+            print("took card under the rings: the page moved \(Int(moved)) pt")
+            if moved < 60 { stuck.append("card under the rings") }
+        } else { print("took card under the rings: none shown") }
         for name in ["Calories", "Stress monitor", "Strain & recovery"] {
-            let card = app.buttons.matching(NSPredicate(format: "label BEGINSWITH[c] %@", name)).firstMatch
-            XCTAssertTrue(card.waitForExistence(timeout: 10), "No \(name) card on Home")
+            let same = app.buttons.matching(NSPredicate(format: "label BEGINSWITH[c] %@", name))
+            XCTAssertTrue(same.firstMatch.waitForExistence(timeout: 10), "No \(name) card on Home")
+            // The full-width card: Home also has a small Stress monitor tile without a chart.
+            guard let at = (0..<same.count).first(where: { same.element(boundBy: $0).frame.width > 300 }) else { XCTFail("No wide \(name) card"); continue }
+            let card = same.element(boundBy: at)
             for hold in [0.05, 0.15] {
                 // Bring the card to the middle by the page's edge, where there is no chart, a bit at a time.
                 for _ in 0..<40 {
@@ -82,6 +95,15 @@ final class ResponsivenessTests: XCTestCase {
                     let d = max(-250, min(250, off))
                     let a = app.coordinate(withNormalizedOffset: CGVector(dx: 0.012, dy: 0.5)).withOffset(CGVector(dx: 0, dy: d / 2))
                     a.press(forDuration: 0.01, thenDragTo: a.withOffset(CGVector(dx: 0, dy: -d)), withVelocity: .default, thenHoldForDuration: 0.2)
+                }
+                if name != "Calories", hold > 0.1, card.exists {
+                    // Held longer and slid sideways, it reads the chart: no scrolling, no page opened.
+                    let y = card.frame.minY
+                    let a = card.coordinate(withNormalizedOffset: CGVector(dx: 0.35, dy: 0.6))
+                    a.press(forDuration: 0.8, thenDragTo: a.withOffset(CGVector(dx: 120, dy: 0)))
+                    let stayed = card.exists && tab(app, "Today").isHittable && abs(card.frame.minY - y) < 3
+                    print("took \(name), held 0.8 s and slid: \(stayed ? "read the chart" : "moved or opened something")")
+                    if !stayed { stuck.append("\(name) press and slide") }
                 }
                 let before = card.frame
                 let from = card.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.6))

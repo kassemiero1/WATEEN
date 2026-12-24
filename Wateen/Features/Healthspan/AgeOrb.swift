@@ -251,7 +251,7 @@ private struct OrbTouch: UIViewRepresentable {
             backgroundColor = .clear
             isAccessibilityElement = false
             let hold = UILongPressGestureRecognizer(target: self, action: #selector(held(_:)))
-            hold.minimumPressDuration = 0.12
+            hold.minimumPressDuration = 0.25   // a finger resting a moment before a swipe still scrolls
             hold.cancelsTouchesInView = false
             addGestureRecognizer(hold)
         }
