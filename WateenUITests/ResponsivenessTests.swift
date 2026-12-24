@@ -65,26 +65,33 @@ final class ResponsivenessTests: XCTestCase {
     }
 
     /// 24 Dec 2026: a swipe that began on one of Home's charts, after the finger rested a moment,
-    /// didn't scroll the page. Holding longer still reads the chart instead.
+    /// didn't scroll the page. A plain card is tried too, to tell the chart from the page.
     func testSwipeOnAChartScrollsHome() {
         let app = launch([])
         XCTAssertTrue(tab(app, "Nutrition").waitForExistence(timeout: 240), "The dock never appeared")
         let height = app.frame.height
-        for name in ["Stress monitor", "Strain & recovery"] {
-            let card = app.buttons.matching(NSPredicate(format: "label CONTAINS[c] %@", name)).firstMatch
+        var stuck: [String] = []
+        for name in ["Calories", "Stress monitor", "Strain & recovery"] {
+            let card = app.buttons.matching(NSPredicate(format: "label BEGINSWITH[c] %@", name)).firstMatch
             XCTAssertTrue(card.waitForExistence(timeout: 10), "No \(name) card on Home")
-            for _ in 0..<14 where card.frame.midY > height * 0.62 { app.swipeUp(velocity: .slow) }
             for hold in [0.05, 0.15] {
-                // Room to move up from: bring the card back to the middle.
-                for _ in 0..<6 where card.frame.midY < height * 0.4 { app.swipeDown(velocity: .slow) }
-                let before = card.frame.minY
+                // Bring the card to the middle by the page's edge, where there is no chart, a bit at a time.
+                for _ in 0..<40 {
+                    let off = card.frame.midY - height * 0.55
+                    if abs(off) < 70 { break }
+                    let d = max(-250, min(250, off))
+                    let a = app.coordinate(withNormalizedOffset: CGVector(dx: 0.012, dy: 0.5)).withOffset(CGVector(dx: 0, dy: d / 2))
+                    a.press(forDuration: 0.01, thenDragTo: a.withOffset(CGVector(dx: 0, dy: -d)), withVelocity: .default, thenHoldForDuration: 0.2)
+                }
+                let before = card.frame
                 let from = card.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.6))
                 from.press(forDuration: hold, thenDragTo: from.withOffset(CGVector(dx: 0, dy: -180)))
-                let moved = before - card.frame.minY
-                print("took \(name), held \(hold) s: the page moved \(Int(moved)) pt")
-                XCTAssertGreaterThan(moved, 60, "A swipe on \(name) after \(hold) s didn't scroll Home")
+                let after = card.exists ? card.frame : .zero
+                print("took \(name), held \(hold) s: card at \(before) then \(after), finger at \(from.screenPoint)")
+                if !card.exists || before.minY - after.minY < 60 { stuck.append("\(name) after \(hold) s") }
             }
         }
+        XCTAssertTrue(stuck.isEmpty, "A swipe didn't scroll Home: \(stuck)")
         XCTAssertTrue(tab(app, "Today").isHittable, "The swipe opened a page instead of scrolling")
     }
 }
