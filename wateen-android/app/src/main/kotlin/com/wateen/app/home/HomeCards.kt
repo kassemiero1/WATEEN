@@ -34,7 +34,7 @@ import com.wateen.app.design.*
 // The lower half of the iPhone's Home: tonight's sleep, My Journal, calibration and My Dashboard.
 
 /** [bedtime] and [wake] are clock times without AM or PM; [alarm] is the alarm's mode when one is on. */
-data class Tonight(val bedtime: String, val wake: String, val alarm: String? = null)
+data class Tonight(val bedtime: String, val wake: String, val alarm: String? = null, /** The wake time with AM or PM. */ val wakeTime: String? = null)
 
 /** One day of this week in the Journal card. */
 data class JournalDay(val short: String, val full: String, val logged: Boolean, val today: Boolean)
@@ -156,11 +156,14 @@ fun CustomizeButton() = Row(Modifier.height(36.dp).tap(onClick = opens("dashboar
 }
 
 @Composable
+internal fun Personalizing() = Column(Modifier.padding(top = 6.dp), Arrangement.spacedBy(6.dp)) {
+    W(tr("Personalization in progress"), 16.0, FontWeight.SemiBold)
+    W(tr("As your band calibrates to your body, you'll gain more insight into your trends here."), 15.0, color = Palette.body)
+}
+
+@Composable
 fun Dashboard(items: List<DashItem>, nightsLeft: Int, stress: StressChart?, days: List<WeekDay>) {
-    if (nightsLeft > 0) Column(Modifier.padding(top = 6.dp), Arrangement.spacedBy(6.dp)) {
-        W(tr("Personalization in progress"), 16.0, FontWeight.SemiBold)
-        W(tr("As your band calibrates to your body, you'll gain more insight into your trends here."), 15.0, color = Palette.body)
-    }
+    if (nightsLeft > 0) Personalizing()
     Column(Modifier.padding(top = 8.dp), Arrangement.spacedBy(14.dp)) {
         for (item in items) {
             when (item.metric) {

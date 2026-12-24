@@ -53,6 +53,17 @@ class PicturesTest(private val arabic: Boolean, private val dark: Boolean) {
         HomeScreen(HomeState("و", null, 0, 95, true, null, null, null, null, null, null, emptyList(), Tonight("10:45", "07:00"), week(Moment(1_798_000_000.0), w.arabic), DashMetric.entries.map { DashItem(it) }, 3, stressChart = StressChart(emptyList(), Moment(0.0)), days = listOf(WeekDay("", "", null, null, true))))
     }
 
+    /** The new design: the first screen, the whole page, before the first night, and an earlier day. */
+    private fun newHome(w: Words, recovery: Int = 71) = homeState(w).copy(newDesign = true, recovery = recovery, sleep = 84, strain = 6.2, target = StrainPlanner.target(recovery),
+        activities = homeState(w).activities + ActivityRow(Icon.WALK, "4.1", w.tr("Walk"), if (arabic) "8:20 ص" else "8:20 AM", "8:52 AM", Palette.activity, w.tr("Auto-detected"), minutes = 32.0),
+        insights = listOf(card("bounce", "Big bounce back", "Recovery rose %@ points since yesterday. Whatever you did last night worked.", "34"), card("a", "", "")),
+        weeks = DashMetric.entries.filter { it.trend != null }.associateWith { m -> listOf(6 to 42, 5 to 44, 4 to 41, 2 to 45, 1 to 48, 0 to 49).map { (b, v) -> com.wateen.app.home.WeekPoint(b, if (m == DashMetric.RESTING_HR) 100.0 - v else v.toDouble()) } })
+    @Test fun homeFresh() = picture("home-fresh") { w -> HomeScreen(newHome(w)) }
+    @Test @Config(qualifiers = "w402dp-h2300dp-480dpi") fun homeFreshWhole() = picture("home-fresh-whole") { w -> HomeScreen(newHome(w, 45).copy(yesterdayLogged = true)) }
+    @Test @Config(qualifiers = "w402dp-h2300dp-480dpi") fun homeFreshStart() = picture("home-fresh-start") { w ->
+        HomeScreen(HomeState("و", null, 0, 95, true, null, null, null, null, null, null, emptyList(), Tonight("10:45", "07:00"), week(Moment(1_798_000_000.0), w.arabic), DashMetric.START.map { DashItem(it) }, 3, stressChart = StressChart(emptyList(), Moment(0.0)), days = listOf(WeekDay("", "", null, null, true)), getStarted = true, newDesign = true))
+    }
+
     private fun homeState(w: Words): HomeState {
         fun time(t: String, pm: Boolean) = if (arabic) t + " " + (if (pm) "م" else "ص") else t + " " + (if (pm) "PM" else "AM")
         return HomeState("S", "Sara", 6, 95, true, 53, 45, 8.0, StrainPlanner.target(45), 0.6, time("11:36", true), listOf(

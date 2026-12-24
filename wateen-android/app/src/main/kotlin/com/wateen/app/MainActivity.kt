@@ -390,14 +390,22 @@ class MainActivity : ComponentActivity() {
             fun icon(id: String?) = iconOf(types.firstOrNull { it.id == id }?.symbol)
             val mine = Mine(look, manual.filter { it.start >= from && it.start < to }.map { Mine.Added(if (it.type == null) Icon.MIXED else icon(it.type), words.tr(it.name), it.start, it.start + it.minutes * 60, it.strain, "workout/${it.id}") }, wateen.activities.strengthWeek(now, types), vo2)
             if (offset < 0) pastState(past?.takeIf { cal.sameDay(it.span.label, shown) }, shown, now, words, name = name, mine = mine, answered = answered).let { it.copy(past = it.past?.copy(date = bothDates(shown, words.arabic, goals.hijriShift, goals.hijri))) }
-            else homeState(today, insights.person(now), now, words, name = name, mine = mine, tonight = Tonight(shortTime(plan.bedtime), shortTime(plan.wake), if (alarmed) words.tr(wateen.choices.alarmMode.title) else null), rows = rows, bpm = bpm, eaten = eaten, answered = answered).let { it.copy(target = choices.strainTarget(it.recovery)) }
+            else homeState(today, insights.person(now), now, words, name = name, mine = mine, tonight = Tonight(shortTime(plan.bedtime), shortTime(plan.wake), if (alarmed) words.tr(wateen.choices.alarmMode.title) else null, timeText(plan.wake, words.arabic)), rows = rows, bpm = bpm, eaten = eaten, answered = answered).let { it.copy(target = choices.strainTarget(it.recovery)) }
+        }
+        // The new design's tiles: seven days each, read once per refresh and away from the screen.
+        val seven by androidx.compose.runtime.produceState(emptyMap<DashMetric, List<com.wateen.app.home.WeekPoint>>(), today?.at, rows, choices.newDesign) {
+            val t = today
+            if (choices.newDesign && t != null) value = withContext(Dispatchers.Default) {
+                val source = wateen.reader.trends(t); val start = cal.startOfDay(Moment.now())
+                rows.mapNotNull { m -> m.trend?.let { k -> m to source.series(k, 7, Moment.now()).map { p -> com.wateen.app.home.WeekPoint((start.since(cal.startOfDay(p.day)) / 86400).roundedInt(), p.value) }.filter { it.back in 0..6 } } }.toMap()
+            }
         }
         val scope = rememberCoroutineScope()
         // An earlier day opens that day's pages, once it has loaded.
         val layer = androidx.compose.ui.graphics.rememberGraphicsLayer()
         val coach = LocalAskCoach.current
         CompositionLocalProvider(LocalGo provides { r -> if (r == "outlook") coach(if (offset < 0) CoachAsk(CoachPage.TODAY, shown, CoachOpening.REVIEW) else CoachAsk(CoachPage.TODAY, opening = CoachOpening.OUTLOOK)) else if (offset < 0 && r in setOf("sleep", "recovery", "strain")) { if (past != null) open("$r/${shown.t}") } else open(r) }) { androidx.compose.foundation.layout.Box(androidx.compose.ui.Modifier.seenThrough(layer)) { HomeScreen(
-            home.copy(outlookSeen = remember(unasked, label) { choices.number("outlook.seenDay") == label.t }, hidden = choices.hideRecovery, updating = !settled, week = if (choices.hideJournal) emptyList() else home.week, battery = state.band.battery?.roundedInt(), connected = state.phase == Phase.Connected, paired = state.savedId != null, canGoBack = offset > back,
+            home.copy(newDesign = choices.newDesign, weeks = seven, yesterdayLogged = answered.any { cal.sameDay(it, cal.startOfDay(now, -1)) }, outlookSeen = remember(unasked, label) { choices.number("outlook.seenDay") == label.t }, hidden = choices.hideRecovery, updating = !settled, week = if (choices.hideJournal) emptyList() else home.week, battery = state.band.battery?.roundedInt(), connected = state.phase == Phase.Connected, paired = state.savedId != null, canGoBack = offset > back,
                 streak = today?.let { Streak.of(Streak.wornDays(it, cal), now, cal) } ?: 0, insights = if (offset < 0) emptyList() else cards, getStarted = home.nightsLeft > 0 && !hidden && offset == 0),
             actions = HomeActions(openBand, { offset = (offset + it).coerceIn(back, 0) }, { calendar = true },
                 { id -> cards = cards.filter { it.id != id }; scope.launch(Dispatchers.IO) { insights.dismiss(id, Moment.now()) } },

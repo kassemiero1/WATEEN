@@ -210,11 +210,9 @@ struct DashTile: View {
 }
 
 /// The small line, drawn once in a Canvas. Days with no value are left out, in their own place.
-struct DashSpark: View, Equatable {
+struct DashSpark: View {
     let points: [DashWeek.Point]
     let color: Color
-
-    static func == (a: DashSpark, b: DashSpark) -> Bool { a.points == b.points }
 
     var body: some View {
         Canvas { c, size in

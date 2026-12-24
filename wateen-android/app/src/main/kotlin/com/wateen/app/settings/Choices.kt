@@ -52,6 +52,8 @@ class Choices(private val prefs: SharedPreferences) {
     /** The barcode kept by the sink. */
     var sinkCode by Live("alarm.sinkCode", "")
 
+    /** The new design; off is the earlier look. */
+    var newDesign by Live("ui.newDesign", true)
     var strainTargetOn by Live("strain.targetOn", true)
     var ownStrainGoal by Live("strain.ownGoal", 0.0)
     var breathSessions by Live("achievements.breathSessions", 0)

@@ -57,7 +57,7 @@ import java.util.Locale
 
 // The iPhone's Home (TodayView.swift), section by section, with its sizes.
 
-data class ActivityRow(val icon: Icon, val value: String, val title: String, val start: String, val end: String, val tint: Tone = Palette.sleep, val tag: String? = null, val open: String? = null)
+data class ActivityRow(val icon: Icon, val value: String, val title: String, val start: String, val end: String, val tint: Tone = Palette.sleep, val tag: String? = null, val open: String? = null, /** How long an activity lasted; null for sleep. */ val minutes: Double? = null)
 
 /** What Home shows. Null means there's no reading, never a zero. */
 data class HomeState(
@@ -84,6 +84,12 @@ data class HomeState(
     val past: PastView? = null,
     /** Sleep and Recovery are hidden in Settings. */
     val hidden: Boolean = false,
+    /** Settings, App settings, New design. */
+    val newDesign: Boolean = false,
+    /** The dashboard's last seven days, for the new design's tiles. */
+    val weeks: Map<DashMetric, List<WeekPoint>> = emptyMap(),
+    /** Yesterday's journal has answers. */
+    val yesterdayLogged: Boolean = false,
 )
 
 /** [measured] is null while the day is still loading. */
@@ -101,33 +107,37 @@ fun HomeScreen(s: HomeState, scroll: ScrollState = rememberScrollState(), action
     var ringsEnd by remember { mutableIntStateOf(Int.MAX_VALUE) }
     val pinned by remember { derivedStateOf { scroll.value > ringsEnd } }
     Box(Modifier.fillMaxSize().seenThrough(behind)) {
-    Column(Modifier.nestedScroll(pull).verticalScroll(scroll).graphicsLayer { translationY = pull.pull }.belowStatusBar().padding(horizontal = 16.dp).aboveNavigation().padding(bottom = 24.dp + dockHeight)) {
+    Column(Modifier.nestedScroll(pull).verticalScroll(scroll).graphicsLayer { translationY = pull.pull }.then(if (s.newDesign) Modifier.glow(s) else Modifier).belowStatusBar().padding(horizontal = 16.dp).aboveNavigation().padding(bottom = 24.dp + dockHeight)) {
         // The page comes down with the finger; the bar goes up by as much, so it stays put.
         Box(Modifier.zIndex(1f).graphicsLayer { translationY = -pull.pull }) { TopBar(s, actions); PullArrow(pull, Modifier.align(Alignment.BottomCenter)) }
         if (s.past == null) CaughtUp(pull)
         Box(Modifier.fillMaxWidth().padding(top = 26.dp)) { Wordmark(Modifier); Box(Modifier.matchParentSize().wrapContentSize(unbounded = true)) { PullLogo(pull, Modifier) }; com.wateen.app.demo.DemoBadge(Modifier.align(Alignment.CenterEnd)) }
-        Rings(s, Modifier.onPlaced { ringsEnd = (it.positionInParent().y + it.size.height).toInt() }.padding(top = 22.dp))
+        Modifier.onPlaced { ringsEnd = (it.positionInParent().y + it.size.height).toInt() }.padding(top = 22.dp).let { if (s.newDesign) BigRings(s, it) else Rings(s, it) }
         if (s.past != null) { PastSections(s); return@Column }
-        InsightStack(s, pull.refreshing, actions.dismiss, Modifier.padding(top = 27.dp))
-        Row(Modifier.padding(top = if (s.insights.isEmpty()) 27.dp else 17.dp), Arrangement.spacedBy(12.dp)) {
-            HalfCard(tr("Health monitor"), "vitals") {
-                HealthReading(s)
-            }
-            HalfCard(tr("Stress monitor"), "stress") { StressReading(s) }
+        if (s.newDesign) {
+            Sentence(s, Modifier.padding(top = 22.dp))
+            if (s.getStarted) GetStarted(s.paired, actions, Modifier.padding(top = 22.dp))
+            NewDayCard(s, Modifier.padding(top = 16.dp))
+            if (s.week.isNotEmpty()) NewJournalCard(s.yesterdayLogged, Modifier.padding(top = 12.dp))
+            InsightStack(s, pull.refreshing, actions.dismiss, Modifier.padding(top = 14.dp))
+            Monitors(s, Modifier.padding(top = if (s.insights.isEmpty()) 12.dp else 22.dp))
+        } else {
+            InsightStack(s, pull.refreshing, actions.dismiss, Modifier.padding(top = 27.dp))
+            Monitors(s, Modifier.padding(top = if (s.insights.isEmpty()) 27.dp else 17.dp))
+            if (s.getStarted) GetStarted(s.paired, actions, Modifier.padding(top = 33.dp))
+            MyDayTitle()
+            Outlook(s, Modifier.padding(top = 17.dp))
+            Activities(s, Modifier.padding(top = 17.dp))
+            s.tonight?.let { TonightCard(it, Modifier.padding(top = 17.dp)) }
+            if (s.week.isNotEmpty()) JournalCard(s.week, Modifier.padding(top = 17.dp))
         }
-        if (s.getStarted) GetStarted(s.paired, actions, Modifier.padding(top = 33.dp))
-        MyDayTitle()
-        Outlook(s, Modifier.padding(top = 17.dp))
-        Activities(s, Modifier.padding(top = 17.dp))
-        s.tonight?.let { TonightCard(it, Modifier.padding(top = 17.dp)) }
-        if (s.week.isNotEmpty()) JournalCard(s.week, Modifier.padding(top = 17.dp))
         if (s.nightsLeft > 0) {
             SectionTitle(tr("Looking Ahead"), Modifier.padding(top = 27.dp))
             CalibrationCard(s.nightsLeft, Modifier.padding(top = 8.dp))
         }
         if (s.dashboard.isNotEmpty()) {
             SectionTitle(tr("My Dashboard"), Modifier.padding(top = 26.dp)) { CustomizeButton() }
-            Dashboard(s.dashboard, s.nightsLeft, s.stressChart, s.days)
+            if (s.newDesign) { if (s.nightsLeft > 0) Personalizing(); Tiles(s) } else Dashboard(s.dashboard, s.nightsLeft, s.stressChart, s.days)
         }
         more()
     }
@@ -142,7 +152,17 @@ fun HomeScreen(s: HomeState, scroll: ScrollState = rememberScrollState(), action
 internal fun opens(page: String): () -> Unit { val go = com.wateen.app.pages.LocalGo.current; return { go(page) } }
 
 @Composable
-private fun MyDayTitle() = SectionTitle(tr("My Day"), Modifier.padding(top = 33.dp)) {
+private fun Monitors(s: HomeState, modifier: Modifier) = Row(modifier, Arrangement.spacedBy(12.dp)) {
+    val corner = if (s.newDesign) 18.dp else 12.dp
+    HalfCard(tr("Health monitor"), "vitals", corner) { HealthReading(s) }
+    HalfCard(tr("Stress monitor"), "stress", corner) { StressReading(s) }
+}
+
+@Composable
+private fun MyDayTitle() = SectionTitle(tr("My Day"), Modifier.padding(top = 33.dp)) { AddButton() }
+
+@Composable
+internal fun AddButton() {
     var adding by remember { mutableStateOf(false) }
     Box(Modifier.size(32.dp).background(Palette.ink.now, RoundedCornerShape(8.dp)).tap(tr("Add to my day")) { adding = true }, Alignment.Center) {
         Glyph(Icon.PLUS, 16.dp, Palette.onInk, 2.3.dp)
@@ -224,7 +244,7 @@ private fun Rings(s: HomeState, modifier: Modifier) = Row(modifier.fillMaxWidth(
 }
 
 @Composable
-private fun HiddenDial() = Dial(null, Palette.text3, 82.dp, 6.dp) { val name = tr("Hidden"); Glyph(Icon.EYE_OFF, 25.dp, Palette.text3, 1.8.dp, Modifier.semantics { contentDescription = name }) }
+internal fun HiddenDial(size: androidx.compose.ui.unit.Dp = 82.dp, line: androidx.compose.ui.unit.Dp = 6.dp) = Dial(null, Palette.text3, size, line) { val name = tr("Hidden"); Glyph(Icon.EYE_OFF, 25.dp, Palette.text3, 1.8.dp, Modifier.semantics { contentDescription = name }) }
 
 @Composable
 private fun RowScope.Ring(title: String, page: String, dial: @Composable () -> Unit) {
@@ -258,8 +278,8 @@ private fun RowScope.PinnedRing(title: String, page: String, progress: Double?, 
 
 /** Half of the row under the rings: a heading, then one line at the bottom. */
 @Composable
-private fun RowScope.HalfCard(title: String, page: String, content: @Composable RowScope.() -> Unit) =
-    Column(Modifier.weight(1f).height(92.dp).tap(onClick = opens(page)).card().padding(horizontal = 16.dp, vertical = 18.dp)) {
+private fun RowScope.HalfCard(title: String, page: String, corner: androidx.compose.ui.unit.Dp, content: @Composable RowScope.() -> Unit) =
+    Column(Modifier.weight(1f).height(92.dp).tap(onClick = opens(page)).card(corner).padding(horizontal = 16.dp, vertical = 18.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Caps(title, 11.3, modifier = Modifier.weight(1f), lines = 1, shrinkTo = 0.7)
             Glyph(Icon.FORWARD, 14.dp)

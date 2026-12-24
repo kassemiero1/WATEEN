@@ -77,8 +77,8 @@ internal fun kind(w: DetectedWorkout): Pair<Icon, String> {
 private fun rows(night: SleepNight?, nap: Nap?, workouts: List<DetectedWorkout>, words: Words, tagged: Boolean, mine: Mine): List<ActivityRow> {
     fun time(m: Moment) = timeText(m, words.arabic)
     val rest = listOfNotNull(nap?.let { it.start to ActivityRow(Icon.ARMCHAIR, clock(it.minutes), words.tr("Nap"), time(it.start), time(it.end), open = if (tagged) "sleep" else null) }) +
-        workouts.map { w -> val l = mine.look(w); w.start to ActivityRow(l.icon, one(w.strain), l.title, time(w.start), time(w.end), Palette.activity, if (tagged && !l.confirmed) words.tr("Auto-detected") else null, "activity/${w.start.t}") } +
-        mine.added.map { m -> m.start to ActivityRow(m.icon, m.strain?.let(::one) ?: "—", m.title, time(m.start), time(m.end), Palette.activity, null, m.open) }
+        workouts.map { w -> val l = mine.look(w); w.start to ActivityRow(l.icon, one(w.strain), l.title, time(w.start), time(w.end), Palette.activity, if (tagged && !l.confirmed) words.tr("Auto-detected") else null, "activity/${w.start.t}", w.minutes) } +
+        mine.added.map { m -> m.start to ActivityRow(m.icon, m.strain?.let(::one) ?: "—", m.title, time(m.start), time(m.end), Palette.activity, null, m.open, m.end.since(m.start) / 60) }
     return listOfNotNull(night?.let { ActivityRow(Icon.MOON, clock(it.asleepMinutes), words.tr("Sleep"), time(it.inBed), time(it.outOfBed), open = "sleep") }) + rest.sortedBy { it.first.t }.map { it.second }
 }
 
