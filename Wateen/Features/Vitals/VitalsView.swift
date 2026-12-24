@@ -357,6 +357,8 @@ struct ChipMark: View {
         case "checkmark"?:
             ChipTick().stroke(tone.ink, style: StrokeStyle(lineWidth: 1.5, lineCap: .round, lineJoin: .round))
                 .frame(width: 7, height: 5.5).accessibilityHidden(true)
+                // A tick is the same way round in Arabic.
+                .environment(\.layoutDirection, .leftToRight)
         case .some:
             Text(verbatim: "!").font(.wNum(10.75, .bold)).foregroundStyle(tone.ink).accessibilityHidden(true)
         case nil:
