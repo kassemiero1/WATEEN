@@ -63,7 +63,7 @@ private struct NutritionContent: View {
             FoodDayStrip(now: now, back: $back, entries: entries, goal: kcalGoal, most: most)
 
             let over = kcal.rounded() > kcalGoal.rounded()   // no red "+0" at 2,300.4 of 2,300
-            WDial(progress: min(1, kcal / max(kcalGoal, 1)), color: over ? Palette.recoveryLow : Palette.nutrition, size: 220, lineWidth: 14) {
+            WDial(progress: kcal > 0 ? min(1, kcal / max(kcalGoal, 1)) : nil, color: over ? Palette.recoveryLow : Palette.nutrition, size: 220, lineWidth: 14) {
                 VStack(spacing: 2) {
                     // Over the goal shows the real overage ("+15 سعرة زائدة"), never 0.
                     DialNumber(value: (over ? "+" : "") + Fmt.number(abs(kcalGoal - kcal).rounded()), size: 54)

@@ -83,7 +83,7 @@ fun NutritionPage(clock: Moment) {
         DayStrip(now, back, all, goals.kcalGoal, cal.daysBetween(first, now), cal) { back = it }
         val over = kcal.rounded() > goals.kcalGoal.rounded()
         Box(Modifier.align(Alignment.CenterHorizontally).padding(top = 26.dp).semantics(mergeDescendants = true) {}) {
-            Dial(minOf(1.0, kcal / maxOf(goals.kcalGoal, 1.0)), if (over) Palette.recoveryLow else Palette.nutrition, 220.dp, 14.dp) {
+            Dial(if (kcal > 0) minOf(1.0, kcal / maxOf(goals.kcalGoal, 1.0)) else null, if (over) Palette.recoveryLow else Palette.nutrition, 220.dp, 14.dp) {
                 Column(verticalArrangement = Arrangement.spacedBy(2.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                     DialNumber((if (over) "+" else "") + grouped(abs(goals.kcalGoal - kcal)), size = 54.0)
                     Caps(tr(if (over) "kcal over" else "kcal left"), 12.0, lines = 1)

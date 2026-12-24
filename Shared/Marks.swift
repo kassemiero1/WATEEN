@@ -42,17 +42,27 @@ struct WateenMark: Shape {
 /// WATEEN in the English logo's letters: 616 wide for 100 high, filled.
 struct WateenName: Shape {
     static let aspect: CGFloat = 6.16
+    /// Each piece as its own closed outline (x, y, x, y, …). Drawn out rather than stroked and
+    /// clipped: on the iPhone, clipping the strokes filled the whole box.
     private static let letters: Path = {
+        let pieces: [[CGFloat]] = [
+            [39.2, 98.1, 61, 34.1, 82.8, 98.1, 84, 100, 94.1, 100, 95.2, 97.8, 123.3, 0, 109.8, 0, 88.5, 74.3, 67.2, 11.9, 65.8, 9.6, 63.6, 8, 61, 7.5, 58.4, 8, 56.2, 9.6, 54.8, 11.9, 33.5, 74.3, 12.2, 0, 0, 0, 0, 4.6, 26.8, 97.8, 27.9, 100, 38, 100],
+            [132.1, 100, 146.2, 100, 182, 16.5, 217.8, 100, 231.9, 100, 189.1, 0, 174.9, 0],
+            [274.5, 13, 274.5, 100, 287.5, 100, 287.5, 13, 322, 13, 322, 0, 240, 0, 240, 13],
+            [414, 13, 414, 0, 348, 0, 348, 13],
+            [414, 43.5, 348, 43.5, 348, 56.5, 414, 56.5],
+            [414, 87, 348, 87, 348, 100, 414, 100],
+            [506, 0, 440, 0, 440, 13, 506, 13],
+            [506, 43.5, 440, 43.5, 440, 56.5, 506, 56.5],
+            [506, 87, 440, 87, 440, 100, 506, 100],
+            [615.5, 98.6, 616, 96, 616, 0, 603, 0, 603, 76.9, 543.6, 0, 533.5, 0, 532.5, 1.4, 532, 4, 532, 100, 545, 100, 545, 23.1, 604.4, 100, 614.5, 100],
+        ]
         var p = Path()
-        func line(_ points: [(CGFloat, CGFloat)]) { p.addLines(points.map { CGPoint(x: $0.0, y: $0.1) }) }
-        line([(2, -12), (33, 96), (61, 14), (89, 96), (120, -12)])
-        line([(134, 112), (182, 0), (230, 112)])
-        line([(240, 6.5), (322, 6.5)]); line([(281, 0), (281, 112)])
-        for x in [348, 440] as [CGFloat] { for y in [6.5, 50, 93.5] as [CGFloat] { line([(x, y), (x + 66, y)]) } }
-        line([(538.5, 112), (538.5, 4), (609.5, 96), (609.5, -12)])
-        // Every end cut flat along the top and the bottom.
-        return p.strokedPath(StrokeStyle(lineWidth: 13, lineCap: .butt, lineJoin: .round))
-            .intersection(Path(CGRect(x: 0, y: 0, width: 616, height: 100)))
+        for piece in pieces {
+            p.addLines(stride(from: 0, to: piece.count, by: 2).map { CGPoint(x: piece[$0], y: piece[$0 + 1]) })
+            p.closeSubpath()
+        }
+        return p
     }()
 
     func path(in rect: CGRect) -> Path {
