@@ -20,9 +20,9 @@ object FakeFrames {
     }
     private fun le(v: Long) = ByteArray(4) { (v shr (8 * it)).toByte() }
 
-    fun second(unix: Long, bpm: Int, layout: Int = 18): ByteArray {
+    fun second(unix: Long, bpm: Int, layout: Int = 18, oxygen: Int = 0): ByteArray {
         val b = ByteArray(112)   // starts at frame byte 10
-        le(unix).copyInto(b, 5); b[12] = bpm.toByte(); b[13] = 0
+        le(unix).copyInto(b, 5); b[12] = bpm.toByte(); b[13] = 0; b[72] = oxygen.toByte()
         le(1f.toRawBits().toLong()).copyInto(b, 31)
         return frame(47, layout, b)
     }
@@ -210,5 +210,14 @@ class BandSessionTest {
         assertEquals(listOf(55), RecordCodec.merge(listOf(history, live)).map { it.bpm }); assertEquals(listOf(55), RecordCodec.merge(listOf(live, history)).map { it.bpm })
         assertEquals(listOf(58, 60), RecordCodec.merge(listOf(BandRecord(Moment(t + 1), 60), live, BandRecord(Moment(t), 58))).map { it.bpm })
         assertEquals(listOf(63, 64, 65), RecordCodec.decode(RecordCodec.encode(List(10) { BandRecord(Moment(t + it), 60 + it) }), t + 3, t + 5).map { it.bpm })
+    }
+
+    @Test fun thePossibleOxygenByteIsKept() {
+        val records = listOf(FakeFrames.second(T0, 60, oxygen = 96), FakeFrames.second(T0 + 1, 60)).map { HistoryDecoder.record(WhoopPacket(it))!! }
+        assertEquals(listOf(96, null), records.map { it.oxygen })
+        assertEquals(records, RecordCodec.decode(RecordCodec.encode(records)))
+        val plain = records[0].copy(oxygen = null)
+        assertEquals(RecordCodec.encode(listOf(records[0])).size, RecordCodec.encode(listOf(plain)).size + 1)
+        assertEquals(listOf(plain), RecordCodec.decode(RecordCodec.encode(listOf(plain))))
     }
 }

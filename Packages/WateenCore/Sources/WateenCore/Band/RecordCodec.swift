@@ -12,6 +12,8 @@ import Foundation
 //   i16 skin temp, 1/100 °C (Int16.min = none)
 //   u8  motion (0xFF = none)
 //   f32 movement (NaN = none)
+//   u8  oxygen byte, only when there is one (older files and most seconds end before it;
+//       older versions of the app skip it)
 
 public enum RecordCodec {
     public static func encode(_ records: [BandRecord]) -> Data {
@@ -29,6 +31,7 @@ public enum RecordCodec {
             b += UInt16(bitPattern: t).littleEndianBytes
             b.append(r.motion.map { UInt8($0.rawValue) } ?? 0xFF)
             b += Float(r.accel ?? .nan).bitPattern.littleEndianBytes
+            if let x = r.oxygen { b.append(UInt8(clamping: x)) }
             out.append(UInt8(b.count))
             out.append(contentsOf: b)
         }
@@ -56,14 +59,16 @@ public enum RecordCodec {
                 let activity = d[o]; o += 1
                 let temp = Int16(bitPattern: u16(o)); o += 2
                 let motion = d[o]; o += 1
-                let accel = Float(bitPattern: u32(o))
+                let accel = Float(bitPattern: u32(o)); o += 4
+                let oxygen = o < r + n ? Int(d[o]) : 0
                 out.append(BandRecord(time: Date(timeIntervalSince1970: time),
                                       bpm: d[r + 4] == 0 ? nil : Int(d[r + 4]), rr: (0..<rrCount).map { Double(u16(r + 6 + 2 * $0)) },
                                       steps: steps == 0xFFFF ? nil : Int(steps),
                                       activity: activity == 0xFF ? nil : Int(activity),
                                       skinTemp: temp == Int16.min ? nil : Double(temp) / 100,
                                       motion: motion == 0xFF ? nil : MotionState(rawValue: Int(motion)),
-                                      accel: accel.isNaN ? nil : Double(accel)))
+                                      accel: accel.isNaN ? nil : Double(accel),
+                                      oxygen: oxygen == 0 ? nil : oxygen))
             }
             return out
         }

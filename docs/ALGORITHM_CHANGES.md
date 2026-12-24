@@ -338,3 +338,15 @@ reading just outside the range and calls it "near"; Wateen warned at once.
 Nothing was fitted. Checked on his WHOOP export and band nights: it agrees with every WHOOP label
 there is, on 13, 14, 19, 21 and 24 Dec. Over 11 nights the band's warnings go from 11 to 9. Few labels,
 so thin evidence. The readings themselves are unchanged.
+
+## 24 Dec 2026: the band's possible blood oxygen byte is kept (not shown)
+
+Approved by Mazen. The WHOOP 5.0 history record has a byte (82) that the NOOP project found to look
+like the band's own oxygen percentage, in 30 s bursts about every 20 minutes asleep. Their evidence
+is split: it followed WHOOP closely on one band and not on another. Wateen dropped it until now.
+
+- Each second's record keeps the byte when it isn't 0. Older files read as before.
+- iPhone: past nights' bytes are read once out of the raw logs into `oxygen-past.bin`
+  (OxygenLog.swift), which backups carry.
+- Nothing is shown or calculated from it. Before it is: at least 5 nights against WHOOP's export,
+  compared night by night, average miss of 1 point or less.

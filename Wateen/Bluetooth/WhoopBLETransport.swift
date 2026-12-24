@@ -483,6 +483,7 @@ final class WhoopBLETransport: NSObject, ObservableObject, BandTransport, @unche
         lastSync = .now
         UserDefaults.standard.set(lastSync, forKey: Keys.lastSync)
         sync = .done(records: records, at: .now)
+        if records > 0 { ConnectionLog.add("oxygen byte: \(offload.oxygenSamples) of \(records) seconds") }
         onNewData?()
         // The band clears an alarm once it fires, and alarms set before pairing
         // never reached it: re-arm after every sync.

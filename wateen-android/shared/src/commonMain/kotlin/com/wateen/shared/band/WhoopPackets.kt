@@ -125,6 +125,7 @@ object HistoryDecoder {
             skinTemp = if (temp in 5.0..45.0) temp else null,
             motion = MotionState.of((r.u8(81) shr 4) and 0x03),
             accel = if (accel.isFinite() && abs(accel) < 16) abs(accel) else null,
+            oxygen = r.u8(82).takeIf { it != 0 },
         )
     }
 }

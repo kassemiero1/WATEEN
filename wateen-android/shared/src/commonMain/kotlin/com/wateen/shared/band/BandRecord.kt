@@ -23,4 +23,9 @@ data class BandRecord(
     val motion: MotionState? = null,
     /** Gravity-removed acceleration (g). */
     val accel: Double? = null,
+    /**
+     * The band's byte 82, kept only when it isn't 0: possibly its own blood oxygen percentage (a short burst
+     * every 20 minutes asleep). Unproven, so it is stored to be compared with WHOOP and shown nowhere.
+     */
+    val oxygen: Int? = null,
 )

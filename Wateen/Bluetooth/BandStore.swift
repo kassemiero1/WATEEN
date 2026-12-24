@@ -4,6 +4,7 @@ import WateenCore
 /// Files under Application Support/band:
 ///   records-YYYYMMDD.bin  decoded per-second records (RecordCodec), append-only
 ///   raw-YYYYMMDD.bin      every received frame: u64 ms, u8 channel, u16 length, bytes
+///   oxygen-past.bin       possible blood oxygen bytes from before records kept them (OxygenLog), written once
 ///   nights.json           analysed nights, for baselines (the newest 200; older ones in nights-archive.json)
 ///   days.json             strain and recovery per day (the newest 400; older ones in days-archive.json)
 /// Hello replies and console text are never written raw (they carry the serial
@@ -127,6 +128,29 @@ final class BandStore: @unchecked Sendable {
         lock.lock(); defer { lock.unlock() }
         guard !rawBuffer.isEmpty else { return }
         if append(rawBuffer, to: url("raw", .now, in: realFolder)) { rawBuffer.removeAll() }
+    }
+
+    /// Once: the possible blood oxygen bytes of past nights, out of the raw logs and into a small
+    /// file that backups carry. The logs are only read. If one can't be, it tries again next time.
+    func keepPastOxygen() {
+        let target = realFolder.appendingPathComponent("oxygen-past.bin")
+        guard !FileManager.default.fileExists(atPath: target.path) else { return }
+        Task.detached(priority: .background) {
+            var found: [OxygenLog.Sample] = []
+            for file in self.files where file.lastPathComponent.hasPrefix("raw-") {
+                let read = autoreleasepool { () -> Bool in
+                    guard let data = try? Data(contentsOf: file, options: .mappedIfSafe) else { return false }
+                    found += OxygenLog.samples(inRawLog: data)
+                    return true
+                }
+                guard read else { return }
+            }
+            let data = OxygenLog.encode(found)
+            if (try? data.write(to: target, options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])) != nil {
+                let count = data.count / 6
+                DispatchQueue.main.async { ConnectionLog.add("oxygen byte: \(count) past seconds kept") }
+            }
+        }
     }
 
     /// Writes demo records straight into the demo folder.

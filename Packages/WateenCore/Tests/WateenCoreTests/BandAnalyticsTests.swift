@@ -18,13 +18,13 @@ func put(_ payload: inout [UInt8], at o: Int, _ bytes: [UInt8]) {
     for (i, b) in bytes.enumerated() { payload[o - 10 + i] = b }
 }
 
-func r18(unix: UInt32, hr: UInt8, rr: [UInt16] = [], tempCenti: UInt16 = 3350, motion: UInt8 = 2) -> [UInt8] {
+func r18(unix: UInt32, hr: UInt8, rr: [UInt16] = [], tempCenti: UInt16 = 3350, motion: UInt8 = 2, oxygen: UInt8 = 0) -> [UInt8] {
     var p = [UInt8](repeating: 0, count: 120)
     put(&p, at: 15, unix.littleEndianBytes)
     put(&p, at: 22, [hr, UInt8(rr.count)])
     for (i, v) in rr.enumerated() { put(&p, at: 24 + 2 * i, v.littleEndianBytes) }
     put(&p, at: 73, tempCenti.littleEndianBytes)
-    put(&p, at: 81, [motion << 4])
+    put(&p, at: 81, [motion << 4, oxygen])
     return testFrame(type: 47, seq: 18, payload: p)
 }
 
@@ -372,6 +372,29 @@ final class RecordCodecTests: XCTestCase {
         // Only the stretch asked for, both ends included.
         let many = RecordCodec.encode((0..<10).map { BandRecord(time: t.addingTimeInterval(Double($0)), bpm: 60 + $0) })
         XCTAssertEqual(RecordCodec.decode(many, from: 1_800_000_003, to: 1_800_000_005).map(\.bpm), [63, 64, 65])
+    }
+
+    /// The possible blood oxygen byte: kept when there is one, and a file without it still reads the same.
+    func testOxygenByteIsKept() {
+        var a = FrameAssembler()
+        let with = a.feed(r18(unix: 1_800_000_000, hr: 55, rr: [1100], oxygen: 96))[0]
+        let without = a.feed(r18(unix: 1_800_000_001, hr: 55))[0]
+        let records = [with, without].compactMap(HistoryDecoder.record)
+        XCTAssertEqual(records.map(\.oxygen), [96, nil])
+        XCTAssertEqual(RecordCodec.decode(RecordCodec.encode(records)), records.map { r in
+            var r = r; r.accel = r.accel.map { Double(Float($0)) }; return r
+        })
+        var plain = records[0]; plain.oxygen = nil
+        XCTAssertEqual(RecordCodec.encode([plain]).count + 1, RecordCodec.encode([records[0]]).count)
+        XCTAssertEqual(RecordCodec.decode(RecordCodec.encode([plain])).first?.oxygen, nil)
+
+        // Past nights, out of a raw log that also holds other frames and ends mid-entry.
+        let t = Date(timeIntervalSince1970: 1_800_000_100)
+        let log = RawLog.encode([RawLogEntry(time: t, channel: 0x37, bytes: [0x10, 60, 0, 4]), RawLogEntry(time: t, channel: 5, bytes: without.raw),
+                                 RawLogEntry(time: t, channel: 5, bytes: with.raw), RawLogEntry(time: t, channel: 5, bytes: with.raw)])
+        let found = OxygenLog.samples(inRawLog: log + log.prefix(40))
+        XCTAssertEqual(found, [OxygenLog.Sample](repeating: .init(unix: 1_800_000_000, motion: 2, value: 96), count: 2))
+        XCTAssertEqual([UInt8](OxygenLog.encode(found)), UInt32(1_800_000_000).littleEndianBytes + [2, 96])
     }
 
     /// Home opens on the last numbers: they come back as they were saved.

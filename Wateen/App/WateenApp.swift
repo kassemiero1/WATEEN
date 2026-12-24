@@ -119,6 +119,7 @@ struct RootView: View {
             BandInsights.shared.refresh()
             SigningExpiry.reschedule()
             SleepPlanner.syncReminder()
+            BandStore.shared.keepPastOxygen()
             #if DEBUG
             // Responsiveness test: -wateen.ui.route <page> acts like a notification tap;
             // -wateen.ui.flood 1 sends "new band data" 50 times a second for a minute,

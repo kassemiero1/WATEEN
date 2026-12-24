@@ -30,6 +30,8 @@ object RecordCodec {
             b.write((t and 0xFFFF).le16())
             b.write(r.motion?.raw ?: 0xFF)
             b.write((r.accel?.toFloat() ?: Float.NaN).toRawBits().toLong().and(0xFFFFFFFFL).le32())
+            // Only when there is one: older files and most seconds end before it.
+            r.oxygen?.let { b.write(it.coerceIn(0, 255)) }
             val bytes = b.toByteArray()
             out.write(bytes.size)
             out.write(bytes)
@@ -54,7 +56,8 @@ object RecordCodec {
             val activity = d.u8(o); o += 1
             val temp = d.u16(o).toShort().toInt(); o += 2
             val motion = d.u8(o); o += 1
-            val accel = Float.fromBits(d.u32(o).toInt())
+            val accel = Float.fromBits(d.u32(o).toInt()); o += 4
+            val oxygen = if (o < r + n) d.u8(o) else 0
             val bpm = d.u8(r + 4)
             out += BandRecord(
                 time = Moment(time), bpm = if (bpm == 0) null else bpm,
@@ -64,6 +67,7 @@ object RecordCodec {
                 skinTemp = if (temp == Short.MIN_VALUE.toInt()) null else temp / 100.0,
                 motion = if (motion == 0xFF) null else MotionState.of(motion),
                 accel = if (accel.isNaN()) null else accel.toDouble(),
+                oxygen = if (oxygen == 0) null else oxygen,
             )
         }
         return out
