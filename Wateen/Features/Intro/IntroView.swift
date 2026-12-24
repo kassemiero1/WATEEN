@@ -201,8 +201,8 @@ private struct LiveScene: View {
     }
 
     var body: some View {
-        TimelineView(.animation(paused: still || !running)) { line in
-            let t = still ? 2.6 : began.map { max(0, line.date.timeIntervalSince($0)) } ?? 0
+        Moving(paused: still || !running) { now in
+            let t = still ? 2.6 : began.map { max(0, now.timeIntervalSince($0)) } ?? 0
             Canvas { c, size in
                 IntroScenes.draw(id, Pen(c, size), t, still ? 1 : min(1, t / 1.1), colors.0, colors.1)
             }

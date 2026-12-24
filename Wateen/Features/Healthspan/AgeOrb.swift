@@ -219,9 +219,9 @@ struct AgeOrb: View {
 
     var body: some View {
         let uneven = 0.008 + 0.085 * pow(min(1, max(0, (pace + 1) / 4)), 1.6)
-        TimelineView(.animation(minimumInterval: size > 150 ? nil : 1 / 30, paused: still || !inSight || !tabVisible || scenePhase == .background)) { line in
+        Moving(fps: size > 150 ? nil : 30, paused: still || !inSight || !tabVisible || scenePhase == .background) { now in
             Canvas { c, sz in
-                field.draw(&c, sz, now: line.date.timeIntervalSinceReferenceDate, look: look, wobble: uneven, still: still)
+                field.draw(&c, sz, now: now.timeIntervalSinceReferenceDate, look: look, wobble: uneven, still: still)
             }
         }
         .frame(width: size, height: size)

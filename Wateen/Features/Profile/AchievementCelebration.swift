@@ -226,8 +226,8 @@ private struct Confetti: View {
     }()
 
     var body: some View {
-        TimelineView(.animation(paused: start == .distantPast)) { time in
-            let t = time.date.timeIntervalSince(start)
+        Moving(paused: start == .distantPast) { now in
+            let t = now.timeIntervalSince(start)
             Canvas { ctx, size in
                 guard t > 0, t < Self.life else { return }
                 let drag = (1 - exp(-1.4 * t)) / 1.4

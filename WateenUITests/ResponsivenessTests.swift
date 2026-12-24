@@ -94,4 +94,37 @@ final class ResponsivenessTests: XCTestCase {
         XCTAssertTrue(stuck.isEmpty, "A swipe didn't scroll Home: \(stuck)")
         XCTAssertTrue(tab(app, "Today").isHittable, "The swipe opened a page instead of scrolling")
     }
+
+    /// 24 Dec 2026: an introduction's first picture stood still until it was touched. A plain first
+    /// start, as on a phone: Home's introduction slides up by itself and must move with no touch.
+    func testIntroductionMovesWithoutATouch() throws {
+        let app = XCUIApplication()
+        app.launchArguments = ["-onboarding.done", "YES", "-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
+        app.launch()
+        let springboard = XCUIApplication(bundleIdentifier: "com.apple.springboard")
+        let skip = app.buttons["Skip"]
+        for _ in 0..<30 where !skip.exists {
+            // Bluetooth or notification questions of the iPhone itself.
+            for answer in ["Allow", "OK"] where springboard.buttons[answer].exists { springboard.buttons[answer].tap() }
+            _ = skip.waitForExistence(timeout: 2)
+        }
+        XCTAssertTrue(skip.exists, "Home's introduction never opened")
+        // The picture only, without the clock at the top.
+        func picture() throws -> Data {
+            let whole = try XCTUnwrap(app.screenshot().image.cgImage)
+            let w = whole.width, h = whole.height
+            let part = try XCTUnwrap(whole.cropping(to: CGRect(x: 0, y: h / 6, width: w, height: h / 2)))
+            return try XCTUnwrap(UIImage(cgImage: part).pngData())
+        }
+        var different = 0
+        var last = try picture()
+        for _ in 0..<5 {
+            Thread.sleep(forTimeInterval: 0.3)
+            let next = try picture()
+            if next != last { different += 1 }
+            last = next
+        }
+        print("took introduction: \(different) of 5 pictures differ from the one before")
+        XCTAssertGreaterThanOrEqual(different, 4, "The introduction stands still until it is touched")
+    }
 }
