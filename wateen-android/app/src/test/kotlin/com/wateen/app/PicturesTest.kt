@@ -255,6 +255,9 @@ class PicturesTest(private val arabic: Boolean, private val dark: Boolean) {
 
     private val vitals get() = VitalsReading.of(Samples.today, Samples.evening, Samples.cal)
     @Test @Config(qualifiers = "w402dp-h1300dp-320dpi") fun vitalsPage() = inner("vitals") { VitalsPage(vitals, 72, List(60) { 70 + 6 * kotlin.math.sin(it / 5.0) }) {} }
+    @Test @Config(qualifiers = "w402dp-h874dp-320dpi") fun vitalsNear() = inner("vitals-near") { VitalsPage(VitalsReading(listOf(
+        Vital(Vital.Kind.BREATHING, 15.3, 14.6, 15.2, 13.9, 15.9, 14.4, 15.4), Vital(Vital.Kind.RESTING_HR, 55.0, 52.0, 56.0, 46.0, 62.0, 50.0, 58.0),
+        Vital(Vital.Kind.HRV, 60.0, 61.0, 72.0, 44.0, 88.0, 55.0, 77.0), Vital(Vital.Kind.SKIN_TEMP, 0.4, -0.3, 0.3, -0.9, 0.9, -0.5, 0.5)), 7, Samples.zones, 98.0 to Samples.evening), 81, listOf(80.0, 83.0, 81.0)) {} }
     @Test @Config(qualifiers = "w402dp-h1300dp-320dpi") fun vitalsNew() = inner("vitals-new") { VitalsPage(VitalsReading(Vital.Kind.entries.map { Vital.of(it, emptyList(), Samples.evening, Samples.cal) }, 2, Samples.zones), null) {} }
     @Test @Config(qualifiers = "w402dp-h2100dp-320dpi") fun calibrationPage() = inner("calibration") { CalibrationPage(9) }
 

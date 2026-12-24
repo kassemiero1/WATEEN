@@ -324,3 +324,17 @@ about 39 minutes.
   still being recorded can't move the alarm. An early night still going doesn't count as a nap.
 - With no sleep from the band in the last 30 hours, the fixed need is used as before.
 - Same rules on both phones: TonightNeed.swift and TonightNeed.kt, with the same tests.
+
+## 24 Dec 2026: Health Monitor says "near" as WHOOP does
+
+Asked for by Mazen, with both apps' Health Monitor side by side. WHOOP keeps a green tick on a
+reading just outside the range and calls it "near"; Wateen warned at once.
+
+- The range is the middle half of the last 30 nights, for every vital. The 0.15 °C added to each
+  side of skin temperature's range is gone: WHOOP's own nights give WHOOP's range without it.
+- Outside the range but within one standard deviation of the average is "near", and not a warning.
+- Beyond that: high / low as before, and "very elevated" past two.
+
+Nothing was fitted. Checked on his WHOOP export and band nights: it agrees with every WHOOP label
+there is, on 13, 14, 19, 21 and 24 Dec. Over 11 nights the band's warnings go from 11 to 9. Few labels,
+so thin evidence. The readings themselves are unchanged.

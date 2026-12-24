@@ -205,7 +205,7 @@ struct HealthView: View {
     /// Green unless last night sat on the worse side of your range, as WHOOP's chips.
     static func dot(_ v: Vital) -> Color {
         switch v.status {
-        case .inRange: Palette.recoveryHigh
+        case .inRange, .near: Palette.recoveryHigh
         case .above, .below: v.concern ? Palette.caution : Palette.recoveryHigh
         case .calibrating, .none: Palette.textSecondary
         }
@@ -213,6 +213,7 @@ struct HealthView: View {
     static func word(_ s: Vital.Status) -> String {
         switch s {
         case .inRange: "Within range"
+        case .near: "Near your range"
         case .above: "Above your range"
         case .below: "Below your range"
         case .calibrating: "Calibrating"

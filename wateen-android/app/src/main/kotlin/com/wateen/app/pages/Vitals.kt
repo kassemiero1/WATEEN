@@ -52,7 +52,7 @@ private class Tile(val name: String, val icon: Icon, val number: String?, val un
 
     private fun ltr(s: String) = "\u2066$s\u2069"
     private fun num(v: Double?) = v?.let { vital!!.kind.number(it) }.orEmpty()
-    val range get() = if (vital?.low == null || vital.high == null) "" else ltr(num(vital.low) + " - " + num(vital.high))
+    val range @Composable get() = if (vital?.low == null || vital.high == null) "" else ltr(num(vital.low) + (if (vital.kind == Vital.Kind.SKIN_TEMP && !isArabic) " to " else " - ") + num(vital.high))
     @Composable fun chip(): String {
         val v = vital
         if (v == null) {
@@ -62,6 +62,8 @@ private class Tile(val name: String, val icon: Icon, val number: String?, val un
         }
         return when (v.status) {
             Vital.Status.IN_RANGE -> tr("within %@", range)
+            // Skin temperature names the whole range, as WHOOP does.
+            Vital.Status.NEAR -> tr("near %@", if (v.kind == Vital.Kind.SKIN_TEMP) range else ltr(num(v.nearestEdge)))
             Vital.Status.ABOVE -> if (v.severe) tr("very elevated > %@", ltr(num(v.wideHigh))) else tr("high > %@", ltr(num(v.high)))
             Vital.Status.BELOW -> if (v.severe) tr("very low < %@", ltr(num(v.wideLow))) else tr("low < %@", ltr(num(v.low)))
             else -> tr("Calibrating range")
@@ -91,14 +93,14 @@ fun VitalsPage(r: VitalsReading, bpm: Int?, start: List<Double> = emptyList(), r
     InnerPage("Health monitor", side = 0.dp) {
         HeartRate(bpm, r.zones, beats)
         if (r.nights < 7 && r.vitals.any { it.low == null }) Learning(r.nights)
-        Column(Modifier.padding(horizontal = 16.dp).padding(top = 24.dp)) {
+        Column(Modifier.padding(horizontal = 16.dp).padding(top = 10.dp)) {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 for (row in all.indices.chunked(2)) Row(Modifier.height(IntrinsicSize.Max), Arrangement.spacedBy(12.dp)) {
                     for (i in row) MonitorTile(all[i], Modifier.weight(1f).fillMaxHeight()) { open = i }
                     if (row.size == 1) Spacer(Modifier.weight(1f))
                 }
             }
-            Row(Modifier.padding(top = 24.dp).fillMaxWidth().height(54.dp).tap(onClick = report).card().padding(horizontal = 16.dp), Arrangement.spacedBy(14.dp), Alignment.CenterVertically) { Glyph(Icon.SHARE, 20.dp, Palette.text2, 1.7.dp); Caps(tr("Share your health report"), 12.0) }
+            Row(Modifier.padding(top = 39.dp).fillMaxWidth().height(54.dp).tap(onClick = report).card().padding(horizontal = 16.dp), Arrangement.spacedBy(14.dp), Alignment.CenterVertically) { Glyph(Icon.SHARE, 20.dp, Palette.text3, 1.7.dp); Caps(tr("Share your health report"), 12.8) }
             W(tr("Printable one-page report of your last 30 days, for your doctor, coach or anyone you choose."), 15.0, color = Palette.text2, modifier = Modifier.padding(top = 14.dp))
             val off = r.vitals.count { it.unusual }
             if (off >= 2) Box(Modifier.padding(top = 24.dp)) { NoticedCard("Worth a look") { Claimed(Claim.PATTERN, tr("%lld of your vitals are outside your usual range. When several move together it can mean your body is fighting something: rest and drink more today.", off)) } }
@@ -117,8 +119,8 @@ private fun HeartRate(bpm: Int?, zones: HeartZones, beats: List<Double>) {
     Box(Modifier.fillMaxWidth().drawWithContent {
         val canvas = drawContext.canvas
         canvas.saveLayer(Rect(Offset.Zero, size), Paint())
-        var x = 0f; while (x <= size.width) { drawLine(ink.copy(alpha = 0.05f), Offset(x, 0f), Offset(x, size.height), 1.dp.toPx()); x += 20.dp.toPx() }
-        var y = 0f; while (y <= size.height) { drawLine(ink.copy(alpha = 0.05f), Offset(0f, y), Offset(size.width, y), 1.dp.toPx()); y += 20.dp.toPx() }
+        var x = 0f; while (x <= size.width) { drawLine(ink.copy(alpha = 0.05f), Offset(x, 0f), Offset(x, size.height), 1.dp.toPx()); x += 14.6.dp.toPx() }
+        var y = 0f; while (y <= size.height) { drawLine(ink.copy(alpha = 0.05f), Offset(0f, y), Offset(size.width, y), 1.dp.toPx()); y += 14.6.dp.toPx() }
         drawRect(Brush.verticalGradient(listOf(Color.Transparent, Color.Black, Color.Black, Color.Transparent)), blendMode = BlendMode.DstIn)
         canvas.restore()
         drawContent()
@@ -128,7 +130,7 @@ private fun HeartRate(bpm: Int?, zones: HeartZones, beats: List<Double>) {
             Caps(tr("Heart rate"), 12.5)
             Glyph(Icon.HEART, 21.dp, always(0x3D8FE0), modifier = Modifier.padding(top = 8.dp))
             W(bpm?.toString() ?: "—", 34.0, FontWeight.Bold, if (bpm == null) Palette.text3 else Palette.text, Modifier.padding(top = 2.dp), Face.NUMBER, lines = 1)
-            Caps(tr("bpm"), 11.0)
+            Caps(tr("bpm"), 10.5, Palette.text2)
             W(tr("Zone %lld", zone?.let { it + 1 } ?: 0), 15.0, color = Palette.text2, modifier = Modifier.padding(top = 8.dp))
             Row(Modifier.padding(top = 7.dp), Arrangement.spacedBy(2.dp)) { for (i in 0..4) Box(Modifier.size(20.dp, 2.dp).background(if (zone != null && i <= zone) zoneTints[i] else Palette.track.now, CircleShape)) }
         }
@@ -138,21 +140,22 @@ private fun HeartRate(bpm: Int?, zones: HeartZones, beats: List<Double>) {
 /** Beats received while the page is open, the newest at the right. */
 @Composable
 private fun LiveLine(beats: List<Double>, modifier: Modifier) {
-    val rtl = isArabic
     val grey = Palette.text2.now
     val per = tr("bpm")
     Box(modifier.drawWithContent {
         val canvas = drawContext.canvas
         canvas.saveLayer(Rect(Offset(0f, -60.dp.toPx()), Offset(size.width, size.height)), Paint())
         drawContent()
-        val fade = arrayOf(0f to Color.Transparent, 0.32f to Color.Black, 1f to Color.Black)
-        drawRect(if (rtl) Brush.horizontalGradient(*fade.map { 1 - it.first to it.second }.reversed().toTypedArray()) else Brush.horizontalGradient(*fade), Offset(0f, -60.dp.toPx()), androidx.compose.ui.geometry.Size(size.width, size.height + 60.dp.toPx()), blendMode = BlendMode.DstIn)
+        val fade = arrayOf(0f to Color.Transparent, 0.22f to Color.Black, 1f to Color.Black)
+        drawRect(Brush.horizontalGradient(*fade), Offset(0f, -60.dp.toPx()), androidx.compose.ui.geometry.Size(size.width, size.height + 60.dp.toPx()), blendMode = BlendMode.DstIn)
         canvas.restore()
     }) {
         LeftToRight {
             BoxWithConstraints(Modifier.fillMaxSize()) {
                 val w = maxWidth - 10.dp; val h = maxHeight
-                val low = (beats.minOrNull() ?: 60.0) - 10; val high = (beats.maxOrNull() ?: 100.0) + 10
+                // At least 60 bpm tall, centred on the beats: a beat or two of change stays a near-flat line.
+                val least = beats.minOrNull() ?: 60.0; val most = beats.maxOrNull() ?: 100.0
+                val half = maxOf(30.0, (most - least) / 2 + 10); val low = (least + most) / 2 - half; val high = (least + most) / 2 + half
                 val dots: List<Pair<Dp, Dp>> = beats.mapIndexed { i, v -> (if (beats.size == 1) w else w * (i / (beats.size - 1f))) to h * (1 - (v - low) / maxOf(1.0, high - low)).toFloat() }
                 Canvas(Modifier.matchParentSize()) {
                     drawLine(grey, Offset(w.toPx(), 0f), Offset(w.toPx(), size.height), 1.dp.toPx(), pathEffect = dashes(3.dp.toPx(), 4.dp.toPx()))
@@ -162,7 +165,7 @@ private fun LiveLine(beats: List<Double>, modifier: Modifier) {
                         drawPath(Path().apply { addPath(line); lineTo(at.last().x, size.height); lineTo(at[0].x, size.height); close() }, Brush.verticalGradient(listOf(lineBlue.copy(alpha = 0.35f), lineBlue.copy(alpha = 0f)), at.minOf { it.y }, size.height))
                         drawPath(line, lineBlue, style = Stroke(2.5.dp.toPx(), join = StrokeJoin.Round))
                     }
-                    at.lastOrNull()?.let { drawCircle(Color.White, 6.dp.toPx(), it) }
+                    at.lastOrNull()?.let { drawCircle(Color.Black.copy(alpha = 0.35f), 7.5.dp.toPx(), it); drawCircle(Color.White, 4.dp.toPx(), it) }
                 }
                 Scrub(dots, h, color = { lineBlue }, ticks = false) { i -> Reading("${beats[i].roundedInt()} $per", null) }
             }
@@ -177,13 +180,13 @@ private fun Learning(nights: Int) = Column(Modifier.padding(horizontal = 16.dp).
 }
 
 @Composable
-private fun MonitorTile(t: Tile, modifier: Modifier, tap: () -> Unit) = Column(modifier.heightIn(min = 127.dp).tap(tr(t.name), onClick = tap).card(16.dp).padding(start = 12.dp, end = 12.dp, top = 16.dp, bottom = 12.dp)) {
-    Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) { Box(Modifier.size(24.dp, 20.dp), Alignment.CenterStart) { Glyph(t.icon, 18.dp, Palette.text2, 1.4.dp) }; Caps(tr(t.name), 10.3, modifier = Modifier.weight(1f)) }
-    Spacer(Modifier.heightIn(min = 10.dp).weight(1f))
+private fun MonitorTile(t: Tile, modifier: Modifier, tap: () -> Unit) = Column(modifier.heightIn(min = 125.dp).tap(tr(t.name), onClick = tap).card(16.dp).padding(10.dp)) {
+    Row(Modifier.heightIn(min = 20.dp), Arrangement.spacedBy(6.dp), Alignment.CenterVertically) { Box(Modifier.size(21.dp, 20.dp), Alignment.CenterStart) { Glyph(t.icon, 18.dp, Palette.text2, 1.4.dp) }; Caps(tr(t.name).replace("(from ", "(from\u00A0"), 9.7, Palette.text2, Modifier.weight(1f)) }
+    Spacer(Modifier.heightIn(min = 8.dp).weight(1f))
     NumberAndUnit(t.unit.takeIf { t.number != null }) {
         Row(Modifier.fillMaxWidth(), if (isArabic && !(t.number != null && arabicUnit(t.unit))) Arrangement.spacedBy(4.dp, Alignment.End) else Arrangement.spacedBy(4.dp)) {
             W(t.number ?: "--", 34.0, FontWeight.Bold, modifier = Modifier.alignByBaseline(), face = Face.NUMBER, lines = 1)
-            if (t.number != null) W(t.unit, 15.0, modifier = Modifier.alignByBaseline(), lines = 1)
+            if (t.number != null) if (t.unit == "%") W(t.unit, 20.0, FontWeight.SemiBold, modifier = Modifier.alignByBaseline(), face = Face.NUMBER, lines = 1) else W(t.unit, 15.0, modifier = Modifier.alignByBaseline(), lines = 1)
             if (t.number != null) t.oxygen?.let { W(dayMonth(it.second, isArabic), 11.0, color = Palette.text3, modifier = Modifier.padding(start = 4.dp).alignByBaseline(), lines = 1) }
         }
     }
@@ -222,6 +225,7 @@ private fun VitalCard(t: Tile, close: () -> Unit, trend: (TrendMetric) -> Unit) 
             val told = if (v == null) t.oxygen?.let { tr("From your Whoop export, %@. Most people sit at 95%% to 100%%.", dayMonthYear(it.second, isArabic)) }
             else when (v.status) {
                 Vital.Status.IN_RANGE -> tr("Last night was within your usual range (%@).", t.range)
+                Vital.Status.NEAR -> tr("Last night was just outside your usual range (%@).", t.range)
                 Vital.Status.ABOVE -> tr("Last night was above your usual range (%@).", t.range)
                 Vital.Status.BELOW -> tr("Last night was below your usual range (%@).", t.range)
                 else -> tr("Your range is learned after 7 nights with the band in the last 30 days. Then each morning shows whether last night was below, within or above it.")

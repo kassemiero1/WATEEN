@@ -23855,6 +23855,26 @@
         }
       }
     },
+    "Last night was just outside your usual range (%@).": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ليلة أمس كانت خارج نطاقك المعتاد بقليل (%@)."
+          }
+        }
+      }
+    },
+    "Near your range": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "قريب من نطاقك"
+          }
+        }
+      }
+    },
     "Last night was above your usual range (%@).": {
       "localizations": {
         "ar": {

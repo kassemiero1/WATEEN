@@ -127,4 +127,15 @@ class TodayTest {
         assertEquals(Vital.Status.CALIBRATING, Vital.of(Vital.Kind.HRV, nights.take(6), at(5, 9.0), cal).status)
         assertEquals(Vital.Status.NONE, Vital.of(Vital.Kind.HRV, nights, at(12, 9.0), cal).status, "an old night isn't last night's")
     }
+
+    @Test fun aReadingJustOutsideItsRangeIsNearAndNotFlagged() {
+        fun vital(last: Double, kind: Vital.Kind = Vital.Kind.RESTING_HR) = Vital.of(kind, (listOf(50.0, 54.0, 55.0, 55.0, 56.0, 56.0, 57.0, 57.0, 58.0, 62.0) + last).mapIndexed { d, v ->
+            SleepNight(at(d, -1.0), at(d, 7.0), emptyList(), 460.0, 0.95, 5.0, 1, emptyMap(), v, v, 34.0, respiratoryRate = 15.0) }, at(10, 9.0), cal)
+        assertEquals(Vital.Status.IN_RANGE, vital(56.0).status)
+        for (v in listOf(vital(59.0), vital(54.0), vital(54.0, Vital.Kind.HRV))) { assertEquals(Vital.Status.NEAR, v.status); assertNull(v.flag) }
+        assertEquals(58.0, vital(59.0).nearestEdge!!, 0.6)
+        assertEquals("High", vital(61.0).flag)
+        assertEquals("Low", vital(52.0, Vital.Kind.HRV).flag)
+        assertEquals("Very elevated", vital(70.0).flag)
+    }
 }

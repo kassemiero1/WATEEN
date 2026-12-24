@@ -10,19 +10,25 @@ import kotlinx.serialization.Serializable
 /** One night-time reading against your own range (7 nights needed). Port of Vital in VitalsView.swift. */
 data class Vital(
     val kind: Kind, val latest: Double?, val low: Double?, val high: Double?, val wideLow: Double? = null, val wideHigh: Double? = null,
+    /** Your average ± 1 SD: outside the range but inside this, WHOOP says "near" with a green tick. */
+    val nearLow: Double? = null, val nearHigh: Double? = null,
 ) {
     enum class Kind(val title: String) {
         BREATHING("Respiratory Rate"), RESTING_HR("Resting Heart Rate"), HRV("Heart Rate Variability"), SKIN_TEMP("Skin Temperature")
     }
-    enum class Status { IN_RANGE, ABOVE, BELOW, CALIBRATING, NONE }
+    enum class Status { IN_RANGE, NEAR, ABOVE, BELOW, CALIBRATING, NONE }
 
     /** Compared as shown, so a reading never sits on the range's edge and is still called outside it. */
     private fun shown(x: Double) = if (kind == Kind.BREATHING || kind == Kind.SKIN_TEMP) (x * 10).rounded() / 10 else x.rounded()
     val status: Status get() {
         val v = shown(latest ?: return Status.NONE)
         if (low == null || high == null) return Status.CALIBRATING
-        return if (v > shown(high)) Status.ABOVE else if (v < shown(low)) Status.BELOW else Status.IN_RANGE
+        if (v > shown(high)) return if (nearHigh != null && v <= shown(nearHigh)) Status.NEAR else Status.ABOVE
+        if (v < shown(low)) return if (nearLow != null && v >= shown(nearLow)) Status.NEAR else Status.BELOW
+        return Status.IN_RANGE
     }
+    /** The end of the range last night is closest to. */
+    val nearestEdge: Double? get() = if (latest == null || low == null || high == null) null else if (latest > high) high else low
     private val worseIsHigh get() = kind != Kind.HRV
     /** Outside the range on the worse side. */
     val concern: Boolean get() = status == if (worseIsHigh) Status.ABOVE else Status.BELOW
@@ -36,8 +42,6 @@ data class Vital(
     }
 
     companion object {
-        private const val SKIN_TEMP_MARGIN = 0.15
-
         fun of(kind: Kind, nights: List<SleepNight>, now: Moment, cal: Cal): Vital {
             val from = cal.startOfDay(now, -29)
             val measured = nights.filter { !it.isImported && !it.lowQuality }
@@ -57,9 +61,7 @@ data class Vital(
             val mean = Stats.mean(values)!!; val sd = Stats.sd(values)!!
             val low = Stats.percentile(values, 25.0)!!; val high = Stats.percentile(values, 75.0)!!
             val spread = maxOf(2 * sd, when (kind) { Kind.SKIN_TEMP -> 0.3; Kind.BREATHING -> 0.8; else -> 0.0 })
-            val margin = if (kind == Kind.SKIN_TEMP) SKIN_TEMP_MARGIN else 0.0
-            val top = if (kind == Kind.SKIN_TEMP) maxOf(high + margin, mean + sd) else high + margin
-            return Vital(kind, latest, low - margin, top, mean - spread, mean + spread)
+            return Vital(kind, latest, low, high, mean - spread, mean + spread, mean - sd, mean + sd)
         }
     }
 }

@@ -117,7 +117,7 @@ private fun LabsCard(tap: () -> Unit) = Row(Modifier.fillMaxWidth().tap(onClick 
     Column(horizontalAlignment = Alignment.CenterHorizontally) { Glyph(Icon.FORWARD, 14.dp, Palette.text2, 1.9.dp); Glyph(Icon.TUBES, 50.dp, always(0x5DE0A0), modifier = Modifier.padding(top = 14.dp)) }
 }
 
-private val statusWords = mapOf(Vital.Status.IN_RANGE to "Within range", Vital.Status.ABOVE to "Above your range", Vital.Status.BELOW to "Below your range", Vital.Status.CALIBRATING to "Calibrating", Vital.Status.NONE to "No reading yet")
+private val statusWords = mapOf(Vital.Status.IN_RANGE to "Within range", Vital.Status.NEAR to "Near your range", Vital.Status.ABOVE to "Above your range", Vital.Status.BELOW to "Below your range", Vital.Status.CALIBRATING to "Calibrating", Vital.Status.NONE to "No reading yet")
 
 /** Each reading with a status square: green unless last night sat on the worse side of your range. */
 @Composable
@@ -133,7 +133,7 @@ private fun MonitorCard(vitals: List<Vital>, t: Today?, left: Int, tap: () -> Un
                 Glyph(icon, 27.dp, Palette.text2, 1.3.dp)
                 Caps(label, 12.5, lines = 1, shrinkTo = 0.7)
                 Box(Modifier.size(26.dp).background(Tone(0xE2E5E8, 0x45494D).now, RoundedCornerShape(6.dp)), Alignment.Center) {
-                    val tone = when (v.status) { Vital.Status.IN_RANGE -> Palette.recoveryHigh; Vital.Status.ABOVE, Vital.Status.BELOW -> if (v.concern) Palette.caution else Palette.recoveryHigh; else -> Palette.text2 }
+                    val tone = when (v.status) { Vital.Status.IN_RANGE, Vital.Status.NEAR -> Palette.recoveryHigh; Vital.Status.ABOVE, Vital.Status.BELOW -> if (v.concern) Palette.caution else Palette.recoveryHigh; else -> Palette.text2 }
                     Box(Modifier.size(9.dp).background(tone.now, CircleShape))
                 }
             }
