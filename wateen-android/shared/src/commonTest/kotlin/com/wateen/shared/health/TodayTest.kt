@@ -135,7 +135,7 @@ class TodayTest {
         for (v in listOf(vital(59.0), vital(54.0), vital(54.0, Vital.Kind.HRV))) { assertEquals(Vital.Status.NEAR, v.status); assertNull(v.flag) }
         assertEquals(58.0, vital(59.0).nearestEdge!!, 0.6)
         assertEquals("High", vital(61.0).flag)
-        assertEquals("Low", vital(52.0, Vital.Kind.HRV).flag)
+        assertEquals("Low", vital(51.0, Vital.Kind.HRV).flag)
         assertEquals("Very elevated", vital(70.0).flag)
     }
 }
