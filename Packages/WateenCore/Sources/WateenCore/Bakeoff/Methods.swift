@@ -159,7 +159,7 @@ enum BK {
         return SleepNight(inBed: first.start, outOfBed: last.start.addingTimeInterval(Epoch.length), stages: stages,
                           asleepMinutes: asleep, efficiency: asleep * 2 / Double(max(1, stages.count)),
                           latencyMinutes: Double(onset) / 2, wakeups: wakeups, minutes: mins, rmssd: HRV.rmssd(rr),
-                          restingHR: SleepAnalyzer.restingHR(night: e, stages: stages) ?? lowest, skinTemp: Stats.mean(e.compactMap(\.skinTemp)),
+                          restingHR: SleepAnalyzer.restingHR(night: e, stages: stages) ?? lowest, skinTemp: SleepAnalyzer.skinTemp(e),
                           liveOnly: liveOnly ? true : nil, coverage: min(1, covered), hrvCoverage: nil)
     }
 }
@@ -588,7 +588,7 @@ public enum TempMethods {
     public typealias Fn = @Sendable (_ night: SleepNight, _ epochs: [Epoch]) -> Double?
 
     public static let core: [(MethodInfo, Fn)] = [
-        (MethodInfo(id: "temp.wateen.1", name: "Whole night", version: "1", note: "Mean skin temperature over the sleep window."),
+        (MethodInfo(id: "temp.wateen.1", name: "Whole night", version: "2", note: "Middle skin temperature over the sleep window, as WHOOP."),
          { n, _ in n.skinTemp }),
         (MethodInfo(id: "temp.settled.1", name: "Settled sleep", version: "1",
                     note: "Mean over sleep only, skipping the first hour while the band warms up."),

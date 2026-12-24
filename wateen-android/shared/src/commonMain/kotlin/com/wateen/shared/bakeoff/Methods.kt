@@ -120,7 +120,7 @@ internal object BK {
             efficiency = asleep.toDouble() / maxOf(1, stages.size), latencyMinutes = onset / 2.0, wakeups = wakeups,
             minutes = SleepStage.entries.associateWith { s -> stages.count { it == s } / 2.0 },
             rmssd = HRV.rmssd(e.indices.filter { stages[it] == SleepStage.LIGHT || stages[it] == SleepStage.DEEP }.flatMap { e[it].rr }),
-            restingHR = SleepAnalyzer.restingHR(e, stages) ?: lowest, skinTemp = Stats.mean(e.mapNotNull { it.skinTemp }),
+            restingHR = SleepAnalyzer.restingHR(e, stages) ?: lowest, skinTemp = SleepAnalyzer.skinTemp(e),
             liveOnly = if (e.none { it.motion != null || it.movement != null }) true else null, coverage = minOf(1.0, covered),
         )
     }
@@ -422,7 +422,7 @@ object RespMethods {
 
 object TempMethods {
     val core: List<Method<NightFn>> = listOf(
-        Method("temp.wateen.1", "Whole night", "1", "Mean skin temperature over the sleep window.") { it.night.skinTemp },
+        Method("temp.wateen.1", "Whole night", "2", "Middle skin temperature over the sleep window, as WHOOP.") { it.night.skinTemp },
         Method("temp.settled.1", "Settled sleep", "1", "Mean over sleep only, skipping the first hour while the band warms up.") { s -> Stats.mean(temps(s) { e, st -> st != SleepStage.AWAKE && e.start > s.night.inBed + 3600.0 }) },
     )
     val all: List<Method<NightFn>> by lazy { core + tempSweep() }

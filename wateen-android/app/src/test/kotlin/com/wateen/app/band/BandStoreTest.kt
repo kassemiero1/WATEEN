@@ -74,4 +74,19 @@ class BandStoreTest {
         val s = store(); s.save(seconds(0..9)); s.eraseAll()
         assertTrue(read(s).isEmpty()); assertTrue(s.save(seconds(0..4))); assertEquals(5, read(store()).size)
     }
+
+    @Test fun aNightSavedWithTheAverageGetsTheMiddleSkinTemperatureOnce() {
+        val s = store(); val cal = com.wateen.shared.time.Cal()
+        val bed = cal.startOfDay(start) + 3600.0; val hours = 5 * 3600
+        fun night(from: Moment, source: String? = null) = com.wateen.shared.health.SleepNight(from, from + hours.toDouble(), emptyList(), 300.0, 1.0, 0.0, 0, emptyMap(), 50.0, 55.0, 33.0, source)
+        s.save((0 until hours step 10).map { BandRecord(bed + it.toDouble(), 55, skinTemp = if (it % 1200 < 300) 30.0 else 34.0) })
+        // One with its records, one whose records are gone, one from WHOOP.
+        val gone = night(cal.startOfDay(start, -3) + 3600.0); val whoop = night(cal.startOfDay(start, -5) + 3600.0, "whoop")
+        listOf(whoop, gone, night(bed)).forEach { s.save(it, cal) }
+        s.updateSkinTemps()
+        val want = listOf(whoop, gone, night(bed).copy(skinTemp = 34.0, skinTempMean = 33.0))
+        assertEquals(want, s.nights())
+        s.updateSkinTemps(); store().updateSkinTemps()
+        assertEquals(want, store().nights())
+    }
 }

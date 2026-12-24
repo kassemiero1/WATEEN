@@ -17025,12 +17025,12 @@
         }
       }
     },
-    "Wateen compares last night's average with your recent nights and shows the difference in degrees.": {
+    "Wateen compares the middle value of last night with your recent nights and shows the difference in degrees.": {
       "localizations": {
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "يقارن وتين متوسط ليلة أمس بلياليك الأخيرة ويعرض الفرق بالدرجات."
+            "value": "يقارن وتين القيمة الوسطى لليلة أمس بلياليك الأخيرة ويعرض الفرق بالدرجات."
           }
         }
       }

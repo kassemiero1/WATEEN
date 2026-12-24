@@ -27,6 +27,7 @@ data class SleepNight(
     val minutes: Map<SleepStage, Double>,
     val rmssd: Double?,
     val restingHR: Double?,
+    /** The middle value of the night (see [SleepAnalyzer.skinTemp]). */
     val skinTemp: Double?,
     /** null when Wateen measured it, "whoop" from an export. */
     val source: String? = null,
@@ -35,6 +36,8 @@ data class SleepNight(
     val hrvCoverage: Double? = null,
     val respiratoryRate: Double? = null,
     val effortHR: Double? = null,
+    /** The night's average, which [skinTemp] was before: kept, and the mark that it is now the middle value. */
+    val skinTempMean: Double? = null,
 ) {
     val fellAsleep: Moment get() = inBed + latencyMinutes * 60
     val isImported: Boolean get() = source != null
@@ -173,11 +176,25 @@ object SleepAnalyzer {
             inBed = inBed, outOfBed = outOfBed, stages = shown, asleepMinutes = asleep / EPOCHS_PER_MINUTE,
             efficiency = asleep.toDouble() / stages.size, latencyMinutes = onset / EPOCHS_PER_MINUTE, wakeups = wakeups,
             minutes = SleepStage.entries.associateWith { s -> shown.count { it == s } / EPOCHS_PER_MINUTE },
-            rmssd = rmssd, restingHR = restingInSleep(night, stages), skinTemp = Stats.mean(night.mapNotNull { it.skinTemp }),
+            rmssd = rmssd, restingHR = restingInSleep(night, stages), skinTemp = skinTemp(night), skinTempMean = Stats.mean(night.mapNotNull { it.skinTemp }),
             liveOnly = if (liveOnly) true else null,
             coverage = minOf(1.0, night.count { Wear.onWrist(it) } / expected), hrvCoverage = rrShare,
             respiratoryRate = respiratoryRate(night, stages),
         )
+    }
+
+    /** WHOOP's skin temperature: the middle value of the night. */
+    fun skinTemp(night: List<Epoch>): Double? = Stats.percentile(night.mapNotNull { it.skinTemp }, 50.0)
+
+    /**
+     * A night saved with the average, moved to the middle value from its own records. null when it
+     * is already done, isn't the band's, or less than half of its records are there.
+     */
+    fun middleSkinTemp(n: SleepNight, epochs: List<Epoch>): SleepNight? {
+        if (n.isImported || n.skinTempMean != null || n.skinTemp == null) return null
+        val night = epochs.filter { it.start >= n.inBed && it.start < n.outOfBed && it.skinTemp != null }
+        if (night.size < n.outOfBed.since(n.inBed) / Epoch.LENGTH / 2) return null
+        return n.copy(skinTemp = skinTemp(night), skinTempMean = n.skinTemp)
     }
 
     /** Median heart rate asleep; short nights fall back to deep sleep, then the calmest third of 5-minute stretches. */

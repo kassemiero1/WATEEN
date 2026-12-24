@@ -42,7 +42,7 @@ class ParityTest {
     private fun putNight(k: String, n: SleepNight) {
         put("$k.inBed", n.inBed); put("$k.outOfBed", n.outOfBed); put("$k.asleep", n.asleepMinutes)
         put("$k.efficiency", n.efficiency); put("$k.latency", n.latencyMinutes); put("$k.wakeups", n.wakeups)
-        put("$k.rmssd", n.rmssd); put("$k.rhr", n.restingHR); put("$k.temp", n.skinTemp); put("$k.breathing", n.respiratoryRate)
+        put("$k.rmssd", n.rmssd); put("$k.rhr", n.restingHR); put("$k.temp", n.skinTemp); put("$k.tempMean", n.skinTempMean); put("$k.breathing", n.respiratoryRate)
         put("$k.coverage", n.coverage); put("$k.hrvCoverage", n.hrvCoverage); put("$k.liveOnly", n.liveOnly == true); put("$k.lowQuality", n.lowQuality)
         n.stages.forEachIndexed { i, s -> put("$k.stage.$i", s.raw) }
         for (s in SleepStage.entries) put("$k.minutes.${s.raw}", n.minutes[s])

@@ -326,6 +326,38 @@ final class BandStore: @unchecked Sendable {
         return changed
     }
 
+    /// Nights whose skin temperature couldn't be worked out again since the app opened.
+    private var skinTempTried: Set<Date> = []
+
+    /// Skin temperature became the middle value of the night, as WHOOP's (24 Dec 2026, approved by
+    /// Mazen). A band night saved with the average is worked out again from its own records, its
+    /// old value kept as `skinTempMean`; that also marks it as done, so a restored older backup is
+    /// put right too. A night whose records are gone keeps its number. Nothing else changes.
+    @discardableResult
+    func updateSkinTemps() -> Int {
+        // Worked out first (slow), then put into the nights as saved at that moment.
+        var found: [Date: SleepNight] = [:]
+        for n in nights() where !n.isImported && n.skinTemp != nil && n.skinTempMean == nil {
+            saveLock.lock()
+            let first = skinTempTried.insert(n.inBed).inserted
+            saveLock.unlock()
+            guard first else { continue }
+            found[n.inBed] = SleepAnalyzer.middleSkinTemp(of: n, epochs: Epoch.build(from: records(from: n.inBed, to: n.outOfBed)))
+        }
+        guard !found.isEmpty else { return 0 }
+        var changed = 0
+        changeNights { current in
+            let after = current.map { n -> SleepNight in
+                guard let f = found[n.inBed], n.skinTempMean == nil, n.skinTemp == f.skinTempMean else { return n }
+                var m = n; m.skinTemp = f.skinTemp; m.skinTempMean = f.skinTempMean
+                changed += 1
+                return m
+            }
+            return changed > 0 ? after : nil
+        }
+        return changed
+    }
+
     // MARK: Days (strain and recovery per day)
 
     private var daysURL: URL { folder.appendingPathComponent("days.json") }

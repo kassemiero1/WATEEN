@@ -350,3 +350,21 @@ is split: it followed WHOOP closely on one band and not on another. Wateen dropp
   (OxygenLog.swift), which backups carry.
 - Nothing is shown or calculated from it. Before it is: at least 5 nights against WHOOP's export,
   compared night by night, average miss of 1 point or less.
+
+## 24 Dec 2026: skin temperature is the night's middle value
+
+Approved by Mazen. WHOOP's nightly skin temperature is the median over the sleep, not the average:
+a cold or warm stretch (blanket off, band settling) moved Wateen's number and not WHOOP's.
+
+| 19 nights, on Wateen's own sleep times | Average (before) | Median (now) |
+|---|---|---|
+| Mean miss | 0.13° | 0.02° |
+| Worst night | 0.48° | 0.08° |
+| First 9 nights / last 10 nights | 0.07° / 0.18° | 0.02° / 0.02° |
+| Difference from the usual, mean miss | 0.14° | 0.03° |
+
+- Nothing was fitted; it is the median of the 30 s readings already used.
+- Saved band nights are worked out again from their own records. The average stays with the night
+  as `skinTempMean`, which also marks it as done; a night whose records are gone keeps its number.
+- Recovery, Sleep and Strain don't read skin temperature, so they don't move. (Two of the Lab's
+  other recovery methods do.)

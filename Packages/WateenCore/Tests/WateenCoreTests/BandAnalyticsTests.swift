@@ -235,6 +235,32 @@ final class AnalyticsTests: XCTestCase {
         XCTAssertGreaterThan(night.efficiency, 0.9)
     }
 
+    /// Skin temperature is the night's middle value; a night saved with the average moves to it once.
+    func testSkinTempIsTheMiddleValue() throws {
+        // A quarter of the night with the blanket off, 4 degrees colder.
+        let night = try XCTUnwrap(SleepAnalyzer.analyze(syntheticDay(start: start)))
+        var epochs: [Epoch] = []
+        let count = Int(night.outOfBed.timeIntervalSince(night.inBed) / Epoch.length)
+        for i in 0..<count {
+            epochs.append(Epoch(start: night.inBed.addingTimeInterval(Double(i) * Epoch.length), bpm: 56, rr: [], movement: 0, steps: 0,
+                                skinTemp: i % 4 == 0 ? 30 : 34, motion: .sleep))
+        }
+        XCTAssertEqual(SleepAnalyzer.skinTemp(epochs), 34)
+        var old = night; old.skinTemp = 33; old.skinTempMean = nil
+        let moved = try XCTUnwrap(SleepAnalyzer.middleSkinTemp(of: old, epochs: epochs))
+        XCTAssertEqual(moved.skinTemp, 34); XCTAssertEqual(moved.skinTempMean, 33)
+        var same = moved; same.skinTemp = old.skinTemp; same.skinTempMean = nil
+        XCTAssertEqual(same, old)
+        XCTAssertNil(SleepAnalyzer.middleSkinTemp(of: moved, epochs: epochs))
+        XCTAssertNil(SleepAnalyzer.middleSkinTemp(of: old, epochs: Array(epochs.prefix(count / 3))))
+        var whoop = old; whoop.source = "whoop"
+        XCTAssertNil(SleepAnalyzer.middleSkinTemp(of: whoop, epochs: epochs))
+        // Files from before have no average in them.
+        let file = try JSONEncoder().encode(old)
+        XCTAssertFalse(String(decoding: file, as: UTF8.self).contains("skinTempMean"))
+        XCTAssertEqual(try JSONDecoder().decode(SleepNight.self, from: file), old)
+    }
+
     /// Breathing read from R-R: a heart rate swinging 15 times a minute is 15 breaths
     /// (before the shift onto Whoop's scale).
     func testRespiratoryRate() throws {

@@ -7,7 +7,9 @@ import com.wateen.shared.band.Channel
 import com.wateen.shared.band.RecordCodec
 import com.wateen.shared.health.DayStore
 import com.wateen.shared.health.DaySummary
+import com.wateen.shared.health.Epoch
 import com.wateen.shared.health.InsightMemory
+import com.wateen.shared.health.SleepAnalyzer
 import com.wateen.shared.health.SleepNight
 import com.wateen.shared.health.TrendPoint
 import com.wateen.shared.health.Tuned
@@ -84,6 +86,15 @@ class BandStore(private val folder: File, private val log: (String) -> Unit = {}
     override fun save(night: SleepNight, cal: Cal) = nights.change { all -> Upsert.night(all, night, cal)?.let { archive(it, 200, oldNights) { a, b -> a.inBed < b.outOfBed && b.inBed < a.outOfBed } } }
     override fun save(day: DaySummary, cal: Cal) = days.change { all -> archive(Upsert.day(all, day, cal), 400, oldDays) { a, b -> cal.sameDay(a.day, b.day) } }
     override fun save(zones: ZoneDay, cal: Cal) = this.zones.change { Upsert.zones(it, zones, cal) }
+    /** Nights whose skin temperature couldn't be worked out again since the app opened. */
+    private val skinTempTried = mutableSetOf<Moment>()
+    /** Band nights saved with the average skin temperature (a restored older backup too) get the middle one, the old one kept. */
+    fun updateSkinTemps() {
+        val found = nights().filter { !it.isImported && it.skinTemp != null && it.skinTempMean == null && skinTempTried.add(it.inBed) }
+            .mapNotNull { n -> SleepAnalyzer.middleSkinTemp(n, Epoch.build(records(n.inBed, n.outOfBed))) }.associateBy { it.inBed }
+        if (found.isEmpty()) return
+        nights.change { all -> all.map { n -> found[n.inBed]?.takeIf { n.skinTempMean == null && n.skinTemp == it.skinTempMean }?.let { n.copy(skinTemp = it.skinTemp, skinTempMean = it.skinTempMean) } ?: n } }
+    }
     private val zoneSpans = list("zone-spans", ZoneSpan.serializer())
     private val vo2 = list("vo2", TrendPoint.serializer())
     /** Each finished day's zone minutes for Wateen Age; working them out again takes long. */

@@ -86,6 +86,7 @@ class Insights(private val store: BandStore, private val listening: () -> Boolea
     var written: () -> Unit = {}
 
     @Synchronized fun compute(now: Moment) {
+        store.updateSkinTemps()
         tune(now)
         val t = Today.of(store, naps, person(now), now, Cal())
         if (t.highestSeen != store.highestSeen) store.highestSeen = t.highestSeen

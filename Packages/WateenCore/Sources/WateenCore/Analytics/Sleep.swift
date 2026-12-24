@@ -44,7 +44,11 @@ public struct SleepNight: Sendable, Equatable, Codable {
     public let minutes: [SleepStage: Double]
     public let rmssd: Double?            // over deep + light epochs (log-mean of 5-min stretches)
     public let restingHR: Double?        // median HR while asleep (see analyze)
-    public let skinTemp: Double?
+    /// The middle value of the night (see SleepAnalyzer.skinTemp).
+    public var skinTemp: Double?
+    /// The night's average, which `skinTemp` was before 24 Dec 2026: kept for the record, and the
+    /// mark that `skinTemp` is the middle value. nil in older files.
+    public var skinTempMean: Double?
     /// Breaths per minute while asleep, from breathing's rhythm in the R-R
     /// intervals (see SleepAnalyzer.respiratoryRate). nil in older files.
     public var respiratoryRate: Double?
@@ -72,13 +76,13 @@ public struct SleepNight: Sendable, Equatable, Codable {
                 latencyMinutes: Double, wakeups: Int, minutes: [SleepStage: Double], rmssd: Double?,
                 restingHR: Double?, skinTemp: Double?, source: String? = nil, liveOnly: Bool? = nil,
                 coverage: Double? = nil, hrvCoverage: Double? = nil, respiratoryRate: Double? = nil,
-                effortHR: Double? = nil) {
+                effortHR: Double? = nil, skinTempMean: Double? = nil) {
         self.inBed = inBed; self.outOfBed = outOfBed; self.stages = stages; self.asleepMinutes = asleepMinutes
         self.efficiency = efficiency; self.latencyMinutes = latencyMinutes; self.wakeups = wakeups
         self.minutes = minutes; self.rmssd = rmssd; self.restingHR = restingHR; self.skinTemp = skinTemp
         self.source = source; self.liveOnly = liveOnly
         self.coverage = coverage; self.hrvCoverage = hrvCoverage; self.respiratoryRate = respiratoryRate
-        self.effortHR = effortHR
+        self.effortHR = effortHR; self.skinTempMean = skinTempMean
     }
 }
 
@@ -314,9 +318,24 @@ public enum SleepAnalyzer {
                           stages: shown, asleepMinutes: Double(asleep) / epochsPerMinute,
                           efficiency: Double(asleep) / Double(stages.count),
                           latencyMinutes: Double(onset) / epochsPerMinute, wakeups: wakeups, minutes: mins,
-                          rmssd: nightRMSSD, restingHR: lowest, skinTemp: Stats.mean(temps), liveOnly: liveOnly ? true : nil,
+                          rmssd: nightRMSSD, restingHR: lowest, skinTemp: skinTemp(night), liveOnly: liveOnly ? true : nil,
                           coverage: min(1, covered), hrvCoverage: rrShare,
-                          respiratoryRate: respiratoryRate(night, stages: stages))
+                          respiratoryRate: respiratoryRate(night, stages: stages), skinTempMean: Stats.mean(temps))
+    }
+
+    /// WHOOP's skin temperature: the middle value of the night. On Mazen's 19 nights with WHOOP
+    /// (2-24 Dec 2026) it was 0.02° off on average and 0.08° at worst; the average, used
+    /// before, was 0.13° and 0.48° off.
+    public static func skinTemp(_ night: [Epoch]) -> Double? { Stats.percentile(night.compactMap(\.skinTemp), 50) }
+
+    /// A night saved with the average, moved to the middle value from its own records. nil when
+    /// it is already done, isn't the band's, or less than half of its records are there.
+    public static func middleSkinTemp(of n: SleepNight, epochs: [Epoch]) -> SleepNight? {
+        guard !n.isImported, n.skinTempMean == nil, let mean = n.skinTemp else { return nil }
+        let night = epochs.filter { $0.start >= n.inBed && $0.start < n.outOfBed && $0.skinTemp != nil }
+        guard Double(night.count) >= n.outOfBed.timeIntervalSince(n.inBed) / Epoch.length / 2, let middle = skinTemp(night) else { return nil }
+        var m = n; m.skinTemp = middle; m.skinTempMean = mean
+        return m
     }
 
     /// Deep and REM minutes as WHOOP gives them for a sleep of this length, placed on the

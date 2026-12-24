@@ -118,7 +118,7 @@ struct MetricInfo {
                 title: "Skin temperature",
                 line: "How much warmer or cooler your wrist was than your usual during sleep.",
                 science: "Skin temperature at night follows your body clock, your room and, for women, the menstrual cycle (it rises after ovulation). A clear rise can also come with illness. Because the room matters, only bigger changes are worth noticing.",
-                method: "Wateen compares last night's average with your recent nights and shows the difference in degrees.",
+                method: "Wateen compares the middle value of last night with your recent nights and shows the difference in degrees.",
                 evidence: .emerging,
                 sources: ["Maijala A et al. BMC Women's Health, 2019"])
         case .calories:
