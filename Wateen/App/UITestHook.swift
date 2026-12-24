@@ -149,6 +149,8 @@ struct UITestScreen: View {
                 case "nutrition": NutritionView()
                 case "health": HealthView()
                 case "lab": LabView()
+                case "labClose": ClosePage()
+                case "labRule": CloseRulePage()
                 case "coach": CoachView()
                 case "sleep": SleepView()
                 case "strain": StrainView()

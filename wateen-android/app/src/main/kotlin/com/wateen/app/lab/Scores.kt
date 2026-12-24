@@ -41,7 +41,7 @@ import kotlinx.coroutines.withContext
 
 // Every number, every way of working it out, against WHOOP's (ScoreboardView.swift).
 
-private val BakeoffMetric.tint get() = when (this) {
+internal val BakeoffMetric.tint get() = when (this) {
     recovery, respiratoryRate, spo2 -> Palette.recoveryHigh
     hrv -> Palette.hrv
     restingHR, skinTemp, dayAvgHR, dayMaxHR, workoutAvgHR, workoutMaxHR, workoutZones -> Palette.heartRate
@@ -61,7 +61,8 @@ internal object BoardText {
     /** A miss alone. */
     fun plain(miss: Double, m: BakeoffMetric, w: Words) = when (m) {
         stages -> w.tr("%@%% agree", decimal(100 - miss, 0)); workoutZones -> w.tr("%@ min apart", decimal(miss, 0)); workoutFound -> w.tr("%@%% missed", decimal(miss, 0))
-        else -> "±" + value(miss, m) + if (m.unit.isEmpty()) "" else " " + w.tr(m.unit)
+        // The mark keeps the sign before the number in Arabic.
+        else -> (if (w.arabic) "\u200E" else "") + "±" + value(miss, m) + if (m.unit.isEmpty()) "" else " " + w.tr(m.unit)
     }
     fun miss(s: VersionScore, m: BakeoffMetric, w: Words): String {
         val miss = s.miss ?: return w.tr("no pairs yet")
@@ -73,25 +74,26 @@ internal object BoardText {
 }
 
 @Composable
-fun Scoreboard() {
+fun Scoreboard(only: BakeoffMetric.Group? = null) {
     val lab = LocalLab.current; val go = LocalGo.current; val words = LocalWords.current; val context = LocalContext.current
-    var group by rememberSaveable { mutableStateOf(BakeoffMetric.Group.RECOVERY) }
+    var group by rememberSaveable { mutableStateOf(only ?: BakeoffMetric.Group.RECOVERY) }
     var reading by remember { mutableStateOf(false) }
     val boards = lab.boards
     LaunchedEffect(Unit) { if (boards.isEmpty()) lab.score() }
     Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
-        W(tr("Each metric is worked out many ways (Wateen's own, NOOP's, OpenStrap's, published methods and their variations) on the same recorded nights, then checked against Whoop's numbers from your exports. After %lld nights with both, the closest one is used.", MetricBoard.AUTO_PICK_NIGHTS), 13.0, color = Palette.text2)
-        Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
+        if (only == null) W(tr("Each metric is worked out many ways (Wateen's own, NOOP's, OpenStrap's, published methods and their variations) on the same recorded nights, then checked against Whoop's numbers from your exports. After %lld nights with both, the closest one is used.", MetricBoard.AUTO_PICK_NIGHTS), 13.0, color = Palette.text2)
+        if (only == null) Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.weight(1f)) { WideButton("Whoop sleep screenshot", Icon.PICTURE) { reading = true } }
             Box(Modifier.weight(1f)) { WideButton(if (lab.scoring) "Scoring…" else "Score again", Icon.SYNC, enabled = !lab.scoring) { lab.score() } }
         }
-        if (boards.isNotEmpty()) {
+        if (only != null && lab.scoring && boards.isEmpty()) PendingNote(tr("Scoring…"))
+        if (only == null && boards.isNotEmpty()) {
             WideButton("Share results", Icon.SHARE) { shareFile(context, File(context.cacheDir, "shared").apply { mkdirs() }.let { File(it, "wateen-scores.csv") }.apply { writeText(ScoresExport.csv(boards, lab.inUse())) }, "text/csv") }
             LockCard()
         }
-        Segments(BakeoffMetric.Group.entries.map { it to it.title }, group) { group = it }
+        if (only == null) Segments(BakeoffMetric.Group.entries.map { it to it.title }, group) { group = it }
         for (b in boards) if (b.metric.group == group) BoardCard(b) { go("board/${b.metric.name}") }
-        if (boards.isEmpty() && !lab.scoring) PendingNote(tr("Nothing to score yet. It fills in once the band has recorded nights and you've imported a Whoop export (Settings > Import from Whoop)."))
+        if (boards.none { only == null || it.metric.group == only } && !lab.scoring) PendingNote(tr("Nothing to score yet. It fills in once the band has recorded nights and you've imported a Whoop export (Settings > Import from Whoop)."))
         lab.scoredAt?.let { W(tr("Scored %@. Whoop's numbers come from its data export, Apple Health and your screenshots.", timeText(it, words.arabic)), 12.0, color = Palette.text3) }
     }
     if (reading) FullSheet { ScreenshotImport({ reading = false }) { s -> lab.save(s); reading = false; lab.score() } }

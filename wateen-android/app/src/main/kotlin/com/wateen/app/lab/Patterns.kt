@@ -64,7 +64,7 @@ fun StrengthDots(value: Int) { val said = tr("Strength %lld of 5", value); Row(M
 
 /** 12 min, 6.2 ms. */
 @Composable @ReadOnlyComposable
-private fun amount(v: Double, unit: String): String = when (unit) { "min" -> duration(v, isArabic); "bpm" -> "${v.roundedInt()} " + tr(unit); else -> decimal(v) + " " + tr(unit) }
+internal fun amount(v: Double, unit: String): String = when (unit) { "min" -> duration(v, isArabic); "bpm" -> "${v.roundedInt()} " + tr(unit); else -> decimal(v) + " " + tr(unit) }
 
 @Composable
 private fun PatternCard(r: PatternResult) = Card {

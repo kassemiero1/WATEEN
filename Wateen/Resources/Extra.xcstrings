@@ -2562,12 +2562,302 @@
         }
       }
     },
-    "Home only for now. Turn it off to go back to the earlier look. Your data stays the same.": {
+    "Home and Lab for now. Turn it off to go back to the earlier look. Your data stays the same.": {
       "localizations": {
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "في الصفحة الرئيسية فقط حاليًا. أوقفه للعودة إلى الشكل السابق. تبقى بياناتك كما هي."
+            "value": "في الصفحة الرئيسية والمختبر حاليًا. أوقفه للعودة إلى الشكل السابق. تبقى بياناتك كما هي."
+          }
+        }
+      }
+    },
+    "Very close": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "قريب جدًا"
+          }
+        }
+      }
+    },
+    "Quite close": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "قريب"
+          }
+        }
+      }
+    },
+    "Not close": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "غير قريب"
+          }
+        }
+      }
+    },
+    "Not enough nights yet": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الليالي غير كافية بعد"
+          }
+        }
+      }
+    },
+    "What affects you": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ما يؤثر فيك"
+          }
+        }
+      }
+    },
+    "Your experiment": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تجربتك"
+          }
+        }
+      }
+    },
+    "Your data": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "بياناتك"
+          }
+        }
+      }
+    },
+    "How close to WHOOP": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مدى القرب من WHOOP"
+          }
+        }
+      }
+    },
+    "%lld of %lld numbers are close": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الأرقام القريبة: %lld من %lld"
+          }
+        }
+      }
+    },
+    "Compare with your WHOOP": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "قارن مع WHOOP"
+          }
+        }
+      }
+    },
+    "Comparing your nights…": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "جارٍ مقارنة لياليك…"
+          }
+        }
+      }
+    },
+    "The nearer to the middle, the closer Wateen is to WHOOP.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "كلما اقتربت النقطة من الوسط، كان وتين أقرب إلى WHOOP."
+          }
+        }
+      }
+    },
+    "Bring in your WHOOP export, and Wateen shows how close each of its numbers is.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "استورد بياناتك من WHOOP ليعرض وتين مدى قرب كل رقم من أرقامه."
+          }
+        }
+      }
+    },
+    "It fills in once Wateen and WHOOP have both measured %lld of the same days.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يظهر هذا عندما يقيس وتين وWHOOP الأيام نفسها. الحد الأدنى للأيام: %lld."
+          }
+        }
+      }
+    },
+    "Closest": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الأقرب"
+          }
+        }
+      }
+    },
+    "Furthest": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الأبعد"
+          }
+        }
+      }
+    },
+    "Days compared": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الأيام المقارَنة"
+          }
+        }
+      }
+    },
+    "Likely related, not proven. The longer the bar, the stronger the link.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "العلاقة مرجّحة لكنها غير مثبتة. كلما طال الشريط، كانت العلاقة أقوى."
+          }
+        }
+      }
+    },
+    "Before": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "قبل"
+          }
+        }
+      }
+    },
+    "So far": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "حتى الآن"
+          }
+        }
+      }
+    },
+    "What counts as close": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "متى يكون الرقم قريبًا؟"
+          }
+        }
+      }
+    },
+    "Day by day": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يومًا بيوم"
+          }
+        }
+      }
+    },
+    "Update WHOOP's numbers": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تحديث أرقام WHOOP"
+          }
+        }
+      }
+    },
+    "Add a WHOOP screenshot": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "إضافة لقطة شاشة من WHOOP"
+          }
+        }
+      }
+    },
+    "Methods and advanced": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الطرق والخيارات المتقدمة"
+          }
+        }
+      }
+    },
+    "Usually off by": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الفرق المعتاد"
+          }
+        }
+      }
+    },
+    "Each number is how far Wateen usually is from WHOOP: the average over every day that both measured. Bigger differences count in full.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يوضح كل رقم مقدار الفرق المعتاد بين وتين وWHOOP، وهو متوسط الفرق في كل الأيام التي قاسها الاثنان. تُحسب الفروق الكبيرة كاملة."
+          }
+        }
+      }
+    },
+    "Anything further is not close. With fewer than %lld days, nothing is said yet.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أي فرق أكبر من ذلك يعني أن الرقم غير قريب. لا يظهر حكم إذا كان عدد الأيام أقل من %lld."
+          }
+        }
+      }
+    },
+    "These limits are Wateen's own choice, not WHOOP's. Wateen also learns from your WHOOP export, so days in that export can look a little closer than new days will be.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "هذه الحدود من اختيار وتين، وليست من WHOOP. يتعلم وتين أيضًا من بياناتك المستوردة من WHOOP، لذلك قد تبدو أيامها أقرب قليلًا من الأيام الجديدة."
           }
         }
       }

@@ -49,7 +49,8 @@ val LocalLab = staticCompositionLocalOf<Lab> { error("no lab") }
 fun LabPage(n: LabNumbers, start: Int = 0) {
     var tab by rememberSaveable { mutableIntStateOf(start) }
     val entries = LocalFood.current.entries.all; val context = LocalContext.current
-    val share = { shareFile(context, File(context.cacheDir, "shared").apply { mkdirs() }.let { File(it, "wateen-log.csv") }.apply { writeText(logCsv(entries)) }, "text/csv") }
+    val share = { shareLog(context, entries) }
+    if (LocalChoices.current.newDesign) return NewLab(n, share)
     TabPage("Lab", trailing = { BarButton(Icon.SHARE, tr("Export your log as CSV"), tap = share) }, gap = 10.dp, side = 20.dp, top = 8.dp) {
         W(tr("Your raw data, trends and patterns"), 15.0, color = Palette.text2)
         LabTabs(tab) { tab = it }
@@ -155,10 +156,21 @@ fun logCsv(entries: List<IntakeEntry>): String = (listOf("time,kind,label,amount
     listOf(iso(e.date), e.kind, "\"" + e.label.replace("\"", "\"\"") + "\"", n(e.amount), if (e.kind == IntakeEntry.CAFFEINE) "mg" else if (e.kind == IntakeEntry.WATER) "ml" else "kcal", n(e.protein), n(e.carbs), n(e.fat)).joinToString(",")
 }).joinToString("\n")
 
-val labPages = setOf("impacts", "board", "comparison", "whoopImport", "appleImport")
+/** The page behind the new design's Your data. */
+@Composable
+fun LabDataPage(n: LabNumbers) = InnerPage("Your data") {
+    val entries = LocalFood.current.entries.all; val context = LocalContext.current
+    Column(Modifier.padding(top = 12.dp), Arrangement.spacedBy(10.dp)) { LabData(n, entries.size) { shareLog(context, entries) } }
+}
+
+private fun shareLog(context: android.content.Context, entries: List<IntakeEntry>) =
+    shareFile(context, File(context.cacheDir, "shared").apply { mkdirs() }.let { File(it, "wateen-log.csv") }.apply { writeText(logCsv(entries)) }, "text/csv")
+
+val labPages = setOf("close", "closeRule", "methods", "learn", "impacts", "board", "comparison", "whoopImport", "appleImport")
 
 @Composable
 fun LabPageOf(route: String) = when (route.substringBefore('/')) {
+    "close" -> ClosePage(); "closeRule" -> CloseRulePage(); "methods" -> MethodsPage(); "learn" -> LearnPage()
     "impacts" -> ImpactsPage(); "board" -> BoardPage(route.substringAfter('/')); "comparison" -> ComparePage()
     "appleImport" -> AppleImportPage()
     else -> { WhoopImportPage(); com.wateen.app.intro.FeatureIntro(com.wateen.app.intro.IntroSet.IX) }

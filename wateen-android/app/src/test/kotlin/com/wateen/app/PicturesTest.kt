@@ -476,8 +476,24 @@ class PicturesTest(private val arabic: Boolean, private val dark: Boolean) {
         return listOf(com.wateen.shared.bakeoff.BakeoffMetric.hrv, com.wateen.shared.bakeoff.BakeoffMetric.restingHR).map { m -> com.wateen.shared.bakeoff.MetricBoard(m, listOf(v("a", "Wateen", 3.2, 0.4), v("b", "Last deep sleep mean", 2.1, -1.2), v("c", "NOOP session mean", 4.4, 2.0), v("d", "Whole night, median", 5.0, 3.0)),
             (15 downTo 0).map { i -> val r = 55 + 9 * kotlin.math.sin(i * 1.1); com.wateen.shared.bakeoff.NightValues(ago(i), null, r, mapOf("a" to r + 3, "b" to r - 2, "c" to r + 4 * kotlin.math.cos(i * 1.0), "d" to r + 5)) }) }
     }
-    private fun labTab(name: String, tab: Int, set: () -> Unit = {}) = fed(name) { androidx.compose.runtime.remember { choices.turn(com.wateen.app.intro.IntroSet.LB.seen, true); set() }
+    private fun labTab(name: String, tab: Int, set: () -> Unit = {}) = fed(name) { androidx.compose.runtime.remember { choices.turn(com.wateen.app.intro.IntroSet.LB.seen, true); choices.newDesign = false; set() }
         CompositionLocalProvider(LocalTab provides Tab(3)) { com.wateen.app.lab.LabPage(com.wateen.app.lab.LabNumbers(Samples.nights, Samples.baseline, Samples.days.mapNotNull { it.recovery?.toDouble() }, "82.4 MB", "Whoop 5.0"), tab) } }
+    /** The new design's Lab, with made-up numbers. */
+    private fun closeOnes() = com.wateen.shared.bakeoff.CloseRule.limits.map { l -> val at = mapOf("recovery" to 62.0, "hrv" to 48.0, "restingHR" to 56.0, "respiratoryRate" to 15.4, "skinTemp" to 34.2, "sleepTime" to 402.0, "deepMin" to 84.0, "remMin" to 96.0, "lightMin" to 210.0, "strain" to 10.8, "calories" to 2380.0).getValue(l.metric.name)
+        val off = mapOf("recovery" to 6.0, "hrv" to 2.0, "restingHR" to 0.6, "respiratoryRate" to 0.2, "skinTemp" to 0.1, "sleepTime" to 14.0, "deepMin" to 24.0, "remMin" to 14.0, "lightMin" to 18.0, "strain" to 0.9, "calories" to 190.0).getValue(l.metric.name)
+        com.wateen.shared.bakeoff.CloseNumber(l.metric, (18 downTo 0).map { i -> val r = at + 4 * off * kotlin.math.sin(i * 1.3); com.wateen.shared.bakeoff.CloseDay(ago(i), r, r + if (i % 3 == 0) -off else off) }) }
+    private fun affects() = listOf(Triple("Hard training day", "next night's HRV", 5.2), Triple("Late meal", "deep sleep", -18.0), Triple("Caffeine after 2 PM", "deep sleep", -14.0)).mapIndexed { i, (a, b, d) ->
+        PatternResult("p$i", a, b, if (i == 0) "ms" else "min", listOf(PatternPoint(ago(1), 1.0, true)), 60 + d, 60.0, listOf(0.02, 0.004, 0.12)[i], 0.8, true) }
+    private fun newRoom(name: String, close: List<com.wateen.shared.bakeoff.CloseNumber>?, affect: List<PatternResult>, trial: Boolean) = fed(name) {
+        androidx.compose.runtime.remember { choices.newDesign = true; if (trial && room.experiments.all.isEmpty()) room.experiments.change { listOf(Experiment("e", "No caffeine after 2 PM", Experiment.Metric.HRV, Moment.now() - 6.2 * 86400.0)) } }
+        CompositionLocalProvider(LocalTab provides Tab(3)) { com.wateen.app.lab.NewLab(com.wateen.app.lab.LabNumbers(Samples.nights, Samples.baseline, Samples.days.mapNotNull { it.recovery?.toDouble() }), {}, close, affect) } }
+    @Test @Config(qualifiers = "w402dp-h1500dp-480dpi") fun labFresh() = newRoom("lab-fresh", closeOnes(), affects(), true)
+    @Test @Config(qualifiers = "w402dp-h1300dp-320dpi") fun labFreshEmpty() = newRoom("lab-fresh-empty", null, emptyList(), false)
+    @Test fun labClose() = fed("lab-close") { com.wateen.app.lab.ClosePage(closeOnes()) }
+    @Test fun labCloseSleep() = fed("lab-close-sleep") { com.wateen.app.lab.ClosePage(closeOnes(), com.wateen.shared.bakeoff.BakeoffMetric.Group.SLEEP) }
+    @Test fun labCloseWork() = fed("lab-close-work") { room.boards = boards(); com.wateen.app.lab.ClosePage(closeOnes(), com.wateen.shared.bakeoff.BakeoffMetric.Group.WORKOUTS) }
+    @Test fun labRule() = fed("lab-rule") { com.wateen.app.lab.CloseRulePage() }
+    @Test fun labMethods() = fed("lab-methods") { room.boards = boards(); com.wateen.app.lab.MethodsPage() }
     @Test fun roomTrends() = labTab("lab-trends", 0)
     @Test fun roomPatterns() = labTab("lab-patterns", 1) { if (room.experiments.all.isEmpty()) room.experiments.change { listOf(Experiment("e", "Evening walk", Experiment.Metric.RESTING_HR, Moment.now() - 4 * 86400.0)) } }
     @Test fun roomScores() = labTab("lab-scores", 3) { room.boards = boards() }

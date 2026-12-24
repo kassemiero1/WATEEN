@@ -82,6 +82,10 @@ class Lab(private val store: BandStore, val experiments: Kept<Experiment>, priva
         return WhoopComparison.rows(theirs.days, nights, own, store.days(), cal)
     }
 
+    /** The numbers the app showed next to WHOOP's (the new design's target). */
+    fun close(now: Moment, cal: Cal = Cal()): List<com.wateen.shared.bakeoff.CloseNumber> =
+        com.wateen.shared.bakeoff.CloseRule.compare(store.whoop()?.days.orEmpty(), store.shownNights(cal), store.days(), now, cal)
+
     fun lock(now: Moment) { store.picks = picks.copy(locked = picks.inUse, lockedOn = now); stamp++ }
     fun unlock() { store.picks = picks.copy(locked = null, lockedOn = null); stamp++ }
 

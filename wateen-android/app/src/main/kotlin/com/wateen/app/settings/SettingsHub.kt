@@ -136,7 +136,7 @@ private fun AppSettings() {
     InnerPage("App settings", side = 20.dp) {
         Column(Modifier.padding(top = 20.dp), Arrangement.spacedBy(12.dp)) {
             val c = LocalChoices.current
-            Box(Modifier.padding(bottom = 14.dp)) { ToggleRow("New design", c.newDesign, "Home only for now. Turn it off to go back to the earlier look. Your data stays the same.") { c.newDesign = it } }
+            Box(Modifier.padding(bottom = 14.dp)) { ToggleRow("New design", c.newDesign, "Home and Lab for now. Turn it off to go back to the earlier look. Your data stays the same.") { c.newDesign = it } }
             SettingsRow("Activity settings", Icon.RUN, "Heart rate zones") { go("heartZones") }
             SettingsRow("AI settings", Icon.SPARKLES, com.wateen.app.settings.LocalAIName.current ?: "Not connected") { go("ai") }
             SettingsRow("Data export", Icon.SHARE) { go("settings/export") }

@@ -279,6 +279,7 @@ class MainActivity : ComponentActivity() {
                 val t = today
                 if (route == "device") DevicePage(words, state) { stack.go("") }
                 else if (route.substringBefore('/') in coachPages && t == null) CoachPageOf(route, now)
+                else if (route == "labData") com.wateen.app.lab.LabDataPage(labNumbers(words, state, today))
                 else if (route.substringBefore('/') in labPages) LabPageOf(route)
                 else if (route.substringBefore('/') == "settings") SettingsOf(route.substringAfter('/', ""))
                 else if (t == null) InnerPage("") {}
