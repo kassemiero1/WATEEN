@@ -63,7 +63,7 @@ struct TrendsView: View {
                                 .foregroundStyle(shown == nil ? Palette.textTertiary : Palette.textPrimary)
                             if shown != nil, let u = unit { Text(tr(u)).font(.w(22, .medium)).foregroundStyle(.wText) }
                         }
-                        .environment(\.layoutDirection, .leftToRight)
+                        .numberAndUnit(unit.map { tr($0) })
                     }
                     .accessibilityElement(children: .combine)
                     Spacer(minLength: 8)

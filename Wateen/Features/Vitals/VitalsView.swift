@@ -311,7 +311,7 @@ struct MonitorTile: View {
                 }
             }
             .lineLimit(1).minimumScaleFactor(0.6)
-            .environment(\.layoutDirection, .leftToRight)
+            .numberAndUnit(tile.number == nil ? nil : tile.unit)
             Spacer(minLength: 8)
             RangeChip(tile: tile)
         }

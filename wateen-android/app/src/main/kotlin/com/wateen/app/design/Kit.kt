@@ -75,6 +75,12 @@ fun WateenTheme(words: Words, dark: Boolean, still: Boolean = false, content: @C
 @Composable
 fun LeftToRight(content: @Composable () -> Unit) = CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr, content = content)
 
+/** A unit written in Arabic comes after its number from the right (175 سم); %, °C and Latin units stay left to right. */
+fun arabicUnit(unit: String?) = unit?.trim()?.firstOrNull()?.let { it in '\u0620'..'\u064A' } == true
+@Composable
+fun NumberAndUnit(unit: String?, content: @Composable () -> Unit) =
+    CompositionLocalProvider(LocalLayoutDirection provides if (arabicUnit(unit)) LayoutDirection.Rtl else LayoutDirection.Ltr, content = content)
+
 private val darkPage = arrayOf(0f to hex(0x2B3237), 0.1f to hex(0x262E33), 0.2f to hex(0x21282E), 0.32f to hex(0x1D2226), 0.47f to hex(0x161A1E),
     0.61f to hex(0x131719), 0.82f to hex(0x101416), 1f to hex(0x0E1214))
 private val lightPage = arrayOf(0f to hex(0xEEF0F2), 0.6f to hex(0xF9FAFB))

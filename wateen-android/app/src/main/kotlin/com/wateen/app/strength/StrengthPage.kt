@@ -442,7 +442,7 @@ private fun RestBar(seconds: Double, more: () -> Unit, skip: () -> Unit) {
     val clock = if (left >= 3600) clockSeconds(left.toDouble()) else "${left / 60}:${"%02d".format(java.util.Locale.ROOT, left % 60)}"
     Row(Modifier.padding(horizontal = 16.dp).padding(bottom = 6.dp).fillMaxWidth().background(if (over) Palette.recoveryHigh.now else Color.White, CircleShape).padding(horizontal = 20.dp, vertical = 8.dp), Arrangement.spacedBy(14.dp), Alignment.CenterVertically) {
         Glyph(Icon.STOPWATCH, 22.dp, black, 2.dp); W(if (over) tr("Rest over. Next set.") else tr("Rest %@", clock), 17.0, FontWeight.SemiBold, black, Modifier.weight(1f), Face.NUMBER, lines = 1, shrinkTo = 0.7)
-        Box(Modifier.size(48.dp, 40.dp).tap(tr("Add 30 seconds"), onClick = more), Alignment.Center) { LeftToRight { W("+30s", 15.0, FontWeight.SemiBold, black, lines = 1) } }
+        Box(Modifier.size(48.dp, 40.dp).tap(tr("Add 30 seconds"), onClick = more), Alignment.Center) { LeftToRight { W(if (isArabic) "+30" else "+30s", 15.0, FontWeight.SemiBold, black, lines = 1) } }
         Box(Modifier.heightIn(min = 40.dp).widthIn(min = 44.dp).tap(onClick = skip), Alignment.Center) { Caps(tr("Skip"), 12.0, black) }
     }
 }

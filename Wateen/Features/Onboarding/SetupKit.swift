@@ -247,7 +247,7 @@ struct SetupRuler: View {
             }
             .frame(height: 44)
             .padding(.top, -6)
-            .environment(\.layoutDirection, .leftToRight)
+            .numberAndUnit(unit.map { tr($0) })
             RulerStrip(range: range, value: value, change: change)
                 .frame(height: 44)
                 .mask {

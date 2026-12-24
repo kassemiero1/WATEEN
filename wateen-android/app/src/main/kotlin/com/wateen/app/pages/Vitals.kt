@@ -180,8 +180,8 @@ private fun Learning(nights: Int) = Column(Modifier.padding(horizontal = 16.dp).
 private fun MonitorTile(t: Tile, modifier: Modifier, tap: () -> Unit) = Column(modifier.heightIn(min = 127.dp).tap(tr(t.name), onClick = tap).card(16.dp).padding(start = 12.dp, end = 12.dp, top = 16.dp, bottom = 12.dp)) {
     Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) { Box(Modifier.size(24.dp, 20.dp), Alignment.CenterStart) { Glyph(t.icon, 18.dp, Palette.text2, 1.4.dp) }; Caps(tr(t.name), 10.3, modifier = Modifier.weight(1f)) }
     Spacer(Modifier.heightIn(min = 10.dp).weight(1f))
-    LeftToRight {
-        Row(Modifier.fillMaxWidth(), if (isArabic) Arrangement.spacedBy(4.dp, Alignment.End) else Arrangement.spacedBy(4.dp)) {
+    NumberAndUnit(t.unit.takeIf { t.number != null }) {
+        Row(Modifier.fillMaxWidth(), if (isArabic && !(t.number != null && arabicUnit(t.unit))) Arrangement.spacedBy(4.dp, Alignment.End) else Arrangement.spacedBy(4.dp)) {
             W(t.number ?: "--", 34.0, FontWeight.Bold, modifier = Modifier.alignByBaseline(), face = Face.NUMBER, lines = 1)
             if (t.number != null) W(t.unit, 15.0, modifier = Modifier.alignByBaseline(), lines = 1)
             if (t.number != null) t.oxygen?.let { W(dayMonth(it.second, isArabic), 11.0, color = Palette.text3, modifier = Modifier.padding(start = 4.dp).alignByBaseline(), lines = 1) }

@@ -77,6 +77,15 @@ struct DialNumber: View {
     }
 }
 
+extension View {
+    /// A unit written in Arabic comes after its number from the right (175 سم);
+    /// %, °C and Latin units stay left to right.
+    func numberAndUnit(_ unit: String?) -> some View {
+        let arabic = unit?.unicodeScalars.first.map { (0x620...0x64A).contains($0.value) } ?? false
+        return environment(\.layoutDirection, arabic ? .rightToLeft : .leftToRight)
+    }
+}
+
 /// A charcoal gradient card with Whoop's 14 pt corners.
 struct WCard<Content: View>: View {
     var padding: CGFloat = 14

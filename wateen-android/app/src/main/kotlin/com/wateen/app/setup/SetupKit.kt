@@ -243,10 +243,10 @@ internal fun SetupRuler(title: String, unit: String?, range: IntRange, value: In
             LeftToRight {
                 // The number stands 6 points up into the title's line.
                 Box(Modifier.fillMaxWidth().height(38.dp).wrapContentHeight(Alignment.Bottom, unbounded = true).height(44.dp), Alignment.Center) {
-                    Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                    NumberAndUnit(unit?.let { tr(it) }) { Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                         W("$value", 44.0, FontWeight.Bold, modifier = Modifier.alignByBaseline(), face = Face.NUMBER, lines = 1)
                         if (unit != null) W(tr(unit), 20.0, FontWeight.Medium, Palette.text2, Modifier.alignByBaseline(), Face.NUMBER, lines = 1)
-                    }
+                    } }
                 }
                 Strip(range, value, Modifier.padding(top = 12.dp), change)
             }

@@ -138,7 +138,7 @@ fun TrendPage(first: TrendMetric, listOpen: Boolean = false) {
             Column(Modifier.weight(1f).semantics(mergeDescendants = true) {}, Arrangement.spacedBy(6.dp)) {
                 val shown = picked?.value ?: average
                 Caps(picked?.let { if (days == 182) tr("Week of %@", dayMonth(it.day, isArabic)) else dayTitle(it.day, isArabic) } ?: tr("Average"), 12.5, Palette.text2, lines = 1, shrinkTo = 0.7)
-                LeftToRight {
+                NumberAndUnit(metric.unit?.let { tr(it) }) {
                     Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         W(shown?.let(metric::number) ?: "—", 46.0, FontWeight.Bold, if (shown == null) Palette.text3 else Palette.text, Modifier.alignByBaseline(), Face.NUMBER, lines = 1)
                         metric.unit?.takeIf { shown != null }?.let { W(tr(it), 22.0, FontWeight.Medium, modifier = Modifier.alignByBaseline(), lines = 1) }
