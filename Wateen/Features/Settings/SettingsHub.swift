@@ -49,10 +49,13 @@ struct SettingsView: View {
 
 struct AppSettingsView: View {
     @AppStorage(SettingsKey.aiConnected) private var aiConnected = false
+    @AppStorage(NewDesign.key) private var newDesign = true
 
     var body: some View {
         ScrollView {
             VStack(spacing: 12) {
+                WToggleRow(title: "New design", isOn: $newDesign, note: "Home only for now. Turn it off to go back to the earlier look. Your data stays the same.")
+                    .tint(Palette.recoveryHigh).padding(.bottom, 14)
                 SettingsRow(title: "Activity settings", detail: "Heart rate zones", symbol: "figure.run") { HeartZonesView() }
                 SettingsRow(title: "AI settings", detail: aiConnected ? AIStore.provider.title : "Not connected", symbol: "sparkles") { AISettingsView() }
                 SettingsRow(title: "Data export", symbol: "square.and.arrow.up") { DataExportView() }

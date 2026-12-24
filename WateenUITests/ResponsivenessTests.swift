@@ -71,32 +71,36 @@ final class ResponsivenessTests: XCTestCase {
         XCTAssertTrue(tab(app, "Nutrition").waitForExistence(timeout: 240), "The dock never appeared")
         let height = app.frame.height
         var stuck: [String] = []
-        // The cards under the rings slide away sideways; up or down over them scrolls too.
+        // Brings a card to the middle by the page's edge, where there is no chart, a bit at a time.
+        func toMiddle(_ card: XCUIElement) {
+            for _ in 0..<40 {
+                let off = card.frame.midY - height * 0.55
+                if abs(off) < 70 { break }
+                let d = max(-250, min(250, off))
+                let a = app.coordinate(withNormalizedOffset: CGVector(dx: 0.012, dy: 0.5)).withOffset(CGVector(dx: 0, dy: d / 2))
+                a.press(forDuration: 0.01, thenDragTo: a.withOffset(CGVector(dx: 0, dy: -d)), withVelocity: .default, thenHoldForDuration: 0.2)
+            }
+        }
+        // Home's cards slide away sideways; up or down over them scrolls too.
         let tick = app.buttons["insight.check"]
         if tick.waitForExistence(timeout: 10) {
+            toMiddle(tick)
             let y = tick.frame.midY
             let a = app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: 150, dy: y))
             a.press(forDuration: 0.15, thenDragTo: a.withOffset(CGVector(dx: 0, dy: -180)))
             let moved = tick.exists ? y - tick.frame.midY : -1
-            print("took card under the rings: the page moved \(Int(moved)) pt")
-            if moved < 60 { stuck.append("card under the rings") }
-        } else { print("took card under the rings: none shown") }
-        for name in ["Calories", "Stress monitor", "Strain & recovery"] {
+            print("took insight card: the page moved \(Int(moved)) pt")
+            if moved < 60 { stuck.append("insight card") }
+        } else { print("took insight card: none shown") }
+        for name in ["Calories", "Stress monitor", "This week"] {
             let same = app.buttons.matching(NSPredicate(format: "label BEGINSWITH[c] %@", name))
             XCTAssertTrue(same.firstMatch.waitForExistence(timeout: 10), "No \(name) card on Home")
-            // The full-width card: Home also has a small Stress monitor tile without a chart.
-            guard let at = (0..<same.count).first(where: { same.element(boundBy: $0).frame.width > 300 }) else { XCTFail("No wide \(name) card"); continue }
+            // The stress chart fills the page's width: Home also has a small Stress monitor tile without one.
+            guard let at = (0..<same.count).first(where: { same.element(boundBy: $0).frame.width > (name == "Stress monitor" ? 300 : 100) }) else { XCTFail("No \(name) card"); continue }
             let card = same.element(boundBy: at)
             for hold in [0.05, 0.15] {
-                // Bring the card to the middle by the page's edge, where there is no chart, a bit at a time.
-                for _ in 0..<40 {
-                    let off = card.frame.midY - height * 0.55
-                    if abs(off) < 70 { break }
-                    let d = max(-250, min(250, off))
-                    let a = app.coordinate(withNormalizedOffset: CGVector(dx: 0.012, dy: 0.5)).withOffset(CGVector(dx: 0, dy: d / 2))
-                    a.press(forDuration: 0.01, thenDragTo: a.withOffset(CGVector(dx: 0, dy: -d)), withVelocity: .default, thenHoldForDuration: 0.2)
-                }
-                if name != "Calories", hold > 0.1, card.exists {
+                toMiddle(card)
+                if name == "Stress monitor", hold > 0.1, card.exists {
                     // Held longer and slid sideways, it reads the chart: no scrolling, no page opened.
                     let y = card.frame.minY
                     let a = card.coordinate(withNormalizedOffset: CGVector(dx: 0.35, dy: 0.6))

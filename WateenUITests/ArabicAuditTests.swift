@@ -27,7 +27,9 @@ final class ArabicAuditTests: XCTestCase {
         ("pairing-3", ["-wateen.ui.screen", "pairing", "-wateen.ui.page", "3"]),
         ("pairing-4", ["-wateen.ui.screen", "pairing", "-wateen.ui.page", "4"]),
         ("today", ["-wateen.ui.screen", "today"]),
-        ("todayWhoop", ["-wateen.ui.screen", "today", "-wateen.ui.pin", "whoop"]),
+        // The earlier Home (Settings > New design off), against WHOOP's screenshot.
+        ("todayWhoop", ["-wateen.ui.screen", "today", "-wateen.ui.pin", "whoop", "-ui.newDesign", "NO"]),
+        ("todayBefore", ["-wateen.ui.screen", "today", "-ui.newDesign", "NO"]),
         // Pull to refresh as WHOOP's: the arrow, the logo drawn by the pull, loading, the banner.
         ("todayPull", ["-wateen.ui.screen", "today", "-wateen.ui.pull", "45"]),
         ("todayPullLogo", ["-wateen.ui.screen", "today", "-wateen.ui.pull", "90"]),

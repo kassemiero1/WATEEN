@@ -1897,7 +1897,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "كيف كان أمس؟"
+            "value": "كيف كان يوم أمس؟"
           }
         }
       }
@@ -2338,6 +2338,236 @@
           "stringUnit": {
             "state": "translated",
             "value": "هل هناك شيء آخر عن ذلك اليوم؟"
+          }
+        }
+      }
+    },
+    "Sleep with the band on to see your Recovery.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ارتدِ السوار أثناء النوم لترى تعافيك."
+          }
+        }
+      }
+    },
+    "Your scores appear after a few nights with the band.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تظهر درجاتك بعد بضع ليالٍ مع السوار."
+          }
+        }
+      }
+    },
+    "You're recovered.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "جسمك متعافٍ."
+          }
+        }
+      }
+    },
+    "You're partly recovered.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "جسمك متعافٍ جزئيًا."
+          }
+        }
+      }
+    },
+    "Your body needs rest.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "جسمك يحتاج إلى الراحة."
+          }
+        }
+      }
+    },
+    "A good day to push yourself.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يوم مناسب لبذل جهد أكبر."
+          }
+        }
+      }
+    },
+    "A normal day suits you.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يناسبك يوم عادي."
+          }
+        }
+      }
+    },
+    "Take it easy today.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "خفّف جهدك اليوم."
+          }
+        }
+      }
+    },
+    "You reached today's Strain target, %@ to %@.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "بلغت هدف الإجهاد اليوم، من %@ إلى %@."
+          }
+        }
+      }
+    },
+    "You passed today's Strain target, %@ to %@.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تجاوزت هدف الإجهاد اليوم، من %@ إلى %@."
+          }
+        }
+      }
+    },
+    "Aim for a Strain of %@ to %@ today.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "هدفك اليوم إجهاد من %@ إلى %@."
+          }
+        }
+      }
+    },
+    "Zones 1-3 this week": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "نطاقات النبض 1-3 هذا الأسبوع"
+          }
+        }
+      }
+    },
+    "Zones 4-5 this week": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "نطاقات النبض 4-5 هذا الأسبوع"
+          }
+        }
+      }
+    },
+    "All zones this week": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "كل النطاقات هذا الأسبوع"
+          }
+        }
+      }
+    },
+    "Strength this week": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تمارين القوة هذا الأسبوع"
+          }
+        }
+      }
+    },
+    "Usually %@": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "المعتاد %@"
+          }
+        }
+      }
+    },
+    "Bedtime": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "موعد النوم"
+          }
+        }
+      }
+    },
+    "Alarm at %@": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "المنبّه %@"
+          }
+        }
+      }
+    },
+    "Yesterday is logged": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "سجّلت يوم أمس"
+          }
+        }
+      }
+    },
+    "Tap to open your journal": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اضغط لفتح اليوميات"
+          }
+        }
+      }
+    },
+    "A few quick questions": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "بضعة أسئلة سريعة"
+          }
+        }
+      }
+    },
+    "New design": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "التصميم الجديد"
+          }
+        }
+      }
+    },
+    "Home only for now. Turn it off to go back to the earlier look. Your data stays the same.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "في الصفحة الرئيسية فقط حاليًا. أوقفه للعودة إلى الشكل السابق. تبقى بياناتك كما هي."
           }
         }
       }
