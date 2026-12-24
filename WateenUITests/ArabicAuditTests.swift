@@ -219,7 +219,13 @@ final class ArabicAuditTests: XCTestCase {
             : ["-AppleLanguages", "(ar)", "-AppleLocale", "ar_SA", "-app.language", "arabic"]
         let only = ProcessInfo.processInfo.environment["WATEEN_AUDIT_ONLY"].flatMap { $0.isEmpty ? nil : $0 }.map { Set($0.split(separator: ",").map(String.init)) }
 
-        for (name, args) in Self.screens where only?.contains(name) ?? true {
+        // Split over several Macs: every n-th screen.
+        let env = ProcessInfo.processInfo.environment
+        let shards = max(1, Int(env["WATEEN_AUDIT_SHARDS"] ?? "") ?? 1)
+        let shard = Int(env["WATEEN_AUDIT_SHARD"] ?? "") ?? 0
+        let chosen = Self.screens.filter { only?.contains($0.0) ?? true }.enumerated().filter { $0.offset % shards == shard }.map(\.element)
+        XCTAssertFalse(chosen.isEmpty, "No screens to check")
+        for (name, args) in chosen {
             for dark in [false, true] {
                 let app = XCUIApplication()
                 app.launchArguments = langArgs + ["-app.digits", arabicDigits ? "arabic" : "western",
