@@ -88,7 +88,7 @@ private fun LabTrends(n: LabNumbers) {
         if (hrvs.size >= 2) {
             HrvMonth(n.nights.filter { it.rmssd != null }, usual?.let { exp(it.mean - it.sd)..exp(it.mean + it.sd) })
             if (n.nights.any { it.isImported }) W(tr("Grey dots are nights imported from Whoop."), 11.0, color = Palette.text3)
-        } else PendingNote("Your HRV line, baseline and normal range appear after the first nights with the band.")
+        } else PendingNote(tr("Your HRV line, baseline and normal range appear after the first nights with the band."))
     }
     Row(Modifier.height(IntrinsicSize.Max), Arrangement.spacedBy(10.dp)) {
         @Composable fun half(title: String, icon: Icon, color: Tone, note: String, value: @Composable () -> Unit) =

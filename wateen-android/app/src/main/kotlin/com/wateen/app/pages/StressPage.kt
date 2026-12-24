@@ -282,7 +282,7 @@ private fun PartCard(part: StressPart, day: Moment, today: StressLevels?, before
     Column(Modifier.fillMaxWidth().card().padding(start = 16.dp, end = 16.dp, top = 18.dp, bottom = 8.dp)) {
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) { Box(Modifier.width(20.dp), Alignment.Center) { Glyph(part.icon, 17.dp) }; Caps(tr(part.title), 12.5) }
         FlowRow(Modifier.padding(top = 14.dp)) {
-            Small(dayTitle(day, isArabic) + " " + tr("stress") + " ", Palette.text); Small(tr("vs. previous 7 days"), Palette.text2)
+            Small((if (isArabic) tr("stress") + " " + dayTitle(day, true) else dayTitle(day, false) + " " + tr("stress")) + " ", Palette.text); Small(tr("vs. previous 7 days"), Palette.text2)
         }
         Column(Modifier.padding(top = 14.dp), Arrangement.spacedBy(5.dp)) { StackBar(today, StressTint.all, 11.dp); StackBar(before, StressTint.dim, 6.dp) }
         Row(Modifier.fillMaxWidth().padding(top = 18.dp)) { for (i in 0..2) Part(levelNames[i], today?.parts?.get(i), before?.parts?.get(i), StressTint.all[i], Modifier.weight(1f)) }

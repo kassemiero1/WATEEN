@@ -91,7 +91,7 @@ fun Scoreboard() {
         }
         Segments(BakeoffMetric.Group.entries.map { it to it.title }, group) { group = it }
         for (b in boards) if (b.metric.group == group) BoardCard(b) { go("board/${b.metric.name}") }
-        if (boards.isEmpty() && !lab.scoring) PendingNote("Nothing to score yet. It fills in once the band has recorded nights and you've imported a Whoop export (Settings > Import from Whoop).")
+        if (boards.isEmpty() && !lab.scoring) PendingNote(tr("Nothing to score yet. It fills in once the band has recorded nights and you've imported a Whoop export (Settings > Import from Whoop)."))
         lab.scoredAt?.let { W(tr("Scored %@. Whoop's numbers come from its data export, Apple Health and your screenshots.", timeText(it, words.arabic)), 12.0, color = Palette.text3) }
     }
     if (reading) FullSheet { ScreenshotImport({ reading = false }) { s -> lab.save(s); reading = false; lab.score() } }

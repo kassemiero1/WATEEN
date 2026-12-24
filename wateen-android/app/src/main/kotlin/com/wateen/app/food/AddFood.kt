@@ -215,7 +215,7 @@ private fun ScanFood(close: () -> Unit, found: (FoodItem) -> Unit) = PlainSheet(
         }
     }
     if (ready && !broken) BarcodeCamera(340.dp, { broken = true }) { c -> if (!looking && c != last) { last = c; code = c; feel.performHapticFeedback(HapticFeedbackType.Confirm); look() } }
-    else if (asked) PendingNote("The camera scanner isn't available here. Type the number under the barcode instead.")
+    else if (asked) PendingNote(tr("The camera scanner isn't available here. Type the number under the barcode instead."))
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) { Boxed(code, "Barcode number", Modifier.weight(1f), KeyboardType.Number) { code = it }; SecondaryButton("Look up", code.length >= 6 && !looking, ::look) }
     if (looking) Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) { Turning { Glyph(Icon.SYNC, 18.dp) }; W(tr("Looking up %@…", code), 15.0, color = Palette.text2) }
     message?.let { W(tr(it), 13.0, color = Palette.text2, align = TextAlign.Center) }

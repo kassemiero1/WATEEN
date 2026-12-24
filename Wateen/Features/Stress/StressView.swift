@@ -662,7 +662,8 @@ private struct StressPartCard: View {
                 Image(systemName: part.symbol).font(.w(15)).foregroundStyle(.wText2).frame(width: 20)
                 Text(tr(part.title)).homeCaps(12.5)
             }
-            (Text(Fmt.format(day, .dateTime.weekday(.abbreviated).month(.abbreviated).day()) + " " + tr("stress"))
+            let named = Fmt.format(day, .dateTime.weekday(.abbreviated).month(.abbreviated).day())
+            (Text(AppLanguage.isArabic ? tr("stress") + " " + named : named + " " + tr("stress"))
                 .foregroundColor(Palette.textPrimary)
              + Text(" " + tr("vs. previous 7 days")).foregroundColor(Palette.textSecondary))
                 .font(.w(AppLanguage.isArabic ? 13 : 11.5, .bold)).tracking(AppLanguage.isArabic ? 0 : 1.1)

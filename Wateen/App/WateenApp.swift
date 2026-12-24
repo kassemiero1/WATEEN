@@ -415,6 +415,9 @@ enum ArabicCount {
         ("يوم", "يومين", "أيام", "يومًا"), ("ليلة", "ليلتين", "ليالٍ", "ليلة"), ("ساعة", "ساعتين", "ساعات", "ساعة"),
         ("دقيقة", "دقيقتين", "دقائق", "دقيقة"), ("أسبوع", "أسبوعين", "أسابيع", "أسبوعًا"), ("شهر", "شهرين", "أشهر", "شهرًا"),
         ("تمرين", "تمرينين", "تمارين", "تمرينًا"), ("مرة", "مرتين", "مرات", "مرة"),
+        ("رسالة", "رسالتين", "رسائل", "رسالة"), ("نتيجة", "نتيجتين", "نتائج", "نتيجة"), ("نسخة", "نسختين", "نسخ", "نسخة"), ("نموذج", "نموذجين", "نماذج", "نموذجًا"),
+        ("عادة", "عادتين", "عادات", "عادة"), ("مجموعة", "مجموعتين", "مجموعات", "مجموعة"), ("نقطة", "نقطتين", "نقاط", "نقطة"), ("خطوة", "خطوتين", "خطوات", "خطوة"),
+        ("ثانية", "ثانيتين", "ثوانٍ", "ثانية"), ("مؤشر", "مؤشرين", "مؤشرات", "مؤشرًا"), ("صفحة", "صفحتين", "صفحات", "صفحة"), ("سنة", "سنتين", "سنوات", "سنة"),
     ]
 
     /// Built once: making them for every label with a number took most of the time of
@@ -424,10 +427,22 @@ enum ArabicCount {
         return (try? NSRegularExpression(pattern: pattern)).map { ($0, one, two, few, many) }
     }
 
+    /// A digit, a space, then an Arabic letter: one quick pass over the text.
+    private static func numberThenWord(_ text: String) -> Bool {
+        var step = 0
+        for s in text.unicodeScalars {
+            let v = s.value
+            if v >= 48 && v <= 57 { step = 1 }
+            else if step == 1 && v == 32 { step = 2 }
+            else if step == 2 && v >= 0x620 && v <= 0x64A { return true }
+            else { step = 0 }
+        }
+        return false
+    }
+
     static func fix(_ text: String) -> String {
         // Only text with a digit followed by a counted noun needs any work.
-        guard text.contains(where: { $0.isASCII && $0.isNumber }),
-              nouns.contains(where: { text.contains($0.0) || text.contains($0.2) || text.contains($0.3) }) else { return text }
+        guard numberThenWord(text) else { return text }
         var out = text
         for (regex, one, two, few, many) in rules {
             let ns = out as NSString

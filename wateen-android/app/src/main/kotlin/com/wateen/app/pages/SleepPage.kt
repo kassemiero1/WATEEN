@@ -62,7 +62,7 @@ fun SleepPage(r: SleepReading, share: (() -> Unit)? = null) {
             BigHeading("Last Night's Sleep")
             W(if (r.label == null) tr("Today vs. prior 30 days") else tr("%@ vs. prior 30 days", title), 15.0)
         }
-        if (night == null) BigCard(Modifier.padding(top = 16.dp), 16.dp, 16.dp) { PendingNote("Wear the band tonight. After the first night you'll see stages and time asleep. Patterns need about two weeks.") }
+        if (night == null) BigCard(Modifier.padding(top = 16.dp), 16.dp, 16.dp) { PendingNote(tr("Wear the band tonight. After the first night you'll see stages and time asleep. Patterns need about two weeks.")) }
         else {
             val before = r.detail.week.dropLast(1)
             val open = { i: SleepInfo -> info = i }
@@ -363,7 +363,7 @@ private fun EfficiencyCard(night: SleepNight, usual: Double?, open: (SleepInfo) 
 private fun StressCard(night: SleepNight, points: List<StressPoint>, ready: Boolean, usual: Double?, open: (SleepInfo) -> Unit) = BigCard(Modifier.padding(top = 16.dp)) {
     val s = StressShares.of(points, night.inBed, night.outOfBed)
     CardHead("Sleep stress") { open(SleepInfo.STRESS) }
-    if (s == null) { Spacer(Modifier.height(8.dp)); PendingNote(if (ready) "No still readings were stored for last night yet." else "Sleep stress needs your HRV baseline, which takes a few nights with the band."); return@BigCard }
+    if (s == null) { Spacer(Modifier.height(8.dp)); PendingNote(tr(if (ready) "No still readings were stored for last night yet." else "Sleep stress needs your HRV baseline, which takes a few nights with the band.")); return@BigCard }
     Spacer(Modifier.height(4.dp))
     Versus(s.high / s.total * 100, usual, higherIsBetter = false, format = ::percent)
     Spacer(Modifier.height(14.dp))
