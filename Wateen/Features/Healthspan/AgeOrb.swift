@@ -198,6 +198,10 @@ struct AgeOrb: View {
     var interactive = false
 
     @State private var field: OrbField
+    /// Only moves where it can be seen: not on a hidden tab, scrolled away, or under another page.
+    @State private var inSight = true
+    @Environment(\.tabVisible) private var tabVisible
+    @Environment(\.scenePhase) private var scenePhase
     @Environment(\.colorScheme) private var scheme
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
@@ -215,13 +219,16 @@ struct AgeOrb: View {
 
     var body: some View {
         let uneven = 0.008 + 0.085 * pow(min(1, max(0, (pace + 1) / 4)), 1.6)
-        TimelineView(.animation(minimumInterval: size > 150 ? nil : 1 / 30, paused: still)) { line in
+        TimelineView(.animation(minimumInterval: size > 150 ? nil : 1 / 30, paused: still || !inSight || !tabVisible || scenePhase == .background)) { line in
             Canvas { c, sz in
                 field.draw(&c, sz, now: line.date.timeIntervalSinceReferenceDate, look: look, wobble: uneven, still: still)
             }
         }
         .frame(width: size, height: size)
         .background { Circle().fill(.black.opacity(scheme == .dark ? 0.75 : 0.22)).padding(size * 0.03).blur(radius: size * 0.09).offset(y: size * 0.02) }
+        .onGeometryChange(for: Bool.self) { g in
+            g.frame(in: .global).intersects(UIScreen.main.bounds)
+        } action: { inSight = $0 }
         .overlay { if interactive { OrbTouch { p in field.touch(p) } } }
         .accessibilityHidden(true)
     }

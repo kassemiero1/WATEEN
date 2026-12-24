@@ -171,7 +171,11 @@ private struct TodayContent: View {
             celebrateStreak()
         }
         .onChange(of: introduced) { celebrateStreak() }
-        .onChange(of: now) {
+        .onChange(of: entries.count) { pickInsight(protein: protein) }
+        // The minute's tick, never `now`: that reads the clock, so it changed at every draw, and
+        // the live stress it asked for drew the page again. Home, Health and Lab redrew without
+        // end and the whole app lagged (24 Dec 2026).
+        .onChange(of: clock) {
             // Night 3: with the app left open all night, sleep debt and tonight's
             // need stayed on yesterday's numbers. Re-score every 10 minutes.
             if now.timeIntervalSince(insights.updated ?? .distantPast) > 600 { insights.refresh() }
@@ -190,6 +194,7 @@ private struct TodayContent: View {
             healthVitals = await Task.detached(priority: .utility) {
                 [TrendMetric.respiratoryRate, .restingHR, .hrv, .skinTemp].map { Vital.make($0, measured: $0 != .respiratoryRate) }
             }.value
+            pickInsight(protein: protein)
         }
         .task { firstDay = await Task.detached(priority: .utility) { DayHistory.firstDay() }.value }
         .task {
@@ -1438,8 +1443,7 @@ private struct TodayContent: View {
         let next = DailyInsights.stack(DailyInsights.context(water: waterByDay(), waterGoal: waterGoal,
                                                              proteinToday: protein, proteinGoal: proteinGoal,
                                                              vitals: vitalsInRange), now: now)
-        // Set only on a real change. `now` reads the clock, so onChange(of: now) runs after
-        // every render; a fresh array each time re-rendered Today forever (CI hang, 6 Dec 2026).
+        // Set only on a real change, so the page isn't drawn again for the same cards.
         let key = { (cards: [(DailyInsight, String)]) in cards.map { $0.0.id + "|" + $0.1 } }
         if key(next) != key(insightStack) { insightStack = next }
     }

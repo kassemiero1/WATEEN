@@ -91,7 +91,9 @@ final class BandInsights: ObservableObject {
                 self.liveStressRunning = false
                 guard !fresh.isEmpty, !self.running else { return }
                 let kept = (self.stress?.points ?? []).filter { p in !fresh.contains { $0.time == p.time } }
-                self.stress = StressDay(points: (kept + fresh).sorted { $0.time < $1.time })
+                let next = StressDay(points: (kept + fresh).sorted { $0.time < $1.time })
+                // Every page that shows a number redraws when this is set: only for a new reading.
+                if next != self.stress { self.stress = next }
             }
         }
     }

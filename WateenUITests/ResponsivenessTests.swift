@@ -63,4 +63,28 @@ final class ResponsivenessTests: XCTestCase {
         app.navigationBars.buttons.element(boundBy: 0).tap()
         XCTAssertTrue(tab(app, "Nutrition").waitForExistence(timeout: 5), "The tab pill didn't come back on Today")
     }
+
+    /// 24 Dec 2026: a swipe that began on one of Home's charts, after the finger rested a moment,
+    /// didn't scroll the page. Holding longer still reads the chart instead.
+    func testSwipeOnAChartScrollsHome() {
+        let app = launch([])
+        XCTAssertTrue(tab(app, "Nutrition").waitForExistence(timeout: 240), "The dock never appeared")
+        let height = app.frame.height
+        for name in ["Stress monitor", "Strain & recovery"] {
+            let card = app.buttons.matching(NSPredicate(format: "label CONTAINS[c] %@", name)).firstMatch
+            XCTAssertTrue(card.waitForExistence(timeout: 10), "No \(name) card on Home")
+            for _ in 0..<14 where card.frame.midY > height * 0.62 { app.swipeUp(velocity: .slow) }
+            for hold in [0.05, 0.15] {
+                // Room to move up from: bring the card back to the middle.
+                for _ in 0..<6 where card.frame.midY < height * 0.4 { app.swipeDown(velocity: .slow) }
+                let before = card.frame.minY
+                let from = card.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.6))
+                from.press(forDuration: hold, thenDragTo: from.withOffset(CGVector(dx: 0, dy: -180)))
+                let moved = before - card.frame.minY
+                print("took \(name), held \(hold) s: the page moved \(Int(moved)) pt")
+                XCTAssertGreaterThan(moved, 60, "A swipe on \(name) after \(hold) s didn't scroll Home")
+            }
+        }
+        XCTAssertTrue(tab(app, "Today").isHittable, "The swipe opened a page instead of scrolling")
+    }
 }
