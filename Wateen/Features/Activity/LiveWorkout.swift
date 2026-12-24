@@ -305,6 +305,8 @@ struct WorkoutDetailView: View {
                         }
                     }
                     .chartScrub($scrubMinute)
+                    .chartXAxis { numberAxis() }
+                    .chartYAxis { numberAxis() }
                     .chartXAxisLabel(tr("minutes"))
                     .frame(height: 160)
                     .environment(\.layoutDirection, .leftToRight)

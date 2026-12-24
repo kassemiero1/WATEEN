@@ -284,6 +284,8 @@ struct LabMarkerView: View {
                             }
                         }
                         .chartScrub($scrub)
+                        .chartXAxis { dateAxis(points.first?.0, points.last?.0) }
+                        .chartYAxis { numberAxis() }
                         .padding(.top, 34)
                         .frame(height: 214)
                         .environment(\.layoutDirection, .leftToRight)

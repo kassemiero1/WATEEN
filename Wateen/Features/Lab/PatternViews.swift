@@ -155,8 +155,8 @@ struct DotStrip: View {
         }
         .overlay(alignment: .bottomTrailing) {
             HStack(spacing: 8) {
-                Label(tr("with"), systemImage: "circle.fill").foregroundStyle(Palette.ai)
-                Label(tr("without"), systemImage: "circle").foregroundStyle(.wText3)
+                HStack(spacing: 4) { Circle().fill(Palette.ai).frame(width: 10, height: 10); Text(tr("with")).foregroundStyle(Palette.ai) }
+                HStack(spacing: 4) { Circle().strokeBorder(Palette.textTertiary, lineWidth: 1.5).frame(width: 10, height: 10); Text(tr("without")).foregroundStyle(.wText3) }
             }
             .font(.w(.caption2))
             .offset(y: 14)

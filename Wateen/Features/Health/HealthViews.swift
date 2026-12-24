@@ -177,7 +177,7 @@ struct HealthView: View {
                     }
                 }
                 .padding(18)
-                .background(Color.black.opacity(0.25), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                .background(wWellFill, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
             }
         }
         .padding(22)

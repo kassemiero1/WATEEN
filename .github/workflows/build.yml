@@ -65,7 +65,7 @@ jobs:
 
   arabic-audit:
     name: Audit (${{ matrix.variant }}, every screen, rendered)
-    # Heavy (about 15 Mac minutes each): only when started by hand from the
+    # Heavy (about 90 Mac minutes for every screen): only when started by hand from the
     # Actions tab. arabic-western is the gate; the other variants are for
     # screenshots (English) or check the opposite digits (arabic-arabic).
     needs: audit-plan
@@ -74,7 +74,7 @@ jobs:
       matrix:
         variant: ${{ fromJSON(needs.audit-plan.outputs.variants) }}
     runs-on: macos-latest
-    timeout-minutes: 90
+    timeout-minutes: 130
     steps:
       - uses: actions/checkout@v5
       - name: Generate Xcode project

@@ -301,6 +301,8 @@ struct MetricBoardView: View {
             }
         }
         .chartScrub($scrub)
+        .chartXAxis { dateAxis(rows.first?.day, rows.last?.day) }
+        .chartYAxis { numberAxis() }
         .chartForegroundStyleScale(domain: ["Whoop"] + shown.map { MethodNames.display($0.info.name) },
                                    range: [Palette.textPrimary] + shown.indices.map { i in
                                        [board.metric.tint, Palette.ai, Palette.caution, Palette.textTertiary][i % 4]

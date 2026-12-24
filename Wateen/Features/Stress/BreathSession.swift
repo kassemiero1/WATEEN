@@ -163,7 +163,7 @@ struct BreathSessionView: View {
 
     private var details: some View {
         VStack(alignment: .leading, spacing: 0) {
-            Text(tr(kind.title)).font(.w(30, .bold)).tracking(2.4).textCase(.uppercase)
+            Text(tr(kind.title)).font(.w(30, .bold)).tracking(AppLanguage.isArabic ? 0 : 2.4).textCase(.uppercase)
                 .foregroundStyle(.white).padding(.top, 70)
                 .accessibilityAddTraits(.isHeader)
             Text(tr(kind.about)).font(.w(15)).foregroundStyle(.white.opacity(0.78))

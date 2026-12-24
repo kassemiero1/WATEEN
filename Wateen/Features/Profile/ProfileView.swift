@@ -44,7 +44,7 @@ struct ProfileView: View {
                         Text(Fmt.format(f, .dateTime.month(.wide).year())).font(.w(14, .semibold)).foregroundStyle(.wText)
                         Spacer()
                         Text(tr(a.level.tier)).homeCaps(11.5, color: Palette.textSecondary)
-                            .tracking(2)
+                            .tracking(AppLanguage.isArabic ? 0 : 2)
                             .padding(.horizontal, 8).frame(minHeight: 22)
                             .background(Color(light: 0xE6E9EB, dark: 0x252A2E), in: RoundedRectangle(cornerRadius: 5, style: .continuous))
                     }

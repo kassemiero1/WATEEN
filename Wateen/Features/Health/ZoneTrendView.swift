@@ -254,7 +254,7 @@ struct ZoneTrendView: View {
         return VStack(alignment: .leading, spacing: 14) {
             (Text("HR zones breakdown").foregroundColor(Palette.textPrimary) + Text(verbatim: "  ")
              + Text(tr(period == .week ? "(Weekly total)" : "(30-day total)")).foregroundColor(Palette.textSecondary))
-                .font(.w(12.5, .bold)).textCase(.uppercase).kerning(0.6)
+                .font(.w(12.5, .bold)).textCase(.uppercase).kerning(AppLanguage.isArabic ? 0 : 0.6)
             GeometryReader { g in
                 HStack(spacing: 2) {
                     ForEach(Array(totals.enumerated()), id: \.offset) { i, t in
