@@ -73,7 +73,7 @@ class ClaudeExport(
         }
         val b = Baseline(nights)
         val usual = listOfNotNull(b.lnRMSSD?.let { "Usual HRV ${exp(it.mean - it.sd).toInt()}-${exp(it.mean + it.sd).toInt()} ms" }, b.restingHR?.let { "usual lowest HR ${(it.mean - it.sd).toInt()}-${(it.mean + it.sd).toInt()} bpm" })
-        return Payload(generatedAt = form("yyyy-MM-dd'T'HH:mm:ssXXX")(now), timeZone = zone.id, appVersion = version, replyLanguage = if (arabic) "Saudi Arabic dialect" else "English", profile = about(now),
+        return Payload(generatedAt = form("yyyy-MM-dd'T'HH:mm:ssXXX")(now), timeZone = zone.id, appVersion = version, replyLanguage = if (arabic) "Simple Modern Standard Arabic" else "English", profile = about(now),
             baseline = if (usual.isEmpty()) emptyList() else listOf(usual.joinToString(", ") + " (from ${b.nights} nights)."), days = all)
     }
     private fun from(source: String?) = when (source) { null -> "wateen estimate"; "apple" -> "apple health import"; else -> "whoop import" }

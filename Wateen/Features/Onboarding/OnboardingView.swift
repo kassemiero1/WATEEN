@@ -406,7 +406,7 @@ struct DigitChoice: View {
     }
 }
 
-/// First thing in setup: English or Saudi Arabic. Switches the app at once.
+/// First thing in setup: English or Arabic. Switches the app at once.
 struct LanguageChoice: View {
     @AppStorage(AppLanguage.key) private var raw = ""
 

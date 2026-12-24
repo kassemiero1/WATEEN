@@ -164,7 +164,7 @@ enum ClaudeExport {
         iso.timeZone = .current
         return Payload(generatedAt: iso.string(from: now), timeZone: TimeZone.current.identifier,
                        appVersion: Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "",
-                       replyLanguage: AppLanguage.isArabic ? "Saudi Arabic dialect" : "English",
+                       replyLanguage: AppLanguage.isArabic ? "Simple Modern Standard Arabic" : "English",
                        profile: profile(), baseline: baseline, days: out)
     }
 

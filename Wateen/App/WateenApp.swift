@@ -407,38 +407,42 @@ func tr(_ key: String, _ args: CVarArg...) -> String {
     return (AppLanguage.isArabic && !args.isEmpty ? ArabicCount.fix(text) : text).displayDigits
 }
 
-/// Arabic counted nouns: 1 يوم, يومين, 3–10 أيام, 11+ يوم. The catalog has one
+/// Arabic counted nouns: 1 يوم, يومين, 3–10 أيام, 11–99 يومًا, 100 يوم. The catalog has one
 /// form per key (tr() can't do Arabic plural rules), so fix them after formatting.
 enum ArabicCount {
-    /// singular, dual, plural (3–10)
-    static let nouns: [(String, String, String)] = [
-        ("يوم", "يومين", "أيام"), ("ليلة", "ليلتين", "ليالي"), ("ساعة", "ساعتين", "ساعات"),
-        ("دقيقة", "دقيقتين", "دقائق"), ("أسبوع", "أسبوعين", "أسابيع"), ("شهر", "شهرين", "أشهر"),
-        ("تمرين", "تمرينين", "تمارين"), ("مرة", "مرتين", "مرات"),
+    /// singular, dual, plural (3–10), counted (11–99)
+    static let nouns: [(String, String, String, String)] = [
+        ("يوم", "يومين", "أيام", "يومًا"), ("ليلة", "ليلتين", "ليالٍ", "ليلة"), ("ساعة", "ساعتين", "ساعات", "ساعة"),
+        ("دقيقة", "دقيقتين", "دقائق", "دقيقة"), ("أسبوع", "أسبوعين", "أسابيع", "أسبوعًا"), ("شهر", "شهرين", "أشهر", "شهرًا"),
+        ("تمرين", "تمرينين", "تمارين", "تمرينًا"), ("مرة", "مرتين", "مرات", "مرة"),
     ]
 
     /// Built once: making them for every label with a number took most of the time of
     /// Today's stutters in Arabic (19 Dec 2026).
-    private static let rules: [(regex: NSRegularExpression, one: String, two: String, few: String)] = nouns.compactMap { one, two, few in
-        let pattern = "(?<![0-9.,])([0-9]+) (\(one)|\(few))(?![\\p{L}])"
-        return (try? NSRegularExpression(pattern: pattern)).map { ($0, one, two, few) }
+    private static let rules: [(regex: NSRegularExpression, one: String, two: String, few: String, many: String)] = nouns.compactMap { one, two, few, many in
+        let pattern = "(?<![0-9.,])([0-9]+) (\(one)|\(few)|\(many))(?![\\p{L}\\p{M}])"
+        return (try? NSRegularExpression(pattern: pattern)).map { ($0, one, two, few, many) }
     }
 
     static func fix(_ text: String) -> String {
         // Only text with a digit followed by a counted noun needs any work.
         guard text.contains(where: { $0.isASCII && $0.isNumber }),
-              nouns.contains(where: { text.contains($0.0) || text.contains($0.2) }) else { return text }
+              nouns.contains(where: { text.contains($0.0) || text.contains($0.2) || text.contains($0.3) }) else { return text }
         var out = text
-        for (regex, one, two, few) in rules {
+        for (regex, one, two, few, many) in rules {
             let ns = out as NSString
             var result = ""
             var last = 0
             for m in regex.matches(in: out, range: NSRange(location: 0, length: ns.length)) {
                 result += ns.substring(with: NSRange(location: last, length: m.range.location - last))
                 let n = Int(ns.substring(with: m.range(at: 1))) ?? 0
-                switch n {
-                case 2: result += two
+                switch n % 100 {
+                case 2 where n == 2:
+                    // The subject of a sentence, or on its own: يومان. Elsewhere: يومين.
+                    let before = result.trimmingCharacters(in: .whitespaces)
+                    result += before.isEmpty || before.hasSuffix("بقي") || before.hasSuffix("بقيت") ? String(two.dropLast(2)) + "ان" : two
                 case 3...10: result += "\(n) \(few)"
+                case 11...99: result += "\(n) \(many)"
                 default: result += "\(n) \(one)"
                 }
                 last = m.range.location + m.range.length

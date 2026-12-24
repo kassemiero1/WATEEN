@@ -50,7 +50,7 @@ compare against. He sends screenshots of both apps side by side.
 - **Never break or wipe stored data.** He installs each build as an update over the old app. Keep bundle id `com.wateen.app`. Any change to saved data must be a careful one-time migration that keeps everything.
 - **No mock/fake data in the app's screens** (demo mode is separate and OK).
 - **Logged lifting must never change Strain.** Strain stays heart-rate based.
-- Arabic is **Saudi Arabic with Western digits** (123). Brand wordmark "وتين". The ring+و logo never mirrors in right-to-left.
+- Arabic is **simple modern فصحى with Western digits** (123). Brand wordmark "وتين". The ring+و logo never mirrors in right-to-left.
 - **Nutrition and Lab are Wateen-only**, styled like WHOOP.
 - Weather stays removed. Light mode stays available.
 - Dock (bottom bar): **Today, Nutrition, Health, Lab, plus the Coach button**.
@@ -98,7 +98,7 @@ Known quirks:
 - Comments in the Swift code record **why** a number is what it is, with the evidence (dates, how many nights, error before/after). Keep doing that; it's how the next session knows what's safe to change.
 - Every calculation change gets a section in `docs/ALGORITHM_CHANGES.md`.
 - When calculation results change for saved days, bump `WhoopTuningStore.method` (now **8**) so every phone retunes and reworks saved days.
-- Arabic strings: edit `Localizable.xcstrings` with Python, `d = json.load(...)`, then write `json.dumps(d, ensure_ascii=False, indent=2) + "\n"` (round-trips the file exactly). Every new user-facing English string needs its Saudi Arabic.
+- Arabic strings: edit `Localizable.xcstrings` with Python, `d = json.load(...)`, then write `json.dumps(d, ensure_ascii=False, indent=2) + "\n"` (round-trips the file exactly). Every new user-facing English string needs its Arabic (simple modern فصحى).
 - Test changes **on Mazen's real data against WHOOP's numbers first** (section 7), with held-out checks (tune on some days, test on the others). Only then change Swift. A change that only looks better on the days it was tuned on is overfitting; don't ship it.
 
 ## 6. Where the numbers stand (Mazen's data, 2-20 Dec 2026)

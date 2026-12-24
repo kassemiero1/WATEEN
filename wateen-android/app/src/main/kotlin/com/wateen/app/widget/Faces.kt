@@ -241,7 +241,7 @@ class Faces(context: Context, private val words: Words, private val width: Int, 
         private const val START = 0; private const val MIDDLE = 1; private const val END = 2
         private const val WHITE = -1; private const val TRACK = 0x24FFFFFF; private const val SOFT = 0x8CFFFFFF.toInt()
         private const val SLEEP = 0xFF7097B5.toInt(); private const val STRAIN = 0xFF0093E7.toInt(); private const val FOOD = 0xFFFFCC57.toInt(); private const val WATER = 0xFF6FCFF5.toInt()
-        private val SHORT = mapOf("Not ready yet" to "لسا ما جهز", "Wear your band tonight." to "البس السوار الليلة.", "Open Wateen after you wake up." to "افتح وتين بعد ما تصحى.", "Band battery" to "بطارية السوار",
-            "kcal left" to "سعرة باقية", "kcal over" to "سعرة زيادة", "Recovery" to "التعافي", "Sleep" to "النوم", "Strain" to "الإجهاد", "Calories" to "السعرات", "Water" to "الموية", "Protein" to "البروتين", "HRV" to "تقلّب النبض")
+        private val SHORT = mapOf("Not ready yet" to "غير جاهز بعد", "Wear your band tonight." to "ارتدِ السوار الليلة.", "Open Wateen after you wake up." to "افتح وتين بعد أن تستيقظ.", "Band battery" to "بطارية السوار",
+            "kcal left" to "سعرة متبقية", "kcal over" to "سعرة زائدة", "Recovery" to "التعافي", "Sleep" to "النوم", "Strain" to "الإجهاد", "Calories" to "السعرات", "Water" to "الماء", "Protein" to "البروتين", "HRV" to "تقلّب النبض")
     }
 }

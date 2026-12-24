@@ -424,7 +424,7 @@ class PicturesTest(private val arabic: Boolean, private val dark: Boolean) {
         setup(desk)
         fed(name) { CompositionLocalProvider(com.wateen.app.ai.LocalCoach provides desk, com.wateen.app.ai.LocalToday provides Samples.today) { page() } }
     }
-    private val answer get() = if (arabic) "أمس نمت **6 ساعات و42 دقيقة** وتعافيك **45%**. هذا ضمن المعتاد لك.\n\n## وش يساعدك اليوم\n- امشِ بعد الغدا 20 دقيقة\n- آخر قهوة قبل **3:00 م**\n\nكيف تحس الحين؟" else "You slept **6 h 42 min** and your recovery is **45%**. That is within your usual range.\n\n## What helps today\n- Walk 20 minutes after lunch\n- Last coffee before **3:00 PM**\n\nHow do you feel now?"
+    private val answer get() = if (arabic) "أمس نمت **6 ساعات و42 دقيقة** وتعافيك **45%**. هذا ضمن المعتاد لك.\n\n## ما يساعدك اليوم\n- امشِ 20 دقيقة بعد الغداء\n- آخر قهوة قبل **3:00 م**\n\nكيف تشعر الآن؟" else "You slept **6 h 42 min** and your recovery is **45%**. That is within your usual range.\n\n## What helps today\n- Walk 20 minutes after lunch\n- Last coffee before **3:00 PM**\n\nHow do you feel now?"
     private val remembered: (com.wateen.app.ai.CoachDesk) -> Unit = { d -> d.remember("Run a half marathon", "In spring, under two hours.", com.wateen.shared.ai.MemoryKind.GOAL); d.remember("Magnesium", "300 mg before bed", com.wateen.shared.ai.MemoryKind.SUPPLEMENT); d.remember("Works night shifts on Sundays") }
     private val chatted: (com.wateen.app.ai.CoachDesk) -> Unit = { d -> d.save("one", listOf(com.wateen.app.ai.Said(true, if (arabic) "كيف كان نومي؟" else "How was my sleep?"), com.wateen.app.ai.Said(false, answer))); d.save("two", listOf(com.wateen.app.ai.Said(true, if (arabic) "متى أوقف القهوة؟" else "When should I stop caffeine?"))) }
     @Test @Config(qualifiers = "w402dp-h1100dp-320dpi") fun coachNew() = told("coach-new") { com.wateen.app.ai.CoachPage(Samples.now) }
@@ -439,9 +439,9 @@ class PicturesTest(private val arabic: Boolean, private val dark: Boolean) {
         androidx.compose.runtime.remember { if (text != null) desk.written(desk.openingKey(opening, com.wateen.shared.ai.CoachPage.RECOVERY, null, Samples.today.day!!.label), text) }
         com.wateen.app.ai.CoachPanel(com.wateen.app.ai.CoachAsk(com.wateen.shared.ai.CoachPage.RECOVERY, opening = opening), null, Samples.now) {}
     }
-    @Test fun panelPage() = panel("panel", com.wateen.shared.ai.CoachOpening.PAGE, text = answer + "\n[reply: ${if (arabic) "وش رفعه؟" else "What moved it?"}]")
+    @Test fun panelPage() = panel("panel", com.wateen.shared.ai.CoachOpening.PAGE, text = answer + "\n[reply: ${if (arabic) "ما الذي رفعه؟" else "What moved it?"}]")
     @Test fun panelOff() = panel("panel-off", com.wateen.shared.ai.CoachOpening.PAGE, false)
-    @Test fun panelOutlook() = panel("panel-outlook", com.wateen.shared.ai.CoachOpening.OUTLOOK, text = answer + "\n[commit: ${if (arabic) "نام قبل 11:00 م" else "In bed by 11:00 PM"}]")
+    @Test fun panelOutlook() = panel("panel-outlook", com.wateen.shared.ai.CoachOpening.OUTLOOK, text = answer + "\n[commit: ${if (arabic) "النوم قبل 11:00 م" else "In bed by 11:00 PM"}]")
     @Test fun coachBar() = told("coach-bar", false) { com.wateen.app.ai.WithCoach(com.wateen.shared.ai.CoachPage.RECOVERY) { RecoveryPage(recovery) } }
     @Test fun coachKey() = told("coach-key", false) { com.wateen.app.ai.WithCoach(com.wateen.shared.ai.CoachPage.VITALS) { HeartZonesPage(56.0, 31, 191.0) } }
     @Test fun launch() = told("launch", false) { androidx.compose.foundation.layout.Column(androidx.compose.ui.Modifier.fillMaxSize().background(androidx.compose.ui.graphics.Color.Black)) { for (t in listOf(0f, 0.4f, 0.55f, 0.75f, 1.08f, 1.4f, 1.55f, 3f)) androidx.compose.foundation.layout.Box(androidx.compose.ui.Modifier.weight(1f)) { LaunchMark { t } } } }

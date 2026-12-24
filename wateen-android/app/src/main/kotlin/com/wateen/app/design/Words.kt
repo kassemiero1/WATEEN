@@ -38,14 +38,22 @@ class Words(val arabic: Boolean, private val table: Map<String, String>, digits:
         private val english = mapOf("Light (appearance)" to "Light", "Caffeine (logged)" to "Caffeine")
 
         private val nouns = listOf(
-            Triple("يوم", "يومين", "أيام"), Triple("ليلة", "ليلتين", "ليالي"), Triple("ساعة", "ساعتين", "ساعات"), Triple("دقيقة", "دقيقتين", "دقائق"),
-            Triple("أسبوع", "أسبوعين", "أسابيع"), Triple("شهر", "شهرين", "أشهر"), Triple("تمرين", "تمرينين", "تمارين"), Triple("مرة", "مرتين", "مرات"),
-        ).map { (one, two, few) -> Triple(one, two, few) to Regex("(?<![0-9.,])([0-9]+) ($one|$few)(?!\\p{L})") }
+            listOf("يوم", "يومين", "أيام", "يومًا"), listOf("ليلة", "ليلتين", "ليالٍ", "ليلة"), listOf("ساعة", "ساعتين", "ساعات", "ساعة"), listOf("دقيقة", "دقيقتين", "دقائق", "دقيقة"),
+            listOf("أسبوع", "أسبوعين", "أسابيع", "أسبوعًا"), listOf("شهر", "شهرين", "أشهر", "شهرًا"), listOf("تمرين", "تمرينين", "تمارين", "تمرينًا"), listOf("مرة", "مرتين", "مرات", "مرة"),
+        ).map { it to Regex("(?<![0-9.,])([0-9]+) (${it[0]}|${it[2]}|${it[3]})(?![\\p{L}\\p{M}])") }
 
-        /** Arabic counted nouns: 1 يوم, يومين, 3-10 أيام, 11 يوم. */
+        /** Arabic counted nouns: 1 يوم, يومين, 3-10 أيام, 11-99 يومًا, 100 يوم. */
         fun count(text: String): String = nouns.fold(text) { t, (noun, rule) ->
             rule.replace(t) { m ->
-                when (val n = m.groupValues[1].toLongOrNull() ?: 0) { 2L -> noun.second; in 3..10 -> "$n ${noun.third}"; else -> "$n ${noun.first}" }
+                val n = m.groupValues[1].toLongOrNull() ?: 0
+                // The subject of a sentence, or on its own: يومان. Elsewhere: يومين.
+                val subject = t.take(m.range.first).trim().let { it.isEmpty() || it.endsWith("بقي") || it.endsWith("بقيت") }
+                when {
+                    n == 2L -> if (subject) noun[1].dropLast(2) + "ان" else noun[1]
+                    n % 100 in 3..10 -> "$n ${noun[2]}"
+                    n % 100 in 11..99 -> "$n ${noun[3]}"
+                    else -> "$n ${noun[0]}"
+                }
             }
         }
     }

@@ -156,6 +156,12 @@ class ProfileStoreTest {
         assertEquals(14, p.age); assertTrue(p.female); assertEquals(50.0, p.weightKg, 0.0); assertEquals(160.0, p.heightCm, 0.0); assertEquals(188.0, p.highestSeen!!, 0.0)
     }
 
+    @Test fun arabicCountsFollowTheNumber() {
+        for ((from, to) in listOf("1 ليالٍ" to "1 ليلة", "بقي 2 يوم" to "بقي يومان", "خلال 2 أيام" to "خلال يومين", "5 يوم" to "5 أيام", "7 ليالي نوم" to "7 ليالي نوم",
+            "30 يوم" to "30 يومًا", "12 ليالٍ" to "12 ليلة", "100 يومًا" to "100 يوم", "103 يوم" to "103 أيام", "14 يومًا" to "14 يومًا", "2 أسبوع" to "أسبوعان"))
+            assertEquals(to, com.wateen.app.design.Words.count(from))
+    }
+
     @Test fun arabicDigitsLeaveNamesAlone() {
         for ((from, to) in listOf("2,630 kcal" to "٢٬٦٣٠ kcal", "2.75 لتر" to "٢٫٧٥ لتر", "95%" to "٩٥٪", "SpO2" to "SpO2", "Whoop 5.0" to "Whoop 5.0", "gpt-4o" to "gpt-4o", "5AG0012" to "5AG0012", "3-5" to "٣-٥", "11:57" to "١١:٥٧", "عند 7. ثم" to "عند ٧. ثم"))
             assertEquals(to, arabicIndic(from))

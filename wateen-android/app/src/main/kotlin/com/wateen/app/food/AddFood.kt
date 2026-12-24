@@ -222,7 +222,7 @@ private fun ScanFood(close: () -> Unit, found: (FoodItem) -> Unit) = PlainSheet(
     missing?.let { m -> SecondaryButton("Enter it by hand") { found(FoodItem("", null, "1 serving", 0.0, 0.0, 0.0, 0.0, m)) } }
 }
 
-private const val IN_ARABIC = "\nWrite \"name\" and \"note\" in natural Saudi Arabic (e.g. \"كبسة دجاج ولبن\", \"افترضت صحن متوسط\"), not formal Arabic."
+private const val IN_ARABIC = "\nWrite \"name\" and \"note\" in simple Modern Standard Arabic (e.g. \"كبسة دجاج ولبن\", \"افترضت طبقًا متوسطًا\"), not dialect."
 
 /** Asks the connected AI about a meal. [failed] gets the reason, in words. */
 @Composable

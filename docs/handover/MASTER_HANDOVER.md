@@ -261,7 +261,7 @@ Android (stage 1 only, paused).
 - **Bundle id `com.wateen.app`**, App Group `group.com.wateen.app`: fixed forever (data lives under them).
 - **Dock:** Today, Nutrition, Health, Lab + Coach button. Light mode stays. Weather stays removed.
 - **Onboarding and pairing stay as they are** ("Wateen old setup is good, leave it").
-- Arabic: Saudi dialect, Western digits by default, wordmark "وتين", the ring+و logo never mirrors.
+- Arabic: simple modern فصحى since 24 Dec 2026 (it was Saudi dialect before), Western digits by default, wordmark "وتين", the ring+و logo never mirrors.
 - Approved 6 Dec: non-activity stress excluding logged activities, VO2 max history, "My memory"
   tabs, Coach chat history on the phone, WHOOP's Strain Target screen with on/off and own goal.
 - Settings Privacy/Language/Tutorials/About: designed in WHOOP's settings-list style (no recording).

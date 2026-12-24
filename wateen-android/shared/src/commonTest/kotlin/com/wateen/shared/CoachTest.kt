@@ -32,8 +32,8 @@ class CoachTest {
         assertEquals("food and drink, recovery, sleep, strain, stress", CoachPage.VITALS.offTopic); assertNull(CoachPage.TODAY.offTopic)
         val a = Coach.ask(CoachOpening.PAGE, CoachPage.SLEEP, null, "Sara", false)
         assertTrue("talk only about last night's sleep and tonight's sleep need. Don't open with" in a && "their first name (Sara)" in a && "Reply in English." in a)
-        assertTrue("Reply in Saudi Arabic, with Western digits (0-9), in Markdown" in Coach.ask(CoachOpening.OUTLOOK, CoachPage.TODAY, null, "", true))
+        assertTrue("Reply in simple Modern Standard Arabic, with Western digits (0-9), in Markdown" in Coach.ask(CoachOpening.OUTLOOK, CoachPage.TODAY, null, "", true))
         assertTrue("Recovery: 40%" in Coach.ask(CoachOpening.REVIEW, CoachPage.TODAY, "Recovery: 40%", "", false))
-        assertTrue(Coach.system(listOf("A", "B"), true).let { it.endsWith("Facts:\nA\nB") && "اللهجة السعودية" in it }); assertFalse("- Reply in natural" in Coach.system(emptyList(), false))
+        assertTrue(Coach.system(listOf("A", "B"), true).let { it.endsWith("Facts:\nA\nB") && "فصحى حديثة مبسطة" in it }); assertFalse("- Reply in natural" in Coach.system(emptyList(), false))
     }
 }

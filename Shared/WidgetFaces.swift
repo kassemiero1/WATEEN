@@ -29,10 +29,10 @@ enum WL {
     }
     static let ar: [String: String] = [
         "Recovery": "التعافي", "Sleep": "النوم", "Strain": "الإجهاد", "Calories": "السعرات", "Wateen Age": "عمر وتين",
-        "Same as your age": "نفس عمرك", "Not ready yet": "لسا ما جهز", "Wear your band tonight.": "البس السوار الليلة.",
-        "Open Wateen after you wake up.": "افتح وتين بعد ما تصحى.",
-        "kcal left": "سعرة باقية", "kcal over": "سعرة زيادة", "Iftar": "الإفطار", "Iftar time": "وقت الإفطار", "Done": "انتهى", "HRV": "تقلّب النبض", "Suhoor ends": "ينتهي السحور",
-        "Water": "الموية", "Protein": "البروتين", "L": "لتر", "g": "غ",
+        "Same as your age": "نفس عمرك", "Not ready yet": "غير جاهز بعد", "Wear your band tonight.": "ارتدِ السوار الليلة.",
+        "Open Wateen after you wake up.": "افتح وتين بعد أن تستيقظ.",
+        "kcal left": "سعرة متبقية", "kcal over": "سعرة زائدة", "Iftar": "الإفطار", "Iftar time": "وقت الإفطار", "Done": "انتهى", "HRV": "تقلّب النبض", "Suhoor ends": "ينتهي السحور",
+        "Water": "الماء", "Protein": "البروتين", "L": "لتر", "g": "غ",
     ]
     static func t(_ s: String) -> String { arabic ? (ar[s] ?? s) : s }
     /// Litres like the app: 1.25, 2.5, 0.25 (no half-even rounding to 1.2).
@@ -219,7 +219,7 @@ private struct WidgetCorners: ViewModifier {
                 if let streak, streak > 0 {
                     row { WidgetFlame(size: 13 * k); Text(verbatim: WL.d("\(streak)")).font(WF.number(11.5 * k)) }
                         .padding(.leading, wide ? 18 * k : 15 * k).padding(.top, wide ? 15 * k : 12 * k)
-                        .accessibilityElement(children: .ignore).accessibilityLabel(Text(verbatim: WL.arabic ? "أيام ورا بعض: \(streak)" : "Day streak: \(streak)"))
+                        .accessibilityElement(children: .ignore).accessibilityLabel(Text(verbatim: WL.arabic ? "أيام متتالية: \(streak)" : "Day streak: \(streak)"))
                 }
             }
             .overlay(alignment: .topTrailing) {

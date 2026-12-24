@@ -10,5 +10,6 @@ Never-break rules (details in the handover):
 - Ask before calculation, storage, privacy or paid changes; test calculation changes on his
   data against WHOOP's numbers, held out, before changing Swift.
 - His health data (backups, WHOOP exports) never goes into the repo, CI or outside services.
-- Logged lifting never changes Strain. Arabic is Saudi Arabic with Western digits.
+- Logged lifting never changes Strain. Arabic is simple modern فصحى (not
+  dialect) with Western digits; see `docs/arabic-style.md`.
 - Mazen isn't technical: short, plain replies; approval questions last, on their own.

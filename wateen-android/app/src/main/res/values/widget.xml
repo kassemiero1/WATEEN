@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="widget_fuel">Today\'s fuel · أكلك وموية اليوم</string>
+    <string name="widget_fuel">Today\'s fuel · طعام وماء اليوم</string>
     <string name="widget_fuel_about">Calories left, water and caffeine still active.</string>
     <string name="widget_body">Today\'s Overview · ملخص اليوم</string>
     <string name="widget_body_about">Your Recovery, Strain and band battery.</string>

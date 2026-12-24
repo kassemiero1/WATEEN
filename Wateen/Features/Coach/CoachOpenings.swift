@@ -121,7 +121,7 @@ final class CoachOpenings: ObservableObject {
     }
 
     static func ask(_ opening: CoachOpening, page: CoachPage, past: PastDay?) -> String {
-        let lang = AppLanguage.isArabic ? "Saudi Arabic, with Western digits (0-9)" : "English"
+        let lang = AppLanguage.isArabic ? "simple Modern Standard Arabic, with Western digits (0-9)" : "English"
         let first = (UserDefaults.standard.string(forKey: SettingsKey.name) ?? "").split(separator: " ").first.map(String.init) ?? ""
         let name = first.isEmpty ? "" : " and their first name (\(first))"
         switch opening {

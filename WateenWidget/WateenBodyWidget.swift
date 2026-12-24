@@ -72,7 +72,7 @@ struct StrainWidget: Widget {
 
 struct RingsWidget: Widget {
     var body: some WidgetConfiguration {
-        faceWidget("WateenRings", .rings, [.systemMedium], WL.arabic ? "الحلقات الثلاث" : "Your Three Rings", WL.arabic ? "النوم والتعافي والإجهاد مع بعض." : "Sleep, Recovery and Strain together.")
+        faceWidget("WateenRings", .rings, [.systemMedium], WL.arabic ? "الحلقات الثلاث" : "Your Three Rings", WL.arabic ? "النوم والتعافي والإجهاد معًا." : "Sleep, Recovery and Strain together.")
     }
 }
 

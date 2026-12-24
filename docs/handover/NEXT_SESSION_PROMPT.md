@@ -42,7 +42,7 @@ Act as a critical technical partner, not a passive assistant. Your job:
 
 My standing rules (details in the handover): never push to main without my yes; never break or
 wipe my stored data; keep bundle id com.wateen.app; logged lifting never changes Strain; Arabic is
-Saudi Arabic with Western digits; Nutrition and Lab stay Wateen-only in WHOOP's style; weather stays
+simple modern فصحى with Western digits; Nutrition and Lab stay Wateen-only in WHOOP's style; weather stays
 removed; don't restyle onboarding or pairing; build and test only through GitHub Actions, not my Mac.
 ```
 

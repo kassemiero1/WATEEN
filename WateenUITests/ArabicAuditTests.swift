@@ -200,7 +200,7 @@ final class ArabicAuditTests: XCTestCase {
         "brain", "lightbulb", "sparkle", "sparkles", "figure", "stopwatch", "hourglass", "powersleep", "flame", "bolt", "heart", "exclamationmark", "checkmark", "checklist"]
 
     /// Text drawn by iOS itself (emoji keyboard, share sheet), not by Wateen.
-    static let systemUI = ["فئة ", "مثلاً صحن كبسة", "Search Emoji", "FREQUENTLY USED", "SMILEYS & PEOPLE", "Reminders", "Save to Files", "Save Password", "Securely store your password", "Vertical scroll bar", "Horizontal scroll bar", "App Explanation", "Allow “Wateen”", "Health Access"]
+    static let systemUI = ["فئة ", "مثلًا طبق كبسة", "Search Emoji", "FREQUENTLY USED", "SMILEYS & PEOPLE", "Reminders", "Save to Files", "Save Password", "Securely store your password", "Vertical scroll bar", "Horizontal scroll bar", "App Explanation", "Allow “Wateen”", "Health Access"]
 
     var outDir: URL {
         let home = ProcessInfo.processInfo.environment["SIMULATOR_HOST_HOME"] ?? NSTemporaryDirectory()
@@ -306,7 +306,7 @@ final class ArabicAuditTests: XCTestCase {
             "Total Fat", "Dietary Energy", "Active Energy", "Resting Energy", "Exercise Minutes", "Stand Minutes",
             "Flights Climbed", "Walking + Running Distance", "Flame"].contains(text) { return [] }
         // Names two buttons of WHOOP's own app, which is in English; this exact sentence only.
-        if text == "في تطبيق Whoop افتح App settings بعدها Data export، ويرسلون لك الملف على الإيميل." { return [] }
+        if text == "في تطبيق Whoop افتح App settings ثم Data export، وسيرسلون لك الملف بالبريد الإلكتروني." { return [] }
         // A generated key: one long run of letters and digits.
         if text.count >= 30, text.range(of: #"^[A-Za-z0-9_-]+$"#, options: .regularExpression) != nil { return [] }
         if iconNames.contains(text.lowercased()) || text.hasPrefix("intro-") { return [] }

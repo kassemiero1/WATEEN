@@ -41,8 +41,8 @@ struct WateenTodayWidget: Widget {
         StaticConfiguration(kind: "WateenToday", provider: Provider()) { entry in
             WateenWidgetView(entry: entry)
         }
-        .configurationDisplayName(WL.arabic ? "أكلك وموية اليوم" : "Today's fuel")
-        .description(WL.arabic ? "السعرات الباقية والموية والكافيين اللي باقي مفعوله." : "Calories left, water and caffeine still active.")
+        .configurationDisplayName(WL.arabic ? "طعام وماء اليوم" : "Today's fuel")
+        .description(WL.arabic ? "السعرات المتبقية والماء والكافيين الذي ما زال مفعوله." : "Calories left, water and caffeine still active.")
         .supportedFamilies([.systemSmall, .systemMedium])
         .contentMarginsDisabled()
     }

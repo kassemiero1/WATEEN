@@ -99,7 +99,7 @@ Standards:
   (`connection-log.txt` or a diagnostics log) rather than `try?` and forget.
 - **Main thread:** heavy work (epoch building, retuning) off the main thread; the CI `profile` job
   checks scrolling and tab switches.
-- **Strings:** every user-facing English string gets Saudi Arabic in `Localizable.xcstrings`
+- **Strings:** every user-facing English string gets simple modern فصحى in `Localizable.xcstrings`
   (edit with Python `json` and write `json.dumps(d, ensure_ascii=False, indent=2) + "\n"`).
 - **Size:** files over ~800 lines are split when touched for other reasons (TodayView 1,720,
   SleepPage 1,464), never in a standalone big-bang refactor without approval.

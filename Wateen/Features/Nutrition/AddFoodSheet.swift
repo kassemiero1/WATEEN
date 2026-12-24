@@ -494,7 +494,7 @@ struct DescribeMealSheet: View {
         working = true; error = nil
         defer { working = false }
         do {
-            let reply = try await client.complete(system: MealEstimate.instructions + (AppLanguage.isArabic ? "\nWrite \"name\" and \"note\" in natural Saudi Arabic (e.g. \"كبسة دجاج ولبن\", \"افترضت صحن متوسط\"), not formal Arabic." : ""),
+            let reply = try await client.complete(system: MealEstimate.instructions + (AppLanguage.isArabic ? "\nWrite \"name\" and \"note\" in simple Modern Standard Arabic (e.g. \"كبسة دجاج ولبن\", \"افترضت طبقًا متوسطًا\"), not dialect." : ""),
                                                   messages: [AIMessage(role: .user, text: text)], maxTokens: 8000, effort: "low")
             guard let e = MealEstimate.parse(reply.latinDigits) else { error = "The AI's answer wasn't readable. Try again."; return }
             onEstimate(Draft(estimate: e))
@@ -580,7 +580,7 @@ struct PhotoMealSheet: View {
         defer { working = false }
         do {
             let prompt = "Estimate this meal." + (extra.isEmpty ? "" : " Note from me: \(extra)")
-            let reply = try await client.complete(system: MealEstimate.instructions + (AppLanguage.isArabic ? "\nWrite \"name\" and \"note\" in natural Saudi Arabic (e.g. \"كبسة دجاج ولبن\", \"افترضت صحن متوسط\"), not formal Arabic." : ""),
+            let reply = try await client.complete(system: MealEstimate.instructions + (AppLanguage.isArabic ? "\nWrite \"name\" and \"note\" in simple Modern Standard Arabic (e.g. \"كبسة دجاج ولبن\", \"افترضت طبقًا متوسطًا\"), not dialect." : ""),
                                                   messages: [AIMessage(role: .user, text: prompt, image: jpeg)], maxTokens: 8000, effort: "low")
             guard let e = MealEstimate.parse(reply.latinDigits) else { error = "The AI's answer wasn't readable. Try again."; return }
             onEstimate(Draft(estimate: e))
