@@ -1,7 +1,4 @@
-<!-- The faint logo while Android starts the app, 90 dp in the middle of the 288 dp the system gives it. -->
+<!-- The faint ring of the logo, the same in both languages, while Android starts the app, 90 dp in the middle of the 288 dp the system gives it. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="288dp" android:height="288dp" android:viewportWidth="288" android:viewportHeight="288">
     <path android:pathData="M144,104.4 A39.6,39.6 0 1,1 143.99,104.4 Z" android:strokeColor="#29FFFFFF" android:strokeWidth="4.05" />
-    <group android:translateX="117" android:translateY="118.8" android:scaleX="0.558" android:scaleY="0.558">
-        <path android:pathData="M71,38 C71,30.27 64.73,24 57,24 C49.27,24 43,30.27 43,38 C43,45.73 49.27,52 57,52 C64.73,52 71,45.73 71,38 C71,66 55,82 29,84" android:strokeColor="#29FFFFFF" android:strokeWidth="10.97" android:strokeLineCap="round" />
-    </group>
 </vector>

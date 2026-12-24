@@ -130,11 +130,11 @@ struct WidgetNumber: View {
     }
 }
 
-/// The bare و, where WHOOP has its W.
+/// The bare mark, where WHOOP has its W.
 private struct WidgetMark: View {
     let size: CGFloat
     var body: some View {
-        WateenMark().stroke(.white, style: StrokeStyle(lineWidth: size / 10, lineCap: .round))
+        WateenMark().stroke(.white, style: StrokeStyle(lineWidth: size / 10, lineCap: .round, lineJoin: .round))
             .frame(width: size, height: size).accessibilityHidden(true)
     }
 }
@@ -344,10 +344,10 @@ struct WidgetFaceView: View {
             HStack(spacing: 5 * k) {
                 ZStack {
                     Circle().stroke(.white, lineWidth: 0.8 * k)
-                    WateenMark().stroke(.white, style: StrokeStyle(lineWidth: 0.9 * k, lineCap: .round)).frame(width: 8 * k, height: 8 * k)
+                    WateenMark().stroke(.white, style: StrokeStyle(lineWidth: 0.9 * k, lineCap: .round, lineJoin: .round)).frame(width: 8 * k, height: 8 * k)
                 }
                 .frame(width: 13 * k, height: 13 * k)
-                Text(verbatim: "وتين").font(.custom("ElMessiri-Bold", fixedSize: 13 * k))
+                WateenNameView(size: 13 * k, fixed: true)
             }
             .opacity(0.75).environment(\.layoutDirection, .leftToRight).accessibilityHidden(true)
             .padding(.top, 13 * k)

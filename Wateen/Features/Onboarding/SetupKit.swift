@@ -13,12 +13,12 @@ enum SetupLook {
     static let chosen = Color(light: 0xD5D9DC, dark: 0x5A6065)
 }
 
-/// وتين with its mark, as on Home.
+/// The name with its mark.
 struct SetupWordmark: View {
     var body: some View {
         HStack(spacing: 8) {
             WateenMarkView(size: 14)
-            Text(verbatim: "وتين").font(.custom("ElMessiri-Bold", size: 14)).foregroundStyle(.wText)
+            WateenNameView(size: 14).foregroundStyle(.wText)
         }
         .environment(\.layoutDirection, .leftToRight)
         .accessibilityElement(children: .ignore)
@@ -409,8 +409,8 @@ struct SetupRings: View {
     }
 }
 
-/// Welcome: the ring and its و draw themselves, then وتين is inked in from the
-/// right, the way it is written.
+/// Welcome: the ring and its mark draw themselves, then the name is inked in the way
+/// it is written: وتين from the right, WATEEN from the left.
 struct SetupLockup: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var drawn: CGFloat = 0
@@ -426,17 +426,19 @@ struct SetupLockup: View {
                     .rotationEffect(.degrees(-90))
                     .padding(size * 0.06)
                 WateenMark().trim(from: 0, to: drawn)
-                    .stroke(Palette.textPrimary, style: StrokeStyle(lineWidth: size * 0.068, lineCap: .round))
+                    .stroke(Palette.textPrimary, style: StrokeStyle(lineWidth: size * 0.068, lineCap: .round, lineJoin: .round))
                     .frame(width: size * 0.62, height: size * 0.62)
                     .offset(x: size * 0.01, y: size * 0.03)
             }
             .frame(width: size, height: size)
             .environment(\.layoutDirection, .leftToRight)
             .accessibilityHidden(true)
-            Text(verbatim: "وتين")
-                .font(.custom("ElMessiri-Bold", fixedSize: 46)).foregroundStyle(.wText)
-                .mask { InkWipe(progress: ink).environment(\.layoutDirection, .leftToRight) }
-                .padding(.top, 8)
+            WateenNameView(size: Logo.arabic ? 46 : 36, fixed: true).foregroundStyle(.wText)
+                .mask { InkWipe(progress: ink).environment(\.layoutDirection, .leftToRight)
+                    // WATEEN is written the other way.
+                    .scaleEffect(x: Logo.arabic ? 1 : -1) }
+                .padding(.top, Logo.arabic ? 8 : 20).padding(.bottom, Logo.arabic ? 0 : 12)
+                .accessibilityElement(children: .ignore)
                 .accessibilityLabel(Text(verbatim: tr("Wateen")))
                 .accessibilityAddTraits(.isHeader)
             Text(verbatim: tr("Understand your body. Own your day."))

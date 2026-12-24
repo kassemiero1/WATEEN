@@ -139,7 +139,7 @@ struct DrawnMark: View {
                 .rotationEffect(.degrees(-90 + turn * 360))
             WateenMark()
                 .trim(from: 0, to: mark)
-                .stroke(HomePull.M.grey, style: StrokeStyle(lineWidth: 1.4, lineCap: .round))
+                .stroke(HomePull.M.grey, style: StrokeStyle(lineWidth: 1.4, lineCap: .round, lineJoin: .round))
                 .frame(width: size * 0.6, height: size * 0.6)
                 .offset(x: size * 0.01, y: size * 0.03)
         }

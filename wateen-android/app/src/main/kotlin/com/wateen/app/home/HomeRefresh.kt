@@ -165,7 +165,7 @@ fun TurningMark(side: androidx.compose.ui.unit.Dp, modifier: Modifier) {
 
 @Composable
 private fun Logo(modifier: Modifier, shown: () -> Float, side: androidx.compose.ui.unit.Dp = 31.7.dp, look: () -> Triple<Float, Float, Float>) {
-    val c = pullGrey.now
+    val c = pullGrey.now; val arabic = isArabic
     Canvas(modifier.size(side).graphicsLayer { alpha = shown() }) {
         val (ring, turn, mark) = look()
         if (ring > 0) drawArc(c, -90 + 360 * turn, 360 * ring, false, style = Stroke(1.1.dp.toPx(), cap = StrokeCap.Round))
@@ -173,9 +173,9 @@ private fun Logo(modifier: Modifier, shown: () -> Float, side: androidx.compose.
         val box = size.width * 0.6f
         val at = Offset((size.width - box) / 2 + size.width * 0.01f, (size.height - box) / 2 + size.height * 0.03f)
         val part = Path()
-        PathMeasure().run { setPath(wateenPath(box / 100), false); getSegment(0f, length * mark, part) }
+        PathMeasure().run { setPath(wateenPath(box / 100, arabic), false); getSegment(0f, length * mark, part) }
         part.translate(at)
-        drawPath(part, c, style = Stroke(1.4.dp.toPx(), cap = StrokeCap.Round))
+        drawPath(part, c, style = Stroke(1.4.dp.toPx(), cap = StrokeCap.Round, join = androidx.compose.ui.graphics.StrokeJoin.Round))
     }
 }
 

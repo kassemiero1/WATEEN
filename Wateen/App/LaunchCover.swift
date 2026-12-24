@@ -2,7 +2,8 @@ import SwiftUI
 
 /// What covers the app while it opens, as WHOOP's does (recording 23 Dec 2026, 18:29): on black,
 /// the ring runs round and closes while the و writes itself, the ring fades, the و slides aside
-/// and becomes the first letter of وتين. Then Home is there with the last numbers already on it.
+/// and becomes the first letter of وتين. In English the W writes itself, fades, and WATEEN
+/// is written in its place. Then Home is there with the last numbers already on it.
 ///
 /// Drawn from the clock, so a busy moment while the pages load skips frames and never slows it.
 struct LaunchCover: View {
@@ -49,13 +50,14 @@ struct LaunchMark: View {
         Canvas { ctx, size in
             let mid = CGPoint(x: size.width / 2, y: size.height / 2)
             let d = LaunchCover.M.ring, box = LaunchCover.M.box
-            let aside = part(1.15, 1.45)
+            let arabic = Logo.arabic
+            let aside = arabic ? part(1.15, 1.45) : 0
 
             func mark(_ to: Double, _ opacity: Double) {
                 let c = CGPoint(x: mid.x + d * 0.01 + 41 * aside, y: mid.y + d * 0.03)
                 let p = WateenMark().path(in: CGRect(x: c.x - box / 2, y: c.y - box / 2, width: box, height: box))
                 ctx.stroke(p.trimmedPath(from: 0, to: to), with: .color(.white.opacity(opacity)),
-                           style: StrokeStyle(lineWidth: d * 0.068, lineCap: .round))
+                           style: StrokeStyle(lineWidth: d * 0.068, lineCap: .round, lineJoin: .round))
             }
             func ring(_ from: Double, _ to: Double, _ opacity: Double) {
                 guard to > from else { return }
@@ -64,17 +66,25 @@ struct LaunchMark: View {
                 ctx.stroke(p, with: .color(.white.opacity(opacity)), style: StrokeStyle(lineWidth: d * 0.045, lineCap: .round))
             }
 
-            // The launch screen's faint logo gives way to the one being drawn.
+            // The launch screen's faint ring (the same in both languages) gives way to the one being drawn.
             let faint = 0.16 * (1 - part(0, 0.3))
-            if faint > 0.001 { ring(0, 1, faint); mark(1, faint) }
+            if faint > 0.001 { ring(0, 1, faint) }
             // The head runs twice round while the tail runs once, so the ring closes at the top.
             let run = part(0.05, 1.05)
             if run > 0 { ring(run, run * 2, 1 - part(1.1, 1.3)) }
             let written = part(0.3, 1.0)
-            if written > 0 { mark(written, 1) }
+            let kept = arabic ? 1 : 1 - part(1.2, 1.45)
+            if written > 0, kept > 0 { mark(written, kept) }
 
             let shown = part(1.4, LaunchCover.M.written)
             guard shown > 0 else { return }
+            guard arabic else {
+                let h: CGFloat = 28, r = CGRect(x: mid.x - h * WateenName.aspect / 2, y: mid.y - h / 2, width: h * WateenName.aspect, height: h)
+                let edge = r.minX - 40 + (r.width + 40) * shown
+                ctx.fill(WateenName().path(in: r), with: .linearGradient(Gradient(colors: [.white, .white.opacity(0)]),
+                                                                         startPoint: CGPoint(x: edge, y: 0), endPoint: CGPoint(x: edge + 40, y: 0)))
+                return
+            }
             let word = ctx.resolve(Text(verbatim: "تين").font(.custom("ElMessiri-Bold", fixedSize: 62)).foregroundColor(.white))
             let w = word.measure(in: size)
             let left = mid.x - 15 - w.width / 2, base = mid.y + d * 0.03 - box / 2 + 32

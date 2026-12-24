@@ -15,6 +15,7 @@ import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Fill
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.vector.PathParser
@@ -22,6 +23,7 @@ import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 
 // Apple's symbols may only be used on Apple devices, so Android draws its own in the same shapes, on a 24-unit box.
 
@@ -255,8 +257,13 @@ fun Glyph(icon: Icon, size: Dp, color: Tone = Palette.text2, weight: Dp = 1.5.dp
     }
 }
 
-/** The و, on a 100-unit box. */
-fun wateenPath(u: Float) = Path().apply {
+/** The mark on a 100-unit box, one stroke: the و in Arabic; in English a W whose last stroke bends over like the aorta. */
+fun wateenPath(u: Float, arabic: Boolean) = Path().apply {
+    if (!arabic) {
+        moveTo(9 * u, 23 * u); lineTo(26 * u, 67 * u); lineTo(42 * u, 31 * u); lineTo(57 * u, 67 * u); lineTo(68 * u, 34 * u)
+        cubicTo(73 * u, 18 * u, 88 * u, 20 * u, 88 * u, 36 * u); lineTo(88 * u, 51 * u)
+        return@apply
+    }
     moveTo(71 * u, 38 * u)
     cubicTo(71 * u, 30.27f * u, 64.73f * u, 24 * u, 57 * u, 24 * u)
     cubicTo(49.27f * u, 24 * u, 43 * u, 30.27f * u, 43 * u, 38 * u)
@@ -265,18 +272,35 @@ fun wateenPath(u: Float) = Path().apply {
     cubicTo(71 * u, 66 * u, 55 * u, 82 * u, 29 * u, 84 * u)
 }
 
-/** The approved mark: a thin ring with the و inside, never mirrored. */
+/** WATEEN in the English logo's letters, 616 wide for 100 high: strokes 13 wide, cut flat along the top and the bottom. */
+const val NAME_ASPECT = 6.16f
+const val NAME_LINES = "M2 -12 L33 96 L61 14 L89 96 L120 -12 M134 112 L182 0 L230 112 M240 6.5 L322 6.5 M281 0 L281 112 M348 6.5 L414 6.5 M348 50 L414 50 M348 93.5 L414 93.5 M440 6.5 L506 6.5 M440 50 L506 50 M440 93.5 L506 93.5 M538.5 112 L538.5 4 L609.5 96 L609.5 -12"
+private val nameLines by lazy { PathParser().parsePathString(NAME_LINES).toPath() }
+
+fun DrawScope.wateenName(brush: Brush, at: Offset, height: Float) = translate(at.x, at.y) {
+    scale(height / 100, height / 100, Offset.Zero) { clipRect(0f, 0f, 616f, 100f) { drawPath(nameLines, brush, style = Stroke(13f, join = StrokeJoin.Round)) } }
+}
+
+/** The name in the logo's letters: وتين or WATEEN. */
+@Composable
+fun WateenName(size: Double, color: Tone = Palette.text, modifier: Modifier = Modifier) {
+    if (isArabic) return W("وتين", size, androidx.compose.ui.text.font.FontWeight.Bold, color, modifier, face = Face.LOGO, lines = 1)
+    val c = color.now; val h = with(androidx.compose.ui.platform.LocalDensity.current) { (size * 0.85).sp.toDp() }
+    Canvas(modifier.size(h * NAME_ASPECT, h)) { wateenName(androidx.compose.ui.graphics.SolidColor(c), Offset.Zero, this.size.height) }
+}
+
+/** The approved mark: a thin ring with the و (the W in English) inside, never mirrored. */
 @Composable
 fun WateenMark(size: Dp, color: Tone = Palette.text, ring: Boolean = true, gradient: Brush? = null) {
-    val c = color.now
+    val c = color.now; val arabic = isArabic
     Canvas(Modifier.size(size)) {
         val s = this.size.width
         val box = if (ring) s * 0.62f else s
         if (ring) drawCircle(c, s / 2 - s * 0.06f, style = Stroke(maxOf(1.dp.toPx(), s * 0.045f)))
         translate((s - box) / 2 + if (ring) s * 0.01f else 0f, (s - box) / 2 + if (ring) s * 0.03f else 0f) {
             val u = box / 100
-            val p = wateenPath(u)
-            drawPath(p, gradient ?: androidx.compose.ui.graphics.SolidColor(c), style = Stroke(if (ring) s * 0.068f else s / 10, cap = StrokeCap.Round))
+            val p = wateenPath(u, arabic)
+            drawPath(p, gradient ?: androidx.compose.ui.graphics.SolidColor(c), style = Stroke(if (ring) s * 0.068f else s / 10, cap = StrokeCap.Round, join = StrokeJoin.Round))
         }
     }
 }

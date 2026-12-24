@@ -15,6 +15,7 @@ struct WateenApp: App {
         MainThreadSampler.startIfAsked()
         #endif
         LocalizedLookupCache.install()
+        Logo.appIsArabic = { AppLanguage.isArabic }
         // A read or save of your data that goes wrong leaves a line in the connection log.
         SafeFile.onProblem = { ConnectionLog.add("Saved data: " + $0) }
         UNUserNotificationCenter.current().delegate = NotificationRouter.shared

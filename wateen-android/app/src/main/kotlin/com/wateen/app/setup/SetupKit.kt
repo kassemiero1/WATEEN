@@ -59,6 +59,7 @@ import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.PathMeasure
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.graphicsLayer
@@ -108,7 +109,7 @@ internal fun SetupWordmark() = LeftToRight {
     val name = tr("Wateen")
     Row(Modifier.clearAndSetSemantics { contentDescription = name }, Arrangement.spacedBy(8.dp), Alignment.CenterVertically) {
         WateenMark(14.dp)
-        W("وتين", 14.0, FontWeight.Bold, face = Face.LOGO)
+        WateenName(14.0)
     }
 }
 
@@ -318,7 +319,7 @@ internal fun SetupRings(sleep: Double?, recovery: Double?, strain: Double?, modi
 
 private val inkCurve = CubicBezierEasing(0.45f, 0f, 0.25f, 1f)
 
-/** Welcome: the ring and its و draw themselves, then وتين is inked in from the right, the way it is written. */
+/** Welcome: the ring and its mark draw themselves, then the name is inked in the way it is written. */
 @Composable
 internal fun SetupLockup() = Column(horizontalAlignment = Alignment.CenterHorizontally) {
     val still = LocalStill.current
@@ -330,7 +331,7 @@ internal fun SetupLockup() = Column(horizontalAlignment = Alignment.CenterHorizo
         launch { ink.animateTo(1f, tween(1000, 700, inkCurve)) }
         launch { tagline.animateTo(1f, tween(500, 1400, EaseOut)) }
     }
-    val c = Palette.text.now
+    val c = Palette.text.now; val arabic = isArabic
     Canvas(Modifier.size(74.dp)) {
         val s = size.width
         val inset = s * 0.06f
@@ -338,17 +339,18 @@ internal fun SetupLockup() = Column(horizontalAlignment = Alignment.CenterHorizo
         val box = s * 0.62f
         translate((s - box) / 2 + s * 0.01f, (s - box) / 2 + s * 0.03f) {
             val part = Path()
-            PathMeasure().apply { setPath(wateenPath(box / 100), false) }.let { it.getSegment(0f, it.length * drawn.value, part, true) }
-            drawPath(part, c, style = Stroke(s * 0.068f, cap = StrokeCap.Round))
+            PathMeasure().apply { setPath(wateenPath(box / 100, arabic), false) }.let { it.getSegment(0f, it.length * drawn.value, part, true) }
+            drawPath(part, c, style = Stroke(s * 0.068f, cap = StrokeCap.Round, join = StrokeJoin.Round))
         }
     }
     val name = tr("Wateen")
-    W("وتين", 46.0, FontWeight.Bold, modifier = Modifier.padding(top = 8.dp).semantics { heading(); contentDescription = name }
+    WateenName(if (arabic) 46.0 else 36.0, modifier = Modifier.padding(top = if (arabic) 8.dp else 20.dp, bottom = if (arabic) 0.dp else 12.dp).semantics { heading(); contentDescription = name }
         .graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }.drawWithContent {
             drawContent()
-            val x = size.width * (1 - 1.1f * ink.value)
-            drawRect(Brush.horizontalGradient(listOf(Color.Transparent, Color.Black), x, x + size.width * 0.1f), blendMode = BlendMode.DstIn)
-        }, face = Face.LOGO)
+            // وتين is written from the right, WATEEN from the left.
+            val x = size.width * if (arabic) 1 - 1.1f * ink.value else 1.1f * ink.value - 0.1f
+            drawRect(Brush.horizontalGradient(if (arabic) listOf(Color.Transparent, Color.Black) else listOf(Color.Black, Color.Transparent), x, x + size.width * 0.1f), blendMode = BlendMode.DstIn)
+        })
     W(tr("Understand your body. Own your day."), 16.0, FontWeight.Medium, Palette.text2, Modifier.padding(top = 6.dp).alpha(tagline.value), align = TextAlign.Center)
 }
 

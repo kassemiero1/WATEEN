@@ -285,7 +285,7 @@ fun RingCard(content: @Composable ColumnScope.() -> Unit) {
 fun RingMark() = LeftToRight {
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
         WateenMark(15.dp)
-        W("وتين", 15.0, FontWeight.Bold, Palette.text2, face = Face.LOGO, lines = 1)
+        WateenName(15.0, Palette.text2)
     }
 }
 

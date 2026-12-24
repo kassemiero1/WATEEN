@@ -14,6 +14,8 @@ import androidx.compose.ui.graphics.asAndroidPath
 import androidx.compose.ui.graphics.vector.PathParser
 import com.wateen.app.design.Icon
 import com.wateen.app.design.Words
+import com.wateen.app.design.NAME_ASPECT
+import com.wateen.app.design.NAME_LINES
 import com.wateen.app.design.arabicIndic
 import com.wateen.shared.time.roundedInt
 import java.util.Locale
@@ -88,10 +90,13 @@ class Faces(context: Context, private val words: Words, private val width: Int, 
     }
 
     private fun three(s: Scores) {
-        val logo = paint(WHITE).apply { typeface = face("ElMessiri-Bold"); textSize = 13f; alpha = 190 }; val name = "وتين"; val long = logo.measureText(name)
+        val logo = paint(WHITE).apply { typeface = face("ElMessiri-Bold"); textSize = 13f; alpha = 190 }; val name = "وتين"; val tall = 11f; val long = if (words.arabic) logo.measureText(name) else tall * NAME_ASPECT
         val from = w / 2 - (long + 18) / 2
         c.drawCircle(from + 6.5f, 19.5f, 6.5f, stroke(WHITE, 0.8f).apply { alpha = 190 }); mark(from + 6.6f, 19.7f, 8f, 0.75f, 0.9f)
-        c.drawText(name, from + 18, 24f, logo)
+        if (words.arabic) c.drawText(name, from + 18, 24f, logo) else {
+            c.save(); c.translate(from + 18, 19.5f - tall / 2); c.scale(tall / 100, tall / 100); c.clipRect(0f, 0f, 616f, 100f)
+            c.drawPath(parse(NAME_LINES), stroke(WHITE, 13f).apply { strokeCap = Paint.Cap.BUTT; strokeJoin = Paint.Join.ROUND; alpha = 190 }); c.restore()
+        }
         val step = (w - 24) / 3; val y = h / 2 + 2 - if (empty(s)) 5 else 0
         fun one(i: Int, name: String, share: Double?, color: Int, text: String?, percent: Boolean, target: ClosedFloatingPointRange<Double>? = null) {
             val at = x(12 + step * (i + 0.5f))
@@ -182,7 +187,7 @@ class Faces(context: Context, private val words: Words, private val width: Int, 
     }
     private fun mark(cx: Float, cy: Float, size: Float, opacity: Float, line: Float = size / 10) {
         c.save(); c.translate(cx - size / 2, cy - size / 2); val u = size / 100; c.scale(u, u)
-        c.drawPath(parse("M71 38 C71 30.27 64.73 24 57 24 C49.27 24 43 30.27 43 38 C43 45.73 49.27 52 57 52 C64.73 52 71 45.73 71 38 C71 66 55 82 29 84"), stroke(WHITE, line / u).apply { strokeCap = Paint.Cap.ROUND; alpha = (opacity * 255).toInt() }); c.restore()
+        c.drawPath(parse(if (!words.arabic) "M9 23 L26 67 L42 31 L57 67 L68 34 C73 18 88 20 88 36 L88 51" else "M71 38 C71 30.27 64.73 24 57 24 C49.27 24 43 30.27 43 38 C43 45.73 49.27 52 57 52 C64.73 52 71 45.73 71 38 C71 66 55 82 29 84"), stroke(WHITE, line / u).apply { strokeCap = Paint.Cap.ROUND; strokeJoin = Paint.Join.ROUND; alpha = (opacity * 255).toInt() }); c.restore()
     }
     private fun icon(i: Icon, cx: Float, cy: Float, size: Float, color: Int) {
         c.save(); c.translate(cx - size / 2, cy - size / 2); c.scale(size / 24, size / 24)

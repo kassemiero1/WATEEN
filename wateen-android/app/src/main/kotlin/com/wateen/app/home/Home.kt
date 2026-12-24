@@ -205,8 +205,8 @@ private fun Arrow(icon: Icon, label: String, on: Boolean, move: () -> Unit) = Bo
 @Composable
 private fun Wordmark(modifier: Modifier) = LeftToRight {
     Row(modifier.fillMaxWidth().clearAndSetSemantics { contentDescription = "Wateen" }, Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally), Alignment.CenterVertically) {
-        WateenMark(14.dp)
-        W("وتين", 14.0, FontWeight.Bold, face = Face.LOGO)
+        // The name alone, without the round mark.
+        WateenName(14.0)
     }
 }
 

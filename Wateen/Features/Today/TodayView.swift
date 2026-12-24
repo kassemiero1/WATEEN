@@ -582,10 +582,8 @@ private struct TodayContent: View {
     }
 
     private var wordmark: some View {
-        HStack(spacing: 8) {
-            WateenMarkView(size: 14)
-            Text("وتين").font(.custom("ElMessiri-Bold", size: 14)).foregroundStyle(.wText)
-        }
+        // The name alone, without the round mark (Mazen, 24 Dec 2026).
+        WateenNameView(size: 14).foregroundStyle(.wText)
         .environment(\.layoutDirection, .leftToRight)
         .frame(maxWidth: .infinity)
         .accessibilityElement(children: .ignore)

@@ -155,7 +155,7 @@ fun BadgeCard(b: Badge) = androidx.compose.runtime.CompositionLocalProvider(Loca
             W(badgeTitle(b), 24.0, FontWeight.SemiBold, modifier = Modifier.padding(top = 40.dp).padding(horizontal = 20.dp), lines = 1, shrinkTo = 0.6)
             W(badgeDetail(b), 13.0, color = always(0xC7CACC), modifier = Modifier.padding(top = 6.dp).padding(horizontal = 28.dp), align = TextAlign.Center)
             Spacer(Modifier.weight(1f))
-            LeftToRight { Row(Modifier.padding(bottom = 28.dp), Arrangement.spacedBy(8.dp), Alignment.CenterVertically) { WateenMark(18.dp); W("وتين", 18.0, FontWeight.Bold, face = Face.LOGO) } }
+            LeftToRight { Row(Modifier.padding(bottom = 28.dp), Arrangement.spacedBy(8.dp), Alignment.CenterVertically) { WateenMark(18.dp); WateenName(18.0) } }
         }
     }
 }

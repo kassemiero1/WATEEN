@@ -278,7 +278,7 @@ private struct RecoveryRing: View {
             VStack(spacing: 0) {
                 HStack(spacing: 8) {
                     WateenMarkView(size: 15)
-                    Text("وتين").font(.custom("ElMessiri-Bold", size: 15)).foregroundStyle(.wText2)
+                    WateenNameView(size: 15).foregroundStyle(.wText2)
                 }
                 .environment(\.layoutDirection, .leftToRight)
                 .accessibilityHidden(true)

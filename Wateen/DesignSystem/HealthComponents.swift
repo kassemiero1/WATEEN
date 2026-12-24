@@ -5,8 +5,8 @@ import SwiftUI
 // Every screen: large title + subtitle, a ring-led summary, Wateen's AI card,
 // then solid cards. These are the building blocks.
 
-/// The approved mark (4 Dec 2026): a thin ring with the و inside, black and white.
-/// `ring: false` draws the bare و (inside dials, where a circle is already around it).
+/// The approved mark (4 Dec 2026): a thin ring with the و (the W in English) inside, black
+/// and white. `ring: false` draws the bare letter (inside dials, where a circle is already around it).
 struct WateenMarkView: View {
     var size: CGFloat = 20
     var gradient = false
@@ -20,7 +20,7 @@ struct WateenMarkView: View {
             }
             WateenMark()
                 .stroke(gradient ? AnyShapeStyle(CategoryGradient.diagonal(CategoryGradient.ai)) : AnyShapeStyle(.foreground),
-                        style: StrokeStyle(lineWidth: ring ? size * 0.068 : size / 10, lineCap: .round))
+                        style: StrokeStyle(lineWidth: ring ? size * 0.068 : size / 10, lineCap: .round, lineJoin: .round))
                 .frame(width: ring ? size * 0.62 : size, height: ring ? size * 0.62 : size)
                 .offset(x: ring ? size * 0.01 : 0, y: ring ? size * 0.03 : 0)
         }
@@ -31,7 +31,7 @@ struct WateenMarkView: View {
     }
 }
 
-/// Loading indicator: the waw mark turning around itself.
+/// Loading indicator: the mark turning around itself.
 struct WateenSpinner: View {
     var size: CGFloat = 22
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -187,7 +187,7 @@ struct ClaimChip: View {
     }
 }
 
-/// Wateen's voice: AI-gradient top edge, the waw mark, then content.
+/// Wateen's voice: AI-gradient top edge, the mark, then content.
 struct AICard<Content: View>: View {
     var title = "Wateen noticed"
     @ViewBuilder var content: Content
