@@ -15,6 +15,9 @@ struct IntroView: View {
     /// Which way the next page lies.
     private var side: CGFloat { AppLanguage.isArabic ? -1 : 1 }
 
+    /// The page a finger is pulling in: it moves as soon as it shows, not only once let go.
+    private var coming: Int? { drag == 0 ? nil : index + (drag * side < 0 ? 1 : -1) }
+
     init(set: IntroSet, done: (() -> Void)? = nil) {
         self.set = set; self.done = done
         #if DEBUG
@@ -32,7 +35,7 @@ struct IntroView: View {
                     ForEach(cards.indices, id: \.self) { i in
                         // The pages either side are ready before they slide in.
                         if abs(i - index) <= 1 {
-                            IntroPage(card: cards[i], colors: set.colors, current: i == index)
+                            IntroPage(card: cards[i], colors: set.colors, current: i == index || i == coming)
                                 .frame(width: g.size.width, height: g.size.height)
                                 .offset(x: CGFloat(i - index) * g.size.width * side + drag)
                                 .accessibilityHidden(i != index)
@@ -191,6 +194,9 @@ private struct LiveScene: View {
     let colors: (Int, Int)
     let running: Bool
     @State private var began: Date?
+    /// Every scene opens this far in. The first moments of most barely stir, which read as a
+    /// picture standing still (measured on all 69 scenes, 24 Dec 2026).
+    private static let headStart = 0.25
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     private var still: Bool {
@@ -202,7 +208,7 @@ private struct LiveScene: View {
 
     var body: some View {
         Moving(paused: still || !running) { now in
-            let t = still ? 2.6 : began.map { max(0, now.timeIntervalSince($0)) } ?? 0
+            let t = still ? 2.6 : Self.headStart + (began.map { max(0, now.timeIntervalSince($0)) } ?? 0)
             Canvas { c, size in
                 IntroScenes.draw(id, Pen(c, size), t, still ? 1 : min(1, t / 1.1), colors.0, colors.1)
             }

@@ -838,7 +838,7 @@ enum IntroScenes {
     static func ra2(_ p: Pen, _ t: Double, _ a: Double, _ A: Int, _ B: Int) {
         stars(p, t, 0.6)
         p.arc(0, 60, 130, 3, W, 0.18, -0.25, 0.25)
-        let k = frac(t * 0.09)
+        let k = frac(t * 0.16)
         p.arc(0, 60, 130, 5, A, 1, -0.25, -0.25 + 0.5 * k)
         let g = (-0.25 + 0.5 * k) * TAU
         p.glow(sin(g) * 130, 60 - cos(g) * 130, 90, GOLD, 0.8)

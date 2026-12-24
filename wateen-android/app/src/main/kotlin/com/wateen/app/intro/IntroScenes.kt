@@ -853,7 +853,7 @@ internal object IntroScenes {
     private fun ra2(p: Pen, t: Double, a: Double, A: Int, B: Int) {
         stars(p, t, 0.6)
         p.arc(0.0, 60.0, 130.0, 3.0, W, 0.18, -0.25, 0.25)
-        val k = frac(t * 0.09)
+        val k = frac(t * 0.16)
         p.arc(0.0, 60.0, 130.0, 5.0, A, 1.0, -0.25, -0.25 + 0.5 * k)
         val g = (-0.25 + 0.5 * k) * TAU
         p.glow(sin(g) * 130, 60 - cos(g) * 130, 90.0, GOLD, 0.8)

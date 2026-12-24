@@ -115,8 +115,10 @@ fun IntroView(set: IntroSet, start: Int = 0, close: () -> Unit) = CompositionLoc
         }) {
             val wide = maxWidth
             for (i in cards.indices) if (abs(i - index) <= 1) key(i) {
+                // A page a finger is pulling in moves as soon as it shows.
+                val seen by remember { derivedStateOf { abs(i - place.value) < 0.999f } }
                 // The pages either side are ready before they slide in.
-                Box(Modifier.fillMaxSize().graphicsLayer { translationX = (i - place.value) * wide.toPx() * side }.then(if (i == index) Modifier else Modifier.clearAndSetSemantics {})) { IntroPage(cards[i], set.colors, i == index) }
+                Box(Modifier.fillMaxSize().graphicsLayer { translationX = (i - place.value) * wide.toPx() * side }.then(if (i == index) Modifier else Modifier.clearAndSetSemantics {})) { IntroPage(cards[i], set.colors, i == index || seen) }
             }
         }
         val label = tr(if (last) set.last else if (index == 0) "Get started" else "Next")
@@ -157,12 +159,15 @@ private fun IntroPage(card: IntroCard, colors: Pair<Int, Int>, current: Boolean)
 @Composable
 fun IntroArt(card: IntroCard, colors: Pair<Int, Int>, side: Dp) = if (card.scene != null) LiveScene(card.scene, colors, true, Modifier.size(side)) else AgeOrb(side * 0.9f, card.orb!!)
 
+/** Every scene opens this far in: the first moments of most barely stir, which read as a picture standing still. */
+private const val HEAD_START = 0.25
+
 /** Plays one scene from the moment its page arrives. */
 @Composable
 private fun LiveScene(id: String, colors: Pair<Int, Int>, running: Boolean, modifier: Modifier) {
     val still = LocalStill.current
     val pen = remember { Pen() }
-    var t by remember { mutableDoubleStateOf(if (still) 2.6 else 0.0) }
+    var t by remember { mutableDoubleStateOf(if (still) 2.6 else HEAD_START) }
     LaunchedEffect(running, still) {
         if (still || !running) return@LaunchedEffect
         var last = withFrameNanos { it }
