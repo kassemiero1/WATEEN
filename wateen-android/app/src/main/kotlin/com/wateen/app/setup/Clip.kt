@@ -16,18 +16,20 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.lifecycle.compose.LifecycleStartEffect
+import com.wateen.app.design.LocalDark
 import com.wateen.app.design.LocalStill
 import java.io.IOException
 
 /** A looping, silent clip from the iPhone app's files. Its first frame shows until it plays, when it can't, and when motion is off. */
 @Composable
-internal fun Clip(name: String, moves: Boolean, modifier: Modifier) = Box(modifier) {
+internal fun Clip(film: String, moves: Boolean, modifier: Modifier) = Box(modifier) {
+    val name = film + if (LocalDark.current) "-dark" else "-light"
     val assets = LocalContext.current.assets
     val picture = remember(name) { assets.open("pairing/$name.jpg").use(BitmapFactory::decodeStream).asImageBitmap() }
     Image(picture, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
     if (moves && !LocalStill.current) {
         val player = remember(name) { Player() }
-        AndroidView({ context ->
+        androidx.compose.runtime.key(name) { AndroidView({ context ->
             TextureView(context).apply {
                 isOpaque = false
                 surfaceTextureListener = object : TextureView.SurfaceTextureListener {
@@ -39,7 +41,7 @@ internal fun Clip(name: String, moves: Boolean, modifier: Modifier) = Box(modifi
                     override fun onSurfaceTextureUpdated(t: SurfaceTexture) {}
                 }
             }
-        }, Modifier.fillMaxSize())
+        }, Modifier.fillMaxSize()) }
         LifecycleStartEffect(player) { player.play(true); onStopOrDispose { player.play(false) } }
     }
 }

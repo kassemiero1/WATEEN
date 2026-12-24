@@ -102,7 +102,7 @@ struct RootView: View {
         .animation(reduceMotion ? nil : .easeOut(duration: 0.2), value: todayPath.isEmpty)
         .environment(\.openCoach, OpenCoachAction { coachOpen = true })
         // WHOOP: the AI key opens a panel part way up; the full Coach is one tap inside it.
-        .sheet(isPresented: $coachOpen) { CoachSheet(page: .today) }
+        .sheet(isPresented: $coachOpen) { CoachSheet(page: tab == .nutrition ? .nutrition : tab == .health ? .health : .today) }
         .onAppear {
             if tab == .coach { tab = .today }
             // A tap that launched the app arrives before this view exists.

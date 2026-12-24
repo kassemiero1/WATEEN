@@ -19,9 +19,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -35,7 +33,7 @@ import com.wateen.app.design.*
 import com.wateen.app.home.Turning
 import kotlinx.coroutines.delay
 
-// "Pair your band" (PairingFlow.swift): five pages, each with a looping clip on a dark card. Tapping a band pairs it.
+// "Pair your band" (PairingFlow.swift): five pages, all white in light mode and all black in dark mode. Each clip comes in both. Tapping a band pairs it.
 
 internal enum class Help(val question: String, val title: String, val text: String) {
     FIT("Need help?", "Getting the fit right", "Wear the sensor on top of your wrist, about a finger's width above the wrist bone. It should not slide around when you move your arm, and you should still be able to fit a finger under the strap."),
@@ -53,7 +51,9 @@ internal val clipPages = listOf(
     ClipPage("Select your band", "If more than one band shows up, match the serial number on the side of your sensor.", "Continue", Help.LIGHT, "select", 786f / 716),
 )
 
-private val stage = Brush.verticalGradient(listOf(hex(0x283037), hex(0x15171A)))
+/** The page behind the clips: the clips' own colour, so they have no edge. */
+internal val stage = Tone(0xFFFFFF, 0x000000)
+private val row = Tone(0xF1F3F4, 0x1B1D1F)
 
 @Composable
 internal fun BandPage(page: Int, band: BandState, shown: Boolean, act: SetupActions, ask: (Help) -> Unit, pick: (String) -> Unit) {
@@ -61,7 +61,7 @@ internal fun BandPage(page: Int, band: BandState, shown: Boolean, act: SetupActi
     val last = page == clipPages.lastIndex
     SetupPage(p.title, p.text) {
         // The last clip is cut close, so it gets a little room above.
-        Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(stage).padding(top = if (last) 14.dp else 0.dp).clearAndSetSemantics {}, Alignment.Center) {
+        Box(Modifier.fillMaxWidth().padding(top = if (last) 14.dp else 0.dp).clearAndSetSemantics {}, Alignment.Center) {
             Clip(p.clip, page > 0, Modifier.widthIn(max = 420.dp).fillMaxWidth().aspectRatio(p.shape))
         }
         if (last) Bands(band, pick)
@@ -75,7 +75,7 @@ internal fun BandPage(page: Int, band: BandState, shown: Boolean, act: SetupActi
 }
 
 @Composable
-private fun Bands(band: BandState, pick: (String) -> Unit) = SetupCard(top = 4.dp) {
+private fun Bands(band: BandState, pick: (String) -> Unit) = Column(Modifier.fillMaxWidth().card(fill = row).padding(horizontal = 16.dp, vertical = 4.dp)) {
     val stopped = (band.phase as? Phase.Unavailable)?.let { LocalWords.current.tr(it.why) }
     @Composable fun row(title: String, detail: String, modifier: Modifier = Modifier, own: Boolean = false, end: @Composable () -> Unit) =
         Row(modifier.fillMaxWidth().semantics(mergeDescendants = true) {}.padding(vertical = 13.dp), Arrangement.spacedBy(8.dp), Alignment.CenterVertically) {

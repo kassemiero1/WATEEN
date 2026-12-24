@@ -116,6 +116,8 @@ fun Setup(profile: Profile, band: BandState, act: SetupActions, start: SetupStep
         step = next
     }
     BackHandler(step != SetupStep.WELCOME) { if (step == SetupStep.BAND && page > 0) { forward = false; page -= 1 } else go(-1) }
+    val plain by androidx.compose.animation.core.animateFloatAsState(if (step == SetupStep.BAND) 1f else 0f, tween(if (LocalStill.current) 0 else 250), label = "plain")
+    if (plain > 0) Box(Modifier.fillMaxSize().background(stage.now.copy(alpha = plain)))
     Column(Modifier.fillMaxSize().belowStatusBar().aboveNavigation().then(if (LocalStatusBar.current == null) Modifier.windowInsetsPadding(WindowInsets.ime) else Modifier)) {
         if (step != SetupStep.WELCOME && step != SetupStep.DONE) SetupTop(step.ordinal, SetupStep.DONE.ordinal - 1) {
             if (step == SetupStep.BAND && page > 0) { forward = false; page -= 1 } else go(-1)

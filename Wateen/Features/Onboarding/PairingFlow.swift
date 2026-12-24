@@ -1,8 +1,8 @@
 import SwiftUI
 import AVFoundation
 
-/// "Pair your band": five pages in setup's look. Each has a looping clip on a dark
-/// card (the clips were filmed on dark), matched to the clip so its edge disappears.
+/// "Pair your band": five pages, all white in light mode and all black in dark mode
+/// (Mazen, 24 Dec 2026). Each clip comes in both, on the page's own colour, so it has no edge.
 /// Tapping a band on the last page pairs it. Clips are optional bundle resources
 /// (Resources/Pairing); without them each page shows a drawn stand-in.
 struct PairingFlow: View {
@@ -11,6 +11,7 @@ struct PairingFlow: View {
     var onFinish: () -> Void
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.colorScheme) private var scheme
     @State private var page: Int = {
         #if DEBUG
         if let p = UITestHook.arg("page").flatMap(Int.init) { return p }
@@ -84,7 +85,7 @@ struct PairingFlow: View {
                 .padding(.horizontal, Spacing.gutter)
                 .padding(.bottom, 10)
         }
-        .background { PageBackground() }
+        .background { Color(light: 0xFFFFFF, dark: 0x000000).ignoresSafeArea() }
         .sensoryFeedback(.selection, trigger: page)
         .onAppear { if last { band.startScanning() } }
         .onChange(of: page) {
@@ -93,21 +94,18 @@ struct PairingFlow: View {
         .sheet(item: $help) { HelpSheet(kind: $0) }
     }
 
-    // MARK: The band, on its dark card
+    // MARK: The band
 
     private func stage(_ p: Page) -> some View {
         // The last clip is cut close, so it gets a little room above and below.
         let above: CGFloat = p.media == "select.mp4" ? 14 : 0
-        return PairingMedia(name: p.media, symbol: p.symbol, still: reduceMotion)
+        let name = p.media.replacingOccurrences(of: ".", with: scheme == .dark ? "-dark." : "-light.")
+        return PairingMedia(name: name, symbol: p.symbol, still: reduceMotion)
+            .id(name)
             .aspectRatio(1 / p.aspect, contentMode: .fit)
             .frame(maxWidth: 420)
             .padding(.top, above)
             .frame(maxWidth: .infinity)
-            .background {
-                LinearGradient(colors: [Color(hex: 0x283037), Color(hex: 0x15171A)], startPoint: .top, endPoint: .bottom)
-            }
-            .clipShape(RoundedRectangle(cornerRadius: Radius.card, style: .continuous))
-            .environment(\.colorScheme, .dark)
             .accessibilityHidden(true)
     }
 
@@ -137,7 +135,8 @@ struct PairingFlow: View {
                 }
             }
         }
-        .setupCard(16, 4)
+        .padding(.horizontal, 16).padding(.vertical, 4)
+        .background(Color(light: 0xF1F3F4, dark: 0x1B1D1F), in: RoundedRectangle(cornerRadius: Radius.card, style: .continuous))
     }
 
     private func bandRow<T: View>(_ title: String, _ detail: String, ownTitle: Bool = false, @ViewBuilder trailing: () -> T) -> some View {

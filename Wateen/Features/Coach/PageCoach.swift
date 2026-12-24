@@ -110,7 +110,7 @@ enum CoachPage: String, CaseIterable, Identifiable {
 extension View {
     /// Adds the Coach bar at the bottom.
     /// `bar: false` keeps the sheet and toolbar but leaves out the floating Coach bar
-    /// (Today has its own Coach bar in the page).
+    /// (the main tabs: the dock beside them already has the round Coach button).
     /// `past`: an earlier day on show (the bar and Coach talk about that day). `text`: the page's own line.
     func pageCoach(_ page: CoachPage, bar: Bool = true, past: PastDay? = nil, text: String? = nil) -> some View {
         modifier(PageCoachModifier(page: page, bar: bar, past: past, text: text))

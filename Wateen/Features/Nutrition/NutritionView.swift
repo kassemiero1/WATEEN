@@ -102,7 +102,7 @@ private struct NutritionContent: View {
         .whoopPage()
         .navigationBarTitleDisplayMode(.inline)
         .toolbar { ToolbarItem(placement: .principal) { Text("Nutrition").homeCaps(15) } }
-        .pageCoach(.nutrition)
+        .pageCoach(.nutrition, bar: false)
         .sensoryFeedback(.success, trigger: logged)
         .sheet(item: $adding) { open in
             if let e = open.entry {
