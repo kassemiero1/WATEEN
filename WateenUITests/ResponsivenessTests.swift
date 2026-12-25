@@ -84,13 +84,19 @@ final class ResponsivenessTests: XCTestCase {
         // Home's cards slide away sideways; up or down over them scrolls too.
         let tick = app.buttons["insight.check"]
         if tick.waitForExistence(timeout: 10) {
-            toMiddle(tick)
-            let y = tick.frame.midY
-            let a = app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: 150, dy: y))
-            a.press(forDuration: 0.15, thenDragTo: a.withOffset(CGVector(dx: 0, dy: -180)))
-            let moved = tick.exists ? y - tick.frame.midY : -1
-            print("took insight card: the page moved \(Int(moved)) pt")
-            if moved < 60 { stuck.append("insight card") }
+            for hold in [0.05, 0.15] {
+                toMiddle(tick)
+                let y = tick.frame.midY
+                let a = app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: 150, dy: y))
+                a.press(forDuration: hold, thenDragTo: a.withOffset(CGVector(dx: 0, dy: -180)))
+                let moved = tick.exists ? y - tick.frame.midY : -1
+                print("took insight card, held \(hold) s: the page moved \(Int(moved)) pt from \(Int(y)) of \(Int(height))")
+                if moved < 60 {
+                    stuck.append("insight card after \(hold) s")
+                    // What was on screen, for the CI log.
+                    for line in app.debugDescription.split(separator: "\n").prefix(140) { print("TREE: " + line) }
+                }
+            }
         } else { print("took insight card: none shown") }
         for name in ["Calories", "Stress monitor", "This week"] {
             let same = app.buttons.matching(NSPredicate(format: "label BEGINSWITH[c] %@", name))
