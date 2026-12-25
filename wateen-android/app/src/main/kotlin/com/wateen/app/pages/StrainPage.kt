@@ -64,21 +64,48 @@ fun StrainPage(r: StrainReading) {
     var sheet by remember { mutableStateOf<StrainSheet?>(null) }
     val title = r.label?.let { dayTitle(it, isArabic) } ?: tr("Today")
     val target = target(r.recovery, r.label != null)
+    val new = LocalChoices.current.newDesign
     fun strength(w: List<DetectedWorkout>, day: Moment) = mine.strengthMinutes(w, day, types, cal)
     InnerPage(title, trailing = { RingButton(Icon.INFO, tr("About strain")) { go("guide/strain") } }) {
-        Box(Modifier.fillMaxWidth().padding(top = 8.dp), Alignment.Center) {
+        Box(Modifier.fillMaxWidth().ringGlow(Palette.activity.takeIf { new && r.strain != null }).padding(top = 8.dp), Alignment.Center) {
             val about = tr("Strain") + ", " + (r.strain?.let { tr("%@ of 21", decimal(it)) } ?: tr("No band data yet"))
             Box((if (r.label == null) Modifier.tap(tr("Opens Strain target")) { sheet = StrainSheet.TARGET } else Modifier).semantics { contentDescription = about }) { StrainDial(r.strain, target, 244, 16) { RingWords(r.strain?.let { decimal(it) }, null, "Strain") } }
         }
-        Spacer(Modifier.height(30.dp))
         val measured = r.history.filter { it.zones != null }
         fun usual(f: (StrainDay) -> Double) = Stats.mean(measured.map(f))
         val zones = r.score?.zoneMinutes
+        val today = if (r.strain == null) null else strength(r.workouts, r.label ?: r.now)
+        if (new) {
+            val (says, line) = strainSays(r, target, LocalWords.current)
+            Says(says, line)
+            val week = r.weekZones
+            Column(Modifier.padding(top = 24.dp), Arrangement.spacedBy(12.dp)) {
+                if (r.label == null) Part { CardHead("Today's target", null); TargetParts(r, target) { sheet = it } }
+                Two {
+                    PageTile("HR zones 1-3", "zones/low", always(0x3F8EBB), zones?.let(::low), usual { low(it.zones!!) }, week.map { it?.let(::low) }, modifier = Modifier.weight(1f).fillMaxHeight(), format = ::clock)
+                    PageTile("HR zones 4-5", "zones/high", always(0xFCA152), zones?.let(::high), usual { high(it.zones!!) }, week.map { it?.let(::high) }, modifier = Modifier.weight(1f).fillMaxHeight(), format = ::clock)
+                }
+                Two {
+                    PageTile("Strength activity time", "zones/strength", Palette.activity, today, usual { strength(it.workouts, it.day) }, r.weekStrength(::strength), modifier = Modifier.weight(1f).fillMaxHeight(), format = ::clock)
+                    PageTile("Steps", "trend/STEPS", Palette.activity, r.steps?.toDouble(), r.week.usual[TrendMetric.STEPS], r.week.of(TrendMetric.STEPS), step = 50.0, modifier = Modifier.weight(1f).fillMaxHeight(), format = ::grouped)
+                }
+                if (r.label == null) StrainCalibration(r)
+            }
+            Head("Activities")
+            if (r.label == null) ActivitiesCard(r.workouts, r.now) else PastList(r)
+            if (r.week.of(TrendMetric.STRAIN).any { it != null }) { Head("Weekly Trends"); WeekCard(strainCharts(r, ::strength)) }
+            Column(Modifier.padding(top = 18.dp), Arrangement.spacedBy(16.dp)) {
+                if (r.label == null) { ZonesCard(r.score, r.zones, max = true); Movement(r); GuideLink(go) }
+                else Tiles(r.kcal?.let { grouped(it) + " " + tr("kcal") } to "Calories", r.steps?.let { grouped(it.toDouble()) } to "Steps")
+            }
+            return@InnerPage
+        }
+        Spacer(Modifier.height(30.dp))
         RingCard {
             @Composable fun row(name: String, icon: Icon, place: String, value: Double?, usual: Double?, step: Double = 0.5, format: (Double) -> String = ::clock) = RingRow(name, icon, place, 76, 11.3, value, usual, 0.8, step = step, format = format)
             row("Heart rate zones 1-3", Icon.HEART_LINE, "zones/low", zones?.let(::low), usual { low(it.zones!!) }); Rule()
             row("Heart rate zones 4-5", Icon.HEART, "zones/high", zones?.let(::high), usual { high(it.zones!!) }); Rule()
-            row("Strength activity time", Icon.DUMBBELL, "zones/strength", if (r.strain == null) null else strength(r.workouts, r.label ?: r.now), usual { strength(it.workouts, it.day) }); Rule()
+            row("Strength activity time", Icon.DUMBBELL, "zones/strength", today, usual { strength(it.workouts, it.day) }); Rule()
             row("Steps", Icon.STEPS, "trend/STEPS", r.steps?.toDouble(), r.week.usual[TrendMetric.STEPS], 50.0, ::grouped)
             VersusLegend(title)
         }
@@ -96,33 +123,55 @@ fun StrainPage(r: StrainReading) {
 private fun StrainDial(strain: Double?, target: ClosedFloatingPointRange<Double>?, size: Int, line: Int, center: @Composable () -> Unit) =
     Dial(strain?.let { it / 21 }, Palette.activity, size.dp, line.dp, target?.let { it.start / 21..it.endInclusive / 21 }, target?.let { (it.start + it.endInclusive) / 2 / 21 }, center)
 
+/** The week's days, today last. */
+private val StrainReading.weekZones get() = history.associateBy { it.day.t }.let { by -> week.days.mapIndexed { i, d -> if (i == 6) todayZones else by[d.t]?.zones } }
+private fun StrainReading.weekStrength(strength: (List<DetectedWorkout>, Moment) -> Double) = history.associateBy { it.day.t }.let { by ->
+    week.days.mapIndexed { i, d -> if (i == 6) todayZones?.let { strength(todayWorkouts, now) } else by[d.t]?.takeIf { it.zones != null }?.let { strength(it.workouts, d) } }
+}
+
+private fun strainCharts(r: StrainReading, strength: (List<DetectedWorkout>, Moment) -> Double): List<WeekChart> {
+    val days = r.week.days
+    val zones = r.weekZones
+    val blue: @Composable (Int, Double) -> Color = { _, _ -> Palette.activity.now }
+    fun stacks(name: String, place: String, which: List<Int>) = WeekChart(name, name, place) {
+        Keys { which.forEach { KeyMark(zoneTints[it], tr("Zone %lld", it + 1)) } }
+        WeekStacks(days, zones.map { z -> z?.let { which.map { i -> it[i] to zoneTints[i] } } }) { s -> clock(s.sumOf { it.first }) }
+    }
+    return listOfNotNull(
+        WeekChart("Strain", "Strain", TrendMetric.STRAIN) { WeekBars(days, 21.0, r.week.of(TrendMetric.STRAIN), { decimal(it) }, blue) },
+        stacks("HR zones 1-3", "zones/low", listOf(0, 1, 2)), stacks("HR zones 4-5", "zones/high", listOf(3, 4)),
+        WeekChart("Steps", "Steps", TrendMetric.STEPS) { WeekBars(days, null, r.week.of(TrendMetric.STEPS), ::grouped, blue) },
+        if (r.week.of(TrendMetric.CALORIES).any { it != null }) WeekChart("Calories", "Calories", TrendMetric.CALORIES) { WeekBars(days, null, r.week.of(TrendMetric.CALORIES), ::grouped, blue) } else null,
+        WeekChart("Strength activity time", "Strength", "zones/strength") { WeekBars(days, null, r.weekStrength(strength), ::clock, blue) },
+    )
+}
+
 @Composable
 private fun Weekly(r: StrainReading, strength: (List<DetectedWorkout>, Moment) -> Double) {
-    val days = r.week.days
-    val by = r.history.associateBy { it.day.t }
-    val zones = days.mapIndexed { i, d -> if (i == 6) r.todayZones else by[d.t]?.zones }
-    val blue: @Composable (Int, Double) -> Color = { _, _ -> Palette.activity.now }
     Title("Weekly Trends", Modifier.padding(top = 34.dp, bottom = 10.dp).padding(horizontal = 4.dp))
-    Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
-        TrendCard("Strain", "trend/STRAIN") { WeekBars(days, 21.0, r.week.of(TrendMetric.STRAIN), { decimal(it) }, blue) }
-        @Composable fun stacks(name: String, place: String, which: List<Int>) = TrendCard(name, place) {
-            Keys { which.forEach { KeyMark(zoneTints[it], tr("Zone %lld", it + 1)) } }
-            WeekStacks(days, zones.map { z -> z?.let { which.map { i -> it[i] to zoneTints[i] } } }) { s -> clock(s.sumOf { it.first }) }
-        }
-        stacks("HR zones 1-3", "zones/low", listOf(0, 1, 2)); stacks("HR zones 4-5", "zones/high", listOf(3, 4))
-        TrendCard("Steps", "trend/STEPS") { WeekBars(days, null, r.week.of(TrendMetric.STEPS), ::grouped, blue) }
-        if (r.week.of(TrendMetric.CALORIES).any { it != null }) TrendCard("Calories", "trend/CALORIES") { WeekBars(days, null, r.week.of(TrendMetric.CALORIES), ::grouped, blue) }
-        TrendCard("Strength activity time", "zones/strength") {
-            WeekBars(days, null, days.mapIndexed { i, d -> if (i == 6) r.todayZones?.let { strength(r.todayWorkouts, r.now) } else by[d.t]?.takeIf { it.zones != null }?.let { strength(it.workouts, d) } }, ::clock, blue)
-        }
-    }
+    Column(verticalArrangement = Arrangement.spacedBy(16.dp)) { for (c in strainCharts(r, strength)) TrendCard(c.title, c.place, c.content) }
+}
+
+/** What the day's Strain means, and the target. */
+internal fun strainSays(r: StrainReading, target: ClosedFloatingPointRange<Double>?, w: Words): kotlin.Pair<String, String?> {
+    val today = r.label == null
+    val s = r.strain ?: return w.tr("No band data yet") to w.tr("Wear the band to see today's Strain.").takeIf { today }
+    val title = w.tr(when { s >= 18 -> if (today) "An all-out day so far." else "An all-out day."; s >= 14 -> if (today) "A strenuous day so far." else "A strenuous day."
+        s >= 10 -> if (today) "A moderate day so far." else "A moderate day."; else -> if (today) "A light day so far." else "A light day." })
+    val t = target ?: return title to null
+    return title to w.tr(when { !today -> "The target that day was %@ to %@."; s < t.start -> "Aim for a Strain of %@ to %@ today."; s <= t.endInclusive -> "You reached today's Strain target, %@ to %@."; else -> "You passed today's Strain target, %@ to %@." }, decimal(t.start), decimal(t.endInclusive))
 }
 
 /** An earlier day's activities, each opening its page, and its totals. */
 @Composable
 private fun PastActivities(r: StrainReading) = Column(Modifier.padding(top = 34.dp), Arrangement.spacedBy(12.dp)) {
-    val go = LocalGo.current
     Title("Activities", Modifier.padding(horizontal = 4.dp))
+    PastList(r)
+    Tiles(r.kcal?.let { grouped(it) + " " + tr("kcal") } to "Calories", r.steps?.let { grouped(it.toDouble()) } to "Steps")
+}
+@Composable
+private fun PastList(r: StrainReading) = Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    val go = LocalGo.current
     if (r.workouts.isEmpty()) PendingNote(tr("No activities were detected on this day."))
     for (w in r.workouts) Row(Modifier.fillMaxWidth().tap(activityTitle(w)) { go("activity/${w.start.t}") }.card().padding(14.dp), Arrangement.spacedBy(12.dp), Alignment.CenterVertically) {
         Box(Modifier.width(28.dp), Alignment.Center) { Glyph(activityIcon(w), 20.dp, Palette.activity, 1.8.dp) }
@@ -130,31 +179,36 @@ private fun PastActivities(r: StrainReading) = Column(Modifier.padding(top = 34.
         W(decimal(w.strain), 20.0, FontWeight.Bold, face = Face.NUMBER, lines = 1)
         Glyph(Icon.FORWARD, 13.dp, Palette.text2, 2.2.dp)
     }
-    Tiles(r.kcal?.let { grouped(it) + " " + tr("kcal") } to "Calories", r.steps?.let { grouped(it.toDouble()) } to "Steps")
+}
+
+@Composable
+private fun StrainCalibration(r: StrainReading) = CalibrationStrip(3, minOf(r.baseline?.hrvNights ?: 0, r.baseline?.rhrNights ?: 0), "Wear the band to sleep for %lld more nights to get your personal daily strain target.")
+
+@Composable
+private fun TargetParts(r: StrainReading, target: ClosedFloatingPointRange<Double>?, open: (StrainSheet) -> Unit) {
+    Claimed(Claim.ESTIMATE, when {
+        !LocalChoices.current.strainTargetOn -> tr("The Strain target is off. Switch it on in Strain target.")
+        target != null -> tr(if (r.recovery != null) "Aim for about %@ today, from your Recovery." else "Aim for about %@ today, your own goal.", span(target)) + " " + tr("Strain is worked out from heart rate (Banister TRIMP), so it's an estimate.")
+        else -> tr("Your daily Strain target will come from your Recovery once the band has recorded a night. Until then you can set your own goal in Strain target.")
+    })
+    if (target != null) Box(Modifier.padding(top = 8.dp)) { TargetBar(r.strain ?: 0.0, target) }
+    Row(Modifier.padding(top = 8.dp).fillMaxWidth().height(IntrinsicSize.Max), Arrangement.spacedBy(10.dp)) {
+        Wide(Modifier.weight(1f)) { SecondaryButton("Strain target") { open(StrainSheet.TARGET) } }
+        Wide(Modifier.weight(1f)) { SecondaryButton("Plan a workout") { open(StrainSheet.PLAN) } }
+    }
 }
 
 @Composable
 private fun More(r: StrainReading, target: ClosedFloatingPointRange<Double>?, open: (StrainSheet) -> Unit) = Column(Modifier.padding(top = 34.dp), Arrangement.spacedBy(16.dp)) {
     val go = LocalGo.current
     Title("More from Wateen", Modifier.padding(horizontal = 4.dp))
-    CalibrationStrip(3, minOf(r.baseline?.hrvNights ?: 0, r.baseline?.rhrNights ?: 0), "Wear the band to sleep for %lld more nights to get your personal daily strain target.")
-    NoticedCard("Today's target") {
-        Claimed(Claim.ESTIMATE, when {
-            !LocalChoices.current.strainTargetOn -> tr("The Strain target is off. Switch it on in Strain target.")
-            target != null -> tr(if (r.recovery != null) "Aim for about %@ today, from your Recovery." else "Aim for about %@ today, your own goal.", span(target)) + " " + tr("Strain is worked out from heart rate (Banister TRIMP), so it's an estimate.")
-            else -> tr("Your daily Strain target will come from your Recovery once the band has recorded a night. Until then you can set your own goal in Strain target.")
-        })
-        if (target != null) Box(Modifier.padding(top = 8.dp)) { TargetBar(r.strain ?: 0.0, target) }
-        Row(Modifier.padding(top = 8.dp).fillMaxWidth().height(IntrinsicSize.Max), Arrangement.spacedBy(10.dp)) {
-            Wide(Modifier.weight(1f)) { SecondaryButton("Strain target") { open(StrainSheet.TARGET) } }
-            Wide(Modifier.weight(1f)) { SecondaryButton("Plan a workout") { open(StrainSheet.PLAN) } }
-        }
-    }
+    StrainCalibration(r)
+    NoticedCard("Today's target") { TargetParts(r, target, open) }
     Tiles(r.kcal?.let { grouped(it) + " " + tr("kcal") } to "Calories burned", r.score?.let { bpm(it.maxHR) } to "Max HR used")
     Title("Activities", Modifier.padding(top = 8.dp))
     ActivitiesCard(r.workouts, r.now)
     Movement(r)
-    ZonesCard(r.score, r.zones)
+    ZonesCard(r.score, r.zones, max = false)
     GuideLink(go)
 }
 
@@ -205,7 +259,7 @@ internal fun MovementTiles(r: StrainReading, active: Double, h: com.wateen.app.h
 
 /** Minutes in each zone today, with its heart rates. */
 @Composable
-private fun ZonesCard(score: StrainScore?, zones: HeartZones?) = Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+private fun ZonesCard(score: StrainScore?, zones: HeartZones?, max: Boolean) = Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
     val go = LocalGo.current
     Title("Heart rate zones", Modifier.padding(top = 8.dp)) { Box(Modifier.heightIn(min = 36.dp).tap(tr("Edit")) { go("heartZones") }, Alignment.Center) { W(tr("Edit"), 13.0, FontWeight.SemiBold, Palette.brand) } }
     Column(Modifier.fillMaxWidth().card().padding(16.dp), Arrangement.spacedBy(8.dp)) {
@@ -219,6 +273,7 @@ private fun ZonesCard(score: StrainScore?, zones: HeartZones?) = Column(vertical
                 Box(Modifier.width(56.dp), Alignment.CenterEnd) { W(m?.let { minutesText(it) } ?: "—", 13.0, FontWeight.SemiBold, if (m == null) Palette.text3 else Palette.text, lines = 1, shrinkTo = 0.7) }
             }
         }
+        if (max && score != null) { Rule(); Row(Modifier.fillMaxWidth().semantics(mergeDescendants = true) {}, Arrangement.SpaceBetween) { W(tr("Max HR used"), 13.0, color = Palette.text2); W(bpm(score.maxHR), 13.0, FontWeight.SemiBold, lines = 1) } }
         if (score == null) PendingNote(tr("Minutes in each zone, from your heart-rate reserve (max minus resting)."))
     }
 }

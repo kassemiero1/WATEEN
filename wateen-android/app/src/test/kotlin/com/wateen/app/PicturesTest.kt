@@ -210,7 +210,8 @@ class PicturesTest(private val arabic: Boolean, private val dark: Boolean) {
     @Test @Config(qualifiers = "w402dp-h2600dp-320dpi") fun recoveryGuide() = inner("recovery-guide") { RecoveryGuide() }
 
     private val strain get() = StrainReading(Samples.evening, null, 11.8, Samples.score, 45, 8421, 2263.0, 640.0, Samples.workouts, Samples.history, Samples.week(StrainReading.metrics), Samples.zones, Samples.baseline, Samples.person)
-    @Test @Config(qualifiers = "w402dp-h5600dp-320dpi") fun strainPage() = inner("strain") { StrainPage(strain) }
+    @Test @Config(qualifiers = "w402dp-h5600dp-320dpi") fun strainBefore() = inner("strain-before") { choices.newDesign = false; StrainPage(strain) }
+    @Test @Config(qualifiers = "w402dp-h3600dp-320dpi") fun strainPage() = inner("strain") { choices.newDesign = true; StrainPage(strain) }
     @Test @Config(qualifiers = "w402dp-h3200dp-320dpi") fun strainPast() = inner("strain-past") { StrainPage(strain.copy(label = Samples.day - 86400.0, score = Samples.score, workouts = Samples.workouts.take(2))) }
     @Test @Config(qualifiers = "w402dp-h2600dp-320dpi") fun strainGuide() = inner("strain-guide") { StrainGuide() }
     @Test @Config(qualifiers = "w402dp-h2900dp-320dpi") fun togetherGuide() = inner("together-guide") { TogetherGuide(45, 11.8, Samples.days) }
@@ -224,12 +225,15 @@ class PicturesTest(private val arabic: Boolean, private val dark: Boolean) {
     @Test fun typePicker() = inner("type-picker") { TypePicker("padel", {}) {} }
     @Test fun liveSetup() = inner("live-setup") { LivePage(LiveWorkout(RuntimeEnvironment.getApplication()) { null }, null, { error("") }, {}) {} }
 
-    private fun trend(name: String, m: TrendMetric, open: Boolean = false, month: Boolean = false) = inner(name) { TrendPage(m, open, month) }
+    private fun trend(name: String, m: TrendMetric, open: Boolean = false, month: Boolean = false, new: Boolean = true) = inner(name) { choices.newDesign = new; TrendPage(m, open, month) }
+    @Test @Config(qualifiers = "w402dp-h2600dp-320dpi") fun trendBefore() = trend("trend-before", TrendMetric.RECOVERY, new = false)
+    @Test @Config(qualifiers = "w402dp-h1100dp-320dpi") fun trendListBefore() = trend("trend-list-before", TrendMetric.STEPS, true, new = false)
+    @Test @Config(qualifiers = "w402dp-h2900dp-320dpi") fun zonesBefore() = inner("zones-before") { choices.newDesign = false; ZoneTrendPage(ZoneKind.LOW) }
     @Test @Config(qualifiers = "w402dp-h2600dp-320dpi") fun trendRecovery() = trend("trend-recovery", TrendMetric.RECOVERY)
     @Test @Config(qualifiers = "w402dp-h2600dp-320dpi") fun trendHRV() = trend("trend-hrv", TrendMetric.HRV)
     @Test @Config(qualifiers = "w402dp-h2600dp-320dpi") fun trendConsistency() = trend("trend-consistency", TrendMetric.CONSISTENCY, month = true)
     @Test @Config(qualifiers = "w402dp-h2600dp-320dpi") fun trendSleepStress() = trend("trend-sleep-stress", TrendMetric.SLEEP_STRESS, month = true)
-    @Test @Config(qualifiers = "w402dp-h1100dp-320dpi") fun trendSteps() = trend("trend-steps", TrendMetric.STEPS, true)
+    @Test @Config(qualifiers = "w402dp-h1100dp-320dpi") fun trendSteps() = trend("trend-steps", TrendMetric.STEPS)
     @Test @Config(qualifiers = "w402dp-h2900dp-320dpi") fun zonesLow() = inner("zones-low") { ZoneTrendPage(ZoneKind.LOW) }
     @Test @Config(qualifiers = "w402dp-h2600dp-320dpi") fun zonesStrength() = inner("zones-strength") { ZoneTrendPage(ZoneKind.STRENGTH) }
 
@@ -261,7 +265,9 @@ class PicturesTest(private val arabic: Boolean, private val dark: Boolean) {
     @Test fun sinkScan() = alarm("sink-scan") { com.wateen.app.alarm.SinkScan(null, {}) {} }
     @Test fun schedule() = alarm("schedule", { it.wakeSchedule = mapOf(6 to 540) }) { Page {}; com.wateen.app.alarm.ScheduleSheet {} }
 
-    @Test @Config(qualifiers = "w402dp-h3000dp-320dpi") fun stressPage() = inner("stress") { StressPage(Samples.stress) }
+    @Test @Config(qualifiers = "w402dp-h3000dp-320dpi") fun stressBefore() = inner("stress-before") { choices.newDesign = false; StressPage(Samples.stress) }
+    @Test @Config(qualifiers = "w402dp-h1500dp-320dpi") fun stressTrendBefore() = inner("stress-trend-before") { choices.newDesign = false; StressTrendPage(StressPart.TOTAL, Samples.stress) }
+    @Test @Config(qualifiers = "w402dp-h2400dp-320dpi") fun stressPage() = inner("stress") { choices.newDesign = true; StressPage(Samples.stress) }
     @Test @Config(qualifiers = "w402dp-h2200dp-320dpi") fun stressNew() = inner("stress-new") { StressPage(object : StressSource by Samples.stress { override val today = null; override val nightsLeft = 3; override val ready = false }) }
     @Test @Config(qualifiers = "w402dp-h1500dp-320dpi") fun stressTrend() = inner("stress-trend") { StressTrendPage(StressPart.TOTAL, Samples.stress) }
     @Test fun breathCalm() = inner("breath-calm") { BreathPage(BreathKind.CALM, 72) }
@@ -273,12 +279,14 @@ class PicturesTest(private val arabic: Boolean, private val dark: Boolean) {
     @Composable private fun black(page: @Composable () -> Unit) = CompositionLocalProvider(com.wateen.app.design.LocalDark provides true) { androidx.compose.foundation.layout.Box(androidx.compose.ui.Modifier.fillMaxSize().background(androidx.compose.ui.graphics.Color.Black)) { page() } }
 
     private val vitals get() = VitalsReading.of(Samples.today, Samples.evening, Samples.cal)
-    @Test @Config(qualifiers = "w402dp-h1300dp-320dpi") fun vitalsPage() = inner("vitals") { VitalsPage(vitals, 72, List(60) { 70 + 6 * kotlin.math.sin(it / 5.0) }) {} }
+    @Test @Config(qualifiers = "w402dp-h1300dp-320dpi") fun vitalsBefore() = inner("vitals-before") { choices.newDesign = false; VitalsPage(vitals, 72, List(60) { 70 + 6 * kotlin.math.sin(it / 5.0) }) {} }
+    @Test @Config(qualifiers = "w402dp-h2100dp-320dpi") fun calibrationBefore() = inner("calibration-before") { choices.newDesign = false; CalibrationPage(9) }
+    @Test @Config(qualifiers = "w402dp-h1300dp-320dpi") fun vitalsPage() = inner("vitals") { choices.newDesign = true; VitalsPage(vitals, 72, List(60) { 70 + 6 * kotlin.math.sin(it / 5.0) }) {} }
     @Test @Config(qualifiers = "w402dp-h874dp-320dpi") fun vitalsNear() = inner("vitals-near") { VitalsPage(VitalsReading(listOf(
         Vital(Vital.Kind.BREATHING, 15.3, 14.6, 15.2, 13.9, 15.9, 14.4, 15.4), Vital(Vital.Kind.RESTING_HR, 55.0, 52.0, 56.0, 46.0, 62.0, 50.0, 58.0),
         Vital(Vital.Kind.HRV, 60.0, 61.0, 72.0, 44.0, 88.0, 55.0, 77.0), Vital(Vital.Kind.SKIN_TEMP, 0.4, -0.3, 0.3, -0.9, 0.9, -0.5, 0.5)), 7, Samples.zones, 98.0 to Samples.evening), 81, listOf(80.0, 83.0, 81.0)) {} }
     @Test @Config(qualifiers = "w402dp-h1300dp-320dpi") fun vitalsNew() = inner("vitals-new") { VitalsPage(VitalsReading(Vital.Kind.entries.map { Vital.of(it, emptyList(), Samples.evening, Samples.cal) }, 2, Samples.zones), null) {} }
-    @Test @Config(qualifiers = "w402dp-h2100dp-320dpi") fun calibrationPage() = inner("calibration") { CalibrationPage(9) }
+    @Test @Config(qualifiers = "w402dp-h2100dp-320dpi") fun calibrationPage() = inner("calibration") { choices.newDesign = true; CalibrationPage(9) }
 
     private val connected = BandState(Phase.Connected, savedId = "x", band = com.wateen.shared.band.BandStatus(battery = 71.0, bpm = 72, lastSync = Samples.evening - 300.0))
     private fun health(name: String, h: com.wateen.shared.age.Healthspan?, open: Boolean, t: Today? = Samples.today, band: BandState = connected) = inner(name) { choices.ageRevealed = open

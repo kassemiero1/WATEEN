@@ -66,14 +66,17 @@ fun RecoveryPage(r: RecoveryReading) {
         if (chips.isNotEmpty()) Behaviour(chips, Modifier.padding(top = 24.dp))
         if ((week.of(TrendMetric.RECOVERY) + week.of(TrendMetric.HRV)).any { it != null }) {
             Title("Weekly Trends", Modifier.padding(top = 34.dp, bottom = 10.dp).padding(horizontal = 4.dp))
-            Column(verticalArrangement = Arrangement.spacedBy(16.dp)) { for (c in recoveryCharts(week)) TrendCard(c.title, "trend/${c.metric.name}", c.content) }
+            Column(verticalArrangement = Arrangement.spacedBy(16.dp)) { for (c in recoveryCharts(week)) TrendCard(c.title, c.place, c.content) }
         }
         if (r.label == null) More(r)
     }
 }
 
 /** A week of one number. [short]: its name where there is little room. */
-internal class WeekChart(val title: String, val short: String, val metric: TrendMetric, val content: @Composable ColumnScope.() -> Unit)
+/** [place] is the trend page the chart opens. */
+internal class WeekChart(val title: String, val short: String, val place: String, val content: @Composable ColumnScope.() -> Unit) {
+    constructor(title: String, short: String, metric: TrendMetric, content: @Composable ColumnScope.() -> Unit) : this(title, short, "trend/${metric.name}", content)
+}
 
 internal fun recoveryCharts(week: Week): List<WeekChart> {
     fun line(title: String, short: String, m: TrendMetric, digits: Int = 0) = WeekChart(title, short, m) { WeekLines(week.days, listOf(week.of(m) to SleepTint.line.now), above = true) { decimal(it, digits) } }

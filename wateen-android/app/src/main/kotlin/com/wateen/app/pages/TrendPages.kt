@@ -1,5 +1,10 @@
 package com.wateen.app.pages
 
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.runtime.saveable.rememberSaveable
+import com.wateen.app.settings.LocalChoices
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
@@ -118,7 +123,26 @@ private fun InfoLine(text: String) = Row(Modifier.padding(top = 8.dp).padding(ho
 private class Pick(val day: Moment, val value: Double)
 
 @Composable
+private fun pointsOf(metric: TrendMetric, days: Int, back: Int, span: Span): State<List<TrendPoint>?> {
+    val data = LocalTrends.current
+    return produceState<List<TrendPoint>?>(null, metric, days, back, data) { if (metric.slow) value = null; value = data.series(metric, days, span.end).filter { it.day <= span.end } }
+}
+@Composable
+private fun usualOf(metric: TrendMetric): State<ClosedFloatingPointRange<Double>?> {
+    val data = LocalTrends.current
+    return produceState<ClosedFloatingPointRange<Double>?>(null, metric, data) {
+        value = when (metric) {
+            TrendMetric.HRV -> data.baseline?.lnRMSSD?.let { exp(it.mean - it.sd)..exp(it.mean + it.sd) }
+            TrendMetric.RESTING_HR -> data.baseline?.restingHR?.let { it.mean - it.sd..it.mean + it.sd }
+            TrendMetric.BREATHING -> data.series(metric, 60, data.now).map { it.value }.let { v -> if (v.size < 5) null else { val m = Stats.mean(v)!!; val sd = Stats.sd(v)!!; m - sd..m + sd } }
+            else -> null
+        }
+    }
+}
+
+@Composable
 fun TrendPage(first: TrendMetric, listOpen: Boolean = false, /** A page's ring and the rows under it open on the month, as in WHOOP. */ byMonth: Boolean = false) {
+    if (LocalChoices.current.newDesign) return NewTrends(first.name, byMonth)
     val data = LocalTrends.current
     val cal = remember { Cal() }
     var metric by remember { mutableStateOf(first) }
@@ -127,16 +151,9 @@ fun TrendPage(first: TrendMetric, listOpen: Boolean = false, /** A page's ring a
     var open by remember { mutableStateOf(listOpen) }
     var picked by remember(metric, days, back) { mutableStateOf<Pick?>(null) }
     val span = Span(days, back, data.now, cal)
-    val read by produceState<List<TrendPoint>?>(null, metric, days, back, data) { if (metric.slow) value = null; value = data.series(metric, days, span.end).filter { it.day <= span.end } }
+    val read by pointsOf(metric, days, back, span)
     val points = read.orEmpty()
-    val usual by produceState<ClosedFloatingPointRange<Double>?>(null, metric, data) {
-        value = when (metric) {
-            TrendMetric.HRV -> data.baseline?.lnRMSSD?.let { exp(it.mean - it.sd)..exp(it.mean + it.sd) }
-            TrendMetric.RESTING_HR -> data.baseline?.restingHR?.let { it.mean - it.sd..it.mean + it.sd }
-            TrendMetric.BREATHING -> data.series(metric, 60, data.now).map { it.value }.let { v -> if (v.size < 5) null else { val m = Stats.mean(v)!!; val sd = Stats.sd(v)!!; m - sd..m + sd } }
-            else -> null
-        }
-    }
+    val usual by usualOf(metric)
     // Strain, steps and calories: the average leaves out today, which isn't finished yet.
     val counted = if (metric in unfinished) points.filter { !cal.sameDay(it.day, data.now) } else points
     val average = Stats.mean(counted.map { it.value })
@@ -145,32 +162,113 @@ fun TrendPage(first: TrendMetric, listOpen: Boolean = false, /** A page's ring a
         Row(Modifier.fillMaxWidth().padding(top = 28.dp).padding(horizontal = 4.dp)) {
             Column(Modifier.weight(1f).semantics(mergeDescendants = true) {}, Arrangement.spacedBy(6.dp)) {
                 val shown = picked?.value ?: average
-                Caps(picked?.let { if (days == 182) tr("Week of %@", dayMonth(it.day, isArabic)) else dayTitle(it.day, isArabic) } ?: tr("Average"), 12.5, Palette.text2, lines = 1, shrinkTo = 0.7)
-                NumberAndUnit(metric.unit?.let { tr(it) }) {
-                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        W(shown?.let(metric::number) ?: "—", 46.0, FontWeight.Bold, if (shown == null) Palette.text3 else Palette.text, Modifier.alignByBaseline(), Face.NUMBER, lines = 1)
-                        metric.unit?.takeIf { shown != null }?.let { W(tr(it), 22.0, FontWeight.Medium, modifier = Modifier.alignByBaseline(), lines = 1) }
-                    }
-                }
+                Caps(caption(picked, days), 12.5, Palette.text2, lines = 1, shrinkTo = 0.7)
+                Shown(metric, shown)
             }
             Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(16.dp)) { PeriodPicker(listOf(week, month, half), days) { days = it; back = 0 }; RangeKeys(span, back) { back = it } }
         }
         W(if (read == null) " " else words(metric, average, usual, points), 17.0, modifier = Modifier.padding(top = 30.dp).padding(horizontal = 8.dp))
-        if (usual != null) Row(Modifier.fillMaxWidth().padding(top = 24.dp), Arrangement.spacedBy(10.dp, Alignment.End), Alignment.CenterVertically) { Box(Modifier.size(16.dp).background(Palette.text.now.copy(alpha = 0.16f), RoundedCornerShape(2.dp))); Caps(tr("Usual range"), 11.5, lines = 1) }
+        if (usual != null) UsualKey(24.dp)
         Spacer(Modifier.height(if (usual == null) 30.dp else 16.dp))
         Box(contentAlignment = Alignment.Center) { TrendChart(metric, span, back == 0, points, usual, picked) { picked = it }; if (read == null) Turning { WateenMark(24.dp, Palette.text3) } }
         if (counted.size < points.size) InfoLine(tr("Average doesn't include today (%@)", dayMonth(data.now, isArabic)))
         if (metric == TrendMetric.RECOVERY || metric == TrendMetric.SLEEP_SCORE || metric == TrendMetric.STRAIN) Breakdown(metric, counted.map { it.value })
         Box(Modifier.padding(top = 34.dp)) { LearnMore(metric.explainer) }
-        val info = Learn.of(LocalContext.current).metrics.getValue(metric.explainer)
-        val own = metric.about
-        WordsCard(own?.let { tr(it.title) } ?: tr("What is %@?", tr(info.title)), Modifier.padding(top = 24.dp)) { for (p in own?.text ?: listOf(info.line, info.science)) Para(p) }
+        WhatIs(metric, Modifier.padding(top = 24.dp))
         Column(Modifier.padding(top = 34.dp), Arrangement.spacedBy(12.dp)) {
             Title("More from Wateen")
             if (points.any { it.imported }) W(tr("Faded points are from your Whoop export."), 12.0, color = Palette.text3)
             Bests()
         }
     }
+}
+
+@Composable
+private fun caption(picked: Pick?, days: Int) = picked?.let { if (days == 182) tr("Week of %@", dayMonth(it.day, isArabic)) else dayTitle(it.day, isArabic) } ?: tr("Average")
+@Composable
+private fun Shown(metric: TrendMetric, v: Double?, size: Double = 46.0) = NumberAndUnit(metric.unit?.let { tr(it) }) {
+    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        W(v?.let(metric::number) ?: "—", size, FontWeight.Bold, if (v == null) Palette.text3 else Palette.text, Modifier.alignByBaseline(), Face.NUMBER, lines = 1)
+        metric.unit?.takeIf { v != null }?.let { W(tr(it), if (size > 40) 22.0 else 14.0, FontWeight.Medium, modifier = Modifier.alignByBaseline(), lines = 1) }
+    }
+}
+@Composable
+private fun UsualKey(top: Dp) = Row(Modifier.fillMaxWidth().padding(top = top), Arrangement.spacedBy(10.dp, Alignment.End), Alignment.CenterVertically) { Box(Modifier.size(16.dp).background(Palette.text.now.copy(alpha = 0.16f), RoundedCornerShape(2.dp))); Caps(tr("Usual range"), 11.5, lines = 1) }
+@Composable
+private fun WhatIs(metric: TrendMetric, modifier: Modifier) {
+    val info = Learn.of(LocalContext.current).metrics.getValue(metric.explainer)
+    val own = metric.about
+    WordsCard(own?.let { tr(it.title) } ?: tr("What is %@?", tr(info.title)), modifier) { for (p in own?.text ?: listOf(info.line, info.science)) Para(p) }
+}
+
+// The new design: one page for every trend, the heart rate zones and strength time included.
+
+private val families = groups.map { (name, m) -> name to m.map { it.name }.toMutableList().apply { if (name == "Strain") addAll(1, ZoneKind.entries.map { it.name }) }.toList() }
+private fun nameOf(place: String) = ZoneKind.entries.firstOrNull { it.name == place }?.title ?: TrendMetric.valueOf(place).title
+
+@Composable
+private fun NewTrends(first: String, byMonth: Boolean) {
+    var place by rememberSaveable { mutableStateOf(first) }
+    var days by rememberSaveable { mutableIntStateOf(if (byMonth) 30 else 7) }
+    var back by rememberSaveable { mutableIntStateOf(0) }
+    val cal = remember { Cal() }
+    val zone = ZoneKind.entries.firstOrNull { it.name == place }
+    fun open(p: String) { place = p; back = 0; if (days == 182 && ZoneKind.entries.any { it.name == p }) days = 30 }
+    InnerPage("Trend view") {
+        val family = families.first { place in it.second }
+        Box(Modifier.padding(top = 12.dp)) { Segments(families.map { it.first to it.first }, family.first) { name -> if (name != family.first) open(families.first { it.first == name }.second.first()) } }
+        key(family.first) {
+            // Opens with the shown one in sight, however far along the row it is.
+            LazyRow(Modifier.padding(top = 10.dp).bleed(), rememberLazyListState(maxOf(0, family.second.indexOf(place) - 1)), PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                items(family.second) { p -> PickChip(nameOf(p), p == place) { open(p) } }
+            }
+        }
+        val span = Span(days, back, LocalTrends.current.now, cal)
+        val choose = @Composable {
+            Segments(listOfNotNull(week, month, half.takeIf { zone == null }).map { it.first to it.third }, days) { days = it; back = 0 }
+            Box(Modifier.fillMaxWidth().padding(top = 6.dp), Alignment.Center) { RangeKeys(span, back) { back = it } }
+        }
+        Column(Modifier.padding(top = 10.dp), Arrangement.spacedBy(12.dp)) {
+            if (zone != null) key(zone) { NewZone(zone, days, back, span, choose) } else TrendMetric.valueOf(place).let { m -> key(m) { NewTrend(m, days, back, span, choose) } }
+        }
+    }
+}
+
+private class Numbers(val points: List<TrendPoint>, val counted: List<TrendPoint>, val high: TrendPoint?, val low: TrendPoint?)
+@Composable
+private fun numbers(m: TrendMetric, points: List<TrendPoint>, cal: Cal, now: Moment): Numbers {
+    // An unfinished today is neither in the average nor the lowest day.
+    val counted = if (m in unfinished) points.filter { !cal.sameDay(it.day, now) } else points
+    val hi = counted.maxByOrNull { it.value }; val lo = counted.minByOrNull { it.value }
+    val differ = hi != null && lo != null && m.text(hi.value) != m.text(lo.value)
+    return Numbers(points, counted, hi.takeIf { differ }, lo.takeIf { differ })
+}
+
+@Composable
+private fun NewTrend(m: TrendMetric, days: Int, back: Int, span: Span, choose: @Composable () -> Unit) {
+    val now = LocalTrends.current.now
+    var picked by remember(days, back) { mutableStateOf<Pick?>(null) }
+    val read by pointsOf(m, days, back, span); val usual by usualOf(m)
+    val n = numbers(m, read.orEmpty(), span.cal, now)
+    val average = Stats.mean(n.counted.map { it.value })
+    Part {
+        choose()
+        Column(Modifier.padding(top = 14.dp).semantics(mergeDescendants = true) {}, Arrangement.spacedBy(4.dp)) { Caps(caption(picked, days), 12.0, Palette.text2, lines = 1); Shown(m, picked?.value ?: average) }
+        // The highest and the lowest have tiles of their own, so a sentence that only repeats them is left out.
+        if (n.high == null || usual != null || m in setOf(TrendMetric.STRAIN, TrendMetric.RECOVERY, TrendMetric.SLEEP_SCORE)) W(if (read == null) " " else words(m, average, usual, n.points), 15.5, color = Palette.body, modifier = Modifier.padding(top = 10.dp))
+        if (usual != null) UsualKey(16.dp)
+        Spacer(Modifier.height(if (usual == null) 26.dp else 14.dp))
+        Box(contentAlignment = Alignment.Center) { TrendChart(m, span, back == 0, n.points, usual, picked, 240.dp) { picked = it }; if (read == null) Turning { WateenMark(24.dp, Palette.text3) } }
+        if (n.counted.size < n.points.size) InfoLine(tr("Average doesn't include today (%@)", dayMonth(now, isArabic)))
+        if (n.points.any { it.imported }) W(tr("Faded points are from your Whoop export."), 12.0, color = Palette.text3, modifier = Modifier.padding(top = 8.dp))
+    }
+    if (n.high != null && n.low != null) Two { for ((name, p) in listOf("Highest" to n.high, "Lowest" to n.low)) Column(Modifier.weight(1f).fillMaxHeight().card(18.dp).padding(15.dp).semantics(mergeDescendants = true) {}, Arrangement.spacedBy(2.dp)) {
+        W(tr(name), 14.0, FontWeight.SemiBold, Palette.text2, lines = 1); Shown(m, p.value, 27.0); W(dayTitle(p.day, isArabic), 12.5, color = Palette.text2, lines = 1)
+    } }
+    if (m == TrendMetric.RECOVERY || m == TrendMetric.SLEEP_SCORE || m == TrendMetric.STRAIN) Part { Breakdown(m, n.counted.map { it.value }, 0.dp, 16.0) }
+    WhatIs(m, Modifier)
+    Box(Modifier.padding(top = 14.dp)) { LearnMore(m.explainer) }
+    Bests()
 }
 
 /** A card of words with a 21-point title. */
@@ -239,7 +337,7 @@ private fun marks(m: TrendMetric, slots: List<Slot>, usual: ClosedFloatingPointR
 }
 
 @Composable
-private fun TrendChart(m: TrendMetric, span: Span, latest: Boolean, points: List<TrendPoint>, usual: ClosedFloatingPointRange<Double>?, picked: Pick?, pick: (Pick?) -> Unit) = LeftToRight {
+private fun TrendChart(m: TrendMetric, span: Span, latest: Boolean, points: List<TrendPoint>, usual: ClosedFloatingPointRange<Double>?, picked: Pick?, plot: Dp = 330.dp, pick: (Pick?) -> Unit) = LeftToRight {
     val cal = span.cal; val ar = isArabic
     val slots = remember(points, span.days, span.start) {
         val by = points.associateBy { it.day.t }
@@ -247,7 +345,7 @@ private fun TrendChart(m: TrendMetric, span: Span, latest: Boolean, points: List
         if (span.days == 182) all.chunked(7).map { c -> c.mapNotNull { by[it.t] }.let { p -> Slot(c[0], Stats.mean(p.map { it.value }), p.any { it.imported }) } } else all.map { d -> Slot(d, by[d.t]?.value, by[d.t]?.imported ?: false) }
     }
     val ticks = marks(m, slots, usual); val lo = ticks.first(); val hi = ticks.last()
-    val plot = 330.dp; val axis = 46.dp; val week = span.days == 7; val bars = m in barred
+    val axis = 46.dp; val week = span.days == 7; val bars = m in barred
     val neutral = SleepTint.neutralBar.now; val line = SleepTint.line.now; val ink = Palette.text.now; val hole = cardBottom.now
     val tints = slots.mapIndexed { i, s -> when (m) {
         TrendMetric.RECOVERY -> if (latest && i == slots.lastIndex || (s.value ?: 0.0) >= 67) Palette.recovery((s.value ?: 0.0).roundedInt()).now else neutral
@@ -257,7 +355,7 @@ private fun TrendChart(m: TrendMetric, span: Span, latest: Boolean, points: List
     } }
     fun y(v: Double): Dp = plot * (1 - (v.coerceIn(lo, hi) - lo) / maxOf(hi - lo, 0.0001)).toFloat()
     val about = tr(m.title) + ": " + slots.mapNotNull { s -> s.value?.let { dayMonth(s.day, ar) + " " + m.text(it) } }.joinToString(", ")
-    BoxWithConstraints(Modifier.fillMaxWidth().height(386.dp).semantics { contentDescription = about }) {
+    BoxWithConstraints(Modifier.fillMaxWidth().height(plot + 56.dp).semantics { contentDescription = about }) {
         val col = (maxWidth - axis) / slots.size
         fun x(i: Int) = axis + col * (i + 0.5f)
         Canvas(Modifier.matchParentSize().pointerInput(slots) { detectTapGestures { p -> val i = floor((p.x.toDp() - axis) / col).toInt(); val v = slots.getOrNull(i)?.value; pick(if (v == null || picked?.day == slots[i].day) null else Pick(slots[i].day, v)) } }) {
@@ -283,14 +381,14 @@ private fun TrendChart(m: TrendMetric, span: Span, latest: Boolean, points: List
             val tone = if (m != TrendMetric.RECOVERY) Palette.text2 else if (t >= 100) Palette.recoveryHigh else if (t >= 66) Palette.recoveryMid else Palette.recoveryLow
             W(when (m) { in scores -> percent(t); TrendMetric.BREATHING -> decimal(t); TrendMetric.SKIN_TEMP -> signed(t); TrendMetric.STEPS, TrendMetric.CALORIES -> grouped(t); else -> decimal(t, if (t.rounded() == t) 0 else 1) }, 12.5, FontWeight.SemiBold, tone, face = Face.NUMBER, lines = 1)
         }
-        if (week) slots.forEachIndexed { i, s -> s.value?.let { v -> At(x(i), y(v) - if (bars) 13.dp else 19.dp) { W(m.number(v), if (bars) 14.0 else 15.0, FontWeight.SemiBold, tint = if (bars) tints[i] else line, face = Face.NUMBER, lines = 1) } } }
+        if (week) slots.forEachIndexed { i, s -> s.value?.let { v -> At(x(i), y(v) - if (bars) 13.dp else 19.dp) { W(m.number(v), if (!bars) 15.0 else if (plot < 300.dp && (m == TrendMetric.STEPS || m == TrendMetric.CALORIES)) 12.0 else 14.0, FontWeight.SemiBold, tint = if (bars) tints[i] else line, face = Face.NUMBER, lines = 1) } } }
         slots.forEachIndexed { i, s ->
             val label = when (span.days) {
                 7 -> weekday(s.day, ar, true) to dayNumber(s.day)
                 30 -> if (i % 7 == 0) month(s.day, ar) to dayNumber(s.day) else null
                 else -> if (i == 0 || month(slots[i - 1].day, ar) != month(s.day, ar)) month(s.day, ar) to "" else null
             }
-            if (label != null) At(x(i) + if (week) 0.dp else col * 1.5f, plot + 30.dp) {
+            if (label != null) At((x(i) + if (week) 0.dp else col * 1.5f).coerceAtMost(maxWidth - if (week) 0.dp else 20.dp), plot + 30.dp) {
                 Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(4.dp)) { W(label.first, if (ar && week) 11.0 else 13.5, color = Palette.text2, lines = 1); if (label.second.isNotEmpty()) W(label.second, 13.0, FontWeight.SemiBold, Palette.text2, lines = 1) }
             }
         }
@@ -308,7 +406,7 @@ private fun BoxWithConstraintsScope.Slide(count: Int, axis: Dp, col: Dp, at: (In
 }
 
 @Composable
-private fun Breakdown(m: TrendMetric, v: List<Double>) = Column(Modifier.padding(top = 30.dp).padding(horizontal = 4.dp), Arrangement.spacedBy(14.dp)) {
+private fun Breakdown(m: TrendMetric, v: List<Double>, top: Dp = 30.dp, size: Double = 19.0) = Column(Modifier.padding(top = top).padding(horizontal = if (top == 0.dp) 0.dp else 4.dp), Arrangement.spacedBy(if (top == 0.dp) 11.dp else 14.dp)) {
     val blue = Palette.activity.now
     fun count(a: Double, b: Double) = v.count { it >= a && it < b }
     val none = Double.NEGATIVE_INFINITY; val any = Double.POSITIVE_INFINITY
@@ -320,7 +418,7 @@ private fun Breakdown(m: TrendMetric, v: List<Double>) = Column(Modifier.padding
     Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) { Caps(tr(when (m) { TrendMetric.RECOVERY -> "Recovery breakdown"; TrendMetric.STRAIN -> "Strain breakdown"; else -> "Sleep breakdown" }), 12.5); Caps(tr("(Days)"), 12.5, Palette.text2) }
     ShareStrip(bands.map { it.first.toDouble() to it.second }, 14.dp, 3.dp)
     for ((n, c, name) in bands) Row(Modifier.semantics(mergeDescendants = true) {}, Arrangement.spacedBy(16.dp), Alignment.CenterVertically) {
-        Box(Modifier.size(14.dp).background(c)); Box(Modifier.widthIn(min = 38.dp)) { W(tr("%lldx", n), 21.0, FontWeight.Bold, face = Face.NUMBER, lines = 1) }; W(tr(name), 19.0, color = Palette.text2)
+        Box(Modifier.size(14.dp).background(c)); Box(Modifier.widthIn(min = 38.dp)) { W(tr("%lldx", n), size + 2, FontWeight.Bold, face = Face.NUMBER, lines = 1) }; W(tr(name), size, color = Palette.text2)
     }
 }
 
@@ -363,15 +461,15 @@ private fun total(d: List<Pair<Moment, List<Double>?>>) = d.mapNotNull { it.seco
 
 @Composable
 fun ZoneTrendPage(kind: ZoneKind, byMonth: Boolean = false) {
+    if (LocalChoices.current.newDesign) return NewTrends(kind.name, byMonth)
     val data = LocalTrends.current; val mine = LocalActivities.current; val types = activityTypes()
     val cal = remember { Cal() }
     var days by remember { mutableIntStateOf(if (byMonth) 30 else 7) }
     var back by remember { mutableIntStateOf(0) }
     var adding by remember { mutableStateOf(false) }
     val span = Span(days, back, data.now, cal)
-    val raw by produceState<List<StrainDay>?>(null, days, back, data) { value = null; value = data.strainDays(2 * days, cal.startOfDay(span.end, 1)) }
-    val all = raw.orEmpty().map { d -> d.day to if (kind == ZoneKind.STRENGTH) mine.strengthMinutes(d.workouts, d.day, types, cal).let { m -> if (d.zones == null && m == 0.0) null else listOf(m) } else d.zones?.let { z -> kind.zones.map { z[it] } } }
-    val shown = all.takeLast(days); val before = all.dropLast(days)
+    val all = zoneDays(kind, days, back, span)
+    val shown = all.orEmpty().takeLast(days)
     val sum = total(shown); val week = days == 7
     val colors = if (kind == ZoneKind.STRENGTH) listOf(Palette.activity.now) else kind.zones.map { zoneTints[it] }
     InnerPage("Trend view") {
@@ -380,37 +478,72 @@ fun ZoneTrendPage(kind: ZoneKind, byMonth: Boolean = false) {
             Column(Modifier.weight(1f), Arrangement.spacedBy(6.dp)) { Caps(tr("Total"), 12.5, Palette.text2); LeftToRight { W(sum?.let(::clock) ?: "—", 46.0, FontWeight.Bold, if (sum == null) Palette.text3 else Palette.text, face = Face.NUMBER, lines = 1) } }
             Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(16.dp)) { PeriodPicker(listOf(com.wateen.app.pages.week, month), days) { days = it; back = 0 }; RangeKeys(span, back) { back = it } }
         }
-        val text = if (raw == null) " " else {
-            val now = tr(if (week) "these 7 days" else "these 30 days"); val then = tr(if (week) "the 7 days before" else "the 30 days before")
-            val what = tr(when (kind) { ZoneKind.STRENGTH -> "Your strength activity time"; ZoneKind.LOW -> "Your time in HR zones 1-3"; ZoneKind.HIGH -> "Your time in HR zones 4-5" })
-            val old = total(before)
-            if (sum == null) tr("No band data in these days yet.") else if (old == null) tr("%@ over %@ was %@.", what, now, clock(sum))
-            else tr(if (clock(old) == clock(sum)) "%@ over %@ (%@) matched %@ (%@)." else if (sum > old) "%@ over %@ (%@) was above %@ (%@)." else "%@ over %@ (%@) was below %@ (%@).", what, now, clock(sum), then, clock(old))
-        }
-        W(text, 17.0, modifier = Modifier.padding(top = 30.dp, bottom = 30.dp).padding(horizontal = 8.dp))
+        W(zoneWords(kind, days, all), 17.0, modifier = Modifier.padding(top = 30.dp, bottom = 30.dp).padding(horizontal = 8.dp))
         MinutesChart(week, shown, colors)
-        InfoLine(tr(if (kind == ZoneKind.STRENGTH) "Strength time comes from strength workouts Wateen found and ones you added" else "Zone time comes from your band's heart rate across the whole day"))
-        if (kind != ZoneKind.STRENGTH) Column(Modifier.padding(top = 30.dp).padding(horizontal = 4.dp), Arrangement.spacedBy(14.dp)) {
-            val sums = kind.zones.indices.map { i -> shown.mapNotNull { it.second }.sumOf { it[i] } }
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) { Caps(tr("HR zones breakdown"), 12.5); Caps(tr(if (week) "(Weekly total)" else "(30-day total)"), 12.5, Palette.text2) }
-            ShareStrip(sums.mapIndexed { i, v -> v to colors[i] }, 12.dp, 2.dp)
-            sums.forEachIndexed { i, v -> Row(Modifier.semantics(mergeDescendants = true) {}, Arrangement.spacedBy(12.dp), Alignment.CenterVertically) { Box(Modifier.size(10.dp).background(colors[i])); W(clock(v), 16.0, FontWeight.Bold, face = Face.NUMBER, lines = 1); W(tr("Zone %lld", kind.zones[i] + 1), 16.0) } }
-        }
-        Row(Modifier.padding(top = 24.dp).fillMaxWidth().tap { adding = true }.background(Palette.text.now.copy(alpha = 0.08f), RoundedCornerShape(14.dp)).height(58.dp).padding(horizontal = 18.dp), Arrangement.spacedBy(18.dp), Alignment.CenterVertically) { Glyph(Icon.PLUS, 20.dp, Palette.text2, 1.4.dp); Caps(tr("Add activity"), 13.5, modifier = Modifier.weight(1f)); Glyph(Icon.FORWARD, 17.dp, Palette.text, 2.2.dp) }
+        InfoLine(tr(kind.source))
+        if (kind != ZoneKind.STRENGTH) ZoneParts(kind, week, shown, colors, Modifier.padding(top = 30.dp).padding(horizontal = 4.dp))
+        AddRow(Modifier.padding(top = 24.dp)) { adding = true }
         Box(Modifier.padding(top = 30.dp)) { LearnMore(if (kind == ZoneKind.STRENGTH) "activities" else "zones") }
         Column(Modifier.padding(top = 24.dp), Arrangement.spacedBy(16.dp)) { if (kind == ZoneKind.STRENGTH) StrengthWords(types) else ZoneWords(data.zones) }
     }
     if (adding) AddActivity({ mine.manual.change { a -> a + it } }) { adding = false }
 }
 
+/** The period and the one before it, oldest first; null while they are read. */
+@Composable
+private fun zoneDays(kind: ZoneKind, days: Int, back: Int, span: Span): List<Pair<Moment, List<Double>?>>? {
+    val data = LocalTrends.current; val mine = LocalActivities.current; val types = activityTypes(); val cal = span.cal
+    val raw by produceState<List<StrainDay>?>(null, days, back, data) { value = null; value = data.strainDays(2 * days, cal.startOfDay(span.end, 1)) }
+    return raw?.map { d -> d.day to if (kind == ZoneKind.STRENGTH) mine.strengthMinutes(d.workouts, d.day, types, cal).let { m -> if (d.zones == null && m == 0.0) null else listOf(m) } else d.zones?.let { z -> kind.zones.map { z[it] } } }
+}
+@Composable
+private fun zoneWords(kind: ZoneKind, days: Int, all: List<Pair<Moment, List<Double>?>>?): String {
+    if (all == null) return " "
+    val now = tr(if (days == 7) "these 7 days" else "these 30 days"); val then = tr(if (days == 7) "the 7 days before" else "the 30 days before")
+    val what = tr(when (kind) { ZoneKind.STRENGTH -> "Your strength activity time"; ZoneKind.LOW -> "Your time in HR zones 1-3"; ZoneKind.HIGH -> "Your time in HR zones 4-5" })
+    val sum = total(all.takeLast(days)) ?: return tr("No band data in these days yet.")
+    val old = total(all.dropLast(days)) ?: return tr("%@ over %@ was %@.", what, now, clock(sum))
+    return tr(if (clock(old) == clock(sum)) "%@ over %@ (%@) matched %@ (%@)." else if (sum > old) "%@ over %@ (%@) was above %@ (%@)." else "%@ over %@ (%@) was below %@ (%@).", what, now, clock(sum), then, clock(old))
+}
+private val ZoneKind.source get() = if (this == ZoneKind.STRENGTH) "Strength time comes from strength workouts Wateen found and ones you added" else "Zone time comes from your band's heart rate across the whole day"
+@Composable
+private fun ZoneParts(kind: ZoneKind, week: Boolean, shown: List<Pair<Moment, List<Double>?>>, colors: List<Color>, modifier: Modifier) = Column(modifier, Arrangement.spacedBy(14.dp)) {
+    val sums = kind.zones.indices.map { i -> shown.mapNotNull { it.second }.sumOf { it[i] } }
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) { Caps(tr("HR zones breakdown"), 12.5); Caps(tr(if (week) "(Weekly total)" else "(30-day total)"), 12.5, Palette.text2) }
+    ShareStrip(sums.mapIndexed { i, v -> v to colors[i] }, 12.dp, 2.dp)
+    sums.forEachIndexed { i, v -> Row(Modifier.semantics(mergeDescendants = true) {}, Arrangement.spacedBy(12.dp), Alignment.CenterVertically) { Box(Modifier.size(10.dp).background(colors[i])); W(clock(v), 16.0, FontWeight.Bold, face = Face.NUMBER, lines = 1); W(tr("Zone %lld", kind.zones[i] + 1), 16.0) } }
+}
+@Composable
+private fun AddRow(modifier: Modifier, card: Boolean = false, tap: () -> Unit) = Row(modifier.fillMaxWidth().tap(onClick = tap).then(if (card) Modifier.card(18.dp) else Modifier.background(Palette.text.now.copy(alpha = 0.08f), RoundedCornerShape(14.dp))).height(58.dp).padding(horizontal = 18.dp), Arrangement.spacedBy(18.dp), Alignment.CenterVertically) { Glyph(Icon.PLUS, 20.dp, Palette.text2, 1.4.dp); Caps(tr("Add activity"), 13.5, modifier = Modifier.weight(1f)); Glyph(Icon.FORWARD, 17.dp, Palette.text, 2.2.dp) }
+
+@Composable
+private fun NewZone(kind: ZoneKind, days: Int, back: Int, span: Span, choose: @Composable () -> Unit) {
+    val mine = LocalActivities.current
+    var adding by remember { mutableStateOf(false) }
+    val all = zoneDays(kind, days, back, span); val shown = all.orEmpty().takeLast(days); val sum = total(shown)
+    Part {
+        choose()
+        Column(Modifier.padding(top = 14.dp).semantics(mergeDescendants = true) {}, Arrangement.spacedBy(4.dp)) { Caps(tr("Total"), 12.0, Palette.text2); LeftToRight { W(sum?.let(::clock) ?: "—", 46.0, FontWeight.Bold, if (sum == null) Palette.text3 else Palette.text, face = Face.NUMBER, lines = 1) } }
+        W(zoneWords(kind, days, all), 15.5, color = Palette.body, modifier = Modifier.padding(top = 10.dp, bottom = 26.dp))
+        MinutesChart(days == 7, shown, kind.tints, 230.dp)
+        InfoLine(tr(kind.source))
+    }
+    if (kind != ZoneKind.STRENGTH) Part { ZoneParts(kind, days == 7, shown, kind.tints, Modifier) }
+    AddRow(Modifier, true) { adding = true }
+    if (kind == ZoneKind.STRENGTH) StrengthWords(activityTypes()) else ZoneWords(LocalTrends.current.zones)
+    Box(Modifier.padding(top = 14.dp)) { LearnMore(if (kind == ZoneKind.STRENGTH) "activities" else "zones") }
+    if (adding) AddActivity({ mine.manual.change { a -> a + it } }) { adding = false }
+}
+private val ZoneKind.tints @Composable get() = if (this == ZoneKind.STRENGTH) listOf(Palette.activity.now) else zones.map { zoneTints[it] }
+
 /** Stacked minutes with a clock scale on the left. */
 @Composable
-private fun MinutesChart(week: Boolean, days: List<Pair<Moment, List<Double>?>>, colors: List<Color>) = LeftToRight {
+private fun MinutesChart(week: Boolean, days: List<Pair<Moment, List<Double>?>>, colors: List<Color>, plot: Dp = 300.dp) = LeftToRight {
     val most = days.mapNotNull { it.second?.sum() }.maxOrNull() ?: 0.0
     val top = listOf(4, 8, 12, 20, 30, 40, 60, 80, 120, 180, 240, 360, 480, 720, 960, 1440).firstOrNull { it >= most * 1.05 }?.toDouble() ?: maxOf(most, 1.0)
-    val plot = 300.dp; val axis = 46.dp; val ink = Palette.text.now; val ar = isArabic
+    val axis = 46.dp; val ink = Palette.text.now; val ar = isArabic
     val about = days.mapNotNull { (d, p) -> p?.let { weekdayNumber(d, ar) + " " + clock(it.sum()) } }.joinToString(", ")
-    BoxWithConstraints(Modifier.fillMaxWidth().height(350.dp).semantics { contentDescription = about }) {
+    BoxWithConstraints(Modifier.fillMaxWidth().height(plot + 50.dp).semantics { contentDescription = about }) {
         val col = (maxWidth - axis) / maxOf(1, days.size)
         fun x(i: Int) = axis + col * (i + 0.5f)
         fun y(v: Double) = plot * (1 - minOf(v, top) / top).toFloat()

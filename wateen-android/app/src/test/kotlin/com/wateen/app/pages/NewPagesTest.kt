@@ -80,4 +80,59 @@ class NewPagesTest {
         assertEquals("No night yet" to null, sleepSays(sleep.copy(night = null, label = Samples.day), words, false))
         assertEquals("This night isn't scored.", sleepSays(sleep.copy(score = null), words, false).first)
     }
+
+    private val strain = StrainReading(Samples.evening, null, 11.8, Samples.score, 45, 8421, 2263.0, 640.0, Samples.workouts, Samples.history, Samples.week(StrainReading.metrics), Samples.zones, Samples.baseline, Samples.person)
+    private val activities = java.nio.file.Files.createTempDirectory("activities").toFile().let { f -> Activities(f, { javax.crypto.spec.SecretKeySpec(ByteArray(32), "AES") }, { error(it) }) }
+    private fun whole(page: @Composable () -> Unit) = show { CompositionLocalProvider(LocalActivities provides activities, LocalTrends provides Samples.trends) { page() } }
+
+    @Test fun strainTilesOpenTheMonthAndTheTargetItsSheet() {
+        whole { StrainPage(strain) }
+        tap("Strength activity time"); rule.onAllNodesWithText("Steps")[0].performClick(); rule.waitForIdle()
+        assertEquals(listOf("zones/strength/month", "trend/STEPS/month"), went)
+        rule.onNodeWithText("TRAINING STATE").assertDoesNotExist(); tap("STRAIN TARGET"); rule.onNodeWithText("TRAINING STATE").assertExists()
+    }
+
+    @Test fun whatTheDaySays() {
+        val t = 9.9..12.9
+        assertEquals("A moderate day so far." to "You reached today's Strain target, 9.9 to 12.9.", strainSays(strain, t, words))
+        assertEquals("A light day so far." to "Aim for a Strain of 9.9 to 12.9 today.", strainSays(strain.copy(strain = 4.0), t, words))
+        assertEquals("An all-out day." to "The target that day was 9.9 to 12.9.", strainSays(strain.copy(strain = 18.0, label = Samples.day), t, words))
+        assertEquals("A strenuous day so far." to null, strainSays(strain.copy(strain = 14.0), null, words))
+        assertNull(strainSays(strain.copy(strain = null, label = Samples.day), t, words).second)
+    }
+
+    /** Zones, strength and every other number are on one page, and zones have no six months. */
+    @Test fun oneTrendPageForEverything() {
+        whole { TrendPage(TrendMetric.STRAIN) }
+        rule.onNodeWithText("STRAIN BREAKDOWN").assertExists()
+        tap("6 months"); tap("HR zones 1-3")
+        rule.onNodeWithText("6 months").assertDoesNotExist(); rule.onNodeWithText("HR ZONES BREAKDOWN").assertExists(); rule.onNodeWithText("(30-DAY TOTAL)").assertExists()
+        tap("Recovery"); rule.onNodeWithText("RECOVERY BREAKDOWN").assertExists(); rule.onNodeWithText("6 months").assertExists()
+        rule.onNodeWithText("Highest").assertExists()
+    }
+
+    @Test fun theZonePlacesOpenTheirOwn() {
+        whole { ZoneTrendPage(ZoneKind.STRENGTH, byMonth = true) }
+        rule.onNodeWithText("What is strength activity time?").assertExists(); rule.onNodeWithText("HR ZONES BREAKDOWN").assertDoesNotExist()
+    }
+
+    @Test fun whatTheMonitorSays() {
+        assertEquals("Outside your usual range" to "HRV, Skin temperature", vitalsSays(listOf("HRV", "Skin temperature"), true, false, words))
+        assertEquals("No night yet", vitalsSays(emptyList(), false, true, words).first)
+        assertEquals("Getting to know you", vitalsSays(emptyList(), true, true, words).first)
+        assertEquals("Nothing stands out", vitalsSays(emptyList(), true, false, words).first)
+        assertEquals(listOf("Your body is calm.", "An alert day.", "Your body is under stress."), listOf(stressSays(0.4, true), stressSays(1.0, false), stressSays(2.0, true)))
+    }
+
+    @Test fun stressShowsOnePartAtATime() {
+        show { StressPage(Samples.stress) }; rule.waitForIdle()
+        rule.onNodeWithText("Stress while you slept.").assertDoesNotExist(); tap("Sleep"); rule.onNodeWithText("Stress while you slept.").assertExists()
+        rule.onNodeWithText("SEE TRENDS").performClick(); assertEquals(listOf("stressTrend/SLEEP"), went)
+    }
+
+    @Test fun onlyUnlockedStepsOpen() {
+        show { CalibrationPage(9) }
+        rule.onNodeWithText("Next: Journal patterns").assertExists(); tap("VO2 max estimate"); tap("Wateen Age")
+        assertEquals(listOf("vitals"), went)
+    }
 }

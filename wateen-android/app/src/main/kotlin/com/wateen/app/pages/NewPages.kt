@@ -24,12 +24,12 @@ import com.wateen.app.home.Spark
 import com.wateen.app.home.WeekPoint
 import com.wateen.shared.health.*
 
-// The new design's Recovery and Sleep pages (NewPages.swift). Settings > App settings > New design.
+// What the new design's pages share, and its Recovery and Sleep pages (NewPages.swift). Settings > App settings > New design.
 // The same numbers as the earlier pages, from the same readings; only the layout differs.
 
 /** The soft light behind a page's ring, in its colour. It scrolls away with it. */
 @Composable
-private fun Modifier.ringGlow(tone: Tone?): Modifier {
+internal fun Modifier.ringGlow(tone: Tone?): Modifier {
     val color = tone?.now?.copy(alpha = if (LocalDark.current) 0.32f else 0.16f) ?: return this
     return drawBehind {
         val r = 255.dp.toPx(); val at = Offset(size.width / 2, 130.dp.toPx())
@@ -39,20 +39,20 @@ private fun Modifier.ringGlow(tone: Tone?): Modifier {
 
 /** What the ring means today: a title and a line. */
 @Composable
-private fun Says(title: String, line: String?) = Column(Modifier.fillMaxWidth().padding(top = 22.dp), Arrangement.spacedBy(6.dp), Alignment.CenterHorizontally) {
+internal fun Says(title: String, line: String?) = Column(Modifier.fillMaxWidth().padding(top = 22.dp), Arrangement.spacedBy(6.dp), Alignment.CenterHorizontally) {
     W(title, 22.0, FontWeight.SemiBold, modifier = Modifier.semantics { heading() }, align = TextAlign.Center)
     if (line != null) W(line, 15.5, color = Palette.body, align = TextAlign.Center)
 }
 
 @Composable
-private fun Head(title: String, trailing: @Composable () -> Unit = {}) = Title(title, Modifier.padding(top = 26.dp, bottom = 6.dp).padding(horizontal = 4.dp), trailing)
+internal fun Head(title: String, trailing: @Composable () -> Unit = {}) = Title(title, Modifier.padding(top = 26.dp, bottom = 6.dp).padding(horizontal = 4.dp), trailing)
 
 /** Last night's value, a [note] and your usual under it, and the last seven days as a small line. Opens the month's trend. */
 @Composable
-private fun PageTile(title: String, m: TrendMetric, tint: Tone, value: Double?, usual: Double?, week: List<Double?>, unit: String? = null, higherIsBetter: Boolean = true, step: Double = 0.5, level: Level? = null, modifier: Modifier, format: (Double) -> String) {
+internal fun PageTile(title: String, place: String, tint: Tone, value: Double?, usual: Double?, week: List<Double?>, unit: String? = null, higherIsBetter: Boolean = true, step: Double = 0.5, level: Level? = null, modifier: Modifier, format: (Double) -> String) {
     val go = LocalGo.current
     val higher = if (value == null || usual == null) null else if (value > usual + step) true else if (value < usual - step) false else null
-    Column(modifier.tap(tr("Trend view")) { go("trend/${m.name}/month") }.card(18.dp).padding(15.dp).semantics(mergeDescendants = true) {}) {
+    Column(modifier.tap(tr("Trend view")) { go("$place/month") }.card(18.dp).padding(15.dp).semantics(mergeDescendants = true) {}) {
         W(tr(title), 14.0, FontWeight.SemiBold, Palette.text2, lines = 1, shrinkTo = 0.7)
         Row(Modifier.padding(top = 3.dp), Arrangement.spacedBy(4.dp)) {
             W(value?.let(format) ?: "—", 31.0, FontWeight.Bold, if (value == null) Palette.text3 else Palette.text, Modifier.alignByBaseline(), Face.NUMBER, lines = 1, shrinkTo = 0.6)
@@ -69,30 +69,32 @@ private fun PageTile(title: String, m: TrendMetric, tint: Tone, value: Double?, 
 }
 
 @Composable
-private fun Two(content: @Composable RowScope.() -> Unit) = Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), Arrangement.spacedBy(12.dp), content = content)
+internal fun Two(content: @Composable RowScope.() -> Unit) = Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), Arrangement.spacedBy(12.dp), content = content)
+
+@Composable
+internal fun PickChip(title: String, on: Boolean, name: String = title, modifier: Modifier = Modifier, tap: () -> Unit) = Box(modifier.heightIn(min = 44.dp).tap(tr(name), onClick = tap).semantics { selected = on }, Alignment.Center) {
+    Box(Modifier.background(if (on) Palette.ink.now else Palette.text.now.copy(alpha = 0.08f), CircleShape).heightIn(min = 34.dp).padding(horizontal = 14.dp), Alignment.Center) {
+        W(tr(title), 13.5, FontWeight.SemiBold, if (on) Palette.onInk else Palette.text, lines = 1)
+    }
+}
 
 /** The week one number at a time, instead of a card for each. */
 @Composable
-private fun WeekCard(charts: List<WeekChart>) {
+internal fun WeekCard(charts: List<WeekChart>) {
     val go = LocalGo.current
-    var picked by rememberSaveable { mutableStateOf(charts.first().metric.name) }
-    val chart = charts.firstOrNull { it.metric.name == picked } ?: charts.first()
+    var picked by rememberSaveable { mutableStateOf(charts.first().place) }
+    val chart = charts.firstOrNull { it.place == picked } ?: charts.first()
     Column(Modifier.fillMaxWidth().card(18.dp).padding(vertical = 16.dp)) {
         Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp), Arrangement.spacedBy(8.dp)) {
             for (c in charts) {
-                val on = c === chart
-                Box(Modifier.heightIn(min = 44.dp).tap(tr(c.title)) { picked = c.metric.name }.semantics { selected = on }, Alignment.Center) {
-                    Box(Modifier.background(if (on) Palette.ink.now else Palette.text.now.copy(alpha = 0.08f), CircleShape).heightIn(min = 34.dp).padding(horizontal = 14.dp), Alignment.Center) {
-                        W(tr(c.short), 13.5, FontWeight.SemiBold, if (on) Palette.onInk else Palette.text, lines = 1)
-                    }
-                }
+                PickChip(c.short, c === chart, c.title) { picked = c.place }
             }
         }
-        Row(Modifier.fillMaxWidth().padding(top = 6.dp).tap(tr("Trend view")) { go("trend/${chart.metric.name}") }.heightIn(min = 44.dp).padding(horizontal = 16.dp), Arrangement.spacedBy(6.dp), Alignment.CenterVertically) {
+        Row(Modifier.fillMaxWidth().padding(top = 6.dp).tap(tr("Trend view")) { go(chart.place) }.heightIn(min = 44.dp).padding(horizontal = 16.dp), Arrangement.spacedBy(6.dp), Alignment.CenterVertically) {
             Caps(tr(chart.title), 12.0, modifier = Modifier.weight(1f))
             W(tr("Trend view"), 13.0, color = Palette.text2, lines = 1); Glyph(Icon.FORWARD, 12.dp, Palette.text2, 1.8.dp)
         }
-        Column(Modifier.padding(top = 8.dp).padding(horizontal = 16.dp)) { key(chart.metric) { chart.content(this) } }
+        Column(Modifier.padding(top = 8.dp).padding(horizontal = 16.dp)) { key(chart.place) { chart.content(this) } }
     }
 }
 
@@ -129,12 +131,12 @@ internal fun NewRecovery(r: RecoveryReading) {
         Says(says, line)
         Column(Modifier.padding(top = 24.dp), Arrangement.spacedBy(12.dp)) {
             Two {
-                PageTile("HRV", TrendMetric.HRV, Palette.hrv, r.night?.rmssd, week.usual[TrendMetric.HRV], week.of(TrendMetric.HRV), "ms", modifier = Modifier.weight(1f).fillMaxHeight()) { decimal(it, 0) }
-                PageTile("Resting HR", TrendMetric.RESTING_HR, Palette.heartRate, r.night?.restingHR, week.usual[TrendMetric.RESTING_HR], week.of(TrendMetric.RESTING_HR), "bpm", false, modifier = Modifier.weight(1f).fillMaxHeight()) { decimal(it, 0) }
+                PageTile("HRV", "trend/HRV", Palette.hrv, r.night?.rmssd, week.usual[TrendMetric.HRV], week.of(TrendMetric.HRV), "ms", modifier = Modifier.weight(1f).fillMaxHeight()) { decimal(it, 0) }
+                PageTile("Resting HR", "trend/RESTING_HR", Palette.heartRate, r.night?.restingHR, week.usual[TrendMetric.RESTING_HR], week.of(TrendMetric.RESTING_HR), "bpm", false, modifier = Modifier.weight(1f).fillMaxHeight()) { decimal(it, 0) }
             }
             Two {
-                PageTile("Respiratory rate", TrendMetric.BREATHING, Palette.water, r.night?.respiratoryRate, week.usual[TrendMetric.BREATHING], week.of(TrendMetric.BREATHING), null, false, 0.05, modifier = Modifier.weight(1f).fillMaxHeight()) { decimal(it, 1) }
-                PageTile("Sleep performance", TrendMetric.SLEEP_SCORE, Palette.sleep, r.sleep?.toDouble(), week.usual[TrendMetric.SLEEP_SCORE], week.of(TrendMetric.SLEEP_SCORE), modifier = Modifier.weight(1f).fillMaxHeight(), format = ::percent)
+                PageTile("Respiratory rate", "trend/BREATHING", Palette.water, r.night?.respiratoryRate, week.usual[TrendMetric.BREATHING], week.of(TrendMetric.BREATHING), null, false, 0.05, modifier = Modifier.weight(1f).fillMaxHeight()) { decimal(it, 1) }
+                PageTile("Sleep performance", "trend/SLEEP_SCORE", Palette.sleep, r.sleep?.toDouble(), week.usual[TrendMetric.SLEEP_SCORE], week.of(TrendMetric.SLEEP_SCORE), modifier = Modifier.weight(1f).fillMaxHeight(), format = ::percent)
             }
             if (r.label == null) { RecoveryCalibration(r.baseline); Moved(r, 18.dp) }
             val chips = r.chips()
@@ -172,7 +174,7 @@ internal fun NewSleep(r: SleepReading, share: (() -> Unit)? = null, start: Night
         Column(Modifier.padding(top = 24.dp), Arrangement.spacedBy(12.dp)) {
             val stress = night?.let { StressShares.of(r.detail.stress, it.inBed, it.outOfBed)?.highPercent }
             @Composable fun RowScope.tile(name: String, m: TrendMetric, value: Double?, usual: Double?, days: List<Double?>, level: Level?, higherIsBetter: Boolean = true) =
-                PageTile(name, m, Palette.sleep, value, usual, days, null, higherIsBetter, level = level, modifier = Modifier.weight(1f).fillMaxHeight(), format = ::percent)
+                PageTile(name, "trend/${m.name}", Palette.sleep, value, usual, days, null, higherIsBetter, level = level, modifier = Modifier.weight(1f).fillMaxHeight(), format = ::percent)
             Two {
                 tile("Hours vs. needed", TrendMetric.HOURS_NEEDED, r.score?.hours, before.mapNotNull { it.hoursPercent }.mean(), week.map { it.hoursPercent }, r.score?.let { Level.of(it.hours, 85.0, 70.0) })
                 tile("Sleep consistency", TrendMetric.CONSISTENCY, r.score?.regularity, before.mapNotNull { it.consistency }.mean(), week.map { it.consistency }, r.score?.regularity?.let { Level.of(it, 80.0, 70.0) })
@@ -199,7 +201,7 @@ internal fun NewSleep(r: SleepReading, share: (() -> Unit)? = null, start: Night
 }
 
 @Composable
-private fun Part(content: @Composable ColumnScope.() -> Unit) = Column(Modifier.fillMaxWidth().card(18.dp).padding(16.dp), content = content)
+internal fun Part(content: @Composable ColumnScope.() -> Unit) = Column(Modifier.fillMaxWidth().card(18.dp).padding(16.dp), content = content)
 
 /** The night, seen one way at a time: its stages, your heart rate or your stress. */
 @Composable

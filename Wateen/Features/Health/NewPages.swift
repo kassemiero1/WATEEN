@@ -1,7 +1,7 @@
 import SwiftUI
 import WateenCore
 
-// MARK: - The new design's Recovery and Sleep pages (25 Dec 2026)
+// MARK: - What the new design's pages share, and its Recovery and Sleep pages (25 Dec 2026)
 //
 // Settings > App settings > New design. The same numbers as the earlier pages, from the
 // same readings; only the layout differs. Drawn by hand like the new Home, no Swift Charts.
@@ -51,9 +51,42 @@ struct PageSentence: Equatable {
         }
         return .init(title: title, detail: tr("You slept %@ and needed %@.", Fmt.duration(minutes: n.asleepMinutes), Fmt.duration(hours: need)))
     }
+
+    /// What the day's Strain means, and the target.
+    static func strain(_ strain: Double?, target: ClosedRange<Double>?, today: Bool) -> PageSentence {
+        guard let s = strain else { return .init(title: tr("No band data yet"), detail: today ? tr("Wear the band to see today's Strain.") : nil) }
+        let title: String
+        if today {
+            title = tr(s >= 18 ? "An all-out day so far." : s >= 14 ? "A strenuous day so far." : s >= 10 ? "A moderate day so far." : "A light day so far.")
+        } else {
+            title = tr(s >= 18 ? "An all-out day." : s >= 14 ? "A strenuous day." : s >= 10 ? "A moderate day." : "A light day.")
+        }
+        guard let t = target else { return .init(title: title, detail: nil) }
+        let key = !today ? "The target that day was %@ to %@." : s < t.lowerBound ? "Aim for a Strain of %@ to %@ today."
+            : s <= t.upperBound ? "You reached today's Strain target, %@ to %@." : "You passed today's Strain target, %@ to %@."
+        return .init(title: title, detail: tr(key, Fmt.decimal(t.lowerBound), Fmt.decimal(t.upperBound)))
+    }
+
+    /// `out`: the readings outside their range on the side that matters.
+    static func vitals(out: [String], any: Bool, learning: Bool) -> PageSentence {
+        if !any { return .init(title: tr("No night yet"), detail: tr("Sleep with the band on to see your readings.")) }
+        if !out.isEmpty { return .init(title: tr("Outside your usual range"), detail: out.joined(separator: AppLanguage.isArabic ? "، " : ", ")) }
+        if learning { return .init(title: tr("Getting to know you"), detail: tr("Wateen is learning what's usual for you.")) }
+        return .init(title: tr("Nothing stands out"), detail: tr("Last night's readings, each against your own nights."))
+    }
+
+    static func stress(_ v: Double, detail: String?, today: Bool) -> PageSentence {
+        let title: String
+        switch StressMonitor.level(v) {
+        case .low: title = tr(today ? "Your body is calm." : "A calm day.")
+        case .medium: title = tr(today ? "Your body is alert." : "An alert day.")
+        case .high: title = tr(today ? "Your body is under stress." : "A stressful day.")
+        }
+        return .init(title: title, detail: detail)
+    }
 }
 
-private struct PageSays: View {
+struct PageSays: View {
     let sentence: PageSentence
     var body: some View {
         VStack(spacing: 6) {
@@ -67,14 +100,14 @@ private struct PageSays: View {
     }
 }
 
-private struct PageHead: View {
+struct PageHead: View {
     let title: String
     var body: some View {
         WSectionTitle(title: title) { EmptyView() }.padding(.top, 26).padding(.bottom, 6).padding(.horizontal, 4)
     }
 }
 
-private extension View {
+extension View {
     /// The soft light behind a page's ring, in its colour. It scrolls away with it.
     @ViewBuilder func ringGlow(_ color: Color?) -> some View {
         background(alignment: .top) {
@@ -85,9 +118,9 @@ private extension View {
 }
 
 /// Last night's value, its level and your usual under it, and the last seven days as a small line. Opens the month's trend.
-private struct PageTile: View {
+struct PageTile: View {
     let title: String
-    let metric: TrendMetric
+    let place: TrendPlace
     let tint: Color
     let value: Double?
     let usual: Double?
@@ -108,7 +141,7 @@ private struct PageTile: View {
     private func word(_ l: SleepLevel) -> String { l == .poor ? "Poor" : l == .sufficient ? "Sufficient" : "Optimal" }
 
     var body: some View {
-        NavigationLink { TrendsView(metric: metric, period: .month) } label: {
+        NavigationLink { place.page(month: true) } label: {
             VStack(alignment: .leading, spacing: 0) {
                 Text(tr(title)).font(.w(14, .semibold)).foregroundStyle(.wText2).lineLimit(1).minimumScaleFactor(0.7)
                 HStack(alignment: .firstTextBaseline, spacing: 4) {
@@ -147,39 +180,67 @@ private struct PageTile: View {
 }
 
 /// Two tiles of the same height side by side.
-private struct TilePair<A: View, B: View>: View {
+struct TilePair<A: View, B: View>: View {
     @ViewBuilder let a: A
     @ViewBuilder let b: B
     var body: some View { HStack(alignment: .top, spacing: 12) { a; b }.fixedSize(horizontal: false, vertical: true) }
 }
 
+/// One choice in a row of them.
+struct PickChip: View {
+    let title: String
+    let on: Bool
+    let tap: () -> Void
+    var body: some View {
+        Button(action: tap) {
+            Text(tr(title)).font(.w(13.5, .semibold)).lineLimit(1)
+                .foregroundStyle(on ? Palette.onInk : Palette.textPrimary)
+                .padding(.horizontal, 14).frame(minHeight: 34)
+                .background(on ? Palette.ink : Palette.textPrimary.opacity(0.08), in: Capsule())
+                .frame(minHeight: 44)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(on ? .isSelected : [])
+    }
+}
+
+/// What a tile or a weekly chart opens: one number's trend, or time in the heart rate zones and strength.
+enum TrendPlace: Hashable {
+    case trend(TrendMetric), zones(ZoneTrendView.Kind)
+
+    var title: String {
+        switch self {
+        case .trend(let m): m.title
+        case .zones(let k): k.title
+        }
+    }
+
+    @ViewBuilder func page(month: Bool = false) -> some View {
+        switch self {
+        case .trend(let m): TrendsView(metric: m, period: month ? .month : .week)
+        case .zones(let k): ZoneTrendView(kind: k, period: month ? .month : .week)
+        }
+    }
+}
+
 /// The week one number at a time, instead of a card for each.
-private struct WeekCard: View {
+struct WeekCard: View {
     let charts: [WeekChart]
-    @State private var picked: TrendMetric?
+    @State private var picked: TrendPlace?
 
     var body: some View {
-        if let chart = charts.first(where: { $0.metric == picked }) ?? charts.first {
+        if let chart = charts.first(where: { $0.place == picked }) ?? charts.first {
             VStack(alignment: .leading, spacing: 0) {
                 ScrollView(.horizontal, showsIndicators: false) {
                     HStack(spacing: 8) {
                         ForEach(charts) { c in
-                            let on = c.metric == chart.metric
-                            Button { picked = c.metric } label: {
-                                Text(tr(c.short)).font(.w(13.5, .semibold)).lineLimit(1)
-                                    .foregroundStyle(on ? Palette.onInk : Palette.textPrimary)
-                                    .padding(.horizontal, 14).frame(minHeight: 34)
-                                    .background(on ? Palette.ink : Palette.textPrimary.opacity(0.08), in: Capsule())
-                                    .frame(minHeight: 44)
-                                    .contentShape(Rectangle())
-                            }
-                            .buttonStyle(.plain)
-                            .accessibilityAddTraits(on ? .isSelected : [])
+                            PickChip(title: c.short, on: c.place == chart.place) { picked = c.place }
                         }
                     }
                     .padding(.horizontal, 16)
                 }
-                NavigationLink { TrendsView(metric: chart.metric) } label: {
+                NavigationLink { chart.place.page() } label: {
                     HStack(spacing: 6) {
                         Text(tr(chart.title)).homeCaps(12)
                         Spacer(minLength: 8)
@@ -190,7 +251,7 @@ private struct WeekCard: View {
                 }
                 .buttonStyle(.plain)
                 .padding(.top, 6)
-                chart.content.padding(.horizontal, 16).padding(.top, 8).id(chart.metric)
+                chart.content.padding(.horizontal, 16).padding(.top, 8).id(chart.place)
             }
             .padding(.vertical, 16)
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -243,17 +304,17 @@ struct NewRecovery: View {
 
     @ViewBuilder private var tiles: some View {
         TilePair {
-            PageTile(title: "HRV", metric: .hrv, tint: Palette.hrv, value: night?.rmssd, usual: week.avgHRV, week: week.hrv, unit: "ms") { Fmt.decimal($0, 0) }
+            PageTile(title: "HRV", place: .trend(.hrv), tint: Palette.hrv, value: night?.rmssd, usual: week.avgHRV, week: week.hrv, unit: "ms") { Fmt.decimal($0, 0) }
         } b: {
-            PageTile(title: "Resting HR", metric: .restingHR, tint: Palette.heartRate, value: night?.restingHR, usual: week.avgRHR, week: week.rhr,
+            PageTile(title: "Resting HR", place: .trend(.restingHR), tint: Palette.heartRate, value: night?.restingHR, usual: week.avgRHR, week: week.rhr,
                      unit: "bpm", higherIsBetter: false) { Fmt.decimal($0, 0) }
         }
         TilePair {
-            PageTile(title: "Respiratory rate", metric: .respiratoryRate, tint: Palette.water,
+            PageTile(title: "Respiratory rate", place: .trend(.respiratoryRate), tint: Palette.water,
                      value: past.map { $0.respiratoryRate } ?? insights.respiratoryRate, usual: week.avgResp, week: week.resp,
                      higherIsBetter: false, step: 0.05) { Fmt.decimal($0, 1) }
         } b: {
-            PageTile(title: "Sleep performance", metric: .sleepScore, tint: Palette.sleep,
+            PageTile(title: "Sleep performance", place: .trend(.sleepScore), tint: Palette.sleep,
                      value: (past.map { $0.sleepPercent } ?? SleepNumbers.percent(insights)).map(Double.init), usual: week.avgSleep, week: week.sleep) { Fmt.percent($0) }
         }
     }
@@ -347,7 +408,7 @@ struct NewSleep: View {
 
     private func tile(_ title: String, _ metric: TrendMetric, _ value: Double?, _ usual: Double?, _ week: [Double?], _ level: SleepLevel?,
                       higherIsBetter: Bool = true) -> PageTile {
-        PageTile(title: title, metric: metric, tint: Palette.sleep, value: value, usual: usual, week: week,
+        PageTile(title: title, place: .trend(metric), tint: Palette.sleep, value: value, usual: usual, week: week,
                  higherIsBetter: higherIsBetter, level: level) { Fmt.percent($0) }
     }
 }

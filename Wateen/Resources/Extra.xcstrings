@@ -2562,12 +2562,12 @@
         }
       }
     },
-    "Home, Recovery, Sleep and Lab for now. Turn it off to go back to the earlier look. Your data stays the same.": {
+    "Most of the main pages have it now. Turn it off to go back to the earlier look. Your data stays the same.": {
       "localizations": {
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "في الرئيسية والتعافي والنوم والمختبر حاليًا. أوقفه للعودة إلى الشكل السابق. تبقى بياناتك كما هي."
+            "value": "معظم الصفحات الرئيسية بهذا التصميم الآن. أوقفه للعودة إلى الشكل السابق. تبقى بياناتك كما هي."
           }
         }
       }
@@ -3008,6 +3008,246 @@
           "stringUnit": {
             "state": "translated",
             "value": "أكثر ما خفضه هو قلة نومك."
+          }
+        }
+      }
+    },
+    "A light day so far.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يوم خفيف حتى الآن."
+          }
+        }
+      }
+    },
+    "A moderate day so far.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يوم متوسط حتى الآن."
+          }
+        }
+      }
+    },
+    "A strenuous day so far.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يوم شاق حتى الآن."
+          }
+        }
+      }
+    },
+    "An all-out day so far.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يوم بأقصى جهد حتى الآن."
+          }
+        }
+      }
+    },
+    "A light day.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يوم خفيف."
+          }
+        }
+      }
+    },
+    "A moderate day.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يوم متوسط."
+          }
+        }
+      }
+    },
+    "A strenuous day.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يوم شاق."
+          }
+        }
+      }
+    },
+    "An all-out day.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يوم بأقصى جهد."
+          }
+        }
+      }
+    },
+    "The target that day was %@ to %@.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "كان الهدف في ذلك اليوم من %1$@ إلى %2$@."
+          }
+        }
+      }
+    },
+    "Wear the band to see today's Strain.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ارتدِ السوار لترى إجهاد اليوم."
+          }
+        }
+      }
+    },
+    "Outside your usual range": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "خارج نطاقك المعتاد"
+          }
+        }
+      }
+    },
+    "Nothing stands out": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لا شيء غير معتاد"
+          }
+        }
+      }
+    },
+    "Last night's readings, each against your own nights.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "قراءات الليلة الماضية، كلٌّ منها مقارنةً بلياليك أنت."
+          }
+        }
+      }
+    },
+    "Sleep with the band on to see your readings.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "نم والسوار على معصمك لترى قراءاتك."
+          }
+        }
+      }
+    },
+    "Wateen is learning what's usual for you.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يتعلّم وتين ما هو معتاد لديك."
+          }
+        }
+      }
+    },
+    "Your heart rate shows here while the band is on.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يظهر نبضك هنا ما دام السوار على معصمك."
+          }
+        }
+      }
+    },
+    "Your body is calm.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "جسمك هادئ."
+          }
+        }
+      }
+    },
+    "Your body is alert.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "جسمك متيقّظ."
+          }
+        }
+      }
+    },
+    "Your body is under stress.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "جسمك تحت التوتر."
+          }
+        }
+      }
+    },
+    "A calm day.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يوم هادئ."
+          }
+        }
+      }
+    },
+    "An alert day.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يوم متيقّظ."
+          }
+        }
+      }
+    },
+    "A stressful day.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يوم متوتر."
+          }
+        }
+      }
+    },
+    "Next: %@": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "التالي: %@"
+          }
+        }
+      }
+    },
+    "Night %lld": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الليلة %lld"
           }
         }
       }

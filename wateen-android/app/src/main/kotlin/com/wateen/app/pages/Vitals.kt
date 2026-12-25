@@ -45,6 +45,8 @@ private val unknown = Look(Mark.NONE, Palette.text, Palette.text.alpha(0.08f))
 private fun warn(t: Tone) = Look(Mark.WARN, t, t.alpha(0.16f))
 
 private class Tile(val name: String, val icon: Icon, val number: String?, val unit: String, val vital: Vital?, val oxygen: Pair<Double, Moment>?, val about: String) {
+    /** The name in full, for a row with room for it. */
+    val title get() = vital?.kind?.metric?.title ?: name
     val look get() = if (vital != null) when (vital.status) {
         Vital.Status.CALIBRATING, Vital.Status.NONE -> unknown
         else -> if (vital.severe) warn(Palette.alert) else if (vital.concern) warn(Palette.caution) else fine
@@ -90,7 +92,7 @@ fun VitalsPage(r: VitalsReading, bpm: Int?, start: List<Double> = emptyList(), r
     var open by remember { mutableStateOf<Int?>(null) }
     val all = tiles(r)
     val go = LocalGo.current
-    InnerPage("Health monitor", side = 0.dp) {
+    if (com.wateen.app.settings.LocalChoices.current.newDesign) NewVitals(r, bpm, beats, all, report) { open = it } else InnerPage("Health monitor", side = 0.dp) {
         HeartRate(bpm, r.zones, beats)
         if (r.nights < 7 && r.vitals.any { it.low == null }) Learning(r.nights)
         Column(Modifier.padding(horizontal = 16.dp).padding(top = 10.dp)) {
@@ -108,6 +110,89 @@ fun VitalsPage(r: VitalsReading, bpm: Int?, start: List<Double> = emptyList(), r
         }
     }
     open?.let { i -> FullSheet { VitalCard(all[i], { open = null }) { open = null; go("trend/${it.name}") } } }
+}
+
+// The new design: what stands out first, then every reading on its own range.
+
+@Composable
+private fun NewVitals(r: VitalsReading, bpm: Int?, beats: List<Double>, all: List<Tile>, report: () -> Unit, open: (Int) -> Unit) = InnerPage("Health monitor") {
+    val out = all.filter { it.look.mark == Mark.WARN }
+    val (says, line) = vitalsSays(out.map { tr(it.title) }, all.any { it.number != null }, r.vitals.all { it.low == null }, LocalWords.current)
+    Says(says, line)
+    Column(Modifier.padding(top = 22.dp), Arrangement.spacedBy(12.dp)) {
+        LiveCard(bpm, r.zones, beats)
+        if (r.nights < 7 && r.vitals.any { it.low == null }) Learning(r.nights, 0.dp, 0.dp)
+        Column(Modifier.fillMaxWidth().card(18.dp).padding(horizontal = 16.dp, vertical = 4.dp)) { all.forEachIndexed { i, t -> if (i > 0) Rule(); RangeRow(t) { open(i) } } }
+        val off = r.vitals.count { it.unusual }
+        if (off >= 2) NoticedCard("Worth a look") { Claimed(Claim.PATTERN, tr("%lld of your vitals are outside your usual range. When several move together it can mean your body is fighting something: rest and drink more today.", off)) }
+        Row(Modifier.fillMaxWidth().tap(tr("Share your health report"), onClick = report).card(18.dp).padding(16.dp), Arrangement.spacedBy(14.dp), Alignment.CenterVertically) {
+            Glyph(Icon.SHARE, 21.dp, Palette.text2, 1.7.dp)
+            Column(Modifier.weight(1f), Arrangement.spacedBy(3.dp)) { W(tr("Share your health report"), 16.0, FontWeight.SemiBold); W(tr("Printable one-page report of your last 30 days, for your doctor, coach or anyone you choose."), 13.0, color = Palette.text2) }
+            Glyph(Icon.FORWARD, 13.dp, Palette.text3, 2.dp)
+        }
+        W(tr("Wateen is not a medical device. Blood oxygen shows only when it came from a Whoop export, because the band doesn't share it with Wateen."), 12.0, color = Palette.text3, modifier = Modifier.padding(horizontal = 4.dp))
+    }
+}
+
+/** [out]: the readings outside their range on the side that matters. */
+internal fun vitalsSays(out: List<String>, any: Boolean, learning: Boolean, w: Words): kotlin.Pair<String, String?> = when {
+    !any -> w.tr("No night yet") to w.tr("Sleep with the band on to see your readings.")
+    out.isNotEmpty() -> w.tr("Outside your usual range") to out.joinToString(if (w.arabic) "، " else ", ")
+    learning -> w.tr("Getting to know you") to w.tr("Wateen is learning what's usual for you.")
+    else -> w.tr("Nothing stands out") to w.tr("Last night's readings, each against your own nights.")
+}
+
+/** Your heart rate now, its line since the page opened, and the zone it's in. */
+@Composable
+private fun LiveCard(bpm: Int?, zones: HeartZones, beats: List<Double>) = Part {
+    val zone = bpm?.let { zones.zone(it.toDouble()) }
+    Row(Modifier.fillMaxWidth().semantics(mergeDescendants = true) {}, Arrangement.SpaceBetween, Alignment.CenterVertically) {
+        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(7.dp), verticalAlignment = Alignment.CenterVertically) { Glyph(Icon.HEART, 16.dp, Palette.heartRate); W(tr("Heart rate"), 14.0, FontWeight.SemiBold, Palette.text2, lines = 1) }
+            NumberAndUnit(tr("bpm")) { Row(horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+                W(bpm?.toString() ?: "—", 46.0, FontWeight.Bold, if (bpm == null) Palette.text3 else Palette.text, Modifier.alignByBaseline(), Face.NUMBER, lines = 1); W(tr("bpm"), 15.0, color = Palette.text2, modifier = Modifier.alignByBaseline(), lines = 1)
+            } }
+        }
+        Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(9.dp)) {
+            W(tr("Zone %lld", zone?.let { it + 1 } ?: 0), 15.0, FontWeight.SemiBold, lines = 1)
+            LeftToRight { Row(horizontalArrangement = Arrangement.spacedBy(3.dp)) { for (i in 0..4) Box(Modifier.size(20.dp, 5.dp).background(if (zone != null && i <= zone) zoneTints[i] else Palette.track.now, CircleShape)) } }
+        }
+    }
+    if (beats.size > 1) LiveLine(beats, Modifier.padding(top = 12.dp).fillMaxWidth().height(90.dp))
+    else W(tr("Your heart rate shows here while the band is on."), 14.0, color = Palette.text2, modifier = Modifier.padding(top = 10.dp))
+}
+
+/** A reading, and where it sits on your own range. */
+@Composable
+private fun RangeRow(t: Tile, tap: () -> Unit) = Column(Modifier.fillMaxWidth().tap(tr(t.name), onClick = tap).padding(vertical = 14.dp), Arrangement.spacedBy(10.dp)) {
+    Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(10.dp), Alignment.CenterVertically) {
+        Box(Modifier.width(24.dp), Alignment.Center) { Glyph(t.icon, 20.dp, Palette.text2, 1.5.dp) }
+        Column(Modifier.weight(1f), Arrangement.spacedBy(3.dp)) {
+            W(tr(t.title), 16.0, FontWeight.SemiBold, lines = 1, shrinkTo = 0.7)
+            Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) { ChipMark(t.look); W(t.chip(), 13.0, color = when (t.look.mark) { Mark.TICK -> t.look.ink; Mark.WARN -> Palette.text; Mark.NONE -> Palette.text2 }, lines = 1, shrinkTo = 0.8) }
+        }
+        NumberAndUnit(t.unit.takeIf { t.number != null }) { Row(horizontalArrangement = Arrangement.spacedBy(3.dp)) {
+            W(t.number ?: "—", 27.0, FontWeight.Bold, if (t.number == null) Palette.text3 else Palette.text, Modifier.alignByBaseline(), Face.NUMBER, lines = 1)
+            if (t.number != null) W(t.unit, 13.0, color = Palette.text2, modifier = Modifier.alignByBaseline(), lines = 1)
+        } }
+        Glyph(Icon.FORWARD, 12.dp, Palette.text3, 2.dp)
+    }
+    val v = t.vital?.latest ?: t.oxygen?.first; val low = if (t.vital == null) 95.0 else t.vital.low; val high = if (t.vital == null) 100.0 else t.vital.high
+    if (v != null && low != null && high != null) RangeBar(v, low, high, t.look.ink, if (t.vital == null) 100.0 else null)
+}
+
+/** The usual range as the bright part of a line, with last night's reading as a dot. */
+@Composable
+private fun RangeBar(v: Double, low: Double, high: Double, ink: Tone, most: Double?) = LeftToRight {
+    val wide = maxOf(high - low, 0.1); val from = minOf(low - wide * 0.8, v - wide * 0.15); val to = most ?: maxOf(high + wide * 0.8, v + wide * 0.15)
+    val track = Palette.track.now; val usual = Palette.text.now.copy(alpha = 0.26f); val dot = ink.now; val edge = cardBottom.now
+    Canvas(Modifier.fillMaxWidth().height(14.dp).clearAndSetSemantics {}) {
+        fun x(a: Double) = (7.dp.toPx() + (size.width - 14.dp.toPx()) * ((a - from) / (to - from)).toFloat())
+        val h = 6.dp.toPx(); val y = (size.height - h) / 2; val round = androidx.compose.ui.geometry.CornerRadius(h / 2)
+        drawRoundRect(track, Offset(0f, y), androidx.compose.ui.geometry.Size(size.width, h), round)
+        drawRoundRect(usual, Offset(x(low), y), androidx.compose.ui.geometry.Size(maxOf(h, x(high) - x(low)), h), round)
+        val at = Offset(x(v), size.height / 2); drawCircle(edge, 7.dp.toPx(), at); drawCircle(dot, 5.dp.toPx(), at)
+    }
 }
 
 private val lineBlue = hex(0x3D8FE0)
@@ -174,7 +259,7 @@ private fun LiveLine(beats: List<Double>, modifier: Modifier) {
 }
 
 @Composable
-private fun Learning(nights: Int) = Column(Modifier.padding(horizontal = 16.dp).padding(top = 24.dp).fillMaxWidth().background(Tone(0xF1E6F4, 0x352A3B).now, RoundedCornerShape(16.dp)).padding(horizontal = 16.dp, vertical = 18.dp), Arrangement.spacedBy(16.dp)) {
+private fun Learning(nights: Int, side: Dp = 16.dp, top: Dp = 24.dp) = Column(Modifier.padding(horizontal = side).padding(top = top).fillMaxWidth().background(Tone(0xF1E6F4, 0x352A3B).now, RoundedCornerShape(16.dp)).padding(horizontal = 16.dp, vertical = 18.dp), Arrangement.spacedBy(16.dp)) {
     W(tr("Wear your band to sleep %lld more nights to calibrate.", maxOf(0, 7 - nights)), 15.0)
     Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) { for (i in 0..6) Box(Modifier.weight(1f).height(4.dp).background(if (i < nights) hex(0xC456D8) else Palette.text.now.copy(alpha = 0.18f), CircleShape)) }
 }

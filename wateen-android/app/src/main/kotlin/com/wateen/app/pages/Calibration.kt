@@ -66,7 +66,46 @@ fun CalibrationCard(nights: Int, tap: () -> Unit) = Row(Modifier.fillMaxWidth().
 }
 
 @Composable
-fun CalibrationPage(nights: Int) = InnerPage("Calibration timeline", side = 20.dp, behind = {
+fun CalibrationPage(nights: Int) = if (com.wateen.app.settings.LocalChoices.current.newDesign) NewCalibration(nights) else OldCalibration(nights)
+
+// The new design: how far you are, then one line from the first night to the last.
+@Composable
+private fun NewCalibration(nights: Int) = InnerPage("Calibration timeline") {
+    val next = milestones.firstOrNull { it.nights > nights }
+    val goal = next?.nights ?: milestones.last().nights
+    val done = minOf(nights, goal)
+    val about = tr("%lld of %lld nights logged", done, goal)
+    Box(Modifier.fillMaxWidth().ringGlow(purple).padding(top = 14.dp).clearAndSetSemantics { contentDescription = about }, Alignment.Center) {
+        Dial(done / goal.toDouble(), purple, 196.dp, 14.dp) { Column(horizontalAlignment = Alignment.CenterHorizontally) { W("$nights", 58.0, FontWeight.Bold, face = Face.NUMBER, lines = 1); Caps(tr("Nights logged"), 11.5, Palette.text2) } }
+    }
+    if (next == null) Says(tr("Fully calibrated."), null) else Says(tr("Next: %@", tr(next.title)), leftText(next.nights - nights))
+    Column(Modifier.padding(top = 26.dp).fillMaxWidth().card(18.dp).padding(horizontal = 16.dp, vertical = 18.dp)) { milestones.forEachIndexed { i, m -> Step(m, nights, m === next, i == milestones.lastIndex) } }
+    W(tr("Every night counts. Wear the band to sleep: Wateen compares you only with yourself, so it needs a few nights to learn your normal."), 15.0, color = Palette.body, modifier = Modifier.padding(top = 20.dp).padding(horizontal = 4.dp))
+    W(tr("Nights imported from Whoop don't count here: they help baselines, but Wateen learns your band's signals from its own nights."), 13.0, color = Palette.text2, modifier = Modifier.padding(top = 12.dp).padding(horizontal = 4.dp))
+}
+@Composable private fun leftText(left: Int) = if (left == 1) tr("1 more night to unlock") else tr("%lld more nights to unlock", left)
+
+@Composable
+private fun Step(m: Milestone, nights: Int, next: Boolean, last: Boolean) {
+    val go = LocalGo.current
+    val done = nights >= m.nights
+    Row((if (done && m.link != null) Modifier.tap(tr(m.link)) { go(m.place) } else Modifier).fillMaxWidth().height(IntrinsicSize.Min).semantics(mergeDescendants = true) {}, Arrangement.spacedBy(14.dp)) {
+        Column(Modifier.width(40.dp).fillMaxHeight(), horizontalAlignment = Alignment.CenterHorizontally) {
+            Box(Modifier.size(40.dp).background(if (done) purple.now else Color.Transparent, CircleShape).then(if (done) Modifier else Modifier.border(1.5.dp, if (next) purple.now else unlit.now, CircleShape)), Alignment.Center) { Glyph(m.icon, 20.dp, if (done) always(0xFFFFFF) else if (next) purple else Palette.text2, 1.8.dp) }
+            if (!last) Box(Modifier.width(2.dp).weight(1f).background(if (done && !next) purple.now.copy(alpha = 0.55f) else unlit.now))
+        }
+        Column(Modifier.weight(1f).padding(bottom = if (last) 0.dp else 26.dp), Arrangement.spacedBy(3.dp)) {
+            Caps(tr("Night %lld", m.nights), 11.0, if (done || next) purple else Palette.text2, lines = 1)
+            W(tr(m.title), 17.0, FontWeight.SemiBold, if (done || next) Palette.text else Palette.text2)
+            W(if (done) tr(m.detail) else leftText(m.nights - nights), 14.0, color = Palette.text2)
+            if (next) Box(Modifier.padding(top = 7.dp).fillMaxWidth().height(6.dp).background(Palette.track.now, CircleShape)) { Box(Modifier.fillMaxWidth(maxOf(0.03f, nights / m.nights.toFloat())).fillMaxHeight().background(purple.now, CircleShape)) }
+        }
+        if (done && m.link != null) Glyph(Icon.FORWARD, 12.dp, Palette.text3, 2.dp, Modifier.padding(top = 14.dp))
+    }
+}
+
+@Composable
+private fun OldCalibration(nights: Int) = InnerPage("Calibration timeline", side = 20.dp, behind = {
     Box(Modifier.fillMaxWidth().height(420.dp).background(Brush.verticalGradient(Tone(0xEADCF2, 0x4A2A5E).now.let { listOf(it, it.copy(alpha = 0f)) })))
 }, titleView = { Caps(tr("Calibration timeline"), 15.0, lines = 1) }) {
     Row(Modifier.padding(top = 10.dp), Arrangement.spacedBy(16.dp), Alignment.CenterVertically) {

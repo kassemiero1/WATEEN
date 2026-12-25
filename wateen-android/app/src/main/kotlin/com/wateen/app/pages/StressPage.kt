@@ -22,6 +22,7 @@ import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
@@ -98,6 +99,7 @@ fun StressPage(source: StressSource) {
     val personal = source.today?.takeIf { back == 0 }?.let { d -> d.average?.let { tr("Today so far: average %@, %@ in high stress.", decimal(it), duration(d.highMinutes, isArabic)) } }
     val shownDay = Cal().startOfDay(now, -back)
     var settings by remember { mutableStateOf(false) }
+    val new = com.wateen.app.settings.LocalChoices.current.newDesign
     if (settings) FullSheet { FixedSheet({ settings = false }) { StressSettings { settings = false } } }
     InnerPage("Stress monitor", trailing = { Box(Modifier.size(44.dp).tap(tr("Stress settings")) { settings = true }, Alignment.Center) { Glyph(Icon.GEAR, 22.dp, Palette.text) } }) {
         Row(Modifier.fillMaxWidth().padding(top = 2.dp), Arrangement.spacedBy(18.dp, Alignment.CenterHorizontally), Alignment.CenterVertically) {
@@ -105,9 +107,12 @@ fun StressPage(source: StressSource) {
             Caps(if (back == 0) tr("Today") else dayTitle(shownDay, isArabic), 13.0, modifier = Modifier.widthIn(min = 96.dp), align = TextAlign.Center, lines = 1)
             DayArrow(Icon.FORWARD, "Next day", back > 0) { back-- }
         }
-        Box(Modifier.fillMaxWidth().padding(top = 22.dp), Alignment.TopCenter) { StressDial(if (calculating) null else value, if (calculating) null else caption, personal, calculating) }
+        // Under a finger the dial follows the line; the light and the words stay with the day.
+        val level = (if (back == 0) latest?.value else span?.average)?.takeIf { !calculating }
+        Box(Modifier.fillMaxWidth().ringGlow(level?.takeIf { new }?.let { stressLook(it).second }).padding(top = 22.dp), Alignment.TopCenter) { StressDial(if (calculating) null else value, if (calculating) null else caption, personal, calculating) }
+        if (new && level != null) Says(tr(stressSays(level, back == 0)), personal)
         if (!source.ready) Pending(if (source.nightsLeft > 0) tr("Stress needs your sleeping baseline: %lld more nights with the band.", source.nightsLeft) else tr("Stress appears while you wear the band. It's measured only when you are still."))
-        else if (span != null && span.points.any { it.value != null }) Box(Modifier.fillMaxWidth().padding(top = 28.dp).height(190.dp)) {
+        else if (span != null && span.points.any { it.value != null }) Box((if (new) Modifier.padding(top = 24.dp).fillMaxWidth().card(18.dp).padding(start = 12.dp, end = 16.dp, top = 16.dp, bottom = 14.dp) else Modifier.fillMaxWidth().padding(top = 28.dp)).height(190.dp)) {
             StressDayChart(span, now.takeIf { back == 0 }, picked, false) { picked = it }
             Box(Modifier.align(Alignment.BottomEnd).padding(end = 10.dp, bottom = 22.dp).size(44.dp).tap(tr("Zoom in")) { zoom = true }, Alignment.Center) {
                 Box(Modifier.size(32.dp).background(Tone(0xE6E8EA, 0x000000).now, RoundedCornerShape(7.dp)), Alignment.Center) { Glyph(Icon.ZOOM, 18.dp, Palette.text, 1.8.dp) }
@@ -116,15 +121,27 @@ fun StressPage(source: StressSource) {
         else if (mine == null) Waiting(190.dp, 28.dp)
         else Pending(tr("A reading every minute while you're wearing the band."))
 
-        Column(Modifier.padding(top = 34.dp), Arrangement.spacedBy(16.dp)) {
+        if (new) {
+            var part by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(StressPart.TOTAL) }
+            Column(Modifier.padding(top = 12.dp).fillMaxWidth().card(18.dp).padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 8.dp)) {
+                Segments(StressPart.entries.map { it to it.title }, part) { part = it }
+                PartBody(part, shownDay, span?.levels(part, source.dayStart.takeIf { back == 0 }), StressLevels.average(mine?.third.orEmpty().map { it.levels(part) }))
+            }
+        } else Column(Modifier.padding(top = 34.dp), Arrangement.spacedBy(16.dp)) {
             for (p in StressPart.entries) PartCard(p, shownDay, span?.levels(p, source.dayStart.takeIf { back == 0 }), StressLevels.average(mine?.third.orEmpty().map { it.levels(p) }))
         }
-        Caps(tr("Sessions"), 12.5, Palette.text2, Modifier.padding(top = 34.dp, start = 4.dp, end = 4.dp))
-        Row(Modifier.padding(top = 10.dp).bleed().horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp), Arrangement.spacedBy(14.dp)) { for (k in BreathKind.entries) SessionCard(k) }
+        if (new) Head("Sessions") else Caps(tr("Sessions"), 12.5, Palette.text2, Modifier.padding(top = 34.dp, start = 4.dp, end = 4.dp))
+        Row(Modifier.padding(top = if (new) 0.dp else 10.dp).bleed().horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp), Arrangement.spacedBy(14.dp)) { for (k in BreathKind.entries) SessionCard(k) }
         HowItWorks { cards -> Row(Modifier.bleed().horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp), Arrangement.spacedBy(14.dp)) { cards() } }
         W(tr("Stress shows your body's reaction (heart rate up, HRV down). Excitement, caffeine, heat or standing up can raise it too, so it isn't a measure of your feelings."), 12.0, color = Palette.text2, modifier = Modifier.padding(top = 24.dp, start = 4.dp, end = 4.dp))
     }
     if (zoom && span != null) StressZoom(span, now.takeIf { back == 0 }) { zoom = false }
+}
+
+internal fun stressSays(v: Double, today: Boolean) = when (StressMonitor.level(v)) {
+    StressMonitor.Level.LOW -> if (today) "Your body is calm." else "A calm day."
+    StressMonitor.Level.MEDIUM -> if (today) "Your body is alert." else "An alert day."
+    StressMonitor.Level.HIGH -> if (today) "Your body is under stress." else "A stressful day."
 }
 
 /** Runs to the screen's edges inside a page's side margins. */
@@ -278,9 +295,15 @@ private fun StressZoom(span: StressSpan, now: Moment?, close: () -> Unit) = Full
 
 @Composable
 private fun PartCard(part: StressPart, day: Moment, today: StressLevels?, before: StressLevels?) {
-    val go = LocalGo.current
     Column(Modifier.fillMaxWidth().card().padding(start = 16.dp, end = 16.dp, top = 18.dp, bottom = 8.dp)) {
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) { Box(Modifier.width(20.dp), Alignment.Center) { Glyph(part.icon, 17.dp) }; Caps(tr(part.title), 12.5) }
+        PartBody(part, day, today, before)
+    }
+}
+@Composable
+private fun PartBody(part: StressPart, day: Moment, today: StressLevels?, before: StressLevels?) {
+    val go = LocalGo.current
+    Column {
         FlowRow(Modifier.padding(top = 14.dp)) {
             Small((if (isArabic) tr("stress") + " " + dayTitle(day, true) else dayTitle(day, false) + " " + tr("stress")) + " ", Palette.text); Small(tr("vs. previous 7 days"), Palette.text2)
         }
@@ -338,7 +361,19 @@ fun StressTrendPage(start: StressPart, source: StressSource) {
     val days = read?.takeIf { it.first == month }?.second
     val levels = remember(days, part) { days.orEmpty().map { it.levels(part) } }
     val high = levels.filter { it.total > 0 }.takeIf { it.isNotEmpty() }?.map { it.high }?.average()
-    InnerPage("Trend view") {
+    if (com.wateen.app.settings.LocalChoices.current.newDesign) InnerPage("Trend view") {
+        Row(Modifier.padding(top = 12.dp).bleed().horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp), Arrangement.spacedBy(8.dp)) { for (p in StressPart.entries) PickChip(p.trend, p == part) { part = p } }
+        Column(Modifier.padding(top = 10.dp), Arrangement.spacedBy(12.dp)) {
+            Part {
+                Segments(listOf(false to "Week", true to "Month"), month) { month = it }
+                Column(Modifier.padding(top = 16.dp).semantics(mergeDescendants = true) {}, Arrangement.spacedBy(4.dp)) { Caps(tr("Avg. high stress"), 12.0, Palette.text2); HighTime(high, 46.0) }
+                if (high != null) W(tr(if (month) "You spent an average of %@ a day in high stress this month." else "You spent an average of %@ a day in high stress this week.", duration(high, isArabic)), 15.5, color = Palette.body, modifier = Modifier.padding(top = 10.dp))
+                Box(Modifier.padding(top = 18.dp, bottom = 16.dp)) { LevelKeys() }
+                if (days == null) Waiting(260.dp) else ShareChart(days, levels)
+            }
+            Part { W(tr(part.about), 15.0, color = Palette.body) }
+        }
+    } else InnerPage("Trend view") {
         Column(Modifier.padding(top = 16.dp), Arrangement.spacedBy(18.dp)) {
             Box {
                 Row(Modifier.fillMaxWidth().tap(tr(part.trend)) { choosing = !choosing }.card(10.dp).heightIn(min = 48.dp).padding(horizontal = 16.dp), Arrangement.spacedBy(8.dp), Alignment.CenterVertically) {
@@ -354,17 +389,22 @@ fun StressTrendPage(start: StressPart, source: StressSource) {
             Row(Modifier.fillMaxWidth(), Arrangement.SpaceBetween, Alignment.Bottom) {
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Caps(tr("Avg. high stress"), 11.0, Palette.text2)
-                    Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) { W(high?.let(::clock) ?: "—", 34.0, FontWeight.Bold, modifier = Modifier.alignByBaseline(), face = Face.NUMBER, lines = 1); W(tr("hr"), 15.0, FontWeight.SemiBold, Palette.text2, Modifier.alignByBaseline()) }
+                    HighTime(high, 34.0)
                 }
                 Segments(listOf(false to "W", true to "M"), month, Modifier.width(120.dp)) { month = it }
             }
             if (high != null) W(tr(if (month) "You spent an average of %@ a day in high stress this month." else "You spent an average of %@ a day in high stress this week.", duration(high, isArabic)), 15.0, color = Palette.text2)
-            Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) { for (i in 2 downTo 0) Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) { Box(Modifier.size(10.dp).background(StressTint.all[i].now, RoundedCornerShape(1.dp))); Caps(tr(levelNames[i]), 10.5) } }
+            LevelKeys()
             if (days == null) Waiting(260.dp) else ShareChart(days, levels)
             W(tr(part.about), 15.0, color = Palette.text2)
         }
     }
 }
+
+@Composable
+private fun HighTime(high: Double?, size: Double) = Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) { W(high?.let(::clock) ?: "—", size, FontWeight.Bold, modifier = Modifier.alignByBaseline(), face = Face.NUMBER, lines = 1); W(tr("hr"), 15.0, FontWeight.SemiBold, Palette.text2, Modifier.alignByBaseline()) }
+@Composable
+private fun LevelKeys() = Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) { for (i in 2 downTo 0) Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) { Box(Modifier.size(10.dp).background(StressTint.all[i].now, RoundedCornerShape(1.dp))); Caps(tr(levelNames[i]), 10.5) } }
 
 /** One bar a day that adds up to 100%: low at the bottom, high on top. */
 @Composable

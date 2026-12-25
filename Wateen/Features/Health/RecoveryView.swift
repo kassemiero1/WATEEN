@@ -50,12 +50,15 @@ struct WeekChart: Identifiable {
     let title: String
     /// Its name where there is little room.
     let short: String
-    let metric: TrendMetric
+    let place: TrendPlace
     let content: AnyView
-    var id: TrendMetric { metric }
+    var id: TrendPlace { place }
 
+    init<C: View>(_ title: String, _ short: String, _ place: TrendPlace, @ViewBuilder content: () -> C) {
+        self.title = title; self.short = short; self.place = place; self.content = AnyView(content())
+    }
     init<C: View>(_ title: String, _ short: String, _ metric: TrendMetric, @ViewBuilder content: () -> C) {
-        self.title = title; self.short = short; self.metric = metric; self.content = AnyView(content())
+        self.init(title, short, .trend(metric), content: content)
     }
 }
 
@@ -237,11 +240,11 @@ struct RecoveryView: View {
     // MARK: Weekly trends
 
     private var weeklyTrends: some View {
-        VStack(spacing: 16) { ForEach(week.charts) { c in trendCard(c.title, c.metric) { c.content } } }
+        VStack(spacing: 16) { ForEach(week.charts) { c in trendCard(c.title, c.place) { c.content } } }
     }
 
-    private func trendCard<C: View>(_ title: String, _ metric: TrendMetric, @ViewBuilder content: () -> C) -> some View {
-        NavigationLink { TrendsView(metric: metric) } label: {
+    private func trendCard<C: View>(_ title: String, _ place: TrendPlace, @ViewBuilder content: () -> C) -> some View {
+        NavigationLink { place.page() } label: {
             VStack(alignment: .leading, spacing: 16) {
                 HStack {
                     Text(tr(title)).homeCaps(12)

@@ -1190,10 +1190,10 @@ private struct SleepWeeklyTrends: View {
     let week: [SleepWeekDay]
 
     var body: some View {
-        VStack(spacing: 16) { ForEach(SleepWeek.charts(week)) { c in card(c.title, c.metric) { c.content } } }
+        VStack(spacing: 16) { ForEach(SleepWeek.charts(week)) { c in card(c.title, c.place) { c.content } } }
     }
 
-    @ViewBuilder private func card<C: View>(_ title: String, _ metric: TrendMetric, @ViewBuilder content: () -> C) -> some View {
+    @ViewBuilder private func card<C: View>(_ title: String, _ place: TrendPlace, @ViewBuilder content: () -> C) -> some View {
         let box = VStack(alignment: .leading, spacing: 16) {
             HStack {
                 Text(tr(title)).homeCaps(12)
@@ -1205,7 +1205,7 @@ private struct SleepWeeklyTrends: View {
         .padding(.horizontal, 16).padding(.top, 20).padding(.bottom, 16)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(WCardFill(), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
-        NavigationLink { TrendsView(metric: metric) } label: { box }.buttonStyle(.plain)
+        NavigationLink { place.page() } label: { box }.buttonStyle(.plain)
     }
 }
 

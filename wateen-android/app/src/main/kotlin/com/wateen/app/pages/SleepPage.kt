@@ -449,7 +449,7 @@ internal fun NightStress(points: List<StressPoint>, inBed: Moment, outOfBed: Mom
 }
 
 @Composable
-private fun Weekly(week: List<SleepWeekDay>) = Column(verticalArrangement = Arrangement.spacedBy(16.dp)) { for (c in sleepCharts(week)) TrendCard(c.title, "trend/${c.metric.name}", c.content) }
+private fun Weekly(week: List<SleepWeekDay>) = Column(verticalArrangement = Arrangement.spacedBy(16.dp)) { for (c in sleepCharts(week)) TrendCard(c.title, c.place, c.content) }
 
 @Composable
 internal fun sleepCharts(week: List<SleepWeekDay>): List<WeekChart> {
