@@ -114,7 +114,7 @@ struct CalibrationView: View {
         let unlit = Palette.textPrimary.opacity(0.2)
         let row = HStack(alignment: .top, spacing: 14) {
             VStack(spacing: 0) {
-                Image(systemName: m.symbol).font(.w(16)).foregroundStyle(done ? Color.white : next ? Self.purple : Palette.textSecondary)
+                Image(systemName: m.symbol).accessibilityLabel(tr(m.title)).accessibilityHidden(true).font(.w(16)).foregroundStyle(done ? Color.white : next ? Self.purple : Palette.textSecondary)
                     .frame(width: 40, height: 40)
                     .background { if done { Circle().fill(Self.purple) } else { Circle().strokeBorder(next ? Self.purple : unlit, lineWidth: 1.5) } }
                     .accessibilityHidden(true)
