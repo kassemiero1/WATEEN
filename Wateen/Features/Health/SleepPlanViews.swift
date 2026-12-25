@@ -90,6 +90,11 @@ enum SleepPlanner {
     }
 }
 
+extension SleepPlan {
+    /// Bedtime has passed and the wake time hasn't come: "Now", as WHOOP says it.
+    func bedIsNow(_ now: Date) -> Bool { now >= bedtime && now < wake }
+}
+
 struct SleepPlanCard: View {
     let now: Date
     @Query(sort: \IntakeEntry.date) private var entries: [IntakeEntry]
@@ -110,7 +115,7 @@ struct SleepPlanCard: View {
                     ClaimChip(kind: .estimate)
                 }
                 HStack(alignment: .lastTextBaseline, spacing: 6) {
-                    Text(plan.bedtime.wTime).metric(MetricSize.card).foregroundStyle(.wText)
+                    Text(plan.bedIsNow(now) ? tr("Now") : plan.bedtime.wTime).metric(MetricSize.card).foregroundStyle(.wText)
                     Text("in bed").font(.w(.subheadline)).foregroundStyle(.wText2)
                 }
                 Text(tr("For %@ of sleep before %@.", Fmt.duration(hours: SleepPlanner.targetHours(now: now)), plan.wake.wTime))

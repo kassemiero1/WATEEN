@@ -269,6 +269,9 @@ extension DashMetric {
         case .respiratoryRate: .respiratoryRate
         case .sleepEfficiency: .efficiency
         case .sleepPerformance: .sleepScore
+        case .sleepConsistency: .sleepConsistency
+        case .timeInBed: .timeInBed
+        case .restorativeHours: .restorative
         case .skinTemp: .skinTemp
         case .vo2max: .vo2max
         default: nil

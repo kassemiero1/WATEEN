@@ -48,7 +48,7 @@ struct ZoneTrendView: View {
     typealias Day = (day: Date, parts: [Double]?)
 
     let kind: Kind
-    @State private var period: Period = .week
+    @State var period: Period = .week
     @State private var back = 0
     @State private var days: [Day] = []
     @State private var previous: [Day] = []

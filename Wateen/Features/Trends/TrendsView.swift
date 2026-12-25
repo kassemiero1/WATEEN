@@ -10,8 +10,10 @@ import WateenCore
 
 struct TrendsView: View {
     @State var metric: TrendMetric = .recovery
-    @State private var period: Period = .week
+    /// A page's ring and the rows under it open on the month, as in WHOOP; its weekly cards on the week.
+    @State var period: Period = .week
     @State private var back = 0
+    @State private var loading = false
     @State private var points: [TrendPoint] = []
     @State private var typical: ClosedRange<Double>?
     @State private var picked: TrendPick?
@@ -74,7 +76,7 @@ struct TrendsView: View {
                 }
                 .padding(.top, 28).padding(.horizontal, 4)
 
-                Text(summary(avg: avg)).font(.w(17)).foregroundStyle(.wText)
+                Text(loading ? " " : summary(avg: avg)).font(.w(17)).foregroundStyle(.wText)
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(.top, 30).padding(.horizontal, 8)
 
@@ -89,6 +91,7 @@ struct TrendsView: View {
 
                 TrendChart(metric: metric, period: period, window: window, points: points, typical: typical, format: number, picked: $picked)
                     .padding(.top, typical == nil ? 30 : 16)
+                    .overlay { if loading { ProgressView() } }
 
                 if avgPoints.count < points.count {
                     HStack(spacing: 10) {
@@ -105,7 +108,7 @@ struct TrendsView: View {
 
                 LearnMoreRow(items: ReadMore.of(metric.info)).padding(.top, 34)
 
-                WhatIsCard(id: metric.info).padding(.top, 24)
+                WhatIsCard(id: metric.info, sleep: metric.sleepInfo).padding(.top, 24)
 
                 VStack(alignment: .leading, spacing: 12) {
                     WSectionTitle(title: "More from Wateen") { EmptyView() }
@@ -123,7 +126,7 @@ struct TrendsView: View {
         .toolbar { ToolbarItem(placement: .principal) { Text("Trend view").homeCaps(14).accessibilityAddTraits(.isHeader) } }
         .pageCoach(.trends)
         .featureIntro(.tr)
-        .task(id: "\(metric.rawValue)-\(period.rawValue)-\(back)") { picked = nil; load() }
+        .task(id: "\(metric.rawValue)-\(period.rawValue)-\(back)") { picked = nil; await load() }
         .onChange(of: metric) { _, _ in back = 0 }
     }
 
@@ -232,10 +235,37 @@ struct TrendsView: View {
 
     // MARK: Data
 
-    private func load() {
-        let w = window
-        points = TrendData.series(metric, days: period.rawValue, now: w.end).filter { $0.day <= w.end }
+    private func load() async {
+        let w = window, m = metric, days = period.rawValue
         typical = usualRange(before: w.start)
+        guard m.slow else {
+            points = TrendData.series(m, days: days, now: w.end).filter { $0.day <= w.end }
+            loading = false
+            return
+        }
+        points = []
+        loading = true
+        let usual = insights.baseline.lnRMSSD.map { (restingHR: insights.baseline.restingHR?.mean, lnRMSSD: $0.mean) }
+        let job = Task.detached(priority: .userInitiated) {
+            TrendData.series(m, days: days, now: w.end, ownNeed: true, usual: usual).filter { $0.day <= w.end }
+        }
+        let found = await withTaskCancellationHandler { await job.value } onCancel: { job.cancel() }
+        guard !Task.isCancelled else { return }
+        points = lastNight(m, in: found, from: w.start, to: w.end)
+        loading = false
+    }
+
+    /// Last night exactly as the Sleep page's ring and rows show it.
+    private func lastNight(_ m: TrendMetric, in found: [TrendPoint], from: Date, to: Date) -> [TrendPoint] {
+        guard let n = insights.night, let s = SleepNumbers.score(insights) else { return found }
+        let day = Fmt.calendar.startOfDay(for: n.outOfBed)
+        let shown: Double? = switch m {
+        case .sleepScore: SleepNumbers.percent(insights).map(Double.init)
+        case .hoursNeeded: s.hours
+        default: nil
+        }
+        guard let shown, day >= from, day <= to else { return found }
+        return (found.filter { $0.day != day } + [TrendPoint(day: day, value: shown, imported: false)]).sorted { $0.day < $1.day }
     }
 
     /// Your usual range: the same "usual" Wateen shows elsewhere (baseline ± 1 SD).
@@ -258,23 +288,23 @@ struct TrendsView: View {
 
     private var unit: String? {
         switch metric {
-        case .recovery, .sleepScore, .efficiency: "%"
+        case .recovery, .sleepScore, .efficiency, .hoursNeeded, .sleepConsistency, .sleepStress: "%"
         case .hrv: "ms"
         case .restingHR: "bpm"
         case .respiratoryRate: "/min"
         case .calories: "kcal"
         case .skinTemp: "°"
         case .vo2max: "ml/kg/min"
-        case .sleepHours, .strain, .steps, .sleepDebt: nil
+        case .sleepHours, .strain, .steps, .sleepDebt, .timeInBed, .restorative: nil
         }
     }
 
     /// The number without its unit (the unit sits beside it in smaller type).
     private func number(_ v: Double) -> String {
         switch metric {
-        case .recovery, .sleepScore, .efficiency, .hrv, .restingHR, .vo2max: Fmt.decimal(v, 0)
+        case .recovery, .sleepScore, .efficiency, .hoursNeeded, .sleepConsistency, .sleepStress, .hrv, .restingHR, .vo2max: Fmt.decimal(v, 0)
         case .respiratoryRate, .strain: Fmt.decimal(v, 1)
-        case .sleepHours, .sleepDebt: Fmt.clock(minutes: v * 60)
+        case .sleepHours, .sleepDebt, .timeInBed, .restorative: Fmt.clock(minutes: v * 60)
         case .steps, .calories: Fmt.number(v)
         case .skinTemp: Fmt.signed(v)
         }
@@ -283,7 +313,8 @@ struct TrendsView: View {
     private func summary(avg: Double?) -> String {
         guard let avg else {
             switch metric {
-            case .recovery, .hrv, .restingHR, .respiratoryRate, .sleepHours, .sleepScore, .efficiency, .skinTemp, .sleepDebt:
+            case .recovery, .hrv, .restingHR, .respiratoryRate, .sleepHours, .sleepScore, .efficiency, .skinTemp, .sleepDebt,
+                 .hoursNeeded, .sleepConsistency, .timeInBed, .restorative, .sleepStress:
                 return tr("Wear the band to sleep so Wateen can measure your nights for this.")
             case .vo2max:
                 return tr("Wateen keeps one VO₂ max estimate a day, starting from when you updated. Wateen Age shows today's.")
@@ -326,7 +357,7 @@ extension TrendMetric {
         switch self {
         case .strain, .steps, .calories, .vo2max: .strain
         case .recovery, .hrv, .restingHR, .respiratoryRate, .skinTemp: .recovery
-        case .sleepScore, .sleepHours, .efficiency, .sleepDebt: .sleep
+        case .sleepScore, .sleepHours, .hoursNeeded, .sleepConsistency, .efficiency, .timeInBed, .restorative, .sleepStress, .sleepDebt: .sleep
         }
     }
 
@@ -345,11 +376,28 @@ extension TrendMetric {
         case .skinTemp: "thermometer.medium"
         case .sleepDebt: "moon.zzz"
         case .vo2max: "lungs"
+        case .hoursNeeded: "moon.zzz"
+        case .sleepConsistency: "moon.circle"
+        case .timeInBed: "bed.double"
+        case .restorative: "sparkles"
+        case .sleepStress: "gauge.with.needle"
+        }
+    }
+
+    /// The Sleep page's own words for this, where it has them.
+    var sleepInfo: SleepInfo? {
+        switch self {
+        case .hoursNeeded: .needed
+        case .sleepConsistency: .consistency
+        case .efficiency: .efficiency
+        case .sleepStress: .stress
+        default: nil
         }
     }
 
     /// Bars for scores and totals, lines for readings.
-    var bars: Bool { [.recovery, .sleepScore, .sleepHours, .strain, .steps, .calories, .sleepDebt].contains(self) }
+    var bars: Bool { [.recovery, .sleepScore, .sleepHours, .strain, .steps, .calories, .sleepDebt,
+                       .hoursNeeded, .sleepConsistency, .timeInBed, .restorative, .sleepStress].contains(self) }
 }
 
 // MARK: - The chart: y labels on the left, grid, bars or a line, your usual range
@@ -393,7 +441,11 @@ private struct TrendChart: View {
     private func ticks(_ slots: [Slot]) -> [Double] {
         switch metric {
         case .recovery: return [0, 33, 66, 100]
-        case .sleepScore, .efficiency: return [0, 25, 50, 75, 100]
+        case .sleepScore, .efficiency, .hoursNeeded, .sleepConsistency: return [0, 25, 50, 75, 100]
+        case .sleepStress:
+            let top = slots.compactMap(\.value).max() ?? 0
+            let step: Double = top <= 10 ? 2 : top <= 25 ? 5 : top <= 50 ? 10 : 20
+            return (0...5).map { Double($0) * step }
         case .strain: return [0, 5, 10, 15, 21]
         default: break
         }
@@ -420,7 +472,7 @@ private struct TrendChart: View {
         case .recovery:
             let isToday = Fmt.calendar.isDateInToday(s[i].day) || (period == .sixMonths && back0 && i == s.count - 1)
             return isToday || v >= 67 ? Palette.recovery(score: Int(v.rounded())) : RecoveryColors.neutralBar
-        case .sleepScore, .sleepHours, .sleepDebt: return Palette.sleep
+        case .sleepScore, .sleepHours, .sleepDebt, .hoursNeeded, .sleepConsistency, .timeInBed, .restorative, .sleepStress: return Palette.sleep
         case .strain, .steps, .calories: return Palette.activity
         default: return RecoveryColors.line
         }
@@ -536,7 +588,7 @@ private struct TrendChart: View {
 
     private func tickText(_ t: Double) -> String {
         switch metric {
-        case .recovery, .sleepScore, .efficiency: Fmt.percent(t)
+        case .recovery, .sleepScore, .efficiency, .hoursNeeded, .sleepConsistency, .sleepStress: Fmt.percent(t)
         case .respiratoryRate: Fmt.decimal(t, 1)
         case .sleepHours, .sleepDebt: Fmt.decimal(t, t.rounded() == t ? 0 : 1)
         case .skinTemp: Fmt.signed(t)
@@ -606,14 +658,16 @@ private struct TrendBreakdown: View {
 
 private struct WhatIsCard: View {
     let id: MetricID
+    var sleep: SleepInfo? = nil
     var body: some View {
         let info = MetricInfo.of(id)
         VStack(alignment: .leading, spacing: 16) {
-            Text(tr("What is %@?", tr(info.title))).font(.w(21, .semibold)).foregroundStyle(.wText)
+            Text(sleep.map { tr($0.title) } ?? tr("What is %@?", tr(info.title))).font(.w(21, .semibold)).foregroundStyle(.wText)
                 .fixedSize(horizontal: false, vertical: true)
                 .accessibilityAddTraits(.isHeader)
-            Text(tr(info.line)).font(.w(15)).foregroundStyle(.wBody).fixedSize(horizontal: false, vertical: true)
-            Text(tr(info.science)).font(.w(15)).foregroundStyle(.wBody).fixedSize(horizontal: false, vertical: true)
+            ForEach(sleep?.paragraphs ?? [info.line, info.science], id: \.self) { p in
+                Text(tr(p)).font(.w(15)).foregroundStyle(.wBody).fixedSize(horizontal: false, vertical: true)
+            }
         }
         .padding(.horizontal, 18).padding(.vertical, 22)
         .frame(maxWidth: .infinity, alignment: .leading)

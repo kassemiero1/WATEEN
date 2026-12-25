@@ -197,18 +197,18 @@ struct StrainView: View {
         let today = past?.label ?? Fmt.calendar.startOfDay(for: .now)
         let priorSteps = stepSeries.filter { $0.day < today }.map(\.value)
         return VStack(spacing: 0) {
-            row("Heart rate zones 1-3", symbol: "heart", value: todayZones.map(low),
+            row("Heart rate zones 1-3", .zones(.low), symbol: "heart", value: todayZones.map(low),
                 avg: measured.isEmpty ? nil : avg(measured.compactMap { $0.zones.map(low) }), step: 0.5) { Fmt.clock(minutes: $0) }
             Divider().overlay(.wSeparator)
-            row("Heart rate zones 4-5", symbol: "heart.fill", value: todayZones.map(high),
+            row("Heart rate zones 4-5", .zones(.high), symbol: "heart.fill", value: todayZones.map(high),
                 avg: measured.isEmpty ? nil : avg(measured.compactMap { $0.zones.map(high) }), step: 0.5) { Fmt.clock(minutes: $0) }
             Divider().overlay(.wSeparator)
-            row("Strength activity time", symbol: "dumbbell", value: dayHasStrain ? todayStrength : nil,
+            row("Strength activity time", .zones(.strength), symbol: "dumbbell", value: dayHasStrain ? todayStrength : nil,
                 avg: measured.isEmpty ? nil : avg(measured.map { StrainLoader.strengthMinutes($0.workouts, on: $0.day) }), step: 0.5) {
                 Fmt.clock(minutes: $0)
             }
             Divider().overlay(.wSeparator)
-            row("Steps", symbol: "shoeprints.fill", value: daySteps.map(Double.init), avg: avg(priorSteps), step: 50) {
+            row("Steps", .trend(.steps), symbol: "shoeprints.fill", value: daySteps.map(Double.init), avg: avg(priorSteps), step: 50) {
                 Fmt.number($0)
             }
             HStack(spacing: 12) {
@@ -232,9 +232,10 @@ struct StrainView: View {
         }
     }
 
-    private func row(_ title: String, symbol: String, value: Double?, avg: Double?, step: Double,
+    /// Opens its Trend View, as in WHOOP.
+    private func row(_ title: String, _ target: Target, symbol: String, value: Double?, avg: Double?, step: Double,
                      fmt: @escaping (Double) -> String) -> some View {
-        HStack(spacing: 12) {
+        NavigationLink { page(target, month: true) } label: { HStack(spacing: 12) {
             Image(systemName: symbol).font(.w(16)).foregroundStyle(.wText2).frame(width: 24)
             Text(tr(title)).homeCaps(11.3).lineLimit(1).minimumScaleFactor(0.7)
             Spacer(minLength: 8)
@@ -247,7 +248,10 @@ struct StrainView: View {
             }
         }
         .frame(height: 76)
-        .accessibilityElement(children: .combine)
+        .contentShape(Rectangle())
+        .accessibilityElement(children: .combine) }
+        .buttonStyle(.plain)
+        .accessibilityHint(tr("Trend view"))
     }
 
     // MARK: Weekly trends
@@ -326,12 +330,14 @@ struct StrainView: View {
         .padding(.horizontal, 16).padding(.top, 20).padding(.bottom, 16)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(WCardFill(), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
-        NavigationLink {
-            switch target {
-            case .trend(let m): TrendsView(metric: m)
-            case .zones(let k): ZoneTrendView(kind: k)
-            }
-        } label: { box }.buttonStyle(.plain)
+        NavigationLink { page(target) } label: { box }.buttonStyle(.plain)
+    }
+
+    @ViewBuilder private func page(_ target: Target, month: Bool = false) -> some View {
+        switch target {
+        case .trend(let m): TrendsView(metric: m, period: month ? .month : .week)
+        case .zones(let k): ZoneTrendView(kind: k, period: month ? .month : .week)
+        }
     }
 
     private func key(_ color: Color, _ title: String) -> some View {
@@ -351,12 +357,9 @@ private struct StrainRing: View {
               band: target.map { ($0.lowerBound / 21)...($0.upperBound / 21) },
               tick: target.map { ($0.lowerBound + $0.upperBound) / 2 / 21 }) {
             VStack(spacing: 0) {
-                HStack(spacing: 8) {
-                    WateenMarkView(size: 15)
-                    WateenNameView(size: 15).foregroundStyle(.wText2)
-                }
-                .environment(\.layoutDirection, .leftToRight)
-                .accessibilityHidden(true)
+                WateenNameView(size: 16).foregroundStyle(.wText2)
+                    .environment(\.layoutDirection, .leftToRight)
+                    .accessibilityHidden(true)
                 DialNumber(value: strain.map { Fmt.decimal($0) }, size: 66).padding(.top, 2)
                 Text("Strain").homeCaps(12.5).padding(.top, 6)
             }

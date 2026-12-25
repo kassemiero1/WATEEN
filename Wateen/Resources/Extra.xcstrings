@@ -2861,6 +2861,26 @@
           }
         }
       }
+    },
+    "Insights": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أثر العادات"
+          }
+        }
+      }
+    },
+    "Go to bed now for your sleep need.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اذهب إلى السرير الآن لتأخذ حاجتك من النوم."
+          }
+        }
+      }
     }
   }
 }

@@ -216,7 +216,7 @@ struct UITestScreen: View {
                 case "stress": StressView()
                 case "stressTrends": StressTrendsView(part: .total)
                 case "vitals": VitalsView()
-                case "trends": TrendsView()
+                case "trends": TrendsView(metric: UITestHook.arg("metric").flatMap(TrendMetric.init) ?? .recovery, period: UITestHook.arg("metric") == nil ? .week : .month)
                 case "zones": ZoneTrendView(kind: .low)
                 case "strainGuide": StrainRecoveryGuide()
                 case "learn": ScrollView { LearnSection().padding() }

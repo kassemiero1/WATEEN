@@ -330,9 +330,9 @@ private struct TodayContent: View {
             }
 
             WSectionTitle(title: "My Day") { plusMenu(logger: logger) }.padding(.top, 33)
-            OutlookButton().padding(.top, 17)
+            OutlookButton(night: NightHome.isNight(now)).padding(.top, 17)
             activitiesCard.padding(.top, 17)
-            tonightCard.padding(.top, 17)
+            tonightCard(corner: 12).padding(.top, 17)
             if !hideJournal { journalCard.padding(.top, 17) }
 
             if !insights.baseline.isReady {
@@ -354,10 +354,12 @@ private struct TodayContent: View {
         let recovery = insights.recovery?.score
         return VStack(alignment: .leading, spacing: 0) {
             DaySentenceView(sentence: hideRecovery ? nil : .of(recovery: recovery, strain: insights.strain?.strain,
-                                                               target: StrainTarget.range(recovery: recovery), ready: insights.baseline.isReady))
+                                                               target: StrainTarget.range(recovery: recovery), ready: insights.baseline.isReady),
+                            night: NightHome.isNight(now))
                 .padding(.top, 22)
             if !insights.baseline.isReady && !getStartedHidden { getStarted.padding(.top, 22) }
             newDayCard(logger: logger).padding(.top, 16)
+            tonightCard(corner: 18).padding(.top, 12)
             if !hideJournal { newJournalCard.padding(.top, 12) }
             if !insightStack.isEmpty {
                 InsightStack(cards: insightStack, refreshing: refreshing) { id in
@@ -380,13 +382,10 @@ private struct TodayContent: View {
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
-    /// My Day as a line from last night to tonight's bedtime.
+    /// My Day as a line from last night through today's activities.
     private func newDayCard(logger: IntakeLogger) -> some View {
         let dayStart = insights.day?.start ?? Fmt.calendar.startOfDay(for: now)
         let rows = dayRows(manual.filter { $0.start >= dayStart })
-        let plan = SleepPlanner.plan(entries: entries, now: now)
-        let d = UserDefaults.standard
-        let alarmOn = d.bool(forKey: SettingsKey.alarmOn) || d.bool(forKey: SettingsKey.phoneAlarmOn)
         let night = insights.night
         return VStack(alignment: .leading, spacing: 0) {
             HStack {
@@ -400,16 +399,14 @@ private struct TodayContent: View {
                     DayLine(title: tr("Sleep"), detail: tr("%@ to %@", n.inBed.wTime, n.outOfBed.wTime), value: Fmt.clock(minutes: n.asleepMinutes), tint: Palette.sleep)
                 }
                 .buttonStyle(.plain)
-                .dayLineRow(first: true, last: false)
+                .dayLineRow(first: true, last: rows.isEmpty)
             }
             ForEach(Array(rows.enumerated()), id: \.element.id) { i, row in
-                dayLine(row).dayLineRow(first: i == 0 && night == nil, last: false)
+                dayLine(row).dayLineRow(first: i == 0 && night == nil, last: i == rows.count - 1)
             }
-            NavigationLink(value: HealthRoute.alarm) {
-                DayLine(title: tr("Bedtime"), detail: alarmOn ? tr("Alarm at %@", plan.wake.wTime) : tr("Alarm off"), value: Fmt.shortTime(plan.bedtime))
+            if night == nil && rows.isEmpty {
+                Text(tr("Nothing yet.")).font(.w(15)).foregroundStyle(.wText2).frame(minHeight: 40)
             }
-            .buttonStyle(.plain)
-            .dayLineRow(first: night == nil && rows.isEmpty, last: true)
         }
         .padding(.horizontal, 16).padding(.top, 12).padding(.bottom, 8)
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -463,8 +460,9 @@ private struct TodayContent: View {
                         .whoopPage()
                         .navigationTitle(tr("Behavior insights"))
                         .navigationBarTitleDisplayMode(.inline)
-                } label: { CapsuleButtonLabel(title: "Behavior insights", filled: false) }
+                } label: { CapsuleButtonLabel(title: "Insights", filled: false) }
                 .buttonStyle(.plain)
+                .accessibilityLabel(tr("Behavior insights"))
             }
         }
         .newCard()
@@ -804,7 +802,7 @@ private struct TodayContent: View {
                 }
                 let coffeeNote: String? = !showCaffeine_ ? nil
                     : (plan.coffeeCutoff.map { tr("Last coffee by %@.", $0.wTime) } ?? tr("No more coffee today if you want to sleep well."))
-                evidence(.estimate, tr("Bed by %@ for your sleep need.", plan.bedtime.wTime), note: coffeeNote)
+                evidence(.estimate, plan.bedIsNow(now) ? tr("Go to bed now for your sleep need.") : tr("Bed by %@ for your sleep need.", plan.bedtime.wTime), note: coffeeNote)
                 if (!showCaffeine_ || caffeine < 1) && water == 0 && kcal == 0 {
                     evidence(.measured, tr("Nothing logged yet today."), note: nil)
                 }
@@ -1466,8 +1464,13 @@ private struct TodayContent: View {
         .accessibilityElement(children: .combine)
     }
 
-    private var tonightCard: some View {
+    private func tonightCard(corner: CGFloat) -> some View {
         let plan = SleepPlanner.plan(entries: entries, now: now)
+        #if DEBUG
+        let bedNow = plan.bedIsNow(now) || UITestHook.arg("night") == "1"
+        #else
+        let bedNow = plan.bedIsNow(now)
+        #endif
         let d = UserDefaults.standard
         let alarmOn = d.bool(forKey: SettingsKey.alarmOn) || d.bool(forKey: SettingsKey.phoneAlarmOn)
         let green = Color(light: 0x1E9E5A, dark: 0x6EEDA5)
@@ -1486,8 +1489,8 @@ private struct TodayContent: View {
                 VStack(spacing: 10) {
                     HStack(spacing: 8) {
                         Image(systemName: "sunset").font(.w(17)).foregroundStyle(.wText2)
-                        Text(Fmt.shortTime(plan.bedtime)).font(.wNum(21, .bold)).monospacedDigit().foregroundStyle(.wText)
-                            .accessibilityLabel(plan.bedtime.wTime)
+                        Text(bedNow ? tr("Now") : Fmt.shortTime(plan.bedtime)).font(bedNow ? .w(21, .bold) : .wNum(21, .bold)).monospacedDigit().foregroundStyle(.wText)
+                            .accessibilityLabel(bedNow ? tr("Now") : plan.bedtime.wTime)
                     }
                     Text("Recommended bedtime").homeCaps(10.8, color: Palette.textSecondary)
                         .multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
@@ -1525,7 +1528,7 @@ private struct TodayContent: View {
         }
         .padding(.horizontal, 16).padding(.top, 17).padding(.bottom, 16)
         .frame(maxWidth: .infinity)
-        .background(WCardFill(), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+        .background(WCardFill(), in: RoundedRectangle(cornerRadius: corner, style: .continuous))
     }
 
     /// WHOOP's My Journal card (IMG_6381): this week Sun-Sat, a tick on logged days,

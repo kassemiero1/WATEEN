@@ -48,10 +48,13 @@ struct DaySentence {
     }
 }
 
-/// The sentence, and today's outlook from Coach under it.
+/// The sentence, and Coach's look at the day under it: ahead with a sun, back with a crescent at night.
 struct DaySentenceView: View {
     let sentence: DaySentence?
+    let night: Bool
     @State private var open = false
+    /// Which one was tapped: the hour may turn while it is open.
+    @State private var lookBack = false
 
     var body: some View {
         VStack(spacing: 6) {
@@ -59,15 +62,16 @@ struct DaySentenceView: View {
                 Text(verbatim: s.title).font(.w(22, .semibold)).foregroundStyle(.wText).accessibilityAddTraits(.isHeader)
                 Text(verbatim: s.detail).font(.w(15.5)).foregroundStyle(.wBody)
             }
-            Button { open = true } label: {
+            Button { lookBack = night; open = true } label: {
                 HStack(spacing: 5) {
-                    Image(systemName: "sun.max").font(.w(13, .semibold))
-                    Text("Daily Outlook").homeCaps(11)
+                    Image(systemName: night ? "moon.fill" : "sun.max").font(.w(13, .semibold)).accessibilityHidden(true)
+                    Text(tr(night ? "Day In Review" : "Daily Outlook")).homeCaps(11, color: night ? Color.white : Palette.textPrimary)
                     Image(systemName: "chevron.forward").font(.w(9.5, .heavy))
                 }
-                .foregroundStyle(.wText)
+                .foregroundStyle(night ? Color.white : Palette.textPrimary)
                 .padding(.horizontal, 14).frame(minHeight: 34)
-                .background(Palette.textPrimary.opacity(0.08), in: Capsule())
+                .background(night ? AnyShapeStyle(NightHome.fill) : AnyShapeStyle(Palette.textPrimary.opacity(0.08)), in: Capsule())
+                .overlay { if night { Capsule().strokeBorder(NightHome.edge) } }
                 .frame(minHeight: 44)
                 .contentShape(Rectangle())
             }
@@ -76,7 +80,7 @@ struct DaySentenceView: View {
         .multilineTextAlignment(.center)
         .fixedSize(horizontal: false, vertical: true)
         .frame(maxWidth: .infinity)
-        .sheet(isPresented: $open) { CoachSheet(page: .today, past: nil, opening: .outlook) }
+        .sheet(isPresented: $open) { CoachSheet(page: .today, past: nil, opening: lookBack ? .review : .outlook) }
     }
 }
 
@@ -132,8 +136,9 @@ struct CapsuleButtonLabel: View {
     let title: String
     var filled = true
     var body: some View {
+        // Never cut off: the words beside it wrap instead.
         Text(tr(title)).homeCaps(11.5, color: filled ? Palette.onInk : Palette.textPrimary)
-            .lineLimit(1)
+            .lineLimit(1).fixedSize()
             .padding(.horizontal, 19).frame(minHeight: 40)
             .background(filled ? AnyShapeStyle(Palette.ink) : AnyShapeStyle(Palette.textPrimary.opacity(0.1)), in: Capsule())
     }

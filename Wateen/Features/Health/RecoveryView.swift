@@ -24,13 +24,14 @@ struct RecoveryWeek {
     var avgResp: Double?
     var avgSleep: Double?
 
-    @MainActor static func load(now: Date = .now) -> RecoveryWeek {
+    /// Call off the main thread: each night's sleep is scored against its own need.
+    static func load(now: Date = .now) -> RecoveryWeek {
         let cal = Fmt.calendar
         let today = cal.startOfDay(for: now)
         var w = RecoveryWeek()
         w.days = (0..<7).reversed().compactMap { cal.date(byAdding: .day, value: -$0, to: today) }
         func pick(_ m: TrendMetric) -> ([Double?], Double?) {
-            let pts = TrendData.series(m, days: 31, now: now)
+            let pts = TrendData.series(m, days: 31, now: now, ownNeed: true)
             let byDay = Dictionary(pts.map { ($0.day, $0.value) }, uniquingKeysWith: { _, b in b })
             let prior = pts.filter { $0.day < today }.map(\.value)
             return (w.days.map { byDay[$0] }, prior.isEmpty ? nil : prior.reduce(0, +) / Double(prior.count))
@@ -67,7 +68,12 @@ struct RecoveryView: View {
         let score = past.map { $0.recoveryValue } ?? insights.recovery?.score
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
-                RecoveryRing(score: score).frame(maxWidth: .infinity).padding(.top, 8)
+                NavigationLink { TrendsView(metric: .recovery, period: .month) } label: {
+                    RecoveryRing(score: score).frame(maxWidth: .infinity).contentShape(Circle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityHint(tr("Trend view"))
+                .padding(.top, 8)
                 contributors.padding(.top, 30)
 
                 if !behaviors.isEmpty {
@@ -93,7 +99,14 @@ struct RecoveryView: View {
         .pageCoach(.recovery, past: past)
         .featureIntro(.rc)
         .onAppear { if past == nil { insights.refresh() } }
-        .task(id: insights.updated) { week = RecoveryWeek.load(now: past.map { $0.label.addingTimeInterval(12 * 3600) } ?? .now) }
+        .task(id: insights.updated) {
+            let now = past.map { $0.label.addingTimeInterval(12 * 3600) } ?? .now
+            var w = await Task.detached(priority: .userInitiated) { RecoveryWeek.load(now: now) }.value
+            // Last night as its ring shows it.
+            if past == nil, let n = insights.night, let p = SleepNumbers.percent(insights),
+               let i = w.days.firstIndex(of: Fmt.calendar.startOfDay(for: n.outOfBed)), w.sleep.indices.contains(i) { w.sleep[i] = Double(p) }
+            week = w
+        }
     }
 
     // MARK: Contributors (WHOOP: four rows under the ring with a notch pointing at it)
@@ -101,16 +114,16 @@ struct RecoveryView: View {
     private var contributors: some View {
         let sleep = (past.map { $0.sleepPercent } ?? SleepNumbers.percent(insights)).map(Double.init)
         return VStack(spacing: 0) {
-            row("Heart rate variability", symbol: "waveform.path.ecg", value: night?.rmssd, avg: week.avgHRV,
+            row("Heart rate variability", .hrv, symbol: "waveform.path.ecg", value: night?.rmssd, avg: week.avgHRV,
                 higherIsBetter: true, step: 0.5) { Fmt.decimal($0, 0) }
             Divider().overlay(.wSeparator)
-            row("Resting heart rate", symbol: "heart", value: night?.restingHR, avg: week.avgRHR,
+            row("Resting heart rate", .restingHR, symbol: "heart", value: night?.restingHR, avg: week.avgRHR,
                 higherIsBetter: false, step: 0.5) { Fmt.decimal($0, 0) }
             Divider().overlay(.wSeparator)
-            row("Respiratory rate", symbol: "lungs", value: past.map { $0.respiratoryRate } ?? insights.respiratoryRate, avg: week.avgResp,
+            row("Respiratory rate", .respiratoryRate, symbol: "lungs", value: past.map { $0.respiratoryRate } ?? insights.respiratoryRate, avg: week.avgResp,
                 higherIsBetter: false, step: 0.05) { Fmt.decimal($0, 1) }
             Divider().overlay(.wSeparator)
-            row("Sleep performance", symbol: "moon", value: sleep, avg: week.avgSleep,
+            row("Sleep performance", .sleepScore, symbol: "moon", value: sleep, avg: week.avgSleep,
                 higherIsBetter: true, step: 0.5) { Fmt.percent($0) }
             HStack(spacing: 12) {
                 HStack(spacing: 2) {
@@ -133,9 +146,10 @@ struct RecoveryView: View {
         }
     }
 
-    private func row(_ title: String, symbol: String, value: Double?, avg: Double?, higherIsBetter: Bool, step: Double,
+    /// Opens its Trend View, as in WHOOP.
+    private func row(_ title: String, _ metric: TrendMetric, symbol: String, value: Double?, avg: Double?, higherIsBetter: Bool, step: Double,
                      fmt: @escaping (Double) -> String) -> some View {
-        HStack(spacing: 12) {
+        NavigationLink { TrendsView(metric: metric, period: .month) } label: { HStack(spacing: 12) {
             Image(systemName: symbol).font(.w(16)).foregroundStyle(.wText2).frame(width: 24)
             Text(tr(title)).homeCaps(10.3).lineLimit(1).minimumScaleFactor(0.75)
             Spacer(minLength: 8)
@@ -147,7 +161,10 @@ struct RecoveryView: View {
             }
         }
         .frame(height: 66)
-        .accessibilityElement(children: .combine)
+        .contentShape(Rectangle())
+        .accessibilityElement(children: .combine) }
+        .buttonStyle(.plain)
+        .accessibilityHint(tr("Trend view"))
     }
 
     // MARK: Behavior insights (yesterday's Journal answers and strain)
@@ -276,12 +293,9 @@ private struct RecoveryRing: View {
         WDial(progress: score.map { Double($0) / 100 }, color: score.map { Palette.recovery(score: $0) } ?? Palette.track,
               size: 244, lineWidth: 16) {
             VStack(spacing: 0) {
-                HStack(spacing: 8) {
-                    WateenMarkView(size: 15)
-                    WateenNameView(size: 15).foregroundStyle(.wText2)
-                }
-                .environment(\.layoutDirection, .leftToRight)
-                .accessibilityHidden(true)
+                WateenNameView(size: 16).foregroundStyle(.wText2)
+                    .environment(\.layoutDirection, .leftToRight)
+                    .accessibilityHidden(true)
                 DialNumber(value: score.map(String.init), unit: "%", size: 66).padding(.top, 2)
                 Text("Recovery").homeCaps(12.5).padding(.top, 6)
             }

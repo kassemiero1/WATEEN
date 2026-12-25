@@ -176,7 +176,12 @@ struct SleepView: View {
         let score = past.map { $0.sleepScore } ?? SleepNumbers.score(insights)
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
-                SleepRing(score: score?.score).frame(maxWidth: .infinity).padding(.top, 8)
+                NavigationLink { TrendsView(metric: .sleepScore, period: .month) } label: {
+                    SleepRing(score: score?.score).frame(maxWidth: .infinity).contentShape(Circle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityHint(tr("Trend view"))
+                .padding(.top, 8)
                 contributors(score: score, night: night).padding(.top, 30)
 
                 VStack(alignment: .leading, spacing: 2) {
@@ -282,16 +287,16 @@ struct SleepView: View {
     private func contributors(score: SleepScore?, night: SleepNight?) -> some View {
         let stress = night.flatMap { n in SleepDetail.levels(detail.stress, from: n.inBed, to: n.outOfBed) }.map(highPct)
         return VStack(spacing: 0) {
-            contributorRow("Hours vs. needed", symbol: "moon.zzz", value: score?.hours,
+            contributorRow("Hours vs. needed", .hoursNeeded, symbol: "moon.zzz", value: score?.hours,
                            level: score.map { SleepLevel.of($0.hours, optimal: 85, sufficient: 70) })
             Divider().overlay(.wSeparator)
-            contributorRow("Sleep consistency", symbol: "moon.circle", value: score?.regularity,
+            contributorRow("Sleep consistency", .sleepConsistency, symbol: "moon.circle", value: score?.regularity,
                            level: score?.regularity.map { SleepLevel.of($0, optimal: 80, sufficient: 70) })
             Divider().overlay(.wSeparator)
-            contributorRow("Sleep efficiency", symbol: "bed.double", value: score?.efficiency,
+            contributorRow("Sleep efficiency", .efficiency, symbol: "bed.double", value: score?.efficiency,
                            level: score.map { SleepLevel.of($0.efficiency, optimal: 85, sufficient: 70) })
             Divider().overlay(.wSeparator)
-            contributorRow("High sleep stress", symbol: "gauge.with.needle", value: stress, level: stress.map(SleepLevel.stress))
+            contributorRow("High sleep stress", .sleepStress, symbol: "gauge.with.needle", value: stress, level: stress.map(SleepLevel.stress))
             HStack(spacing: 18) {
                 legend(.poor, "Poor"); legend(.sufficient, "Sufficient"); legend(.optimal, "Optimal")
                 Spacer(minLength: 0)
@@ -307,8 +312,9 @@ struct SleepView: View {
         }
     }
 
-    private func contributorRow(_ title: String, symbol: String, value: Double?, level: SleepLevel?) -> some View {
-        HStack(spacing: 10) {
+    /// Opens its Trend View, as in WHOOP.
+    private func contributorRow(_ title: String, _ metric: TrendMetric, symbol: String, value: Double?, level: SleepLevel?) -> some View {
+        NavigationLink { TrendsView(metric: metric, period: .month) } label: { HStack(spacing: 10) {
             Image(systemName: symbol).font(.w(16)).foregroundStyle(.wText2).frame(width: 24)
             Text(tr(title)).homeCaps(10.3).lineLimit(1).minimumScaleFactor(0.75)
             Spacer(minLength: 8)
@@ -317,7 +323,10 @@ struct SleepView: View {
                 .foregroundStyle(.wText).frame(minWidth: 58, alignment: .trailing)
         }
         .frame(height: 66)
-        .accessibilityElement(children: .combine)
+        .contentShape(Rectangle())
+        .accessibilityElement(children: .combine) }
+        .buttonStyle(.plain)
+        .accessibilityHint(tr("Trend view"))
     }
 
     private func legend(_ level: SleepLevel, _ title: String) -> some View {
@@ -433,12 +442,9 @@ private struct SleepRing: View {
         ZStack {
             WDial(progress: score.map { Double($0) / 100 }, color: Palette.sleep, size: 244, lineWidth: 16) {
                 VStack(spacing: 0) {
-                    HStack(spacing: 8) {
-                        WateenMarkView(size: 15)
-                        WateenNameView(size: 15).foregroundStyle(.wText2)
-                    }
-                    .environment(\.layoutDirection, .leftToRight)
-                    .accessibilityHidden(true)
+                    WateenNameView(size: 16).foregroundStyle(.wText2)
+                        .environment(\.layoutDirection, .leftToRight)
+                        .accessibilityHidden(true)
                     DialNumber(value: score.map(String.init), unit: "%", size: 66).padding(.top, 2)
                     Text("Sleep performance").homeCaps(12.5).multilineTextAlignment(.center)
                         .frame(maxWidth: 150).fixedSize(horizontal: false, vertical: true)
@@ -1082,10 +1088,10 @@ private struct SleepWeeklyTrends: View {
                     ], label: { Fmt.clock(minutes: $0) })
                 }
             }
-            card("Hours vs. needed (%)", nil) {
+            card("Hours vs. needed (%)", .hoursNeeded) {
                 WeekBars(days: week.map(\.day), max: 100, values: week.map(\.hoursPct), label: { Fmt.percent($0) })
             }
-            card("Restorative sleep (hours)", nil) {
+            card("Restorative sleep (hours)", .restorative) {
                 VStack(alignment: .trailing, spacing: 10) {
                     HStack(spacing: 18) { key(StageColor.deep, "Deep sleep"); key(StageColor.rem, "REM sleep") }
                     WeekStacks(days: week.map(\.day), stacks: week.map { d in
@@ -1093,17 +1099,17 @@ private struct SleepWeeklyTrends: View {
                     }, label: { s in Fmt.clock(minutes: s.reduce(0) { $0 + $1.0 }) }, fill: false)
                 }
             }
-            card("Sleep consistency", nil) {
+            card("Sleep consistency", .sleepConsistency) {
                 WeekBars(days: week.map(\.day), max: 100, values: week.map(\.consistency), label: { Fmt.percent($0) })
             }
-            card("Time in bed", nil) { WeekFloat(week: week) }
+            card("Time in bed", .timeInBed) { WeekFloat(week: week) }
             card("Sleep efficiency", .efficiency) {
                 WeekLines(days: week.map(\.day), series: [(week.map { $0.night.map { $0.efficiency * 100 } }, Palette.sleep)], label: { Fmt.percent($0) })
             }
-            card("Sleep debt", nil) {
+            card("Sleep debt", .sleepDebt) {
                 WeekBars(days: week.map(\.day), max: nil, values: week.map { $0.debt.map { $0 * 60 } }, label: { Fmt.clock(minutes: $0) })
             }
-            card("Sleep stress", nil) {
+            card("Sleep stress", .sleepStress) {
                 VStack(alignment: .trailing, spacing: 10) {
                     HStack(spacing: 14) {
                         key(SleepColors.stressHigh, "High"); key(SleepColors.stressMedium, "Medium"); key(SleepColors.stressLow, "Low")
@@ -1116,25 +1122,19 @@ private struct SleepWeeklyTrends: View {
         }
     }
 
-    @ViewBuilder private func card<C: View>(_ title: String, _ metric: TrendMetric?, @ViewBuilder content: () -> C) -> some View {
+    @ViewBuilder private func card<C: View>(_ title: String, _ metric: TrendMetric, @ViewBuilder content: () -> C) -> some View {
         let box = VStack(alignment: .leading, spacing: 16) {
             HStack {
                 Text(tr(title)).homeCaps(12)
                 Spacer()
-                if metric != nil {
-                    Image(systemName: "chevron.forward").font(.w(15, .medium)).foregroundStyle(.wText2)
-                }
+                Image(systemName: "chevron.forward").font(.w(15, .medium)).foregroundStyle(.wText2)
             }
             content()
         }
         .padding(.horizontal, 16).padding(.top, 20).padding(.bottom, 16)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(WCardFill(), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
-        if let metric {
-            NavigationLink { TrendsView(metric: metric) } label: { box }.buttonStyle(.plain)
-        } else {
-            box
-        }
+        NavigationLink { TrendsView(metric: metric) } label: { box }.buttonStyle(.plain)
     }
 
     private func key(_ color: Color, _ title: String, ring: Bool = false) -> some View {

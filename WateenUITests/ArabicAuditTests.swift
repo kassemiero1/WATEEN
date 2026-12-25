@@ -30,6 +30,13 @@ final class ArabicAuditTests: XCTestCase {
         // The earlier Home (Settings > New design off), against WHOOP's screenshot.
         ("todayWhoop", ["-wateen.ui.screen", "today", "-wateen.ui.pin", "whoop", "-ui.newDesign", "NO"]),
         ("todayBefore", ["-wateen.ui.screen", "today", "-ui.newDesign", "NO"]),
+        // After 8 in the evening: the crescent on black, and "Now" for a bedtime that has passed.
+        ("todayNight", ["-wateen.ui.screen", "today", "-wateen.ui.night", "1", "-alarm.on", "YES"]),
+        ("todayNightBefore", ["-wateen.ui.screen", "today", "-wateen.ui.night", "1", "-ui.newDesign", "NO"]),
+        ("trendConsistency", ["-wateen.ui.screen", "trends", "-wateen.ui.metric", "sleepConsistency"]),
+        ("trendNeeded", ["-wateen.ui.screen", "trends", "-wateen.ui.metric", "hoursNeeded"]),
+        ("trendStress", ["-wateen.ui.screen", "trends", "-wateen.ui.metric", "sleepStress"]),
+        ("trendRestorative", ["-wateen.ui.screen", "trends", "-wateen.ui.metric", "restorative"]),
         // Pull to refresh as WHOOP's: the arrow, the logo drawn by the pull, loading, the banner.
         ("todayPull", ["-wateen.ui.screen", "today", "-wateen.ui.pull", "45"]),
         ("todayPullLogo", ["-wateen.ui.screen", "today", "-wateen.ui.pull", "90"]),
