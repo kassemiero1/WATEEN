@@ -2881,6 +2881,16 @@
           }
         }
       }
+    },
+    "It was %@ on every day measured in this period.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "كانت القيمة %@ في كل الأيام التي قِيست في هذه الفترة."
+          }
+        }
+      }
     }
   }
 }

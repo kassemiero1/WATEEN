@@ -215,7 +215,8 @@ private fun words(m: TrendMetric, average: Double?, usual: ClosedFloatingPointRa
         else -> {
             if (points.size < 2) return tr("One day with this so far in this period.")
             val hi = points.maxBy { it.value }; val lo = points.minBy { it.value }
-            tr("Your highest was %@ on %@ and your lowest %@ on %@.", m.text(hi.value), weekdayNumber(hi.day, isArabic), m.text(lo.value), weekdayNumber(lo.day, isArabic))
+            if (m.text(hi.value) == m.text(lo.value)) tr("It was %@ on every day measured in this period.", m.text(hi.value))
+            else tr("Your highest was %@ on %@ and your lowest %@ on %@.", m.text(hi.value), weekdayNumber(hi.day, isArabic), m.text(lo.value), weekdayNumber(lo.day, isArabic))
         }
     }
 }

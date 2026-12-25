@@ -262,6 +262,7 @@ struct TrendsView: View {
         let shown: Double? = switch m {
         case .sleepScore: SleepNumbers.percent(insights).map(Double.init)
         case .hoursNeeded: s.hours
+        case .sleepConsistency: s.regularity
         default: nil
         }
         guard let shown, day >= from, day <= to else { return found }
@@ -343,6 +344,7 @@ struct TrendsView: View {
             guard let hi = points.max(by: { $0.value < $1.value }), let lo = points.min(by: { $0.value < $1.value }), points.count >= 2 else {
                 return tr("One day with this so far in this period.")
             }
+            if metric.format(hi.value) == metric.format(lo.value) { return tr("It was %@ on every day measured in this period.", metric.format(hi.value)) }
             return tr("Your highest was %@ on %@ and your lowest %@ on %@.", metric.format(hi.value), Fmt.format(hi.day, .dateTime.weekday(.wide).day()),
                       metric.format(lo.value), Fmt.format(lo.day, .dateTime.weekday(.wide).day()))
         }

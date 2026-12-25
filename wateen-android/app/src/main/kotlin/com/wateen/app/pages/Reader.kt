@@ -124,7 +124,7 @@ class Reader(private val store: BandStore, private val insights: Insights, priva
                 if (usual == null) null else listOf(n.inBed, n.outOfBed, usual, rest, last, store.stamp(n.inBed, n.outOfBed)).let { k -> nightStress[k] ?: NightStress.highPercent(store, n, rest, usual, last)?.also { nightStress[k] = it } }
             }.let { found ->
                 // Last night exactly as the Sleep page's ring and rows show it.
-                val at = t.night?.let { cal.startOfDay(it.outOfBed) }; val shown = when (m) { TrendMetric.SLEEP_SCORE -> t.sleepPercent?.toDouble(); TrendMetric.HOURS_NEEDED -> t.sleep?.hours; else -> null }
+                val at = t.night?.let { cal.startOfDay(it.outOfBed) }; val shown = when (m) { TrendMetric.SLEEP_SCORE -> t.sleepPercent?.toDouble(); TrendMetric.HOURS_NEEDED -> t.sleep?.hours; TrendMetric.CONSISTENCY -> t.sleep?.regularity; else -> null }
                 if (at == null || shown == null || at < cal.startOfDay(end, -(days - 1)) || at > end) found else (found.filter { it.day != at } + TrendPoint(at, shown)).sortedBy { it.day.t }
             }
         }
