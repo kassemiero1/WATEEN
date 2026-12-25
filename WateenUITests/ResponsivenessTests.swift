@@ -84,7 +84,7 @@ final class ResponsivenessTests: XCTestCase {
         // Home's cards slide away sideways; up or down over them scrolls too.
         let tick = app.buttons["insight.check"]
         if tick.waitForExistence(timeout: 10) {
-            for hold in [0.05, 0.15] {
+            for hold in [0.15, 0.05, 0.15] {
                 toMiddle(tick)
                 let y = tick.frame.midY
                 let a = app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: 150, dy: y))
@@ -106,7 +106,10 @@ final class ResponsivenessTests: XCTestCase {
             let card = same.element(boundBy: at)
             for hold in [0.05, 0.15] {
                 toMiddle(card)
-                if name == "Stress monitor", hold > 0.1, card.exists {
+                if name == "Stress monitor", hold > 0.1, card.exists, card.frame.height < 180 {
+                    // Soon after midnight there are no readings yet: a sentence, and no chart to read.
+                    print("took \(name): no chart yet today, press and slide not tried")
+                } else if name == "Stress monitor", hold > 0.1, card.exists {
                     // Held longer and slid sideways, it reads the chart: no scrolling, no page opened.
                     let y = card.frame.minY
                     let a = card.coordinate(withNormalizedOffset: CGVector(dx: 0.35, dy: 0.6))
