@@ -61,6 +61,9 @@ class Reader(private val store: BandStore, private val insights: Insights, priva
         }
     }
 
+    /** The last week of what Coach's answers speak about. */
+    suspend fun coachWeek(now: Moment): Week = withContext(Dispatchers.Default) { Week.load(com.wateen.shared.ai.CoachNumber.entries.map { it.metric }, store, need, now, Cal()) }
+
     fun strain(t: Today, label: Moment?, past: PastDay?, now: Moment, week: Week = emptyWeek, history: List<StrainDay> = emptyList()): StrainReading {
         val person = insights.person(now)
         return if (label != null) StrainReading(now, label, past?.strain, past?.score, past?.recovery, past?.steps, past?.kcal, null, past?.workouts.orEmpty(), history, week, past?.zones ?: t.zones, t.baseline, person, t.strain?.zoneMinutes, t.workouts)

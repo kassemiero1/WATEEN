@@ -28,6 +28,7 @@ import com.wateen.app.intro.FeatureIntro
 import com.wateen.app.intro.IntroSet
 import com.wateen.app.pages.*
 import com.wateen.app.settings.Field
+import com.wateen.app.settings.LocalChoices
 import com.wateen.app.settings.LocalProfile
 import com.wateen.shared.ai.AIProvider
 import com.wateen.shared.ai.Coach
@@ -47,15 +48,16 @@ val LocalToday = compositionLocalOf<Today?> { null }
 internal val black = always(0x000000)
 private val groundTop = Tone(0xDCDDF5, 0x262A5C); private val groundMid = Tone(0xF4F4F8, 0x0B0C12); private val groundEnd = Tone(0xF4F4F8, 0x050507)
 private val suggestions = listOf("How was my week?", "Is my protein enough?", "When should I stop caffeine?", "What should I eat tonight?")
-private val goals = listOf("Sleep better", "More energy", "Get fitter", "Lose weight", "Build muscle", "Feel less stressed")
+internal val goals = listOf("Sleep better", "More energy", "Get fitter", "Lose weight", "Build muscle", "Feel less stressed")
 
 /** Claude, ChatGPT or Gemini; for "Other" a friendly name from the model's. */
 @Composable
-private fun assistantName(): String { val ai = LocalAI.current; val p = ai.provider; return (if (p == AIProvider.COMPATIBLE) Coach.friendlyName(ai.model(p)) else null) ?: tr(p.title) }
+internal fun assistantName(): String { val ai = LocalAI.current; val p = ai.provider; return (if (p == AIProvider.COMPATIBLE) Coach.friendlyName(ai.model(p)) else null) ?: tr(p.title) }
 
 @Composable
 fun CoachPage(now: Moment, prefill: String = "", resume: String? = null) {
     FeatureIntro(IntroSet.CO)
+    if (LocalChoices.current.newDesign) return NewCoachPage(now, prefill, resume)
     val desk = LocalCoach.current; val ai = LocalAI.current; val go = LocalGo.current; val words = LocalWords.current; val t = LocalToday.current
     var id by rememberSaveable { mutableStateOf(resume ?: UUID.randomUUID().toString()) }
     val chat = remember(id) { desk.chat(id) }
@@ -129,17 +131,18 @@ internal fun Chips(items: List<String>, outlined: Boolean, tap: (String) -> Unit
 
 private val inputFill = Tone(0xFFFFFF, 0x15161C)
 @Composable
-private fun InputBar(draft: String, thinking: Boolean, change: (String) -> Unit, stop: () -> Unit, send: () -> Unit) {
+internal fun InputBar(draft: String, thinking: Boolean, change: (String) -> Unit, stop: () -> Unit, round: Boolean = false, send: () -> Unit) {
     val talk = rememberDictation(); Heard(talk, change)
-    val edge = Brush.horizontalGradient(listOf(hex(0x7B6CF6), hex(0x4FA3F7)).let { if (isArabic) it.reversed() else it })
+    val shape = RoundedCornerShape(if (round) 28.dp else 18.dp)
+    val edge = Brush.horizontalGradient((if (round) listOf(hex(0x7B6CF6), hex(0xE45BD0), hex(0x4FA3F7)) else listOf(hex(0x7B6CF6), hex(0x4FA3F7))).let { if (isArabic) it.reversed() else it })
     Column {
         talk.failed?.let { W(tr(it), 13.0, color = Palette.text2, modifier = Modifier.padding(horizontal = 20.dp).padding(bottom = 8.dp)) }
-        Row(Modifier.padding(horizontal = 16.dp).fillMaxWidth().heightIn(min = 54.dp).background(inputFill.now, RoundedCornerShape(18.dp)).border(1.5.dp, edge, RoundedCornerShape(18.dp)).padding(start = 16.dp, end = 6.dp, top = 6.dp, bottom = 6.dp), Arrangement.spacedBy(8.dp), Alignment.CenterVertically) {
-            Field(draft, "Ask Wateen anything", Modifier.weight(1f), 16.0, 4, change = change)
-            @Composable fun round(icon: Icon, name: String, can: Boolean, tap: () -> Unit) = Box(Modifier.size(36.dp).tap(tr(name), can, onClick = tap).background(if (can) Color.White else Palette.raised.now, CircleShape), Alignment.Center) { Glyph(icon, if (icon == Icon.STOP) 14.dp else 17.dp, if (can) black else Palette.text3, 2.6.dp) }
-            if (thinking) round(Icon.STOP, "Stop", true, stop)
+        Row(Modifier.padding(horizontal = 16.dp).fillMaxWidth().heightIn(min = if (round) 56.dp else 54.dp).background(inputFill.now, shape).border(1.5.dp, edge, shape).padding(start = if (round) 20.dp else 16.dp, end = 6.dp, top = 6.dp, bottom = 6.dp), Arrangement.spacedBy(8.dp), Alignment.CenterVertically) {
+            Field(draft, if (round) "Ask about your body" else "Ask Wateen anything", Modifier.weight(1f), 16.0, 4, change = change)
+            @Composable fun key(icon: Icon, name: String, can: Boolean, tap: () -> Unit) = Box(Modifier.size(36.dp).tap(tr(name), can, onClick = tap).background(if (can) (if (round) Palette.ink.now else Color.White) else Palette.raised.now, CircleShape), Alignment.Center) { Glyph(icon, if (icon == Icon.STOP) 14.dp else 17.dp, if (can) (if (round) Palette.onInk else black) else Palette.text3, 2.6.dp) }
+            if (thinking) key(Icon.STOP, "Stop", true, stop)
             else if (draft.isEmpty()) Box(Modifier.size(40.dp).tap(tr(if (talk.listening) "Stop listening" else "Talk")) { if (talk.listening) talk.stop() else talk.start() }, Alignment.Center) { Glyph(if (talk.listening) Icon.WAVEFORM else Icon.MIC, 21.dp, if (talk.listening) Palette.ai else Palette.text, 1.8.dp) }
-            else round(Icon.ARROW_UP, "Send", draft.isNotBlank(), send)
+            else key(Icon.ARROW_UP, "Send", draft.isNotBlank(), send)
         }
     }
 }
@@ -150,21 +153,24 @@ internal fun Heard(talk: Dictation, change: (String) -> Unit) { val put by remem
 
 /** What Coach is doing, with a note once the model is slow. */
 @Composable
-private fun ThinkingRow() = Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+internal fun ThinkingRow(centred: Boolean = false) = Column(if (centred) Modifier.fillMaxWidth().padding(horizontal = 24.dp) else Modifier, Arrangement.spacedBy(4.dp), if (centred) Alignment.CenterHorizontally else Alignment.Start) {
     var slow by remember { mutableStateOf(false) }
     LaunchedEffect(Unit) { kotlinx.coroutines.delay(15_000); slow = true }
-    ThinkingStatus()
+    ThinkingStatus(centred = centred)
     if (slow) W(tr("The model is slow right now. It stops by itself after 45 seconds, or tap stop and try a faster model in Settings > AI."), 12.0, color = Palette.text3)
+}
+
+@Composable
+internal fun HowItAnswers() = Column(Modifier.fillMaxWidth().card(18.dp).padding(20.dp), Arrangement.spacedBy(14.dp)) {
+    Caps(tr("How Coach answers"), 13.0)
+    W(tr("Every answer is built from numbers Wateen computed on your iPhone, and each claim carries a tag:"), 16.0)
+    for ((k, text) in listOf(Claim.MEASURED to "straight from the band or your logs.", Claim.ESTIMATE to "a model's best guess, like caffeine in your body.", Claim.PATTERN to "something that repeated in your data. Likely related, not proven.")) Claimed(k, tr(text), 15.0, Palette.text2)
 }
 
 @Composable
 private fun NotConnected() {
     val go = LocalGo.current
-    Column(Modifier.fillMaxWidth().card(18.dp).padding(20.dp), Arrangement.spacedBy(14.dp)) {
-        Caps(tr("How Coach answers"), 13.0)
-        W(tr("Every answer is built from numbers Wateen computed on your iPhone, and each claim carries a tag:"), 16.0)
-        for ((k, text) in listOf(Claim.MEASURED to "straight from the band or your logs.", Claim.ESTIMATE to "a model's best guess, like caffeine in your body.", Claim.PATTERN to "something that repeated in your data. Likely related, not proven.")) Claimed(k, tr(text), 15.0, Palette.text2)
-    }
+    HowItAnswers()
     Column(Modifier.fillMaxWidth().card(18.dp).padding(20.dp), Arrangement.spacedBy(12.dp)) {
         W(tr("Connect your AI to switch Coach on"), 19.0, FontWeight.SemiBold)
         W(tr("Use your own Claude, ChatGPT or Gemini key. It stays on this iPhone."), 15.0, color = Palette.text2)
@@ -174,7 +180,7 @@ private fun NotConnected() {
 
 /** The last 7 days of logs, worked out here, with or without an AI. */
 @Composable
-private fun WeeklyCard(now: Moment, connected: Boolean, busy: Boolean, ask: () -> Unit) {
+internal fun WeeklyCard(now: Moment, connected: Boolean, busy: Boolean, ask: () -> Unit) {
     val entries = LocalFood.current.entries.all; val p = LocalProfile.current; val cal = remember { Cal() }
     val week = remember(entries, now) { val from = cal.startOfDay(now, -6); entries.filter { it.date >= from } }
     val meals = week.filter { it.kind == IntakeEntry.MEAL }; val days = meals.map { cal.startOfDay(it.date) }.distinct().size

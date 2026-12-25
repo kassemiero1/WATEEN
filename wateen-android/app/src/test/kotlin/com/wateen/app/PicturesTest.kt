@@ -447,12 +447,32 @@ class PicturesTest(private val arabic: Boolean, private val dark: Boolean) {
     @Test fun moreMenu() = fed("more-menu") { androidx.compose.foundation.layout.Box(androidx.compose.ui.Modifier.padding(start = 340.dp, top = 80.dp)) { androidx.compose.foundation.layout.Box(androidx.compose.ui.Modifier.then(androidx.compose.ui.Modifier.width(32.dp).height(32.dp))) { com.wateen.app.home.AddMenu {} } } }
 
     // Coach
+    private val coachWeek = Samples.week(com.wateen.shared.ai.CoachNumber.entries.map { it.metric })
+    /** A chat opened empty, then filled while its page is open, as when Coach has just answered. */
+    private fun now(name: String, asked: String, thinking: Boolean = false) = told(name) {
+        val chat = com.wateen.app.ai.LocalCoach.current.chat("now")
+        com.wateen.app.ai.CoachPage(Samples.now, resume = "now")
+        androidx.compose.runtime.LaunchedEffect(Unit) {
+            fun set(what: String, type: Class<*>, value: Any) = chat.javaClass.getDeclaredMethod(what, type).run { isAccessible = true; invoke(chat, value) }
+            set("setMessages", List::class.java, listOf(com.wateen.app.ai.Said(true, asked)) + if (thinking) emptyList() else listOf(com.wateen.app.ai.Said(false, (if (arabic) "ليلة قصيرة قليلًا. " else "A slightly short night. ") + answer)))
+            if (thinking) set("setThinking", Boolean::class.javaPrimitiveType!!, true)
+        }
+    }
+    @Test @Config(qualifiers = "w402dp-h1100dp-320dpi") fun coachAnswer() = now("coach-answer", if (arabic) "كيف كان نومي؟" else "How was my sleep?")
+    @Test fun coachThinking() = now("coach-thinking", if (arabic) "كيف كان نومي؟" else "How was my sleep?", true)
+    @Test @Config(qualifiers = "w402dp-h1100dp-320dpi") fun coachStart() = told("coach-start", setup = remembered) { com.wateen.app.ai.CoachPage(Samples.now) }
+    @Test @Config(qualifiers = "w402dp-h1100dp-320dpi") fun coachBefore() = told("coach-before", setup = chatted) { choices.newDesign = false; com.wateen.app.ai.CoachPage(Samples.now, resume = "one") }
+    @Test fun panelBefore() = told("panel-before") {
+        choices.newDesign = false; val desk = com.wateen.app.ai.LocalCoach.current
+        androidx.compose.runtime.remember { desk.written(desk.openingKey(com.wateen.shared.ai.CoachOpening.PAGE, com.wateen.shared.ai.CoachPage.RECOVERY, null, Samples.today.day!!.label), answer) }
+        com.wateen.app.ai.CoachPanel(com.wateen.app.ai.CoachAsk(com.wateen.shared.ai.CoachPage.RECOVERY), null, Samples.now) {}
+    }
     private fun told(name: String, connected: Boolean = true, setup: (com.wateen.app.ai.CoachDesk) -> Unit = {}, page: @Composable () -> Unit) {
         if (connected) check(ai.connect(com.wateen.shared.ai.AIConfig(com.wateen.shared.ai.AIProvider.ANTHROPIC, "sk-test", "claude-sonnet-5-5")))
         val w = Words.load(RuntimeEnvironment.getApplication(), arabic)
         val desk = com.wateen.app.ai.CoachDesk(java.nio.file.Files.createTempDirectory("coach").toFile(), { javax.crypto.spec.SecretKeySpec(ByteArray(32), "AES") }, { error(it) }, ai, choices, { w }, { emptyList() })
         setup(desk)
-        fed(name) { CompositionLocalProvider(com.wateen.app.ai.LocalCoach provides desk, com.wateen.app.ai.LocalToday provides Samples.today) { page() } }
+        fed(name) { CompositionLocalProvider(com.wateen.app.ai.LocalCoach provides desk, com.wateen.app.ai.LocalToday provides Samples.today, com.wateen.app.ai.LocalCoachWeek provides { coachWeek }) { page() } }
     }
     private val answer get() = if (arabic) "أمس نمت **6 ساعات و42 دقيقة** وتعافيك **45%**. هذا ضمن المعتاد لك.\n\n## ما يساعدك اليوم\n- امشِ 20 دقيقة بعد الغداء\n- آخر قهوة قبل **3:00 م**\n\nكيف تشعر الآن؟" else "You slept **6 h 42 min** and your recovery is **45%**. That is within your usual range.\n\n## What helps today\n- Walk 20 minutes after lunch\n- Last coffee before **3:00 PM**\n\nHow do you feel now?"
     private val remembered: (com.wateen.app.ai.CoachDesk) -> Unit = { d -> d.remember("Run a half marathon", "In spring, under two hours.", com.wateen.shared.ai.MemoryKind.GOAL); d.remember("Magnesium", "300 mg before bed", com.wateen.shared.ai.MemoryKind.SUPPLEMENT); d.remember("Works night shifts on Sundays") }

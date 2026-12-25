@@ -205,10 +205,11 @@ internal fun PanelTalkPage(ask: CoachAsk, past: PastDay?, now: Moment) {
     }
     LaunchedEffect(talk.messages.size) { if (talk.messages.isNotEmpty()) { withFrameNanos { }; scroll.animateScrollTo(Int.MAX_VALUE) } }
 
-    Column(Modifier.fillMaxSize().panelGround().imePadding()) {
+    val new = choices.newDesign
+    Column(Modifier.fillMaxSize().then(if (new) Modifier.coachGround() else Modifier.panelGround()).imePadding()) {
         Row(Modifier.padding(top = 14.dp).fillMaxWidth().height(44.dp).padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) {
-            val coach = tr("Coach"); Box(Modifier.semantics { contentDescription = coach }) { WateenMark(26.dp, gradient = aiBrush) }
-            Spacer(Modifier.weight(1f)); MemoryKey(15.0, FontWeight.SemiBold) { go("memory") }
+            val coach = tr("Coach"); Box(Modifier.semantics { contentDescription = coach }.then(if (new) Modifier.weight(1f) else Modifier)) { if (new) CoachLine(thinking) else WateenMark(26.dp, gradient = aiBrush) }
+            if (!new) Spacer(Modifier.weight(1f)); MemoryKey(15.0, FontWeight.SemiBold) { go("memory") }
         }
         Column(Modifier.weight(1f).verticalScroll(scroll).padding(horizontal = 16.dp).padding(top = 8.dp, bottom = 16.dp), Arrangement.spacedBy(22.dp)) {
             if (!on) {
@@ -218,8 +219,8 @@ internal fun PanelTalkPage(ask: CoachAsk, past: PastDay?, now: Moment) {
                 return@Column
             }
             if (opening.isEmpty() && talk.messages.isEmpty() && !outlook && !thinking) Greeting(ask.page, first, now, t, name, ::send)
-            if (opening.isNotEmpty()) key(job?.id, round) { Bubble(Said(false, opening, "opening"), live = watched, whole = !writing) }
-            for (m in talk.messages) key(m.id) { Bubble(m, live = m.id == talk.live, whole = m.id != talk.live || !talk.thinking) }
+            if (opening.isNotEmpty()) key(job?.id, round) { Bubble(Said(false, opening, "opening"), live = watched, whole = !writing, numbers = new && past == null && !outlook) }
+            for (m in talk.messages) key(m.id) { Bubble(m, live = m.id == talk.live, whole = m.id != talk.live || !talk.thinking, numbers = new && past == null) }
             if (if (talk.thinking) talk.live == null else writing && opening.isEmpty()) ThinkingStatus(if (outlook) outlookLines else standardLines)
             (talk.error ?: job?.error)?.let { e -> Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 W(e, 13.0, color = Palette.alert); if (outlook && opening.isEmpty() && talk.messages.isEmpty()) PrimaryButton("Try again") { again() }
@@ -241,7 +242,7 @@ internal fun PanelTalkPage(ask: CoachAsk, past: PastDay?, now: Moment) {
                 }
                 val replies = if (fresh) parts?.replies.orEmpty().take(3) else talk.replies
                 if (replies.isNotEmpty()) FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    for (r in replies) Box(Modifier.tap { send(r) }.background(aiColors[1].copy(alpha = 0.16f), CircleShape).padding(horizontal = 12.dp, vertical = 8.dp)) { W(r, 13.0, FontWeight.SemiBold) }
+                    for (r in replies) Box(Modifier.tap { send(r) }.then(if (new) Modifier.border(1.dp, Palette.text.now.copy(alpha = 0.3f), CircleShape) else Modifier.background(aiColors[1].copy(alpha = 0.16f), CircleShape)).padding(horizontal = if (new) 14.dp else 12.dp, vertical = if (new) 10.dp else 8.dp)) { W(r, 13.0, FontWeight.SemiBold) }
                 }
                 if (outlook && (opening.isNotEmpty() || !fresh)) Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) { ClaimChip(Claim.ESTIMATE); W(tr("Written by your AI from your own numbers. It isn't medical advice."), 12.0, color = Palette.text3) }
             }
@@ -260,7 +261,8 @@ private fun Greeting(page: CoachPage, first: String, now: Moment, t: Today?, nam
     Column(Modifier.padding(top = 4.dp), Arrangement.spacedBy(14.dp)) {
         W(if (first.isEmpty()) tr(part) else tr("$part, %@", first), 26.0, FontWeight.SemiBold)
         W(teaser(page, t, name, words), 15.0, color = Palette.text2)
-        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) { for (q in page.suggestions) Box(Modifier.tap { ask(words.tr(q)) }.background(questionFill.now, CircleShape).padding(horizontal = 14.dp, vertical = 10.dp)) { W(tr(q), 14.0, FontWeight.Medium) } }
+        if (LocalChoices.current.newDesign) Column(Modifier.fillMaxWidth().card(20.dp).padding(horizontal = 14.dp, vertical = 2.dp)) { page.suggestions.forEachIndexed { i, q -> AskRow(tr(q), null, i == 0, { ask(words.tr(q)) }) } }
+        else Column(verticalArrangement = Arrangement.spacedBy(8.dp)) { for (q in page.suggestions) Box(Modifier.tap { ask(words.tr(q)) }.background(questionFill.now, CircleShape).padding(horizontal = 14.dp, vertical = 10.dp)) { W(tr(q), 14.0, FontWeight.Medium) } }
     }
 }
 

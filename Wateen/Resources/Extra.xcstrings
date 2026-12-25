@@ -3251,6 +3251,146 @@
           }
         }
       }
+    },
+    "Your numbers today": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أرقامك اليوم"
+          }
+        }
+      }
+    },
+    "Ask about today": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اسأل عن يومك"
+          }
+        }
+      }
+    },
+    "Ask about your body": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اسأل عن جسمك"
+          }
+        }
+      }
+    },
+    "You slept %@. How did you feel when you woke up?": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "نمت %@. كيف شعرت عندما استيقظت؟"
+          }
+        }
+      }
+    },
+    "How did you feel when you woke up?": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "كيف شعرت عندما استيقظت؟"
+          }
+        }
+      }
+    },
+    "Your recovery is low": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تعافيك منخفض"
+          }
+        }
+      }
+    },
+    "Your recovery is high": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تعافيك مرتفع"
+          }
+        }
+      }
+    },
+    "Your recovery is in the middle": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تعافيك متوسط"
+          }
+        }
+      }
+    },
+    "Your stress is high right now": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "توترك مرتفع الآن"
+          }
+        }
+      }
+    },
+    "You had a short night": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "كانت ليلتك قصيرة"
+          }
+        }
+      }
+    },
+    "To protect tonight's sleep": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لتحمي نومك الليلة"
+          }
+        }
+      }
+    },
+    "From what you logged today": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مما سجّلته اليوم"
+          }
+        }
+      }
+    },
+    "Your last 7 days": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "آخر 7 أيام"
+          }
+        }
+      }
+    },
+    "The last 7 days, in short": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "آخر 7 أيام باختصار"
+          }
+        }
+      }
     }
   }
 }

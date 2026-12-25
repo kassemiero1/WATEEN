@@ -264,6 +264,7 @@ struct CoachSheet: View {
     var past: PastDay? = nil
     var opening: CoachOpening = .page
     @AppStorage(SettingsKey.aiConnected) private var connected = false
+    @AppStorage(NewDesign.key) private var newDesign = true
     @Query(sort: \IntakeEntry.date) private var entries: [IntakeEntry]
     @State private var messages: [AIMessage] = []
     @State private var replies: [String] = []
@@ -295,7 +296,8 @@ struct CoachSheet: View {
                         if connected {
                             if messages.isEmpty && opening == .page && !thinking { greeting }
                             ForEach(messages) { m in
-                                CoachBubble(message: m, live: m.id == liveID, done: m.id != liveID || liveDone).id(m.id)
+                                CoachBubble(message: m, numbers: newDesign && past == nil && !(opening != .page && m.id == messages.first?.id),
+                                            live: m.id == liveID, done: m.id != liveID || liveDone).id(m.id)
                             }
                             if thinking && liveID == nil {
                                 ThinkingStatus(lines: opening == .page ? ThinkingStatus.standard : Self.outlookLines).id("thinking")
@@ -317,9 +319,11 @@ struct CoachSheet: View {
                                 if !replies.isEmpty {
                                     FlowRow(items: replies) { text in
                                         Button { send(text) } label: {
+                                            if newDesign { OutlinedChip(text: text) } else {
                                             Text(verbatim: text.displayDigits).font(.w(.footnote, .semibold)).foregroundStyle(.wText)
                                                 .padding(.horizontal, 12).padding(.vertical, 8)
                                                 .background(CategoryGradient.ai[1].opacity(0.16), in: Capsule())
+                                            }
                                         }
                                         .buttonStyle(.plain)
                                     }
@@ -356,12 +360,14 @@ struct CoachSheet: View {
             .safeAreaInset(edge: .bottom) {
                 if connected { inputBar.padding(.horizontal, Spacing.gutter).padding(.bottom, Spacing.xs) }
             }
-            .background { CoachPanelBackground() }
+            .background { if newDesign { CoachGround() } else { CoachPanelBackground() } }
             .toolbar {
-                ToolbarItem(placement: .topBarLeading) {
-                    WateenMarkView(size: 26, gradient: true)
-                        .foregroundStyle(Palette.textPrimary)
-                        .accessibilityLabel(tr("Coach"))
+                if !newDesign {
+                    ToolbarItem(placement: .topBarLeading) {
+                        WateenMarkView(size: 26, gradient: true)
+                            .foregroundStyle(Palette.textPrimary)
+                            .accessibilityLabel(tr("Coach"))
+                    }
                 }
                 ToolbarItem(placement: .topBarTrailing) {
                     Button { showMemory = true } label: {
@@ -371,6 +377,11 @@ struct CoachSheet: View {
                         }
                         .foregroundStyle(.wText)
                     }
+                }
+            }
+            .bareToolbarItem(.topBarLeading) {
+                if newDesign {
+                    CoachLine(moving: thinking).frame(width: 220).accessibilityElement(children: .ignore).accessibilityLabel(tr("Coach"))
                 }
             }
             .toolbarBackground(.hidden, for: .navigationBar)
@@ -413,6 +424,14 @@ struct CoachSheet: View {
                 .font(.w(26, .semibold)).foregroundStyle(.wText)
             Text(verbatim: page.teaser.displayDigits).font(.w(15)).foregroundStyle(.wText2)
                 .fixedSize(horizontal: false, vertical: true)
+            if newDesign {
+                VStack(spacing: 0) {
+                    ForEach(page.suggestions, id: \.self) { q in
+                        AskRow(title: q, first: q == page.suggestions.first, tap: { send(tr(q)) }) { EmptyView() }
+                    }
+                }
+                .askCard()
+            } else {
             VStack(alignment: .leading, spacing: 8) {
                 ForEach(page.suggestions, id: \.self) { q in
                     Button { send(tr(q)) } label: {
@@ -422,6 +441,7 @@ struct CoachSheet: View {
                     }
                     .buttonStyle(.plain)
                 }
+            }
             }
         }
         .padding(.top, 4)

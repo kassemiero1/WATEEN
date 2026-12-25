@@ -268,7 +268,7 @@ class MainActivity : ComponentActivity() {
         val coachPage = when (tab) { 1 -> CoachPage.NUTRITION; 2 -> CoachPage.HEALTH; else -> CoachPage.TODAY }
         val ai = wateen.ai
         CompositionLocalProvider(com.wateen.app.intro.LocalIntros provides !covered, LocalChoices provides choices, LocalSettings provides tools, LocalBandAlerts provides wateen.alerts, LocalListening provides Listening(state.band.listenOnly, buzzes) { buzzes = it; wateen.memory.buzzWhileListening = it }, LocalProfile provides profile, LocalActivities provides wateen.activities, LocalPastStrain provides wateen.reader::strainOf,
-            LocalCoach provides wateen.coach, LocalAskCoach provides ask, LocalToday provides today, com.wateen.app.settings.LocalAIName provides (if (ai.connected) words.tr(ai.provider.title) else null),
+            LocalCoach provides wateen.coach, com.wateen.app.ai.LocalCoachWeek provides { wateen.reader.coachWeek(Moment.now()) }, LocalAskCoach provides ask, LocalToday provides today, com.wateen.app.settings.LocalAIName provides (if (ai.connected) words.tr(ai.provider.title) else null),
             LocalAge provides age, com.wateen.app.demo.LocalDemo provides com.wateen.app.demo.Demo(wateen.demo, ::turnDemo), LocalMedals provides wateen.medals.all, LocalShareBadge provides { sharing = it }, LocalShareText provides ::shareText, LocalPhoto provides wateen.photo, com.wateen.app.food.LocalFood provides wateen.food, com.wateen.app.health.LocalHealth provides wateen.health, com.wateen.app.claude.LocalConnector provides wateen.connector, com.wateen.app.home.LocalFast provides wateen.fastNotice, com.wateen.app.labs.LocalLabs provides wateen.labs, com.wateen.app.lab.LocalLab provides wateen.lab, com.wateen.app.cycle.LocalCycle provides wateen.cycle, com.wateen.app.strength.LocalStrength provides wateen.strength, com.wateen.app.journal.LocalJournal provides wateen.journal, com.wateen.app.ai.LocalAI provides wateen.ai, LocalPickPhoto provides { pickPhoto.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) }, LocalReceiving provides receiving, LocalAlarm provides alarmTools(today?.nights?.size ?: 0, state.band.listenOnly), LocalRemind provides { on -> if (on) askNotices { choices.windDown = wateen.noticesOn() } else choices.windDown = false }, LocalTab provides Tab(tab, { ask(CoachAsk(coachPage)) }) { if (it in 0..3) tab = it }) {
             androidx.compose.foundation.layout.Box { Paged(stack, { tabs.SaveableStateProvider(tab) { when (tab) {
                 1 -> { com.wateen.app.food.NutritionPage(now) }
@@ -287,7 +287,7 @@ class MainActivity : ComponentActivity() {
                     saving.launch { shareSleep(this@MainActivity, words, t, wateen.store) }
                 })
             }
-            asked?.let { (a, past) -> CoachPanel(a, past, now) { asked = null } } }
+            asked?.let { (a, past) -> CompositionLocalProvider(com.wateen.app.ai.LocalLeave provides { asked = null; stack.go(it) }) { CoachPanel(a, past, now) { asked = null } } } }
             when (eating) {
                 "meal" -> com.wateen.app.pages.FullSheet { com.wateen.app.food.AddFood({ eating = null }) { d, save -> eating = null; wateen.food.log(d, save) } }
                 "caffeine" -> com.wateen.app.pages.FullSheet { com.wateen.app.food.CustomCaffeine({ eating = null }) { mg, at -> eating = null; wateen.food.caffeine(mg, "Caffeine", at) } }
