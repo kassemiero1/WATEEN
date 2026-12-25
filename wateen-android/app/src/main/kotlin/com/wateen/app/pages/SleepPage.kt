@@ -43,10 +43,11 @@ data class SleepReading(
     val skinBase: Double? = null, val nap: Nap? = null, val doses: List<CaffeineDose> = emptyList(),
 )
 
-private fun List<Double>.mean(): Double? = if (isEmpty()) null else average()
+internal fun List<Double>.mean(): Double? = if (isEmpty()) null else average()
 
 @Composable
 fun SleepPage(r: SleepReading, share: (() -> Unit)? = null) {
+    if (LocalChoices.current.newDesign) return NewSleep(r, share)
     val go = LocalGo.current
     var info by remember { mutableStateOf<SleepInfo?>(null) }
     val title = r.label?.let { dayTitle(it, isArabic) } ?: tr("Today")
@@ -78,11 +79,14 @@ fun SleepPage(r: SleepReading, share: (() -> Unit)? = null) {
         }
         if (r.label == null) More(r)
     }
-    info?.let { i -> TallSheet({ info = null }, 0.55f) { Column(Modifier.padding(top = 14.dp), Arrangement.spacedBy(16.dp)) { W(tr(i.title), 24.0, FontWeight.SemiBold); i.text.forEach { Para(it) } } } }
+    info?.let { InfoSheet(it) { info = null } }
 }
 
 @Composable
-private fun SleepRing(score: Int?) {
+internal fun InfoSheet(i: SleepInfo, close: () -> Unit) = TallSheet(close, 0.55f) { Column(Modifier.padding(top = 14.dp), Arrangement.spacedBy(16.dp)) { W(tr(i.title), 24.0, FontWeight.SemiBold); i.text.forEach { Para(it) } } }
+
+@Composable
+internal fun SleepRing(score: Int?) {
     val about = tr("Sleep performance") + ", " + (score?.let { "$it%" } ?: tr("No night yet"))
     Box(Modifier.clearAndSetSemantics { contentDescription = about }) {
         Dial(score?.let { it / 100.0 }, Palette.sleep, 244.dp, 16.dp) {
@@ -120,31 +124,37 @@ private fun Contributors(r: SleepReading) = RingCard {
 }
 
 @Composable
-private fun CardHead(title: String, open: (() -> Unit)?) = Row(Modifier.fillMaxWidth().heightIn(min = 32.dp), Arrangement.SpaceBetween, Alignment.CenterVertically) {
+internal fun CardHead(title: String, open: (() -> Unit)?) = Row(Modifier.fillMaxWidth().heightIn(min = 32.dp), Arrangement.SpaceBetween, Alignment.CenterVertically) {
     Caps(tr(title), 12.0, modifier = Modifier.weight(1f))
     if (open != null) InfoMark(tr("About %@", tr(title)), open)
 }
 
 /** "SLEEP NEEDED ........ 7:56" */
 @Composable
-private fun Amount(title: String, minutes: Double, spread: Boolean = true) = Row(if (spread) Modifier.fillMaxWidth() else Modifier, if (spread) Arrangement.SpaceBetween else Arrangement.spacedBy(18.dp), Alignment.CenterVertically) {
+internal fun Amount(title: String, minutes: Double, spread: Boolean = true) = Row(if (spread) Modifier.fillMaxWidth() else Modifier, if (spread) Arrangement.SpaceBetween else Arrangement.spacedBy(18.dp), Alignment.CenterVertically) {
     Caps(tr(title), 11.3, Palette.text2, lines = 1); W(clock(minutes), 17.0, FontWeight.Bold, face = Face.NUMBER, lines = 1)
 }
 
 private val stages = listOf(SleepStage.AWAKE, SleepStage.LIGHT, SleepStage.DEEP, SleepStage.REM)
-private fun SleepNight.of(s: SleepStage) = minutes[s] ?: 0.0
+internal fun SleepNight.of(s: SleepStage) = minutes[s] ?: 0.0
 internal fun stageName(s: SleepStage) = when (s) { SleepStage.AWAKE -> "Awake"; SleepStage.LIGHT -> "Light"; SleepStage.DEEP -> "SWS (deep)"; SleepStage.REM -> "REM" }
-@Composable private fun stageColor(s: SleepStage) = when (s) { SleepStage.AWAKE -> Palette.text2.now; SleepStage.LIGHT -> StageTint.light; SleepStage.DEEP -> StageTint.deep; SleepStage.REM -> StageTint.rem }
+@Composable internal fun stageColor(s: SleepStage) = when (s) { SleepStage.AWAKE -> Palette.text2.now; SleepStage.LIGHT -> StageTint.light; SleepStage.DEEP -> StageTint.deep; SleepStage.REM -> StageTint.rem }
 
 @Composable
 private fun HoursCard(night: SleepNight, prior: List<SleepNight>, heart: List<HeartPoint>, open: (SleepInfo) -> Unit) = BigCard(Modifier.padding(top = 16.dp)) {
-    val total = stages.sumOf { night.of(it) }
     CardHead("Hours of sleep") { open(SleepInfo.HOURS) }
     Spacer(Modifier.height(4.dp))
     Versus(night.asleepMinutes, prior.map { it.asleepMinutes }.mean()) { clock(it) }
     Spacer(Modifier.height(16.dp))
     NightHeart(heart, night.inBed, night.outOfBed)
     Rule(Modifier.padding(top = 14.dp))
+    StageRows(night, prior)
+}
+
+/** Each stage beside your usual share of it, then deep and REM together. */
+@Composable
+internal fun ColumnScope.StageRows(night: SleepNight, prior: List<SleepNight>, /** The stage's colour, as the key to the chart above. */ dots: Boolean = false) {
+    val total = stages.sumOf { night.of(it) }
     val dash = Palette.text2.now
     Row(Modifier.padding(top = 22.dp).fillMaxWidth(), Arrangement.spacedBy(10.dp), Alignment.CenterVertically) {
         Canvas(Modifier.size(11.dp, 13.dp)) { drawRoundRect(dash, cornerRadius = CornerRadius(2.dp.toPx()), style = Stroke(1.5.dp.toPx(), pathEffect = dashes(3.dp.toPx(), 2.dp.toPx()))) }
@@ -156,7 +166,7 @@ private fun HoursCard(night: SleepNight, prior: List<SleepNight>, heart: List<He
         val share = if (total > 0) night.of(s) / total else 0.0
         Column(Modifier.padding(top = 18.dp).semantics(mergeDescendants = true) {}, Arrangement.spacedBy(10.dp)) {
             Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(12.dp), Alignment.CenterVertically) {
-                Box(Modifier.size(24.dp).border(2.dp, Palette.text.now, CircleShape))
+                if (dots) Box(Modifier.size(12.dp).background(stageColor(s), CircleShape)) else Box(Modifier.size(24.dp).border(2.dp, Palette.text.now, CircleShape))
                 Caps(tr(stageName(s)), 11.3, lines = 1)
                 W(percent(share * 100), 13.0, FontWeight.SemiBold, tint = stageColor(s), modifier = Modifier.weight(1f), lines = 1)
                 W(clock(night.of(s)), 17.0, FontWeight.Bold, face = Face.NUMBER, lines = 1)
@@ -193,7 +203,7 @@ private fun usualRange(prior: List<SleepNight>, s: SleepStage): ClosedFloatingPo
 
 /** Heart rate through the night: a line with a soft fill, dashed lines at bedtime and wake-up. */
 @Composable
-private fun NightHeart(points: List<HeartPoint>, inBed: Moment, outOfBed: Moment) {
+internal fun NightHeart(points: List<HeartPoint>, inBed: Moment, outOfBed: Moment) {
     val start = minOf((points.firstOrNull()?.time ?: inBed).t, inBed.t - 600)
     val end = maxOf((points.lastOrNull()?.time ?: outOfBed).t, outOfBed.t + 600)
     val top = maxOf(90.0, ceil((points.maxOfOrNull { it.bpm } ?: 90.0) / 20) * 20)
@@ -235,6 +245,14 @@ private fun NightHeart(points: List<HeartPoint>, inBed: Moment, outOfBed: Moment
 
 @Composable
 private fun NeededCard(night: SleepNight, r: SleepReading, usual: Double?, open: (SleepInfo) -> Unit) = BigCard(Modifier.padding(top = 16.dp)) {
+    CardHead("Hours vs. needed") { open(SleepInfo.NEEDED) }
+    r.score?.let { Spacer(Modifier.height(4.dp)); Versus(it.hours, usual, format = ::percent) }
+    NeedParts(night, r)
+}
+
+/** What you slept over what you needed, and where the need came from. */
+@Composable
+internal fun ColumnScope.NeedParts(night: SleepNight, r: SleepReading) {
     val hours = night.asleepMinutes / 60
     val base = r.parts?.base ?: LocalChoices.current.sleepNeed
     // The breakdown adds up to the need shown: a nap is whatever it took off (naps come off in full).
@@ -242,8 +260,6 @@ private fun NeededCard(night: SleepNight, r: SleepReading, usual: Double?, open:
     val nap = maxOf(0.0, base + strain + debt - r.need)
     val scale = maxOf(hours, r.need, 0.1)
     val sleep = Palette.sleep.now; val ink = Palette.text.now; val blue = SleepTint.need.now
-    CardHead("Hours vs. needed") { open(SleepInfo.NEEDED) }
-    r.score?.let { Spacer(Modifier.height(4.dp)); Versus(it.hours, usual, format = ::percent) }
     LeftToRight {
         Column(Modifier.padding(top = 14.dp).padding(horizontal = 8.dp), Arrangement.spacedBy(10.dp)) {
             Amount("Hours of sleep", hours * 60, spread = false)
@@ -277,7 +293,7 @@ private fun NeededCard(night: SleepNight, r: SleepReading, usual: Double?, open:
 }
 
 @Composable
-private fun ConsistencyCard(week: List<SleepWeekDay>, value: Double?, usual: Double?, open: (SleepInfo) -> Unit) = BigCard(Modifier.padding(top = 16.dp)) {
+internal fun ConsistencyCard(week: List<SleepWeekDay>, value: Double?, usual: Double?, open: (SleepInfo) -> Unit, modifier: Modifier = Modifier.padding(top = 16.dp), number: Boolean = true) = BigCard(modifier) {
     val cal = remember { Cal() }
     /** Minutes after 9 PM, so a night reads from evening down to morning. */
     fun pos(m: Moment) = ((cal.minuteOfDay(m) - 21 * 60 + 1440) % 1440).toDouble()
@@ -287,7 +303,7 @@ private fun ConsistencyCard(week: List<SleepWeekDay>, value: Double?, usual: Dou
     val ink = Palette.text.now; val sleep = Palette.sleep.now
     CardHead("Sleep consistency") { open(SleepInfo.CONSISTENCY) }
     Row(Modifier.padding(top = 4.dp).fillMaxWidth(), Arrangement.SpaceBetween, Alignment.Bottom) {
-        if (value != null) Versus(value, usual, format = ::percent) else W(tr("Needs two earlier nights"), 15.0, color = Palette.text2)
+        if (value != null && !number) Spacer(Modifier) else if (value != null) Versus(value, usual, format = ::percent) else W(tr("Needs two earlier nights"), 15.0, color = Palette.text2)
         Row(Modifier.padding(bottom = 4.dp), Arrangement.spacedBy(8.dp), Alignment.CenterVertically) {
             Canvas(Modifier.size(22.dp, 2.dp)) { drawLine(ink, Offset(0f, size.height / 2), Offset(size.width, size.height / 2), 1.5.dp.toPx(), pathEffect = dashes(4.dp.toPx(), 3.dp.toPx())) }
             Caps(tr("Usual bed/wake time"), 10.5)
@@ -338,11 +354,17 @@ private fun wakeMarks(s: List<SleepStage>): List<Double> {
 
 @Composable
 private fun EfficiencyCard(night: SleepNight, usual: Double?, open: (SleepInfo) -> Unit) = BigCard(Modifier.padding(top = 16.dp)) {
-    val marks = remember(night) { wakeMarks(night.stages) }
-    val sleep = Palette.sleep.now; val ink = Palette.text.now; val ground = cardTop.now
     CardHead("Sleep efficiency") { open(SleepInfo.EFFICIENCY) }
     Spacer(Modifier.height(4.dp))
     Versus(night.efficiency * 100, usual, format = ::percent)
+    WakeBars(night)
+}
+
+/** The night with each time you woke marked on it. */
+@Composable
+internal fun ColumnScope.WakeBars(night: SleepNight) {
+    val marks = remember(night) { wakeMarks(night.stages) }
+    val sleep = Palette.sleep.now; val ink = Palette.text.now; val ground = cardTop.now
     LeftToRight {
         Column(Modifier.padding(top = 14.dp).padding(horizontal = 8.dp), Arrangement.spacedBy(10.dp)) {
             Amount("Asleep", night.asleepMinutes)
@@ -364,9 +386,15 @@ private fun EfficiencyCard(night: SleepNight, usual: Double?, open: (SleepInfo) 
 private fun StressCard(night: SleepNight, points: List<StressPoint>, ready: Boolean, usual: Double?, open: (SleepInfo) -> Unit) = BigCard(Modifier.padding(top = 16.dp)) {
     val s = StressShares.of(points, night.inBed, night.outOfBed)
     CardHead("Sleep stress") { open(SleepInfo.STRESS) }
-    if (s == null) { Spacer(Modifier.height(8.dp)); PendingNote(tr(if (ready) "No still readings were stored for last night yet." else "Sleep stress needs your HRV baseline, which takes a few nights with the band.")); return@BigCard }
-    Spacer(Modifier.height(4.dp))
-    Versus(s.high / s.total * 100, usual, higherIsBetter = false, format = ::percent)
+    if (s != null) { Spacer(Modifier.height(4.dp)); Versus(s.high / s.total * 100, usual, higherIsBetter = false, format = ::percent) }
+    NightStressLevels(night, points, ready)
+}
+
+/** The night's stress, and how long each level lasted. */
+@Composable
+internal fun ColumnScope.NightStressLevels(night: SleepNight, points: List<StressPoint>, ready: Boolean) {
+    val s = StressShares.of(points, night.inBed, night.outOfBed)
+    if (s == null) { Spacer(Modifier.height(8.dp)); PendingNote(tr(if (ready) "No still readings were stored for last night yet." else "Sleep stress needs your HRV baseline, which takes a few nights with the band.")); return }
     Spacer(Modifier.height(14.dp))
     NightStress(points, night.inBed, night.outOfBed)
     @Composable fun level(title: String, minutes: Double, tone: Tone, top: Dp) = Column(Modifier.padding(top = top).semantics(mergeDescendants = true) {}, Arrangement.spacedBy(10.dp)) {
@@ -381,7 +409,7 @@ private fun StressCard(night: SleepNight, points: List<StressPoint>, ready: Bool
 
 /** Stress 0 to 3 through the night, the time in bed shaded with a moon over it. */
 @Composable
-private fun NightStress(points: List<StressPoint>, inBed: Moment, outOfBed: Moment) {
+internal fun NightStress(points: List<StressPoint>, inBed: Moment, outOfBed: Moment) {
     val start = (points.firstOrNull()?.time ?: inBed).t
     val end = maxOf((points.lastOrNull()?.time ?: outOfBed).t, start + 60)
     val ink = Palette.text.now; val sleep = Palette.sleep.now
@@ -421,54 +449,84 @@ private fun NightStress(points: List<StressPoint>, inBed: Moment, outOfBed: Mome
 }
 
 @Composable
-private fun Weekly(week: List<SleepWeekDay>) = Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+private fun Weekly(week: List<SleepWeekDay>) = Column(verticalArrangement = Arrangement.spacedBy(16.dp)) { for (c in sleepCharts(week)) TrendCard(c.title, "trend/${c.metric.name}", c.content) }
+
+@Composable
+internal fun sleepCharts(week: List<SleepWeekDay>): List<WeekChart> {
     val days = week.map { it.day }
     val sleep = Palette.sleep.now; val need = SleepTint.optimal.now
     fun nights(f: (SleepNight) -> Double) = week.map { d -> d.night?.let(f) }
-    TrendCard("Sleep performance", "trend/SLEEP_SCORE") { WeekBars(days, 100.0, week.map { it.score?.toDouble() }, ::percent) }
-    TrendCard("Hours vs. needed (hours)", "trend/SLEEP_HOURS") {
-        Keys(18.dp) { KeyMark(sleep, "Hours of sleep", true); KeyMark(need, "Sleep needed", true) }
-        WeekLines(days, listOf(nights { it.asleepMinutes } to sleep, week.map { d -> d.need?.let { it * 60 } } to need)) { clock(it) }
-    }
-    TrendCard("Hours vs. needed (%)", "trend/HOURS_NEEDED") { WeekBars(days, 100.0, week.map { it.hoursPercent }, ::percent) }
-    TrendCard("Restorative sleep (hours)", "trend/RESTORATIVE") {
-        Keys(18.dp) { KeyMark(StageTint.deep, "Deep sleep"); KeyMark(StageTint.rem, "REM sleep") }
-        WeekStacks(days, week.map { d -> d.night?.let { listOf(it.of(SleepStage.REM) to StageTint.rem, it.of(SleepStage.DEEP) to StageTint.deep) } }) { s -> clock(s.sumOf { it.first }) }
-    }
-    TrendCard("Sleep consistency", "trend/CONSISTENCY") { WeekBars(days, 100.0, week.map { it.consistency }, ::percent) }
-    TrendCard("Time in bed", "trend/TIME_IN_BED") { WeekFloat(days, week.map { d -> d.night?.let { it.inBed to it.outOfBed } }) }
-    TrendCard("Sleep efficiency", "trend/EFFICIENCY") { WeekLines(days, listOf(nights { it.efficiency * 100 } to sleep), format = ::percent) }
-    TrendCard("Sleep debt", "trend/SLEEP_DEBT") { WeekBars(days, null, week.map { d -> d.debt?.let { it * 60 } }, { clock(it) }) }
-    TrendCard("Sleep stress", "trend/SLEEP_STRESS") {
-        val high = SleepTint.poor.now; val medium = SleepTint.optimal.now; val low = SleepTint.stressLow.now
-        Keys { KeyMark(high, "High"); KeyMark(medium, "Medium"); KeyMark(low, "Low") }
-        Spacer(Modifier.height(14.dp))
-        WeekStacks(days, week.map { d -> d.stress?.let { listOf(it.low to low, it.medium to medium, it.high to high) } }, true, SleepTint.poor) { clock(it.last().first) }
-    }
+    return listOf(
+        WeekChart("Sleep performance", "Sleep", TrendMetric.SLEEP_SCORE) { WeekBars(days, 100.0, week.map { it.score?.toDouble() }, ::percent) },
+        WeekChart("Hours vs. needed (hours)", "Hours of sleep", TrendMetric.SLEEP_HOURS) {
+            Keys(18.dp) { KeyMark(sleep, "Hours of sleep", true); KeyMark(need, "Sleep needed", true) }
+            WeekLines(days, listOf(nights { it.asleepMinutes } to sleep, week.map { d -> d.need?.let { it * 60 } } to need)) { clock(it) }
+        },
+        WeekChart("Hours vs. needed (%)", "Hours vs. needed", TrendMetric.HOURS_NEEDED) { WeekBars(days, 100.0, week.map { it.hoursPercent }, ::percent) },
+        WeekChart("Restorative sleep (hours)", "Restorative sleep", TrendMetric.RESTORATIVE) {
+            Keys(18.dp) { KeyMark(StageTint.deep, "Deep sleep"); KeyMark(StageTint.rem, "REM sleep") }
+            WeekStacks(days, week.map { d -> d.night?.let { listOf(it.of(SleepStage.REM) to StageTint.rem, it.of(SleepStage.DEEP) to StageTint.deep) } }) { s -> clock(s.sumOf { it.first }) }
+        },
+        WeekChart("Sleep consistency", "Consistency", TrendMetric.CONSISTENCY) { WeekBars(days, 100.0, week.map { it.consistency }, ::percent) },
+        WeekChart("Time in bed", "Time in bed", TrendMetric.TIME_IN_BED) { WeekFloat(days, week.map { d -> d.night?.let { it.inBed to it.outOfBed } }) },
+        WeekChart("Sleep efficiency", "Efficiency", TrendMetric.EFFICIENCY) { WeekLines(days, listOf(nights { it.efficiency * 100 } to sleep), format = ::percent) },
+        WeekChart("Sleep debt", "Sleep debt", TrendMetric.SLEEP_DEBT) { WeekBars(days, null, week.map { d -> d.debt?.let { it * 60 } }, { clock(it) }) },
+        WeekChart("Sleep stress", "Stress", TrendMetric.SLEEP_STRESS) {
+            val high = SleepTint.poor.now; val medium = SleepTint.optimal.now; val low = SleepTint.stressLow.now
+            Keys { KeyMark(high, "High"); KeyMark(medium, "Medium"); KeyMark(low, "Low") }
+            Spacer(Modifier.height(14.dp))
+            WeekStacks(days, week.map { d -> d.stress?.let { listOf(it.low to low, it.medium to medium, it.high to high) } }, true, SleepTint.poor) { clock(it.last().first) }
+        },
+    )
 }
 
 @Composable
 private fun More(r: SleepReading) = Column(Modifier.padding(top = 34.dp), Arrangement.spacedBy(14.dp)) {
-    val go = LocalGo.current
     Title("More from Wateen", Modifier.padding(horizontal = 4.dp))
-    CalibrationStrip(3, 3 - r.nightsLeft, "Wear the band to sleep for %lld more nights to learn your sleep need and regularity.")
+    SleepCalibration(r)
     val night = r.night
     if (night != null) {
-        NoticedCard { Claimed(Claim.ESTIMATE, qualityNote(night, LocalWords.current) ?: tr(when {
+        QualityCard(night)
+        BigCard(top = 16.dp, bottom = 16.dp) {
+            Caps(tr("Stages through the night"), 11.3)
+            Spacer(Modifier.height(10.dp))
+            StagesChart(night)
+        }
+        BodyTiles(r, night)
+    }
+    Tonight(r)
+}
+
+@Composable
+internal fun SleepCalibration(r: SleepReading) = CalibrationStrip(3, 3 - r.nightsLeft, "Wear the band to sleep for %lld more nights to learn your sleep need and regularity.")
+
+/** Where the night's numbers come from, and what to trust. */
+@Composable
+internal fun QualityCard(night: SleepNight) {
+    NoticedCard { Claimed(Claim.ESTIMATE, qualityNote(night, LocalWords.current) ?: tr(when {
             night.liveOnly == true -> "Measured from live heart rate only (the band's history isn't available), so sleep times and stages are rougher than usual."
             night.source == "whoop" -> "Imported from Whoop: these are Whoop's numbers."
             night.source == "apple" -> "Imported from Apple Health: these are its sleep stages."
             else -> "Stages are estimated from heart rate, HRV and stillness, not brain waves. Treat them as a guide, and watch the trend."
         })) }
-        BigCard(top = 16.dp, bottom = 16.dp) {
-            Caps(tr("Stages through the night"), 11.3)
-            Spacer(Modifier.height(10.dp))
-            Hypnogram(night.stages, night.inBed)
-            Row(Modifier.padding(top = 10.dp).fillMaxWidth(), Arrangement.SpaceBetween) { for (t in listOf(night.inBed, night.outOfBed)) W(timeText(t, isArabic), 11.0, FontWeight.Medium, Palette.text3, lines = 1) }
-        }
-        val skin = if (night.liveOnly == true) null else night.skinTemp?.let { t -> (r.skinBase?.let { signed(t - it) } ?: decimal(t)) + "°" }
-        Tiles(night.respiratoryRate?.let { decimal(it) } to "Breaths / min", night.restingHR?.let { bpm(it) } to "Resting HR", skin to "Skin temp")
-    }
+}
+
+@Composable
+internal fun StagesChart(night: SleepNight, height: Dp = 84.dp) = Column {
+    Hypnogram(night.stages, night.inBed, height)
+    Row(Modifier.padding(top = 10.dp).fillMaxWidth(), Arrangement.SpaceBetween) { for (t in listOf(night.inBed, night.outOfBed)) W(timeText(t, isArabic), 11.0, FontWeight.Medium, Palette.text3, lines = 1) }
+}
+
+@Composable
+internal fun BodyTiles(r: SleepReading, night: SleepNight) {
+    val skin = if (night.liveOnly == true) null else night.skinTemp?.let { t -> (r.skinBase?.let { signed(t - it) } ?: decimal(t)) + "°" }
+    Tiles(night.respiratoryRate?.let { decimal(it) } to "Breaths / min", night.restingHR?.let { bpm(it) } to "Resting HR", skin to "Skin temp")
+}
+
+/** Tonight's bedtime, tomorrow's goal, and today's nap. */
+@Composable
+internal fun Tonight(r: SleepReading) {
+    val go = LocalGo.current
     PlanCard(r.now, r.detail.week.mapNotNull { d -> d.night?.let { it.asleepMinutes / 60 } }, r.doses)
     val goal = tr("Goal: %@", tr(LocalChoices.current.sleepGoal.title))
     Row(Modifier.fillMaxWidth().tap(goal) { go("sleepGoal") }.card(16.dp).heightIn(min = 54.dp).padding(16.dp), Arrangement.spacedBy(8.dp), Alignment.CenterVertically) {
@@ -563,7 +621,7 @@ fun SleepGuide() {
             BigHeading("What is sleep need?", 14.dp)
             Para("Your own baseline, plus a little more after a hard day and part of any sleep you're short from the last three nights, minus a nap you took today.")
             BigHeading("How does tonight's plan work?", 14.dp)
-            Para("Wateen counts back from your usual wake-up time and your need to suggest a bedtime, and can wake you with the band's alarm. You'll find it under More from Wateen on the Sleep page.")
+            Para("Wateen counts back from your usual wake-up time and your need to suggest a bedtime, and can wake you with the band's alarm. You'll find it further down the Sleep page.")
             OutlineButton("How Wateen works it out", Modifier.padding(top = 20.dp)) { method = true }
         }
     }

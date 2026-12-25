@@ -192,7 +192,10 @@ class PicturesTest(private val arabic: Boolean, private val dark: Boolean) {
 
     private val sleep get() = Samples.nights.last().let { n -> SleepReading(Samples.now + 40_000.0, null, n, SleepScore(n, Samples.nights.dropLast(1).takeLast(4), Samples.need.total, cal = Samples.cal), Samples.need.total, Samples.need,
         Samples.nights.dropLast(1), Samples.sleep, true, 0, 34.5, Nap(Samples.day + 54_000.0, Samples.day + 58_600.0)) }
-    @Test @Config(qualifiers = "w402dp-h6900dp-320dpi") fun sleepPage() = inner("sleep") { SleepPage(sleep, {}) }
+    @Test @Config(qualifiers = "w402dp-h6900dp-320dpi") fun sleepBefore() = inner("sleep-before") { choices.newDesign = false; SleepPage(sleep, {}) }
+    @Test @Config(qualifiers = "w402dp-h4600dp-320dpi") fun sleepPage() = inner("sleep") { choices.newDesign = true; SleepPage(sleep, {}) }
+    @Test @Config(qualifiers = "w402dp-h1900dp-320dpi") fun sleepHeart() = inner("sleep-heart") { NewSleep(sleep, {}, NightView.HEART) }
+    @Test @Config(qualifiers = "w402dp-h2100dp-320dpi") fun sleepStress() = inner("sleep-stress") { NewSleep(sleep, {}, NightView.STRESS) }
     @Test @Config(qualifiers = "w402dp-h1500dp-320dpi") fun sleepNew() = inner("sleep-new") { SleepPage(SleepReading(Samples.now, nightsLeft = 3), {}) }
     @Test @Config(qualifiers = "w402dp-h2500dp-320dpi") fun sleepGuide() = inner("sleep-guide") { SleepGuide() }
     @Test @Config(qualifiers = "w402dp-h1500dp-320dpi") fun sleepGoal() = inner("sleep-goal") { SleepGoalPage() }
@@ -201,7 +204,8 @@ class PicturesTest(private val arabic: Boolean, private val dark: Boolean) {
     private val activities = java.nio.file.Files.createTempDirectory("activities").toFile().let { f -> Activities(f, { javax.crypto.spec.SecretKeySpec(ByteArray(32), "AES") }, { error(it) }) }
 
     private val recovery get() = RecoveryReading(null, Samples.nights.last(), Samples.recovery?.score, 53, Samples.week(RecoveryReading.metrics), listOf("Late meal", "Caffeine"), 12.0, Samples.recovery, Samples.baseline)
-    @Test @Config(qualifiers = "w402dp-h4600dp-320dpi") fun recoveryPage() = inner("recovery") { RecoveryPage(recovery) }
+    @Test @Config(qualifiers = "w402dp-h4600dp-320dpi") fun recoveryBefore() = inner("recovery-before") { choices.newDesign = false; RecoveryPage(recovery) }
+    @Test @Config(qualifiers = "w402dp-h2900dp-320dpi") fun recoveryPage() = inner("recovery") { choices.newDesign = true; RecoveryPage(recovery) }
     @Test @Config(qualifiers = "w402dp-h1500dp-320dpi") fun recoveryNew() = inner("recovery-new") { RecoveryPage(RecoveryReading(week = Week(Samples.week(emptyList()).days, emptyMap(), emptyMap()), nightsLeft = 3)) }
     @Test @Config(qualifiers = "w402dp-h2600dp-320dpi") fun recoveryGuide() = inner("recovery-guide") { RecoveryGuide() }
 

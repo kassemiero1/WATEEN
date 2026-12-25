@@ -24595,12 +24595,12 @@
         }
       }
     },
-    "Wateen counts back from your usual wake-up time and your need to suggest a bedtime, and can wake you with the band's alarm. You'll find it under More from Wateen on the Sleep page.": {
+    "Wateen counts back from your usual wake-up time and your need to suggest a bedtime, and can wake you with the band's alarm. You'll find it further down the Sleep page.": {
       "localizations": {
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "يحسب وتين من وقت استيقاظك المعتاد واحتياجك ليقترح وقت نوم، ويمكنه إيقاظك بمنبّه السوار. تجدها تحت «المزيد من وتين» في صفحة النوم."
+            "value": "يحسب وتين من وقت استيقاظك المعتاد واحتياجك ليقترح وقت نوم، ويمكنه إيقاظك بمنبّه السوار. تجد الخطة أسفل صفحة النوم."
           }
         }
       }

@@ -48,16 +48,12 @@ internal fun RingRow(title: String, icon: Icon, /** The trend it opens, on the m
 
 @Composable
 fun RecoveryPage(r: RecoveryReading) {
+    if (com.wateen.app.settings.LocalChoices.current.newDesign) return NewRecovery(r)
     val go = LocalGo.current
     val title = r.label?.let { dayTitle(it, isArabic) } ?: tr("Today")
     val week = r.week
     InnerPage(title, trailing = { RingButton(Icon.INFO, tr("About recovery")) { go("guide/recovery") } }) {
-        Box(Modifier.fillMaxWidth().padding(top = 8.dp), Alignment.Center) {
-            val about = tr("Recovery") + ", " + (r.score?.let { "$it%" } ?: tr("No score yet"))
-            Box(Modifier.tap(tr("Trend view")) { go("trend/RECOVERY/month") }.semantics { contentDescription = about }) {
-                Dial(r.score?.let { it / 100.0 }, r.score?.let(Palette::recovery) ?: Palette.track, 244.dp, 16.dp) { RingWords(r.score?.toString(), "%", "Recovery") }
-            }
-        }
+        RecoveryRing(r.score)
         Spacer(Modifier.height(30.dp))
         RingCard {
             RingRow("Heart rate variability", Icon.PULSE, "trend/HRV", 66, 10.3, r.night?.rmssd, week.usual[TrendMetric.HRV], 0.7) { decimal(it, 0) }; Rule()
@@ -66,21 +62,41 @@ fun RecoveryPage(r: RecoveryReading) {
             RingRow("Sleep performance", Icon.MOON_LINE, "trend/SLEEP_SCORE", 66, 10.3, r.sleep?.toDouble(), week.usual[TrendMetric.SLEEP_SCORE], 0.7, format = ::percent)
             VersusLegend(title)
         }
-        val chips = listOfNotNull(r.yesterdayStrain?.takeIf { it >= 10 }?.let { tr("%@+ strain", if (it >= 14) "14" else "10") }) + r.habits.map { tr(it) }
-        if (chips.isNotEmpty()) Behaviour(chips)
+        val chips = r.chips()
+        if (chips.isNotEmpty()) Behaviour(chips, Modifier.padding(top = 24.dp))
         if ((week.of(TrendMetric.RECOVERY) + week.of(TrendMetric.HRV)).any { it != null }) {
             Title("Weekly Trends", Modifier.padding(top = 34.dp, bottom = 10.dp).padding(horizontal = 4.dp))
-            Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                TrendCard("Recovery", "trend/RECOVERY") {
-                    WeekBars(week.days, 100.0, week.of(TrendMetric.RECOVERY), ::percent) { i, v -> (if (i == 6 || v >= 67) Palette.recovery(v.toInt()) else SleepTint.neutralBar).now }
-                }
-                @Composable fun line(name: String, m: TrendMetric, digits: Int = 0) = TrendCard(name, "trend/${m.name}") { WeekLines(week.days, listOf(week.of(m) to SleepTint.line.now), above = true) { decimal(it, digits) } }
-                line("Heart rate variability", TrendMetric.HRV); line("Resting heart rate", TrendMetric.RESTING_HR)
-                if (week.of(TrendMetric.BREATHING).any { it != null }) line("Respiratory rate", TrendMetric.BREATHING, 1)
-                TrendCard("Sleep performance", "trend/SLEEP_SCORE") { WeekBars(week.days, 100.0, week.of(TrendMetric.SLEEP_SCORE), ::percent) }
-            }
+            Column(verticalArrangement = Arrangement.spacedBy(16.dp)) { for (c in recoveryCharts(week)) TrendCard(c.title, "trend/${c.metric.name}", c.content) }
         }
         if (r.label == null) More(r)
+    }
+}
+
+/** A week of one number. [short]: its name where there is little room. */
+internal class WeekChart(val title: String, val short: String, val metric: TrendMetric, val content: @Composable ColumnScope.() -> Unit)
+
+internal fun recoveryCharts(week: Week): List<WeekChart> {
+    fun line(title: String, short: String, m: TrendMetric, digits: Int = 0) = WeekChart(title, short, m) { WeekLines(week.days, listOf(week.of(m) to SleepTint.line.now), above = true) { decimal(it, digits) } }
+    return listOfNotNull(
+        WeekChart("Recovery", "Recovery", TrendMetric.RECOVERY) {
+            WeekBars(week.days, 100.0, week.of(TrendMetric.RECOVERY), ::percent) { i, v -> (if (i == 6 || v >= 67) Palette.recovery(v.toInt()) else SleepTint.neutralBar).now }
+        },
+        line("Heart rate variability", "HRV", TrendMetric.HRV), line("Resting heart rate", "Resting HR", TrendMetric.RESTING_HR),
+        line("Respiratory rate", "Respiratory rate", TrendMetric.BREATHING, 1).takeIf { week.of(TrendMetric.BREATHING).any { it != null } },
+        WeekChart("Sleep performance", "Sleep", TrendMetric.SLEEP_SCORE) { WeekBars(week.days, 100.0, week.of(TrendMetric.SLEEP_SCORE), ::percent) },
+    )
+}
+
+/** What you did yesterday that may have moved today's numbers. */
+@Composable
+internal fun RecoveryReading.chips() = listOfNotNull(yesterdayStrain?.takeIf { it >= 10 }?.let { tr("%@+ strain", if (it >= 14) "14" else "10") }) + habits.map { tr(it) }
+
+@Composable
+internal fun RecoveryRing(score: Int?) = Box(Modifier.fillMaxWidth().padding(top = 8.dp), Alignment.Center) {
+    val go = LocalGo.current
+    val about = tr("Recovery") + ", " + (score?.let { "$it%" } ?: tr("No score yet"))
+    Box(Modifier.tap(tr("Trend view")) { go("trend/RECOVERY/month") }.semantics { contentDescription = about }) {
+        Dial(score?.let { it / 100.0 }, score?.let(Palette::recovery) ?: Palette.track, 244.dp, 16.dp) { RingWords(score?.toString(), "%", "Recovery") }
     }
 }
 
@@ -93,9 +109,9 @@ internal fun RingWords(value: String?, unit: String?, name: String) = Column(hor
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun Behaviour(chips: List<String>) {
+internal fun Behaviour(chips: List<String>, modifier: Modifier = Modifier) {
     val go = LocalGo.current
-    BigCard(Modifier.padding(top = 24.dp).tap(tr("Behavior insights")) { go("journal") }) {
+    BigCard(modifier.tap(tr("Behavior insights")) { go("journal") }) {
         Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(10.dp), Alignment.CenterVertically) {
             Glyph(Icon.BULB, 20.dp, Palette.text2, 1.4.dp); Caps(tr("Behavior insights"), 12.0, modifier = Modifier.weight(1f)); Glyph(Icon.FORWARD, 14.dp, Palette.text2, 1.8.dp)
         }
@@ -112,9 +128,18 @@ private fun Behaviour(chips: List<String>) {
 private fun More(r: RecoveryReading) = Column(Modifier.padding(top = 34.dp), Arrangement.spacedBy(16.dp)) {
     val go = LocalGo.current
     Title("More from Wateen", Modifier.padding(horizontal = 4.dp))
-    val b = r.baseline
-    CalibrationStrip(3, minOf(b?.hrvNights ?: 0, b?.rhrNights ?: 0), "Wear the band to sleep for %lld more nights to fully calibrate your recovery.")
-    Column(Modifier.fillMaxWidth().card(16.dp).padding(16.dp), Arrangement.spacedBy(14.dp)) {
+    RecoveryCalibration(r.baseline)
+    Moved(r, 16.dp)
+    UsualTiles(r.baseline)
+    GuideLink(go)
+}
+
+@Composable
+internal fun RecoveryCalibration(b: Baseline?) = CalibrationStrip(3, minOf(b?.hrvNights ?: 0, b?.rhrNights ?: 0), "Wear the band to sleep for %lld more nights to fully calibrate your recovery.")
+
+@Composable
+internal fun Moved(r: RecoveryReading, corner: androidx.compose.ui.unit.Dp) {
+    Column(Modifier.fillMaxWidth().card(corner).padding(16.dp), Arrangement.spacedBy(14.dp)) {
         Caps(tr("What moved it"), 12.0)
         val s = r.recovery
         if (s != null) {
@@ -131,17 +156,19 @@ private fun More(r: RecoveryReading) = Column(Modifier.padding(top = 34.dp), Arr
         } else PendingNote(if (r.nightsLeft > 0) tr("Learning your baseline: %lld more nights before your first score.", r.nightsLeft)
             else tr("Your recovery score needs a few nights with the band to learn your baseline HRV and resting heart rate."))
     }
-    Tiles(b?.lnRMSSD?.let { tr("%lld–%lld ms", exp(it.mean - it.sd).roundedInt(), exp(it.mean + it.sd).roundedInt()) } to "HRV range",
-        b?.restingHR?.let { tr("%lld–%lld bpm", (it.mean - it.sd).roundedInt(), (it.mean + it.sd).roundedInt()) } to "Resting HR range", "${b?.nights ?: 0}" to "Nights used")
-    GuideLink(go)
 }
+
+/** Your usual ranges, and how many nights they come from. */
+@Composable
+internal fun UsualTiles(b: Baseline?) = Tiles(b?.lnRMSSD?.let { tr("%lld–%lld ms", exp(it.mean - it.sd).roundedInt(), exp(it.mean + it.sd).roundedInt()) } to "HRV range",
+        b?.restingHR?.let { tr("%lld–%lld bpm", (it.mean - it.sd).roundedInt(), (it.mean + it.sd).roundedInt()) } to "Resting HR range", "${b?.nights ?: 0}" to "Nights used")
 
 @Composable
 internal fun GuideLink(go: (String) -> Unit) = LinkRow("Strain and recovery", "How the two work together, and your training zones", Icon.SYNC, Palette.activity) { go("guide/together") }
 
 /** One part of Recovery as a bar pushing left (lower) or right (higher). */
 @Composable
-private fun DriverRow(d: RecoveryScore.Driver) {
+internal fun DriverRow(d: RecoveryScore.Driver) {
     val high = d.z >= 0.5; val low = d.z <= -0.5
     val (name, detail) = when (d.kind) {
         RecoveryScore.Kind.HRV -> "HRV" to if (high) "Higher than usual" else if (low) "Lower than usual" else "About usual"

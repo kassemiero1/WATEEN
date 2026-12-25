@@ -54,7 +54,7 @@ struct AppSettingsView: View {
     var body: some View {
         ScrollView {
             VStack(spacing: 12) {
-                WToggleRow(title: "New design", isOn: $newDesign, note: "Home and Lab for now. Turn it off to go back to the earlier look. Your data stays the same.")
+                WToggleRow(title: "New design", isOn: $newDesign, note: "Home, Recovery, Sleep and Lab for now. Turn it off to go back to the earlier look. Your data stays the same.")
                     .tint(Palette.recoveryHigh).padding(.bottom, 14)
                 SettingsRow(title: "Activity settings", detail: "Heart rate zones", symbol: "figure.run") { HeartZonesView() }
                 SettingsRow(title: "AI settings", detail: aiConnected ? AIStore.provider.title : "Not connected", symbol: "sparkles") { AISettingsView() }

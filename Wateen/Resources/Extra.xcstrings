@@ -2562,12 +2562,12 @@
         }
       }
     },
-    "Home and Lab for now. Turn it off to go back to the earlier look. Your data stays the same.": {
+    "Home, Recovery, Sleep and Lab for now. Turn it off to go back to the earlier look. Your data stays the same.": {
       "localizations": {
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "في الصفحة الرئيسية والمختبر حاليًا. أوقفه للعودة إلى الشكل السابق. تبقى بياناتك كما هي."
+            "value": "في الرئيسية والتعافي والنوم والمختبر حاليًا. أوقفه للعودة إلى الشكل السابق. تبقى بياناتك كما هي."
           }
         }
       }
@@ -2888,6 +2888,126 @@
           "stringUnit": {
             "state": "translated",
             "value": "كانت القيمة %@ في كل الأيام التي قِيست في هذه الفترة."
+          }
+        }
+      }
+    },
+    "Sleep with the band on to see your night.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "نم والسوار على يدك لترى ليلتك."
+          }
+        }
+      }
+    },
+    "This night isn't scored.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لا توجد نتيجة لهذه الليلة."
+          }
+        }
+      }
+    },
+    "You slept well.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "نمت جيدًا."
+          }
+        }
+      }
+    },
+    "A decent night.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ليلة لا بأس بها."
+          }
+        }
+      }
+    },
+    "Not your best night.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لم تكن أفضل لياليك."
+          }
+        }
+      }
+    },
+    "You slept %@ and needed %@.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "نمت %@، وكنت تحتاج إلى %@."
+          }
+        }
+      }
+    },
+    "Your HRV helped most.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أكثر ما ساعد هو تقلّب نبضك."
+          }
+        }
+      }
+    },
+    "Your resting heart rate helped most.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أكثر ما ساعد هو نبض راحتك."
+          }
+        }
+      }
+    },
+    "Your sleep helped most.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أكثر ما ساعد هو نومك."
+          }
+        }
+      }
+    },
+    "Your HRV held it back most.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أكثر ما خفضه هو تقلّب نبضك."
+          }
+        }
+      }
+    },
+    "Your resting heart rate held it back most.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أكثر ما خفضه هو نبض راحتك."
+          }
+        }
+      }
+    },
+    "Short sleep held it back most.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أكثر ما خفضه هو قلة نومك."
           }
         }
       }

@@ -206,7 +206,7 @@ private fun Tile(d: DashItem, week: List<WeekPoint>, modifier: Modifier) =
 
 /** Days with no value are left out, in their own place. */
 @Composable
-private fun Spark(week: List<WeekPoint>, color: Color) = LeftToRight {
+internal fun Spark(week: List<WeekPoint>, color: Color) = LeftToRight {
     Canvas(Modifier.padding(top = 10.dp).fillMaxWidth().height(30.dp)) {
         val lo = week.minOf { it.value }; val hi = week.maxOf { it.value }; val side = 5.dp.toPx()
         val at = week.map { Offset(side + (size.width - 2 * side) * (6 - it.back) / 6, if (hi > lo) size.height - side - (size.height - 2 * side) * ((it.value - lo) / (hi - lo)).toFloat() else size.height / 2) }
