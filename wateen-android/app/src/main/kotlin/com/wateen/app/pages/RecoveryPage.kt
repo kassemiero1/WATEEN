@@ -37,12 +37,14 @@ data class RecoveryReading(
 
 /** One of the four rows under a page's ring. */
 @Composable
-internal fun RingRow(title: String, icon: Icon, height: Int, size: Double, value: Double?, usual: Double?, scale: Double, higherIsBetter: Boolean = true, step: Double = 0.5, format: (Double) -> String) =
-    Row(Modifier.fillMaxWidth().height(height.dp).semantics(mergeDescendants = true) {}, Arrangement.spacedBy(12.dp), Alignment.CenterVertically) {
+internal fun RingRow(title: String, icon: Icon, /** The trend it opens, on the month as in WHOOP. */ place: String, height: Int, size: Double, value: Double?, usual: Double?, scale: Double, higherIsBetter: Boolean = true, step: Double = 0.5, format: (Double) -> String) {
+    val go = LocalGo.current
+    Row(Modifier.fillMaxWidth().tap(tr("Trend view")) { go("$place/month") }.height(height.dp).semantics(mergeDescendants = true) {}, Arrangement.spacedBy(12.dp), Alignment.CenterVertically) {
         Box(Modifier.width(24.dp), Alignment.Center) { Glyph(icon, 19.dp, Palette.text2, 1.4.dp) }
         Caps(tr(title), size, modifier = Modifier.weight(1f), lines = 1, shrinkTo = 0.7)
         if (value != null) Versus(value, usual, higherIsBetter, step, scale, format) else W("—", 24.0, FontWeight.Bold, Palette.text3, lines = 1)
     }
+}
 
 @Composable
 fun RecoveryPage(r: RecoveryReading) {
@@ -52,16 +54,16 @@ fun RecoveryPage(r: RecoveryReading) {
     InnerPage(title, trailing = { RingButton(Icon.INFO, tr("About recovery")) { go("guide/recovery") } }) {
         Box(Modifier.fillMaxWidth().padding(top = 8.dp), Alignment.Center) {
             val about = tr("Recovery") + ", " + (r.score?.let { "$it%" } ?: tr("No score yet"))
-            Box(Modifier.clearAndSetSemantics { contentDescription = about }) {
+            Box(Modifier.tap(tr("Trend view")) { go("trend/RECOVERY/month") }.semantics { contentDescription = about }) {
                 Dial(r.score?.let { it / 100.0 }, r.score?.let(Palette::recovery) ?: Palette.track, 244.dp, 16.dp) { RingWords(r.score?.toString(), "%", "Recovery") }
             }
         }
         Spacer(Modifier.height(30.dp))
         RingCard {
-            RingRow("Heart rate variability", Icon.PULSE, 66, 10.3, r.night?.rmssd, week.usual[TrendMetric.HRV], 0.7) { decimal(it, 0) }; Rule()
-            RingRow("Resting heart rate", Icon.HEART_LINE, 66, 10.3, r.night?.restingHR, week.usual[TrendMetric.RESTING_HR], 0.7, false) { decimal(it, 0) }; Rule()
-            RingRow("Respiratory rate", Icon.LUNGS, 66, 10.3, r.night?.respiratoryRate, week.usual[TrendMetric.BREATHING], 0.7, false, 0.05) { decimal(it, 1) }; Rule()
-            RingRow("Sleep performance", Icon.MOON_LINE, 66, 10.3, r.sleep?.toDouble(), week.usual[TrendMetric.SLEEP_SCORE], 0.7, format = ::percent)
+            RingRow("Heart rate variability", Icon.PULSE, "trend/HRV", 66, 10.3, r.night?.rmssd, week.usual[TrendMetric.HRV], 0.7) { decimal(it, 0) }; Rule()
+            RingRow("Resting heart rate", Icon.HEART_LINE, "trend/RESTING_HR", 66, 10.3, r.night?.restingHR, week.usual[TrendMetric.RESTING_HR], 0.7, false) { decimal(it, 0) }; Rule()
+            RingRow("Respiratory rate", Icon.LUNGS, "trend/BREATHING", 66, 10.3, r.night?.respiratoryRate, week.usual[TrendMetric.BREATHING], 0.7, false, 0.05) { decimal(it, 1) }; Rule()
+            RingRow("Sleep performance", Icon.MOON_LINE, "trend/SLEEP_SCORE", 66, 10.3, r.sleep?.toDouble(), week.usual[TrendMetric.SLEEP_SCORE], 0.7, format = ::percent)
             VersusLegend(title)
         }
         val chips = listOfNotNull(r.yesterdayStrain?.takeIf { it >= 10 }?.let { tr("%@+ strain", if (it >= 14) "14" else "10") }) + r.habits.map { tr(it) }

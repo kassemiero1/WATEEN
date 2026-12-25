@@ -137,7 +137,8 @@ class CoachDesk(folder: File, key: () -> SecretKey, log: (String) -> Unit, priva
     fun openingKey(o: CoachOpening, page: CoachPage, past: PastDay?, today: Moment): String = when (o) {
         CoachOpening.PAGE -> "coach.opening.v3.${page.key}.${Cal().startOfDay(Moment.now()).t.toLong()}" + (past?.let { ".day${it.span.label.t.toLong()}" } ?: "")
         CoachOpening.OUTLOOK -> "outlook.v2.today.${today.t.toLong()}"
-        CoachOpening.REVIEW -> "outlook.v2.review.${(past?.span?.label ?: today).t.toLong()}"
+        // Tonight's look back is kept apart from the full day's, opened later from the day pager.
+        CoachOpening.REVIEW -> past?.let { "outlook.v2.review.${it.span.label.t.toLong()}" } ?: "outlook.v2.review.tonight.${today.t.toLong()}"
     }
 
     /** Starts writing unless it is already written or on its way. */

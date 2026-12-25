@@ -48,15 +48,23 @@ class NewHomeTest {
     @Test fun everyPartOpensItsPage() {
         val went = mutableListOf<String>()
         rule.setContent { WateenTheme(words, true, still = true) { CompositionLocalProvider(LocalGo provides { went += it }) { HomeScreen(s) } } }
-        rule.onNodeWithText("8:20 AM · 32m").assertExists(); rule.onNodeWithText("Alarm at 7:00 AM").assertExists()
-        for (name in listOf("RECOVERY", "DAILY OUTLOOK", "Walk", "Bedtime", "How was yesterday?", "HRV")) { rule.onNodeWithText(name).performClick(); rule.waitForIdle() }
+        rule.onNodeWithText("8:20 AM · 32m").assertExists(); rule.onNodeWithText("ALARM ON").assertExists()
+        for (name in listOf("RECOVERY", "DAILY OUTLOOK", "Walk", "EDIT ALARM", "How was yesterday?", "HRV")) { rule.onNodeWithText(name).performClick(); rule.waitForIdle() }
         assertEquals(listOf("recovery", "outlook", "activity/1", "alarm", "journal/morning", "trend/HRV"), went)
+    }
+
+    @Test fun atNightHomeLooksBackAndBedIsNow() {
+        val cal = com.wateen.shared.time.Cal(); val day = cal.startOfDay(Moment(1_798_000_000.0))
+        assertEquals(listOf(true, true, false, false, true), listOf(0.0, 4.9, 5.0, 19.9, 20.0).map { NightHome.isNight(day + it * 3600, cal) })
+        rule.setContent { WateenTheme(words, true, still = true) { HomeScreen(s.copy(night = true, tonight = Tonight("2:17", "11:20", null, "11:20 AM", bedNow = true))) } }
+        rule.onNodeWithText("DAY IN REVIEW").assertExists(); rule.onNodeWithText("Now").assertExists()
+        rule.onNodeWithText("DAILY OUTLOOK").assertDoesNotExist(); rule.onNodeWithText("2:17").assertDoesNotExist()
     }
 
     @Test fun anAnsweredJournalLeadsToItsInsights() {
         val went = mutableListOf<String>()
         rule.setContent { WateenTheme(words, true, still = true) { CompositionLocalProvider(LocalGo provides { went += it }) { HomeScreen(s.copy(yesterdayLogged = true)) } } }
-        rule.onNodeWithText("BEHAVIOR INSIGHTS").performClick(); rule.onNodeWithText("Yesterday is logged").performClick(); rule.waitForIdle()
+        rule.onNodeWithText("INSIGHTS").performClick(); rule.onNodeWithText("Yesterday is logged").performClick(); rule.waitForIdle()
         assertEquals(listOf("impacts", "journal"), went)
     }
 

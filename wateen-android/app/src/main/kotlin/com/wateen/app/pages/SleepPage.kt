@@ -55,7 +55,7 @@ fun SleepPage(r: SleepReading, share: (() -> Unit)? = null) {
         RingButton(Icon.INFO, tr("About sleep")) { go("guide/sleep") }
     }) {
         val night = r.night
-        Box(Modifier.fillMaxWidth().padding(top = 8.dp), Alignment.Center) { SleepRing(r.score?.score?.coerceIn(0, 100)) }
+        Box(Modifier.fillMaxWidth().padding(top = 8.dp), Alignment.Center) { Box(Modifier.tap(tr("Trend view")) { go("trend/SLEEP_SCORE/month") }) { SleepRing(r.score?.score?.coerceIn(0, 100)) } }
         Spacer(Modifier.height(30.dp))
         Contributors(r)
         Column(Modifier.padding(top = 34.dp).padding(horizontal = 8.dp), Arrangement.spacedBy(2.dp)) {
@@ -101,16 +101,17 @@ private fun SleepRing(score: Int?) {
 @Composable
 private fun Contributors(r: SleepReading) = RingCard {
     val stress = r.night?.let { StressShares.of(r.detail.stress, it.inBed, it.outOfBed)?.highPercent }
-    @Composable fun row(title: String, icon: Icon, value: Double?, level: Level?) = Row(Modifier.fillMaxWidth().height(66.dp).semantics(mergeDescendants = true) {}, verticalAlignment = Alignment.CenterVertically) {
+    val go = LocalGo.current
+    @Composable fun row(title: String, m: TrendMetric, icon: Icon, value: Double?, level: Level?) = Row(Modifier.fillMaxWidth().tap(tr("Trend view")) { go("trend/${m.name}/month") }.height(66.dp).semantics(mergeDescendants = true) {}, verticalAlignment = Alignment.CenterVertically) {
         Box(Modifier.width(24.dp), Alignment.Center) { Glyph(icon, 19.dp, Palette.text2, 1.4.dp) }
         Caps(tr(title), 10.3, modifier = Modifier.padding(horizontal = 10.dp).weight(1f), lines = 1, shrinkTo = 0.75)
         LevelBars(level)
         Box(Modifier.padding(start = 10.dp).widthIn(min = 58.dp), Alignment.CenterEnd) { W(value?.let(::percent) ?: "—", 22.0, FontWeight.Bold, face = Face.NUMBER, lines = 1) }
     }
-    row("Hours vs. needed", Icon.MOON_SLEEP, r.score?.hours, r.score?.let { Level.of(it.hours, 85.0, 70.0) }); Rule()
-    row("Sleep consistency", Icon.MOON_CIRCLE, r.score?.regularity, r.score?.regularity?.let { Level.of(it, 80.0, 70.0) }); Rule()
-    row("Sleep efficiency", Icon.BED, r.score?.efficiency, r.score?.let { Level.of(it.efficiency, 85.0, 70.0) }); Rule()
-    row("High sleep stress", Icon.GAUGE, stress, stress?.let(Level::stress))
+    row("Hours vs. needed", TrendMetric.HOURS_NEEDED, Icon.MOON_SLEEP, r.score?.hours, r.score?.let { Level.of(it.hours, 85.0, 70.0) }); Rule()
+    row("Sleep consistency", TrendMetric.CONSISTENCY, Icon.MOON_CIRCLE, r.score?.regularity, r.score?.regularity?.let { Level.of(it, 80.0, 70.0) }); Rule()
+    row("Sleep efficiency", TrendMetric.EFFICIENCY, Icon.BED, r.score?.efficiency, r.score?.let { Level.of(it.efficiency, 85.0, 70.0) }); Rule()
+    row("High sleep stress", TrendMetric.SLEEP_STRESS, Icon.GAUGE, stress, stress?.let(Level::stress))
     Row(Modifier.padding(top = 8.dp).fillMaxWidth().height(32.dp).background(SleepTint.inset.now, RoundedCornerShape(10.dp)).padding(horizontal = 12.dp), Arrangement.spacedBy(18.dp), Alignment.CenterVertically) {
         for (l in Level.entries) Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.size(12.dp, 4.dp).background(l.tone.now, CircleShape)); W(tr(l.word), 13.0, color = Palette.text2, lines = 1)
@@ -429,16 +430,16 @@ private fun Weekly(week: List<SleepWeekDay>) = Column(verticalArrangement = Arra
         Keys(18.dp) { KeyMark(sleep, "Hours of sleep", true); KeyMark(need, "Sleep needed", true) }
         WeekLines(days, listOf(nights { it.asleepMinutes } to sleep, week.map { d -> d.need?.let { it * 60 } } to need)) { clock(it) }
     }
-    TrendCard("Hours vs. needed (%)", null) { WeekBars(days, 100.0, week.map { it.hoursPercent }, ::percent) }
-    TrendCard("Restorative sleep (hours)", null) {
+    TrendCard("Hours vs. needed (%)", "trend/HOURS_NEEDED") { WeekBars(days, 100.0, week.map { it.hoursPercent }, ::percent) }
+    TrendCard("Restorative sleep (hours)", "trend/RESTORATIVE") {
         Keys(18.dp) { KeyMark(StageTint.deep, "Deep sleep"); KeyMark(StageTint.rem, "REM sleep") }
         WeekStacks(days, week.map { d -> d.night?.let { listOf(it.of(SleepStage.REM) to StageTint.rem, it.of(SleepStage.DEEP) to StageTint.deep) } }) { s -> clock(s.sumOf { it.first }) }
     }
-    TrendCard("Sleep consistency", null) { WeekBars(days, 100.0, week.map { it.consistency }, ::percent) }
-    TrendCard("Time in bed", null) { WeekFloat(days, week.map { d -> d.night?.let { it.inBed to it.outOfBed } }) }
+    TrendCard("Sleep consistency", "trend/CONSISTENCY") { WeekBars(days, 100.0, week.map { it.consistency }, ::percent) }
+    TrendCard("Time in bed", "trend/TIME_IN_BED") { WeekFloat(days, week.map { d -> d.night?.let { it.inBed to it.outOfBed } }) }
     TrendCard("Sleep efficiency", "trend/EFFICIENCY") { WeekLines(days, listOf(nights { it.efficiency * 100 } to sleep), format = ::percent) }
-    TrendCard("Sleep debt", null) { WeekBars(days, null, week.map { d -> d.debt?.let { it * 60 } }, { clock(it) }) }
-    TrendCard("Sleep stress", null) {
+    TrendCard("Sleep debt", "trend/SLEEP_DEBT") { WeekBars(days, null, week.map { d -> d.debt?.let { it * 60 } }, { clock(it) }) }
+    TrendCard("Sleep stress", "trend/SLEEP_STRESS") {
         val high = SleepTint.poor.now; val medium = SleepTint.optimal.now; val low = SleepTint.stressLow.now
         Keys { KeyMark(high, "High"); KeyMark(medium, "Medium"); KeyMark(low, "Low") }
         Spacer(Modifier.height(14.dp))

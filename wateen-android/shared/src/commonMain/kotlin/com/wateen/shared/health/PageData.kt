@@ -79,10 +79,10 @@ data class Week(val days: List<Moment>, val values: Map<TrendMetric, List<Double
     fun of(m: TrendMetric): List<Double?> = values[m] ?: List(7) { null }
 
     companion object {
-        fun load(metrics: List<TrendMetric>, store: DayStore, need: Double, now: Moment, cal: Cal): Week {
+        fun load(metrics: List<TrendMetric>, store: DayStore, need: Double, now: Moment, cal: Cal, naps: NapFinder? = null): Week {
             val today = cal.startOfDay(now)
             val days = (6 downTo 0).map { cal.startOfDay(today, -it) }
-            val series = metrics.associateWith { Trends.series(it, store, need, 31, now, cal) }
+            val series = metrics.associateWith { Trends.series(it, store, need, 31, now, cal, naps) }
             return Week(days, series.mapValues { (_, p) -> days.map { d -> p.firstOrNull { it.day == d && it.day <= today }?.value } },
                 series.mapValues { (_, p) -> Stats.mean(p.filter { it.day < today }.map { it.value }) })
         }

@@ -379,7 +379,7 @@ extension TrendMetric {
         case .hoursNeeded: "moon.zzz"
         case .sleepConsistency: "moon.circle"
         case .timeInBed: "bed.double"
-        case .restorative: "sparkles"
+        case .restorative: "moon.stars"
         case .sleepStress: "gauge.with.needle"
         }
     }

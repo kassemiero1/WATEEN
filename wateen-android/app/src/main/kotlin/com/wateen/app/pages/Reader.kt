@@ -23,7 +23,8 @@ class Reader(private val store: BandStore, private val insights: Insights, priva
     /** Finished days' zones and workouts; [forget] when the band has sent more. */
     private val days = ConcurrentHashMap<List<Any?>, StrainDay>()
     private val stressDays = ConcurrentHashMap<List<Any?>, StressSpan>()
-    fun forget() { days.clear(); stressDays.clear(); lastPast = null }
+    private val nightStress = ConcurrentHashMap<List<Any?>, Double>()
+    fun forget() { days.clear(); stressDays.clear(); nightStress.clear(); lastPast = null }
 
     private fun noon(label: Moment) = label + 12 * 3600.0
     private val need get() = choices.sleepNeed
@@ -53,7 +54,11 @@ class Reader(private val store: BandStore, private val insights: Insights, priva
         else RecoveryReading(null, t.night, t.recovery?.score, t.sleepPercent, week, yesterdayStrain = t.days.firstOrNull { cal.sameDay(it.day, cal.startOfDay(t.day.label, -1)) }?.strain, habits = moved(t.day.label), recovery = t.recovery, baseline = t.baseline, nightsLeft = t.nightsLeft)
     }
     suspend fun recoveryWhole(t: Today, label: Moment?, now: Moment) = withContext(Dispatchers.Default) {
-        recovery(t, label, label?.let { past(it) }, Week.load(RecoveryReading.metrics, store, need, label?.let(::noon) ?: now, Cal()))
+        recovery(t, label, label?.let { past(it) }, Week.load(RecoveryReading.metrics, store, need, label?.let(::noon) ?: now, Cal(), naps)).let { r ->
+            // Last night as its ring shows it.
+            val at = t.night?.let { n -> r.week.days.indexOf(Cal().startOfDay(n.outOfBed)) } ?: -1; val p = t.sleepPercent
+            if (label != null || at < 0 || p == null) r else r.copy(week = r.week.copy(values = r.week.values + (TrendMetric.SLEEP_SCORE to r.week.of(TrendMetric.SLEEP_SCORE).toMutableList().also { it[at] = p.toDouble() })))
+        }
     }
 
     fun strain(t: Today, label: Moment?, past: PastDay?, now: Moment, week: Week = emptyWeek, history: List<StrainDay> = emptyList()): StrainReading {
@@ -114,7 +119,14 @@ class Reader(private val store: BandStore, private val insights: Insights, priva
         override val now = Moment.now(); override val baseline = t.baseline; override val zones = t.zones
         override suspend fun series(m: TrendMetric, days: Int, end: Moment) = withContext(Dispatchers.Default) {
             val cal = Cal()
-            if (m == TrendMetric.VO2) store.vo2Days().filter { it.day >= cal.startOfDay(end, -(days - 1)) && it.day <= end } else Trends.series(m, store, need, days, end, cal)
+            if (m == TrendMetric.VO2) store.vo2Days().filter { it.day >= cal.startOfDay(end, -(days - 1)) && it.day <= end } else Trends.series(m, store, need, days, end, cal, naps) { n, last ->
+                val usual = t.baseline.lnRMSSD?.mean; val rest = t.baseline.restingHR?.mean
+                if (usual == null) null else listOf(n.inBed, n.outOfBed, usual, rest, last, store.stamp(n.inBed, n.outOfBed)).let { k -> nightStress[k] ?: NightStress.highPercent(store, n, rest, usual, last)?.also { nightStress[k] = it } }
+            }.let { found ->
+                // Last night exactly as the Sleep page's ring and rows show it.
+                val at = t.night?.let { cal.startOfDay(it.outOfBed) }; val shown = when (m) { TrendMetric.SLEEP_SCORE -> t.sleepPercent?.toDouble(); TrendMetric.HOURS_NEEDED -> t.sleep?.hours; else -> null }
+                if (at == null || shown == null || at < cal.startOfDay(end, -(days - 1)) || at > end) found else (found.filter { it.day != at } + TrendPoint(at, shown)).sortedBy { it.day.t }
+            }
         }
         override suspend fun strainDays(count: Int, after: Moment) = withContext(Dispatchers.Default) {
             val cal = Cal()

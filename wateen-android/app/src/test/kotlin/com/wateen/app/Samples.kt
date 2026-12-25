@@ -65,7 +65,7 @@ object Samples {
     val recovery = RecoveryScore.of(nights.last(), baseline, 8.47, nights.dropLast(1).takeLast(4), cal = cal)
     val trends = object : com.wateen.app.pages.TrendSource {
         override val now = evening; override val baseline = Samples.baseline; override val zones = Samples.zones
-        override suspend fun series(m: TrendMetric, days: Int, end: Moment) = Trends.series(m, store, 8.0, days, end, cal)
+        override suspend fun series(m: TrendMetric, days: Int, end: Moment) = Trends.series(m, store, 8.0, days, end, cal, NapFinder(store)) { n, _ -> n.asleepMinutes % 9 }
         override suspend fun strainDays(count: Int, after: Moment) = (history + StrainDay(day, score.zoneMinutes, workouts)).filter { it.day < after }.takeLast(count)
     }
     /** One activity's heart rate, by the second kept every 30. */

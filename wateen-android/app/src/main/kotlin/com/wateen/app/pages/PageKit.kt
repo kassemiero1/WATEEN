@@ -283,10 +283,7 @@ fun RingCard(content: @Composable ColumnScope.() -> Unit) {
 /** The wordmark in a big ring. */
 @Composable
 fun RingMark() = LeftToRight {
-    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-        WateenMark(15.dp)
-        WateenName(15.0, Palette.text2)
-    }
+    WateenName(16.0, Palette.text2)
 }
 
 /** "▲▼ Today vs. last 30 days" at the foot of a ring's card. */

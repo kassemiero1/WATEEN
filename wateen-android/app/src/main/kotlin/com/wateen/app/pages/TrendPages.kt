@@ -28,6 +28,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.wateen.app.design.*
 import com.wateen.app.home.PendingNote
+import com.wateen.app.home.Turning
 import com.wateen.shared.health.*
 import com.wateen.shared.time.Cal
 import com.wateen.shared.time.Moment
@@ -54,28 +55,34 @@ val LocalTrends = staticCompositionLocalOf<TrendSource> { error("no trends") }
 
 private val TrendMetric.icon get() = when (this) {
     TrendMetric.RECOVERY -> Icon.MEDITATE; TrendMetric.HRV -> Icon.PULSE; TrendMetric.RESTING_HR -> Icon.HEART_LINE; TrendMetric.SLEEP_HOURS -> Icon.BED; TrendMetric.SLEEP_SCORE -> Icon.MOON_LINE; TrendMetric.EFFICIENCY -> Icon.PERCENT
-    TrendMetric.STRAIN -> Icon.FLAME_LINE; TrendMetric.STEPS -> Icon.WALK; TrendMetric.CALORIES -> Icon.HEART_CARD; TrendMetric.BREATHING, TrendMetric.VO2 -> Icon.LUNGS; TrendMetric.SKIN_TEMP -> Icon.THERMOMETER; TrendMetric.SLEEP_DEBT -> Icon.MOON_SLEEP
+    TrendMetric.STRAIN -> Icon.FLAME_LINE; TrendMetric.STEPS -> Icon.WALK; TrendMetric.CALORIES -> Icon.HEART_CARD; TrendMetric.BREATHING, TrendMetric.VO2 -> Icon.LUNGS; TrendMetric.SKIN_TEMP -> Icon.THERMOMETER; TrendMetric.SLEEP_DEBT, TrendMetric.HOURS_NEEDED -> Icon.MOON_SLEEP
+    TrendMetric.CONSISTENCY -> Icon.MOON_CIRCLE; TrendMetric.TIME_IN_BED -> Icon.BED; TrendMetric.RESTORATIVE -> Icon.MOON_STARS; TrendMetric.SLEEP_STRESS -> Icon.GAUGE
 }
 private val groups = listOf("Strain" to listOf(TrendMetric.STRAIN, TrendMetric.STEPS, TrendMetric.CALORIES, TrendMetric.VO2),
     "Recovery" to listOf(TrendMetric.RECOVERY, TrendMetric.HRV, TrendMetric.RESTING_HR, TrendMetric.BREATHING, TrendMetric.SKIN_TEMP),
-    "Sleep" to listOf(TrendMetric.SLEEP_HOURS, TrendMetric.SLEEP_SCORE, TrendMetric.EFFICIENCY, TrendMetric.SLEEP_DEBT))
-private val scores = setOf(TrendMetric.RECOVERY, TrendMetric.SLEEP_SCORE, TrendMetric.EFFICIENCY)
-private val barred = setOf(TrendMetric.RECOVERY, TrendMetric.SLEEP_SCORE, TrendMetric.SLEEP_HOURS, TrendMetric.STRAIN, TrendMetric.STEPS, TrendMetric.CALORIES, TrendMetric.SLEEP_DEBT)
+    "Sleep" to listOf(TrendMetric.SLEEP_HOURS, TrendMetric.SLEEP_SCORE, TrendMetric.EFFICIENCY, TrendMetric.SLEEP_DEBT, TrendMetric.HOURS_NEEDED, TrendMetric.CONSISTENCY, TrendMetric.TIME_IN_BED, TrendMetric.RESTORATIVE, TrendMetric.SLEEP_STRESS))
+private val scores = setOf(TrendMetric.RECOVERY, TrendMetric.SLEEP_SCORE, TrendMetric.EFFICIENCY, TrendMetric.HOURS_NEEDED, TrendMetric.CONSISTENCY, TrendMetric.SLEEP_STRESS)
+private val sleeps = setOf(TrendMetric.SLEEP_SCORE, TrendMetric.SLEEP_HOURS, TrendMetric.SLEEP_DEBT, TrendMetric.HOURS_NEEDED, TrendMetric.CONSISTENCY, TrendMetric.TIME_IN_BED, TrendMetric.RESTORATIVE, TrendMetric.SLEEP_STRESS)
+private val hours = setOf(TrendMetric.SLEEP_HOURS, TrendMetric.SLEEP_DEBT, TrendMetric.TIME_IN_BED, TrendMetric.RESTORATIVE)
+private val barred = sleeps + setOf(TrendMetric.RECOVERY, TrendMetric.STRAIN, TrendMetric.STEPS, TrendMetric.CALORIES)
 private val unfinished = setOf(TrendMetric.STRAIN, TrendMetric.STEPS, TrendMetric.CALORIES)
 /** The explainer behind a metric. */
 val TrendMetric.explainer get() = when (this) {
-    TrendMetric.RECOVERY -> "recovery"; TrendMetric.HRV -> "hrv"; TrendMetric.RESTING_HR -> "restingHR"; TrendMetric.SLEEP_HOURS, TrendMetric.EFFICIENCY -> "sleep"; TrendMetric.SLEEP_SCORE -> "sleepScore"; TrendMetric.STRAIN -> "strain"
-    TrendMetric.STEPS -> "steps"; TrendMetric.CALORIES -> "calories"; TrendMetric.BREATHING -> "respiratoryRate"; TrendMetric.SKIN_TEMP -> "skinTemp"; TrendMetric.SLEEP_DEBT -> "sleepNeed"; TrendMetric.VO2 -> "vo2max"
+    TrendMetric.RECOVERY -> "recovery"; TrendMetric.HRV -> "hrv"; TrendMetric.RESTING_HR -> "restingHR"; TrendMetric.SLEEP_HOURS, TrendMetric.EFFICIENCY, TrendMetric.CONSISTENCY, TrendMetric.TIME_IN_BED -> "sleep"; TrendMetric.SLEEP_SCORE -> "sleepScore"; TrendMetric.STRAIN -> "strain"
+    TrendMetric.STEPS -> "steps"; TrendMetric.CALORIES -> "calories"; TrendMetric.BREATHING -> "respiratoryRate"; TrendMetric.SKIN_TEMP -> "skinTemp"; TrendMetric.SLEEP_DEBT, TrendMetric.HOURS_NEEDED -> "sleepNeed"; TrendMetric.VO2 -> "vo2max"
+    TrendMetric.RESTORATIVE -> "sleepStages"; TrendMetric.SLEEP_STRESS -> "stress"
 }
+/** The Sleep page's own words for this, where it has them. */
+private val TrendMetric.about get() = when (this) { TrendMetric.HOURS_NEEDED -> SleepInfo.NEEDED; TrendMetric.CONSISTENCY -> SleepInfo.CONSISTENCY; TrendMetric.EFFICIENCY -> SleepInfo.EFFICIENCY; TrendMetric.SLEEP_STRESS -> SleepInfo.STRESS; else -> null }
 /** With its unit. */
 @Composable
 fun TrendMetric.text(v: Double): String = when (this) {
-    in scores -> percent(v); TrendMetric.HRV -> tr("%lld ms", v.roundedInt()); TrendMetric.RESTING_HR -> bpm(v); TrendMetric.SLEEP_HOURS, TrendMetric.SLEEP_DEBT -> lasting(v * 60); TrendMetric.STRAIN -> decimal(v)
+    in scores -> percent(v); TrendMetric.HRV -> tr("%lld ms", v.roundedInt()); TrendMetric.RESTING_HR -> bpm(v); in hours -> lasting(v * 60); TrendMetric.STRAIN -> decimal(v)
     TrendMetric.STEPS -> grouped(v); TrendMetric.CALORIES -> grouped(v) + " " + tr("kcal"); TrendMetric.BREATHING -> tr("%@ /min", decimal(v)); TrendMetric.SKIN_TEMP -> signed(v) + "°"; else -> tr("%@ ml/kg/min", decimal(v, 0))
 }
 /** Without its unit. */
 private fun TrendMetric.number(v: Double) = when (this) {
-    TrendMetric.BREATHING, TrendMetric.STRAIN -> decimal(v); TrendMetric.SLEEP_HOURS, TrendMetric.SLEEP_DEBT -> clock(v * 60); TrendMetric.STEPS, TrendMetric.CALORIES -> grouped(v); TrendMetric.SKIN_TEMP -> signed(v); else -> decimal(v, 0)
+    TrendMetric.BREATHING, TrendMetric.STRAIN -> decimal(v); in hours -> clock(v * 60); TrendMetric.STEPS, TrendMetric.CALORIES -> grouped(v); TrendMetric.SKIN_TEMP -> signed(v); else -> decimal(v, 0)
 }
 private val TrendMetric.unit get() = when (this) {
     in scores -> "%"; TrendMetric.HRV -> "ms"; TrendMetric.RESTING_HR -> "bpm"; TrendMetric.BREATHING -> "/min"; TrendMetric.CALORIES -> "kcal"; TrendMetric.SKIN_TEMP -> "°"; TrendMetric.VO2 -> "ml/kg/min"; else -> null
@@ -111,16 +118,17 @@ private fun InfoLine(text: String) = Row(Modifier.padding(top = 8.dp).padding(ho
 private class Pick(val day: Moment, val value: Double)
 
 @Composable
-fun TrendPage(first: TrendMetric, listOpen: Boolean = false) {
+fun TrendPage(first: TrendMetric, listOpen: Boolean = false, /** A page's ring and the rows under it open on the month, as in WHOOP. */ byMonth: Boolean = false) {
     val data = LocalTrends.current
     val cal = remember { Cal() }
     var metric by remember { mutableStateOf(first) }
-    var days by remember { mutableIntStateOf(7) }
+    var days by remember { mutableIntStateOf(if (byMonth) 30 else 7) }
     var back by remember { mutableIntStateOf(0) }
     var open by remember { mutableStateOf(listOpen) }
     var picked by remember(metric, days, back) { mutableStateOf<Pick?>(null) }
     val span = Span(days, back, data.now, cal)
-    val points by produceState(emptyList<TrendPoint>(), metric, days, back, data) { value = data.series(metric, days, span.end).filter { it.day <= span.end } }
+    val read by produceState<List<TrendPoint>?>(null, metric, days, back, data) { if (metric.slow) value = null; value = data.series(metric, days, span.end).filter { it.day <= span.end } }
+    val points = read.orEmpty()
     val usual by produceState<ClosedFloatingPointRange<Double>?>(null, metric, data) {
         value = when (metric) {
             TrendMetric.HRV -> data.baseline?.lnRMSSD?.let { exp(it.mean - it.sd)..exp(it.mean + it.sd) }
@@ -147,15 +155,16 @@ fun TrendPage(first: TrendMetric, listOpen: Boolean = false) {
             }
             Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(16.dp)) { PeriodPicker(listOf(week, month, half), days) { days = it; back = 0 }; RangeKeys(span, back) { back = it } }
         }
-        W(words(metric, average, usual, points), 17.0, modifier = Modifier.padding(top = 30.dp).padding(horizontal = 8.dp))
+        W(if (read == null) " " else words(metric, average, usual, points), 17.0, modifier = Modifier.padding(top = 30.dp).padding(horizontal = 8.dp))
         if (usual != null) Row(Modifier.fillMaxWidth().padding(top = 24.dp), Arrangement.spacedBy(10.dp, Alignment.End), Alignment.CenterVertically) { Box(Modifier.size(16.dp).background(Palette.text.now.copy(alpha = 0.16f), RoundedCornerShape(2.dp))); Caps(tr("Usual range"), 11.5, lines = 1) }
         Spacer(Modifier.height(if (usual == null) 30.dp else 16.dp))
-        TrendChart(metric, span, back == 0, points, usual, picked) { picked = it }
+        Box(contentAlignment = Alignment.Center) { TrendChart(metric, span, back == 0, points, usual, picked) { picked = it }; if (read == null) Turning { WateenMark(24.dp, Palette.text3) } }
         if (counted.size < points.size) InfoLine(tr("Average doesn't include today (%@)", dayMonth(data.now, isArabic)))
         if (metric == TrendMetric.RECOVERY || metric == TrendMetric.SLEEP_SCORE || metric == TrendMetric.STRAIN) Breakdown(metric, counted.map { it.value })
         Box(Modifier.padding(top = 34.dp)) { LearnMore(metric.explainer) }
         val info = Learn.of(LocalContext.current).metrics.getValue(metric.explainer)
-        WordsCard(tr("What is %@?", tr(info.title)), Modifier.padding(top = 24.dp)) { Para(info.line); Para(info.science) }
+        val own = metric.about
+        WordsCard(own?.let { tr(it.title) } ?: tr("What is %@?", tr(info.title)), Modifier.padding(top = 24.dp)) { for (p in own?.text ?: listOf(info.line, info.science)) Para(p) }
         Column(Modifier.padding(top = 34.dp), Arrangement.spacedBy(12.dp)) {
             Title("More from Wateen")
             if (points.any { it.imported }) W(tr("Faded points are from your Whoop export."), 12.0, color = Palette.text3)
@@ -214,7 +223,9 @@ private fun words(m: TrendMetric, average: Double?, usual: ClosedFloatingPointRa
 private class Slot(val day: Moment, val value: Double?, val imported: Boolean)
 
 private fun marks(m: TrendMetric, slots: List<Slot>, usual: ClosedFloatingPointRange<Double>?): List<Double> {
-    when (m) { TrendMetric.RECOVERY -> return listOf(0.0, 33.0, 66.0, 100.0); TrendMetric.SLEEP_SCORE, TrendMetric.EFFICIENCY -> return listOf(0.0, 25.0, 50.0, 75.0, 100.0); TrendMetric.STRAIN -> return listOf(0.0, 5.0, 10.0, 15.0, 21.0); else -> {} }
+    when (m) { TrendMetric.RECOVERY -> return listOf(0.0, 33.0, 66.0, 100.0); TrendMetric.SLEEP_SCORE, TrendMetric.EFFICIENCY, TrendMetric.HOURS_NEEDED, TrendMetric.CONSISTENCY -> return listOf(0.0, 25.0, 50.0, 75.0, 100.0)
+        TrendMetric.SLEEP_STRESS -> return (slots.mapNotNull { it.value }.maxOrNull() ?: 0.0).let { top -> if (top <= 10) 2.0 else if (top <= 25) 5.0 else if (top <= 50) 10.0 else 20.0 }.let { step -> (0..5).map { it * step } }
+       ; TrendMetric.STRAIN -> return listOf(0.0, 5.0, 10.0, 15.0, 21.0); else -> {} }
     val v = slots.mapNotNull { it.value } + listOfNotNull(usual?.start, usual?.endInclusive)
     val hi = v.maxOrNull() ?: return listOf(0.0, 1.0)
     val bars = m in barred
@@ -239,7 +250,7 @@ private fun TrendChart(m: TrendMetric, span: Span, latest: Boolean, points: List
     val neutral = SleepTint.neutralBar.now; val line = SleepTint.line.now; val ink = Palette.text.now; val hole = cardBottom.now
     val tints = slots.mapIndexed { i, s -> when (m) {
         TrendMetric.RECOVERY -> if (latest && i == slots.lastIndex || (s.value ?: 0.0) >= 67) Palette.recovery((s.value ?: 0.0).roundedInt()).now else neutral
-        TrendMetric.SLEEP_SCORE, TrendMetric.SLEEP_HOURS, TrendMetric.SLEEP_DEBT -> Palette.sleep.now
+        in sleeps -> Palette.sleep.now
         TrendMetric.STRAIN, TrendMetric.STEPS, TrendMetric.CALORIES -> Palette.activity.now
         else -> line
     } }
@@ -350,10 +361,10 @@ enum class ZoneKind(val title: String, val icon: Icon, val zones: List<Int>) { L
 private fun total(d: List<Pair<Moment, List<Double>?>>) = d.mapNotNull { it.second }.takeIf { it.isNotEmpty() }?.sumOf { it.sum() }
 
 @Composable
-fun ZoneTrendPage(kind: ZoneKind) {
+fun ZoneTrendPage(kind: ZoneKind, byMonth: Boolean = false) {
     val data = LocalTrends.current; val mine = LocalActivities.current; val types = activityTypes()
     val cal = remember { Cal() }
-    var days by remember { mutableIntStateOf(7) }
+    var days by remember { mutableIntStateOf(if (byMonth) 30 else 7) }
     var back by remember { mutableIntStateOf(0) }
     var adding by remember { mutableStateOf(false) }
     val span = Span(days, back, data.now, cal)

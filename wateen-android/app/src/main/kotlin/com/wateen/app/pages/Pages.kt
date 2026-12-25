@@ -87,8 +87,8 @@ fun PageOf(route: String, read: Reader, t: Today, now: Moment, person: Person, l
             }
             "workout" -> { val m = mine.manual.all.firstOrNull { it.id == about }; if (m == null) InnerPage("") {} else WorkoutPage(m, null) }
             "live" -> LivePage(live, beat, read::meter, askPlace) { m -> mine.manual.change { it + m } }
-            "zones" -> ZoneTrendPage(ZoneKind.entries.firstOrNull { it.name.equals(about, true) } ?: ZoneKind.LOW)
-            "trend" -> TrendPage(TrendMetric.entries.firstOrNull { it.name == about } ?: TrendMetric.RECOVERY)
+            "zones" -> ZoneTrendPage(ZoneKind.entries.firstOrNull { it.name.equals(about.substringBefore('/'), true) } ?: ZoneKind.LOW, about.endsWith("/month"))
+            "trend" -> TrendPage(TrendMetric.entries.firstOrNull { it.name == about.substringBefore('/') } ?: TrendMetric.RECOVERY, byMonth = about.endsWith("/month"))
             "heartZones" -> HeartZonesPage(t.baseline.effortRestingHR ?: t.effortRest, person.age, person.highestSeen)
             "guide" -> when (about) { "sleep" -> SleepGuide(); "recovery" -> RecoveryGuide(); "strain" -> StrainGuide(); else -> TogetherGuide(t.recovery?.score, t.strain?.strain, t.days.filter { it.day >= now - 30 * 86400.0 }) }
             "articles" -> Articles()

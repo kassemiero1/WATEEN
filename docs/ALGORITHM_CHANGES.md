@@ -368,3 +368,13 @@ a cold or warm stretch (blanket off, band settling) moved Wateen's number and no
   as `skinTempMean`, which also marks it as done; a night whose records are gone keeps its number.
 - Recovery, Sleep and Strain don't read skin temperature, so they don't move. (Two of the Lab's
   other recovery methods do.)
+
+## 25 Dec 2026: the sleep trends use each night's own need (display only)
+
+The trend and the Recovery page's weekly card scored every night against the usual sleep need, so a
+night could read differently there and in the Sleep ring. Both now score each night against its own
+need, as the Sleep page always has. No formula, saved number or Recovery score changed.
+
+Sleep stress was looked at the same day (Wateen 0 %, WHOOP 6 % on 24 Dec) and left alone: Wateen
+started that sleep about 15 minutes late and the rest of the difference sits just under the 2.0
+line. One night is too little to change it on; it needs WHOOP's figure for more nights.

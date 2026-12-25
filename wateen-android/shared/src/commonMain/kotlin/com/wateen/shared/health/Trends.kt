@@ -9,14 +9,31 @@ import com.wateen.shared.time.Moment
 data class TrendPoint(val day: Moment, val value: Double, val imported: Boolean = false)
 
 enum class TrendMetric(val title: String, val higherIsBetter: Boolean = true) {
-    RECOVERY("Recovery"), HRV("HRV"), RESTING_HR("Resting HR", false), SLEEP_HOURS("Hours asleep"), SLEEP_SCORE("Sleep score"),
+    RECOVERY("Recovery"), HRV("HRV"), RESTING_HR("Resting HR", false), SLEEP_HOURS("Hours asleep"), SLEEP_SCORE("Sleep performance"),
     EFFICIENCY("Sleep efficiency"), STRAIN("Strain"), STEPS("Steps"), CALORIES("Calories burned"), BREATHING("Breathing rate", false),
     SKIN_TEMP("Skin temperature"), SLEEP_DEBT("Sleep debt", false), VO2("VO₂ max"),
+    HOURS_NEEDED("Hours vs. needed"), CONSISTENCY("Sleep consistency"), TIME_IN_BED("Time in bed"), RESTORATIVE("Restorative sleep"), SLEEP_STRESS("Sleep stress", false);
+
+    /** Reads a night's own need or its raw records, so its page shows that it is loading. */
+    val slow get() = this == SLEEP_SCORE || this == HOURS_NEEDED || this == SLEEP_STRESS
+}
+
+/** How much of a night was spent in high stress, worked out as on the Sleep page. */
+object NightStress {
+    /** [wide]: read an hour either side, as the Sleep page does for last night. Slow. */
+    fun highPercent(store: DayStore, n: SleepNight, restingHR: Double?, lnRMSSD: Double, wide: Boolean): Double? {
+        val edge = if (wide) 3600.0 else 0.0
+        val e = Epoch.build(store.records(n.inBed - edge, n.outOfBed + edge))
+        return StressShares.of(StressMonitor.day(e, restingHR ?: n.restingHR ?: 60.0, lnRMSSD).points, n.inBed, n.outOfBed)?.highPercent
+    }
 }
 
 object Trends {
-    /** Daily points, oldest first, from [days] days ago to the day of [now]. */
-    fun series(metric: TrendMetric, store: DayStore, need: Double, days: Int, now: Moment, cal: Cal): List<TrendPoint> {
+    /**
+     * Daily points, oldest first, from [days] days ago to the day of [now]. [naps]: score each night against
+     * its own need, as the Sleep page does. [stress]: a night's share in high stress, and whether it is the last.
+     */
+    fun series(metric: TrendMetric, store: DayStore, need: Double, days: Int, now: Moment, cal: Cal, naps: NapFinder? = null, stress: ((SleepNight, Boolean) -> Double?)? = null): List<TrendPoint> {
         val from = cal.startOfDay(now, -(days - 1))
         val out = HashMap<Double, TrendPoint>()
         fun put(day: Moment, v: Double?, imported: Boolean = false) { if (v != null && day >= from) out[day.t] = TrendPoint(day, v, imported) }
@@ -34,22 +51,33 @@ object Trends {
                 TrendMetric.BREATHING -> d.respiratoryRate
                 // As a measured night: last night's shortfall counts half.
                 TrendMetric.SLEEP_DEBT -> d.asleepMin?.let { maxOf(0.0, need - it / 60) * 0.5 }
+                TrendMetric.HOURS_NEEDED -> d.sleepNeedMin?.takeIf { it > 0 }?.let { n -> d.asleepMin?.let { minOf(100.0, it / n * 100) } }
+                TrendMetric.CONSISTENCY -> d.sleepConsistency
+                TrendMetric.TIME_IN_BED -> d.inBedMin?.let { it / 60 }
+                TrendMetric.RESTORATIVE -> d.deepMin?.let { deep -> d.remMin?.let { (deep + it) / 60 } }
                 else -> null
             }, true)
         }
         val all = store.shownNights(cal)
         val measured = all.filter { !it.isImported && !it.lowQuality }
         val tempMean = Stats.mean(measured.mapNotNull { it.skinTemp })
+        val whole = store.nights(); val strain = store.strainOf(cal)
+        fun score(n: SleepNight, before: List<SleepNight>) = SleepScore(n, before.takeLast(4), if (naps == null || n.isImported) need else NightNeed.of(n, whole, need, strain, naps, cal).total, cal = cal)
         fun of(n: SleepNight, before: List<SleepNight>): Double? = when (metric) {
             TrendMetric.HRV -> n.rmssd
             TrendMetric.RESTING_HR -> n.restingHR
             TrendMetric.SLEEP_HOURS -> n.asleepMinutes / 60
             TrendMetric.EFFICIENCY -> n.efficiency * 100
-            TrendMetric.SLEEP_SCORE -> SleepScore(n, before.takeLast(4), need, cal = cal).score?.toDouble()
+            TrendMetric.SLEEP_SCORE -> score(n, before).score?.toDouble()
             TrendMetric.BREATHING -> n.respiratoryRate
             TrendMetric.SKIN_TEMP -> if (tempMean == null) null else n.skinTemp?.let { it - tempMean }
             // One night at a time, as on Home.
             TrendMetric.SLEEP_DEBT -> SleepDebt.hours(listOf(n), need, cal = cal)
+            TrendMetric.HOURS_NEEDED -> score(n, before).hours
+            TrendMetric.CONSISTENCY -> score(n, before).regularity
+            TrendMetric.TIME_IN_BED -> n.outOfBed.since(n.inBed) / 3600
+            TrendMetric.RESTORATIVE -> ((n.minutes[SleepStage.DEEP] ?: 0.0) + (n.minutes[SleepStage.REM] ?: 0.0)) / 60
+            TrendMetric.SLEEP_STRESS -> if (n.isImported) null else stress?.invoke(n, n == measured.lastOrNull())
             else -> null
         }
         // Nights from Apple Health or Health Connect fill what's left.

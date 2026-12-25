@@ -128,8 +128,7 @@ Two or three bullets, each "- **Activity** emoji – one sentence on why it fits
 One closing sentence inviting them to pick one so you can help shape the rest of the day.
 Then, on separate lines, two small things to commit to today, each as [commit: text], and two short answers they might tap, each as [reply: text], written as the person speaking.
 Use only numbers that are in your context; never make one up."""
-            CoachOpening.REVIEW -> """Write a short Day In Review of this earlier day, using only these stored numbers:
-${past.orEmpty()}
+            CoachOpening.REVIEW -> """Write a short Day In Review of ${past?.let { "this earlier day, using only these stored numbers:\n$it" } ?: "today, which is ending, using only today's numbers in your context; never make one up. Close with one sentence on winding down for tonight's sleep."}
 Reply in $lang, in Markdown, in exactly this shape:
 # A short headline with one fitting emoji
 One paragraph of two or three sentences on how the day went, with the key numbers in **bold**.

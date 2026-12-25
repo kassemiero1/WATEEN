@@ -60,6 +60,8 @@ class PicturesTest(private val arabic: Boolean, private val dark: Boolean) {
         weeks = DashMetric.entries.filter { it.trend != null }.associateWith { m -> listOf(6 to 42, 5 to 44, 4 to 41, 2 to 45, 1 to 48, 0 to 49).map { (b, v) -> com.wateen.app.home.WeekPoint(b, if (m == DashMetric.RESTING_HR) 100.0 - v else v.toDouble()) } })
     @Test fun homeFresh() = picture("home-fresh") { w -> HomeScreen(newHome(w)) }
     @Test @Config(qualifiers = "w402dp-h2300dp-480dpi") fun homeFreshWhole() = picture("home-fresh-whole") { w -> HomeScreen(newHome(w, 45).copy(yesterdayLogged = true)) }
+    @Test @Config(qualifiers = "w402dp-h2300dp-480dpi") fun homeFreshNight() = picture("home-fresh-night") { w -> HomeScreen(newHome(w, 45).copy(yesterdayLogged = true, night = true, tonight = Tonight("2:17", "11:20", w.tr("Exact time"), "11:20", true))) }
+    @Test @Config(qualifiers = "w402dp-h2300dp-480dpi") fun homeNight() = picture("home-night") { w -> HomeScreen(homeState(w).copy(night = true, tonight = Tonight("2:17", "11:20", null, "11:20", true))) }
     @Test @Config(qualifiers = "w402dp-h2300dp-480dpi") fun homeFreshStart() = picture("home-fresh-start") { w ->
         HomeScreen(HomeState("و", null, 0, 95, true, null, null, null, null, null, null, emptyList(), Tonight("10:45", "07:00"), week(Moment(1_798_000_000.0), w.arabic), DashMetric.START.map { DashItem(it) }, 3, stressChart = StressChart(emptyList(), Moment(0.0)), days = listOf(WeekDay("", "", null, null, true)), getStarted = true, newDesign = true))
     }
@@ -218,9 +220,11 @@ class PicturesTest(private val arabic: Boolean, private val dark: Boolean) {
     @Test fun typePicker() = inner("type-picker") { TypePicker("padel", {}) {} }
     @Test fun liveSetup() = inner("live-setup") { LivePage(LiveWorkout(RuntimeEnvironment.getApplication()) { null }, null, { error("") }, {}) {} }
 
-    private fun trend(name: String, m: TrendMetric, open: Boolean = false) = inner(name) { TrendPage(m, open) }
+    private fun trend(name: String, m: TrendMetric, open: Boolean = false, month: Boolean = false) = inner(name) { TrendPage(m, open, month) }
     @Test @Config(qualifiers = "w402dp-h2600dp-320dpi") fun trendRecovery() = trend("trend-recovery", TrendMetric.RECOVERY)
     @Test @Config(qualifiers = "w402dp-h2600dp-320dpi") fun trendHRV() = trend("trend-hrv", TrendMetric.HRV)
+    @Test @Config(qualifiers = "w402dp-h2600dp-320dpi") fun trendConsistency() = trend("trend-consistency", TrendMetric.CONSISTENCY, month = true)
+    @Test @Config(qualifiers = "w402dp-h2600dp-320dpi") fun trendSleepStress() = trend("trend-sleep-stress", TrendMetric.SLEEP_STRESS, month = true)
     @Test @Config(qualifiers = "w402dp-h1100dp-320dpi") fun trendSteps() = trend("trend-steps", TrendMetric.STEPS, true)
     @Test @Config(qualifiers = "w402dp-h2900dp-320dpi") fun zonesLow() = inner("zones-low") { ZoneTrendPage(ZoneKind.LOW) }
     @Test @Config(qualifiers = "w402dp-h2600dp-320dpi") fun zonesStrength() = inner("zones-strength") { ZoneTrendPage(ZoneKind.STRENGTH) }

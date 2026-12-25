@@ -63,6 +63,18 @@ class PageDataTest {
         assertNull(d[0].zones); assertEquals(60.0, d[1].zones!!.sum(), 1.0)
     }
 
+    /** The trend of a night's score is the Sleep page's own: each night against its own need. */
+    @Test fun sleepTrendsMatchTheSleepPage() {
+        val nights = (6 downTo 0).map { b -> night(b, 6.0 + b % 3) }
+        val s = Store(n = nights); val naps = NapFinder(s)
+        val week = SleepDetail.load(s, naps, null, 8.0, 8.0, 55.0, 4.0, now, cal).week.dropLast(1)
+        fun of(m: TrendMetric) = Trends.series(m, s, 8.0, 7, now, cal, naps).dropLast(1).map { it.value }
+        assertEquals(week.map { it.hoursPercent!! }, of(TrendMetric.HOURS_NEEDED)); assertEquals(week.mapNotNull { it.consistency }, of(TrendMetric.CONSISTENCY))
+        assertEquals(week.map { it.score!!.toDouble() }, of(TrendMetric.SLEEP_SCORE))
+        assertTrue(of(TrendMetric.HOURS_NEEDED).toSet().size > 1); assertEquals(6, of(TrendMetric.TIME_IN_BED).size)
+        assertEquals(emptyList(), of(TrendMetric.SLEEP_STRESS))
+    }
+
     @Test fun stressSharesCountMinutes() {
         val from = day(0); val p = listOf(0.4, 1.2, 1.9, 2.4, null).mapIndexed { i, v -> StressPoint(from + i * StressMonitor.STEP, v, false) }
         val s = assertNotNull(StressShares.of(p, from, from + 5 * StressMonitor.STEP)); val step = StressMonitor.STEP / 60

@@ -24,7 +24,7 @@ fun PlanCard(now: Moment, week: List<Double>, doses: List<CaffeineDose>, control
     Card {
         Row(Modifier.fillMaxWidth(), Arrangement.SpaceBetween, Alignment.CenterVertically) { CardTitle(tr("Tonight's plan"), Icon.BED, Palette.sleep); ClaimChip(Claim.ESTIMATE) }
         Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            W(timeText(plan.bedtime, isArabic), 28.0, FontWeight.Bold, face = Face.NUMBER, lines = 1, modifier = Modifier.alignByBaseline()); W(tr("in bed"), 15.0, color = Palette.text2, modifier = Modifier.alignByBaseline())
+            W(if (now >= plan.bedtime && now < plan.wake) tr("Now") else timeText(plan.bedtime, isArabic), 28.0, FontWeight.Bold, face = Face.NUMBER, lines = 1, modifier = Modifier.alignByBaseline()); W(tr("in bed"), 15.0, color = Palette.text2, modifier = Modifier.alignByBaseline())
         }
         W(tr("For %@ of sleep before %@.", hoursText(c.targetHours(week, now = now)), timeText(plan.wake, isArabic)), 13.0, color = Palette.text2)
         Rule()

@@ -31,6 +31,8 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.wateen.app.design.*
+import com.wateen.shared.time.Cal
+import com.wateen.shared.time.Moment
 import com.wateen.shared.health.TrendMetric
 
 // NewHome.swift: the new design (Settings, App settings, New design). A big Recovery ring over a glow in its
@@ -60,7 +62,19 @@ internal fun sentence(s: HomeState, w: Words): Pair<String, String> {
     return title to w.tr(if (now < t.start) "Aim for a Strain of %@ to %@ today." else if (now <= t.endInclusive) "You reached today's Strain target, %@ to %@." else "You passed today's Strain target, %@ to %@.", one(t.start), one(t.endInclusive))
 }
 
-/** The sentence, and today's outlook from Coach under it. */
+/**
+ * From 8 in the evening to 5 in the morning Home looks back on the day instead of ahead:
+ * "Day In Review" with a crescent on black, as WHOOP does.
+ */
+object NightHome {
+    fun isNight(now: Moment, cal: Cal = Cal()) = cal.minuteOfDay(now) / 60 !in 5..19
+    val white = Tone(0xFFFFFF, 0xFFFFFF)
+    private val ends = listOf(Color(0xFF1C1430), Color(0xFF05070A), Color(0xFF0A2529))
+    @Composable fun fill() = Brush.horizontalGradient(if (isArabic) ends.reversed() else ends)
+    val edge = Color.White.copy(alpha = 0.16f)
+}
+
+/** The sentence, and Coach's look at the day under it: ahead with a sun, back with a crescent at night. */
 @Composable
 internal fun Sentence(s: HomeState, modifier: Modifier) = Column(modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
     if (!s.hidden) {
@@ -69,10 +83,11 @@ internal fun Sentence(s: HomeState, modifier: Modifier) = Column(modifier.fillMa
         W(line, 15.5, color = Palette.body, modifier = Modifier.padding(top = 6.dp), align = TextAlign.Center)
     }
     Box(Modifier.padding(top = 6.dp).heightIn(min = 48.dp).tap(onClick = opens("outlook")), Alignment.Center) {
-        Row(Modifier.background(Palette.text.now.copy(alpha = 0.08f), CircleShape).heightIn(min = 34.dp).padding(horizontal = 14.dp), Arrangement.spacedBy(5.dp), Alignment.CenterVertically) {
-            Glyph(Icon.SUN, 16.dp, Palette.text, 1.7.dp)
-            Caps(tr("Daily Outlook"), 11.0)
-            Glyph(Icon.FORWARD, 10.dp, Palette.text, 2.4.dp)
+        val ink = if (s.night) NightHome.white else Palette.text
+        Row((if (s.night) Modifier.background(NightHome.fill(), CircleShape).border(1.dp, NightHome.edge, CircleShape) else Modifier.background(Palette.text.now.copy(alpha = 0.08f), CircleShape)).heightIn(min = 34.dp).padding(horizontal = 14.dp), Arrangement.spacedBy(5.dp), Alignment.CenterVertically) {
+            Glyph(if (s.night) Icon.MOON else Icon.SUN, if (s.night) 14.dp else 16.dp, ink, 1.7.dp)
+            Caps(tr(if (s.night) "Day In Review" else "Daily Outlook"), 11.0, ink)
+            Glyph(Icon.FORWARD, 10.dp, ink, 2.4.dp)
         }
     }
 }
@@ -95,7 +110,7 @@ private fun BigRing(title: String, page: String, dial: @Composable () -> Unit) {
     Column(Modifier.tap(hint, onClick = opens(page)), Arrangement.spacedBy(13.dp), Alignment.CenterHorizontally) { dial(); Caps(title, 11.4) }
 }
 
-/** My Day as a line from last night to tonight's bedtime. */
+/** My Day as a line from last night through today's activities. */
 @Composable
 internal fun NewDayCard(s: HomeState, modifier: Modifier) = Column(modifier.fillMaxWidth().card(18.dp).padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 8.dp)) {
     Row(Modifier.fillMaxWidth().padding(bottom = 6.dp), Arrangement.SpaceBetween, Alignment.CenterVertically) {
@@ -103,8 +118,8 @@ internal fun NewDayCard(s: HomeState, modifier: Modifier) = Column(modifier.fill
         AddButton()
     }
     val lines = s.activities.map { a -> Triple(a, a.minutes?.let { listOfNotNull(a.start, duration(it, isArabic), a.tag).joinToString(" · ") } ?: tr("%@ to %@", a.start, a.end), a.tint as Tone?) }
-    lines.forEachIndexed { i, (a, detail, tint) -> DayLine(a.title, detail, a.value, tint, i == 0, s.tonight == null && i == lines.lastIndex, a.open) }
-    s.tonight?.let { DayLine(tr("Bedtime"), if (it.alarm != null) tr("Alarm at %@", it.wakeTime ?: it.wake) else tr("Alarm off"), it.bedtime, null, lines.isEmpty(), true, "alarm") }
+    lines.forEachIndexed { i, (a, detail, tint) -> DayLine(a.title, detail, a.value, tint, i == 0, i == lines.lastIndex, a.open) }
+    if (lines.isEmpty()) W(tr("Nothing yet."), 15.0, color = Palette.text2, modifier = Modifier.heightIn(min = 40.dp))
 }
 
 @Composable
@@ -134,7 +149,7 @@ internal fun NewJournalCard(done: Boolean, modifier: Modifier) {
             W(tr(if (done) "Yesterday is logged" else "How was yesterday?"), 17.0, FontWeight.SemiBold)
             W(tr(if (done) "Tap to open your journal" else "A few quick questions"), 13.0, color = Palette.text2)
         }
-        if (done) Pill(tr("Behavior insights"), false, Modifier.tap(onClick = opens("impacts"))) else Pill(tr("Start"), true)
+        if (done) Pill(tr("Insights"), false, Modifier.tap(tr("Behavior insights"), onClick = opens("impacts"))) else Pill(tr("Start"), true)
     }
 }
 

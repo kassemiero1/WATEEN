@@ -75,11 +75,11 @@ fun StrainPage(r: StrainReading) {
         fun usual(f: (StrainDay) -> Double) = Stats.mean(measured.map(f))
         val zones = r.score?.zoneMinutes
         RingCard {
-            @Composable fun row(name: String, icon: Icon, value: Double?, usual: Double?, step: Double = 0.5, format: (Double) -> String = ::clock) = RingRow(name, icon, 76, 11.3, value, usual, 0.8, step = step, format = format)
-            row("Heart rate zones 1-3", Icon.HEART_LINE, zones?.let(::low), usual { low(it.zones!!) }); Rule()
-            row("Heart rate zones 4-5", Icon.HEART, zones?.let(::high), usual { high(it.zones!!) }); Rule()
-            row("Strength activity time", Icon.DUMBBELL, if (r.strain == null) null else strength(r.workouts, r.label ?: r.now), usual { strength(it.workouts, it.day) }); Rule()
-            row("Steps", Icon.STEPS, r.steps?.toDouble(), r.week.usual[TrendMetric.STEPS], 50.0, ::grouped)
+            @Composable fun row(name: String, icon: Icon, place: String, value: Double?, usual: Double?, step: Double = 0.5, format: (Double) -> String = ::clock) = RingRow(name, icon, place, 76, 11.3, value, usual, 0.8, step = step, format = format)
+            row("Heart rate zones 1-3", Icon.HEART_LINE, "zones/low", zones?.let(::low), usual { low(it.zones!!) }); Rule()
+            row("Heart rate zones 4-5", Icon.HEART, "zones/high", zones?.let(::high), usual { high(it.zones!!) }); Rule()
+            row("Strength activity time", Icon.DUMBBELL, "zones/strength", if (r.strain == null) null else strength(r.workouts, r.label ?: r.now), usual { strength(it.workouts, it.day) }); Rule()
+            row("Steps", Icon.STEPS, "trend/STEPS", r.steps?.toDouble(), r.week.usual[TrendMetric.STEPS], 50.0, ::grouped)
             VersusLegend(title)
         }
         if (r.week.of(TrendMetric.STRAIN).any { it != null }) Weekly(r) { w, d -> strength(w, d) }

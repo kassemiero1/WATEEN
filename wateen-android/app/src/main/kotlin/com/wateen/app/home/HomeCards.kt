@@ -29,12 +29,14 @@ import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.Dp
 import com.wateen.app.design.*
 
 // The lower half of the iPhone's Home: tonight's sleep, My Journal, calibration and My Dashboard.
 
 /** [bedtime] and [wake] are clock times without AM or PM; [alarm] is the alarm's mode when one is on. */
-data class Tonight(val bedtime: String, val wake: String, val alarm: String? = null, /** The wake time with AM or PM. */ val wakeTime: String? = null)
+data class Tonight(val bedtime: String, val wake: String, val alarm: String? = null, /** The wake time with AM or PM. */ val wakeTime: String? = null,
+                   /** Bedtime has passed and the wake time hasn't come: "Now", as WHOOP says it. */ val bedNow: Boolean = false)
 
 /** One day of this week in the Journal card. */
 data class JournalDay(val short: String, val full: String, val logged: Boolean, val today: Boolean)
@@ -52,9 +54,9 @@ enum class DashMetric(val key: String, val title: String, val icon: Icon, val pa
     STRESS_CHART("stressChart", "Stress monitor", Icon.WAVEFORM, "stress"), WEEK_CHART("strainRecoveryChart", "Strain & recovery", Icon.CHART, "strain"), SLEEP_DEBT("sleepDebt", "Sleep debt", Icon.MOON_SLEEP, "trend/SLEEP_DEBT"),
     AVG_HR("avgHR", "Average heart rate", Icon.HEART_LINE, null), DAY_STRAIN("dayStrain", "Day strain", Icon.BOLT, "trend/STRAIN"), ASLEEP("hoursOfSleep", "Hours of sleep", Icon.BED, "trend/SLEEP_HOURS"),
     ZONES_ALL("zonesAll", "HR zones all (weekly)", Icon.HEART_CARD, null), RECOVERY("recovery", "Recovery", Icon.SYNC, "trend/RECOVERY"), BREATHING("respiratoryRate", "Respiratory rate", Icon.LUNGS, "trend/BREATHING"),
-    RESTORATIVE("restorativePct", "Restorative sleep (%)", Icon.MOON_LINE, null), RESTORATIVE_HOURS("restorativeHours", "Restorative sleep (hours)", Icon.MOON_LINE, null),
-    CONSISTENCY("sleepConsistency", "Sleep consistency", Icon.CLOCK_BACK, null), EFFICIENCY("sleepEfficiency", "Sleep efficiency", Icon.BARS, "trend/EFFICIENCY"), NEEDED("sleepNeeded", "Sleep needed", Icon.BED, null),
-    PERFORMANCE("sleepPerformance", "Sleep performance", Icon.MOON_LINE, "trend/SLEEP_SCORE"), IN_BED("timeInBed", "Time in bed", Icon.BED, null), WEIGHT("weight", "Weight", Icon.SCALES, null),
+    RESTORATIVE("restorativePct", "Restorative sleep (%)", Icon.MOON_LINE, null), RESTORATIVE_HOURS("restorativeHours", "Restorative sleep (hours)", Icon.MOON_LINE, "trend/RESTORATIVE"),
+    CONSISTENCY("sleepConsistency", "Sleep consistency", Icon.CLOCK_BACK, "trend/CONSISTENCY"), EFFICIENCY("sleepEfficiency", "Sleep efficiency", Icon.BARS, "trend/EFFICIENCY"), NEEDED("sleepNeeded", "Sleep needed", Icon.BED, null),
+    PERFORMANCE("sleepPerformance", "Sleep performance", Icon.MOON_LINE, "trend/SLEEP_SCORE"), IN_BED("timeInBed", "Time in bed", Icon.BED, "trend/TIME_IN_BED"), WEIGHT("weight", "Weight", Icon.SCALES, null),
     WATER("water", "Water", Icon.DROP, null), CAFFEINE("caffeine", "Caffeine", Icon.CUP, null), PROTEIN("protein", "Protein", Icon.FORK, null), SKIN_TEMP("skinTemp", "Skin temperature", Icon.THERMOMETER, "trend/SKIN_TEMP");
 
     val chart get() = this == STRESS_CHART || this == WEEK_CHART
@@ -75,13 +77,13 @@ private fun CardHead(title: String, size: Double = 11.3) = Row(Modifier.fillMaxW
 }
 
 @Composable
-fun TonightCard(t: Tonight, modifier: Modifier) = Column(modifier.fillMaxWidth().tap(onClick = opens("alarm")).card().padding(start = 16.dp, end = 16.dp, top = 17.dp, bottom = 16.dp)) {
+fun TonightCard(t: Tonight, modifier: Modifier, corner: Dp = 12.dp) = Column(modifier.fillMaxWidth().tap(onClick = opens("alarm")).card(corner).padding(start = 16.dp, end = 16.dp, top = 17.dp, bottom = 16.dp)) {
     CardHead(tr("Tonight's sleep"))
     Row(Modifier.padding(top = 22.dp)) {
         Column(Modifier.weight(1f), Arrangement.spacedBy(10.dp), Alignment.CenterHorizontally) {
             Row(Modifier.height(25.dp), Arrangement.spacedBy(8.dp), Alignment.CenterVertically) {
                 Glyph(Icon.SUNSET, 23.dp, weight = 1.4.dp)
-                W(t.bedtime, 21.0, FontWeight.Bold, face = Face.NUMBER)
+                if (t.bedNow) W(tr("Now"), 21.0, FontWeight.Bold) else W(t.bedtime, 21.0, FontWeight.Bold, face = Face.NUMBER)
             }
             Caps(tr("Recommended bedtime"), 10.8, Palette.text2, align = TextAlign.Center)
         }

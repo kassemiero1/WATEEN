@@ -84,6 +84,8 @@ data class HomeState(
     val past: PastView? = null,
     /** Sleep and Recovery are hidden in Settings. */
     val hidden: Boolean = false,
+    /** After 8 in the evening: the outlook looks back on the day. */
+    val night: Boolean = false,
     /** Settings, App settings, New design. */
     val newDesign: Boolean = false,
     /** The dashboard's last seven days, for the new design's tiles. */
@@ -118,6 +120,7 @@ fun HomeScreen(s: HomeState, scroll: ScrollState = rememberScrollState(), action
             Sentence(s, Modifier.padding(top = 22.dp))
             if (s.getStarted) GetStarted(s.paired, actions, Modifier.padding(top = 22.dp))
             NewDayCard(s, Modifier.padding(top = 16.dp))
+            s.tonight?.let { TonightCard(it, Modifier.padding(top = 12.dp), 18.dp) }
             if (s.week.isNotEmpty()) NewJournalCard(s.yesterdayLogged, Modifier.padding(top = 12.dp))
             InsightStack(s, pull.refreshing, actions.dismiss, Modifier.padding(top = 14.dp))
             Monitors(s, Modifier.padding(top = if (s.insights.isEmpty()) 12.dp else 22.dp))
@@ -329,14 +332,14 @@ private val outlookTo = Tone(0xD5DCE3, 0x3A434B)
 
 @Composable
 private fun Outlook(s: HomeState, modifier: Modifier) {
-    val review = s.past != null
+    val night = s.night && s.past == null; val review = s.past != null || night; val ink = if (night) NightHome.white else Palette.text
     val ends = (if (review || s.outlookSeen) listOf(Palette.card.now, Palette.card.now) else listOf(outlookFrom.now, outlookTo.now)).let { if (isArabic) it.reversed() else it }
     val title = if (review) "Day In Review" else "Daily Outlook"
-    Row(modifier.fillMaxWidth().height(46.dp).tap(onClick = opens("outlook")).background(Brush.horizontalGradient(ends), RoundedCornerShape(12.dp)).padding(horizontal = 16.dp),
+    Row(modifier.fillMaxWidth().height(46.dp).tap(onClick = opens("outlook")).background(if (night) NightHome.fill() else Brush.horizontalGradient(ends), RoundedCornerShape(12.dp)).then(if (night) Modifier.border(1.dp, NightHome.edge, RoundedCornerShape(12.dp)) else Modifier).padding(horizontal = 16.dp),
         Arrangement.spacedBy(10.dp), Alignment.CenterVertically) {
-        Glyph(if (review) Icon.MOON_LINE else Icon.SUN, if (review) 18.dp else 20.5.dp, Palette.text, 1.4.dp)
-        W(s.name?.let { tr("%@'s $title", it) } ?: tr(title), 15.5, FontWeight.Medium, modifier = Modifier.weight(1f), lines = 1)
-        Glyph(Icon.FORWARD, 16.dp)
+        Glyph(if (night) Icon.MOON else if (review) Icon.MOON_LINE else Icon.SUN, if (review) 18.dp else 20.5.dp, ink, 1.4.dp)
+        W(s.name?.let { tr("%@'s $title", it) } ?: tr(title), 15.5, FontWeight.Medium, ink, modifier = Modifier.weight(1f), lines = 1)
+        Glyph(Icon.FORWARD, 16.dp, ink)
     }
 }
 
