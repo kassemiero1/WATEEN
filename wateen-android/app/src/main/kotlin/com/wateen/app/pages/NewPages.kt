@@ -51,7 +51,7 @@ internal fun Head(title: String, trailing: @Composable () -> Unit = {}) = Title(
 @Composable
 internal fun PageTile(title: String, place: String, tint: Tone, value: Double?, usual: Double?, week: List<Double?>, unit: String? = null, higherIsBetter: Boolean = true, step: Double = 0.5, level: Level? = null, modifier: Modifier, format: (Double) -> String) {
     val go = LocalGo.current
-    val higher = if (value == null || usual == null) null else if (value > usual + step) true else if (value < usual - step) false else null
+    val higher = if (value == null || usual == null || format(value) == format(usual)) null else if (value > usual + step) true else if (value < usual - step) false else null
     Column(modifier.tap(tr("Trend view")) { go("$place/month") }.card(18.dp).padding(15.dp).semantics(mergeDescendants = true) {}) {
         W(tr(title), 14.0, FontWeight.SemiBold, Palette.text2, lines = 1, shrinkTo = 0.7)
         Row(Modifier.padding(top = 3.dp), Arrangement.spacedBy(4.dp)) {

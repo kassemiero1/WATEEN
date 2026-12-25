@@ -135,7 +135,8 @@ struct PageTile: View {
         week.enumerated().compactMap { i, v in v.map { DashWeek.Point(back: week.count - 1 - i, value: $0) } }
     }
     private var higher: Bool? {
-        guard let value, let usual else { return nil }
+        // No arrow between two numbers that read the same.
+        guard let value, let usual, format(value) != format(usual) else { return nil }
         return value > usual + step ? true : value < usual - step ? false : nil
     }
     private func word(_ l: SleepLevel) -> String { l == .poor ? "Poor" : l == .sufficient ? "Sufficient" : "Optimal" }
