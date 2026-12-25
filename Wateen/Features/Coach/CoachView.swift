@@ -378,7 +378,13 @@ extension CoachView {
                         }
                         inputBar.padding(.horizontal, 16)
                     }
-                    .padding(.bottom, 8)
+                    .padding(.top, 14).padding(.bottom, 8)
+                    // The page fades out behind the questions, so its words don't show through them.
+                    .background {
+                        let ground = Color(light: 0xF5F6F7, dark: 0x080A0C)
+                        LinearGradient(stops: [.init(color: ground.opacity(0), location: 0), .init(color: ground, location: 0.16)],
+                                       startPoint: .top, endPoint: .bottom).ignoresSafeArea(edges: .bottom)
+                    }
                 }
             }
             .onChange(of: messages.count) { withAnimation { proxy.scrollTo("bottom") } }
