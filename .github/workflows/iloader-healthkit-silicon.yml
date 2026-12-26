@@ -1,0 +1,85 @@
+name: Build iLoader with HealthKit (Silicon Mac)
+
+# The same patched iLoader 2.4.2 as the Intel build (release "iloader-health"), for Macs with
+# Apple's own chip. When an app asks for Apple Health, the patch switches HealthKit on for that
+# app's App ID, so the signed app keeps it. See tools/iloader-healthkit/.
+
+on:
+  push:
+    branches: [claude/affectionate-volta-6ppec5]
+    paths:
+      - .github/workflows/iloader-healthkit-silicon.yml
+      - tools/iloader-healthkit/**
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: macos-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Get iLoader 2.4.2 source
+        run: git clone --depth 1 --branch v2.4.2 https://github.com/nab138/iloader "$RUNNER_TEMP/iloader"
+
+      - name: Get and patch isideload 0.5.2
+        run: |
+          mkdir -p "$RUNNER_TEMP/crate"
+          curl -sSfL https://crates.io/api/v1/crates/isideload/0.5.2/download | tar xz -C "$RUNNER_TEMP/crate"
+          python3 -I tools/iloader-healthkit/patch_isideload.py "$RUNNER_TEMP/crate/isideload-0.5.2"
+          cd "$RUNNER_TEMP/iloader/src-tauri"
+          printf '\n[patch.crates-io]\nisideload = { path = "%s" }\n' "$RUNNER_TEMP/crate/isideload-0.5.2" >> Cargo.toml
+          # Distinct name so it can sit next to the stock iLoader.
+          python3 -I - <<'PY'
+          import json
+          p = "tauri.conf.json"
+          c = json.load(open(p))
+          c["productName"] = "iloader-health"
+          json.dump(c, open(p, "w"), indent=2)
+          PY
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-apple-darwin
+
+      - uses: oven-sh/setup-bun@v2
+
+      - name: Build for Silicon Mac
+        working-directory: ${{ runner.temp }}/iloader
+        env:
+          # Signed without a developer account: these Macs refuse an app with no signature at all.
+          APPLE_SIGNING_IDENTITY: "-"
+        run: |
+          bun i --frozen-lockfile
+          bun run tauri build --target aarch64-apple-darwin --bundles dmg --config src-tauri/ci.conf.json
+          DMG=$(find src-tauri/target/aarch64-apple-darwin/release/bundle -name "*.dmg" -print -quit)
+          cp "$DMG" "$GITHUB_WORKSPACE/iloader-health-silicon.dmg"
+
+      - name: Check it opens on a Silicon Mac
+        run: |
+          uname -m; [ "$(uname -m)" = arm64 ]
+          hdiutil attach iloader-health-silicon.dmg -nobrowse -mountpoint "$RUNNER_TEMP/dmg"
+          cp -R "$RUNNER_TEMP/dmg/iloader-health.app" "$RUNNER_TEMP/"
+          hdiutil detach "$RUNNER_TEMP/dmg"
+          APP="$RUNNER_TEMP/iloader-health.app"
+          codesign --verify --deep --strict --verbose=2 "$APP"
+          BIN="$APP/Contents/MacOS/$(defaults read "$APP/Contents/Info" CFBundleExecutable)"
+          lipo -archs "$BIN" | grep -qx arm64
+          grep -aq "HealthKit capability enabled" "$BIN"
+          "$BIN" > run.log 2>&1 & PID=$!
+          sleep 15; kill -0 $PID || { cat run.log; exit 1; }
+          kill $PID; echo "Opened and stayed open"
+
+      - name: Publish to release "iloader-health-silicon"
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          shasum -a 256 iloader-health-silicon.dmg
+          gh release view iloader-health-silicon >/dev/null 2>&1 || gh release create iloader-health-silicon \
+            --prerelease --target "$GITHUB_SHA" \
+            --title "iLoader 2.4.2 with HealthKit (Silicon Mac)" \
+            --notes "For Macs with an M1 chip or later. Unofficial copy of [iLoader](https://github.com/nab138/iloader) 2.4.2 with a patch that switches on HealthKit for apps that use Apple Health. Built from tools/iloader-healthkit."
+          gh release upload iloader-health-silicon iloader-health-silicon.dmg --clobber
