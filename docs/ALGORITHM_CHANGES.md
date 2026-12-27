@@ -411,6 +411,7 @@ From `docs/research/Algorithm study 27 Dec 2026.md`, which holds the results and
 - Sleep of 45 minutes or more that ends under 20 minutes before the night starts is part of the night. Its heart rate
   is judged against its own middle value. 27 Dec: 4:00 instead of 5:34 (WHOOP 4:04).
 - Of 26 saved nights only that one changes.
+- Only with movement data. From heart rate alone a quiet evening reads as sleep, and joining it made a night of 8 hours 10.
 
 **Saved data**: after the update each saved band day's strain and recovery are worked out again once (method 10), and
 a saved night that was cut is replaced by the whole one. The band's own records are not touched. Old tunings still open.

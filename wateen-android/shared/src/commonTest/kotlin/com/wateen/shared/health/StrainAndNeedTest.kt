@@ -55,6 +55,23 @@ class StrainAndNeedTest {
     private fun sleep(day: Int, hour: Int, hours: Double) = (start + day * 86400.0 + hour * 3600.0).let {
         SleepNight(it, it + hours * 3600, emptyList(), hours * 60, 1.0, 0.0, 0, emptyMap(), null, null, null) }
 
+    /** LiveOnlySleepTests in Swift: with no movement data, the quiet evening before stays out of the night. */
+    @Test fun heartRateAloneDoesNotJoinTheEvening() {
+        val out = mutableListOf<Epoch>()
+        fun add(hr: Double, amp: Double) { val base = 60000 / hr
+            out += Epoch(start + out.size * 30.0, hr, List((30 * hr / 60).toInt()) { base + (if (it % 2 == 0) amp else -amp) / 2 }) }
+        repeat(240) { add(if (it % 2 == 0) 80.0 else 84.0, 20.0) }
+        for (cycle in 0 until 5) {
+            repeat(if (cycle < 3) 100 else 0) { add(50.0, 40.0) }
+            repeat(if (cycle < 3) 40 else 120) { add(56.0, 24.0) }
+            repeat(if (cycle < 3) 40 else 60) { add(if (it % 2 == 0) 58.0 else 64.0, 12.0) }
+        }
+        repeat(60) { add(56.0, 24.0) }
+        repeat(120) { add(if (it % 2 == 0) 85.0 else 90.0, 20.0) }
+        val night = SleepAnalyzer.analyze(out)!!
+        assertEquals(true, night.liveOnly); assertTrue(night.asleepMinutes / 60 in 6.5..8.8, "${night.asleepMinutes / 60} h")
+    }
+
     @Test fun consistencyComparesTheDaysMinuteByMinute() {
         val early = sleep(1, 22, 4.0); val later = sleep(3, 0, 4.0)
         fun of(n: SleepNight, before: List<SleepNight>, naps: List<Nap> = emptyList()) = SleepScore(n, before, 8.0, naps).regularity

@@ -155,8 +155,9 @@ public enum SleepAnalyzer {
             if best == nil || r.count > best!.count { best = r }
         }
         guard var period = best, Double(period.count) / 120 >= minHours else { return nil }
-        // A night's first sleep, cut off from the rest by a short wake-up, belongs to it.
-        let early = minHours >= 3 ? firstSleep(e, before: period.lowerBound).map { period.lowerBound - $0 } ?? 0 : 0
+        // A night's first sleep, cut off from the rest by a short wake-up, belongs to it. Not from
+        // heart rate alone: a quiet evening reads as sleep there.
+        let early = minHours >= 3 && !liveOnly ? firstSleep(e, before: period.lowerBound).map { period.lowerBound - $0 } ?? 0 : 0
         period = (period.lowerBound - early)..<period.upperBound
         var night = Array(e[period])
 

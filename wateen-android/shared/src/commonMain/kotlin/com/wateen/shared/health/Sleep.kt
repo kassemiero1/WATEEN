@@ -103,8 +103,9 @@ object SleepAnalyzer {
         if (runStart >= 0 && lastSleepy >= runStart) close()
         val period = best ?: return null
         if ((period.last - period.first + 1) / 120.0 < minHours) return null
-        // A night's first sleep, cut off from the rest by a short wake-up, belongs to it.
-        val early = if (minHours >= 3) firstSleep(e, period.first)?.let { period.first - it } ?: 0 else 0
+        // A night's first sleep, cut off from the rest by a short wake-up, belongs to it. Not from
+        // heart rate alone: a quiet evening reads as sleep there.
+        val early = if (minHours >= 3 && !liveOnly) firstSleep(e, period.first)?.let { period.first - it } ?: 0 else 0
         var night = e.subList(period.first - early, period.last + 1)
         val earlyMedian = Stats.percentile(night.take(early).mapNotNull { it.bpm }, 50.0)
 
