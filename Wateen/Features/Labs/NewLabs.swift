@@ -63,10 +63,10 @@ struct NewLabsHero: View {
             TickDial(parts: parts).frame(width: 262, height: 262)
             VStack(spacing: 12) {
                 WateenNameView(size: 24).foregroundStyle(.wText)
-                Text("Lab results").homeCaps(14)
+                Text(tr("Lab results")).homeCaps(14)
                 NavigationLink { BiomarkersView() } label: {
                     HStack(spacing: 10) {
-                        Text("Biomarkers").homeCaps(12.5)
+                        Text(tr("Biomarkers")).homeCaps(12.5)
                         Image(systemName: "chevron.forward").font(.w(13, .semibold)).foregroundStyle(.wText2)
                     }
                     .padding(.horizontal, 16).frame(minHeight: 44)
@@ -86,8 +86,8 @@ struct NewLabsAdd: View {
         VStack(alignment: .leading, spacing: 18) {
             HStack(alignment: .top, spacing: 12) {
                 VStack(alignment: .leading, spacing: 8) {
-                    Text("Add lab results").font(.w(18, .semibold)).foregroundStyle(.wText)
-                    Text("Upload lab test results from doctor visits to follow slow, meaningful change in your biomarkers over time.")
+                    Text(tr("Add lab results")).font(.w(18, .semibold)).foregroundStyle(.wText)
+                    Text(tr("Upload lab test results from doctor visits to follow slow, meaningful change in your biomarkers over time."))
                         .font(.w(15)).foregroundStyle(.wBody).fixedSize(horizontal: false, vertical: true)
                 }
                 Spacer(minLength: 0)
@@ -104,11 +104,11 @@ struct NewLabsAdd: View {
 struct NewLabsPrivacy: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
-            Text("Your privacy comes first").font(.w(18, .semibold)).foregroundStyle(.wText)
-            Text("Reports stay on your phone. Only the photo or PDF you add goes to your own AI to be read.")
+            Text(tr("Your privacy comes first")).font(.w(18, .semibold)).foregroundStyle(.wText)
+            Text(tr("Reports stay on your phone. Only the photo or PDF you add goes to your own AI to be read."))
                 .font(.w(15)).foregroundStyle(.wBody)
-            Text("Important note").font(.w(15.5, .semibold)).foregroundStyle(.wText).padding(.top, 10)
-            Text("Wateen isn't a laboratory or a healthcare provider. The values and ranges are your lab's, read by AI, and AI can make mistakes. Check them against the report, and talk to your doctor about anything flagged.")
+            Text(tr("Important note")).font(.w(15.5, .semibold)).foregroundStyle(.wText).padding(.top, 10)
+            Text(tr("Wateen isn't a laboratory or a healthcare provider. The values and ranges are your lab's, read by AI, and AI can make mistakes. Check them against the report, and talk to your doctor about anything flagged."))
                 .font(.w(15)).foregroundStyle(.wBody)
         }
         .fixedSize(horizontal: false, vertical: true)
@@ -188,7 +188,7 @@ struct LabsSummaryView: View {
                     }
                 }
                 if shown.isEmpty && rest.isEmpty {
-                    Text("No biomarkers match.").font(.w(16)).foregroundStyle(.wText2).frame(maxWidth: .infinity).padding(.vertical, 30)
+                    Text(tr("No biomarkers match.")).font(.w(16)).foregroundStyle(.wText2).frame(maxWidth: .infinity).padding(.vertical, 30)
                 }
             }
             .padding(.horizontal, 16).padding(.top, 10).padding(.bottom, 40)
@@ -196,7 +196,7 @@ struct LabsSummaryView: View {
         .scrollDismissesKeyboard(.interactively)
         .background { CornerGround(color: CornerGround.labs) }
         .navigationBarTitleDisplayMode(.inline)
-        .toolbar { ToolbarItem(placement: .principal) { Text("Labs summary").homeCaps(14).accessibilityAddTraits(.isHeader) } }
+        .toolbar { ToolbarItem(placement: .principal) { Text(tr("Labs summary")).homeCaps(14).accessibilityAddTraits(.isHeader) } }
         .onAppear { tested = Self.latest() }
     }
 
@@ -207,7 +207,7 @@ struct LabsSummaryView: View {
                 TickDial(parts: MarkerState.allCases.map { (count($0), $0.color) }, ticks: 60)
                 VStack(spacing: 4) {
                     Text(verbatim: tested.isEmpty ? "--" : "\(tested.count)".displayDigits).font(.wNum(32, .bold)).monospacedDigit().foregroundStyle(.wText)
-                    Text("Biomarkers").homeCaps(10.5, color: Palette.textSecondary).lineLimit(1).minimumScaleFactor(0.7)
+                    Text(tr("Biomarkers")).homeCaps(10.5, color: Palette.textSecondary).lineLimit(1).minimumScaleFactor(0.7)
                 }
                 .padding(.horizontal, 22)
             }
@@ -248,7 +248,7 @@ struct LabsSummaryView: View {
         VStack(alignment: .leading, spacing: 0) {
             Button { withAnimation(.easeOut(duration: 0.2)) { open.toggle() } } label: {
                 HStack {
-                    Text("Filter and sort").homeCaps(12.5)
+                    Text(tr("Filter and sort")).homeCaps(12.5)
                     if filter != .all || group != nil || newest { Circle().fill(MarkerState.inside.color).frame(width: 7, height: 7).accessibilityHidden(true) }
                     Spacer()
                     Image(systemName: "chevron.down").font(.w(14, .semibold)).foregroundStyle(.wText).rotationEffect(.degrees(open ? 180 : 0)).accessibilityHidden(true)
@@ -334,8 +334,8 @@ struct UntestedMarkerView: View {
                 VStack(alignment: .leading, spacing: 10) {
                     Text(tr(marker.group.title)).font(.w(14, .semibold)).foregroundStyle(.wText2)
                     Text(verbatim: name).font(.w(24, .bold)).foregroundStyle(.wText).accessibilityAddTraits(.isHeader)
-                    Text("No result yet").font(.w(17, .semibold)).foregroundStyle(.wText).padding(.top, 10)
-                    Text("Upload a lab report that includes this test, and its value and history show here.").font(.w(15)).foregroundStyle(.wBody)
+                    Text(tr("No result yet")).font(.w(17, .semibold)).foregroundStyle(.wText).padding(.top, 10)
+                    Text(tr("Upload a lab report that includes this test, and its value and history show here.")).font(.w(15)).foregroundStyle(.wBody)
                     SolidBar(title: "Upload results") { adding = true }.padding(.top, 8)
                 }
                 .fixedSize(horizontal: false, vertical: true)
@@ -349,7 +349,7 @@ struct UntestedMarkerView: View {
         }
         .background { CornerGround(color: CornerGround.labs) }
         .navigationBarTitleDisplayMode(.inline)
-        .toolbar { ToolbarItem(placement: .principal) { Text("Biomarkers").homeCaps(14) } }
+        .toolbar { ToolbarItem(placement: .principal) { Text(tr("Biomarkers")).homeCaps(14) } }
         .sheet(isPresented: $adding) { AddLabSheet() }
     }
 }

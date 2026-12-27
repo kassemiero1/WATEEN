@@ -169,7 +169,7 @@ struct NewHealthTop: View {
                         Text(tr("See how your habits are shaping your long-term health.")).font(.w(15)).foregroundStyle(.wBody)
                         bar("Reveal Wateen Age", fill: Color(hex: 0x19EC8A), ink: .black)
                     } else {
-                        Text("Unlock Wateen Age").homeCaps(15)
+                        Text(tr("Unlock Wateen Age")).homeCaps(15)
                         Text(tr("%lld more days to unlock your Wateen Age.", max(0, WateenAge.minDays - age.dataDays)))
                             .font(.w(15)).foregroundStyle(.wBody).fixedSize(horizontal: false, vertical: true)
                         GeometryReader { g in
@@ -205,10 +205,10 @@ struct NewHealthTop: View {
             title("Lab results")
             HStack(alignment: .center, spacing: 12) {
                 VStack(alignment: .leading, spacing: 12) {
-                    Text("Get deeper health insights by adding your lab results from doctor visits to your band data.")
+                    Text(tr("Get deeper health insights by adding your lab results from doctor visits to your band data."))
                         .font(.w(15)).foregroundStyle(.wBody).fixedSize(horizontal: false, vertical: true)
                     HStack(spacing: 10) {
-                        Text("Get started").homeCaps(13, color: Color(light: 0x2F6FD0, dark: 0x6FA8FF))
+                        Text(tr("Get started")).homeCaps(13, color: Color(light: 0x2F6FD0, dark: 0x6FA8FF))
                         Image(systemName: "arrow.forward").font(.w(15, .semibold)).foregroundStyle(Color(light: 0x2F6FD0, dark: 0x6FA8FF))
                     }
                 }
@@ -317,14 +317,14 @@ struct NewHealthTop: View {
             if any {
                 HStack(alignment: .center, spacing: 10) {
                     VStack(alignment: .leading, spacing: 5) {
-                        Text("Today's high stress").homeCaps(11.5, color: Palette.textSecondary).fixedSize(horizontal: false, vertical: true)
+                        Text(tr("Today's high stress")).homeCaps(11.5, color: Palette.textSecondary).fixedSize(horizontal: false, vertical: true)
                         HStack(alignment: .firstTextBaseline, spacing: 5) {
                             Text(Fmt.clock(minutes: minutes)).font(.wNum(30, .bold)).monospacedDigit().foregroundStyle(.wText)
-                            Text("hr").font(.w(16)).foregroundStyle(.wText2)
+                            Text(tr("hr")).font(.w(16)).foregroundStyle(.wText2)
                         }
                         if let t = stress?.typical {
                             let up: Bool? = abs(minutes - t) < 1 ? nil : minutes > t
-                            ChangeChip(text: tr("vs. typical %@", Date.now.wFormatted(.dateTime.weekday(.abbreviated))), up: up, good: up != true)
+                            ChangeChip(text: tr("vs. typical %@", Date.now.wFormatted(.dateTime.weekday(AppLanguage.isArabic ? .wide : .abbreviated))), up: up, good: up != true)
                                 .accessibilityLabel(tr(up == nil ? "About the same as a typical %@" : up == true ? "Higher than on a typical %@" : "Lower than on a typical %@", Date.now.wFormatted(.dateTime.weekday(.wide))))
                         }
                     }
