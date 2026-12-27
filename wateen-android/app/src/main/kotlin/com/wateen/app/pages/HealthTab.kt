@@ -43,7 +43,7 @@ import com.wateen.shared.time.roundedInt
 private val plum = always(0xC85BE0)
 
 @Composable
-fun HealthTab(t: Today?, band: BandState, now: Moment) {
+fun HealthTab(t: Today?, band: BandState, now: Moment, stress: StressSource? = null) {
     val go = LocalGo.current
     val choices = LocalChoices.current
     val age = LocalAge.current
@@ -52,14 +52,16 @@ fun HealthTab(t: Today?, band: BandState, now: Moment) {
     if (info) FullSheet { MetricSheet("limits") { info = false } }
     TabPage("Health", trailing = { BarButton(Icon.INFO, tr("About %@", tr("Limits"))) { info = true } }, behind = {
         // The purple light goes once your age is in.
-        if (age?.age == null && !choices.ageHidden) Box(Modifier.fillMaxWidth().height(500.dp).drawBehind { drawRect(Brush.radialGradient(listOf(glow, glow.copy(alpha = 0f)), Offset(size.width / 2, 180.dp.toPx()), 300.dp.toPx())) })
+        if (choices.newDesign) CornerGround(Grounds.health, true) else if (age?.age == null && !choices.ageHidden) Box(Modifier.fillMaxWidth().height(500.dp).drawBehind { drawRect(Brush.radialGradient(listOf(glow, glow.copy(alpha = 0f)), Offset(size.width / 2, 180.dp.toPx()), 300.dp.toPx())) })
     }) {
         val left = t?.nightsLeft ?: 3
         val vitals = remember(t) { Vital.Kind.entries.map { Vital.of(it, t?.nights.orEmpty(), now, Cal()) } }
-        if (!choices.ageHidden) AgeHero(age)
-        LabsCard { go("labs") }
-        MonitorCard(vitals, t, left) { go("vitals") }
-        Box(Modifier.tap { go("stress") }) { StressCard(StressChart(t?.stress?.points.orEmpty(), now), left) }
+        if (choices.newDesign) NewHealthTop(t, vitals, left, now, stress) else {
+            if (!choices.ageHidden) AgeHero(age)
+            LabsCard { go("labs") }
+            MonitorCard(vitals, t, left) { go("vitals") }
+            Box(Modifier.tap { go("stress") }) { StressCard(StressChart(t?.stress?.points.orEmpty(), now), left) }
+        }
         Caps(tr("More from Wateen"), 13.0, Palette.text2, Modifier.padding(top = 10.dp))
         RecoveryCard(t, left) { go("recovery") }
         val nights = t?.nights.orEmpty().calibrating()

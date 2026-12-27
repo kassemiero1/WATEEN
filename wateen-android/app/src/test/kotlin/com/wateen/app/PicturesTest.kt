@@ -290,7 +290,9 @@ class PicturesTest(private val arabic: Boolean, private val dark: Boolean) {
 
     private val connected = BandState(Phase.Connected, savedId = "x", band = com.wateen.shared.band.BandStatus(battery = 71.0, bpm = 72, lastSync = Samples.evening - 300.0))
     private fun health(name: String, h: com.wateen.shared.age.Healthspan?, open: Boolean, t: Today? = Samples.today, band: BandState = connected) = inner(name) { choices.ageRevealed = open
-        CompositionLocalProvider(com.wateen.app.age.LocalAge provides h, com.wateen.app.home.LocalTab provides com.wateen.app.home.Tab(2)) { HealthTab(t, band, Samples.evening) } }
+        CompositionLocalProvider(com.wateen.app.age.LocalAge provides h, com.wateen.app.home.LocalTab provides com.wateen.app.home.Tab(2)) { HealthTab(t, band, Samples.evening, if (t == null) null else Samples.stress) } }
+    @Test @Config(qualifiers = "w402dp-h2500dp-320dpi") fun healthBefore() { choices.newDesign = false; try { health("health-before", Samples.healthspan(true, 40), true) } finally { choices.newDesign = true } }
+    @Test fun healthLong() = health("health-long", Samples.healthspan(false, 180), true)
     @Test @Config(qualifiers = "w402dp-h2500dp-320dpi") fun healthTab() = health("health", Samples.healthspan(true, 40), true)
     @Test @Config(qualifiers = "w402dp-h2700dp-320dpi") fun healthNew() = health("health-new", null, false, null, BandState())
     @Test fun healthReveal() = health("health-reveal", Samples.healthspan(true, 40), false)
@@ -411,6 +413,11 @@ class PicturesTest(private val arabic: Boolean, private val dark: Boolean) {
     @Test @Config(qualifiers = "w402dp-h1100dp-320dpi") fun labsNew() = lab("labs-new", false) { com.wateen.app.labs.LabResultsPage() }
     @Test @Config(qualifiers = "w402dp-h1700dp-320dpi") fun labsMine() = lab("labs-mine", true) { com.wateen.app.labs.LabResultsPage() }
     @Test fun labsMarkers() = lab("labs-markers", true) { com.wateen.app.labs.BiomarkersPage() }
+    @Test fun labsMarkersNew() = lab("labs-markers-new", false) { com.wateen.app.labs.BiomarkersPage() }
+    @Test fun labsMarkersFilter() = lab("labs-markers-filter", true) { com.wateen.app.labs.LabsSummary("vitamin", true) }
+    @Test fun labsMarkersNone() = lab("labs-markers-none", true) { com.wateen.app.labs.LabsSummary("zzz") }
+    @Test fun labsUntested() = lab("labs-untested", false) { com.wateen.app.labs.UntestedMarker("Cortisol") }
+    @Test fun labsBefore() = lab("labs-before", true) { choices.newDesign = false; com.wateen.app.labs.LabResultsPage() }
     @Test fun labsMarker() = lab("labs-marker", true) { com.wateen.app.labs.MarkerPage("d0") }
     @Test fun labsAdd() = lab("labs-add", false) { com.wateen.app.labs.AddLab({}) }
     @Test fun labsReview() = lab("labs-review", false) { com.wateen.app.labs.AddLab({}, report(0, 18.2)) }

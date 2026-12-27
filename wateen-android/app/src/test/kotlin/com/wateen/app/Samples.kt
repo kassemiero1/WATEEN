@@ -77,6 +77,7 @@ object Samples {
     val stress = object : com.wateen.app.pages.StressSource {
         override val now = evening; override val today = stressDay(day, evening, 0.0); override val nightsLeft = 0; override val ready = true; override val dayStart = nights.last().inBed
         override suspend fun read(back: Int) = span(back) to (1..7).map { span(back + it) }
+        override suspend fun high() = stressDay(dayStart, evening, 0.0).let { com.wateen.app.pages.HighStress(it.points, it.highMinutes, 300.0) }
         override suspend fun days(count: Int) = (count - 1 downTo 0).map { span(it) }
     }
     val today by lazy { Today.of(store, NapFinder(store), person, evening, cal) }

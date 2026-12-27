@@ -38,19 +38,22 @@ class VitalsReading(val vitals: List<Vital>, val nights: Int, val zones: HeartZo
 val Vital.Kind.metric get() = when (this) { Vital.Kind.BREATHING -> TrendMetric.BREATHING; Vital.Kind.RESTING_HR -> TrendMetric.RESTING_HR; Vital.Kind.HRV -> TrendMetric.HRV; Vital.Kind.SKIN_TEMP -> TrendMetric.SKIN_TEMP }
 fun Vital.Kind.number(v: Double) = when (this) { Vital.Kind.BREATHING -> decimal(v); Vital.Kind.SKIN_TEMP -> signed(v); else -> "${v.roundedInt()}" }
 
-private enum class Mark { TICK, WARN, NONE }
-private class Look(val mark: Mark, val ink: Tone, val fill: Tone)
+internal enum class Mark { TICK, WARN, NONE }
+internal class Look(val mark: Mark, val ink: Tone, val fill: Tone)
 private val fine = Look(Mark.TICK, Tone(0x13864E, 0x77EBAC), Tone(0xDDF3E7, 0x2D4B42))
 private val unknown = Look(Mark.NONE, Palette.text, Palette.text.alpha(0.08f))
 private fun warn(t: Tone) = Look(Mark.WARN, t, t.alpha(0.16f))
 
+internal val Vital.look get() = when (status) {
+    Vital.Status.CALIBRATING, Vital.Status.NONE -> unknown
+    else -> if (severe) warn(Palette.alert) else if (concern) warn(Palette.caution) else fine
+}
+internal fun oxygenLook(v: Double?) = if (v == null) unknown else if (v < 90) warn(Palette.caution) else fine
+
 private class Tile(val name: String, val icon: Icon, val number: String?, val unit: String, val vital: Vital?, val oxygen: Pair<Double, Moment>?, val about: String) {
     /** The name in full, for a row with room for it. */
     val title get() = vital?.kind?.metric?.title ?: name
-    val look get() = if (vital != null) when (vital.status) {
-        Vital.Status.CALIBRATING, Vital.Status.NONE -> unknown
-        else -> if (vital.severe) warn(Palette.alert) else if (vital.concern) warn(Palette.caution) else fine
-    } else if (oxygen == null) unknown else if (oxygen.first < 90) warn(Palette.caution) else fine
+    val look get() = vital?.look ?: oxygenLook(oxygen?.first)
 
     private fun ltr(s: String) = "\u2066$s\u2069"
     private fun num(v: Double?) = v?.let { vital!!.kind.number(it) }.orEmpty()

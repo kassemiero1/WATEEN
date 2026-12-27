@@ -145,6 +145,16 @@ struct LabsSummaryView: View {
         return out.sorted { $0.marker.name.localizedCaseInsensitiveCompare($1.marker.name) == .orderedAscending }
     }
 
+    /// In the order of the names as read, whichever the language.
+    private static var kept: (arabic: Bool, list: [Biomarker])?
+    private static var ordered: [Biomarker] {
+        if let k = kept, k.arabic == AppLanguage.isArabic { return k.list }
+        let names = Biomarker.all.map { ($0, tr($0.name)) }
+        let list = names.sorted { $0.1.compare($1.1, options: [.caseInsensitive, .numeric], locale: Locale(identifier: AppLanguage.isArabic ? "ar" : "en")) == .orderedAscending }.map(\.0)
+        kept = (AppLanguage.isArabic, list)
+        return list
+    }
+
     private func finds(_ name: String, _ b: Biomarker?) -> Bool {
         let q = query.trimmingCharacters(in: .whitespaces)
         return q.isEmpty || name.localizedCaseInsensitiveContains(q) || b.map { tr($0.name).localizedCaseInsensitiveContains(q) || $0.matches(q) } == true
@@ -154,7 +164,7 @@ struct LabsSummaryView: View {
         let mine = tested.filter { (group == nil || $0.known?.group == group) && finds($0.marker.name, $0.known) }
         let ordered = newest ? mine.sorted { $0.date > $1.date } : mine
         let had = Set(tested.compactMap(\.known))
-        let rest = filter == .all || filter == .untested ? Biomarker.all.filter { !had.contains($0) && (group == nil || $0.group == group) && finds($0.name, $0) } : []
+        let rest = filter == .all || filter == .untested ? Self.ordered.filter { !had.contains($0) && (group == nil || $0.group == group) && finds($0.name, $0) } : []
         let shown: [(MarkerState, [Tested])] = [(.outside, Filter.outside), (.inside, .inside), (.unknown, .unknown)].compactMap { s, f in
             guard filter == .all || filter == f else { return nil }
             let list = ordered.filter { $0.state == s }
@@ -272,6 +282,9 @@ struct LabsSummaryView: View {
         }
     }
 
+    /// Up to two decimals, as a lab prints it: 138, 5.2, 34.55.
+    private static func short(_ v: Double) -> String { v.formatted(.number.precision(.fractionLength(0...2)).grouping(.never).locale(Locale(identifier: "en_US_POSIX"))).displayDigits }
+
     private func head(_ title: String, _ n: Int) -> some View {
         HStack(alignment: .firstTextBaseline) {
             Text(tr(title)).font(.w(20, .semibold)).foregroundStyle(.wText).accessibilityAddTraits(.isHeader)
@@ -284,7 +297,7 @@ struct LabsSummaryView: View {
     private func card(_ t: Tested) -> some View {
         row(t.marker.name) {
             HStack(alignment: .firstTextBaseline, spacing: 5) {
-                Text(Fmt.decimal(t.marker.value, 2)).font(.wNum(24, .bold)).monospacedDigit().foregroundStyle(.wText)
+                Text(verbatim: Self.short(t.marker.value)).font(.wNum(24, .bold)).monospacedDigit().foregroundStyle(.wText)
                 Text(verbatim: t.marker.unit).font(.w(14)).foregroundStyle(.wText2)
                 Spacer(minLength: 8)
                 MarkerChip(state: t.state, word: t.marker.flag == .low ? "Low" : t.marker.flag == .high ? "High" : nil)

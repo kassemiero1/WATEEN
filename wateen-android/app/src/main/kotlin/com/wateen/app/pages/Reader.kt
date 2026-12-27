@@ -153,6 +153,15 @@ class Reader(private val store: BandStore, private val insights: Insights, priva
             val main = if (back == 0) StressSpan.load(now - 86400.0, now, store, rest, t.baseline.lnRMSSD!!.mean, person, t.zones, logged) else span(day, cal.startOfDay(day, 1))
             main to StressSpan.days(7, cal.startOfDay(day, -1), now, cal, ::span)
         }
+        override suspend fun high() = withContext(Dispatchers.Default) {
+            val cal = Cal(); val today = cal.startOfDay(now); val points = StressSpan.load(dayStart ?: today, now, store, rest, t.baseline.lnRMSSD!!.mean, person, t.zones, logged).points
+            // The same weekday in the four weeks before, each from when you fell asleep, up to this time of day.
+            val past = listOf(7, 14, 21, 28).map { back ->
+                val day = cal.startOfDay(now, -back); val next = cal.startOfDay(day, 1)
+                span(t.nights.firstOrNull { it.outOfBed >= day && it.outOfBed < next }?.fellAsleep ?: day, next).points.filter { it.time < day + now.since(today) }
+            }
+            HighStress(points, StressDay(points).highMinutes, StressMonitor.typicalHigh(past))
+        }
         override suspend fun days(count: Int) = withContext(Dispatchers.Default) { StressSpan.days(count, now, now, Cal(), ::span) }
     }
 

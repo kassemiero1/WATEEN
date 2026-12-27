@@ -29710,7 +29710,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "%lld مؤشرات"
+            "value": "المؤشرات: %lld"
           }
         }
       }

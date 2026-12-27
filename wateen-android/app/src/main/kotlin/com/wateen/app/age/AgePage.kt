@@ -74,8 +74,12 @@ private fun RimMark(uneven: Double) {
 
 /** Slow ... value ... Fast over ticks from -1.0x to 3.0x. */
 @Composable
-fun PaceGauge(pace: Double?, days: Int) = Column(Modifier.fillMaxWidth().semantics(mergeDescendants = true) {}, Arrangement.spacedBy(12.dp)) {
-    Caps(tr("Pace of Aging"), 13.0)
+fun PaceGauge(pace: Double?, days: Int, before: Double? = null) = Column(Modifier.fillMaxWidth().semantics(mergeDescendants = true) {}, Arrangement.spacedBy(12.dp)) {
+    Row(Modifier.fillMaxWidth(), Arrangement.SpaceBetween, Alignment.CenterVertically) {
+        Caps(tr("Pace of Aging"), 13.0)
+        // Compared as shown, to one decimal.
+        if (pace != null && before != null) { val d = Math.round(pace * 10) - Math.round(before * 10); ChangeChip(tr(if (d == 0L) "same as last week" else if (d < 0) "slower vs. last week" else "faster vs. last week"), if (d == 0L) null else d > 0, d < 0) }
+    }
     if (pace == null) return@Column W(tr("Unlocks after %lld days of data (%lld so far).", WateenAge.PACE_MIN_DAYS, days), 15.0, color = Palette.text2)
     val x = ((pace + 1) / 4).coerceIn(0.0, 1.0).toFloat()
     val times = tr("%@x", decimal(pace))
@@ -89,6 +93,8 @@ fun PaceGauge(pace: Double?, days: Int) = Column(Modifier.fillMaxWidth().semanti
         BoxWithConstraints(Modifier.padding(top = if (x < 0.25f || x > 0.75f) 22.dp else 0.dp).fillMaxWidth().height(44.dp)) {
             Canvas(Modifier.fillMaxSize()) {
                 for (i in 0..80) drawRect(grey.copy(alpha = if (i % 20 == 0) 0.75f else 0.26f), Offset(size.width * i / 80 - 0.9.dp.toPx(), 8.dp.toPx()), Size(1.8.dp.toPx(), size.height - 16.dp.toPx()))
+                // From last week's pace to this one, lit.
+                if (before != null) { val a = Math.round(((before + 1) / 4).coerceIn(0.0, 1.0) * 80); val b = Math.round(x * 80.0); for (i in minOf(a, b)..maxOf(a, b)) drawRect(ink.copy(alpha = 0.7f), Offset(size.width * i / 80 - 0.9.dp.toPx(), 8.dp.toPx()), Size(1.8.dp.toPx(), size.height - 16.dp.toPx())) }
                 drawRoundRect(ink, Offset(size.width * x - 1.5.dp.toPx(), 0f), Size(3.dp.toPx(), size.height), CornerRadius(1.5.dp.toPx()))
             }
             At((maxWidth * x).coerceIn(24.dp, maxWidth - 24.dp), (-10).dp) { W(times, 24.0, FontWeight.Bold, face = Face.NUMBER, lines = 1) }

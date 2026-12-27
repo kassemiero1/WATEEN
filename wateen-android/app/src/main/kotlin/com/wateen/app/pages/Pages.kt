@@ -110,6 +110,7 @@ fun PageOf(route: String, read: Reader, t: Today, now: Moment, person: Person, l
             "strength" -> com.wateen.app.strength.StrengthPage(now, beat)
             "labs" -> com.wateen.app.labs.LabResultsPage()
             "biomarkers" -> com.wateen.app.labs.BiomarkersPage()
+            "untested" -> com.wateen.app.labs.UntestedMarker(about)
             "marker" -> com.wateen.app.labs.MarkerPage(about)
             "cycle" -> com.wateen.app.cycle.CyclePage(now)
             "age" -> com.wateen.app.age.AgePage(com.wateen.app.age.LocalAge.current, ageAgain)

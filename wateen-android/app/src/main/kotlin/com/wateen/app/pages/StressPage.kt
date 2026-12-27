@@ -57,6 +57,8 @@ interface StressSource {
     /** The day [back] days ago, and the 7 before it. Slow. */
     suspend fun read(back: Int): Pair<StressSpan, List<StressSpan>>
     suspend fun days(count: Int): List<StressSpan>
+    /** Today's high stress and a usual same weekday's, for the Health tab. */
+    suspend fun high(): HighStress
 }
 
 object StressTint {

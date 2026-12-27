@@ -5077,7 +5077,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "مقارنة بيوم %@ المعتاد"
+            "value": "عن %@ المعتاد"
           }
         }
       }

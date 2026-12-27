@@ -55,20 +55,27 @@ private val fadeTop = Tone(0xEEF0F2, 0x2A3136)
 @Composable
 fun InnerPage(
     title: String, back: (() -> Unit)? = null, scroll: ScrollState = rememberScrollState(), trailing: @Composable RowScope.() -> Unit = {}, closes: Boolean = false, bare: Boolean = false,
-    side: Dp = 16.dp, titleView: (@Composable () -> Unit)? = null, behind: @Composable BoxScope.() -> Unit = {}, blurs: Boolean = true, bar: Color? = null, bottom: @Composable BoxScope.() -> Unit = {}, content: @Composable ColumnScope.() -> Unit,
+    side: Dp = 16.dp, titleView: (@Composable () -> Unit)? = null, behind: @Composable BoxScope.() -> Unit = {}, blurs: Boolean = true, bar: Color? = null, bottom: @Composable BoxScope.() -> Unit = {},
+    /** A long list in place of [content], drawn only where it shows. */
+    items: (androidx.compose.foundation.lazy.LazyListScope.() -> Unit)? = null, content: @Composable ColumnScope.() -> Unit,
 ) = Page {
+    val list = androidx.compose.foundation.lazy.rememberLazyListState()
     val go = LocalGo.current
     val leave = back ?: { go("") }
     val layer = rememberGraphicsLayer()
     behind()
     Box(Modifier.fillMaxSize().seenThrough(layer)) {
-        Column(Modifier.fillMaxSize().verticalScroll(scroll)) {
+        if (items != null) androidx.compose.foundation.lazy.LazyColumn(Modifier.fillMaxSize().padding(horizontal = side), list) {
+            item { Spacer(Modifier.belowStatusBar().height(54.dp)) }
+            items()
+            item { Spacer(Modifier.aboveNavigation().height(40.dp + com.wateen.app.ai.LocalBarRoom.current)) }
+        } else Column(Modifier.fillMaxSize().verticalScroll(scroll)) {
             Spacer(Modifier.belowStatusBar().height(54.dp))
             Column(Modifier.fillMaxWidth().padding(horizontal = side), content = content)
             Spacer(Modifier.aboveNavigation().height(40.dp + com.wateen.app.ai.LocalBarRoom.current))
         }
     }
-    if (bar != null) Box(Modifier.fillMaxWidth().background(bar)) { Spacer(Modifier.belowStatusBar().height(50.dp)) } else if (blurs) TopBlur(layer, scroll)
+    if (bar != null) Box(Modifier.fillMaxWidth().background(bar)) { Spacer(Modifier.belowStatusBar().height(50.dp)) } else if (blurs) TopBlur(layer) { if (items == null) scroll.value else if (list.firstVisibleItemIndex > 0) Int.MAX_VALUE else list.firstVisibleItemScrollOffset }
     Box(Modifier.belowStatusBar().fillMaxWidth().height(44.dp).padding(horizontal = 16.dp)) {
         if (bare) Box(Modifier.align(Alignment.CenterStart).size(44.dp).tap(tr("Close"), onClick = leave), Alignment.Center) { Glyph(Icon.CLOSE, 19.dp, Palette.text, 1.8.dp) }
         else BarButton(if (closes) Icon.CLOSE else Icon.BACK, tr(if (closes) "Close" else "Back"), Modifier.align(Alignment.CenterStart), leave)
@@ -90,7 +97,7 @@ fun TabPage(title: String, behind: @Composable BoxScope.() -> Unit = {}, trailin
             Spacer(Modifier.aboveNavigation().height(com.wateen.app.home.dockHeight + 40.dp))
         }
     }
-    TopBlur(layer, scroll)
+    TopBlur(layer) { scroll.value }
     Box(Modifier.belowStatusBar().fillMaxWidth().height(44.dp).padding(horizontal = 16.dp)) {
         Box(Modifier.align(Alignment.Center).padding(horizontal = 56.dp).semantics { heading() }) { Caps(tr(title), 15.0, lines = 1, shrinkTo = 0.7) }
         Row(Modifier.align(Alignment.CenterEnd), verticalAlignment = Alignment.CenterVertically, content = trailing)
@@ -100,12 +107,12 @@ fun TabPage(title: String, behind: @Composable BoxScope.() -> Unit = {}, trailin
 
 /** What scrolls under the bar shows blurred and pale, clear again just below it. */
 @Composable
-private fun TopBlur(page: androidx.compose.ui.graphics.layer.GraphicsLayer, scroll: ScrollState) {
+private fun TopBlur(page: androidx.compose.ui.graphics.layer.GraphicsLayer, scrolled: () -> Int) {
     val ground = fadeTop.now
     val blurred = rememberGraphicsLayer()
     val blurs = android.os.Build.VERSION.SDK_INT >= 31
     Box(Modifier.fillMaxWidth().drawWithContent {
-        val a = (scroll.value / 24.dp.toPx()).coerceIn(0f, 1f)
+        val a = (scrolled() / 24.dp.toPx()).coerceIn(0f, 1f)
         if (a > 0) {
             val fade = Brush.verticalGradient(0f to Color.Black, 0.72f to Color.Black.copy(alpha = 0.94f), 1f to Color.Transparent, endY = size.height)
             val whole = Rect(Offset.Zero, size)

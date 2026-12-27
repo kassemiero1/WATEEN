@@ -60,7 +60,8 @@ fun LabMarker.range(): String { val l = low; val h = high; return when { l != nu
 fun LabResultsPage() {
     val go = LocalGo.current; val labs = LocalLabs.current; val arabic = isArabic
     var adding by remember { mutableStateOf(false) }
-    InnerPage("Lab results", side = 20.dp, behind = { Box(Modifier.fillMaxWidth().height(480.dp).background(Brush.verticalGradient(listOf(hex(0x2E6B52).copy(alpha = 0.75f), Color.Transparent)))) }) {
+    @Composable fun reports() { for (r in labs.all.sortedByDescending { it.date }) key(r.id) { Report(r, longDate(r.date, arabic)) { labs.change { all -> all.filter { it.id != r.id } } } } }
+    if (com.wateen.app.settings.LocalChoices.current.newDesign) NewLabResults({ reports() }) { adding = true } else InnerPage("Lab results", side = 20.dp, behind = { Box(Modifier.fillMaxWidth().height(480.dp).background(Brush.verticalGradient(listOf(hex(0x2E6B52).copy(alpha = 0.75f), Color.Transparent)))) }) {
         Column(verticalArrangement = Arrangement.spacedBy(26.dp)) {
             val tick = Palette.text.now.copy(alpha = 0.16f)
             Box(Modifier.padding(top = 8.dp).fillMaxWidth().height(300.dp), Alignment.Center) {
@@ -81,7 +82,7 @@ fun LabResultsPage() {
                 }
                 WhitePill("Upload results") { adding = true }
             }
-            for (r in labs.all.sortedByDescending { it.date }) key(r.id) { Report(r, longDate(r.date, arabic)) { labs.change { all -> all.filter { it.id != r.id } } } }
+            reports()
             Column(Modifier.fillMaxWidth().card(20.dp).padding(22.dp), Arrangement.spacedBy(10.dp)) {
                 W(tr("Your privacy comes first"), 20.0, FontWeight.SemiBold)
                 W(tr("Reports stay on this iPhone. Only the photo or PDF you add goes to your own AI to be read. Values are the lab's, read by AI, so check them against the report and talk to your doctor about anything flagged."), 15.0, color = Palette.body)
@@ -116,7 +117,7 @@ private fun MarkerRow(m: LabMarker) = Row(Modifier.fillMaxWidth().semantics(merg
 
 /** Every marker you've had tested, with its latest value. */
 @Composable
-fun BiomarkersPage() = InnerPage("Biomarkers", side = 20.dp) {
+fun BiomarkersPage() = if (com.wateen.app.settings.LocalChoices.current.newDesign) LabsSummary() else InnerPage("Biomarkers", side = 20.dp) {
     val go = LocalGo.current; val list = Labs.latest(LocalLabs.current.all)
     Column(Modifier.padding(top = 10.dp), Arrangement.spacedBy(10.dp)) {
         if (list.isEmpty()) W(tr("Upload a lab report and its biomarkers show here."), 16.0, color = Palette.text2) else {

@@ -5,6 +5,9 @@ class Biomarker(val name: String, val group: BiomarkerGroup, vararg also: String
     /** Every way a lab may write it, as [key] leaves it. */
     internal val keys = (also.map(::key) + key(name) + split(name)?.toList().orEmpty().map(::key)).toSet()
 
+    /** Whether typed text is part of any of its names. */
+    fun matches(query: String) = key(query).let { q -> q.isNotEmpty() && keys.any { q in it } }
+
     companion object {
         val all get() = biomarkerList
         private val kinds = setOf("free", "direct", "indirect", "conjugated", "unconjugated", "total", "ratio", "urine", "percent", "absolute", "ionized", "ionised", "reverse", "corrected", "random", "small", "large", "medium")
