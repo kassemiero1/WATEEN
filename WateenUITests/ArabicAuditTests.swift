@@ -335,6 +335,8 @@ final class ArabicAuditTests: XCTestCase {
         // Icon and image names: XCUITest still lists decorative images by name even when
         // they're hidden from VoiceOver, so they aren't text a person sees or hears.
         if text.hasSuffix(".csv") { return [] }   // file names
+        // The file Sleep shares, and iOS's name for its icon in the share sheet (exact texts only).
+        if text == "document" || text.range(of: #"^Wateen sleep [0-9]{4}-[0-9]{2}-[0-9]{2}\.txt$"#, options: .regularExpression) != nil { return [] }
         // iOS's own Apple Health permission prompt header, and web addresses (the Claude connector's example URL).
         if text.contains("would like to access and update your Health data") { return [] }
         if text.range(of: #"^https?://\S+$"#, options: .regularExpression) != nil { return [] }
