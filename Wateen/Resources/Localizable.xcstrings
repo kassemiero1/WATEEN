@@ -18305,16 +18305,6 @@
         }
       }
     },
-    "Unlocks after %lld days of data (%lld so far).": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "يُفتح بعد %lld يوم من البيانات (لديك %lld حتى الآن)."
-          }
-        }
-      }
-    },
     "Unlocks after %lld days of sleep, heart rate and steps.": {
       "localizations": {
         "ar": {

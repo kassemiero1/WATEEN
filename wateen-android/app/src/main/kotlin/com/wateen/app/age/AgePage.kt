@@ -80,7 +80,7 @@ fun PaceGauge(pace: Double?, days: Int, before: Double? = null) = Column(Modifie
         // Compared as shown, to one decimal.
         if (pace != null && before != null) { val d = Math.round(pace * 10) - Math.round(before * 10); ChangeChip(tr(if (d == 0L) "same as last week" else if (d < 0) "slower vs. last week" else "faster vs. last week"), if (d == 0L) null else d > 0, d < 0) }
     }
-    if (pace == null) return@Column W(tr("Unlocks after %lld days of data (%lld so far).", WateenAge.PACE_MIN_DAYS, days), 15.0, color = Palette.text2)
+    if (pace == null) return@Column W(tr("Shows once %lld of your last 30 days have data.", WateenAge.MIN_DAYS), 15.0, color = Palette.text2)
     val x = ((pace + 1) / 4).coerceIn(0.0, 1.0).toFloat()
     val times = tr("%@x", decimal(pace))
     LeftToRight {
@@ -101,6 +101,7 @@ fun PaceGauge(pace: Double?, days: Int, before: Double? = null) = Column(Modifie
         }
         Row(Modifier.fillMaxWidth(), Arrangement.SpaceBetween) { for (s in listOf("-1.0x", "1.0x", "3.0x")) W(s, 13.0, FontWeight.SemiBold, Palette.text3, face = Face.NUMBER) }
     }
+    if (days < WateenAge.PACE_SETTLED_DAYS) W(tr("Pace of Aging is still calibrating. It stays near 1.0x at first and gets clearer with more days."), 13.0, color = Palette.text2)
 }
 
 /** In ten parts, orange where it adds years and green where it takes them off; six months marked above, the last 30 days below. */

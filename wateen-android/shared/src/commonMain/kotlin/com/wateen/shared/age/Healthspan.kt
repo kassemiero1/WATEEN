@@ -145,7 +145,8 @@ enum class PaceBand {
 object WateenAge {
     const val MIN_DAYS = 21
     const val MIN_INPUTS = 4
-    const val PACE_MIN_DAYS = 60
+    /** The pace shows with the age, as WHOOP does, and is marked as calibrating until here: in the first month the last 30 days are the whole history, so it sits at 1.0x. */
+    const val PACE_SETTLED_DAYS = 60
 
     fun target(i: HealthspanInput, sex: Sex, age: Int): Double = when (i) {
         HealthspanInput.SLEEP_HOURS -> 7.0
@@ -231,14 +232,14 @@ object WateenAge {
         return (100 - 0.8 * off).coerceIn(0.0, 100.0)
     }
 
-    /** Wateen Age over 6 months, plus the pace of ageing once there's 60 days. */
+    /** Wateen Age over 6 months, plus the pace of ageing once the last 30 days hold MIN_DAYS. */
     fun compute(days: List<HealthspanDay>, p: HealthspanProfile, asOf: Moment, refs: List<VO2Reference> = emptyList(), cal: Cal = Cal()): Pair<WateenAgeResult?, VO2Estimate?> {
         val vo2 = VO2Max.estimate(p, days, asOf, refs, cal)
         val error = vo2?.error ?: 5.0
         val long = averages(days, asOf, 180, p, vo2, cal)
         val now = (if (long.days >= MIN_DAYS) score(long, p, error) else null) ?: return null to vo2
         val short = averages(days, asOf, 30, p, vo2, cal)
-        val recent = if (long.days >= PACE_MIN_DAYS && short.days >= MIN_DAYS) score(short, p, error) else null
+        val recent = if (short.days >= MIN_DAYS) score(short, p, error) else null
         return now.copy(pace = recent?.let { (1 + (it.gap - now.gap) / 0.5).coerceIn(-1.0, 3.0) }) to vo2
     }
 }

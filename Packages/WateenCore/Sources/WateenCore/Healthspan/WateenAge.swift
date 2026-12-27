@@ -100,7 +100,9 @@ public enum PaceBand: String, Sendable { case reversing, slowing, steady, accele
 public enum WateenAge {
     public static let minDays = 21
     public static let minInputs = 4
-    public static let paceMinDays = 60
+    /// The pace shows with the age, as WHOOP does, and is marked as calibrating until here:
+    /// in the first month the last 30 days are the whole history, so it sits at 1.0x.
+    public static let paceSettledDays = 60
 
     public static func target(_ i: HealthspanInput, sex: BiologicalSex, age: Int) -> Double {
         switch i {
@@ -214,14 +216,14 @@ public enum WateenAge {
         return min(100, max(0, 100 - 0.8 * dev))
     }
 
-    /// Full result: 6-month Wateen Age plus Pace of Aging when there's enough history.
+    /// Full result: 6-month Wateen Age plus Pace of Aging once the last 30 days hold `minDays`.
     public static func compute(days: [HealthspanDay], profile p: HealthspanProfile, asOf: Date,
                                refs: [VO2Reference] = [], calendar: Calendar = .current) -> (age: WateenAgeResult?, vo2: VO2Estimate?) {
         let vo2 = VO2Max.estimate(profile: p, days: days, asOf: asOf, refs: refs, calendar: calendar)
         let long = averages(days, asOf: asOf, window: 180, profile: p, vo2: vo2, calendar: calendar)
         guard long.days >= minDays, var res = score(long, profile: p, vo2Error: vo2?.error ?? 5) else { return (nil, vo2) }
         let short = averages(days, asOf: asOf, window: 30, profile: p, vo2: vo2, calendar: calendar)
-        if long.days >= paceMinDays, short.days >= minDays, let s = score(short, profile: p, vo2Error: vo2?.error ?? 5) {
+        if short.days >= minDays, let s = score(short, profile: p, vo2Error: vo2?.error ?? 5) {
             res.pace = min(3, max(-1, 1 + (s.gap - res.gap) / 0.5))
         }
         return (res, vo2)

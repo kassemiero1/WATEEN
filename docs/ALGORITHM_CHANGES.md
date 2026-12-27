@@ -378,3 +378,12 @@ need, as the Sleep page always has. No formula, saved number or Recovery score c
 Sleep stress was looked at the same day (Wateen 0 %, WHOOP 6 % on 24 Dec) and left alone: Wateen
 started that sleep about 15 minutes late and the rest of the difference sits just under the 2.0
 line. One night is too little to change it on; it needs WHOOP's figure for more nights.
+
+## 27 Dec 2026: Pace of Aging opens with the age
+
+Approved by Mazen. WHOOP shows Pace of Aging as soon as WHOOP Age opens; Wateen waited for 60 days.
+It now needs 21 days of data in the last 30, like the age itself. The formula did not change.
+
+- In the first month the last 30 days are the whole history, so it reads 1.0x. Until 60 days it
+  carries a "still calibrating" line.
+- The calibration timeline and its card now end at 21 nights.

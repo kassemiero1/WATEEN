@@ -270,7 +270,7 @@ struct HealthView: View {
             }
             .buttonStyle(.plain)
 
-            if calibrationNights < 60 {
+            if calibrationNights < 21 {
                 NavigationLink(value: HealthRoute.calibration) { CalibrationCard(nights: calibrationNights) }
                     .buttonStyle(.plain)
             }

@@ -81,8 +81,12 @@ struct PaceGauge: View {
                 }
                 .font(.wNum(13, .semibold)).foregroundStyle(.wText3)
                 .environment(\.layoutDirection, .leftToRight)
+                if days < WateenAge.paceSettledDays {
+                    Text(tr("Pace of Aging is still calibrating. It stays near 1.0x at first and gets clearer with more days."))
+                        .font(.w(13)).foregroundStyle(.wText2).fixedSize(horizontal: false, vertical: true)
+                }
             } else {
-                Text(tr("Unlocks after %lld days of data (%lld so far).", WateenAge.paceMinDays, days))
+                Text(tr("Shows once %lld of your last 30 days have data.", WateenAge.minDays))
                     .font(.w(15)).foregroundStyle(.wText2).fixedSize(horizontal: false, vertical: true)
             }
         }

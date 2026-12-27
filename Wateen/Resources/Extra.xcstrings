@@ -5141,6 +5141,26 @@
           }
         }
       }
+    },
+    "Pace of Aging is still calibrating. It stays near 1.0x at first and gets clearer with more days.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "سرعة التقدّم في العمر لا تزال قيد المعايرة. تبقى قريبة من 1.0x في البداية، ثم تتضح مع زيادة الأيام."
+          }
+        }
+      }
+    },
+    "Shows once %lld of your last 30 days have data.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تظهر عندما تتوفر بيانات %lld يومًا من آخر 30 يومًا."
+          }
+        }
+      }
     }
   }
 }

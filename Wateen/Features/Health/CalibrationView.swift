@@ -19,7 +19,7 @@ enum CalibrationPlan {
         Milestone(nights: 7, title: "Vitals ranges and highlights", detail: "Your normal range for each vital.", symbol: "waveform.path.ecg"),
         Milestone(nights: 14, title: "Journal patterns", detail: "Links between your habits and your nights.", symbol: "book.closed.fill"),
         Milestone(nights: 21, title: "Wateen Age", detail: "How old your habits make your body look.", symbol: "infinity"),
-        Milestone(nights: 60, title: "Pace of aging", detail: "Whether your Wateen Age is speeding up or slowing down.", symbol: "speedometer"),
+        Milestone(nights: 21, title: "Pace of aging", detail: "Whether your Wateen Age is speeding up or slowing down.", symbol: "speedometer"),
     ]
 
     /// Nights Wateen has measured with good data.
@@ -32,7 +32,7 @@ struct CalibrationCard: View {
         // One countdown everywhere: the next thing that unlocks (night 1 showed
         // "3 more nights", "2 more nights" and "1 of 60" side by side).
         let next = CalibrationPlan.milestones.first { $0.nights > nights }
-        let goal = next?.nights ?? 60
+        let goal = next?.nights ?? 21
         HStack(spacing: Spacing.m) {
             GradientRing(progress: min(1, Double(nights) / Double(goal)), stops: CategoryGradient.ai, size: 54, lineWidth: 6) {
                 Text("\(min(nights, goal))".displayDigits).font(.w(.subheadline, .bold))

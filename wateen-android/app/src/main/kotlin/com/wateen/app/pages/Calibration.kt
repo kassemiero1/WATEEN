@@ -36,7 +36,7 @@ private val milestones = listOf(
     Milestone(7, "Vitals ranges and highlights", "Your normal range for each vital.", Icon.PULSE, "View health monitor", "vitals"),
     Milestone(14, "Journal patterns", "Links between your habits and your nights.", Icon.BOOK, null, ""),
     Milestone(21, "Wateen Age", "How old your habits make your body look.", Icon.INFINITY, "View Wateen Age", "age"),
-    Milestone(60, "Pace of aging", "Whether your Wateen Age is speeding up or slowing down.", Icon.GAUGE, "View Wateen Age", "age"),
+    Milestone(21, "Pace of aging", "Whether your Wateen Age is speeding up or slowing down.", Icon.GAUGE, "View Wateen Age", "age"),
 )
 
 /** Nights Wateen has measured with good data. */
@@ -49,7 +49,7 @@ private val unlit = Tone(0x000000, 0xFFFFFF, 0.12f, 0.18f)
 @Composable
 fun CalibrationCard(nights: Int, tap: () -> Unit) = Row(Modifier.fillMaxWidth().tap(onClick = tap).card().padding(16.dp).semantics(mergeDescendants = true) {}, Arrangement.spacedBy(16.dp), Alignment.CenterVertically) {
     val next = milestones.firstOrNull { it.nights > nights }
-    val goal = next?.nights ?: 60
+    val goal = next?.nights ?: milestones.last().nights
     val track = Palette.track.now
     Box(Modifier.size(54.dp), Alignment.Center) {
         LeftToRight { Canvas(Modifier.size(48.dp)) {

@@ -65,7 +65,7 @@ fun HealthTab(t: Today?, band: BandState, now: Moment, stress: StressSource? = n
         Caps(tr("More from Wateen"), 13.0, Palette.text2, Modifier.padding(top = 10.dp))
         RecoveryCard(t, left) { go("recovery") }
         val nights = t?.nights.orEmpty().calibrating()
-        if (nights < 60) CalibrationCard(nights) { go("calibration") }
+        if (nights < 21) CalibrationCard(nights) { go("calibration") }
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
             HealthRow("Sleep", "Stages, need and 7-night trend", Icon.MOON, Palette.sleep, t?.night?.let { lasting(it.asleepMinutes) }) { go("sleep") }
             HealthRow("Strain", "Day strain, heart-rate zones and activities", Icon.FLAME, Palette.activity, t?.strain?.let { decimal(it.strain) }) { go("strain") }
