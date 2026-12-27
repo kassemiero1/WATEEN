@@ -48,6 +48,9 @@ struct HealthView: View {
     @AppStorage(SettingsKey.sex) private var sex: Sex = .unset
     @AppStorage(HiddenMetrics.ageKey) private var hideAge = false
     @AppStorage(AgeReveal.key) private var ageRevealed = false
+    @AppStorage(NewDesign.key) private var newDesign = true
+    @State private var oxygen: Double?
+    @State private var pull = HomePull()
     @ObservedObject private var insights = BandInsights.shared
     @State private var calibrationNights = 21
     @State private var vitals: [Vital] = []
@@ -221,13 +224,24 @@ struct HealthView: View {
         }
     }
 
-    var body: some View {
-        Screen(title: "Health") {
-            // WHOOP-085/089: Healthspan (Wateen Age), labs, Health Monitor, Stress Monitor.
+    private var earlierTop: some View {
+        VStack(alignment: .leading, spacing: Spacing.l) {
             if !hideAge { ageHero }
             labsCard
             NavigationLink(value: HealthRoute.vitals) { monitorCard }.buttonStyle(.plain)
             NavigationLink(value: HealthRoute.stress) { StressHomeCard() }.buttonStyle(.plain)
+        }
+    }
+
+    var body: some View {
+        Screen(title: "Health", ground: newDesign ? AnyView(CornerGround(color: CornerGround.health, shade: true)) : nil) {
+            // WHOOP-085/089: Healthspan (Wateen Age), labs, Health Monitor, Stress Monitor.
+            if newDesign {
+                AnyView(NewHealthTop(hideAge: hideAge, revealed: ageRevealed, vitals: vitals, oxygen: oxygen, age: age, insights: insights))
+                    .background { SystemRefreshSpinnerHider().frame(width: 0, height: 0) }
+            } else {
+                AnyView(earlierTop)
+            }
 
             Text("More from Wateen").homeCaps(13, color: Palette.textSecondary).padding(.top, Spacing.s)
 
@@ -301,6 +315,12 @@ struct HealthView: View {
             NavigationLink(value: HealthRoute.band) { BandStatusRow() }
                 .buttonStyle(.plain)
         }
+        // Pulling down brings the band's latest, with the logo Home shows.
+        .modifier(HealthRefresh(on: newDesign, pull: pull) {
+            BandHub.ble.checkConnection()
+            await insights.refreshNow()
+            await age.refresh(force: true)
+        })
         .pageCoach(.health, bar: false)
         .featureIntro(.he)
         .background(alignment: .top) {
@@ -312,7 +332,29 @@ struct HealthView: View {
             vitals = [.respiratoryRate, .restingHR, .hrv, .skinTemp].map { Vital.make($0, measured: $0 != .respiratoryRate) }
         }
         .task { await age.refresh() }
+        .task(id: insights.updated) {
+            // Blood oxygen comes only with a WHOOP export; last night's counts here, an old one doesn't.
+            oxygen = await Task.detached(priority: .utility) { () -> Double? in
+                guard let d = BandStore.shared.savedImport()?.days.filter({ $0.spo2 != nil }).max(by: { $0.cycleStart < $1.cycleStart }) else { return nil }
+                let morning = d.wakeOnset ?? d.cycleStart.addingTimeInterval(86400)
+                return Fmt.calendar.isDateInToday(morning) || Fmt.calendar.isDateInYesterday(morning) ? d.spo2 : nil
+            }.value
+        }
         .navigationDestination(for: HealthRoute.self) { $0.destination }
+    }
+}
+
+private struct HealthRefresh: ViewModifier {
+    let on: Bool
+    let pull: HomePull
+    let load: @MainActor () async -> Void
+
+    func body(content: Content) -> some View {
+        if on {
+            content.trackHomePull(pull)
+                .refreshable { pull.refreshing = true; await load(); pull.refreshing = false }
+                .overlay(alignment: .top) { PullLogo(model: pull).padding(.top, 8) }
+        } else { content }
     }
 }
 

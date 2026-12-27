@@ -161,6 +161,18 @@ struct UITestScreen: View {
                 case "chatHistory": ChatHistoryView()
                 case "addActivity": AddActivitySheet { _ in }
                 case "labResults": LabResultsView()
+                case "labsSample":
+                    // A made-up report, for the screenshot check only.
+                    let _ = LabStore.reports.isEmpty ? LabStore.showSample() : ()
+                    LabResultsView()
+                case "biomarkers": BiomarkersView()
+                case "biomarkersSample":
+                    let _ = LabStore.reports.isEmpty ? LabStore.showSample() : ()
+                    BiomarkersView()
+                case "biomarkerNew": UntestedMarkerView(marker: Biomarker.all[0])
+                case "healthLong":
+                    let _ = HealthspanModel.shared.weeks.isEmpty ? HealthspanModel.shared.showSample() : ()
+                    HealthView()
                 case "hormonalSetup": HormonalSetupView()
                 case "activityPicker": NavigationStack { ActivityTypePicker(selection: .constant("padel")) }
                 case "memorySnapshot": MemorySnapshotView()

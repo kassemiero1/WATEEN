@@ -30,10 +30,21 @@ struct AgeWords: View {
 struct PaceGauge: View {
     let pace: Double?
     let days: Int
+    /// Last week's pace, for the label beside the title.
+    var before: Double? = nil
+    var compares = false
+
+    /// "slower vs. last week", compared as shown (one decimal).
+    @ViewBuilder private var change: some View {
+        if compares, let pace, let before {
+            let d = ((pace * 10).rounded() - (before * 10).rounded())
+            ChangeChip(text: tr(d == 0 ? "same as last week" : d < 0 ? "slower vs. last week" : "faster vs. last week"), up: d == 0 ? nil : d > 0, good: d < 0)
+        }
+    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text("Pace of Aging").homeCaps(13)
+            HStack(spacing: 8) { Text("Pace of Aging").homeCaps(13); Spacer(minLength: 0); change }
             if let pace {
                 let x = min(1, max(0, (pace + 1) / 4))
                 HStack {
@@ -50,6 +61,13 @@ struct PaceGauge: View {
                         for i in 0..<81 {
                             let px = sz.width * CGFloat(i) / 80
                             c.fill(Path(CGRect(x: px - 0.9, y: 8, width: 1.8, height: sz.height - 16)), with: .color(Palette.textSecondary.opacity(i % 20 == 0 ? 0.75 : 0.26)))
+                        }
+                        // From last week's pace to this one, lit.
+                        if compares, let before {
+                            let a = min(1, max(0, (before + 1) / 4)) * 80, b = x * 80
+                            for i in 0..<81 where Double(i) >= min(a, b).rounded() && Double(i) <= max(a, b).rounded() {
+                                c.fill(Path(CGRect(x: sz.width * CGFloat(i) / 80 - 0.9, y: 8, width: 1.8, height: sz.height - 16)), with: .color(Palette.textPrimary.opacity(0.7)))
+                            }
                         }
                         c.fill(Path(roundedRect: CGRect(x: sz.width * x - 1.5, y: 0, width: 3, height: sz.height), cornerRadius: 1.5), with: .color(Palette.textPrimary))
                     }

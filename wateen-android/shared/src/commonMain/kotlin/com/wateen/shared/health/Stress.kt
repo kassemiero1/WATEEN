@@ -36,6 +36,12 @@ object StressMonitor {
         return v.coerceIn(0.0, 3.0)
     }
 
+    /** Minutes of high stress in a usual day: the mean of [days], each one's points up to the same time of day. Null until two of them have half an hour of readings. */
+    fun typicalHigh(days: List<List<StressPoint>>): Double? {
+        val read = days.map { d -> StressDay(d.filter { it.value != null }) }.filter { it.points.size * STEP >= 1800 }
+        return if (read.size < 2) null else Stats.mean(read.map { it.highMinutes })
+    }
+
     fun day(epochs: List<Epoch>, restingHR: Double, baselineLnRMSSD: Double): StressDay {
         val sorted = epochs.sortedBy { it.start.t }
         var lo = 0

@@ -72,6 +72,13 @@ public enum StressMonitor {
         return min(3, max(0, v))
     }
 
+    /// Minutes of high stress in a usual day: the mean of `days`, each one's points up to the
+    /// same time of day. Nil until two of them have half an hour of readings.
+    public static func typicalHigh(_ days: [[StressPoint]]) -> Double? {
+        let read = days.map { StressDay(points: $0.filter { $0.value != nil }) }.filter { Double($0.points.count) * step >= 1800 }
+        return read.count < 2 ? nil : Stats.mean(read.map(\.highMinutes))
+    }
+
     /// Points for every minute with data in `epochs` (skip sleep: pass waking epochs only).
     /// Each minute is scored over the 5 minutes ending with it.
     public static func day(_ epochs: [Epoch], restingHR: Double, baselineLnRMSSD: Double) -> StressDay {

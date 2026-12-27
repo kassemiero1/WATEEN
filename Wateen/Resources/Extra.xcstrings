@@ -3391,6 +3391,1756 @@
           }
         }
       }
+    },
+    "Heart and cholesterol": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "القلب والكوليسترول"
+          }
+        }
+      }
+    },
+    "Blood sugar and metabolism": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "سكر الدم والأيض"
+          }
+        }
+      }
+    },
+    "Hormones": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الهرمونات"
+          }
+        }
+      }
+    },
+    "Thyroid": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الغدة الدرقية"
+          }
+        }
+      }
+    },
+    "Blood cells": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "خلايا الدم"
+          }
+        }
+      }
+    },
+    "Iron stores": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مخزون الحديد"
+          }
+        }
+      }
+    },
+    "Vitamins and minerals": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الفيتامينات والمعادن"
+          }
+        }
+      }
+    },
+    "Liver function": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "وظائف الكبد"
+          }
+        }
+      }
+    },
+    "Kidneys and salts": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الكلى والأملاح"
+          }
+        }
+      }
+    },
+    "Inflammation": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الالتهاب"
+          }
+        }
+      }
+    },
+    "Fatty acids": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الأحماض الدهنية"
+          }
+        }
+      }
+    },
+    "1,5-Anhydroglucitol (1,5-AG)": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1,5-أنهيدروغلوسيتول (1,5-AG)"
+          }
+        }
+      }
+    },
+    "Adiponectin": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أديبونيكتين"
+          }
+        }
+      }
+    },
+    "Adiponectin / Leptin Ratio (LAR)": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "نسبة الأديبونيكتين إلى اللبتين (LAR)"
+          }
+        }
+      }
+    },
+    "Alanine Aminotransferase (ALT)": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ناقلة أمين الألانين (ALT)"
+          }
+        }
+      }
+    },
+    "Albumin": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الألبومين"
+          }
+        }
+      }
+    },
+    "Albumin / Globulin Ratio": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "نسبة الألبومين إلى الغلوبولين"
+          }
+        }
+      }
+    },
+    "Alkaline Phosphatase (ALP)": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الفوسفاتاز القلوية (ALP)"
+          }
+        }
+      }
+    },
+    "Anion Gap": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الفجوة الأنيونية"
+          }
+        }
+      }
+    },
+    "Anti-Müllerian Hormone (AMH)": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الهرمون المضاد لمولر (AMH)"
+          }
+        }
+      }
+    },
+    "Apolipoprotein A1 (ApoA1)": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "البروتين الدهني A1 (ApoA1)"
+          }
+        }
+      }
+    },
+    "Apolipoprotein B (ApoB)": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "البروتين الدهني B (ApoB)"
+          }
+        }
+      }
+    },
+    "Arachidonic Acid (AA)": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "حمض الأراكيدونيك (AA)"
+          }
+        }
+      }
+    },
+    "Aspartate Aminotransferase (AST)": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ناقلة أمين الأسبارتات (AST)"
+          }
+        }
+      }
+    },
+    "Basophil %": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "نسبة الخلايا القاعدية %"
+          }
+        }
+      }
+    },
+    "Basophils": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الخلايا القاعدية"
+          }
+        }
+      }
+    },
+    "Bilirubin, Direct": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "البيليروبين المباشر"
+          }
+        }
+      }
+    },
+    "Bilirubin, Total": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "البيليروبين الكلي"
+          }
+        }
+      }
+    },
+    "Blood Urea Nitrogen (BUN)": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "نيتروجين يوريا الدم (BUN)"
+          }
+        }
+      }
+    },
+    "BUN / Creatinine Ratio": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "نسبة نيتروجين اليوريا إلى الكرياتينين"
+          }
+        }
+      }
+    },
+    "C-Peptide": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الببتيد C"
+          }
+        }
+      }
+    },
+    "Calcium": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الكالسيوم"
+          }
+        }
+      }
+    },
+    "Carbon Dioxide": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ثاني أكسيد الكربون"
+          }
+        }
+      }
+    },
+    "Chloride": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الكلوريد"
+          }
+        }
+      }
+    },
+    "Cholesterol / HDL Ratio": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "نسبة الكوليسترول إلى الكوليسترول النافع"
+          }
+        }
+      }
+    },
+    "Cholesterol, Total": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الكوليسترول الكلي"
+          }
+        }
+      }
+    },
+    "Corrected Calcium": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الكالسيوم المصحح"
+          }
+        }
+      }
+    },
+    "Cortisol": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الكورتيزول"
+          }
+        }
+      }
+    },
+    "Creatine Kinase (CK)": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "كيناز الكرياتين (CK)"
+          }
+        }
+      }
+    },
+    "Creatinine": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الكرياتينين"
+          }
+        }
+      }
+    },
+    "Cystatin C": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "سيستاتين C"
+          }
+        }
+      }
+    },
+    "Cystatin C eGFR": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "معدل الترشيح الكبيبي بالسيستاتين C"
+          }
+        }
+      }
+    },
+    "DHEA Sulfate": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "كبريتات الديهيدرو إيبي أندروستيرون (DHEA-S)"
+          }
+        }
+      }
+    },
+    "Dihydrotestosterone (DHT)": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ديهيدروتستوستيرون (DHT)"
+          }
+        }
+      }
+    },
+    "Docosahexaenoic Acid (DHA)": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "حمض الدوكوساهيكسانويك (DHA)"
+          }
+        }
+      }
+    },
+    "Docosapentaenoic Acid (DPA)": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "حمض الدوكوسابنتانويك (DPA)"
+          }
+        }
+      }
+    },
+    "Eicosapentaenoic Acid (EPA)": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "حمض الإيكوسابنتانويك (EPA)"
+          }
+        }
+      }
+    },
+    "Eosinophil %": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "نسبة الخلايا الحمضية %"
+          }
+        }
+      }
+    },
+    "Eosinophils": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الخلايا الحمضية"
+          }
+        }
+      }
+    },
+    "Erythrocyte Sedimentation Rate (ESR)": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "سرعة ترسب الدم (ESR)"
+          }
+        }
+      }
+    },
+    "Estimated Average Glucose (eAG)": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "متوسط سكر الدم المقدّر (eAG)"
+          }
+        }
+      }
+    },
+    "Estimated Glomerular Filtration Rate (eGFR)": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "معدل الترشيح الكبيبي المقدّر (eGFR)"
+          }
+        }
+      }
+    },
+    "Estradiol": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الإستراديول"
+          }
+        }
+      }
+    },
+    "Ferritin": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الفيريتين (مخزون الحديد)"
+          }
+        }
+      }
+    },
+    "FIB-4 Index": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مؤشر FIB-4"
+          }
+        }
+      }
+    },
+    "Fibrinogen": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الفيبرينوجين"
+          }
+        }
+      }
+    },
+    "Folate (Vitamin B9)": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الفولات (فيتامين ب9)"
+          }
+        }
+      }
+    },
+    "Follicle Stimulating Hormone (FSH)": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الهرمون المنبه للجريب (FSH)"
+          }
+        }
+      }
+    },
+    "Free Androgen Index": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مؤشر الأندروجين الحر"
+          }
+        }
+      }
+    },
+    "Free T3": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "هرمون T3 الحر"
+          }
+        }
+      }
+    },
+    "Free T4": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "هرمون T4 الحر"
+          }
+        }
+      }
+    },
+    "Free Testosterone": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "التستوستيرون الحر"
+          }
+        }
+      }
+    },
+    "Gamma-Glutamyl Transferase (GGT)": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ناقلة غاما غلوتاميل (GGT)"
+          }
+        }
+      }
+    },
+    "Globulin": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الغلوبولين"
+          }
+        }
+      }
+    },
+    "Glucose": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "سكر الدم (الغلوكوز)"
+          }
+        }
+      }
+    },
+    "HDL Cholesterol": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الكوليسترول النافع (HDL)"
+          }
+        }
+      }
+    },
+    "HDL Large": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "جزيئات HDL الكبيرة"
+          }
+        }
+      }
+    },
+    "Hematocrit": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الهيماتوكريت"
+          }
+        }
+      }
+    },
+    "Hemoglobin": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الهيموغلوبين"
+          }
+        }
+      }
+    },
+    "Hemoglobin A1c (HbA1c)": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "السكر التراكمي (HbA1c)"
+          }
+        }
+      }
+    },
+    "High-Sensitivity C-Reactive Protein (hs-CRP)": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "البروتين التفاعلي C عالي الحساسية (hs-CRP)"
+          }
+        }
+      }
+    },
+    "Homocysteine": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الهوموسيستين"
+          }
+        }
+      }
+    },
+    "IGF-1": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "عامل النمو الشبيه بالإنسولين 1 (IGF-1)"
+          }
+        }
+      }
+    },
+    "Insulin": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الإنسولين"
+          }
+        }
+      }
+    },
+    "Iodine": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اليود"
+          }
+        }
+      }
+    },
+    "Iron % Saturation": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "نسبة تشبع الحديد %"
+          }
+        }
+      }
+    },
+    "Lactate Dehydrogenase (LDH)": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "نازعة هيدروجين اللاكتات (LDH)"
+          }
+        }
+      }
+    },
+    "LDL / HDL Ratio": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "نسبة الكوليسترول الضار إلى النافع"
+          }
+        }
+      }
+    },
+    "LDL Cholesterol": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الكوليسترول الضار (LDL)"
+          }
+        }
+      }
+    },
+    "LDL Medium": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "جزيئات LDL المتوسطة"
+          }
+        }
+      }
+    },
+    "LDL Particle Number": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "عدد جزيئات LDL"
+          }
+        }
+      }
+    },
+    "LDL Peak Size": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "حجم جزيئات LDL"
+          }
+        }
+      }
+    },
+    "LDL Small": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "جزيئات LDL الصغيرة"
+          }
+        }
+      }
+    },
+    "Leptin": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اللبتين"
+          }
+        }
+      }
+    },
+    "Linoleic Acid (LA)": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "حمض اللينوليك (LA)"
+          }
+        }
+      }
+    },
+    "Lipoprotein (a)": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "البروتين الدهني (a)"
+          }
+        }
+      }
+    },
+    "Luteinizing Hormone (LH)": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الهرمون الملوتن (LH)"
+          }
+        }
+      }
+    },
+    "Lymphocyte %": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "نسبة الخلايا اللمفاوية %"
+          }
+        }
+      }
+    },
+    "Lymphocytes": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الخلايا اللمفاوية"
+          }
+        }
+      }
+    },
+    "Magnesium": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "المغنيسيوم"
+          }
+        }
+      }
+    },
+    "Mean Corpuscular Hemoglobin (MCH)": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "متوسط هيموغلوبين الكرية (MCH)"
+          }
+        }
+      }
+    },
+    "Mean Corpuscular Hemoglobin Concentration (MCHC)": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "متوسط تركيز هيموغلوبين الكرية (MCHC)"
+          }
+        }
+      }
+    },
+    "Mean Corpuscular Volume (MCV)": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "متوسط حجم الكرية (MCV)"
+          }
+        }
+      }
+    },
+    "Mean Platelet Volume (MPV)": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "متوسط حجم الصفائح (MPV)"
+          }
+        }
+      }
+    },
+    "Methylmalonic Acid (MMA)": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "حمض الميثيل مالونيك (MMA)"
+          }
+        }
+      }
+    },
+    "Monocyte %": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "نسبة الخلايا الوحيدة %"
+          }
+        }
+      }
+    },
+    "Monocytes": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الخلايا الوحيدة"
+          }
+        }
+      }
+    },
+    "Neutrophil %": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "نسبة الخلايا المتعادلة %"
+          }
+        }
+      }
+    },
+    "Neutrophils": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الخلايا المتعادلة"
+          }
+        }
+      }
+    },
+    "Non-HDL Cholesterol": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الكوليسترول غير النافع (Non-HDL)"
+          }
+        }
+      }
+    },
+    "Omega-3 Total": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مجموع أوميغا 3"
+          }
+        }
+      }
+    },
+    "Omega-6 / Omega-3 Ratio": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "نسبة أوميغا 6 إلى أوميغا 3"
+          }
+        }
+      }
+    },
+    "Omega-6 Total": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مجموع أوميغا 6"
+          }
+        }
+      }
+    },
+    "Parathyroid Hormone (PTH)": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "هرمون الغدة جار الدرقية (PTH)"
+          }
+        }
+      }
+    },
+    "Phosphorus": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الفوسفور"
+          }
+        }
+      }
+    },
+    "Plasma Osmolality": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أسمولالية البلازما"
+          }
+        }
+      }
+    },
+    "Platelets": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الصفائح الدموية"
+          }
+        }
+      }
+    },
+    "Potassium": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "البوتاسيوم"
+          }
+        }
+      }
+    },
+    "Progesterone": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "البروجسترون"
+          }
+        }
+      }
+    },
+    "Prolactin": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "البرولاكتين"
+          }
+        }
+      }
+    },
+    "PSA % Free": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "نسبة PSA الحر %"
+          }
+        }
+      }
+    },
+    "PSA, Free": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مستضد البروستاتا الحر (PSA)"
+          }
+        }
+      }
+    },
+    "PSA, Total": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مستضد البروستاتا الكلي (PSA)"
+          }
+        }
+      }
+    },
+    "Red Blood Cells (RBC)": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "خلايا الدم الحمراء (RBC)"
+          }
+        }
+      }
+    },
+    "Red Cell Distribution Width (RDW)": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "توزع حجم الكريات الحمراء (RDW)"
+          }
+        }
+      }
+    },
+    "Reverse T3": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "هرمون T3 العكسي"
+          }
+        }
+      }
+    },
+    "Selenium": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "السيلينيوم"
+          }
+        }
+      }
+    },
+    "Sex Hormone Binding Globulin (SHBG)": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الغلوبولين الرابط للهرمونات الجنسية (SHBG)"
+          }
+        }
+      }
+    },
+    "Sodium": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الصوديوم"
+          }
+        }
+      }
+    },
+    "Testosterone, Total": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "التستوستيرون الكلي"
+          }
+        }
+      }
+    },
+    "Thyroglobulin Antibodies (TgAb)": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الأجسام المضادة للثيروغلوبولين (TgAb)"
+          }
+        }
+      }
+    },
+    "Thyroid Peroxidase Antibodies (TPO)": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الأجسام المضادة لبيروكسيداز الدرقية (TPO)"
+          }
+        }
+      }
+    },
+    "Thyroid Stimulating Hormone (TSH)": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الهرمون المنبه للدرقية (TSH)"
+          }
+        }
+      }
+    },
+    "Total Iron Binding Capacity (TIBC)": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "السعة الكلية لربط الحديد (TIBC)"
+          }
+        }
+      }
+    },
+    "Total Protein": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "البروتين الكلي"
+          }
+        }
+      }
+    },
+    "Total T3": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "هرمون T3 الكلي"
+          }
+        }
+      }
+    },
+    "Total T4": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "هرمون T4 الكلي"
+          }
+        }
+      }
+    },
+    "Transferrin": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الترانسفيرين"
+          }
+        }
+      }
+    },
+    "Triglycerides": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الدهون الثلاثية"
+          }
+        }
+      }
+    },
+    "Urea": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اليوريا"
+          }
+        }
+      }
+    },
+    "Uric Acid": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "حمض اليوريك"
+          }
+        }
+      }
+    },
+    "Vitamin A": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "فيتامين أ"
+          }
+        }
+      }
+    },
+    "Vitamin B12": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "فيتامين ب12"
+          }
+        }
+      }
+    },
+    "Vitamin B6": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "فيتامين ب6"
+          }
+        }
+      }
+    },
+    "Vitamin C": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "فيتامين ج"
+          }
+        }
+      }
+    },
+    "Vitamin D (25-OH)": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "فيتامين د (25-OH)"
+          }
+        }
+      }
+    },
+    "Vitamin E": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "فيتامين هـ"
+          }
+        }
+      }
+    },
+    "VLDL Cholesterol": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "كوليسترول VLDL"
+          }
+        }
+      }
+    },
+    "White Blood Cells (WBC)": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "خلايا الدم البيضاء (WBC)"
+          }
+        }
+      }
+    },
+    "Zinc": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الزنك"
+          }
+        }
+      }
+    },
+    "Labs summary": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ملخص التحاليل"
+          }
+        }
+      }
+    },
+    "Search for vitamin D, cortisol…": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ابحث عن فيتامين د، كورتيزول…"
+          }
+        }
+      }
+    },
+    "Filter and sort": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تصفية وترتيب"
+          }
+        }
+      }
+    },
+    "In range": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ضمن النطاق"
+          }
+        }
+      }
+    },
+    "No lab range": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "دون نطاق من المختبر"
+          }
+        }
+      }
+    },
+    "Out of range": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "خارج النطاق"
+          }
+        }
+      }
+    },
+    "No data available": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لا توجد بيانات"
+          }
+        }
+      }
+    },
+    "Not tested yet": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لم يُفحص بعد"
+          }
+        }
+      }
+    },
+    "Show": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "عرض"
+          }
+        }
+      }
+    },
+    "Sort by": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ترتيب حسب"
+          }
+        }
+      }
+    },
+    "A to Z": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أبجديًا"
+          }
+        }
+      }
+    },
+    "Newest test": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أحدث تحليل"
+          }
+        }
+      }
+    },
+    "Type of test": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "نوع التحليل"
+          }
+        }
+      }
+    },
+    "All types": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "كل الأنواع"
+          }
+        }
+      }
+    },
+    "No biomarkers match.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لا توجد مؤشرات مطابقة."
+          }
+        }
+      }
+    },
+    "No result yet": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لا توجد نتيجة بعد"
+          }
+        }
+      }
+    },
+    "Upload a lab report that includes this test, and its value and history show here.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ارفع تقرير مختبر يتضمن هذا التحليل، وستظهر قيمته وتاريخه هنا."
+          }
+        }
+      }
+    },
+    "What does %@ show in a blood test, and when is it worth asking my doctor about it?": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ماذا يوضح تحليل %@ في فحص الدم، ومتى يستحق أن أسأل طبيبي عنه؟"
+          }
+        }
+      }
+    },
+    "Get deeper health insights by adding your lab results from doctor visits to your band data.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "افهم صحتك بعمق أكبر بإضافة نتائج تحاليلك من زيارات الطبيب إلى بيانات سوارك."
+          }
+        }
+      }
+    },
+    "Upload lab test results from doctor visits to follow slow, meaningful change in your biomarkers over time.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ارفع نتائج تحاليلك من زيارات الطبيب لتتابع التغيّر البطيء والمهم في مؤشراتك مع الوقت."
+          }
+        }
+      }
+    },
+    "Important note": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ملاحظة مهمة"
+          }
+        }
+      }
+    },
+    "Reports stay on your phone. Only the photo or PDF you add goes to your own AI to be read.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تبقى التقارير على هاتفك. ولا يُرسل سوى الصورة أو ملف PDF الذي تضيفه إلى الذكاء الاصطناعي الخاص بك ليقرأه."
+          }
+        }
+      }
+    },
+    "Wateen isn't a laboratory or a healthcare provider. The values and ranges are your lab's, read by AI, and AI can make mistakes. Check them against the report, and talk to your doctor about anything flagged.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "وتين ليس مختبرًا ولا جهة رعاية صحية. القيم والنطاقات من مختبرك، ويقرؤها الذكاء الاصطناعي، وقد يخطئ. راجعها مع التقرير، وتحدّث مع طبيبك عن أي نتيجة خارج النطاق."
+          }
+        }
+      }
+    },
+    "%lld/%lld metrics within range": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld/%lld من المؤشرات ضمن المعدل"
+          }
+        }
+      }
+    },
+    "slower vs. last week": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أبطأ من الأسبوع الماضي"
+          }
+        }
+      }
+    },
+    "faster vs. last week": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أسرع من الأسبوع الماضي"
+          }
+        }
+      }
+    },
+    "same as last week": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مثل الأسبوع الماضي"
+          }
+        }
+      }
+    },
+    "Today's high stress": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "التوتر المرتفع اليوم"
+          }
+        }
+      }
+    },
+    "vs. typical %@": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مقارنة بيوم %@ المعتاد"
+          }
+        }
+      }
+    },
+    "Lower than on a typical %@": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أقل من يوم %@ المعتاد"
+          }
+        }
+      }
+    },
+    "Higher than on a typical %@": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أعلى من يوم %@ المعتاد"
+          }
+        }
+      }
+    },
+    "About the same as a typical %@": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "قريب من يوم %@ المعتاد"
+          }
+        }
+      }
+    },
+    "SpO₂": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الأكسجين"
+          }
+        }
+      }
+    },
+    "Expanded": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مفتوح"
+          }
+        }
+      }
+    },
+    "Collapsed": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مطوي"
+          }
+        }
+      }
     }
   }
 }
