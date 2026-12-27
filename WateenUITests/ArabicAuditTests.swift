@@ -226,6 +226,8 @@ final class ArabicAuditTests: XCTestCase {
         "gearshape", "drop",      // icons of system menu items (VoiceOver reads the item title)
         "PDF", "GPS", "RMSSD", "ln", "i", "WATEEN", "Wateen", "csv", "key", "AIza", "Inc",
         "Nes", "Uth", "USB", "C", "https", "openrouter", "Cloudflare", "Worker", "WATEEN_KEY", "KEY", "workers", "dev", "yourname", "backup", "zip", "ai", "api", "v", "claude", "haiku", "opus", "sonnet", "openai", "gpt", "whoop", "com",
+        // Names: a brand, a training type, a measure, a study and the people behind formulas.
+        "CrossFit", "HIIT", "SDNN", "HUNT", "Harris", "Benedict", "Karvonen", "Keytel",
         // Blood tests keep their short names, and the lab's own words stay as printed.
         "A", "AA", "AG", "ALP", "ALT", "AMH", "AST", "Al", "ApoA", "ApoB", "B", "BUN", "Borg", "CK", "CRP", "D", "DHA", "DHEA", "DHT", "DPA", "EPA", "ESR", "FIB", "FSH", "Ferritin", "GGT", "HDL", "HbA", "IGF", "L", "LA", "LAR", "LDH", "LDL", "LH", "MCH", "MCHC", "MCV", "MMA", "MPV", "Non", "OH", "PSA", "PTH", "RBC", "RDW", "S", "SHBG", "T", "TIBC", "TPO", "TSH", "TgAb", "VLDL", "Vitamin", "WBC", "a", "c", "cholesterol", "dL", "eAG", "eGFR", "hs", "mIU", "mL", "mg", "ng",
     ]
