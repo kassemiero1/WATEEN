@@ -381,8 +381,8 @@ final class AnalyticsTests: XCTestCase {
         let apart = try XCTUnwrap(SleepAnalyzer.analyze(splitNight(awake: 80)))
         XCTAssertEqual(apart.asleepMinutes, 400, accuracy: 3)
         // A night saved cut in two is made whole from its records; a whole one is left alone.
-        var cut = whole
-        cut.inBed = whole.inBed.addingTimeInterval(92 * 60); cut.asleepMinutes = 400
+        let cut = SleepNight(inBed: whole.inBed.addingTimeInterval(92 * 60), outOfBed: whole.outOfBed, stages: [], asleepMinutes: 400,
+                             efficiency: 0.95, latencyMinutes: 5, wakeups: 1, minutes: [:], rmssd: 50, restingHR: 63, skinTemp: 34)
         XCTAssertEqual(SleepAnalyzer.rejoined(cut, epochs: e)?.inBed, whole.inBed)
         XCTAssertNil(SleepAnalyzer.rejoined(whole, epochs: e))
     }
