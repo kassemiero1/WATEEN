@@ -5,7 +5,7 @@ import com.wateen.shared.time.Moment
 import com.wateen.shared.time.rounded
 import com.wateen.shared.time.roundedInt
 import kotlin.math.ceil
-import kotlin.math.exp
+import kotlin.math.pow
 import kotlinx.serialization.Serializable
 
 // Port of SleepScore.swift, and SleepNeed from Recovery.swift.
@@ -76,13 +76,16 @@ object SleepNeed {
               cal: Cal = Cal(), strainOfDay: ((Moment) -> Double?)? = null) =
         Parts(strain?.let(::strainHours) ?: 0.0, SleepDebt.hours(recentNights, base, naps, cal, strainOfDay))
 
-    fun strainHours(strain: Double): Double = 0.967 * exp(0.2486 * strain.coerceIn(0.0, 21.0)) / 60
+    fun strainHours(strain: Double): Double = 12.4 * (strain.coerceIn(0.0, 21.0) / 10).pow(2.68) / 60
 }
 
 object SleepDebt {
     const val MAX_HOURS = 127.0 / 60
-    const val SHARE = 0.8
     const val MIN_NEED_HOURS = 1.0
+
+    /** The debt one night leaves: 9/14 of its shortfall, half after under 57 % of the need, never over [MAX_HOURS]. */
+    fun carried(need: Double, slept: Double): Double =
+        minOf(MAX_HOURS, maxOf(0.0, need - slept) * (if (slept < 0.57 * need) 0.5 else 9.0 / 14))
 
     fun hours(nights: List<SleepNight>, needHours: Double, naps: List<Nap> = emptyList(), cal: Cal = Cal(),
               strainOfDay: ((Moment) -> Double?)? = null): Double {
@@ -93,9 +96,9 @@ object SleepDebt {
         for (n in chain) {
             val strain = strainOfDay?.invoke(cal.startOfDay(prevWake ?: (n.inBed - 12 * 3600.0)))?.let(SleepNeed::strainHours) ?: 0.0
             val from = prevWake ?: (n.inBed - 86400.0)
-            val napHours = naps.filter { it.start >= from && it.end <= n.inBed }.sumOf { it.minutes } / 60
+            val napHours = naps.filter { it.start >= from && it.end <= n.inBed }.sumOf { it.asleepMinutes } / 60
             val need = maxOf(MIN_NEED_HOURS, needHours + strain + debt - napHours)
-            debt = minOf(MAX_HOURS, SHARE * maxOf(0.0, need - n.asleepMinutes / 60))
+            debt = carried(need, n.asleepMinutes / 60)
             prevWake = n.outOfBed
         }
         return debt
@@ -106,7 +109,11 @@ object SleepDebt {
 }
 
 @Serializable
-data class Nap(val start: Moment, val end: Moment) { val minutes: Double get() = end.since(start) / 60 }
+data class Nap(val start: Moment, val end: Moment, /** Minutes asleep between the two; null: all of them. */ val asleep: Double? = null) {
+    val minutes: Double get() = end.since(start) / 60
+    /** What comes off the sleep need: WHOOP takes a nap's minutes asleep, not its length. */
+    val asleepMinutes: Double get() = asleep ?: minutes
+}
 
 object NapDetector {
     const val SETTLE_MINUTES = 15.0
@@ -114,7 +121,7 @@ object NapDetector {
     fun detect(epochs: List<Epoch>, minMinutes: Double = 45.0): Nap? {
         val n = SleepAnalyzer.analyze(epochs, minHours = 1.0 / 3) ?: return null
         if (n.asleepMinutes < minMinutes || n.outOfBed.since(n.inBed) > 4.5 * 3600) return null
-        return Nap(n.fellAsleep, n.outOfBed)
+        return Nap(n.fellAsleep, n.outOfBed, n.asleepMinutes)
     }
 
     private fun measured(epochs: List<Epoch>) = epochs.filter { it.motion != null || it.movement != null }

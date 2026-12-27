@@ -14,7 +14,7 @@ data class Tuned(val tuning: WhoopTuning = WhoopTuning.STANDARD, val import: Str
 /** Fits the numbers to the person's own WHOOP export after each import, then works saved days out again. Port of WhoopTuningStore.swift. */
 object WhoopTuner {
     /** As on the iPhone: raised when the fitting changes, so every phone tunes again. */
-    const val METHOD = 9
+    const val METHOD = 10
 
     /** The new fit when there's an import it wasn't made from, else null. [WhoopTuning.current] follows. [stamp]: when it was imported. */
     fun fit(old: Tuned, stamp: Double, store: DayStore, person: Person, now: Moment, cal: Cal): Tuned? {
@@ -36,9 +36,12 @@ object WhoopTuner {
      */
     fun again(old: Tuned, store: DayStore, naps: NapFinder, person: Person, now: Moment, cal: Cal): Tuned? {
         val t = WhoopTuning.current
-        val stamp = "$METHOD|" + listOf(t.strainK, t.strainC, t.wHRV, t.wRHR, t.wSleep, t.wBreathing, t.sleepBaseHours ?: 0.0).joinToString(",") { "${(it * 10_000).rounded()}" }
+        val stamp = "$METHOD|" + listOf(t.curveStart, t.curveRise, t.wHRV, t.wRHR, t.wSleep, t.wBreathing, t.sleepBaseHours ?: 0.0).joinToString(",") { "${(it * 10_000).rounded()}" }
         if (old.days == stamp) return null
         val today = cal.startOfDay(now)
+        // Nights cut in two by a short wake-up, whole again from their records.
+        for (n in store.nights()) if (!n.isImported)
+            SleepAnalyzer.rejoined(n, Epoch.build(store.records(n.inBed - 5 * 3600.0, n.outOfBed + 1800.0)))?.let { store.save(it, cal) }
         for (saved in store.days().sortedBy { it.day.t }) if (saved.source == null && saved.day < today) {
             val past = PastDay.of(store, naps, person, saved.day, now, cal)?.takeIf { it.measured } ?: continue
             val new = saved.copy(strain = past.score?.strain ?: saved.strain, recovery = past.own?.score ?: saved.recovery)
@@ -56,13 +59,15 @@ object WhoopTuner {
     /** WHOOP's strain for each full cycle and activity next to the band's load for the same hours, where it recorded at least 80 % of them. */
     fun strainPoints(export: WhoopImport, store: DayStore, person: Person, now: Moment): List<WhoopTuningFit.StrainPoint> {
         val nights = store.nights().filter { !it.isImported }.sortedBy { it.outOfBed.t }
-        val baseline = Baseline(store.nights()); val recent = now - 90 * 86400.0
+        val all = store.nights(); val baseline = Baseline(all); val recent = now - 90 * 86400.0
         fun load(from: Moment, to: Moment): Double? {
             if (to <= from) return null
             val epochs = Epoch.build(store.records(from, to)).filter { it.start >= from && it.start < to }
             if (epochs.count { it.bpm != null } < 0.8 * to.since(from) / Epoch.LENGTH) return null
-            val rest = nights.lastOrNull { it.outOfBed <= to && to.since(it.outOfBed) < 30 * 3600 }?.effortRestHR ?: baseline.effortRestingHR ?: 60.0
-            return StrainScore.of(epochs, rest, person.age, person.female, person.zones(baseline.effortRestingHR ?: rest, person.highestSeen))?.trimp
+            // The usual before the night that ended in, or just before, these hours.
+            val night = nights.lastOrNull { it.outOfBed <= to && to.since(it.outOfBed) < 30 * 3600 }
+            val rest = night?.let { n -> Baseline(all.filter { it.outOfBed < n.outOfBed }).effortRestingHR } ?: night?.effortRestHR ?: baseline.effortRestingHR ?: 60.0
+            return StrainScore.of(epochs, rest, person.age, person.female, person.zones(baseline.effortRestingHR ?: rest, person.highestSeen)).load
         }
         val days = export.days.sortedBy { it.cycleStart.t }
         val cycles = days.zipWithNext().mapNotNull { (d, next) ->

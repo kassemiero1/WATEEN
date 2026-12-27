@@ -16865,12 +16865,12 @@
         }
       }
     },
-    "Wateen adds up Banister's TRIMP for every minute since you woke, using your heart-rate reserve, then maps it to 0-21. It's an estimate from heart rate only, so strength training and short sprints may count less than they feel.": {
+    "Wateen adds up every minute since you fell asleep that your heart rate is well above your usual resting heart rate of the last 30 nights. Harder minutes count for more, and the total becomes 0-21. It's an estimate from heart rate only, so strength training and short sprints may count less than they feel.": {
       "localizations": {
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "يجمع وتين TRIMP وفق Banister لكل دقيقة منذ استيقاظك، باستخدام احتياطي نبضك، ثم يحوّله إلى مقياس من 0 إلى 21. هذا تقدير من النبض فقط، لذلك قد تُحتسب تمارين القوة والسباقات القصيرة أقل مما تشعر به."
+            "value": "يجمع وتين كل دقيقة منذ نومك يرتفع فيها نبضك بوضوح عن نبض راحتك المعتاد في آخر 30 ليلة. تُحتسب الدقائق الأشد أكثر، ثم يتحول المجموع إلى مقياس من 0 إلى 21. هذا تقدير من النبض فقط، لذلك قد تُحتسب تمارين القوة والسباقات القصيرة أقل مما تشعر به."
           }
         }
       }
@@ -30695,12 +30695,12 @@
         }
       }
     },
-    "Strain is worked out from heart rate (Banister TRIMP), so it's an estimate.": {
+    "Strain is worked out from your heart rate, so it's an estimate.": {
       "localizations": {
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "يُحسب الإجهاد من نبض القلب (Banister TRIMP)، فهو تقدير."
+            "value": "يُحسب الإجهاد من نبضك، فهو تقدير."
           }
         }
       }
@@ -31575,12 +31575,12 @@
         }
       }
     },
-    "Strain and calories are estimated from heart rate (Banister TRIMP and heart-rate reserve).": {
+    "Strain and calories are estimated from your heart rate.": {
       "localizations": {
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "الإجهاد والسعرات تقدير من النبض (Banister TRIMP واحتياطي النبض)."
+            "value": "الإجهاد والسعرات تقدير من نبضك."
           }
         }
       }
@@ -33000,12 +33000,12 @@
         }
       }
     },
-    "Your baseline need (set in Settings, or Whoop's own when you import a Whoop export), plus extra after a harder day, plus the sleep debt carried from recent nights, minus your naps that day in full, as Whoop does.": {
+    "Your baseline need (set in Settings, or Whoop's own when you import a Whoop export), plus extra after a harder day, plus the sleep debt carried from recent nights, minus the minutes you slept in naps that day, as Whoop does.": {
       "localizations": {
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "احتياجك الأساسي (من الإعدادات، أو كما في Whoop عندما تستورد بياناته)، مع زيادة بعد اليوم المجهد، وزيادة لنقص النوم من الليالي الأخيرة، وتُطرح منه قيلولاتك كاملة في اليوم نفسه، مثل Whoop."
+            "value": "احتياجك الأساسي (من الإعدادات، أو كما في Whoop عندما تستورد بياناته)، مع زيادة بعد اليوم المجهد، وزيادة لنقص النوم من الليالي الأخيرة، وتُطرح منه الدقائق التي نمتها في قيلولات اليوم نفسه، مثل Whoop."
           }
         }
       }

@@ -8,12 +8,17 @@ import kotlin.concurrent.Volatile
 import kotlin.math.abs
 import kotlin.math.exp
 import kotlin.math.ln
+import kotlin.math.pow
 import kotlinx.serialization.Serializable
 
 // Port of WhoopTuning.swift: the standard values, and the fit to the person's own export.
 
 @Serializable
 data class WhoopTuning(
+    /** The strain curve's start and rise; null: the standard ones. */
+    val strainStart: Double? = null,
+    val strainRise: Double? = null,
+    // The curve before 27 Dec 2026, kept so saved files still open; nothing reads them.
     val strainK: Double = 3.1,
     val strainC: Double = 3.0,
     val wHRV: Double = RecoveryScore.W_HRV,
@@ -40,8 +45,27 @@ data class WhoopTuning(
 ) {
     val breathingOffset: Double get() = breathingFit ?: 0.0
 
-    fun strain(trimp: Double): Double = strainK * ln(1 + maxOf(0.0, trimp) / strainC)
-    fun trimp(forStrain: Double): Double = strainC * (exp(maxOf(0.0, forStrain) / strainK) - 1)
+    val curveStart: Double get() = strainStart ?: STANDARD_START
+    val curveRise: Double get() = strainRise ?: STANDARD_RISE
+    private fun curve(load: Double) = curveStart + curveRise * ln(1 + STRAIN_GRAIN * load)
+    /** The strain at the lightest load, and the power that leads up to it from 0 with the same slope. */
+    private fun foot(): Pair<Double, Double> {
+        val s = curve(LIGHTEST_LOAD)
+        return s to LIGHTEST_LOAD * curveRise * STRAIN_GRAIN / (1 + STRAIN_GRAIN * LIGHTEST_LOAD) / s
+    }
+
+    fun strain(load: Double): Double {
+        if (load <= 0) return 0.0
+        if (load >= LIGHTEST_LOAD) return curve(load)
+        val (s, power) = foot()
+        return s * (load / LIGHTEST_LOAD).pow(power)
+    }
+    fun load(forStrain: Double): Double {
+        if (forStrain <= 0) return 0.0
+        val (s, power) = foot()
+        return if (forStrain >= s) (exp((forStrain - curveStart) / curveRise) - 1) / STRAIN_GRAIN
+        else LIGHTEST_LOAD * (forStrain / s).pow(1 / power)
+    }
     fun recovery(hrvZ: Double, rhrZ: Double, sleepPerformance: Double, breathingZ: Double?): Double =
         RecoveryScore.curve(wHRV * hrvZ - wRHR * rhrZ + wSleep * (sleepPerformance - 70) / 15 - wBreathing * (breathingZ ?: 0.0))
     fun sleepScore(hours: Double, regularity: Double?, efficiency: Double): Double {
@@ -50,6 +74,11 @@ data class WhoopTuning(
     }
 
     companion object {
+        const val STANDARD_START = 3.39
+        const val STANDARD_RISE = 5.46
+        const val STRAIN_GRAIN = 0.027
+        /** The lightest load WHOOP gave a strain for; under it the curve is an assumption. */
+        const val LIGHTEST_LOAD = 5.42
         val STANDARD = WhoopTuning()
         /** The tuning every score uses. Set once at launch and after an import. */
         @Volatile var current: WhoopTuning = STANDARD
@@ -58,7 +87,7 @@ data class WhoopTuning(
 
 /** Fits kept only when they read closer to WHOOP than the standard values. */
 object WhoopTuningFit {
-    data class StrainPoint(val trimp: Double, val whoop: Double)
+    data class StrainPoint(val load: Double, val whoop: Double)
 
     fun fit(days: List<WhoopDay>, naps: List<WhoopNap>, strain: List<StrainPoint>, from: WhoopTuning = WhoopTuning.STANDARD): WhoopTuning =
         fitNeed(days, naps, sleepError(days, fitRecovery(days, fitStrain(strain, from))))
@@ -70,23 +99,23 @@ object WhoopTuningFit {
         return if (gaps.size < 3) null else ((Stats.median(gaps)!! * 20).rounded() / 20).coerceIn(-1.5, 1.5)
     }
 
+    /** The curve's start and rise by least squares, pulled toward the standard ones. */
     private fun fitStrain(points: List<StrainPoint>, c: WhoopTuning): WhoopTuning {
-        val pts = points.filter { it.trimp > 0 && it.whoop > 0 }
+        val pts = points.filter { it.load >= WhoopTuning.LIGHTEST_LOAD && it.whoop > 0 }
         if (pts.size < 6) return c
-        val s0 = WhoopTuning.STANDARD
-        fun err(k: Double, cc: Double) = mean(pts.map { abs(minOf(21.0, k * ln(1 + it.trimp / cc)) - it.whoop) })
-        val before = err(c.strainK, c.strainC)
-        var best = Double.POSITIVE_INFINITY
-        var bestK = c.strainK
-        var bestC = c.strainC
-        for (i in 0..60) for (j in 0..46) { // k 1.5-4.5 by 0.05, c 0.5-12 by 0.25
-            val k = 1.5 + i * 0.05
-            val cc = 0.5 + j * 0.25
-            val e = err(k, cc) + 0.05 * (abs(k - s0.strainK) / s0.strainK + abs(cc - s0.strainC) / s0.strainC)
-            if (e < best) { best = e; bestK = k; bestC = cc }
+        fun err(m: WhoopTuning) = mean(pts.map { abs(minOf(21.0, m.strain(it.load)) - it.whoop) })
+        val before = err(c)
+        val lambda = 1.0
+        val ata = arrayOf(doubleArrayOf(lambda, 0.0), doubleArrayOf(0.0, lambda))
+        val atb = doubleArrayOf(lambda * WhoopTuning.STANDARD_START, lambda * WhoopTuning.STANDARD_RISE)
+        for (p in pts) {
+            val v = doubleArrayOf(1.0, ln(1 + WhoopTuning.STRAIN_GRAIN * p.load))
+            for (i in 0..1) { atb[i] += v[i] * p.whoop; for (j in 0..1) ata[i][j] += v[i] * v[j] }
         }
-        val after = err(bestK, bestC)
-        return if (after < before - 0.05) c.copy(strainK = bestK, strainC = bestC, strainPoints = pts.size, strainErr = listOf(before, after))
+        val th = solve(ata, atb) ?: return c
+        val m = c.copy(strainStart = th[0].coerceIn(1.0, 7.0), strainRise = th[1].coerceIn(3.0, 9.0))
+        val after = err(m)
+        return if (after < before - 0.05) m.copy(strainPoints = pts.size, strainErr = listOf(before, after))
         else c.copy(strainErr = listOf(before, before))
     }
 
@@ -156,7 +185,7 @@ object WhoopTuningFit {
             need - debt - strainPart + naps.filter { it.onset > since && it.onset < onset }.mapNotNull { it.asleepMin }.sum()
         }
         if (bases.size < 3) return c
-        return c.copy(sleepBaseHours = ((Stats.median(bases)!! / 60).coerceIn(6.0, 10.0) * 60).rounded() / 60, needPoints = bases.size)
+        return c.copy(sleepBaseHours = ((Stats.median(bases.takeLast(5))!! / 60).coerceIn(6.0, 10.0) * 60).rounded() / 60, needPoints = bases.size)
     }
 
     /** Gaussian elimination with partial pivoting. */

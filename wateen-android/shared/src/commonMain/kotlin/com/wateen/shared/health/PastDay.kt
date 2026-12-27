@@ -39,10 +39,12 @@ data class PastDay(
             val epochs = Epoch.build(store.records(span.start, end))
             val measured = epochs.count { it.bpm != null } >= 20
             val resting = night?.effortRestHR ?: baseline.effortRestingHR ?: 60.0
+            // Strain counts from the usual resting heart rate, as WHOOP's.
+            val usual = baseline.effortRestingHR ?: resting
             val zones = person.zones(baseline.effortRestingHR ?: resting, person.highestSeen)
-            val strain = if (measured) store.choice.strain(StrainScore.of(epochs, resting, person.age, person.female, zones), epochs, resting, person.age, person.female) else null
+            val strain = if (measured) store.choice.strain(StrainScore.of(epochs, usual, person.age, person.female, zones), epochs, resting, person.age, person.female) else null
             val awake = epochs.filter { it.start >= (night?.outOfBed ?: span.start) }
-            val workouts = if (measured) WorkoutDetector.detect(awake, resting, person.age, person.female, zones = zones) else emptyList()
+            val workouts = if (measured) WorkoutDetector.detect(awake, resting, person.age, person.female, zones = zones, usualHR = usual) else emptyList()
             val since = night?.let { n -> epochs.filter { it.start >= n.outOfBed + 1800.0 } }.orEmpty()
             val nap = (if (span.end == null) NapDetector.finished(since) else NapDetector.all(since)).maxByOrNull { it.minutes }
             val burn = if (measured) EnergyBurn.of(epochs, end.since(span.start), person.burnModel(resting, zones.maxHR)) else null

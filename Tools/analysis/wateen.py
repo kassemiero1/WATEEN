@@ -64,7 +64,14 @@ def last_wake(st, tail=40, aw=30):
         if not found or found[0] <= 0 or end - found[1] >= tail: break
         end = found[0]
     return end
-def analyze(e, min_h=3.0):
+def first_sleep(e, i):
+    """SleepAnalyzer.firstSleep: where the sleep just before i began (45+ min, 20 min gap at most)."""
+    lo = max(0, i - 480)
+    n = analyze(e[lo:i], .5) if i - lo >= 90 else None
+    if not n or n['asleep'] < 45 or e[i]['t'] - n['off'] > 1200: return None
+    if i - next((k for k in range(lo, i) if e[k]['t'] >= n['off']), i) > 40: return None
+    return next(k for k in range(lo, i) if e[k]['t'] >= n['on'])
+def analyze(e, min_h=3.0, join=True):
     if len(e) < int(min_h * 120): return None
     hrs = [x['bpm'] for x in e if x['bpm']]
     if not hrs: return None
@@ -90,7 +97,10 @@ def analyze(e, min_h=3.0):
             if gap > 40: best = cand(best, rs, last); rs = None; gap = 0; br = False
     if rs is not None and last >= rs: best = cand(best, rs, last)
     if best is None or (best[1] - best[0]) / 120 < min_h: return None
-    night = e[best[0]:best[1]]; n = len(night)
+    lo = first_sleep(e, best[0]) if join and min_h >= 3 else None
+    early = best[0] - lo if lo is not None else 0
+    night = e[best[0]-early:best[1]]; n = len(night)
+    own = pct([x['bpm'] for x in night[:early] if x['bpm']], 50) if early else None
     nm = pct([x['bpm'] for x in night if x['bpm']], 50) or med
     er = [rmssd(x['rr']) for x in night]; rmed = pct([v for v in er if v], 50)
     sh = []; sw = []; sl = []
@@ -102,7 +112,7 @@ def analyze(e, min_h=3.0):
     st = []
     for i, x in enumerate(night):
         hr = x['bpm'] or nm
-        if not (still(x) or bridges(x)) or hr > nm + 10: st.append(0); continue
+        if not (still(x) or bridges(x)) or hr > ((own if i < early else None) or nm) + 10: st.append(0); continue
         if sl[i] is not None and vc is not None:
             if sl[i] >= vc and sh[i] < cc: st.append(2); continue
         elif sh[i] < (de if i/n < 0.6 else dl) and sw[i] < 6 and not (er[i] is not None and rmed and er[i] < 0.6*rmed): st.append(2); continue
@@ -145,13 +155,17 @@ def naps_377(e, depth=0):
     if not n: return []
     return naps_377([x for x in e if x['t'] < n['fell']-1800], depth+1) + [(n['fell'], n['off'])] + naps_377([x for x in e if x['t'] > n['off']+1800], depth+1)
 def naps_in(e, depth=0):
-    """NapDetector.all: only where the band sent movement, 45 minutes asleep."""
+    """NapDetector.all: only where the band sent movement, 45 minutes asleep. Each ends after its
+    minutes asleep (Nap.asleepMinutes), which is what comes off the need."""
     if depth == 0: e = [x for x in e if x['motion'] is not None or x['mv'] is not None]
     if depth > 3 or len(e) < 40: return []
     n = nap_one(e)
     if not n: return []
-    return naps_in([x for x in e if x['t'] < n['fell']-1800], depth+1) + [(n['fell'], n['off'])] + naps_in([x for x in e if x['t'] > n['off']+1800], depth+1)
-strain_h = lambda s: 0.967 * math.exp(0.2486 * min(21, max(0, s))) / 60
+    return naps_in([x for x in e if x['t'] < n['fell']-1800], depth+1) + [(n['fell'], n['fell'] + 60*n['asleep'])] + naps_in([x for x in e if x['t'] > n['off']+1800], depth+1)
+strain_h = lambda s: 12.4 * (min(21, max(0, s))/10)**2.68 / 60
+def carried(need, slept):
+    """SleepDebt.carried, hours."""
+    return min(127/60, max(0, need - slept) * (.5 if slept < .57*need else 9/14))
 
 def load_nights(band=None, steady=True):
     """Saved nights; breathing worked out again the steady way from records (BandStore.migrateBreathingSteady)."""
@@ -193,8 +207,9 @@ def night_naps(N, split):
             keep.remove(min((i for p in close for i in p), key=lambda i: N[i]['asleep']))
     return keep
 class Model:
-    """Need, sleep score and recovery for each saved night, as BandInsights/DayHistory work them out."""
-    def __init__(s, band, N, days, base=7.75, split=12, w=(0.30, 0.30, 0.50, 0.30), share=0.8, find=naps_in):
+    """Need, sleep score and recovery for each saved night, as BandInsights/DayHistory work them out.
+    share: carry that part of each shortfall, as before 27 Dec 2026 (0.8); None: `carried`."""
+    def __init__(s, band, N, days, base=7.75, split=12, w=(0.30, 0.30, 0.50, 0.30), share=None, find=naps_in):
         s.b, s.N, s.days, s.base, s.split, s.w, s.share, s.find = band, N, days, base, split, w, share, find
         s.cache = {}
     def naps(s, a, b):
@@ -220,7 +235,7 @@ class Model:
                 c = before[k]; a = (before[k-1]['off'] if k else c['on'] - 16*3600) + 1800
                 sx = s.strain(pw or c['on'] - 12*3600)
                 nd = max(1, s.base + (strain_h(sx) if sx else 0) + debt - sum(y-x for x, y in gap_naps(a, c['on']))/3600)
-                debt = min(127/60, s.share*max(0, nd - c['asleep']/60)); pw = c['off']
+                debt = min(127/60, s.share*max(0, nd - c['asleep']/60)) if s.share else carried(nd, c['asleep']/60); pw = c['off']
         raw = round((s.base + sp + debt)*60)/60
         a = (prev['off'] if prev else n['on'] - 16*3600) + 1800
         nap = sum(y-x for x, y in gap_naps(a, n['on']))/60
@@ -262,6 +277,14 @@ def trimp(bt, rest, mx=MAXHR):
             r = max(0, min(1, (x['bpm']-rest)/(mx-rest)))
             if r >= .25: t += .5*r*.64*math.exp(1.92*r)
     return t
+# Strain (Recovery.swift, WhoopTuning.swift), from 27 Dec 2026. rest = the usual resting HR: the mean of
+# the 30 nights before.
+def load(bt, rest, mx=MAXHR):
+    return sum(.5*math.exp(4*(r - .5)) for x in bt if x['bpm'] for r in [min(1, (x['bpm']-rest)/(mx-rest))] if r >= .31)
+def strain(l, start=3.39, rise=5.46, g=.027, l0=5.42):
+    f = lambda v: start + rise*math.log(1 + g*v)
+    if l <= 0: return 0
+    return min(21, f(l)) if l >= l0 else f(l0)*(l/l0)**(l0*rise*g/(1 + g*l0)/f(l0))
 def activities(e, rest, mx=MAXHR, quiet=True):
     th = rest + .5*(mx-rest); B = []; i = 0
     while i < len(e):

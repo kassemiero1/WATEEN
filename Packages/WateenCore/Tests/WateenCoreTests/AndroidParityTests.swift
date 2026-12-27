@@ -7,7 +7,7 @@ import XCTest
 final class AndroidParityTests: XCTestCase {
     struct E: Decodable { let t: Double, bpm: Double?, rr: [Double], movement: Double?, steps: Int, temp: Double?, motion: Int?, peak: Double? }
     struct R: Decodable { let t: Double, bpm: Int?, rr: [Double], steps: Int?, temp: Double?, motion: Int?, accel: Double? }
-    struct P: Decodable { let trimp: Double, whoop: Double }
+    struct P: Decodable { let load: Double, whoop: Double }
     struct Input: Decodable {
         let restingHR: Double, age: Int, weightKg: Double, heightCm: Double, days: Int, t0: Double
         let epochs: [E], records: [R], whoop: [WhoopDay], whoopNaps: [WhoopNap], strain: [P]
@@ -402,14 +402,14 @@ final class AndroidParityTests: XCTestCase {
             let day = epochs.filter { $0.start >= s.start && $0.start < end }
             for female in [false, true] {
                 let st = StrainScore(epochs: day, restingHR: x.restingHR, age: x.age, female: female, zones: zones)
-                put("day\(d).strain.\(female)", st.strain); put("day\(d).trimp.\(female)", st.trimp)
+                put("day\(d).strain.\(female)", st.strain); put("day\(d).trimp.\(female)", st.trimp); put("day\(d).load.\(female)", st.load)
                 for (i, m) in st.zoneMinutes.enumerated() { put("day\(d).zone\(i).\(female)", m) }
                 if !female { strainOf[s.label] = st.strain }
                 let burn = EnergyBurn(epochs: day, elapsed: end.timeIntervalSince(s.start), restingHR: x.restingHR, age: x.age, female: female,
                                       weightKg: x.weightKg, heightCm: x.heightCm, maxHR: zones.maxHR)
                 put("day\(d).kcal.active.\(female)", burn.activeKcal); put("day\(d).kcal.resting.\(female)", burn.restingKcal)
             }
-            for (i, w) in WorkoutDetector.detect(day, restingHR: x.restingHR, age: x.age, female: false, zones: zones).enumerated() {
+            for (i, w) in WorkoutDetector.detect(day, restingHR: x.restingHR, age: x.age, female: false, zones: zones, usualHR: x.restingHR + 2).enumerated() {
                 let k = "day\(d).workout\(i)"
                 put("\(k).start", w.start); put("\(k).end", w.end); put("\(k).avg", w.avgHR); put("\(k).max", w.maxHR); put("\(k).strain", w.strain); put("\(k).spm", w.stepsPerMinute)
             }
@@ -420,8 +420,8 @@ final class AndroidParityTests: XCTestCase {
         }
 
         // Need, sleep score and recovery, with the standard tuning and a fitted one.
-        let fitted = WhoopTuningFit.fit(days: x.whoop, naps: x.whoopNaps, strain: x.strain.map { .init(trimp: $0.trimp, whoop: $0.whoop) })
-        put("fit.strainK", fitted.strainK); put("fit.strainC", fitted.strainC); put("fit.hrv", fitted.wHRV); put("fit.rhr", fitted.wRHR)
+        let fitted = WhoopTuningFit.fit(days: x.whoop, naps: x.whoopNaps, strain: x.strain.map { .init(load: $0.load, whoop: $0.whoop) })
+        put("fit.strainStart", fitted.strainStart); put("fit.strainRise", fitted.strainRise); put("fit.hrv", fitted.wHRV); put("fit.rhr", fitted.wRHR)
         put("fit.sleep", fitted.wSleep); put("fit.breathing", fitted.wBreathing); put("fit.base", fitted.sleepBaseHours)
         put("fit.points", fitted.strainPoints + 100 * fitted.recoveryPoints + 10000 * fitted.sleepPoints + 1000000 * fitted.needPoints)
         put("fit.err", (fitted.strainErr + fitted.recoveryErr + fitted.sleepErr).reduce(0, +))
@@ -440,10 +440,10 @@ final class AndroidParityTests: XCTestCase {
                 put("\(name).\(i).tempDelta", r.tempDelta); put("\(name).\(i).breathingPoints", r.breathingPoints)
                 for (j, v) in r.drivers.enumerated() { put("\(name).\(i).driver\(j)", v.points) }
             }
-            for t in [0, 3, 20, 90, 300, 5000] { put("\(name).strainOf.\(t)", StrainScore.fromTrimp(Double(t))) }
+            for t in [0, 3, 20, 90, 300, 5000] { put("\(name).strainOf.\(t)", StrainScore.fromLoad(Double(t))); put("\(name).loadOf.\(t)", StrainScore.load(forStrain: Double(t % 23))) }
             for z in 0...4 {
-                put("\(name).projected.\(z)", StrainPlanner.projected(currentTrimp: 20, minutes: 35, zone: z, restingHR: x.restingHR, maxHR: 190, female: false))
-                put("\(name).toReach.\(z)", StrainPlanner.minutesToReach(12, currentTrimp: 20, zone: z, female: true))
+                put("\(name).projected.\(z)", StrainPlanner.projected(currentLoad: 20, minutes: 35, zone: z))
+                put("\(name).toReach.\(z)", StrainPlanner.minutesToReach(12, currentLoad: 20, zone: z))
             }
         }
         WhoopTuning.current = .standard

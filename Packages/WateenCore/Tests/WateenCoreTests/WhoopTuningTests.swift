@@ -27,9 +27,15 @@ final class WhoopTuningTests: XCTestCase {
 
     func testStandardIsTheDecemberFit() {
         let s = WhoopTuning.standard
-        // Strain 3.1 ln(1 + TRIMP/3) (19 Dec 2026), recovery 0.30 / 0.30 / 0.50 / 0.30 (12 Dec 2026).
-        XCTAssertEqual(s.strain(trimp: 200), 13.07, accuracy: 0.05)
-        XCTAssertEqual(s.trimp(forStrain: s.strain(trimp: 123)), 123, accuracy: 1e-6)
+        // Strain 3.39 + 5.46 ln(1 + 0.027 load) (27 Dec 2026), recovery 0.30 / 0.30 / 0.50 / 0.30 (12 Dec 2026).
+        XCTAssertEqual(s.strain(load: 200), 13.525, accuracy: 0.001)
+        for l in [0.01, 1, 5.41, 5.43, 123, 900] { XCTAssertEqual(s.load(forStrain: s.strain(load: l)), l, accuracy: 1e-6) }
+        // From 0 up without a jump or a kink where the two parts meet.
+        XCTAssertEqual(s.strain(load: 0), 0)
+        XCTAssertEqual(s.load(forStrain: 0), 0)
+        let edge = WhoopTuning.lightestLoad, step = 1e-4
+        XCTAssertEqual(s.strain(load: edge - 1e-9), s.strain(load: edge), accuracy: 1e-6)
+        XCTAssertEqual((s.strain(load: edge) - s.strain(load: edge - step)) / step, (s.strain(load: edge + step) - s.strain(load: edge)) / step, accuracy: 1e-3)
         // Sleep, the S-curve (21 Dec 2026): 71 / (1 + e^(-8.35 (share - 0.449))) + 0.19 r + 0.37 e - 33.8.
         XCTAssertEqual(s.sleepScore(hours: 100, regularity: 100, efficiency: 90), 88.79, accuracy: 0.01)
         XCTAssertEqual(s.sleepScore(hours: 76, regularity: 20, efficiency: 80), 65.68, accuracy: 0.01)
@@ -51,11 +57,11 @@ final class WhoopTuningTests: XCTestCase {
 
     func testStrainFitsTheExportAndNeedsSixPoints() {
         var truth = WhoopTuning.standard
-        truth.strainK = 3.0; truth.strainC = 4.0
+        truth.strainStart = 2.9; truth.strainRise = 5.0
         let loads: [Double] = [10, 20, 35, 60, 150, 260, 320, 360, 570]
-        let pts = loads.map { WhoopTuningFit.StrainPoint(trimp: $0, whoop: truth.strain(trimp: $0)) }
+        let pts = loads.map { WhoopTuningFit.StrainPoint(load: $0, whoop: truth.strain(load: $0)) }
         let fitted = WhoopTuningFit.fit(days: [], naps: [], strain: pts)
-        for t in loads { XCTAssertEqual(fitted.strain(trimp: t), truth.strain(trimp: t), accuracy: 0.35) }
+        for t in loads { XCTAssertEqual(fitted.strain(load: t), truth.strain(load: t), accuracy: 0.35) }
         XCTAssertEqual(fitted.strainPoints, loads.count)
         XCTAssertEqual(fitted.strainErr.count, 2)
         XCTAssertLessThan(fitted.strainErr[1], fitted.strainErr[0])
@@ -86,6 +92,17 @@ final class WhoopTuningTests: XCTestCase {
         let c = WhoopTuningFit.fit(days: days, naps: [nap], strain: [])
         XCTAssertEqual(try XCTUnwrap(c.sleepBaseHours) * 60, 463, accuracy: 1)
         XCTAssertEqual(c.needPoints, 5)
+    }
+
+    /// WHOOP moved Mazen's baseline on 13 Dec 2026: the newest nights say what it is now.
+    func testNeedBaselineFollowsTheNewestNights() {
+        let days = (0..<13).map { i -> WhoopDay in
+            var d = WhoopDay(cycleStart: t0.addingTimeInterval(Double(i) * 86400))
+            d.sleepOnset = d.cycleStart; d.wakeOnset = d.cycleStart.addingTimeInterval(8 * 3600)
+            d.sleepDebtMin = 0; d.sleepNeedMin = i < 8 ? 464 : 482
+            return d
+        }
+        XCTAssertEqual(try XCTUnwrap(WhoopTuningFit.fit(days: days, naps: [], strain: []).sleepBaseHours) * 60, 482, accuracy: 0.6)
     }
 
     /// Whoop mornings from known weights; `truth` nil: the standard ones.

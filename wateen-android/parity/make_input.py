@@ -115,7 +115,7 @@ for d in range(24):
                   "strain": R.uniform(5, 17), "sleepOnset": T0 + d * 86400 + 80600, "wakeOnset": T0 + d * 86400 + 80600 + asleep * 63,
                   "asleepMin": asleep, "sleepNeedMin": need, "sleepDebtMin": R.uniform(0, 90), "efficiency": R.uniform(80, 97),
                   "respiratoryRate": None if d == 9 else R.uniform(13, 17), "sleepPerformance": min(100, asleep / need * 95), "sleepConsistency": R.uniform(40, 90)})
-strain = [{"trimp": x, "whoop": 4.0 * math.log(1 + x / 8) + R.gauss(0, 0.3)} for x in [3, 8, 14, 22, 40, 75, 120, 180, 240, 330]]
+strain = [{"load": x, "whoop": 2.6 + 6.0 * math.log(1 + 0.027 * x) + R.gauss(0, 0.3)} for x in [3, 8, 14, 22, 40, 75, 120, 180, 240, 330]]
 
 
 def crc16(b):

@@ -86,7 +86,7 @@ struct MetricInfo {
                 title: "Sleep need and sleep debt",
                 line: "How much sleep tonight would cover your usual need, a hard day and any recent shortfall.",
                 science: "Losing sleep adds up: in controlled studies, several nights of short sleep steadily worsened attention, even when people felt they had adapted. One long night only partly repays it. Regular sleep and wake times matter too.",
-                method: "Your baseline need (set in Settings, or Whoop's own when you import a Whoop export), plus extra after a harder day, plus the sleep debt carried from recent nights, minus your naps that day in full, as Whoop does.",
+                method: "Your baseline need (set in Settings, or Whoop's own when you import a Whoop export), plus extra after a harder day, plus the sleep debt carried from recent nights, minus the minutes you slept in naps that day, as Whoop does.",
                 evidence: .good,
                 sources: ["Van Dongen HPA et al. Sleep, 2003", "Watson NF et al. Sleep, 2015", "Phillips AJK et al. Scientific Reports, 2017"])
         case .strain:
@@ -94,7 +94,7 @@ struct MetricInfo {
                 title: "Strain",
                 line: "How hard your heart worked today, on a 0-21 scale that gets harder to climb near the top.",
                 science: "Training load can be estimated from how long your heart rate stays high and how high it goes, compared with your resting and maximum heart rate. This idea (TRIMP) has been used in sports science for decades. Hard days help fitness only when recovery keeps up.",
-                method: "Wateen adds up Banister's TRIMP for every minute since you woke, using your heart-rate reserve, then maps it to 0-21. It's an estimate from heart rate only, so strength training and short sprints may count less than they feel.",
+                method: "Wateen adds up every minute since you fell asleep that your heart rate is well above your usual resting heart rate of the last 30 nights. Harder minutes count for more, and the total becomes 0-21. It's an estimate from heart rate only, so strength training and short sprints may count less than they feel.",
                 evidence: .good,
                 sources: ["Banister EW. Physiological Testing of the High-Performance Athlete, 1991", "Borg GA. Medicine and Science in Sports and Exercise, 1982"])
         case .zones:

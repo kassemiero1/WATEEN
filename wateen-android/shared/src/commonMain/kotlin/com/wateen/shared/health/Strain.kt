@@ -39,15 +39,26 @@ class HeartZones private constructor(
 }
 
 @Serializable
-data class StrainScore(val strain: Double, val trimp: Double, val zoneMinutes: List<Double>, val zones: HeartZones) {
+data class StrainScore(
+    val strain: Double,
+    /** Banister TRIMP over 25 % of reserve: what an activity needs to count. */
+    val trimp: Double,
+    val zoneMinutes: List<Double>, val zones: HeartZones,
+    /** What strain is worked out from ([loadPerMinute]). */
+    val load: Double = 0.0,
+) {
     val maxHR: Double get() = zones.maxHR
     fun overriding(strain: Double) = copy(strain = (strain.coerceIn(0.0, 21.0) * 10).rounded() / 10)
 
     companion object {
         const val REST_FLOOR = 0.25
 
-        fun fromTrimp(t: Double): Double = (minOf(21.0, WhoopTuning.current.strain(t)) * 10).rounded() / 10
-        fun trimp(forStrain: Double): Double = WhoopTuning.current.trimp(forStrain.coerceIn(0.0, 21.0))
+        const val LOAD_FLOOR = 0.31
+
+        fun fromLoad(l: Double): Double = (minOf(21.0, WhoopTuning.current.strain(l)) * 10).rounded() / 10
+        fun load(forStrain: Double): Double = WhoopTuning.current.load(forStrain.coerceIn(0.0, 21.0))
+        /** The load of a minute at a share of heart-rate reserve, which starts at the usual resting heart rate, not last night's. */
+        fun loadPerMinute(share: Double): Double = if (share >= LOAD_FLOOR) exp(4 * (share - 0.5)) else 0.0
         /** Banister TRIMP for a minute at a share of heart-rate reserve. */
         fun trimpPerMinute(share: Double, female: Boolean): Double = when {
             share < REST_FLOOR -> 0.0
@@ -60,31 +71,34 @@ data class StrainScore(val strain: Double, val trimp: Double, val zoneMinutes: L
             val minutes = Epoch.LENGTH / 60
             val inZone = MutableList(5) { 0.0 }
             var t = 0.0
+            var l = 0.0
             for (e in epochs) {
                 val hr = e.bpm ?: continue
-                t += minutes * trimpPerMinute(((hr - restingHR) / maxOf(1.0, z.maxHR - restingHR)).coerceIn(0.0, 1.0), female)
+                val share = ((hr - restingHR) / maxOf(1.0, z.maxHR - restingHR)).coerceIn(0.0, 1.0)
+                t += minutes * trimpPerMinute(share, female)
+                l += minutes * loadPerMinute(share)
                 z.zone(hr)?.let { inZone[it] += minutes }
             }
-            return StrainScore(fromTrimp(t), t, inZone, z)
+            return StrainScore(fromLoad(l), t, inZone, z, l)
         }
     }
 }
 
 object StrainPlanner {
     private val MIDDLE = listOf(0.55, 0.65, 0.75, 0.85, 0.95)
-    private fun perMinute(zone: Int, female: Boolean) = StrainScore.trimpPerMinute(MIDDLE[zone.coerceIn(0, 4)], female)
+    private fun perMinute(zone: Int) = StrainScore.loadPerMinute(MIDDLE[zone.coerceIn(0, 4)])
 
     /** Today's target range from recovery. */
     fun target(recovery: Int): ClosedFloatingPointRange<Double> {
         val c = 6 + 12 * recovery.coerceIn(0, 100).toDouble() / 100
         return maxOf(0.0, c - 1.5)..minOf(21.0, c + 1.5)
     }
-    fun projected(currentTrimp: Double, minutes: Double, zone: Int, female: Boolean): Double =
-        StrainScore.fromTrimp(currentTrimp + minutes * perMinute(zone, female))
+    fun projected(currentLoad: Double, minutes: Double, zone: Int): Double =
+        StrainScore.fromLoad(currentLoad + minutes * perMinute(zone))
     /** Minutes in [zone] to reach [goal]; null when already there or over 4 hours away. */
-    fun minutesToReach(goal: Double, currentTrimp: Double, zone: Int, female: Boolean): Double? {
-        if (goal >= 21 || StrainScore.fromTrimp(currentTrimp) >= goal) return null
-        return ((StrainScore.trimp(goal) - currentTrimp) / perMinute(zone, female)).takeIf { it <= 240 }
+    fun minutesToReach(goal: Double, currentLoad: Double, zone: Int): Double? {
+        if (goal >= 21 || StrainScore.fromLoad(currentLoad) >= goal) return null
+        return ((StrainScore.load(goal) - currentLoad) / perMinute(zone)).takeIf { it <= 240 }
     }
 }
 
@@ -130,7 +144,7 @@ object WorkoutDetector {
     }
 
     fun detect(epochs: List<Epoch>, restingHR: Double, age: Int, female: Boolean, minMinutes: Double = 12.0,
-               zones: HeartZones? = null): List<DetectedWorkout> {
+               zones: HeartZones? = null, /** Strain counts from here. */ usualHR: Double? = null): List<DetectedWorkout> {
         val maxHR = zones?.maxHR ?: HeartZones.ageMax(age)
         val threshold = restingHR + 0.5 * (maxHR - restingHR)
         val e = epochs.sortedBy { it.start.t }
@@ -163,7 +177,7 @@ object WorkoutDetector {
             val end = bout.last().start + Epoch.LENGTH
             val steps = bout.sumOf { it.steps }
             DetectedWorkout(start, end, Epoch.averageHR(bout) ?: Stats.mean(hrs)!!, bout.mapNotNull { it.topBPM }.max(),
-                score(bout).strain, if (steps > 0) steps / (end.since(start) / 60) else null)
+                StrainScore.of(bout, usualHR ?: restingHR, age, female, zones).strain, if (steps > 0) steps / (end.since(start) / 60) else null)
         }
     }
 }

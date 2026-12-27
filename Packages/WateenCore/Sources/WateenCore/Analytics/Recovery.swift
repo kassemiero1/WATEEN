@@ -20,12 +20,10 @@ import Foundation
 // 9.2). Without a breathing rate (older nights) that term drops out.
 // The four weights are WhoopTuning.current's: these by default, retuned to
 // each Whoop export the person imports (see WhoopTuning).
-// Strain (0-21): Banister TRIMP (1991) per minute,
-//   TRIMP = sum(minutes * HRr * a * e^(b * HRr)), HRr = (HR - rest)/(max - rest)
-//   a, b = 0.64, 1.92 for men; 0.86, 1.67 for women
-// mapped to 0-21 on a log curve, strain = 3.1 * ln(1 + TRIMP / 3) (retuned
-// to each Whoop export too); see StrainScore.fromTrimp. Minutes under 25 % of
-// reserve add nothing (StrainScore.restFloor, 19 Dec 2026). Max HR and
+// Strain (0-21): load = sum(minutes * e^(4 * (HRr - 0.5))) where HRr >= 0.31,
+//   HRr = (HR - usual resting HR) / (max - usual resting HR), mapped to 0-21 on a
+//   log curve, strain = 3.39 + 5.46 * ln(1 + 0.027 * load) (27 Dec 2026, retuned to
+//   each Whoop export; see StrainScore.fromLoad and WhoopTuning.strain(load:)). Max HR and
 // zones come from HeartZones (Karvonen; the user's max HR, else Tanaka).
 
 public struct Baseline: Sendable, Equatable {
@@ -268,32 +266,37 @@ public struct RecoveryScore: Sendable, Equatable {
 
 public struct StrainScore: Sendable, Equatable, Codable {
     public private(set) var strain: Double
+    /// Banister TRIMP over 25 % of reserve: what an activity needs to count (WorkoutDetector).
     public let trimp: Double
+    /// What strain is worked out from (see loadPerMinute). nil in numbers saved before 27 Dec 2026.
+    public let load: Double?
     /// Minutes in zones 1-5 (50-60 ... 90-100 % of heart-rate reserve, or the user's manual zones).
     public let zoneMinutes: [Double]
     public let maxHR: Double
     public let zones: HeartZones
-    /// Strain from Banister TRIMP: 3.1 × ln(1 + TRIMP / 3), capped at 21 (19 Dec 2026, with
-    /// restFloor; was 2.7 × ln(1 + TRIMP / 2) on every minute, the notes below).
-    ///
-    /// Whoop describes strain as logarithmic. Fitted 12 Dec 2026 on Mazen's
-    /// backup against Whoop's own numbers: 5 full days (Whoop 12.1-13.9, TRIMP
-    /// 196-279) and 5 workouts (Whoop 4.2-7.5, TRIMP 7-29) all land within
-    /// 0.35 on average. The earlier 4.6 × ln(1 + TRIMP/10) read about 2 high
-    /// on full days. Not yet checked on hard training (no zone 4-5 time in
-    /// the data): an hour at 80 % of reserve alone gives about 11.5, and 21
-    /// needs TRIMP near 4,800, so it is all but unreachable, as on Whoop.
-    /// The numbers are WhoopTuning.current's: these by default, retuned to each Whoop export.
-    public static func fromTrimp(_ t: Double) -> Double {
-        (min(21, WhoopTuning.current.strain(trimp: t)) * 10).rounded() / 10
+    /// Strain for a load: WhoopTuning.current's curve (see WhoopTuning.strain(load:)), capped at
+    /// 21, to 0.1. Before 27 Dec 2026 it was 3.1 × ln(1 + TRIMP / 3).
+    public static func fromLoad(_ l: Double) -> Double {
+        (min(21, WhoopTuning.current.strain(load: l)) * 10).rounded() / 10
     }
 
-    /// Heart-rate reserve under which a minute adds no strain (sitting, standing, pottering about).
-    /// 19 Dec 2026: replayed on Mazen's 10 full WHOOP cycles and 14 WHOOP activities (2-18 Dec),
-    /// each scored with a curve fitted on all the others: day strain 0.96 off WHOOP with every
-    /// minute counted, 0.55 with this floor; activities 0.28 and 0.26. Without it the quiet
-    /// hours of a day added up, so easy days read high (12.1 as 13.4) and the hardest low (17.9
-    /// as 14.8). The same 25 % starts the calorie model's work (BurnModel.effort).
+    /// The load of one minute at a share of heart-rate reserve: e^(4 × (share − 0.5)), nothing
+    /// under 31 %. The reserve starts at the USUAL resting HR (Baseline.effortRestingHR), not
+    /// last night's: on Mazen's 13 full WHOOP days (6-23 Dec 2026), each scored by a curve fitted
+    /// on the others, last night's gave 0.81 from WHOOP and any average of 7 to 28 nights
+    /// 0.23-0.30. After a bad night the old strain came out too low.
+    public static let loadFloor = 0.31
+    public static func loadPerMinute(share: Double) -> Double {
+        share >= loadFloor ? exp(4 * (share - 0.5)) : 0
+    }
+
+    /// The load needed for a strain (inverse of fromLoad).
+    public static func load(forStrain s: Double) -> Double {
+        WhoopTuning.current.load(forStrain: min(21, max(0, s)))
+    }
+
+    /// Heart-rate reserve under which a minute adds no TRIMP (sitting, standing, pottering about).
+    /// The same 25 % starts the calorie model's work (BurnModel.effort).
     public static let restFloor = 0.25
 
     /// Banister TRIMP for one minute at a share of heart-rate reserve (0 under restFloor).
@@ -303,28 +306,24 @@ public struct StrainScore: Sendable, Equatable, Codable {
         return share * a * exp(b * share)
     }
 
-    /// TRIMP needed for a strain (inverse of fromTrimp).
-    public static func trimp(forStrain s: Double) -> Double {
-        WhoopTuning.current.trimp(forStrain: min(21, max(0, s)))
-    }
-
     /// - Parameter zones: the user's zones; nil uses resting HR and the age formula.
     public init(epochs: [Epoch], restingHR: Double, age: Int, female: Bool, zones: HeartZones? = nil) {
         let z = zones ?? HeartZones(restingHR: restingHR, maxHR: HeartZones.ageMax(age: age))
         let hrMax = z.maxHR
         maxHR = hrMax
         self.zones = z
-        var t = 0.0
+        var t = 0.0, l = 0.0
         var mins = [Double](repeating: 0, count: 5)
         for e in epochs {
             guard let hr = e.bpm else { continue }
             let minutes = Epoch.length / 60
             let hrr = max(0, min(1, (hr - restingHR) / max(1, hrMax - restingHR)))
             t += minutes * Self.trimpPerMinute(share: hrr, female: female)
+            l += minutes * Self.loadPerMinute(share: hrr)
             if let i = z.zone(for: hr) { mins[i] += minutes }
         }
-        trimp = t
-        strain = StrainScore.fromTrimp(t)
+        trimp = t; load = l
+        strain = StrainScore.fromLoad(l)
         zoneMinutes = mins
     }
 
@@ -356,21 +355,19 @@ public enum SleepNeed {
                              strainOfDay: ((Date) -> Double?)? = nil, naps: [Nap] = []) -> (strain: Double, debt: Double) {
         let s = strain.map(strainHours) ?? 0
         // Was 1/3 of the last 3 nights' shortfall, capped at 1.5 h. Whoop adds
-        // the full debt (half of last night's shortfall, see SleepDebt).
+        // the full debt (a share of last night's shortfall, see SleepDebt).
         return (s, SleepDebt.hours(nights: recentNights, needHours: base, naps: naps, strainOfDay: strainOfDay))
     }
 }
 
 extension SleepNeed {
-    /// Extra sleep for the day's strain, hours: 0.967 x e^(0.2486 x strain)
-    /// minutes. Read from Whoop's own sleep need on Mazen's 10 nights (Dec
-    /// 2026: need - 7:45 - debt + naps against the day's strain, 8.0 -> 7
-    /// min ... 13.9 -> 30 min); leave-one-night-out miss 0.4 min, where the
-    /// old 3 min per strain point over 10 missed by 13.5 min every night.
-    /// Assumption beyond strain 14 (no harder days in the data): about 47
-    /// min at 15, 1 h 50 at 18.5, 3 h 05 at 21.
+    /// Extra sleep for the day's strain, hours: 12.4 x (strain / 10)^2.68 minutes (27 Dec
+    /// 2026). With it Whoop's own need on Mazen's 23 nights, less its debt and with naps put
+    /// back, is the same baseline within 1.5 min every night (464 min to 12 Dec, 482 after).
+    /// The curve before, 0.967 x e^(0.2486 x strain), climbed too fast over 14: 25 min out after
+    /// the hardest day (17.9). About 7 min at 8, 30 at 13.9, 59 at 17.9.
     public static func strainHours(_ strain: Double) -> Double {
-        0.967 * exp(0.2486 * min(21, max(0, strain))) / 60
+        12.4 * pow(min(21, max(0, strain)) / 10, 2.68) / 60
     }
 }
 

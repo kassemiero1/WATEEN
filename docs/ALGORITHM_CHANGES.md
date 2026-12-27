@@ -387,3 +387,30 @@ It now needs 21 days of data in the last 30, like the age itself. The formula di
 - In the first month the last 30 days are the whole history, so it reads 1.0x. Until 60 days it
   carries a "still calibrating" line.
 - The calibration timeline and its card now end at 21 nights.
+
+## 27 Dec 2026: strain from the usual resting heart rate, WHOOP's sleep need rule, whole nights
+
+From `docs/research/Algorithm study 27 Dec 2026.md`, which holds the results and how they were checked.
+
+**Strain**
+- Load = the sum over minutes of e^(4 (x - 0.5)) where x, the share of heart-rate reserve, is 0.31 or more. The
+  reserve starts at the usual resting heart rate (average of the last 30 nights), no longer last night's.
+- Strain = 3.39 + 5.46 ln(1 + 0.027 load), at most 21. Was 3.1 ln(1 + TRIMP / 3).
+- Under a load of 5.42, the lightest WHOOP gave a number for, the curve runs down to 0 through a power with the same
+  slope. **That stretch is an assumption**: it needs WHOOP's strain read a few times in one morning.
+- An import moves the start and rise only with 6 or more points and a gain of over 0.05 (`strainStart`, `strainRise`).
+- TRIMP stays for one thing: how much effort makes an activity. Calories don't change.
+
+**Sleep need** = base + strain + debt - naps
+- Debt: 9/14 of last night's shortfall, half of it after sleeping under 57 % of the need, at most 127 minutes. Was 0.8.
+- Strain: 12.4 (strain / 10)^2.68 minutes. Was 0.967 e^(0.2486 strain).
+- Base: the middle of WHOOP's last 5 nights, not of all of them. WHOOP raised Mazen's by about 18 minutes on 13 Dec.
+- A nap takes off its minutes asleep, not its whole length.
+
+**A night cut in two**
+- Sleep of 45 minutes or more that ends under 20 minutes before the night starts is part of the night. Its heart rate
+  is judged against its own middle value. 27 Dec: 4:00 instead of 5:34 (WHOOP 4:04).
+- Of 26 saved nights only that one changes.
+
+**Saved data**: after the update each saved band day's strain and recovery are worked out again once (method 10), and
+a saved night that was cut is replaced by the whole one. The band's own records are not touched. Old tunings still open.

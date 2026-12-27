@@ -85,7 +85,7 @@ class PageDataTest {
     /** Recorded live, an hour gives the same strain and zones as the same hour from the band's records. */
     @Test fun aLiveWorkoutMatchesTheRecords() {
         val zones = Person(30).zones(60.0, null); val model = BurnModel.of(60.0, zones.maxHR, 30, false, 75.0, 175.0)
-        val m = WorkoutMeter(zones, 60.0, false, model)
+        val m = WorkoutMeter(zones, 60.0, model)
         repeat(3600) { m.second(if (it < 1800) 120.0 else 165.0) }
         val e = Epoch.build((0 until 3600).map { BandRecord(day(0) + it.toDouble(), if (it < 1800) 120 else 165) })
         val s = StrainScore.of(e, 60.0, 30, false, zones)
@@ -93,6 +93,6 @@ class PageDataTest {
         s.zoneMinutes.forEachIndexed { i, v -> assertEquals(v, m.zoneMinutes[i], 0.6) }
         assertEquals(EnergyBurn.of(e, 3600.0, model).totalKcal, m.kcal, 8.0)
         assertEquals(360, m.hr.size); assertEquals(142.5, m.avgHR!!, 0.01); assertEquals(165.0, m.maxHR)
-        assertEquals(0.0, WorkoutMeter(zones, 60.0, false, model).strain); assertNull(WorkoutMeter(zones, 60.0, false, model).avgHR)
+        assertEquals(0.0, WorkoutMeter(zones, 60.0, model).strain); assertNull(WorkoutMeter(zones, 60.0, model).avgHR)
     }
 }

@@ -341,15 +341,14 @@ final class AnalyticsTests: XCTestCase {
         XCTAssertLessThan(StrainScore(epochs: rest, restingHR: 55, age: 30, female: false).strain, 0.5)
         let run = (0..<120).map { Epoch(start: start.addingTimeInterval(Double($0) * 30), bpm: 160, rr: [], movement: 0.5, steps: 5, skinTemp: nil, motion: .wake) }
         let s = StrainScore(epochs: run, restingHR: 55, age: 30, female: false)
-        // Curve fitted to Whoop (19 Dec 2026, minutes over 25 % of reserve): full days at TRIMP
-        // 180-230 were Whoop 12.7-14.7; a 35-min walk-pace workout at TRIMP 29 was 7.5.
-        XCTAssertEqual(StrainScore.fromTrimp(200), 13.1, accuracy: 0.05)
-        XCTAssertEqual(StrainScore.fromTrimp(29.4), 7.4, accuracy: 0.1)
+        // The curve fitted to Whoop (27 Dec 2026, minutes over 31 % of the usual reserve).
+        XCTAssertEqual(StrainScore.fromLoad(200), 13.5, accuracy: 0.05)
+        XCTAssertEqual(StrainScore.fromLoad(30), 6.6, accuracy: 0.05)
         // Sitting at a fifth of reserve all day adds nothing.
         let sitting = (0..<2880).map { Epoch(start: start.addingTimeInterval(Double($0) * 30), bpm: 81, rr: [], movement: 0, steps: 0, skinTemp: nil, motion: .still) }
         XCTAssertEqual(StrainScore(epochs: sitting, restingHR: 55, age: 30, female: false).strain, 0)
-        XCTAssertEqual(StrainScore.fromTrimp(10_000), 21)
-        XCTAssertEqual(StrainScore.fromTrimp(StrainScore.trimp(forStrain: 10)), 10, accuracy: 0.05)
+        XCTAssertEqual(StrainScore.fromLoad(10_000), 21)
+        XCTAssertEqual(StrainScore.fromLoad(StrainScore.load(forStrain: 10)), 10, accuracy: 0.05)
         // An hour at ~80 % of reserve on its own.
         XCTAssertGreaterThan(s.strain, 10)
         XCTAssertLessThan(s.strain, 14)
@@ -357,20 +356,50 @@ final class AnalyticsTests: XCTestCase {
         XCTAssertEqual(s.zoneMinutes[2], 60, accuracy: 0.01)
     }
 
+    /// A night with a short wake-up after its first sleep, when the heart rate is still high
+    /// (27 Dec 2026): one night, not a nap and a night.
+    func splitNight(awake: Int) -> [Epoch] {
+        var out: [Epoch] = []
+        func add(_ n: Int, _ hr: Double, _ motion: MotionState, _ move: Double) {
+            for i in 0..<n {
+                let bpm = hr + (i % 2 == 0 ? 0.5 : -0.5), base = 60000 / bpm
+                out.append(Epoch(start: start.addingTimeInterval(Double(out.count) * 30), bpm: bpm, rr: (0..<30).map { base + ($0 % 2 == 0 ? 20 : -20) },
+                                 movement: move, steps: 0, skinTemp: 34, motion: motion))
+            }
+        }
+        add(240, 96, .wake, 0.2); add(170, 79, .sleep, 0.006); add(awake, 108, .wake, 0.5)
+        add(800, 63, .sleep, 0.006); add(100, 90, .wake, 0.2)
+        return out
+    }
+
+    func testAShortWakeUpDoesNotCutTheNight() throws {
+        let e = splitNight(awake: 14), slept = start.addingTimeInterval(240 * 30)
+        let whole = try XCTUnwrap(SleepAnalyzer.analyze(e))
+        XCTAssertEqual(whole.inBed.timeIntervalSince(slept), 0, accuracy: 300)
+        XCTAssertEqual(whole.asleepMinutes, 485, accuracy: 3)
+        // Up for 40 minutes: the first sleep stays on its own.
+        let apart = try XCTUnwrap(SleepAnalyzer.analyze(splitNight(awake: 80)))
+        XCTAssertEqual(apart.asleepMinutes, 400, accuracy: 3)
+        // A night saved cut in two is made whole from its records; a whole one is left alone.
+        var cut = whole
+        cut.inBed = whole.inBed.addingTimeInterval(92 * 60); cut.asleepMinutes = 400
+        XCTAssertEqual(SleepAnalyzer.rejoined(cut, epochs: e)?.inBed, whole.inBed)
+        XCTAssertNil(SleepAnalyzer.rejoined(whole, epochs: e))
+    }
+
     func testSleepNeed() {
         XCTAssertEqual(SleepNeed.hours(base: 8, strain: nil, recentNights: []), 8)
         XCTAssertGreaterThan(SleepNeed.hours(base: 8, strain: 18, recentNights: []), 8)
-        // Strain part read off Whoop's own need (Dec 2026): strain 8.0 -> 7 min,
-        // 12.1 -> 20 min, 13.9 -> 30 min.
-        XCTAssertEqual(SleepNeed.strainHours(8.0) * 60, 7, accuracy: 0.6)
-        XCTAssertEqual(SleepNeed.strainHours(12.1) * 60, 20, accuracy: 0.6)
-        XCTAssertEqual(SleepNeed.strainHours(13.9) * 60, 30, accuracy: 0.8)
-        // Whoop adds the whole debt: 7:45 baseline after a 3:56 night needs 7:45 + 0.8 x 3:49,
-        // held at WHOOP's 2:07 most.
+        // Strain part read off Whoop's own need (Dec 2026).
+        XCTAssertEqual(SleepNeed.strainHours(8.0) * 60, 6.8, accuracy: 0.1)
+        XCTAssertEqual(SleepNeed.strainHours(12.1) * 60, 20.7, accuracy: 0.1)
+        XCTAssertEqual(SleepNeed.strainHours(13.9) * 60, 30.0, accuracy: 0.1)
+        XCTAssertEqual(SleepNeed.strainHours(17.9) * 60, 59.0, accuracy: 0.2)
+        // 7:45 baseline after a 3:56 night (51 % of it): half of the 3:49 missed is owed.
         let short = SleepNight(inBed: Date(timeIntervalSince1970: 0), outOfBed: Date(timeIntervalSince1970: 4 * 3600),
                                stages: [], asleepMinutes: 236, efficiency: 0.98, latencyMinutes: 0, wakeups: 0,
                                minutes: [:], rmssd: nil, restingHR: nil, skinTemp: nil)
-        XCTAssertEqual(SleepNeed.hours(base: 7.75, strain: nil, recentNights: [short]) * 60, 465 + 127, accuracy: 1)
+        XCTAssertEqual(SleepNeed.hours(base: 7.75, strain: nil, recentNights: [short]) * 60, 465 + 114.5, accuracy: 1)
     }
 }
 

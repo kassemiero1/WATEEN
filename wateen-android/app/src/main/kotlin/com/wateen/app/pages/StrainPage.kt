@@ -188,7 +188,7 @@ private fun StrainCalibration(r: StrainReading) = CalibrationStrip(3, minOf(r.ba
 private fun TargetParts(r: StrainReading, target: ClosedFloatingPointRange<Double>?, open: (StrainSheet) -> Unit) {
     Claimed(Claim.ESTIMATE, when {
         !LocalChoices.current.strainTargetOn -> tr("The Strain target is off. Switch it on in Strain target.")
-        target != null -> tr(if (r.recovery != null) "Aim for about %@ today, from your Recovery." else "Aim for about %@ today, your own goal.", span(target)) + " " + tr("Strain is worked out from heart rate (Banister TRIMP), so it's an estimate.")
+        target != null -> tr(if (r.recovery != null) "Aim for about %@ today, from your Recovery." else "Aim for about %@ today, your own goal.", span(target)) + " " + tr("Strain is worked out from your heart rate, so it's an estimate.")
         else -> tr("Your daily Strain target will come from your Recovery once the band has recorded a night. Until then you can set your own goal in Strain target.")
     })
     if (target != null) Box(Modifier.padding(top = 8.dp)) { TargetBar(r.strain ?: 0.0, target) }
@@ -343,15 +343,15 @@ private val hints = listOf("Easy: a walk, you can sing.", "Light: you can chat i
 private fun PlanSheet(r: StrainReading, close: () -> Unit) {
     var minutes by remember { mutableDoubleStateOf(45.0) }
     var zone by remember { mutableIntStateOf(2) }
-    val trimp = r.score?.trimp ?: 0.0
-    val after = StrainPlanner.projected(trimp, minutes, zone, r.person.female)
+    val load = r.score?.load ?: 0.0
+    val after = StrainPlanner.projected(load, minutes, zone)
     val target = r.recovery?.let(StrainPlanner::target)
     TallSheet(close, 0.94f) {
         SheetTitle("Plan a workout", close)
         Column(Modifier.padding(top = 16.dp), Arrangement.spacedBy(16.dp)) {
             Column(Modifier.fillMaxWidth().card().padding(16.dp), Arrangement.spacedBy(10.dp)) {
                 Row(Modifier.fillMaxWidth(), Arrangement.SpaceBetween, Alignment.Bottom) {
-                    Column { W(tr("Now"), 12.0, color = Palette.text2); W(decimal(StrainScore.fromTrimp(trimp)), 28.0, FontWeight.Bold, Palette.text2, face = Face.NUMBER, lines = 1) }
+                    Column { W(tr("Now"), 12.0, color = Palette.text2); W(decimal(StrainScore.fromLoad(load)), 28.0, FontWeight.Bold, Palette.text2, face = Face.NUMBER, lines = 1) }
                     Glyph(Icon.ARROW, 18.dp, Palette.text3, 1.8.dp, Modifier.padding(bottom = 10.dp))
                     Column(horizontalAlignment = Alignment.End) { W(tr("After this workout"), 12.0, color = Palette.text2); W(decimal(after), 46.0, FontWeight.Bold, Palette.activity, face = Face.NUMBER, lines = 1) }
                 }
@@ -364,7 +364,7 @@ private fun PlanSheet(r: StrainReading, close: () -> Unit) {
                 Segments((0..4).map { it to tr("Zone %lld", it + 1) }, zone) { zone = it }
                 W(tr(hints[zone]), 12.0, color = Palette.text2)
             }
-            target?.let { StrainPlanner.minutesToReach(it.start, trimp, zone, r.person.female) }?.let { W(tr("To reach today's target you need about %@ in zone %lld.", minutesText(it), zone + 1), 13.0, color = Palette.text2) }
+            target?.let { StrainPlanner.minutesToReach(it.start, load, zone) }?.let { W(tr("To reach today's target you need about %@ in zone %lld.", minutesText(it), zone + 1), 13.0, color = Palette.text2) }
             Claimed(Claim.ESTIMATE, tr("Assumes steady effort in the middle of the zone. Real strain comes from your heart rate during the workout."), 12.0, Palette.text3)
         }
     }

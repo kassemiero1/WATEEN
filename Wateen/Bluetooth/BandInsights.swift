@@ -348,6 +348,8 @@ final class BandInsights: ObservableObject {
         let dayEpochs = allEpochs.filter { $0.start >= span.start }
         let awakeEpochs = dayEpochs.filter { $0.start >= (night?.outOfBed ?? span.start) }
         let resting = night?.effortRestHR ?? baseline.effortRestingHR ?? 60
+        // Strain counts from the usual resting HR, as WHOOP's (see StrainScore.loadPerMinute).
+        let usual = baseline.effortRestingHR ?? resting
         // Highest heart rate held for 2 minutes (4 epochs), so one bad beat can't raise max HR.
         let bpms = epochs.map(\.bpm)
         if bpms.count >= 4, let top = (0...(bpms.count - 4)).compactMap({ i -> Double? in
@@ -357,7 +359,7 @@ final class BandInsights: ObservableObject {
         // Zones use the usual resting HR (steadier than one night's).
         let zones = ZoneSettings.zones(restingHR: (baseline.effortRestingHR ?? resting).rounded(), age: age)
         let strain: StrainScore? = dayEpochs.compactMap(\.bpm).count >= 20
-            ? choice.strain(base: StrainScore(epochs: dayEpochs, restingHR: resting, age: age, female: female, zones: zones),
+            ? choice.strain(base: StrainScore(epochs: dayEpochs, restingHR: usual, age: age, female: female, zones: zones),
                             epochs: dayEpochs, restingHR: resting, age: age, female: female) : nil
         let hasSteps = dayEpochs.contains { $0.steps > 0 } || records.contains { $0.steps != nil && $0.time >= span.start }
         let stepCount = dayEpochs.reduce(0) { $0 + $1.steps }
@@ -384,7 +386,7 @@ final class BandInsights: ObservableObject {
                                                               strainOfDay: strainOfDay,
                                                               naps: NightNeed.chainNaps(split.mains, sleeps: split.naps, store: store))
         // Naps today lower tonight's need by their length (see NightNeed.lessNap).
-        let need = rawNeed.map { NightNeed.lessNap($0, base: baseNeed, napMinutes: napsForNeed.map(\.minutes).reduce(0, +)) }
+        let need = rawNeed.map { NightNeed.lessNap($0, base: baseNeed, napMinutes: napsForNeed.map(\.asleepMinutes).reduce(0, +)) }
         // The same in its parts, for the planner: only while the band's last sleep is recent.
         var tonight: TonightNeed.Parts?
         if let rawNeed, let need, lastMain != nil, let slept = history.map(\.outOfBed).max(), now.timeIntervalSince(slept) <= TonightNeed.fresh {
@@ -393,7 +395,7 @@ final class BandInsights: ObservableObject {
             tonight = TonightNeed.Parts(base: baseNeed, strain: p.strain, debt: p.debt, nap: max(0, rawNeed - need), total: need)
         }
 
-        let workouts = WorkoutDetector.detect(awakeEpochs, restingHR: resting, age: age, female: female, zones: zones)
+        let workouts = WorkoutDetector.detect(awakeEpochs, restingHR: resting, age: age, female: female, zones: zones, usualHR: usual)
         // Kept for each activity's "vs. 30 day average".
         if let first = awakeEpochs.first?.start, let last = awakeEpochs.last?.start {
             ActivityLog.note(ActivityLog.entries(workouts, epochs: awakeEpochs, zones: zones, model: burnModel), covering: first...last)

@@ -14,7 +14,7 @@ your own API key.
   - Live-only recording works when the firmware holds back history.
   - Raw frames are logged; hello replies and diagnostics are never stored.
 - **Sleep**: detection, stages, hypnogram, sleep need and debt, and a 7-night trend. Patchy nights are marked rather than scored.
-- **Recovery and strain**: baselines (cycle-aware for women), recovery from HRV, resting HR and sleep, Banister TRIMP strain, heart-rate zones and detected workouts. Every number is labelled measured, estimate or pattern.
+- **Recovery and strain**: baselines (cycle-aware for women), recovery from HRV, resting HR and sleep, heart-rate strain on a 0-21 scale, heart-rate zones and detected workouts. Every number is labelled measured, estimate or pattern.
 - **Lab**:
   - 30-day trends.
   - Patterns tested with permutation tests and labelled "not proven".

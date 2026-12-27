@@ -8,7 +8,7 @@ import kotlinx.serialization.Serializable
 @Serializable
 data class NightNeed(val base: Double, val strain: Double, val debt: Double, val nap: Double, val total: Double) {
     companion object {
-        /** A nap lowers the need by its whole length. */
+        /** A nap lowers the need by its minutes asleep. */
         fun lessNap(need: Double, napMinutes: Double): Double = maxOf(SleepDebt.MIN_NEED_HOURS, need - maxOf(0.0, napMinutes) / 60)
 
         fun of(night: SleepNight, nights: List<SleepNight>, base: Double, strainOfDay: (Moment) -> Double?, naps: NapFinder, cal: Cal): NightNeed {
@@ -25,7 +25,7 @@ data class NightNeed(val base: Double, val strain: Double, val debt: Double, val
             val strain = strainOfDay(cal.startOfDay(night.outOfBed, -1))
             // After the night before (half an hour on, so its tail isn't read as a nap) until bed.
             val from = (previous?.outOfBed ?: (night.inBed - 16 * 3600.0)) + 1800.0
-            val nap = naps.between(from, night.inBed, napped).sumOf { it.minutes }
+            val nap = naps.between(from, night.inBed, napped).sumOf { it.asleepMinutes }
             val parts = SleepNeed.parts(base, strain, chain, chainNaps, cal, strainOfDay)
             val raw = SleepNeed.hours(base, strain, chain, chainNaps, cal, strainOfDay)
             val total = lessNap(raw, nap)
@@ -47,7 +47,7 @@ class NapFinder(private val store: DayStore) {
 
     private fun detect(from: Moment, to: Moment): List<Nap> {
         val theirs = store.whoop()?.naps.orEmpty().filter { it.onset >= from && it.wake != null && it.wake <= to && it.asleepMin != null }
-        val key = "${from.t}-${to.t}|" + store.stamp(from, to) + theirs.joinToString("") { "|w${it.onset.t}" }
+        val key = "asleep|${from.t}-${to.t}|" + store.stamp(from, to) + theirs.joinToString("") { "|w${it.onset.t}" }
         return kept(key) ?: run {
             val own = NapDetector.all(Epoch.build(store.records(from, to)))
             // WHOOP's own naps count only where the band recorded nothing (under 60 readings), as before it was worn with Wateen.

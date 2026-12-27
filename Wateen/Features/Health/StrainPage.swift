@@ -519,7 +519,7 @@ private struct StrainTargetParts: View {
 
     /// Says where today's target comes from: Recovery, your own goal, or nothing yet.
     private var targetLine: String {
-        let note = tr("Strain is worked out from heart rate (Banister TRIMP), so it's an estimate.")
+        let note = tr("Strain is worked out from your heart rate, so it's an estimate.")
         if !targetOn { return tr("The Strain target is off. Switch it on in Strain target.") }
         if let t = targetText {
             return (insights.recovery != nil ? tr("Aim for about %@ today, from your Recovery.", t)

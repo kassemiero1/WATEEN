@@ -208,8 +208,14 @@ object Bakeoff {
 
             // The wake day. A WHOOP cycle is a full day, resting burn included.
             val rest = b?.restingHR ?: inputs.lastOrNull()?.restingHR ?: 60.0
+            // Wateen's own strain counts from the usual resting heart rate.
+            val usual = Baseline(past).effortRestingHR ?: rest
+            fun strains(w: Worn): Map<String, Double> = values(StrainMethods.all) { it(w, rest, profile.age, profile.female) }.toMutableMap().also { m ->
+                val own = StrainMethods.core[0]
+                own.run(w, usual, profile.age, profile.female)?.let { m[own.info.id] = it }
+            }
             val worn = Worn(n.dayEpochs)
-            val strain = values(StrainMethods.all) { it(worn, rest, profile.age, profile.female) }
+            val strain = strains(worn)
             add(BakeoffMetric.strain, day, ref?.get(BakeoffMetric.strain), strain)
             add(BakeoffMetric.calories, day, ref?.get(BakeoffMetric.calories), values(CalorieMethods.all) { it(worn, 1440.0, rest, profile) })
             add(BakeoffMetric.dayAvgHR, day, ref?.get(BakeoffMetric.dayAvgHR), one(dayHR, Epoch.averageHR(n.dayEpochs)))
@@ -226,7 +232,7 @@ object Bakeoff {
                 val ep = n.dayEpochs.filter { it.start >= w.start && it.start < end }
                 val part = Worn(ep)
                 if (part.beats < 10) continue
-                add(BakeoffMetric.workoutStrain, w.start, w.strain, values(StrainMethods.all) { it(part, rest, profile.age, profile.female) }, w.name)
+                add(BakeoffMetric.workoutStrain, w.start, w.strain, strains(part), w.name)
                 add(BakeoffMetric.workoutCalories, w.start, w.kcal, values(CalorieMethods.all) { it(part, length / 60, rest, profile) }, w.name)
                 add(BakeoffMetric.workoutAvgHR, w.start, w.avgHR, one(workoutHR, Epoch.averageHR(ep)), w.name)
                 add(BakeoffMetric.workoutMaxHR, w.start, w.maxHR, one(workoutHR, ep.mapNotNull { it.topBPM }.maxOrNull()), w.name)

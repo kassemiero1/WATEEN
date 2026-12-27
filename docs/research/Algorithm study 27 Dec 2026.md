@@ -1,7 +1,7 @@
 # Algorithm study, 27 December 2026
 
 An independent look at every Wateen score against WHOOP's, starting from the data and not from the
-current code. Nothing in the app has changed because of it. Averages only; the raw data stays out of the repo.
+current code. Steps 1 and 2 of the plan were built the same day (see "Built" below). Averages only; the raw data stays out of the repo.
 
 ## What was used
 
@@ -62,7 +62,7 @@ readings before it can drive the live number.
 - **Debt** is 9/14 of last night's shortfall. After a night with roughly under 57 % of the need slept it is
   half. Never over 127 minutes. Wateen carries 0.8 of it.
 - The 57 % is only known to lie between 52 and 62 %.
-- **Strain part**: `9.57 s^-0.28 e^(0.156 s)` minutes. Wateen's curve climbs too fast above a strain of about 14.
+- **Strain part**: `12.4 (s / 10)^2.68` minutes, s the strain of the day before. Wateen's curve climbs too fast above a strain of about 14.
 - **Base** rose by about 18 minutes on 13 Dec, after the first 11 scored nights. When WHOOP moves it is unknown.
 
 From the band, most of what is left comes from one long rest on 10 Dec that Wateen counts as a nap.
@@ -95,6 +95,32 @@ From the band, most of what is left comes from one long rest on 10 Dec that Wate
 5. **Keep**: HRV, resting heart rate, breathing, sleep stages, sleep score.
 
 Each step in both apps, with the same test numbers, after Mazen's yes.
+
+## Built, 27 December 2026
+
+Strain, sleep need, nap minutes and the night cut in two, in both apps. The app's own code was then run on the
+backup of 27 Dec, tuned only on the WHOOP export of 24 Dec, and compared with the export of 27 Dec:
+
+| Average miss | Before, 25-27 Dec | After, 25-27 Dec | Before, all nights | After, all nights |
+|---|---|---|---|---|
+| Day strain (band worn 90 % of the day) | 0.70 (2 days) | 0.05 | 0.76 (16) | 0.24 |
+| Sleep need | 72 min (3 nights) | 20 min | 32 min (22) | 21 min |
+| HRV | 2.4 ms | 1.5 ms | 1.5 ms | 1.4 ms |
+| Resting heart rate | 0.9 | 0.6 | 0.6 | 0.5 |
+| Sleep score | 6.0 | 6.7 | 4.2 | 4.0 |
+| Recovery | 2.7 | 2.7 | 4.7 | 4.6 |
+| Activity strain | none those days | | 0.52 (9) | 0.41 |
+
+- 25-27 Dec had no part in the tuning. The rule's own constants were settled on nights to 24 Dec, except joining a
+  cut night, which was found on 27 Dec itself: its HRV and resting heart rate gains are not independent.
+- Three nights and two days are few. The direction is clear for strain and need, the exact figures aren't.
+- A day the band is worn for less than about 90 % still reads low, up to 2 strain points.
+- Recovery and the sleep score did not really move, so their distance from WHOOP lies elsewhere.
+- Maximum heart rate stayed at the age formula's 195, with a curve fitted for it.
+
+## Not looked at again
+
+Calories, stress, sleep consistency and VO2 max.
 
 ## Data still needed
 

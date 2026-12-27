@@ -75,7 +75,7 @@ class Reader(private val store: BandStore, private val insights: Insights, priva
 
     /** The [count] days before the day of [after], oldest first. */
     private fun before(t: Today, count: Int, after: Moment): List<StrainDay> {
-        val cal = Cal(); val person = insights.person(after); val rest = t.effortRest
+        val cal = Cal(); val person = insights.person(after); val rest = t.baseline.effortRestingHR ?: t.effortRest
         val settled = cal.startOfDay(Moment.now(), -1)
         return (count downTo 1).map { back ->
             val next = cal.startOfDay(after, 1 - back); val day = cal.startOfDay(after, -back)
@@ -110,12 +110,12 @@ class Reader(private val store: BandStore, private val insights: Insights, priva
         val t = insights.today.value ?: return@withContext null
         val p = insights.person(start)
         val e = Epoch.build(store.records(start, start + minutes * 60))
-        if (e.count { it.bpm != null } < 5) null else StrainScore.of(e, t.effortRest, p.age, p.female, t.zones).strain
+        if (e.count { it.bpm != null } < 5) null else StrainScore.of(e, t.baseline.effortRestingHR ?: t.effortRest, p.age, p.female, t.zones).strain
     }
     fun meter(): WorkoutMeter {
         val now = Moment.now(); val p = insights.person(now); val t = insights.today.value
-        val rest = t?.effortRest ?: 60.0; val zones = t?.zones ?: p.zones(rest, p.highestSeen)
-        return WorkoutMeter(zones, rest, p.female, p.burnModel(rest, zones.maxHR))
+        val rest = t?.let { it.baseline.effortRestingHR ?: it.effortRest } ?: 60.0; val zones = t?.zones ?: p.zones(rest, p.highestSeen)
+        return WorkoutMeter(zones, rest, p.burnModel(rest, zones.maxHR))
     }
 
     fun trends(t: Today): TrendSource = object : TrendSource {

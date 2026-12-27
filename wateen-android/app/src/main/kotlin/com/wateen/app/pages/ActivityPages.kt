@@ -139,7 +139,7 @@ fun ActivityPage(w: DetectedWorkout, zones: HeartZones, stats: ActivityStats, no
             stat(Icon.HEART, "Max HR", w.maxHR, beats, usual { it.maxHR })
         }
         Spacer(Modifier.height(24.dp))
-        Claimed(Claim.ESTIMATE, tr("Strain and calories are estimated from heart rate (Banister TRIMP and heart-rate reserve)."), 12.0, Palette.text3)
+        Claimed(Claim.ESTIMATE, tr("Strain and calories are estimated from your heart rate."), 12.0, Palette.text3)
     }
     if (naming) ConfirmSheet(w) { naming = false }
 }
@@ -378,7 +378,7 @@ fun WorkoutPage(m: ManualActivity, kcal: Double?) = InnerPage(m.name) {
             }
         }
         m.route?.takeIf { it.size > 1 }?.let { Title("Route", Modifier.padding(top = 8.dp)); Box(Modifier.fillMaxWidth().height(240.dp).card()) { RouteLine(it) } }
-        Claimed(Claim.ESTIMATE, tr("Strain and calories are estimated from heart rate (Banister TRIMP and heart-rate reserve)."), 12.0, Palette.text3)
+        Claimed(Claim.ESTIMATE, tr("Strain and calories are estimated from your heart rate."), 12.0, Palette.text3)
     }
 }
 

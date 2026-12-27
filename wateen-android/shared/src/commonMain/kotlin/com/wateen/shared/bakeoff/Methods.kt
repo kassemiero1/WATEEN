@@ -373,7 +373,7 @@ typealias StrainFn = (worn: Worn, restingHR: Double, age: Int, female: Boolean) 
 
 object StrainMethods {
     val core: List<Method<StrainFn>> = listOf(
-        Method("strain.wateen.1", "Wateen", "1", "Banister TRIMP per minute above 25 % of reserve; 3.1 x ln(1 + TRIMP/3), capped at 21 (fitted to Whoop, 19 Dec 2026; every minute and 2.7 x ln(1 + TRIMP/2) from 12 Dec).") { e, r, a, f ->
+        Method("strain.wateen.1", "Wateen", "2", "Load per minute above 31 % of heart-rate reserve, e^(4 x (share - 0.5)), from the usual resting heart rate; 3.39 + 5.46 x ln(1 + 0.027 x load), capped at 21 (fitted to Whoop, 27 Dec 2026).") { e, r, a, f ->
             if (e.beats >= 20) StrainScore.of(e.epochs, r, a, f).strain else null },
         Method("strain.noop.1", "NOOP", "1", "Edwards-style zones on % heart-rate reserve (50/60/70/80/90 % weigh 1-5) x minutes; 21 x ln(TRIMP+1) / ln 7201.") { e, r, a, _ -> noop(e, r, a) },
         Method("strain.openstrap.1", "OpenStrap", "1", "Banister per minute, minus the day's quiet-waking load (median HRR); exercise minutes (40 %+ HRR) count in full; 21 x ln(1 + 14u) / ln 15, u = net/400.", ::openstrap),

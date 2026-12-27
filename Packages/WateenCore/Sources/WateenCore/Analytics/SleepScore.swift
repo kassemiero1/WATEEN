@@ -112,12 +112,11 @@ public struct SleepScore: Sendable, Equatable {
 public enum SleepDebt {
     /// Sleep debt carried into tonight, in hours, counting naps.
     ///
-    /// Whoop's rule, checked on Mazen's days (1-12 Dec 2026): part (`share`) of last
+    /// Whoop's rule, checked on Mazen's days (Dec 2026): part (`carried`) of last
     /// night's shortfall against last night's FULL need (baseline + strain +
     /// the debt carried into it - naps). It doesn't pile up nights directly,
     /// but a short night raises the next night's need, so it carries a little.
-    /// Exact on 8 of 10 nights with Whoop's own need; 2 nights came out 20-22
-    /// min under for a reason not found yet. Pass 4 chains the need through
+    /// Pass 4 chains the need through
     /// the last 4 nights (pass 3 measured the shortfall from the baseline
     /// alone, up to 51 min under Whoop). `strainOfDay` (start of day -> that
     /// day's strain) adds the strain part when known. `count` is kept for callers.
@@ -132,10 +131,10 @@ public enum SleepDebt {
             let strainDay = Calendar.current.startOfDay(for: prevWake ?? n.inBed.addingTimeInterval(-12 * 3600))
             let strain = strainOfDay?(strainDay).map(SleepNeed.strainHours) ?? 0
             let from = prevWake ?? n.inBed.addingTimeInterval(-86400)
-            let napHours = naps.filter { $0.start >= from && $0.end <= n.inBed }.map(\.minutes).reduce(0, +) / 60
+            let napHours = naps.filter { $0.start >= from && $0.end <= n.inBed }.map(\.asleepMinutes).reduce(0, +) / 60
             // Naps come off each night's need in full (as NightNeed.lessNap).
             let need = max(minNeedHours, needHours + strain + debt - napHours)
-            debt = min(maxHours, share * max(0, need - n.asleepMinutes / 60))
+            debt = carried(need: need, slept: n.asleepMinutes / 60)
             prevWake = n.outOfBed
         }
         return debt
@@ -146,11 +145,15 @@ public enum SleepDebt {
     /// 126-127 min after every short night, even when half the shortfall was 2 h 45 m.
     public static let maxHours = 127.0 / 60
 
-    /// Share of a night's shortfall carried as debt. Was 0.5 with the need never more than an
-    /// hour under the baseline. On Mazen's 16 nights (2-20 Dec 2026) WHOOP's need went as low
-    /// as 4:19 after a long nap (19 Dec) and its debt ran above half the shortfall: with no
-    /// such floor and 0.8, need came 17 min from WHOOP's on nights held out (31 before).
-    public static let share = 0.8
+    /// The debt one night leaves, hours: 9/14 of its shortfall, or half of it after a night with
+    /// under 57 % of the need slept, never over `maxHours`. Read off Whoop's own need, sleep and
+    /// debt on Mazen's nights to 24 Dec 2026, then scored on 25-27 Dec: need 0.7 min from
+    /// Whoop's, where 0.8 of every shortfall was 6.5. The switch lies somewhere from 52 to
+    /// 62 %; no night fell between.
+    public static func carried(need: Double, slept: Double) -> Double {
+        let short = max(0, need - slept)
+        return min(maxHours, short * (slept < 0.57 * need ? 0.5 : 9.0 / 14))
+    }
     /// The lowest a night's need goes, however long the naps before it.
     public static let minNeedHours = 1.0
 
@@ -164,8 +167,13 @@ public enum SleepDebt {
 public struct Nap: Codable, Hashable, Sendable {
     public let start: Date
     public let end: Date
+    /// Minutes asleep between the two; nil: all of them.
+    public let asleep: Double?
     public var minutes: Double { end.timeIntervalSince(start) / 60 }
-    public init(start: Date, end: Date) { self.start = start; self.end = end }
+    /// What comes off the sleep need: WHOOP takes a nap's minutes asleep, not its length (25 Dec
+    /// 2026: 2:50 in bed, 2:35 taken off).
+    public var asleepMinutes: Double { asleep ?? minutes }
+    public init(start: Date, end: Date, asleep: Double? = nil) { self.start = start; self.end = end; self.asleep = asleep }
 }
 
 public enum NapDetector {
@@ -180,7 +188,7 @@ public enum NapDetector {
         // still time and was dropped by the old 3-hour limit; WHOOP's nap on
         // 19 Dec 2026 ran 3:43-7:55 AM, past the old 4 hours.
         guard asleep >= minMinutes, n.outOfBed.timeIntervalSince(n.inBed) <= 4.5 * 3600 else { return nil }
-        return Nap(start: n.fellAsleep, end: n.outOfBed)
+        return Nap(start: n.fellAsleep, end: n.outOfBed, asleep: asleep)
     }
 
     /// Epochs the band sent movement for. Each second reaches the phone twice: at once as a

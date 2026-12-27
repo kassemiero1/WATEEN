@@ -105,12 +105,14 @@ enum DayHistory {
         let epochs = Epoch.build(from: store.records(from: span.start, to: end))
         let beats = epochs.compactMap(\.bpm).count
         let resting = night?.effortRestHR ?? baseline.effortRestingHR ?? 60
+        // Strain counts from the usual resting HR, as WHOOP's (see StrainScore.loadPerMinute).
+        let usual = baseline.effortRestingHR ?? resting
         let zones = ZoneSettings.zones(restingHR: (baseline.effortRestingHR ?? resting).rounded(), age: age)
         let strain: StrainScore? = beats >= 20
-            ? choice.strain(base: StrainScore(epochs: epochs, restingHR: resting, age: age, female: female, zones: zones),
+            ? choice.strain(base: StrainScore(epochs: epochs, restingHR: usual, age: age, female: female, zones: zones),
                             epochs: epochs, restingHR: resting, age: age, female: female) : nil
         let awake = epochs.filter { $0.start >= (night?.outOfBed ?? span.start) }
-        let workouts = beats >= 20 ? WorkoutDetector.detect(awake, restingHR: resting, age: age, female: female, zones: zones) : []
+        let workouts = beats >= 20 ? WorkoutDetector.detect(awake, restingHR: resting, age: age, female: female, zones: zones, usualHR: usual) : []
         let burnModel = BurnProfile.model(restingHR: resting, maxHR: zones.maxHR)
         if beats >= 20, let first = awake.first?.start, let last = awake.last?.start {
             ActivityLog.note(ActivityLog.entries(workouts, epochs: awake, zones: zones, model: burnModel), covering: first...last)

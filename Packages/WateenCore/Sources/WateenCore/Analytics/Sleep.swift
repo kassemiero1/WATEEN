@@ -154,10 +154,14 @@ public enum SleepAnalyzer {
             let r = s..<(lastSleepy + 1)
             if best == nil || r.count > best!.count { best = r }
         }
-        guard let period = best, Double(period.count) / 120 >= minHours else { return nil }
+        guard var period = best, Double(period.count) / 120 >= minHours else { return nil }
+        // A night's first sleep, cut off from the rest by a short wake-up, belongs to it.
+        let early = minHours >= 3 ? firstSleep(e, before: period.lowerBound).map { period.lowerBound - $0 } ?? 0 : 0
+        period = (period.lowerBound - early)..<period.upperBound
         var night = Array(e[period])
 
         let nightHR = night.compactMap(\.bpm)
+        let earlyMedian = Stats.percentile(night.prefix(early).compactMap(\.bpm), 50)
         let p30 = Stats.percentile(nightHR, 30) ?? medianHR
         let nightMedian = Stats.percentile(nightHR, 50) ?? medianHR
         let epochRMSSD = night.map { HRV.rmssd($0.rr) }
@@ -201,7 +205,8 @@ public enum SleepAnalyzer {
         var stages: [SleepStage] = night.indices.map { i in
             let x = night[i]
             let hr = x.bpm ?? nightMedian
-            if !(still(x) || bridges(x)) || hr > nightMedian + 10 { return .awake }
+            let usual = i < early ? earlyMedian ?? nightMedian : nightMedian
+            if !(still(x) || bridges(x)) || hr > usual + 10 { return .awake }
             // Rolling 5-minute HR swing.
             let lo = max(0, i - 5), hi = min(night.count - 1, i + 5)
             let window = night[lo...hi].compactMap(\.bpm)
@@ -321,6 +326,27 @@ public enum SleepAnalyzer {
                           rmssd: nightRMSSD, restingHR: lowest, skinTemp: skinTemp(night), liveOnly: liveOnly ? true : nil,
                           coverage: min(1, covered), hrvCoverage: rrShare,
                           respiratoryRate: respiratoryRate(night, stages: stages), skinTempMean: Stats.mean(temps))
+    }
+
+    /// Where the sleep just before `i` began: 45+ minutes of it, over no more than 20 minutes
+    /// earlier. The heart rate is higher in the first hours, so against the whole night's
+    /// median that sleep looked awake. On 27 Dec 2026 Mazen slept from 4:04 (WHOOP), was up at
+    /// 5:28 for 7 minutes and slept on to 1:14 PM; Wateen's night began at 5:34, and the first
+    /// 81 minutes counted as a nap and came off the need. No other of 22 nights changes.
+    static func firstSleep(_ e: [Epoch], before i: Int) -> Int? {
+        let from = max(0, i - 480)
+        guard i - from >= 90, let n = analyze(Array(e[from..<i]), minHours: 0.5), n.asleepMinutes >= 45,
+              e[i].start.timeIntervalSince(n.outOfBed) <= 20 * 60,
+              i - (e[from..<i].firstIndex { $0.start >= n.outOfBed } ?? i) <= 40 else { return nil }
+        return e[from..<i].firstIndex { $0.start >= n.inBed }
+    }
+
+    /// A saved night whose first sleep was cut off (see firstSleep), whole again from its records
+    /// (`epochs` from 5 hours before it). nil when nothing was cut off.
+    public static func rejoined(_ n: SleepNight, epochs: [Epoch]) -> SleepNight? {
+        guard !n.isImported, let whole = analyze(epochs), whole.inBed <= n.inBed.addingTimeInterval(-45 * 60),
+              abs(whole.outOfBed.timeIntervalSince(n.outOfBed)) <= 10 * 60, whole.asleepMinutes > n.asleepMinutes else { return nil }
+        return whole
     }
 
     /// WHOOP's skin temperature: the middle value of the night. On Mazen's 19 nights with WHOOP

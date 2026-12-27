@@ -5,23 +5,26 @@ import Foundation
 // Whoop doesn't publish its formulas, so Wateen's strain, recovery, sleep score
 // and sleep need are shaped like Whoop's (see Recovery.swift and SleepScore.swift)
 // and then tuned to the person's own Whoop export each time one is imported:
-//   Strain     k and c in strain = k × ln(1 + TRIMP / c), fitted to Whoop's day and
-//              activity strain against the band's TRIMP for the same hours.
+//   Strain     the start and rise of the curve (see strain(load:)), fitted to Whoop's day and
+//              activity strain against the band's load for the same hours.
 //   Recovery   the weights of HRV, resting HR, sleep performance and breathing,
 //              fitted to Whoop's recovery from Whoop's own HRV, resting HR, breathing
 //              rate and sleep performance (so the band's sensor doesn't bias the fit).
 //   Sleep      not fitted since 21 Dec 2026: one S-curve shape (see sleepScore) read
 //              closer to Whoop on Mazen's nights than any weights the old fit could find.
 //   Need       the baseline: Whoop's need minus its debt and strain parts plus
-//              the naps it took off, the median over the export's nights.
+//              the naps it took off, the median over the export's last 5 nights.
 // Every fit is pulled toward the standard values (fitted on Mazen's export,
 // 12 Dec 2026) and kept only when it reads closer to Whoop than they do, so a
 // short or odd export can't make the numbers worse. A part with too little
 // data keeps the standard values.
 
 public struct WhoopTuning: Codable, Sendable, Equatable {
-    // Strain = k × ln(1 + TRIMP / c), capped at 21. 3.1 and 3 since 19 Dec 2026 (TRIMP without
-    // the minutes under 25 % of reserve, StrainScore.restFloor); 2.7 and 2 before.
+    // Strain = start + rise × ln(1 + 0.027 × load), capped at 21 (27 Dec 2026, see strain(load:)).
+    // nil: the standard 3.39 and 5.46.
+    public var strainStart: Double?, strainRise: Double?
+    // The curve before 27 Dec 2026, k × ln(1 + TRIMP / c). Kept so saved tunings still load;
+    // nothing reads them.
     public var strainK = 3.1, strainC = 3.0
     // Recovery = RecoveryScore.curve(hrv × z(ln RMSSD) − rhr × z(resting HR) + sleep × (performance − 70) / 15 − breathing × z(breathing)).
     public var wHRV = RecoveryScore.wHRV, wRHR = RecoveryScore.wRHR, wSleep = RecoveryScore.wSleep, wBreathing = RecoveryScore.wBreathing
@@ -51,7 +54,7 @@ public struct WhoopTuning: Codable, Sendable, Equatable {
 
     /// Short text that changes whenever the numbers do (for caches and "worked out again" checks).
     public var fingerprint: String {
-        [strainK, strainC, wHRV, wRHR, wSleep, wBreathing, wHours, wRegularity, wEfficiency, sleepBaseHours ?? 0, hoursFull ?? 1]
+        [curveStart, curveRise, wHRV, wRHR, wSleep, wBreathing, wHours, wRegularity, wEfficiency, sleepBaseHours ?? 0, hoursFull ?? 1]
             .map { String(format: "%.4f", $0) }.joined(separator: ",")
     }
 
@@ -73,13 +76,38 @@ public struct WhoopTuning: Codable, Sendable, Equatable {
 
     // MARK: The formulas
 
-    public func strain(trimp t: Double) -> Double {
-        strainK * log(1 + max(0, t) / strainC)
+    /// The standard curve: 3.39 + 5.46 × ln(1 + 0.027 × load), load from StrainScore.loadPerMinute.
+    /// Fitted on Mazen's 13 full WHOOP days and 16 activities to 23 Dec 2026, then scored once on
+    /// 24-26 Dec: 0.08 from WHOOP's day strain, where the curve before it was 0.60. Its shape is
+    /// the one the open-source whoop-formulas project fitted to another WHOOP member.
+    public static let standardStart = 3.39, standardRise = 5.46, strainGrain = 0.027
+    /// The lightest load WHOOP gave a strain for in that data (4.2). Under it the curve is a
+    /// power that starts at 0 and joins with the same value and slope: an assumption, since
+    /// nothing lighter has been compared with WHOOP yet.
+    public static let lightestLoad = 5.42
+    var curveStart: Double { strainStart ?? Self.standardStart }
+    var curveRise: Double { strainRise ?? Self.standardRise }
+
+    private func curve(_ load: Double) -> Double { curveStart + curveRise * log(1 + Self.strainGrain * load) }
+    /// The curve at the lightest load, and the power that leads up to it.
+    private var foot: (strain: Double, power: Double) {
+        let l = Self.lightestLoad, s = curve(l)
+        return (s, l * curveRise * Self.strainGrain / (1 + Self.strainGrain * l) / s)
     }
 
-    /// TRIMP for a strain (inverse of `strain`).
-    public func trimp(forStrain s: Double) -> Double {
-        strainC * (exp(max(0, s) / strainK) - 1)
+    public func strain(load: Double) -> Double {
+        guard load > 0 else { return 0 }
+        if load >= Self.lightestLoad { return curve(load) }
+        let f = foot
+        return f.strain * pow(load / Self.lightestLoad, f.power)
+    }
+
+    /// The load for a strain (inverse of `strain(load:)`).
+    public func load(forStrain s: Double) -> Double {
+        guard s > 0 else { return 0 }
+        let f = foot
+        if s >= f.strain { return (exp((s - curveStart) / curveRise) - 1) / Self.strainGrain }
+        return Self.lightestLoad * pow(s / f.strain, 1 / f.power)
     }
 
     /// Recovery before the 1-99 limits, from z-scores and sleep performance (0-100).
@@ -107,9 +135,9 @@ public struct WhoopTuning: Codable, Sendable, Equatable {
 // MARK: - Fitting
 
 public enum WhoopTuningFit {
-    /// A Whoop day or activity next to the band's TRIMP for the same hours.
-    public struct StrainPoint: Sendable { public let trimp: Double, whoop: Double
-        public init(trimp: Double, whoop: Double) { self.trimp = trimp; self.whoop = whoop } }
+    /// A Whoop day or activity next to the band's load for the same hours.
+    public struct StrainPoint: Sendable { public let load: Double, whoop: Double
+        public init(load: Double, whoop: Double) { self.load = load; self.whoop = whoop } }
 
     /// Everything that can be fitted: `strain` comes from the band's records (the app
     /// works it out); the rest is in the export.
@@ -134,28 +162,25 @@ public enum WhoopTuningFit {
         return min(1.5, max(-1.5, (median * 20).rounded() / 20))
     }
 
-    // Strain: a grid over k and c, at least 6 points.
+    // Strain: the curve's start and rise by least squares, pulled toward the standard ones, at least 6 points.
     static func fitStrain(_ pts: [StrainPoint], into c: inout WhoopTuning) {
-        let pts = pts.filter { $0.trimp > 0 && $0.whoop > 0 }
+        let pts = pts.filter { $0.load >= WhoopTuning.lightestLoad && $0.whoop > 0 }
         guard pts.count >= 6 else { return }
-        let start = c, s0 = WhoopTuning.standard
-        func err(_ k: Double, _ cc: Double) -> Double {
-            var m = start; m.strainK = k; m.strainC = cc
-            return mean(pts.map { abs(min(21, m.strain(trimp: $0.trimp)) - $0.whoop) })
+        func err(_ m: WhoopTuning) -> Double { mean(pts.map { abs(min(21, m.strain(load: $0.load)) - $0.whoop) }) }
+        let before = err(c)
+        let lambda = 1.0
+        var ata = [[lambda, 0], [0, lambda]], atb = [lambda * WhoopTuning.standardStart, lambda * WhoopTuning.standardRise]
+        for p in pts {
+            let v = [1, log(1 + WhoopTuning.strainGrain * p.load)]
+            for i in 0..<2 { atb[i] += v[i] * p.whoop; for j in 0..<2 { ata[i][j] += v[i] * v[j] } }
         }
-        let before = err(c.strainK, c.strainC)
-        var best = (e: Double.infinity, k: c.strainK, c: c.strainC)
-        for k in stride(from: 1.5, through: 4.5, by: 0.05) {
-            for cc in stride(from: 0.5, through: 12, by: 0.25) {
-                // A gentle pull toward the standard curve.
-                let e = err(k, cc) + 0.05 * (abs(k - s0.strainK) / s0.strainK + abs(cc - s0.strainC) / s0.strainC)
-                if e < best.e { best = (e, k, cc) }
-            }
-        }
-        let after = err(best.k, best.c)
+        guard let th = solve(ata, atb) else { return }
+        var m = c
+        m.strainStart = min(7, max(1, th[0])); m.strainRise = min(9, max(3, th[1]))
+        let after = err(m)
         guard after < before - 0.05 else { c.strainErr = [before, before]; return }
-        c.strainK = best.k; c.strainC = best.c
-        c.strainPoints = pts.count; c.strainErr = [before, after]
+        m.strainPoints = pts.count; m.strainErr = [before, after]
+        c = m
     }
 
     /// Rows for recovery: Whoop's own HRV, resting HR and breathing as z-scores against the
@@ -238,7 +263,9 @@ public enum WhoopTuningFit {
             bases.append(need - debt - strainPart + napped)
         }
         guard bases.count >= 3 else { return }
-        let sorted = bases.sorted()
+        // The last 5: WHOOP moves a member's baseline (Mazen's went from 7:44 to 8:02 on 13 Dec
+        // 2026 and stayed there), and a median over every night kept the old one.
+        let sorted = bases.suffix(5).sorted()
         let median = sorted.count % 2 == 1 ? sorted[sorted.count / 2] : (sorted[sorted.count / 2 - 1] + sorted[sorted.count / 2]) / 2
         c.sleepBaseHours = (min(10, max(6, median / 60)) * 60).rounded() / 60
         c.needPoints = bases.count

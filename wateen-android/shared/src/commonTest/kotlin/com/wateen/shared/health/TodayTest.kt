@@ -70,7 +70,7 @@ class TodayTest {
         assertEquals(RecoveryScore.of(n, Baseline(before), t.lastNeed!!.total, before, cal = cal), t.recovery)
         assertEquals(n.fellAsleep, t.day.start)
         val whole = Epoch.build(m.records(t.day.start - 60.0, at(3, 20.0))).filter { it.start >= t.day.start }
-        assertEquals(StrainScore.of(whole, n.restingHR!!, 31, false, t.zones).strain, t.strain!!.strain)
+        assertEquals(StrainScore.of(whole, Baseline(before).effortRestingHR!!, 31, false, t.zones).strain, t.strain!!.strain)
         assertTrue(t.strain.strain > 5)
         assertTrue(t.workouts.any { it.start < at(3, 17.4) && it.end > at(3, 17.4) }, "the run is found")
         assertTrue(t.steps!! > 0 && t.burn!!.totalKcal > 1000 && t.stress!!.latest != null)

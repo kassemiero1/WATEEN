@@ -31,8 +31,8 @@ struct NightNeed: Sendable, Equatable, Codable {
         nap = max(0, raw - total)
     }
 
-    /// A nap lowers the need by its whole length. Whoop's export (Dec 2026) took 2:23 and 2:39
-    /// naps off in full: with them added back, need - debt - strain part came to 7:45 on 11 of
+    /// A nap lowers the need by its minutes asleep. Whoop's export (Dec 2026) took 2:23 and 2:39
+    /// asleep off in full: with them added back, need - debt - strain part came to 7:45 on 11 of
     /// 12 nights (a 1.5 h cap read an hour high). It has no floor an hour under the baseline
     /// either: after a 4-hour nap on 19 Dec 2026 its need was 4:19 (Wateen's floor said 6:45).
     static func lessNap(_ need: Double, base: Double, napMinutes: Double) -> Double {
@@ -56,7 +56,7 @@ struct NightNeed: Sendable, Equatable, Codable {
         let strain = dayBefore.flatMap(strainOfDay)
         // Naps: after the night before (half an hour on, so its tail isn't read as one) until bed.
         let from = (previous?.outOfBed ?? night.inBed.addingTimeInterval(-16 * 3600)).addingTimeInterval(1800)
-        let nap = naps(from: from, to: night.inBed, sleeps: napped, store: store).map(\.minutes).reduce(0, +)
+        let nap = naps(from: from, to: night.inBed, sleeps: napped, store: store).map(\.asleepMinutes).reduce(0, +)
         return NightNeed(base: base, strain: strain, before: previous == nil ? [] : before,
                          strainOfDay: strainOfDay, napMinutes: nap, chainNaps: previous == nil ? [] : chainNaps(before, sleeps: napped, store: store))
     }

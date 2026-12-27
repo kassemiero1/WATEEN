@@ -28,7 +28,7 @@ import kotlinx.serialization.json.Json
 class ParityTest {
     @Serializable class E(val t: Double, val bpm: Double?, val rr: List<Double>, val movement: Double?, val steps: Int, val temp: Double?, val motion: Int?, val peak: Double?)
     @Serializable class R(val t: Double, val bpm: Int?, val rr: List<Double>, val steps: Int?, val temp: Double?, val motion: Int?, val accel: Double?)
-    @Serializable class P(val trimp: Double, val whoop: Double)
+    @Serializable class P(val load: Double, val whoop: Double)
     @Serializable class Input(val restingHR: Double, val age: Int, val weightKg: Double, val heightCm: Double, val days: Int, val t0: Double,
         val epochs: List<E>, val records: List<R>, val whoop: List<WhoopDay>, val whoopNaps: List<WhoopNap>, val strain: List<P>,
         val chunks: List<String>, val standardHR: List<String>, val life: List<HealthspanDay>, val rest: List<R>, val csv: Map<String, String>)
@@ -294,13 +294,13 @@ class ParityTest {
             val day = epochs.filter { it.start >= s.start && it.start < end }
             for (female in listOf(false, true)) {
                 val st = StrainScore.of(day, x.restingHR, x.age, female, zones)
-                put("day$d.strain.$female", st.strain); put("day$d.trimp.$female", st.trimp)
+                put("day$d.strain.$female", st.strain); put("day$d.trimp.$female", st.trimp); put("day$d.load.$female", st.load)
                 st.zoneMinutes.forEachIndexed { i, m -> put("day$d.zone$i.$female", m) }
                 if (!female) strainOf[s.label.t] = st.strain
                 val burn = EnergyBurn.of(day, end.since(s.start), BurnModel.of(x.restingHR, zones.maxHR, x.age, female, x.weightKg, x.heightCm))
                 put("day$d.kcal.active.$female", burn.activeKcal); put("day$d.kcal.resting.$female", burn.restingKcal)
             }
-            WorkoutDetector.detect(day, x.restingHR, x.age, false, zones = zones).forEachIndexed { i, w ->
+            WorkoutDetector.detect(day, x.restingHR, x.age, false, zones = zones, usualHR = x.restingHR + 2).forEachIndexed { i, w ->
                 val k = "day$d.workout$i"
                 put("$k.start", w.start); put("$k.end", w.end); put("$k.avg", w.avgHR); put("$k.max", w.maxHR); put("$k.strain", w.strain); put("$k.spm", w.stepsPerMinute)
             }
@@ -312,8 +312,8 @@ class ParityTest {
         }
 
         // Need, sleep score and recovery, with the standard tuning and a fitted one.
-        val fitted = WhoopTuningFit.fit(x.whoop, x.whoopNaps, x.strain.map { WhoopTuningFit.StrainPoint(it.trimp, it.whoop) })
-        put("fit.strainK", fitted.strainK); put("fit.strainC", fitted.strainC); put("fit.hrv", fitted.wHRV); put("fit.rhr", fitted.wRHR)
+        val fitted = WhoopTuningFit.fit(x.whoop, x.whoopNaps, x.strain.map { WhoopTuningFit.StrainPoint(it.load, it.whoop) })
+        put("fit.strainStart", fitted.strainStart); put("fit.strainRise", fitted.strainRise); put("fit.hrv", fitted.wHRV); put("fit.rhr", fitted.wRHR)
         put("fit.sleep", fitted.wSleep); put("fit.breathing", fitted.wBreathing); put("fit.base", fitted.sleepBaseHours)
         put("fit.points", fitted.strainPoints + 100 * fitted.recoveryPoints + 10000 * fitted.sleepPoints + 1000000 * fitted.needPoints)
         put("fit.err", (fitted.strainErr + fitted.recoveryErr + fitted.sleepErr).sum())
@@ -330,8 +330,8 @@ class ParityTest {
                 put("$name.$i.tempDelta", r.tempDelta); put("$name.$i.breathingPoints", r.breathingPoints)
                 r.drivers.forEachIndexed { j, v -> put("$name.$i.driver$j", v.points) }
             }
-            for (t in listOf(0, 3, 20, 90, 300, 5000)) put("$name.strainOf.$t", StrainScore.fromTrimp(t.toDouble()))
-            for (z in 0..4) { put("$name.projected.$z", StrainPlanner.projected(20.0, 35.0, z, false)); put("$name.toReach.$z", StrainPlanner.minutesToReach(12.0, 20.0, z, true)) }
+            for (t in listOf(0, 3, 20, 90, 300, 5000)) { put("$name.strainOf.$t", StrainScore.fromLoad(t.toDouble())); put("$name.loadOf.$t", StrainScore.load((t % 23).toDouble())) }
+            for (z in 0..4) { put("$name.projected.$z", StrainPlanner.projected(20.0, 35.0, z)); put("$name.toReach.$z", StrainPlanner.minutesToReach(12.0, 20.0, z)) }
         }
         WhoopTuning.current = WhoopTuning.STANDARD
         RecoveryHistory.scores(nights, cal) { 8.0 }.forEachIndexed { i, s -> put("history.$i", s.score.score) }

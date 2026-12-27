@@ -103,7 +103,10 @@ object SleepAnalyzer {
         if (runStart >= 0 && lastSleepy >= runStart) close()
         val period = best ?: return null
         if ((period.last - period.first + 1) / 120.0 < minHours) return null
-        var night = e.subList(period.first, period.last + 1)
+        // A night's first sleep, cut off from the rest by a short wake-up, belongs to it.
+        val early = if (minHours >= 3) firstSleep(e, period.first)?.let { period.first - it } ?: 0 else 0
+        var night = e.subList(period.first - early, period.last + 1)
+        val earlyMedian = Stats.percentile(night.take(early).mapNotNull { it.bpm }, 50.0)
 
         val nightHR = night.mapNotNull { it.bpm }
         val p30 = Stats.percentile(nightHR, 30.0) ?: medianHR
@@ -120,7 +123,7 @@ object SleepAnalyzer {
         var stages: MutableList<SleepStage> = night.indices.mapTo(ArrayList(night.size)) { i ->
             val x = night[i]
             val hr = x.bpm ?: nightMedian
-            if (!(still(x) || bridges(x)) || hr > nightMedian + 10) return@mapTo SleepStage.AWAKE
+            if (!(still(x) || bridges(x)) || hr > ((if (i < early) earlyMedian else null) ?: nightMedian) + 10) return@mapTo SleepStage.AWAKE
             val swing = Stats.sd(window(night, i).mapNotNull { it.bpm }) ?: 0.0
             val v = smoothLn[i]
             if (v != null && vagalCut != null) {
@@ -212,6 +215,23 @@ object SleepAnalyzer {
         }
         val windows = asleepHR.windowed(10).map { it.filterNotNull() }.filter { it.size >= 8 }.map { Stats.mean(it)!! }
         return if (windows.isEmpty()) null else Stats.mean(windows.sorted().take(maxOf(1, windows.size / 3)))
+    }
+
+    /** Where the sleep just before [i] began: 45+ minutes of it, over no more than 20 minutes earlier. */
+    private fun firstSleep(e: List<Epoch>, i: Int): Int? {
+        val from = maxOf(0, i - 480)
+        if (i - from < 90) return null
+        val part = e.subList(from, i)
+        val n = analyze(part, minHours = 0.5) ?: return null
+        if (n.asleepMinutes < 45 || e[i].start.since(n.outOfBed) > 20 * 60) return null
+        val end = part.indexOfFirst { it.start >= n.outOfBed }
+        if (end >= 0 && part.size - end > 40) return null
+        return part.indexOfFirst { it.start >= n.inBed }.takeIf { it >= 0 }?.plus(from)
+    }
+
+    /** A saved night whose first sleep was cut off, whole again from its records ([epochs] from 5 hours before it). */
+    fun rejoined(n: SleepNight, epochs: List<Epoch>): SleepNight? = analyze(epochs)?.takeIf {
+        !n.isImported && it.inBed <= n.inBed - 45 * 60.0 && kotlin.math.abs(it.outOfBed.since(n.outOfBed)) <= 10 * 60 && it.asleepMinutes > n.asleepMinutes
     }
 
     private fun <T> window(x: List<T>, i: Int): List<T> = x.subList(maxOf(0, i - 5), minOf(x.size - 1, i + 5) + 1)

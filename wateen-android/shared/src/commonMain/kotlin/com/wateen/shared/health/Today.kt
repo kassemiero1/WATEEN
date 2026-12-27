@@ -79,10 +79,12 @@ data class Today(
             val dayEpochs = all.filter { it.start >= span.start }
             val awake = dayEpochs.filter { it.start >= (night?.outOfBed ?: span.start) }
             val resting = night?.effortRestHR ?: baseline.effortRestingHR ?: 60.0
+            // Strain counts from the usual resting heart rate, as WHOOP's.
+            val usual = baseline.effortRestingHR ?: resting
             val highest = highest(epochs, person.highestSeen)
             val zones = person.zones(baseline.effortRestingHR ?: resting, highest)
             val worn = dayEpochs.count { it.bpm != null } >= 20
-            val strain = if (worn) store.choice.strain(StrainScore.of(dayEpochs, resting, person.age, person.female, zones), dayEpochs, resting, person.age, person.female) else null
+            val strain = if (worn) store.choice.strain(StrainScore.of(dayEpochs, usual, person.age, person.female, zones), dayEpochs, resting, person.age, person.female) else null
             val hasSteps = dayEpochs.any { it.steps > 0 } || records.any { it.steps != null && it.time >= span.start }
             val steps = if (hasSteps) dayEpochs.sumOf { it.steps } else null
             val model = person.burnModel(resting, zones.maxHR)
@@ -98,11 +100,11 @@ data class Today(
                 else naps.between(lastMain.outOfBed + 1800.0, napped.last().outOfBed, napped) + napsToday
             val chainNaps = naps.chain(split.mains, split.naps)
             val rawNeed = if (history.isEmpty()) null else SleepNeed.hours(person.sleepNeed, strain?.strain, split.mains, chainNaps, cal, strainOfDay)
-            val tonightNeed = rawNeed?.let { NightNeed.lessNap(it, napsForNeed.sumOf { n -> n.minutes }) }
+            val tonightNeed = rawNeed?.let { NightNeed.lessNap(it, napsForNeed.sumOf { n -> n.asleepMinutes }) }
             val tonight = if (rawNeed == null || tonightNeed == null || lastMain == null || now.since(history.maxOf { it.outOfBed }) > TonightNeed.FRESH) null
                 else SleepNeed.parts(person.sleepNeed, strain?.strain, split.mains, chainNaps, cal, strainOfDay).let { NightNeed(person.sleepNeed, it.strain, it.debt, maxOf(0.0, rawNeed - tonightNeed), tonightNeed) }
 
-            val workouts = WorkoutDetector.detect(awake, resting, person.age, person.female, zones = zones)
+            val workouts = WorkoutDetector.detect(awake, resting, person.age, person.female, zones = zones, usualHR = usual)
             if (strain != null || recovery != null) store.save(DaySummary(span.label, strain?.strain, recovery?.score, steps = steps, kcal = burn?.totalKcal), cal)
             strain?.let { store.save(ZoneDay(span.label, it.zoneMinutes), cal) }
 
