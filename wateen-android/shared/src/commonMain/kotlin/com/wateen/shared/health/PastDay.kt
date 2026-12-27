@@ -31,8 +31,9 @@ data class PastDay(
             val days = store.days()
             val saved = days.firstOrNull { cal.sameDay(it.day, span.label) }
             val need = night?.let { n -> NightNeed.of(n, nights, person.sleepNeed, store.strainOf(cal), naps, cal) }
-            val sleep = night?.let { SleepScore(it, before.filter { n -> !n.isImported && !n.lowQuality }.takeLast(4), need!!.total, cal = cal) }
-            val recovery = night?.let { store.choice.recovery(RecoveryScore.of(it, baseline, need!!.total, before.takeLast(4), cal = cal), it, before, need.total, cal) }
+            val nightNaps = night?.let { naps.recent(it, nights) }.orEmpty()
+            val sleep = night?.let { SleepScore(it, before.takeLast(8), need!!.total, nightNaps, cal) }
+            val recovery = night?.let { store.choice.recovery(RecoveryScore.of(it, baseline, need!!.total, before.takeLast(8), nightNaps, cal), it, before, need.total, cal) }
             val whoop = store.whoop()
             val whoopDay = whoop?.days?.firstOrNull { it.morning(cal) == cal.startOfDay(span.label) }
 
@@ -47,7 +48,7 @@ data class PastDay(
             val workouts = if (measured) WorkoutDetector.detect(awake, resting, person.age, person.female, zones = zones, usualHR = usual) else emptyList()
             val since = night?.let { n -> epochs.filter { it.start >= n.outOfBed + 1800.0 } }.orEmpty()
             val nap = (if (span.end == null) NapDetector.finished(since) else NapDetector.all(since)).maxByOrNull { it.minutes }
-            val burn = if (measured) EnergyBurn.of(epochs, end.since(span.start), person.burnModel(resting, zones.maxHR)) else null
+            val burn = if (measured) EnergyBurn.of(epochs, end.since(span.start), person.burnModel(usual, zones.maxHR)) else null
             return PastDay(span, night?.let { n -> store.shownNights(cal, listOf(n)).single() }, sleep, need, (if (saved?.source == null) saved?.recovery else null) ?: recovery?.score ?: saved?.recovery ?: whoopDay?.recovery?.roundedInt(), strain?.strain ?: saved?.strain ?: whoopDay?.strain, workouts, nap,
                 if (epochs.any { it.steps > 0 }) epochs.sumOf { it.steps } else saved?.steps, burn?.totalKcal ?: saved?.kcal ?: whoopDay?.kcal, zones, measured, strain, recovery,
                 whoop?.workouts.orEmpty().filter { it.start >= span.start && it.start < end })

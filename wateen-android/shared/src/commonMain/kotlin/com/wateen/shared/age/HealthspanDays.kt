@@ -1,6 +1,8 @@
 package com.wateen.shared.age
 
 import com.wateen.shared.band.BandRecord
+import com.wateen.shared.health.Nap
+import com.wateen.shared.health.SleepConsistency
 import com.wateen.shared.health.DaySummary
 import com.wateen.shared.health.HeartZones
 import com.wateen.shared.health.SleepNight
@@ -46,17 +48,18 @@ class Healthspan(val age: WateenAgeResult?, val vo2: VO2Estimate?, val averages:
         fun isStrength(name: String) = name.lowercase().let { n -> strengthWords.any { it in n } }
 
         /** [strength]: minutes by day, null until a workout was ever logged. */
-        fun days(nights: List<SleepNight>, summaries: List<DaySummary>, zones: List<ZoneSpan>, strength: Map<Moment, Double>?, from: Moment, cal: Cal, whoop: WhoopImport? = null, apple: List<HealthExportDay> = emptyList()): List<HealthspanDay> {
+        fun days(nights: List<SleepNight>, summaries: List<DaySummary>, zones: List<ZoneSpan>, strength: Map<Moment, Double>?, from: Moment, cal: Cal, whoop: WhoopImport? = null, apple: List<HealthExportDay> = emptyList(), naps: (SleepNight) -> List<Nap> = { emptyList() }): List<HealthspanDay> {
             val map = HashMap<Double, HealthspanDay>()
             fun add(d: HealthspanDay) { val k = cal.startOfDay(d.day); val row = d.copy(day = k); map[k.t] = map[k.t]?.merged(row) ?: row }
-            for (n in nights) if (n.outOfBed >= from) add(HealthspanDay(n.outOfBed, n.asleepMinutes / 60, n.fellAsleep, n.outOfBed, restingHR = n.restingHR))
+            for (n in nights) if (n.outOfBed >= from) add(HealthspanDay(n.outOfBed, n.asleepMinutes / 60, n.fellAsleep, n.outOfBed,
+                consistency = SleepConsistency.percent(n, nights.filter { it.outOfBed <= n.inBed }.sortedBy { it.outOfBed.t }.takeLast(8), naps(n)), restingHR = n.restingHR))
             for (d in summaries) if (d.day >= from) add(HealthspanDay(d.day, steps = d.steps?.toDouble()))
             for (z in zones) if (z.day >= from) add(HealthspanDay(z.day, zoneLowMin = z.low, zoneHighMin = z.high, maxHR = z.maxHR))
             // The WHOOP export fills what the band has no reading for.
             val workouts = whoop?.workouts.orEmpty().groupBy { cal.startOfDay(it.start).t }
             for (d in whoop?.days.orEmpty()) if (d.cycleStart >= from) {
                 val done = workouts[cal.startOfDay(d.cycleStart).t].orEmpty()
-                add(HealthspanDay(d.wakeOnset ?: d.cycleStart, d.asleepMin?.let { it / 60 }, d.sleepOnset, d.wakeOnset, d.sleepConsistency, d.restingHR,
+                add(HealthspanDay(d.wakeOnset ?: d.cycleStart, d.asleepMin?.let { it / 60 }, d.sleepOnset, d.wakeOnset, d.sleepConsistency, restingHR = d.restingHR,
                     zoneLowMin = done.sumOf { it.zoneMinutes.orEmpty().take(3).sum() }, zoneHighMin = done.sumOf { it.zoneMinutes.orEmpty().drop(3).sum() },
                     maxHR = (done.map { it.maxHR } + d.maxHR).filterNotNull().maxOrNull()))
             }

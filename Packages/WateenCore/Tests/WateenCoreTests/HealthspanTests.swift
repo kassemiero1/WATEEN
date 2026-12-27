@@ -100,6 +100,6 @@ final class HealthspanTests: XCTestCase {
     }
 
     func testRegularity() {
-        XCTAssertEqual(WateenAge.regularity(days(14), calendar: cal)!, 100, accuracy: 0.01)
+        XCTAssertEqual(WateenAge.regularity(days(14))!, 100, accuracy: 0.01)
     }
 }

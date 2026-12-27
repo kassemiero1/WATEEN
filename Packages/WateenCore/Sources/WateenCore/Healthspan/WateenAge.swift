@@ -181,7 +181,7 @@ public enum WateenAge {
         func mean(_ v: [Double], min n: Int = 5) -> Double? { v.count >= n ? v.reduce(0, +) / Double(v.count) : nil }
         var v: [HealthspanInput: Double] = [:]
         v[.sleepHours] = mean(rows.compactMap(\.sleepHours))
-        v[.sleepRegularity] = mean(rows.compactMap(\.whoopConsistency)) ?? regularity(rows, calendar: calendar)
+        v[.sleepRegularity] = mean(rows.compactMap { $0.whoopConsistency ?? $0.consistency }) ?? regularity(rows)
         let zoneRows = rows.filter { $0.zoneLowMin != nil || $0.zoneHighMin != nil }
         if zoneRows.count >= 7 {
             v[.zoneLow] = zoneRows.reduce(0) { $0 + ($1.zoneLowMin ?? 0) } / Double(zoneRows.count) * 7
@@ -197,23 +197,12 @@ public enum WateenAge {
         return HealthspanAverages(values: v, vo2FromFormulaOnly: vo2.map { $0.uth == nil && !$0.calibrated } ?? true, days: withData.count)
     }
 
-    /// Sleep regularity 0-100 from bed and wake times: 100 minus 0.8 x the
-    /// average minutes each night's times sit away from the usual (median).
-    public static func regularity(_ rows: [HealthspanDay], calendar: Calendar = .current) -> Double? {
-        func minutes(_ d: Date, onset: Bool) -> Double {
-            let c = calendar.dateComponents([.hour, .minute], from: d)
-            var m = Double(c.hour! * 60 + c.minute!)
-            if onset && m > 12 * 60 { m -= 24 * 60 }   // 23:30 -> -30, so midnight doesn't split nights
-            return m
-        }
-        let pairs = rows.compactMap { r -> (Double, Double)? in
-            guard let o = r.sleepOnset, let w = r.wake else { return nil }
-            return (minutes(o, onset: true), minutes(w, onset: false))
-        }
-        guard pairs.count >= 5 else { return nil }
-        let mo = VO2Max.median(pairs.map(\.0))!, mw = VO2Max.median(pairs.map(\.1))!
-        let dev = pairs.reduce(0) { $0 + abs($1.0 - mo) + abs($1.1 - mw) } / Double(pairs.count * 2)
-        return min(100, max(0, 100 - 0.8 * dev))
+    /// Sleep consistency from bed and wake times alone (no naps), averaged: for rows that carry none.
+    public static func regularity(_ rows: [HealthspanDay]) -> Double? {
+        let sleeps = rows.compactMap { r in r.sleepOnset.flatMap { o in r.wake.map { (from: o, to: $0) } } }.sorted { $0.to < $1.to }
+        guard sleeps.count >= 5 else { return nil }
+        let each = sleeps.indices.compactMap { i in SleepConsistency.percent(sleeps: Array(sleeps[max(0, i - 6)...i]), wake: sleeps[i].to) }
+        return each.count >= 4 ? each.reduce(0, +) / Double(each.count) : nil
     }
 
     /// Full result: 6-month Wateen Age plus Pace of Aging once the last 30 days hold `minDays`.

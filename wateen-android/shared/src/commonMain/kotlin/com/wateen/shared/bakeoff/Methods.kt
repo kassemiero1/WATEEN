@@ -430,7 +430,8 @@ object TempMethods {
 }
 
 data class BakeoffProfile(val age: Int, val female: Boolean, val weightKg: Double?, val heightCm: Double?) {
-    val bmr: Double? get() = if (weightKg == null || heightCm == null) null else BurnModel.bmr(age, female, weightKg, heightCm)
+    /** Mifflin-St Jeor, kcal a day (Wateen's own calories rest on Harris-Benedict, see BurnModel). */
+    val bmr: Double? get() = if (weightKg == null || heightCm == null) null else 10 * weightKg + 6.25 * heightCm - 5 * age + (if (female) -161 else 5)
     /** Keytel 2005, kcal a minute. */
     fun keytel(hr: Double): Double? = weightKg?.let { w ->
         maxOf(0.0, (if (female) -20.4022 + 0.4472 * hr - 0.1263 * w + 0.074 * age else -55.0969 + 0.6309 * hr + 0.1988 * w + 0.2017 * age) / 4.184)
@@ -442,7 +443,7 @@ object CalorieMethods {
     val core: List<Method<CalorieFn>> = listOf(
         Method("kcal.keytel.1", "Keytel + BMR", "1", "Resting burn from Mifflin-St Jeor; minutes at 30 %+ of heart-rate reserve use Keytel 2005's heart-rate formula instead.") { e, m, r, p -> total(e, m, r, p, p.bmr, 0.30) },
         Method("kcal.keytel.40", "Keytel from 40 %", "1", "Same, but only minutes at 40 %+ of heart-rate reserve count as active.") { e, m, r, p -> total(e, m, r, p, p.bmr, 0.40) },
-        Method("kcal.hrr.1", "Heart-rate reserve", "1", "Wateen's model from 13 Dec 2026: share of heart-rate reserve × VO₂ reserve (ACSM norm for age and sex), faded in between 25 % and 50 % of reserve (20-45 % until 19 Dec 2026).") { e, m, r, p ->
+        Method("kcal.hrr.1", "Heart-rate reserve", "1", "Wateen's model (27 Dec 2026): resting calories by Harris-Benedict, and above 30-40 % of heart-rate reserve 1.72 × reserve^2.5 of the most the body can burn (ACSM norm for age and sex).") { e, m, r, p ->
             if (p.weightKg == null || p.heightCm == null || e.beats < 120) null
             else EnergyBurn.of(e.epochs, m * 60, BurnModel.of(r, null, p.age, p.female, p.weightKg, p.heightCm)).totalKcal },
     )

@@ -20,7 +20,7 @@ enum SleepNumbers {
 
     /// Last night's sleep score (same inputs as the Sleep score card has always used).
     @MainActor static func score(_ i: BandInsights) -> SleepScore? {
-        i.night.map { SleepScore(night: $0, previous: Array(i.recentNights.dropLast()), needHours: need(i)) }
+        i.night.map { SleepScore(night: $0, previous: Array(i.recentNights.dropLast()), needHours: need(i), naps: i.nightNaps) }
     }
 
     /// Percent shown in the Sleep ring, 0-100.
@@ -141,7 +141,7 @@ struct SleepDetail: Sendable {
             }
             let before = all.filter { $0.outOfBed < n.outOfBed }
             let need = back == 0 ? todayNeed : NightNeed.of(n, nights: all, base: baseNeed, store: store, calendar: cal).total
-            let s = SleepScore(night: n, previous: Array(before.suffix(4)), needHours: need)
+            let s = SleepScore(night: n, previous: Array(before.suffix(8)), needHours: need, naps: NightNeed.recentNaps(before: n, nights: all, store: store))
             var row = SleepWeekDay(day: day, night: n, score: s.score, hoursPct: s.hours, need: need,
                                    consistency: s.regularity, debt: SleepDebt.hours(nights: [n], needHours: baseNeed, count: 1))
             if n.source == nil, let b = lnRMSSD {
@@ -1475,7 +1475,7 @@ enum SleepInfo: String, Identifiable {
             "Your need starts from your own baseline and goes up after a hard day or a short night before. A nap that day brings it down.",
         ]
         case .consistency: [
-            "How close last night's bedtime and wake-up time were to the four nights before it, from 0 to 100%.",
+            "How alike your days are: minute by minute, whether you were asleep or awake at the same times as on the four days before, from 0 to 100%. Naps count, and recent days count more.",
             "80% or more is optimal, 70 to 80% is enough to get by, and under 70% means your body clock keeps shifting, which tends to leave you more tired.",
             "Going to bed and waking at about the same times, weekends included, is one of the simplest ways to sleep better.",
         ]
@@ -1520,7 +1520,7 @@ struct SleepGuideView: View {
                 heading("What is your sleep score?")
                 para("One number for how well last night set you up, built from how long you slept against your need, how regular your timing was, and how much of your time in bed you were asleep. High sleep stress is shown beside it.")
                 sub("Hours vs. needed", "The share of tonight's sleep need you actually slept.")
-                sub("Sleep consistency", "How close your bed and wake times were to the four nights before.")
+                sub("Sleep consistency", "How alike your sleep times are over the last few days, naps included.")
                 sub("Sleep efficiency", "The share of your time in bed spent asleep.")
                 sub("High sleep stress", "How much of the night your body sat in high stress.")
 

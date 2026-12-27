@@ -198,7 +198,7 @@ object Bakeoff {
                 for ((m, list) in listOf(BakeoffMetric.hrv to HRVMethods.all, BakeoffMetric.restingHR to RHRMethods.all, BakeoffMetric.respiratoryRate to RespMethods.all, BakeoffMetric.skinTemp to TempMethods.all))
                     add(m, day, ref?.get(m), values(list) { it(slept) })
                 if (b.rmssd != null && b.restingHR != null) {
-                    val input = RecoveryInput(b.rmssd, b.restingHR, b.asleepMinutes / 60, b.efficiency, b.skinTemp, b.respiratoryRate, SleepScore(b, past.takeLast(4), needed, cal = cal).score?.toDouble())
+                    val input = RecoveryInput(b.rmssd, b.restingHR, b.asleepMinutes / 60, b.efficiency, b.skinTemp, b.respiratoryRate, SleepScore(b, past.takeLast(8), needed, cal = cal).score?.toDouble())
                     add(BakeoffMetric.recovery, day, ref?.get(BakeoffMetric.recovery), values(RecoveryMethods.all) { it(input, inputs, needHours) })
                     inputs += input
                 }
@@ -352,7 +352,7 @@ data class BakeoffChoice(val ids: Map<BakeoffMetric, String> = emptyMap(), val c
         val fns = methods(BakeoffMetric.recovery, RecoveryMethods.all) ?: return base
         fun input(n: SleepNight, perf: Double?) = RecoveryInput(n.rmssd!!, n.restingHR!!, n.asleepMinutes / 60, n.efficiency, n.skinTemp, n.respiratoryRate, perf)
         val inputs = history.filter { it.rmssd != null && it.restingHR != null && !it.lowQuality }.map { input(it, null) }
-        val tonight = input(night, SleepScore(night, history.takeLast(4), needHours, cal = cal).score?.toDouble())
+        val tonight = input(night, SleepScore(night, history.takeLast(8), needHours, cal = cal).score?.toDouble())
         return adjust(BakeoffMetric.recovery, average(fns) { it(tonight, inputs, needHours) })?.let { base.overriding(it.roundedInt()) } ?: base
     }
 

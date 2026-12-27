@@ -414,3 +414,33 @@ From `docs/research/Algorithm study 27 Dec 2026.md`, which holds the results and
 
 **Saved data**: after the update each saved band day's strain and recovery are worked out again once (method 10), and
 a saved night that was cut is replaced by the whole one. The band's own records are not touched. Old tunings still open.
+
+## 27 Dec 2026: sleep consistency as WHOOP counts it, recovery's level, calories
+
+The second round of the same study, which holds how each was checked.
+
+**Sleep consistency**
+- Take the 24 hours up to waking and each of the 4 days before them. Minute by minute, count the share spent the
+  same way, asleep or awake. Naps count as sleep. The 4 shares are averaged, each day further back counting 0.7 as
+  much, and the average is cubed. A day with no sleep recorded is left out.
+- Was: how much last night's window overlapped the 4 nights before.
+- Used everywhere consistency shows: the Sleep pages, trends, the sleep score, recovery's sleep part, Wateen Age.
+- The Human Metronome shield (90 % for 7 nights) follows it, on the saved nights alone.
+
+**Sleep score**: the same curve. Only the consistency that goes in changed.
+
+**Recovery**: an import now also fits the curve's middle, the score of a normal day (`recoveryMiddle`, kept from -0.8 to
+1.5). Without an import it stays 0.35, a normal day of 59.
+
+**Sleep need**: debt and naps carry over a gap of up to 36 hours, was 30. WHOOP carried them over 30.2 on 19 Dec.
+
+**Calories**
+- At rest: Harris-Benedict, was Mifflin-St Jeor. The food target keeps Mifflin-St Jeor.
+- Active: 1.72 x^2.5 of the most the body can burn, never over all of it, where x is the share of heart-rate reserve
+  above the usual resting heart rate, faded in from 0.30 to 0.40. Was x itself, faded in from 0.25 to 0.50, above last
+  night's resting heart rate + 5.
+- Resting calories no longer stop at 24 hours: a day from falling asleep to falling asleep can be longer.
+- Scaling to WHOOP's workouts allows for what an average heart rate hides (1.2). Without that it read 20 % high.
+
+**Saved data**: strain, recovery and calories of saved band days are worked out again once (method 11). Steps, imported
+days, the band's own records and old tunings are untouched.

@@ -301,7 +301,7 @@ struct MovedCard: View {
                 }
                 Divider().overlay(.wSeparator)
                 Text(r.isOwnMethod
-                     ? tr("A normal day for you scores about %lld. The bars show how many points each part added or took away.", RecoveryScore.neutral)
+                     ? tr("A normal day for you scores about %lld. The bars show how many points each part added or took away.", r.neutral)
                      : tr("The score shown comes from the method that matched Whoop best in Lab > Scores. The bars show Wateen's own method (%lld), which uses the same inputs.", r.ownScore))
                     .font(.w(.caption)).foregroundStyle(.wText2)
                     .fixedSize(horizontal: false, vertical: true)

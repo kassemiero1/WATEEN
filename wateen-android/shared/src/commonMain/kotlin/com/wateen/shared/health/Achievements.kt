@@ -93,7 +93,7 @@ class Achievements(val badges: List<Badge>, val nights: Int, val streak: Int, va
             var best = 0; var run = 0; var last: Moment? = null
             for (d in worn.sortedBy { it.t }) { run = if (last?.let { follows(it, d) } == true) run + 1 else 1; best = maxOf(best, run); last = d }
 
-            val scored = nights.mapIndexed { i, n -> day(n.outOfBed) to SleepScore(n, nights.subList(0, i).takeLast(4), need, cal = cal) }.sortedBy { it.first.t }
+            val scored = nights.mapIndexed { i, n -> day(n.outOfBed) to SleepScore(n, nights.subList(0, i).takeLast(8), need, cal = cal) }.sortedBy { it.first.t }
 
             // Human Metronome: 7 nights in a row of 90%+ consistency averaging 70%+ performance.
             val metronome = mutableListOf<Moment>(); val steady = mutableListOf<Pair<Moment, SleepScore>>()

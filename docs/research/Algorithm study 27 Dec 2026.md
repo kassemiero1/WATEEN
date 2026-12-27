@@ -118,9 +118,37 @@ backup of 27 Dec, tuned only on the WHOOP export of 24 Dec, and compared with th
 - Recovery and the sleep score did not really move, so their distance from WHOOP lies elsewhere.
 - Maximum heart rate stayed at the age formula's 195, with a curve fitted for it.
 
+## Second round, 27 December 2026
+
+Built in both apps after the first. Same test: the app's own code on the backup of 27 Dec, tuned only on the WHOOP
+export of 24 Dec.
+
+| Average miss | Before, 25-27 Dec | After, 25-27 Dec | Before, all | After, all |
+|---|---|---|---|---|
+| Sleep consistency | 17.8 (3 nights) | 2.4 | 11.7 (21) | 2.7 |
+| Sleep score | 6.7 | 3.0 | 4.0 (22) | 2.2 |
+| Recovery | 2.7 | 3.3 | 4.6 (20) | 3.9 |
+| Calories (band worn 90 %, WHOOP day under 30 h) | 2.6 % (2 days) | 1.2 % | 4.3 % (14) | 1.6 % |
+| Sleep need | 19.5 min | 19.5 min | 20.8 min | 20.9 min |
+
+- **These are kinder than new days will be.** The shapes of consistency and calories were chosen on all of these
+  nights. Choosing them again without the night or day being judged gave 1.8 points for consistency (on WHOOP's own
+  sleep times) and 1.4 % for calories.
+- Recovery's level: with each morning left out of its own fit, 5.4 to 4.7; fitting only on earlier mornings, 5.8 to
+  5.4. Its last three nights got slightly worse, too few to say more.
+- Consistency on the band's sleep times is only as good as the times: naps start and end about 6 minutes off, nights 13.
+- Refitting the sleep score's own curve gained nothing (2.6 both ways), so it stayed.
+- Harris-Benedict fitted better than Mifflin-St Jeor with every active curve tried. WHOOP hasn't said which it uses.
+
+**Tried and left out**: recovery without its own sleep-consistency part (gain 0.07, could be 0); recovery from HRV alone
+(worse from the band); new start and end rules for sleep (within WHOOP's own rounding).
+
+**Still off**: the false nap of 10-11 Dec, whose signals look like sleep; the 26 Dec nap, 199 minutes against WHOOP's
+155, which is most of that night's need miss; 19 Dec, where WHOOP split the day elsewhere; days the band was partly off.
+
 ## Not looked at again
 
-Calories, stress, sleep consistency and VO2 max.
+Stress and VO2 max. The export holds neither, and one or two screenshots are too few to fit anything to.
 
 ## Data still needed
 

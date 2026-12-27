@@ -163,9 +163,12 @@ enum HealthspanBuilder {
         }
 
         // 1. Band: nights, daily steps, zones from stored heart rate.
-        let nights = store.nights().filter { $0.outOfBed >= start }
+        let saved = store.nights().sorted { $0.outOfBed < $1.outOfBed }
+        let nights = saved.filter { $0.outOfBed >= start }
         for n in nights {
+            let earlier = Array(saved.filter { $0.outOfBed <= n.inBed }.suffix(8))
             add(HealthspanDay(day: n.outOfBed, sleepHours: n.asleepMinutes / 60, sleepOnset: n.fellAsleep, wake: n.outOfBed,
+                              consistency: SleepConsistency.percent(of: n, previous: earlier, naps: NightNeed.recentNaps(before: n, nights: saved, store: store)),
                               restingHR: n.restingHR))
         }
         for d in store.days() where d.day >= start {

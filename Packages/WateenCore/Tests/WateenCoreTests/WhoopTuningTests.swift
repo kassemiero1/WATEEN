@@ -143,6 +143,21 @@ final class WhoopTuningTests: XCTestCase {
         XCTAssertLessThan(c.recoveryErr[1], c.recoveryErr[0])
     }
 
+    /// WHOOP reading higher than the standard on a normal day moves the curve's middle.
+    func testRecoveryLevelIsFitted() {
+        var truth = WhoopTuning.standard
+        truth.recoveryMiddle = 0.8
+        let c = WhoopTuningFit.fit(days: recoveryDays(truth), naps: [], strain: [])
+        XCTAssertEqual(try XCTUnwrap(c.recoveryMiddle), 0.74, accuracy: 0.04)
+        XCTAssertEqual(c.wHRV, WhoopTuning.standard.wHRV, accuracy: 0.03)
+        XCTAssertNotEqual(c.fingerprint, WhoopTuning.standard.fingerprint)
+        // A tuning saved before it was fitted keeps the standard middle.
+        var old = try! JSONSerialization.jsonObject(with: JSONEncoder().encode(c)) as! [String: Any]
+        old["recoveryMiddle"] = nil
+        let back = try! JSONDecoder().decode(WhoopTuning.self, from: JSONSerialization.data(withJSONObject: old))
+        XCTAssertEqual(back.recovery(hrvZ: 0, rhrZ: 0, sleepPerformance: 70, breathingZ: nil), 58.66, accuracy: 0.01)
+    }
+
     /// A tuning saved with the old sleep weights still loads, and scores sleep on the S-curve.
     func testOldSavedTuningUsesTheSleepCurve() {
         var old = try! JSONSerialization.jsonObject(with: JSONEncoder().encode(WhoopTuning.standard)) as! [String: Any]

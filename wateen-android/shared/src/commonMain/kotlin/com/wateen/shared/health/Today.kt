@@ -73,7 +73,8 @@ data class Today(
             val baseline = if (person.cycle != null && night != null) Baseline.cycleAware(past, person.cycle, night.inBed).first else Baseline(past)
             val strainOfDay = store.strainOf(cal)
             val lastNeed = night?.let { NightNeed.of(it, history, person.sleepNeed, strainOfDay, naps, cal) }
-            val recovery = night?.let { store.choice.recovery(RecoveryScore.of(it, baseline, lastNeed!!.total, past.takeLast(4), cal = cal), it, past, lastNeed.total, cal) }
+            val nightNaps = night?.let { naps.recent(it, history) }.orEmpty()
+            val recovery = night?.let { store.choice.recovery(RecoveryScore.of(it, baseline, lastNeed!!.total, past.takeLast(8), nightNaps, cal), it, past, lastNeed.total, cal) }
 
             // Strain, steps, calories and activities count from falling asleep.
             val dayEpochs = all.filter { it.start >= span.start }
@@ -87,7 +88,7 @@ data class Today(
             val strain = if (worn) store.choice.strain(StrainScore.of(dayEpochs, usual, person.age, person.female, zones), dayEpochs, resting, person.age, person.female) else null
             val hasSteps = dayEpochs.any { it.steps > 0 } || records.any { it.steps != null && it.time >= span.start }
             val steps = if (hasSteps) dayEpochs.sumOf { it.steps } else null
-            val model = person.burnModel(resting, zones.maxHR)
+            val model = person.burnModel(usual, zones.maxHR)
             val burn = if (worn) EnergyBurn.of(dayEpochs, now.since(span.start), model) else null
             val napsToday = if (night == null) emptyList() else NapDetector.finished(all.filter { it.start >= night.outOfBed + 1800.0 })
             val stress = baseline.lnRMSSD?.let { StressMonitor.day(awake, baseline.effortRestingHR ?: resting, it.mean) }
@@ -115,7 +116,7 @@ data class Today(
             val export = store.whoop()
             val oxygen = export?.days?.filter { it.spo2 != null }?.maxByOrNull { it.cycleStart.t }?.let { TrendPoint(it.morning(cal), it.spo2!!, true) }
             val imported = export?.days.orEmpty().filter { it.morning(cal) > span.label - 8 * 86400.0 }.map { DaySummary(it.morning(cal), it.strain, it.recovery?.roundedInt(), source = "whoop") }
-            return Today(now, span, shownNight, night?.let { SleepScore(it, history.takeLast(7).dropLast(1), need, cal = cal) }, lastNeed, tonightNeed,
+            return Today(now, span, shownNight, night?.let { SleepScore(it, past.takeLast(8), need, nightNaps, cal) }, lastNeed, tonightNeed,
                 recovery, baseline, strain, zones, steps, burn, stress, napsToday.maxByOrNull { it.minutes }, workouts,
                 shown, store.days(), store.zones(), HealthCheck.of(shownNight, shown, baseline, vitals, cal, export?.days.orEmpty().mapNotNull { d -> d.spo2?.let { d.morning(cal) to it } }), highest, oxygen, imported, tonight)
         }

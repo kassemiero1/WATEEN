@@ -11,14 +11,16 @@ data class NightNeed(val base: Double, val strain: Double, val debt: Double, val
         /** A nap lowers the need by its minutes asleep. */
         fun lessNap(need: Double, napMinutes: Double): Double = maxOf(SleepDebt.MIN_NEED_HOURS, need - maxOf(0.0, napMinutes) / 60)
 
+        /** Debt and naps count only when the last sleep ended within this long (a night without the band makes the gap about 40 hours). */
+        const val CARRY = 36 * 3600.0
+
         fun of(night: SleepNight, nights: List<SleepNight>, base: Double, strainOfDay: (Moment) -> Double?, naps: NapFinder, cal: Cal): NightNeed {
             val earlier = nights.filter { it.outOfBed <= night.inBed && !cal.sameDay(it.outOfBed, night.outOfBed) }.sortedBy { it.outOfBed.t }
             // A long sleep close to a longer one is a nap (MainSleep).
             val split = MainSleep.split(earlier + night)
             val before = split.mains.filter { it != night }
             val napped = split.naps.filter { it != night }
-            // Debt counts only when the last sleep ended within 30 hours.
-            val recent = earlier.lastOrNull()?.let { night.inBed.since(it.outOfBed) < 30 * 3600 } ?: false
+            val recent = earlier.lastOrNull()?.let { night.inBed.since(it.outOfBed) < CARRY } ?: false
             val previous = if (recent) before.lastOrNull() else null
             val chain = if (previous == null) emptyList() else before
             val chainNaps = if (previous == null) emptyList() else naps.chain(before, napped)
@@ -77,10 +79,16 @@ class NapFinder(private val store: DayStore) {
         return out
     }
 
-    /** Naps before each of the last 4 nights, for the debt chain. */
-    fun chain(nights: List<SleepNight>, sleeps: List<SleepNight>): List<Nap> {
+    /** The naps in the days up to [night], for its sleep consistency. */
+    fun recent(night: SleepNight, nights: List<SleepNight>): List<Nap> {
+        val split = MainSleep.split(nights.filter { it.outOfBed <= night.inBed }.sortedBy { it.outOfBed.t }.takeLast(16) + night)
+        return chain(split.mains, split.naps, 5)
+    }
+
+    /** Naps before each of the last 4 nights ([last]), for the debt chain. */
+    fun chain(nights: List<SleepNight>, sleeps: List<SleepNight>, last: Int = 4): List<Nap> {
         val sorted = nights.sortedBy { it.outOfBed.t }
-        return sorted.indices.toList().takeLast(4).flatMap { i ->
+        return sorted.indices.toList().takeLast(last).flatMap { i ->
             val from = (if (i > 0) sorted[i - 1].outOfBed else sorted[i].inBed - 16 * 3600.0) + 1800.0
             between(from, sorted[i].inBed, sleeps)
         }

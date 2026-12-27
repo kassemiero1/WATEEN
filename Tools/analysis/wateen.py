@@ -209,7 +209,8 @@ def night_naps(N, split):
 class Model:
     """Need, sleep score and recovery for each saved night, as BandInsights/DayHistory work them out.
     share: carry that part of each shortfall, as before 27 Dec 2026 (0.8); None: `carried`."""
-    def __init__(s, band, N, days, base=7.75, split=12, w=(0.30, 0.30, 0.50, 0.30), share=None, find=naps_in):
+    def __init__(s, band, N, days, base=7.75, split=12, w=(0.30, 0.30, 0.50, 0.30), share=None, find=naps_in, middle=0.35):
+        s.middle = middle
         s.b, s.N, s.days, s.base, s.split, s.w, s.share, s.find = band, N, days, base, split, w, share, find
         s.cache = {}
     def naps(s, a, b):
@@ -226,7 +227,7 @@ class Model:
             cuts = [d for d in dropped if d['on'] >= a - 1800 and d['off'] <= b]; out = []; x = a
             for d in cuts: out += s.naps(x, d['on']) + [(d['fell'], d['fell'] + 60*d['asleep'])]; x = d['off'] + 1800
             return out + s.naps(x, b)
-        prev = before[-1] if before and n['on'] - before[-1]['off'] < 30*3600 else None
+        prev = before[-1] if before and n['on'] - before[-1]['off'] < 36*3600 else None
         st = s.strain(midnight(n['off']) - 43200); sp = strain_h(st) if st else 0
         debt = 0
         if prev:
@@ -240,9 +241,13 @@ class Model:
         a = (prev['off'] if prev else n['on'] - 16*3600) + 1800
         nap = sum(y-x for x, y in gap_naps(a, n['on']))/60
         need = max(1, raw - nap/60)*60
-        # consistency: the app compares with the 4 saved nights before (no naps passed)
+        # consistency: every sleep and nap of the 5 days up to waking (SleepConsistency)
         past = [s.N[j] for j in range(i)]
-        reg = regularity(n, past[-4:]) if past else None
+        near = [c for c in before[-5:]]; nap_list = gap_naps(a, n['on'])
+        for k, c in enumerate(near):
+            x = before[len(before)-len(near)+k-1]['off'] if len(before)-len(near)+k else c['on'] - 16*3600
+            nap_list += gap_naps(x + 1800, c['on'])
+        reg = regularity([(p['fell'], p['off']) for p in past[-8:] + [n]] + nap_list, n['off'])
         q = min(1, n['asleep']/need)
         perf = min(100, max(0, 71/(1+math.exp(-8.35*(q-0.449))) + 0.19*(45 if reg is None else reg) + 0.37*n['eff']*100 - 33.8))
         rec = None; z = None
@@ -251,18 +256,33 @@ class Model:
             zz = lambda v, x, fl: (v - mean(x))/max(sd(x), fl)
             z = dict(h=zz(math.log(n['hrv']), [math.log(p['hrv']) for p in P], 0.15), r=zz(n['rhr'], [p['rhr'] for p in P], 2),
                      b=zz(n['resp'], [p['resp'] for p in P if p['resp']], 0.3) if n['resp'] else 0)
-            rec = recovery(z, round(perf), s.w)
+            rec = recovery(z, round(perf), s.w, s.middle)
         return dict(need=need, debt=debt*60, strain=sp*60, nap=nap, reg=reg, perf=perf, rec=rec, z=z)
-def recovery(z, perf, w=(0.30, 0.30, 0.50, 0.30)):
+def recovery(z, perf, w=(0.30, 0.30, 0.50, 0.30), middle=0.35):
     x = w[0]*z['h'] - w[1]*z['r'] + w[2]*(perf-70)/15 - w[3]*z['b']
-    return min(99, max(1, round(100/(1+math.exp(-(0.35+0.9*x))))))
-def mask(a, b):
-    m = set(); st = dt.datetime.fromtimestamp(a, TZ); s0 = st.hour*60 + st.minute
-    for k in range(int(round((b-a)/60))): m.add((s0+k) % 1440)
-    return m
-def regularity(n, prev):
-    t = mask(n['fell'], n['off']); o = [mask(p['fell'], p['off']) for p in prev]
-    return 100*mean([len(t & x)/len(t | x) for x in o])
+    return min(99, max(1, round(100/(1+math.exp(-(middle+0.9*x))))))
+def regularity(sleeps, wake, days=4, fade=.7, power=3):
+    """SleepConsistency in SleepScore.swift: the day up to `wake` against each of the 4 before it, minute by minute."""
+    first = int(wake//60) - 1440*(days+1); m = [False]*1440*(days+1)
+    for a, b in sleeps:
+        for i in range(max(0, int(a//60) - first), min(len(m), int(b//60) - first)): m[i] = True
+    now = m[-1440:]; top = under = 0
+    for k in range(1, days+1):
+        then = m[1440*(days-k):1440*(days-k+1)]
+        if any(then): w = fade**(k-1); top += w*sum(x == y for x, y in zip(now, then))/1440; under += w
+    return 100*(top/under)**power if under else None
+
+# ---- EnergyBurn.swift: calories a minute from the median of three epochs' heart rate.
+def rest_kcal(age, female, kg, cm):
+    return 655.0955 + 9.5634*kg + 1.8496*cm - 4.6756*age if female else 66.473 + 13.7516*kg + 5.0033*cm - 6.755*age
+def effort(x): return min(1, 1.72*min(1, max(0, (x-.3)/.1))*max(0, x)**2.5)
+def kcal(e, seconds, rest, mx, age, female, kg, cm, scale=1):
+    """`rest`: the usual resting HR. scale: BurnModel.calibrated's."""
+    b = [x for x in e if x['bpm']]; vo2 = 44.5 - .30*age if female else 51.5 - .33*age; most = (vo2 - 3.5)*kg*5/1000; on = 0
+    for i in range(len(b)):
+        near = sorted(x['bpm'] for x in b[max(0, i-1):i+2] if abs(x['t'] - b[i]['t']) <= 60)
+        on += effort((near[len(near)//2] - rest)/(mx - rest))*most*scale/2
+    return on + rest_kcal(age, female, kg, cm)*seconds/86400
 
 # ---- Workouts.swift (WorkoutDetector). Max HR from the backup's birth year (HeartZones.ageMax).
 def _max_hr():

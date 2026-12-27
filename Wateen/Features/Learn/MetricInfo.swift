@@ -54,7 +54,7 @@ struct MetricInfo {
                 title: "Recovery",
                 line: "How ready your body looks today, from 1 to 99, compared with your own normal.",
                 science: "When you are well rested, the calming (parasympathetic) side of the nervous system is more active at night: heart rate variability tends to be higher and resting heart rate lower than usual. Hard training, poor sleep, alcohol, illness and stress usually push them the other way. Comparing these with your own recent nights, rather than with other people, is how most research on HRV-guided training works.",
-                method: "Wateen compares last night's HRV (as ln RMSSD) and resting heart rate with your last 30 nights, adds how much of your sleep need you got, and turns the result into 1-99. 55 is a normal day for you. It needs 3 nights to start. It's an estimate, not a diagnosis.",
+                method: "Wateen compares last night's HRV (as ln RMSSD) and resting heart rate with your last 30 nights, adds how much of your sleep need you got, and turns the result into 1-99. About 60 is a normal day for you. It needs 3 nights to start. It's an estimate, not a diagnosis.",
                 evidence: .good,
                 sources: ["Plews DJ et al. Sports Medicine, 2013", "Kiviniemi AM et al. European Journal of Applied Physiology, 2007", "Shaffer F, Ginsberg JP. Frontiers in Public Health, 2017"])
         case .hrv:
@@ -126,9 +126,9 @@ struct MetricInfo {
                 title: "Calories burned",
                 line: "Energy your body used today: resting burn plus the extra from activity.",
                 science: "Resting energy can be estimated from height, weight, age and sex. Activity energy can be estimated from heart rate once it is clearly above resting. Both are estimates: the error for one person can be 10-20 % or more.",
-                method: "Resting burn uses the Mifflin-St Jeor equation spread over the day, from when you fell asleep. Active burn follows how much of your heart-rate reserve you use, worked out from fitness for your age and sex; light effort counts only partly. If you imported WHOOP's data, Wateen scales this to match WHOOP's calories on your own workouts. Without the band, Wateen shows Apple Health's numbers.",
+                method: "Resting burn uses the Harris-Benedict equation spread over the day, from when you fell asleep. Active burn starts at about a third of your heart-rate reserve and climbs steeply with effort, worked out from fitness for your age and sex. If you imported WHOOP's data, Wateen scales this to match WHOOP's calories on your own workouts. Without the band, Wateen shows Apple Health's numbers.",
                 evidence: .good,
-                sources: ["Mifflin MD et al. American Journal of Clinical Nutrition, 1990", "Swain DP, Leutholtz BC. Medicine & Science in Sports & Exercise, 1997"])
+                sources: ["Harris JA, Benedict FG. Proceedings of the National Academy of Sciences, 1918", "Swain DP, Leutholtz BC. Medicine & Science in Sports & Exercise, 1997"])
         case .steps:
             MetricInfo(
                 title: "Steps and distance",
@@ -150,7 +150,7 @@ struct MetricInfo {
                 title: "Sleep score",
                 line: "One number for last night, built from three parts you can see: hours, regular timing and efficiency.",
                 science: "Getting enough sleep matters most, but timing matters too: large studies link irregular sleep and wake times with worse health, even at the same total sleep. Efficiency (time asleep out of time in bed) shows how broken the night was.",
-                method: "Hours = asleep compared with your need. Regular timing = how close your sleep and wake times were to the previous 4 nights. Efficiency = asleep ÷ in bed. Hours count most: the score climbs quickly until you've slept about three quarters of your need, then levels off, as Whoop's does. Regular timing and efficiency add a little. 85+ is good, 70-84 fair, under 70 low.",
+                method: "Hours = asleep compared with your need. Regular timing = how much of the day you were asleep or awake at the same times as on the 4 days before, naps included. Efficiency = asleep ÷ in bed. Hours count most: the score climbs quickly until you've slept about three quarters of your need, then levels off, as Whoop's does. Regular timing and efficiency add a little. 85+ is good, 70-84 fair, under 70 low.",
                 evidence: .good,
                 sources: ["Phillips AJK et al. Scientific Reports, 2017", "Windred DP et al. Sleep, 2024", "Watson NF et al. Sleep, 2015"])
         case .strainTarget:

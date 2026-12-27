@@ -154,7 +154,7 @@ internal fun Moved(r: RecoveryReading, corner: androidx.compose.ui.unit.Dp) {
                 }
             }
             Rule()
-            W(if (s.isOwnMethod) tr("A normal day for you scores about %lld. The bars show how many points each part added or took away.", RecoveryScore.NEUTRAL)
+            W(if (s.isOwnMethod) tr("A normal day for you scores about %lld. The bars show how many points each part added or took away.", s.neutral)
               else tr("The score shown comes from the method that matched Whoop best in Lab > Scores. The bars show Wateen's own method (%lld), which uses the same inputs.", s.ownScore), 12.0, color = Palette.text2)
         } else PendingNote(if (r.nightsLeft > 0) tr("Learning your baseline: %lld more nights before your first score.", r.nightsLeft)
             else tr("Your recovery score needs a few nights with the band to learn your baseline HRV and resting heart rate."))

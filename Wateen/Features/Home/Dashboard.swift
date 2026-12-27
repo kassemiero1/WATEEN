@@ -220,7 +220,7 @@ enum DashValues {
             return .compare(n.map(mins), avg(month.map(mins)), higherIsGood: true, fmt: hm)
         case .sleepConsistency, .sleepPerformance:
             guard let n else { return DashValue() }
-            let s = SleepScore(night: n, previous: Array(month.dropLast().suffix(4)), needHours: SleepNumbers.need(i))
+            let s = SleepScore(night: n, previous: Array(month.dropLast().suffix(8)), needHours: SleepNumbers.need(i), naps: i.nightNaps)
             if m == .sleepConsistency { return DashValue(today: s.regularity.map { "\(Int($0.rounded()))%" }, normal: nil) }
             return DashValue(today: s.score.map { "\($0)%" }, normal: nil)
         case .sleepEfficiency:

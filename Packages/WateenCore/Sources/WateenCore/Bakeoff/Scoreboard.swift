@@ -299,7 +299,7 @@ public enum Bakeoff {
                 add(.skinTemp, day, r(.skinTemp), each(TempMethods.all))
 
                 if let hrv = b.rmssd, let rhr = b.restingHR {
-                    let perf = SleepScore(night: b, previous: Array(pastNights.suffix(4)), needHours: need).score.map(Double.init)
+                    let perf = SleepScore(night: b, previous: Array(pastNights.suffix(8)), needHours: need).score.map(Double.init)
                     let input = RecoveryInput(hrv: hrv, restingHR: rhr, asleepHours: b.asleepMinutes / 60,
                                               efficiency: b.efficiency, skinTemp: b.skinTemp,
                                               respiratoryRate: b.respiratoryRate, sleepPerformance: perf)
@@ -562,7 +562,7 @@ public struct BakeoffChoice: Codable, Hashable, Sendable {
             return RecoveryInput(hrv: v, restingHR: r, asleepHours: h.asleepMinutes / 60, efficiency: h.efficiency, skinTemp: h.skinTemp,
                                  respiratoryRate: h.respiratoryRate)
         }
-        let perf = SleepScore(night: night, previous: Array(history.suffix(4)), needHours: needHours).score.map(Double.init)
+        let perf = SleepScore(night: night, previous: Array(history.suffix(8)), needHours: needHours).score.map(Double.init)
         let t = RecoveryInput(hrv: hrv, restingHR: rhr, asleepHours: night.asleepMinutes / 60, efficiency: night.efficiency, skinTemp: night.skinTemp,
                               respiratoryRate: night.respiratoryRate, sleepPerformance: perf)
         guard let s = adjust(.recovery, Self.mean(fns.map { $0(t, inputs, needHours) })) else { return base }

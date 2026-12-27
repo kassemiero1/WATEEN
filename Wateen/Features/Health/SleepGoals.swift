@@ -131,7 +131,7 @@ struct SleepScoreCard: View {
     var body: some View {
         let need = SleepNumbers.need(insights)
         let nights = insights.recentNights
-        let score = insights.night.map { SleepScore(night: $0, previous: Array(nights.dropLast()), needHours: need) }
+        let score = insights.night.map { SleepScore(night: $0, previous: Array(nights.dropLast()), needHours: need, naps: insights.nightNaps) }
         let naps = insights.nap.map { [$0] } ?? []
         let debt = SleepDebt.hours(nights: nights, needHours: baseNeed, naps: naps, count: 3)
         Card {

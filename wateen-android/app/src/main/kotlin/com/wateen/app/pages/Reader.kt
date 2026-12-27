@@ -12,9 +12,9 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.util.concurrent.ConcurrentHashMap
 
-/** The heart rate activities and calories are measured from. */
+/** Last night's resting heart rate for effort. */
 val Today.effortRest get() = night?.effortRestHR ?: baseline.effortRestingHR ?: 60.0
-fun Today.burnModel(p: Person) = p.burnModel(effortRest, zones.maxHR)
+fun Today.burnModel(p: Person) = p.burnModel(baseline.effortRestingHR ?: effortRest, zones.maxHR)
 
 /** Works out what the pages show, off the main thread. What takes long is remembered. */
 class Reader(private val store: BandStore, private val insights: Insights, private val choices: Choices, private val activities: Activities, private val moved: (Moment) -> List<String> = { emptyList() }) {
@@ -169,7 +169,7 @@ class Reader(private val store: BandStore, private val insights: Insights, priva
     suspend fun healthspan(profile: Profile, now: Moment): Healthspan = withContext(Dispatchers.Default) {
         val cal = Cal(); val today = cal.startOfDay(now); val from = cal.startOfDay(now, -Healthspan.DAYS)
         val person = insights.person(now)
-        val nights = store.nights().filter { it.outOfBed >= from }
+        val all = store.nights(); val nights = all.filter { it.outOfBed >= from }
         val rest = nights.mapNotNull { n -> n.effortRestHR?.let { cal.startOfDay(n.outOfBed) to it } }.reversed().toMap()
         val usual = rest.values.sorted().let { it.getOrNull(it.size / 2) } ?: 60.0
         val kept = store.spans().associateBy { it.day }
@@ -184,6 +184,6 @@ class Reader(private val store: BandStore, private val insights: Insights, priva
         val manual = activities.manual.all
         val strength = if (manual.isEmpty()) null else manual.filter { Healthspan.isStrength(it.name) }.groupBy { cal.startOfDay(it.start) }.mapValues { (_, all) -> all.sumOf { it.minutes } }
         val p = HealthspanProfile(person.age, if (person.female) Sex.FEMALE else Sex.MALE, profile.heightCm, profile.weightKg, choices.leanMass.takeIf { it > 0 })
-        Healthspan.of(Healthspan.days(nights, store.days(), spans, strength, from, cal, store.whoop(), store.apple()?.days.orEmpty()), p, now, activities.vo2Tests.all, cal).also { h -> h.vo2?.let { store.keepVo2(TrendPoint(today, kotlin.math.round(it.value * 10) / 10)) } }
+        Healthspan.of(Healthspan.days(nights, store.days(), spans, strength, from, cal, store.whoop(), store.apple()?.days.orEmpty(), { naps.recent(it, all) }), p, now, activities.vo2Tests.all, cal).also { h -> h.vo2?.let { store.keepVo2(TrendPoint(today, kotlin.math.round(it.value * 10) / 10)) } }
     }
 }

@@ -39,6 +39,18 @@ struct NightNeed: Sendable, Equatable, Codable {
         max(SleepDebt.minNeedHours, need - max(0, napMinutes) / 60)
     }
 
+    /// Debt and naps count only when the last sleep ended within this long. WHOOP carries them to
+    /// the next night however late it starts (30.2 hours on 19 Dec 2026, over the old limit of 30);
+    /// a night the band wasn't worn makes the gap about 40.
+    static let carry: TimeInterval = 36 * 3600
+
+    /// The naps in the days up to `night`, for its sleep consistency. Off the main thread.
+    static func recentNaps(before night: SleepNight, nights: [SleepNight], store: BandStore = .shared) -> [Nap] {
+        let earlier = nights.filter { $0.outOfBed <= night.inBed }.sorted { $0.outOfBed < $1.outOfBed }
+        let split = MainSleep.split(Array(earlier.suffix(16)) + [night])
+        return chainNaps(split.mains, sleeps: split.naps, last: 5, store: store)
+    }
+
     /// The need for `night`, from saved nights, saved day strain and the band's records.
     static func of(_ night: SleepNight, nights: [SleepNight], base: Double,
                    store: BandStore = .shared, calendar cal: Calendar = Fmt.calendar) -> NightNeed {
@@ -48,8 +60,7 @@ struct NightNeed: Sendable, Equatable, Codable {
         let split = MainSleep.split(earlier + [night])
         let before = split.mains.filter { $0 != night }
         let napped = split.naps.filter { $0 != night }
-        // Debt counts only when the last sleep ended within 30 hours.
-        let recent = earlier.last.map { night.inBed.timeIntervalSince($0.outOfBed) < 30 * 3600 } ?? false
+        let recent = earlier.last.map { night.inBed.timeIntervalSince($0.outOfBed) < carry } ?? false
         let previous = recent ? before.last : nil
         let strainOfDay = store.strainOfDay(calendar: cal)
         let dayBefore = cal.date(byAdding: .day, value: -1, to: cal.startOfDay(for: night.outOfBed))
@@ -61,13 +72,13 @@ struct NightNeed: Sendable, Equatable, Codable {
                          strainOfDay: strainOfDay, napMinutes: nap, chainNaps: previous == nil ? [] : chainNaps(before, sleeps: napped, store: store))
     }
 
-    /// Naps between each of the last 4 nights and the night before it (half an hour after
+    /// Naps between each of the last 4 nights (`last`) and the night before it (half an hour after
     /// waking until bed), for the sleep debt chain: Whoop takes them off each night's need
     /// (14 Dec 2026, approved by Mazen).
     /// `sleeps`: saved sleeps that count as naps (MainSleep.split).
-    static func chainNaps(_ nights: [SleepNight], sleeps: [SleepNight] = [], store: BandStore = .shared) -> [Nap] {
+    static func chainNaps(_ nights: [SleepNight], sleeps: [SleepNight] = [], last: Int = 4, store: BandStore = .shared) -> [Nap] {
         let sorted = nights.sorted { $0.outOfBed < $1.outOfBed }
-        return sorted.indices.suffix(4).flatMap { i -> [Nap] in
+        return sorted.indices.suffix(last).flatMap { i -> [Nap] in
             let n = sorted[i]
             let from = (i > 0 ? sorted[i - 1].outOfBed : n.inBed.addingTimeInterval(-16 * 3600)).addingTimeInterval(1800)
             return naps(from: from, to: n.inBed, sleeps: sleeps, store: store)

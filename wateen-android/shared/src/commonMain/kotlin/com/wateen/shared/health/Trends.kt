@@ -62,27 +62,27 @@ object Trends {
         val measured = all.filter { !it.isImported && !it.lowQuality }
         val tempMean = Stats.mean(measured.mapNotNull { it.skinTemp })
         val whole = store.nights(); val strain = store.strainOf(cal)
-        fun score(n: SleepNight, before: List<SleepNight>) = SleepScore(n, before.takeLast(4), if (naps == null || n.isImported) need else NightNeed.of(n, whole, need, strain, naps, cal).total, cal = cal)
-        fun of(n: SleepNight, before: List<SleepNight>): Double? = when (metric) {
+        fun score(n: SleepNight) = SleepScore(n, whole.filter { it.outOfBed <= n.inBed }.takeLast(8), if (naps == null || n.isImported) need else NightNeed.of(n, whole, need, strain, naps, cal).total, naps?.recent(n, whole).orEmpty(), cal)
+        fun of(n: SleepNight): Double? = when (metric) {
             TrendMetric.HRV -> n.rmssd
             TrendMetric.RESTING_HR -> n.restingHR
             TrendMetric.SLEEP_HOURS -> n.asleepMinutes / 60
             TrendMetric.EFFICIENCY -> n.efficiency * 100
-            TrendMetric.SLEEP_SCORE -> score(n, before).score?.toDouble()
+            TrendMetric.SLEEP_SCORE -> score(n).score?.toDouble()
             TrendMetric.BREATHING -> n.respiratoryRate
             TrendMetric.SKIN_TEMP -> if (tempMean == null) null else n.skinTemp?.let { it - tempMean }
             // One night at a time, as on Home.
             TrendMetric.SLEEP_DEBT -> SleepDebt.hours(listOf(n), need, cal = cal)
-            TrendMetric.HOURS_NEEDED -> score(n, before).hours
-            TrendMetric.CONSISTENCY -> score(n, before).regularity
+            TrendMetric.HOURS_NEEDED -> score(n).hours
+            TrendMetric.CONSISTENCY -> score(n).regularity
             TrendMetric.TIME_IN_BED -> n.outOfBed.since(n.inBed) / 3600
             TrendMetric.RESTORATIVE -> ((n.minutes[SleepStage.DEEP] ?: 0.0) + (n.minutes[SleepStage.REM] ?: 0.0)) / 60
             TrendMetric.SLEEP_STRESS -> if (n.isImported) null else stress?.invoke(n, n == measured.lastOrNull())
             else -> null
         }
         // Nights from Apple Health or Health Connect fill what's left.
-        for (n in all) if (n.isImported && cal.startOfDay(n.outOfBed).t !in out) put(cal.startOfDay(n.outOfBed), of(n, emptyList()), true)
-        measured.forEachIndexed { i, n -> if (n.outOfBed >= from) put(cal.startOfDay(n.outOfBed), of(n, measured.subList(maxOf(0, i - 4), i))) }
+        for (n in all) if (n.isImported && cal.startOfDay(n.outOfBed).t !in out) put(cal.startOfDay(n.outOfBed), of(n), true)
+        for (n in measured) if (n.outOfBed >= from) put(cal.startOfDay(n.outOfBed), of(n))
         for (d in store.days()) put(cal.startOfDay(d.day), when (metric) {
             TrendMetric.RECOVERY -> d.recovery?.toDouble()
             TrendMetric.STRAIN -> d.strain

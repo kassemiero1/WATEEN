@@ -125,8 +125,9 @@ enum TrendData {
         let tempMean = Stats.mean(measured.compactMap(\.skinTemp))
         func score(_ i: Int) -> SleepScore {
             let n = measured[i]
-            return SleepScore(night: n, previous: Array(measured[..<i].suffix(4)),
-                              needHours: ownNeed ? NightNeed.of(n, nights: nights, base: need, store: store, calendar: cal).total : need)
+            return SleepScore(night: n, previous: Array(nights.filter { $0.outOfBed <= n.inBed }.suffix(8)),
+                              needHours: ownNeed ? NightNeed.of(n, nights: nights, base: need, store: store, calendar: cal).total : need,
+                              naps: ownNeed ? NightNeed.recentNaps(before: n, nights: nights, store: store) : [])
         }
         for (i, n) in measured.enumerated() {
             let day = cal.startOfDay(for: n.outOfBed)

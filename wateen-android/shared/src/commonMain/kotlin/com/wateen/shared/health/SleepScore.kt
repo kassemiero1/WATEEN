@@ -28,36 +28,8 @@ class SleepScore private constructor(
             if (needHours <= 0 || night.asleepMinutes <= 0) return SleepScore(0.0, null, 0.0, null)
             val hours = minOf(100.0, night.asleepMinutes / 60 / needHours * 100)
             val efficiency = (night.efficiency * 100).coerceIn(0.0, 100.0)
-            val all = previous + night
-            fun dayMask(n: SleepNight): BooleanArray {
-                val m = clockMask(n.fellAsleep, n.outOfBed, cal)
-                val before = all.lastOrNull { it.outOfBed <= n.inBed }?.outOfBed ?: (n.inBed - 86400.0)
-                for (nap in naps) if (nap.start >= before && nap.end <= n.inBed) {
-                    clockMask(nap.start, nap.end, cal).forEachIndexed { i, on -> if (on) m[i] = true }
-                }
-                return m
-            }
-            val prev = previous.takeLast(4)
-            val regularity = if (prev.isEmpty()) null else {
-                val tonight = dayMask(night)
-                100 * prev.sumOf { overlap(tonight, dayMask(it)) } / prev.size
-            }
+            val regularity = SleepConsistency.percent(night, previous, naps)
             return SleepScore(hours, regularity, efficiency, WhoopTuning.current.sleepScore(hours, regularity, efficiency).roundedInt())
-        }
-
-        /** The minutes of the clock covered by a sleep. */
-        internal fun clockMask(from: Moment, to: Moment, cal: Cal): BooleanArray {
-            val length = (to.since(from) / 60).roundedInt()
-            if (length >= 1440) return BooleanArray(1440) { true }
-            val mask = BooleanArray(1440)
-            if (length <= 0) return mask
-            val first = cal.minuteOfDay(from)
-            for (k in 0 until length) mask[(first + k) % 1440] = true
-            return mask
-        }
-        internal fun overlap(a: BooleanArray, b: BooleanArray): Double {
-            val either = a.indices.count { a[it] || b[it] }
-            return if (either == 0) 0.0 else a.indices.count { a[it] && b[it] }.toDouble() / either
         }
     }
 }

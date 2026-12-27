@@ -16605,12 +16605,12 @@
         }
       }
     },
-    "Wateen compares last night's HRV (as ln RMSSD) and resting heart rate with your last 30 nights, adds how much of your sleep need you got, and turns the result into 1-99. 55 is a normal day for you. It needs 3 nights to start. It's an estimate, not a diagnosis.": {
+    "Wateen compares last night's HRV (as ln RMSSD) and resting heart rate with your last 30 nights, adds how much of your sleep need you got, and turns the result into 1-99. About 60 is a normal day for you. It needs 3 nights to start. It's an estimate, not a diagnosis.": {
       "localizations": {
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "يقارن وتين تقلّب نبضك ليلة أمس (كـ ln RMSSD) ونبض الراحة بآخر 30 ليلة، ويضيف مقدار ما أخذته من احتياجك من النوم، ويحوّل النتيجة إلى رقم من 1 إلى 99. الرقم 55 يعني يومًا عاديًا لك. يحتاج إلى 3 ليالٍ ليبدأ. هذا تقدير، وليس تشخيصًا."
+            "value": "يقارن وتين تقلّب نبضك ليلة أمس (كـ ln RMSSD) ونبض الراحة بآخر 30 ليلة، ويضيف مقدار ما أخذته من احتياجك من النوم، ويحوّل النتيجة إلى رقم من 1 إلى 99. نحو 60 يعني يومًا عاديًا لك. يحتاج إلى 3 ليالٍ ليبدأ. هذا تقدير، وليس تشخيصًا."
           }
         }
       }
@@ -24255,12 +24255,12 @@
         }
       }
     },
-    "How close last night's bedtime and wake-up time were to the four nights before it, from 0 to 100%.": {
+    "How alike your days are: minute by minute, whether you were asleep or awake at the same times as on the four days before, from 0 to 100%. Naps count, and recent days count more.": {
       "localizations": {
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "مدى قرب وقت نومك واستيقاظك البارحة من الليالي الأربع السابقة، من 0 إلى 100%."
+            "value": "مدى تشابه أيامك: يقارن وتين كل دقيقة، هل كنت نائمًا أو مستيقظًا في الأوقات نفسها كما في الأيام الأربعة السابقة، من 0 إلى 100%. تُحسب القيلولة أيضًا، والأيام الأقرب لها وزن أكبر."
           }
         }
       }
@@ -24355,12 +24355,12 @@
         }
       }
     },
-    "How close your bed and wake times were to the four nights before.": {
+    "How alike your sleep times are over the last few days, naps included.": {
       "localizations": {
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "مدى قرب أوقات نومك واستيقاظك من الليالي الأربع السابقة."
+            "value": "مدى تشابه أوقات نومك في الأيام الأخيرة، مع القيلولة."
           }
         }
       }
@@ -31585,12 +31585,12 @@
         }
       }
     },
-    "Resting burn uses the Mifflin-St Jeor equation spread over the day, from when you fell asleep. Active burn follows how much of your heart-rate reserve you use, worked out from fitness for your age and sex; light effort counts only partly. If you imported WHOOP's data, Wateen scales this to match WHOOP's calories on your own workouts. Without the band, Wateen shows Apple Health's numbers.": {
+    "Resting burn uses the Harris-Benedict equation spread over the day, from when you fell asleep. Active burn starts at about a third of your heart-rate reserve and climbs steeply with effort, worked out from fitness for your age and sex. If you imported WHOOP's data, Wateen scales this to match WHOOP's calories on your own workouts. Without the band, Wateen shows Apple Health's numbers.": {
       "localizations": {
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "الحرق وقت الراحة من معادلة Mifflin-St Jeor موزّع على اليوم منذ أن نمت. أما الحرق من النشاط فيتبع مقدار ما تستخدمه من احتياطي نبضك، محسوبًا من اللياقة المعتادة لعمرك وجنسك، ولا يُحسب من المجهود الخفيف إلا جزء منه. إذا استوردت بيانات WHOOP، يضبط وتين الرقم ليطابق سعرات WHOOP في تمارينك أنت. ومن دون السوار، يعرض وتين أرقام Apple Health."
+            "value": "الحرق وقت الراحة من معادلة Harris-Benedict موزّع على اليوم منذ أن نمت. أما الحرق من النشاط فيبدأ عند نحو ثلث احتياطي نبضك، ويرتفع بسرعة مع المجهود، محسوبًا من اللياقة المعتادة لعمرك وجنسك. إذا استوردت بيانات WHOOP، يضبط وتين الرقم ليطابق سعرات WHOOP في تمارينك أنت. ومن دون السوار، يعرض وتين أرقام Apple Health."
           }
         }
       }
@@ -33010,12 +33010,12 @@
         }
       }
     },
-    "Hours = asleep compared with your need. Regular timing = how close your sleep and wake times were to the previous 4 nights. Efficiency = asleep ÷ in bed. Hours count most: the score climbs quickly until you've slept about three quarters of your need, then levels off, as Whoop's does. Regular timing and efficiency add a little. 85+ is good, 70-84 fair, under 70 low.": {
+    "Hours = asleep compared with your need. Regular timing = how much of the day you were asleep or awake at the same times as on the 4 days before, naps included. Efficiency = asleep ÷ in bed. Hours count most: the score climbs quickly until you've slept about three quarters of your need, then levels off, as Whoop's does. Regular timing and efficiency add a little. 85+ is good, 70-84 fair, under 70 low.": {
       "localizations": {
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "الساعات = نومك مقارنة باحتياجك. انتظام الوقت = مدى قرب أوقات نومك واستيقاظك من آخر 4 ليالٍ. الكفاءة = النوم ÷ الوقت في السرير. الساعات هي الأهم: ترتفع الدرجة بسرعة حتى تنام نحو ثلاثة أرباع احتياجك، ثم تستقر، مثل Whoop. ويضيف انتظام الوقت والكفاءة القليل. 85 فأعلى جيد، 70-84 مقبول، وأقل من 70 منخفض."
+            "value": "الساعات = نومك مقارنة باحتياجك. انتظام الوقت = كم من اليوم كنت نائمًا أو مستيقظًا في الأوقات نفسها كما في الأيام الأربعة السابقة، مع القيلولة. الكفاءة = النوم ÷ الوقت في السرير. الساعات هي الأهم: ترتفع الدرجة بسرعة حتى تنام نحو ثلاثة أرباع احتياجك، ثم تستقر، مثل Whoop. ويضيف انتظام الوقت والكفاءة القليل. 85 فأعلى جيد، 70-84 مقبول، وأقل من 70 منخفض."
           }
         }
       }

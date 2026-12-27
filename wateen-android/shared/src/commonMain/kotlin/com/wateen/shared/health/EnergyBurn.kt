@@ -3,6 +3,7 @@ package com.wateen.shared.health
 import com.wateen.shared.imports.WhoopWorkout
 import com.wateen.shared.time.rounded
 import kotlin.math.abs
+import kotlin.math.pow
 import kotlinx.serialization.Serializable
 
 // Port of EnergyBurn.swift.
@@ -20,8 +21,8 @@ class BurnModel private constructor(
             val hr = w.avgHR ?: return@mapNotNull null
             val mins = w.durationMin ?: w.end?.let { it.since(w.start) / 60 } ?: return@mapNotNull null
             val observed = (w.kcal ?: return@mapNotNull null) - bmrPerMin * mins
-            val predicted = activePerMin(hr) / scale * mins
-            if (mins >= 10 && share(hr) >= 0.3 && predicted > 20 && observed > 0) observed / predicted else null
+            val predicted = activePerMin(hr) / scale * mins * AVERAGE_GAP
+            if (mins >= 10 && share(hr) >= 0.4 && predicted > 20 && observed > 0) observed / predicted else null
         }
         if (ratios.size < 3) return this
         val s = Stats.median(ratios)!!.coerceIn(0.5, 1.5)
@@ -29,24 +30,26 @@ class BurnModel private constructor(
     }
 
     companion object {
-        const val AWAKE_OFFSET = 5.0
+        /** How far the model reads under a workout's calories from its average heart rate alone (see EnergyBurn.swift). */
+        private const val AVERAGE_GAP = 1.2
 
+        /** [restingHR]: the usual one, as strain counts from. */
         fun of(restingHR: Double, maxHR: Double?, age: Int, female: Boolean, weightKg: Double, heightCm: Double,
                vo2max: Double? = null, scale: Double = 1.0): BurnModel {
-            val rest = restingHR + AWAKE_OFFSET
             val vo2 = vo2max ?: normVO2max(age, female)
-            return BurnModel(bmr(age, female, weightKg, heightCm) / 1440, rest, maxOf(maxHR ?: HeartZones.ageMax(age), rest + 40),
+            return BurnModel(bmr(age, female, weightKg, heightCm) / 1440, restingHR, maxOf(maxHR ?: HeartZones.ageMax(age), restingHR + 40),
                 maxOf(0.0, vo2 - 3.5) * weightKg * 5 / 1000 * scale, scale)
         }
-        /** Mifflin-St Jeor, kcal a day. */
+        /** Harris-Benedict, kcal a day. */
         fun bmr(age: Int, female: Boolean, weightKg: Double, heightCm: Double): Double =
-            10 * weightKg + 6.25 * heightCm - 5 * age + (if (female) -161 else 5)
+            if (female) 655.0955 + 9.5634 * weightKg + 1.8496 * heightCm - 4.6756 * age
+            else 66.473 + 13.7516 * weightKg + 5.0033 * heightCm - 6.755 * age
         fun normVO2max(age: Int, female: Boolean): Double {
             val a = age.coerceIn(18, 80)
             return if (female) 44.5 - 0.30 * a else 51.5 - 0.33 * a
         }
-        /** No work under 25 % of reserve, full from 50 %. */
-        fun effort(f: Double): Double { val t = ((f - 0.25) / 0.25).coerceIn(0.0, 1.0); return f * t * t * (3 - 2 * t) }
+        /** The share of the most the body can burn, for a share of heart-rate reserve: none under 30 %. */
+        fun effort(f: Double): Double = minOf(1.0, 1.72 * ((f - 0.3) / 0.1).coerceIn(0.0, 1.0) * maxOf(0.0, f).pow(2.5))
     }
 }
 
@@ -63,7 +66,7 @@ data class EnergyBurn(val activeKcal: Double, val restingKcal: Double) {
                     .filter { abs(it.start.since(e[i].start)) <= 60 }.mapNotNull { it.bpm }.sorted()
                 active += model.activePerMin(near[near.size / 2]) * (Epoch.LENGTH / 60)
             }
-            return EnergyBurn(active.rounded(), (model.bmrPerMin * 1440 * (elapsedSeconds / 86400).coerceIn(0.0, 1.0)).rounded())
+            return EnergyBurn(active.rounded(), (model.bmrPerMin * 1440 * (elapsedSeconds / 86400).coerceIn(0.0, 2.0)).rounded())
         }
     }
 }

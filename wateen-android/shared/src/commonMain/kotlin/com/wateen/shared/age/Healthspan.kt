@@ -1,5 +1,6 @@
 package com.wateen.shared.age
 
+import com.wateen.shared.health.SleepConsistency
 import com.wateen.shared.health.HeartZones
 import com.wateen.shared.health.Stats
 import com.wateen.shared.time.Cal
@@ -24,6 +25,8 @@ data class HealthspanDay(
     val wake: Moment? = null,
     /** WHOOP's own consistency %. */
     val whoopConsistency: Double? = null,
+    /** Wateen's own ([com.wateen.shared.health.SleepConsistency]), for nights WHOOP gave none. */
+    val consistency: Double? = null,
     val restingHR: Double? = null,
     val steps: Double? = null,
     val zoneLowMin: Double? = null,
@@ -39,7 +42,7 @@ data class HealthspanDay(
         val own = sleepOnset != null && wake != null
         return copy(
             sleepHours = sleepHours ?: o.sleepHours, sleepOnset = if (own) sleepOnset else o.sleepOnset, wake = if (own) wake else o.wake,
-            whoopConsistency = whoopConsistency ?: o.whoopConsistency, restingHR = restingHR ?: o.restingHR, steps = steps ?: o.steps,
+            whoopConsistency = whoopConsistency ?: o.whoopConsistency, consistency = consistency ?: o.consistency, restingHR = restingHR ?: o.restingHR, steps = steps ?: o.steps,
             zoneLowMin = zoneLowMin ?: o.zoneLowMin, zoneHighMin = zoneHighMin ?: o.zoneHighMin, strengthMin = strengthMin ?: o.strengthMin,
             maxHR = listOfNotNull(maxHR, o.maxHR).maxOrNull(),
         )
@@ -205,7 +208,7 @@ object WateenAge {
         val strength = rows.mapNotNull { it.strengthMin }.takeIf { it.size >= 7 }
         val values = mapOf(
             HealthspanInput.SLEEP_HOURS to mean(rows.mapNotNull { it.sleepHours }),
-            HealthspanInput.SLEEP_REGULARITY to (mean(rows.mapNotNull { it.whoopConsistency }) ?: regularity(rows, cal)),
+            HealthspanInput.SLEEP_REGULARITY to (mean(rows.mapNotNull { it.whoopConsistency ?: it.consistency }) ?: regularity(rows)),
             HealthspanInput.ZONE_LOW to zones?.let { z -> z.sumOf { it.zoneLowMin ?: 0.0 } / z.size * 7 },
             HealthspanInput.ZONE_HIGH to zones?.let { z -> z.sumOf { it.zoneHighMin ?: 0.0 } / z.size * 7 },
             HealthspanInput.STRENGTH to strength?.let { it.sum() / it.size * 7 },
@@ -219,17 +222,12 @@ object WateenAge {
             vo2 == null || (vo2.uth == null && !vo2.calibrated), withData.distinctBy { cal.startOfDay(it.day) }.size)
     }
 
-    /** 100 less 0.8 x the average minutes bed and wake times sit from the usual ones. */
-    fun regularity(rows: List<HealthspanDay>, cal: Cal = Cal()): Double? {
-        val nights = rows.filter { it.sleepOnset != null && it.wake != null }
-        if (nights.size < 5) return null
-        // 23:30 becomes -30, so midnight doesn't split nights.
-        val beds = nights.map { r -> cal.minuteOfDay(r.sleepOnset!!).let { if (it > 720) it - 1440 else it }.toDouble() }
-        val wakes = nights.map { cal.minuteOfDay(it.wake!!).toDouble() }
-        val bed = Stats.median(beds)!!
-        val wake = Stats.median(wakes)!!
-        val off = nights.indices.sumOf { abs(beds[it] - bed) + abs(wakes[it] - wake) } / (nights.size * 2)
-        return (100 - 0.8 * off).coerceIn(0.0, 100.0)
+    /** Sleep consistency from bed and wake times alone (no naps), averaged: for rows that carry none. */
+    fun regularity(rows: List<HealthspanDay>): Double? {
+        val sleeps = rows.filter { it.sleepOnset != null && it.wake != null }.map { it.sleepOnset!! to it.wake!! }.sortedBy { it.second.t }
+        if (sleeps.size < 5) return null
+        val each = sleeps.indices.mapNotNull { SleepConsistency.percent(sleeps.subList(maxOf(0, it - 6), it + 1), sleeps[it].second) }
+        return if (each.size >= 4) each.sum() / each.size else null
     }
 
     /** Wateen Age over 6 months, plus the pace of ageing once the last 30 days hold MIN_DAYS. */

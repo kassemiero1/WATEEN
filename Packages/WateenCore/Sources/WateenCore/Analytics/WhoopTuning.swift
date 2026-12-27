@@ -28,6 +28,8 @@ public struct WhoopTuning: Codable, Sendable, Equatable {
     public var strainK = 3.1, strainC = 3.0
     // Recovery = RecoveryScore.curve(hrv × z(ln RMSSD) − rhr × z(resting HR) + sleep × (performance − 70) / 15 − breathing × z(breathing)).
     public var wHRV = RecoveryScore.wHRV, wRHR = RecoveryScore.wRHR, wSleep = RecoveryScore.wSleep, wBreathing = RecoveryScore.wBreathing
+    /// The recovery curve's middle, which sets a normal day's score (27 Dec 2026). nil: the standard one.
+    public var recoveryMiddle: Double?
     // The sleep score's weights before 21 Dec 2026 (hours × min(100, hours vs. need / full) +
     // consistency × r + efficiency × e). Kept so saved tunings still load; the score no
     // longer reads them (see sleepScore).
@@ -54,7 +56,7 @@ public struct WhoopTuning: Codable, Sendable, Equatable {
 
     /// Short text that changes whenever the numbers do (for caches and "worked out again" checks).
     public var fingerprint: String {
-        [curveStart, curveRise, wHRV, wRHR, wSleep, wBreathing, wHours, wRegularity, wEfficiency, sleepBaseHours ?? 0, hoursFull ?? 1]
+        [curveStart, curveRise, wHRV, wRHR, wSleep, wBreathing, wHours, wRegularity, wEfficiency, sleepBaseHours ?? 0, hoursFull ?? 1, middle]
             .map { String(format: "%.4f", $0) }.joined(separator: ",")
     }
 
@@ -110,9 +112,12 @@ public struct WhoopTuning: Codable, Sendable, Equatable {
         return Self.lightestLoad * pow(s / f.strain, 1 / f.power)
     }
 
+    var middle: Double { recoveryMiddle ?? RecoveryScore.curveMiddle }
+
     /// Recovery before the 1-99 limits, from z-scores and sleep performance (0-100).
     public func recovery(hrvZ: Double, rhrZ: Double, sleepPerformance: Double, breathingZ: Double?) -> Double {
-        RecoveryScore.curve(wHRV * hrvZ - wRHR * rhrZ + wSleep * (sleepPerformance - 70) / 15 - wBreathing * (breathingZ ?? 0))
+        RecoveryScore.curve(wHRV * hrvZ - wRHR * rhrZ + wSleep * (sleepPerformance - 70) / 15 - wBreathing * (breathingZ ?? 0),
+                            middle: middle)
     }
 
     /// Sleep performance (0-100) from hours vs. need, consistency and efficiency (each 0-100):
@@ -205,7 +210,10 @@ public enum WhoopTuningFit {
         return rows.map { (hrvZ: $0.0, rhrZ: $0.1, perf: $0.2, breathingZ: $0.3, y: $0.4) }
     }
 
-    // Recovery: least squares pulled toward the standard weights (ridge), at least 8 mornings.
+    // Recovery: least squares pulled toward the standard numbers (ridge), at least 8 mornings.
+    // The curve's middle is fitted too (27 Dec 2026): the standard one read about 3.5 points low
+    // for Mazen. Each morning judged by a fit on the others: 4.7 points from WHOOP, was 5.4;
+    // each by the mornings before it only: 5.4, was 5.8.
     static func fitRecovery(_ days: [WhoopDay], into c: inout WhoopTuning) {
         let rows = recoveryRows(days)
         guard rows.count >= 8 else { return }
@@ -213,24 +221,26 @@ public enum WhoopTuningFit {
             mean(rows.map { abs(min(99, max(1, m.recovery(hrvZ: $0.hrvZ, rhrZ: $0.rhrZ, sleepPerformance: $0.perf, breathingZ: $0.breathingZ))) - $0.y) })
         }
         let before = err(c)
-        // blend(y) = h·hrvZ - r·rhrZ + s·(perf - 70)/15 - b·breathingZ (blend: the inverse of RecoveryScore.curve)
+        // log(y / (100 - y)) = middle + slope × blend, blend = h·hrvZ - r·rhrZ + s·(perf - 70)/15 - b·breathingZ
         let s0 = WhoopTuning.standard
-        let prior = [s0.wHRV, s0.wRHR, s0.wSleep, s0.wBreathing]
-        let lambda = 2.0
-        var ata = [[Double]](repeating: [Double](repeating: 0, count: 4), count: 4)
-        var atb = [Double](repeating: 0, count: 4)
+        let slope = RecoveryScore.curveSlope
+        let prior = [RecoveryScore.curveMiddle, slope * s0.wHRV, slope * s0.wRHR, slope * s0.wSleep, slope * s0.wBreathing]
+        let hold = [2.0, 10, 10, 10, 10]
+        var ata = [[Double]](repeating: [Double](repeating: 0, count: 5), count: 5)
+        var atb = [Double](repeating: 0, count: 5)
         for r in rows {
-            let v = [r.hrvZ, -r.rhrZ, (r.perf - 70) / 15, -(r.breathingZ ?? 0)]
-            let t = RecoveryScore.blend(forScore: r.y)
-            for i in 0..<4 { atb[i] += v[i] * t; for j in 0..<4 { ata[i][j] += v[i] * v[j] } }
+            let v = [1, r.hrvZ, -r.rhrZ, (r.perf - 70) / 15, -(r.breathingZ ?? 0)]
+            let t = RecoveryScore.curveMiddle + slope * RecoveryScore.blend(forScore: r.y)
+            for i in 0..<5 { atb[i] += v[i] * t; for j in 0..<5 { ata[i][j] += v[i] * v[j] } }
         }
-        for i in 0..<4 { ata[i][i] += lambda; atb[i] += lambda * prior[i] }
+        for i in 0..<5 { ata[i][i] += hold[i]; atb[i] += hold[i] * prior[i] }
         guard let th = solve(ata, atb) else { return }
         var m = c
-        m.wHRV = min(1, max(0.05, th[0]))
-        m.wRHR = min(1, max(0, th[1]))
-        m.wSleep = min(1.2, max(0.1, th[2]))
-        m.wBreathing = min(1, max(0, th[3]))
+        m.recoveryMiddle = min(1.5, max(-0.8, th[0]))
+        m.wHRV = min(1, max(0.05, th[1] / slope))
+        m.wRHR = min(1, max(0, th[2] / slope))
+        m.wSleep = min(1.2, max(0.1, th[3] / slope))
+        m.wBreathing = min(1, max(0, th[4] / slope))
         let after = err(m)
         guard after < before - 0.1 else { c.recoveryErr = [before, before]; return }
         m.recoveryPoints = rows.count; m.recoveryErr = [before, after]

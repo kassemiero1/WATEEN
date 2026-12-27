@@ -115,7 +115,7 @@ extension Baseline: Codable {
 }
 
 extension RecoveryScore: Codable {
-    private enum Key: String, CodingKey { case score, hrvZ, rhrZ, breathingZ, sleepScore, sleepPerformance, tempDelta, weights, ownScore, blend }
+    private enum Key: String, CodingKey { case score, hrvZ, rhrZ, breathingZ, sleepScore, sleepPerformance, tempDelta, weights, ownScore, blend, middle }
 
     public init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: Key.self)
@@ -131,6 +131,7 @@ extension RecoveryScore: Codable {
         weights = (hrv: w[0], rhr: w[1], sleep: w[2], breathing: w[3])
         ownScore = try c.decode(Int.self, forKey: .ownScore)
         blend = try c.decode(Double.self, forKey: .blend)
+        middle = try c.decodeIfPresent(Double.self, forKey: .middle) ?? Self.curveMiddle
     }
 
     public func encode(to encoder: Encoder) throws {
@@ -145,6 +146,7 @@ extension RecoveryScore: Codable {
         try c.encode([weights.hrv, weights.rhr, weights.sleep, weights.breathing], forKey: .weights)
         try c.encode(ownScore, forKey: .ownScore)
         try c.encode(blend, forKey: .blend)
+        try c.encode(middle, forKey: .middle)
     }
 }
 
@@ -167,9 +169,11 @@ public struct RecoveryScore: Sendable, Equatable {
     public let ownScore: Int
     /// The weighted sum of the parts that `curve` turns into the score.
     let blend: Double
+    /// The curve's middle this score used (WhoopTuning.current's when it was made).
+    let middle: Double
 
     /// - Parameters:
-    ///   - previous: earlier nights, for sleep consistency (up to 4 are used).
+    ///   - previous: earlier nights, for sleep consistency (the last 4 days count).
     ///   - naps: recent naps (they count as sleep for consistency).
     public init?(night: SleepNight, baseline: Baseline, sleepNeedHours: Double,
                  previous: [SleepNight] = [], naps: [Nap] = []) {
@@ -185,7 +189,8 @@ public struct RecoveryScore: Sendable, Equatable {
         weights = (t.wHRV, t.wRHR, t.wSleep, t.wBreathing)
         let z = weights.hrv * hrvZ - weights.rhr * rhrZ + weights.sleep * sleepScore - weights.breathing * (breathingZ ?? 0)
         blend = z
-        score = Int(min(99, max(1, Self.curve(z).rounded())))
+        middle = t.middle
+        score = Int(min(99, max(1, Self.curve(z, middle: t.middle).rounded())))
         ownScore = score
         tempDelta = night.skinTemp.flatMap { t in baseline.skinTemp.map { t - $0 } }
     }
@@ -207,8 +212,8 @@ public struct RecoveryScore: Sendable, Equatable {
         public var id: String { kind.rawValue }
     }
 
-    /// A normal day's score: the curve's middle, 100 / (1 + e^-0.35) = 58.7.
-    public static let neutral = 59
+    /// A normal day's score: the curve's middle, 100 / (1 + e^-0.35) = 58.7 before any tuning.
+    public var neutral: Int { Int(Self.curve(0, middle: middle).rounded()) }
 
     /// The score for a blend of the parts. An S-curve, steeper in the middle than the old
     /// straight line 55 + 20 z and flatter near 1 and 99 (20 Dec 2026). On Mazen's 16 days
@@ -216,8 +221,8 @@ public struct RecoveryScore: Sendable, Equatable {
     /// (7.3 with the line; 5.8 with the curve fitted with each day held out), WHOOP's own
     /// inputs 4.9 (5.4). The line read too low on WHOOP's high days: 16 Dec 61 vs 77,
     /// 19 Dec 69 vs 85.
-    public static func curve(_ blend: Double) -> Double {
-        100 / (1 + exp(-(curveMiddle + curveSlope * blend)))
+    public static func curve(_ blend: Double, middle: Double = curveMiddle) -> Double {
+        100 / (1 + exp(-(middle + curveSlope * blend)))
     }
     public static let curveMiddle = 0.35, curveSlope = 0.9
 
@@ -248,8 +253,8 @@ public struct RecoveryScore: Sendable, Equatable {
     /// Points for one unit of the blend: the curve's move from its middle over the blend
     /// (its slope there, about 21.8, when the blend is about 0).
     private var pointsPerUnit: Double {
-        let mid = Self.curve(0) / 100
-        return abs(blend) < 1e-6 ? 100 * Self.curveSlope * mid * (1 - mid) : (Self.curve(blend) - Self.curve(0)) / blend
+        let mid = Self.curve(0, middle: middle) / 100
+        return abs(blend) < 1e-6 ? 100 * Self.curveSlope * mid * (1 - mid) : Self.curve(blend, middle: middle) / blend - 100 * mid / blend
     }
 
     /// True when the shown score is Wateen's own method (so the drivers explain it exactly).
@@ -378,13 +383,14 @@ public enum RecoveryHistory {
     }
 
     /// With each night's own sleep need (see SleepNeed), as Whoop scores it.
-    public static func scores(nights: [SleepNight], need: (SleepNight) -> Double) -> [(night: SleepNight, score: RecoveryScore)] {
+    /// `naps`: the naps in the days up to a night, for its sleep consistency.
+    public static func scores(nights: [SleepNight], naps: (SleepNight) -> [Nap] = { _ in [] }, need: (SleepNight) -> Double) -> [(night: SleepNight, score: RecoveryScore)] {
         let sorted = nights.sorted { $0.outOfBed < $1.outOfBed }
         var out: [(SleepNight, RecoveryScore)] = []
         for i in sorted.indices {
             let base = Baseline(history: Array(sorted[..<i]))
             if let s = RecoveryScore(night: sorted[i], baseline: base, sleepNeedHours: need(sorted[i]),
-                                     previous: Array(sorted[..<i].suffix(4))) { out.append((sorted[i], s)) }
+                                     previous: Array(sorted[..<i].suffix(8)), naps: naps(sorted[i])) { out.append((sorted[i], s)) }
         }
         return out.map { (night: $0.0, score: $0.1) }
     }

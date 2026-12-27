@@ -48,7 +48,7 @@ data class SleepDetail(val heart: List<HeartPoint> = emptyList(), val stress: Li
                 val day = cal.startOfDay(today, -back)
                 val n = all.lastOrNull { cal.sameDay(it.outOfBed, day) } ?: return@map SleepWeekDay(day)
                 val own = if (back == 0) need else NightNeed.of(n, all, baseNeed, strain, naps, cal).total
-                val s = SleepScore(n, all.filter { it.outOfBed < n.outOfBed }.takeLast(4), own, cal = cal)
+                val s = SleepScore(n, all.filter { it.outOfBed < n.outOfBed }.takeLast(8), own, naps.recent(n, all), cal)
                 val points = when {
                     n.isImported || lnRMSSD == null -> emptyList()
                     back == 0 && stress.isNotEmpty() -> stress

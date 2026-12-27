@@ -78,7 +78,7 @@ class Lab(private val store: BandStore, val experiments: Kept<Experiment>, priva
     /** WHOOP's days next to Wateen's own, each night against its own need as Home scores it. */
     fun compared(cal: Cal = Cal()): List<CompareRow> {
         val theirs = store.whoop() ?: return emptyList(); val nights = store.nights(); val need = person().sleepNeed; val naps = NapFinder(store); val strain = store.strainOf(cal)
-        val own = RecoveryHistory.scores(nights, cal) { n -> if (n.isImported) need else NightNeed.of(n, nights, need, strain, naps, cal).total }.filter { it.night.source == null }.map { it.night.outOfBed to it.score.score }
+        val own = RecoveryHistory.scores(nights, cal, { if (it.isImported) emptyList() else naps.recent(it, nights) }) { n -> if (n.isImported) need else NightNeed.of(n, nights, need, strain, naps, cal).total }.filter { it.night.source == null }.map { it.night.outOfBed to it.score.score }
         return WhoopComparison.rows(theirs.days, nights, own, store.days(), cal)
     }
 

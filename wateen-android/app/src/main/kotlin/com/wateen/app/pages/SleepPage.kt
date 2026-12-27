@@ -583,7 +583,7 @@ enum class SleepInfo(val title: String, val text: List<String>) {
         "85% or more is optimal, 70 to 85% is enough to get by, and under 70% leaves your body less time to recover.",
         "Your need starts from your own baseline and goes up after a hard day or a short night before. A nap that day brings it down.")),
     CONSISTENCY("What is Sleep Consistency?", listOf(
-        "How close last night's bedtime and wake-up time were to the four nights before it, from 0 to 100%.",
+        "How alike your days are: minute by minute, whether you were asleep or awake at the same times as on the four days before, from 0 to 100%. Naps count, and recent days count more.",
         "80% or more is optimal, 70 to 80% is enough to get by, and under 70% means your body clock keeps shifting, which tends to leave you more tired.",
         "Going to bed and waking at about the same times, weekends included, is one of the simplest ways to sleep better.")),
     EFFICIENCY("What is Sleep Efficiency?", listOf(
@@ -603,7 +603,7 @@ fun SleepGuide() {
             BigHeading("What is your sleep score?")
             Para("One number for how well last night set you up, built from how long you slept against your need, how regular your timing was, and how much of your time in bed you were asleep. High sleep stress is shown beside it.")
             SubPara("Hours vs. needed", "The share of tonight's sleep need you actually slept.")
-            SubPara("Sleep consistency", "How close your bed and wake times were to the four nights before.")
+            SubPara("Sleep consistency", "How alike your sleep times are over the last few days, naps included.")
             SubPara("Sleep efficiency", "The share of your time in bed spent asleep.")
             SubPara("High sleep stress", "How much of the night your body sat in high stress.")
             BigHeading("How do I sleep better?", 14.dp)

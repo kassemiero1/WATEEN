@@ -25,6 +25,8 @@ data class WhoopTuning(
     val wRHR: Double = RecoveryScore.W_RHR,
     val wSleep: Double = RecoveryScore.W_SLEEP,
     val wBreathing: Double = RecoveryScore.W_BREATHING,
+    /** The recovery curve's middle, a normal day's score; null: the standard one. */
+    val recoveryMiddle: Double? = null,
     // Written by older versions and kept so their files still open; nothing reads them.
     val wHours: Double = 0.78,
     val wRegularity: Double = 0.0,
@@ -66,8 +68,9 @@ data class WhoopTuning(
         return if (forStrain >= s) (exp((forStrain - curveStart) / curveRise) - 1) / STRAIN_GRAIN
         else LIGHTEST_LOAD * (forStrain / s).pow(1 / power)
     }
+    val middle: Double get() = recoveryMiddle ?: RecoveryScore.CURVE_MIDDLE
     fun recovery(hrvZ: Double, rhrZ: Double, sleepPerformance: Double, breathingZ: Double?): Double =
-        RecoveryScore.curve(wHRV * hrvZ - wRHR * rhrZ + wSleep * (sleepPerformance - 70) / 15 - wBreathing * (breathingZ ?: 0.0))
+        RecoveryScore.curve(wHRV * hrvZ - wRHR * rhrZ + wSleep * (sleepPerformance - 70) / 15 - wBreathing * (breathingZ ?: 0.0), middle)
     fun sleepScore(hours: Double, regularity: Double?, efficiency: Double): Double {
         val curve = 71 / (1 + exp(-8.35 * ((hours / 100).coerceIn(0.0, 1.0) - 0.449)))
         return (curve + 0.19 * (regularity ?: 45.0) + 0.37 * efficiency.coerceIn(0.0, 100.0) - 33.8).coerceIn(0.0, 100.0)
@@ -137,24 +140,28 @@ object WhoopTuningFit {
         }
     }
 
+    /** The weights and the curve's middle by least squares, pulled toward the standard ones. */
     private fun fitRecovery(days: List<WhoopDay>, c: WhoopTuning): WhoopTuning {
         val rows = recoveryRows(days)
         if (rows.size < 8) return c
         fun err(m: WhoopTuning) = mean(rows.map { abs(m.recovery(it.hrvZ, it.rhrZ, it.perf, it.breathingZ).coerceIn(1.0, 99.0) - it.y) })
         val before = err(c)
         val s0 = WhoopTuning.STANDARD
-        val lambda = 2.0
-        val ata = Array(4) { DoubleArray(4) }
-        val atb = DoubleArray(4)
+        val slope = RecoveryScore.CURVE_SLOPE
+        val prior = doubleArrayOf(RecoveryScore.CURVE_MIDDLE, slope * s0.wHRV, slope * s0.wRHR, slope * s0.wSleep, slope * s0.wBreathing)
+        val hold = doubleArrayOf(2.0, 10.0, 10.0, 10.0, 10.0)
+        val ata = Array(5) { DoubleArray(5) }
+        val atb = DoubleArray(5)
         for (r in rows) {
-            val v = doubleArrayOf(r.hrvZ, -r.rhrZ, (r.perf - 70) / 15, -(r.breathingZ ?: 0.0))
-            val t = RecoveryScore.blend(forScore = r.y)
-            for (i in 0..3) { atb[i] += v[i] * t; for (j in 0..3) ata[i][j] += v[i] * v[j] }
+            // log(y / (100 - y)) = middle + slope x blend.
+            val v = doubleArrayOf(1.0, r.hrvZ, -r.rhrZ, (r.perf - 70) / 15, -(r.breathingZ ?: 0.0))
+            val t = RecoveryScore.CURVE_MIDDLE + slope * RecoveryScore.blend(forScore = r.y)
+            for (i in 0..4) { atb[i] += v[i] * t; for (j in 0..4) ata[i][j] += v[i] * v[j] }
         }
-        listOf(s0.wHRV, s0.wRHR, s0.wSleep, s0.wBreathing).forEachIndexed { i, p -> ata[i][i] += lambda; atb[i] += lambda * p }
+        for (i in 0..4) { ata[i][i] += hold[i]; atb[i] += hold[i] * prior[i] }
         val th = solve(ata, atb) ?: return c
-        val m = c.copy(wHRV = th[0].coerceIn(0.05, 1.0), wRHR = th[1].coerceIn(0.0, 1.0),
-            wSleep = th[2].coerceIn(0.1, 1.2), wBreathing = th[3].coerceIn(0.0, 1.0))
+        val m = c.copy(recoveryMiddle = th[0].coerceIn(-0.8, 1.5), wHRV = (th[1] / slope).coerceIn(0.05, 1.0), wRHR = (th[2] / slope).coerceIn(0.0, 1.0),
+            wSleep = (th[3] / slope).coerceIn(0.1, 1.2), wBreathing = (th[4] / slope).coerceIn(0.0, 1.0))
         val after = err(m)
         return if (after < before - 0.1) m.copy(recoveryPoints = rows.size, recoveryErr = listOf(before, after))
         else c.copy(recoveryErr = listOf(before, before))

@@ -64,6 +64,8 @@ data class RecoveryScore(
     /** Wateen's own score, before another method replaced it. */
     val ownScore: Int,
     val blend: Double,
+    /** The curve's middle this score used. */
+    val middle: Double = CURVE_MIDDLE,
 ) {
     @Serializable
     data class Weights(val hrv: Double, val rhr: Double, val sleep: Double, val breathing: Double)
@@ -75,7 +77,10 @@ data class RecoveryScore(
     val level: Level get() = if (score >= 67) Level.HIGH else if (score >= 34) Level.MEDIUM else Level.LOW
     val isOwnMethod: Boolean get() = score == ownScore
 
-    /** Points each part moved the score from [NEUTRAL]. */
+    /** A normal day's score: the curve's middle. */
+    val neutral: Int get() = curve(0.0, middle).roundedInt()
+
+    /** Points each part moved the score from [neutral]. */
     val drivers: List<Driver>
         get() = listOf(
             Driver(Kind.HRV, pointsPerUnit * weights.hrv * hrvZ, hrvZ),
@@ -86,12 +91,11 @@ data class RecoveryScore(
 
     private val pointsPerUnit: Double
         get() {
-            val mid = curve(0.0) / 100
-            return if (abs(blend) < 1e-6) 100 * CURVE_SLOPE * mid * (1 - mid) else (curve(blend) - curve(0.0)) / blend
+            val mid = curve(0.0, middle) / 100
+            return if (abs(blend) < 1e-6) 100 * CURVE_SLOPE * mid * (1 - mid) else curve(blend, middle) / blend - 100 * mid / blend
         }
 
     companion object {
-        const val NEUTRAL = 59
         const val CURVE_MIDDLE = 0.35
         const val CURVE_SLOPE = 0.9
         const val W_HRV = 0.30
@@ -102,7 +106,7 @@ data class RecoveryScore(
         const val FLOOR_RHR = 2.0
         const val FLOOR_BREATHING = 0.3
 
-        fun curve(blend: Double): Double = 100 / (1 + exp(-(CURVE_MIDDLE + CURVE_SLOPE * blend)))
+        fun curve(blend: Double, middle: Double = CURVE_MIDDLE): Double = 100 / (1 + exp(-(middle + CURVE_SLOPE * blend)))
         fun blend(forScore: Double): Double {
             val p = forScore.coerceIn(2.0, 98.0) / 100
             return (ln(p / (1 - p)) - CURVE_MIDDLE) / CURVE_SLOPE
@@ -124,9 +128,10 @@ data class RecoveryScore(
             val sleep = (performance - 70) / 15
             val w = WhoopTuning.current.let { Weights(it.wHRV, it.wRHR, it.wSleep, it.wBreathing) }
             val z = w.hrv * hrvZ - w.rhr * rhrZ + w.sleep * sleep - w.breathing * (breathingZ ?: 0.0)
-            val score = curve(z).roundedInt().coerceIn(1, 99)
+            val middle = WhoopTuning.current.middle
+            val score = curve(z, middle).roundedInt().coerceIn(1, 99)
             return RecoveryScore(score, hrvZ, rhrZ, breathingZ, sleep, performance,
-                night.skinTemp?.let { t -> baseline.skinTemp?.let { t - it } }, w, score, z)
+                night.skinTemp?.let { t -> baseline.skinTemp?.let { t - it } }, w, score, z, middle)
         }
     }
 }
@@ -134,12 +139,12 @@ data class RecoveryScore(
 object RecoveryHistory {
     data class Scored(val night: SleepNight, val score: RecoveryScore)
 
-    /** Each night against the nights before it, with its own sleep need. */
-    fun scores(nights: List<SleepNight>, cal: Cal = Cal(), need: (SleepNight) -> Double): List<Scored> {
+    /** Each night against the nights before it, with its own sleep need. [naps]: those in the days up to a night, for its consistency. */
+    fun scores(nights: List<SleepNight>, cal: Cal = Cal(), naps: (SleepNight) -> List<Nap> = { emptyList() }, need: (SleepNight) -> Double): List<Scored> {
         val sorted = nights.sortedBy { it.outOfBed.t }
         return sorted.indices.mapNotNull { i ->
             val before = sorted.subList(0, i)
-            RecoveryScore.of(sorted[i], Baseline(before), need(sorted[i]), before.takeLast(4), cal = cal)?.let { Scored(sorted[i], it) }
+            RecoveryScore.of(sorted[i], Baseline(before), need(sorted[i]), before.takeLast(8), naps(sorted[i]), cal)?.let { Scored(sorted[i], it) }
         }
     }
 }

@@ -19,6 +19,8 @@ struct LastInsights: Codable {
     let nap: Nap?
     let need: Double?
     let lastNightNeed: NightNeed?
+    /// nil in files from before 27 Dec 2026.
+    let nightNaps: [Nap]?
     let cycleMatched: Bool
     let workouts: [DetectedWorkout]
     let resp: Double?

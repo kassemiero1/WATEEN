@@ -21,7 +21,9 @@ enum WhoopTuningStore {
     /// 10 (27 Dec 2026): strain from the usual resting HR on a new curve, WHOOP's sleep debt and
     /// strain part, the baseline need from the last 5 nights, naps by their minutes asleep, and
     /// nights cut in two joined: tuned and worked out again.
-    static let method = 10
+    /// 11 (27 Dec 2026): sleep consistency as WHOOP counts it, a normal day's recovery fitted too,
+    /// debt and naps carried up to 36 hours, and calories on WHOOP's scale: tuned and worked out again.
+    static let method = 11
     private static let key = "calibration.v2"
     private static let importSeenKey = "calibration.v2.import"
     private static let daysKey = "calibration.v2.days"
@@ -71,7 +73,7 @@ enum WhoopTuningStore {
 
     /// Saved band days worked out again with the current numbers (once per change of
     /// numbers), oldest first so each night's need sees the day before's new strain.
-    /// Strain and recovery change; steps, calories, imported days and days without
+    /// Strain, recovery and calories change; steps, imported days and days without
     /// band records stay as they were. Returns how many days changed.
     @discardableResult
     static func recalculateDays() -> Int {
@@ -92,7 +94,8 @@ enum WhoopTuningStore {
             var day = saved
             day.strain = past.strain?.strain ?? saved.strain
             day.recovery = past.recovery?.score ?? saved.recovery
-            if day.strain != saved.strain || day.recovery != saved.recovery {
+            if saved.kcal != nil { day.kcal = past.kcal ?? saved.kcal }
+            if day != saved {
                 store.upsert(day: day)
                 changed += 1
             }

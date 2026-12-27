@@ -421,7 +421,7 @@ final class AndroidParityTests: XCTestCase {
 
         // Need, sleep score and recovery, with the standard tuning and a fitted one.
         let fitted = WhoopTuningFit.fit(days: x.whoop, naps: x.whoopNaps, strain: x.strain.map { .init(load: $0.load, whoop: $0.whoop) })
-        put("fit.strainStart", fitted.strainStart); put("fit.strainRise", fitted.strainRise); put("fit.hrv", fitted.wHRV); put("fit.rhr", fitted.wRHR)
+        put("fit.strainStart", fitted.strainStart); put("fit.strainRise", fitted.strainRise); put("fit.hrv", fitted.wHRV); put("fit.middle", fitted.recoveryMiddle); put("fit.rhr", fitted.wRHR)
         put("fit.sleep", fitted.wSleep); put("fit.breathing", fitted.wBreathing); put("fit.base", fitted.sleepBaseHours)
         put("fit.points", fitted.strainPoints + 100 * fitted.recoveryPoints + 10000 * fitted.sleepPoints + 1000000 * fitted.needPoints)
         put("fit.err", (fitted.strainErr + fitted.recoveryErr + fitted.sleepErr).reduce(0, +))
