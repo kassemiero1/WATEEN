@@ -1,0 +1,104 @@
+# Algorithm study, 27 December 2026
+
+An independent look at every Wateen score against WHOOP's, starting from the data and not from the
+current code. Nothing in the app has changed because of it. Averages only; the raw data stays out of the repo.
+
+## What was used
+
+- WHOOP exports to 27 Dec: 25 scored nights, 14 naps, 18 activities.
+- Wateen backup to 24 Dec: about three weeks of second-by-second heart rate, beat-to-beat, motion and
+  temperature. 18 nights, 13 full days and 16 activities had enough band data to compare.
+- Screens: WHOOP Age on 23 and 27 Dec.
+- Published work already collected in `How WHOOP formulas work.md`.
+
+## How it was judged
+
+- **Held out**: each night or day is scored by a formula that never saw it.
+- **Sealed**: 25-27 Dec were opened once, after the formulas were locked.
+- **One wearer**: nothing here shows how well it fits other people, except where an outside curve is named.
+
+## Results
+
+| Score | Now, average miss | Proposed, average miss | Verdict |
+|---|---|---|---|
+| Day strain (0-21) | 0.85 | 0.24 held out | Replace |
+| Activity strain | 0.22 | 0.16 held out | Replace with it |
+| Sleep need, on WHOOP's own sleep and strain | 6.5 min | 0.7 min, sealed nights | Replace |
+| Sleep need, from the band | 31 min (middle night 16) | 27 min (middle night 10) | Naps are the rest |
+| Sleep score, on WHOOP's own parts | 1.5 (sealed 2.1) | 1.2 held out (sealed 1.8) | Too close to call, keep |
+| Recovery, on WHOOP's own inputs | 6.4 on 21-27 Dec | 3.8 on 21-27 Dec | Promising, not proven |
+| Recovery, from the band | 5.0 | 6.6 | Keep the current one for now |
+| HRV | 1.2 ms | nothing tried beat it | Keep |
+| Resting heart rate | 0.5 bpm | the same | Keep |
+| Breathing rate | 0.15 a minute | not retested | Keep |
+| Deep / REM / light sleep | 16 / 11 / 25 min | about the same | Keep |
+| WHOOP Age | 4.6 years older | WHOOP says 5.1 | Total close, parts differ |
+
+"Now" for strain and recovery was partly tuned on the same days, so it is flattered.
+
+## What was found
+
+### Strain: the wrong resting heart rate
+
+WHOOP measures effort above the **average resting heart rate of the last few weeks**. Wateen uses last
+night's. After a bad night Wateen's strain came out too low. Any window from 7 to 28 nights works (0.23-0.30);
+last night alone gives 0.81 with the same curve.
+
+A curve fitted by someone else on a different WHOOP wearer lands within 0.35 on days and 0.16 on activities
+here with only the maximum heart rate set, so the curve itself looks general:
+`3.76 + 8.53 ln(1 + 0.0106 load)`, load = the sum over minutes of `e^(5.99 (x - 0.5))` where x, the share of
+heart-rate reserve, is over 0.31.
+
+It needs a maximum heart rate of 190. WHOOP's zone minutes, a separate measurement, fit best at 186-190.
+Wateen's age formula says 195.
+
+Open: the curve starts near 3.4-3.8 with no load at all, so the first hours of a day need WHOOP's
+readings before it can drive the live number.
+
+### Sleep need: the rule is nearly exact
+
+`need = base + strain part + debt - naps`
+
+- **Debt** is 9/14 of last night's shortfall. After a night with roughly under 57 % of the need slept it is
+  half. Never over 127 minutes. Wateen carries 0.8 of it.
+- The 57 % is only known to lie between 52 and 62 %.
+- **Strain part**: `9.57 s^-0.28 e^(0.156 s)` minutes. Wateen's curve climbs too fast above a strain of about 14.
+- **Base** rose by about 18 minutes on 13 Dec, after the first 11 scored nights. When WHOOP moves it is unknown.
+
+From the band, most of what is left comes from one long rest on 10 Dec that Wateen counts as a nap.
+
+### Recovery: two inputs explain it, but the proof isn't there yet
+
+- On WHOOP's own numbers, HRV against your usual and sleep % explain nearly all of it. Resting heart rate,
+  breathing, skin temperature, blood oxygen, yesterday's strain and sleep debt each made held-out nights
+  slightly worse once those two were in.
+- The first candidate, a running baseline, looked best on the older nights (4.1) and then missed the sealed
+  ones by 8.3, where the current formula missed by 4.9. It was dropped.
+- The next, HRV against the last 14 nights plus sleep %, is better on WHOOP's inputs and worse from the band.
+  Its gain over the current formula is 0.8 points, give or take about 1.8. That is not a result.
+
+### WHOOP Age
+
+- WHOOP's parts add up exactly to its total, with no visible cut for overlap.
+- Wateen charges too much for sleep consistency (2.2 years, WHOOP 0.9) and too little for strength
+  (0.5, WHOOP 1.5) and sleep hours (0.7, WHOOP 1.1).
+- Two nearly identical screens can't show the curves between the points, so nothing should be refitted.
+
+## Plan
+
+1. **Strain**: recent-weeks resting heart rate, the general curve, personal maximum heart rate. Settle the
+   first hours of the day. Saved days worked out again, originals recoverable.
+2. **Sleep need**: the debt rule and strain part above; base from the latest nights of an import.
+3. **Recovery**: lock the current formula and the 14-night one, score both on the nights from 28 Dec, and
+   change only if the new one wins from the band's own data.
+4. **Naps**: use the band's long-rest mistakes to tighten detection.
+5. **Keep**: HRV, resting heart rate, breathing, sleep stages, sleep score.
+
+Each step in both apps, with the same test numbers, after Mazen's yes.
+
+## Data still needed
+
+- A Wateen backup and a WHOOP export from the last possible day.
+- The maximum heart rate WHOOP shows.
+- WHOOP's strain a few times in one morning, with the time.
+- Another wearer's export and backup: without one, nothing here is known to hold for other people.
