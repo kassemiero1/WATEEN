@@ -233,7 +233,7 @@ final class ArabicAuditTests: XCTestCase {
     ]
 
     static let iconNames: Set<String> = ["lungs", "dumbbell", "drop", "target", "waveform", "gearshape", "scalemass",
-        "brain", "lightbulb", "sparkle", "sparkles", "figure", "stopwatch", "hourglass", "powersleep", "flame", "bolt", "heart", "exclamationmark", "checkmark", "checklist"]
+        "brain", "lightbulb", "sparkle", "sparkles", "figure", "stopwatch", "hourglass", "powersleep", "flame", "bolt", "heart", "exclamationmark", "checkmark", "checklist", "circle"]
 
     /// Text drawn by iOS itself (emoji keyboard, share sheet), not by Wateen.
     static let systemUI = ["فئة ", "مثلًا طبق كبسة", "Search Emoji", "FREQUENTLY USED", "SMILEYS & PEOPLE", "Reminders", "Save to Files", "Save Password", "Securely store your password", "Vertical scroll bar", "Horizontal scroll bar", "App Explanation", "Allow “Wateen”", "Health Access"]
@@ -338,7 +338,9 @@ final class ArabicAuditTests: XCTestCase {
         // they're hidden from VoiceOver, so they aren't text a person sees or hears.
         if text.hasSuffix(".csv") { return [] }   // file names
         // The file Sleep shares, and iOS's name for its icon in the share sheet (exact texts only).
-        if text == "document" || text.range(of: #"^Wateen sleep [0-9]{4}-[0-9]{2}-[0-9]{2}\.txt$"#, options: .regularExpression) != nil { return [] }
+        if text == "document" || text.range(of: #"^Wateen sleep [0-9]{4}-[0-9]{2}-[0-9]{2}(\.txt)?$"#, options: .regularExpression) != nil { return [] }
+        // The share sheet's own line under that file ("Text Document · 422 bytes").
+        if text.range(of: #"^Text Document · [0-9.,]+ (bytes|KB)$"#, options: .regularExpression) != nil { return [] }
         // iOS's own Apple Health permission prompt header, and web addresses (the Claude connector's example URL).
         if text.contains("would like to access and update your Health data") { return [] }
         if text.range(of: #"^https?://\S+$"#, options: .regularExpression) != nil { return [] }
