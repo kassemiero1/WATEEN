@@ -284,6 +284,14 @@ final class ButtonCrawlTests: XCTestCase {
                 var found = ArabicAuditTests.problems(in: t)
                 // iOS draws the open calendar with the device's own digits; Wateen can't change them.
                 if place.contains("منتقي التاريخ") || place.contains("Date Picker") { found.removeAll { $0 == "Arabic-Indic digits" } }
+                // The same calendar's cell for the current day ("اليوم, الاثنين، ١٩ رجب"): its hidden label only,
+                // the number on screen follows the app's digits.
+                if t.range(of: #"^اليوم, (الأحد|الاثنين|الثلاثاء|الأربعاء|الخميس|الجمعة|السبت)، [٠-٩]+ "#, options: .regularExpression) != nil {
+                    found.removeAll { $0 == "Arabic-Indic digits" }
+                }
+                // iOS's share sheet (exact texts, only after tapping a share button) and its keyboard's Return key.
+                if place.contains("مشاركة"), ["Preview", "View More", "account", "download", "go down"].contains(t) { found = [] }
+                if t == "Return", app.keyboards.count > 0 { found = [] }
                 problems += found
             }
             if !problems.isEmpty {
