@@ -310,3 +310,8 @@ In order (details in `PROJECT_AUDIT.md`):
   (`wateenAge.revealed`). Earlier weeks are worked out again from saved days, not stored.
 - **Home cards** (`Features/Home/InsightStack.swift`): each card keeps its own place while leaving; five a day at most.
 - **Alarm** (`WakeLoop.swift`): keeps going until the breathing check or the sink scan is done.
+
+## Added 28 Dec 2026
+
+- **WHOOP comparison project:** start with `docs/research/parity/MASTER_PROGRESS.md` and `DISCREPANCY_REPORT.md` beside it. No design changes in that project.
+- **Public open-source copy** (`kassemiero1/wateen-open-source-`): updated by hand, see `OPEN_SOURCE_COPY.md`.
