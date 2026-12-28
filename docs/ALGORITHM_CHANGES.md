@@ -445,3 +445,19 @@ The second round of the same study, which holds how each was checked.
 
 **Saved data**: strain, recovery and calories of saved band days are worked out again once (method 11). Steps, imported
 days, the band's own records and old tunings are untouched.
+
+## 28 Dec 2026: finished days follow late band data (on the branch, not published)
+
+No formula changed. A day's saved numbers were written only while that day was still going, so whatever the band sent after
+the next sleep began was missing from them. The day's own page was right; trends, the week, Wateen Age, achievements, the Coach and
+the strain part of the sleep need read the saved numbers.
+
+- `SavedDays`: when a finished day's records change, its strain, steps and calories are worked out again with the same formulas, three days
+  in a pass. A day that shares its last file with today waits half an hour between tries. Days over 30 days old are done once.
+- A saved recovery stays: it belongs to the morning. Imported days and days without records stay.
+- iPhone: each day's zone minutes for Wateen Age are worked out again in the same way. Android did this already.
+- The day list as it was is copied aside once, before the first change (`days-before-update`).
+
+On a backup of 27 days, after Build 456's own re-score: steps 8,007 to 9,500 on the 14 well-recorded days (6,773 to 8,081 on all);
+strain, calories and recovery unchanged there. Days saved after that re-score would lose strain too: 1.5 on average.
+Four days fell by 34 to 742 steps that belonged to the day before; they equal the band's own counter within 0.5 %.

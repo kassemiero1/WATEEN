@@ -75,6 +75,19 @@ class BandStoreTest {
         assertTrue(read(s).isEmpty()); assertTrue(s.save(seconds(0..4))); assertEquals(5, read(store()).size)
     }
 
+    @Test fun theDaysBeforeTheFirstUpdateAreKeptOnceAndErasedWithTheRest() {
+        val s = store(); val cal = com.wateen.shared.time.Cal(); val d = cal.startOfDay(start)
+        val old = com.wateen.shared.health.DaySummary(d, 5.0, 60, steps = 100); s.save(old, cal)
+        assertTrue(s.keepDaysBefore()); s.save(old.copy(steps = 9000), cal); assertTrue(s.keepDaysBefore())
+        fun kept() = File(folder, "days-before-update.sealed").readBytes()
+        val first = kept(); s.save(old.copy(steps = 9500), cal); s.keepDaysBefore(); assertTrue(first.contentEquals(kept()))
+        s.keepDayMarks(listOf(com.wateen.shared.health.SavedDays.Mark(d, "a", start))); assertEquals(1, store().dayMarks().size)
+        s.eraseAll(); assertTrue(s.dayMarks().isEmpty() && s.days().isEmpty())
+        // Nothing from before comes back with the next save.
+        s.save(old.copy(day = cal.startOfDay(d, 1)), cal); s.keepDaysBefore(); s.keepDayMarks(emptyList())
+        assertEquals(1, store().days().size)
+    }
+
     @Test fun aNightSavedWithTheAverageGetsTheMiddleSkinTemperatureOnce() {
         val s = store(); val cal = com.wateen.shared.time.Cal()
         val bed = cal.startOfDay(start) + 3600.0; val hours = 5 * 3600

@@ -2,8 +2,24 @@
 
 Usage: python3 -I scorecard.py <unzipped WHOOP export> <signals.csv> <scores.csv> <details.csv to write> [version]
 `signals.csv` comes from BaselineTrial.kt, `scores.csv` from RealTrial.kt: the app's own code run on a backup.
-Prints averages only. The inputs and details.csv hold health data: keep them outside every repository."""
+`--test` first runs made-up numbers through the sums. Tolerances are ours, set on 28 December 2026 before 28-31 December was opened: change them and
+every earlier share means something else. Prints averages only. The inputs and details.csv hold health data: keep them outside every repository."""
 import csv, sys, math, statistics as st, datetime as D
+# What we call close enough, per metric; WHOOP publishes none.
+CLOSE = {'HRV': 3, 'Resting heart rate': 1, 'Breathing rate': .3, 'Skin temperature': .1, 'Time asleep': 15, 'Light sleep': 20, 'Deep sleep': 15, 'REM sleep': 15, 'Awake in bed': 10,
+         'Sleep efficiency': 3, 'Sleep start (minutes late)': 10, 'Wake time (minutes late)': 10, 'Average heart rate, whole day': 1, 'Highest heart rate, whole day': 1, 'Average heart rate, activity': 2,
+         'Highest heart rate, activity': 1, 'Nap minutes asleep': 10, 'Day strain': .5, 'Calories': 150, 'Sleep need': 15, 'Sleep performance': 3, 'Recovery': 5, 'Sleep debt': 10, 'Sleep consistency': 3, 'Activity strain': .5}
+def near(m): return CLOSE[m.split(', band')[0]]
+def summary(e, tolerance):
+    """Average miss, average signed error, median, 90th percentile, worst, share within the tolerance."""
+    a = sorted(map(abs, e)); n = len(a)
+    q = lambda f: a[min(n - 1, math.ceil(f * n) - 1)]
+    return st.mean(a), st.mean(e), st.median(a), q(.9), a[-1], sum(v <= tolerance + 1e-9 for v in a) / n
+if sys.argv[1:2] == ['--test']:
+    got = summary([1, -1, 2, -4, 0, 0, 0, 0, 0, 10], 2)
+    assert [round(v, 6) for v in got] == [1.8, .8, .5, 4, 10, .8], got
+    assert summary([-3], 3) == (3, -3, 3, 3, 3, 1)
+    print('sums are right'); sys.exit()
 WH, SIG, SCO, OUT = sys.argv[1:5]; VER = sys.argv[5] if len(sys.argv) > 5 else '?'
 def rd(f): return list(csv.DictReader(open(f'{WH}/{f}')))
 def num(x):
@@ -51,7 +67,8 @@ for l in open(SCO):
     t = float(p[0]); r = night(t)
     if not r: continue
     worn = cover.get(r['_start'], 0) >= .9
-    if worn: add('Day strain', '0-21', t, num(r['Day Strain']), num(p[1]), step=.1); add('Calories', 'kcal', t, num(r['Energy burned (cal)']), num(p[11]))
+    part = '' if worn else ', band under 90 %'
+    add('Day strain' + part, '0-21', t, num(r['Day Strain']), num(p[1]), step=.1); add('Calories' + part, 'kcal', t, num(r['Energy burned (cal)']), num(p[11]))
     for m, u, k, i in (('Sleep need', 'min', 'Sleep need (min)', 2), ('Sleep performance', '%', 'Sleep performance %', 3), ('Recovery', '%', 'Recovery score %', 4), ('Sleep debt', 'min', 'Sleep debt (min)', 8), ('Sleep consistency', '%', 'Sleep consistency %', 10)): add(m, u, t, num(r[k]), num(p[i]))
 hits = [(a, next((d for d in det if hit(a[0], a[1], d[0], d[1])), None)) for a in aw_]
 for a, d in hits:
@@ -60,8 +77,10 @@ over = [d for d in det if not any(hit(d[0], d[1], a[0], a[1]) for a in act)]
 with open(OUT, 'w') as f:
     o = csv.writer(f); o.writerow(['version', 'metric', 'unit', 'time', 'whoop', 'wateen', 'difference', 'difference %', 'band worn'])
     for m, u, t, w, a, c, s in rows: o.writerow([VER, m, u, D.datetime.fromtimestamp(t, D.timezone.utc).isoformat()[:16], w, round(a, 3), round(a - w, 3), round(100 * (a - w) / w, 1) if w else '', c and round(c, 3)])
-print(f'version {VER}\n{"metric":32}{"n":>4}{"miss":>8}{"95% range":>15}{"lean":>8}{"worst":>8}  unit, share within WHOOP\'s own rounding')
+print(f'version {VER}\n{"metric":32}{"n":>4}{"miss":>8}{"95% range":>15}{"lean":>8}{"median":>8}{"9 in 10":>8}{"worst":>8}{"close":>7}{"  first 2/3 -> last 1/3":>24}  unit, what counts as close')
 for m in dict.fromkeys(r[0] for r in rows):
-    x = [r for r in rows if r[0] == m]; e = [r[4] - r[3] for r in x]; a = list(map(abs, e)); n = len(a); se = 1.96 * st.stdev(a) / math.sqrt(n) if n > 1 else 0
-    print(f'{m:32}{n:4}{st.mean(a):8.2f}{f"{max(0, st.mean(a) - se):.2f}-{st.mean(a) + se:.2f}":>15}{st.mean(e):+8.2f}{max(a):8.2f}  {x[0][1]}, {100 * sum(v <= x[0][6] for v in a) / n:.0f} %')
+    x = sorted((r for r in rows if r[0] == m), key=lambda r: r[2]); e = [r[4] - r[3] for r in x]; n = len(e); se = 1.96 * st.stdev(map(abs, e)) / math.sqrt(n) if n > 1 else 0
+    miss, lean, mid, nine, worst, close = summary(e, near(m)); c = n * 2 // 3
+    part = f'{summary(e[:c], 1)[0]:.2f} -> {summary(e[c:], 1)[0]:.2f}' if c and n > 5 else ''
+    print(f'{m:32}{n:4}{miss:8.2f}{f"{max(0, miss - se):.2f}-{miss + se:.2f}":>15}{lean:+8.2f}{mid:8.2f}{nine:8.2f}{worst:8.2f}{100 * close:5.0f} %{part:>24}  {x[0][1]}, {near(m)}')
 print(f'nights missed: {missed} | naps: {sum(1 for g in got if g[1])} of {len(wn)} found, {len(extra)} extra | activities: {sum(1 for h in hits if h[1])} of {len(aw_)} found, {len(over)} extra')

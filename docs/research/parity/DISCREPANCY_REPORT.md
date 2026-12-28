@@ -12,8 +12,8 @@ to be opened once, after the proposals here are locked.
 
 | Gap | Root cause | Class | Correction | State |
 |---|---|---|---|---|
-| Steps 25 % low | A day's record stops being updated once the next day starts; what the band sends later is lost from it. Plus hours never received | Confirmed in code and data | C1, C3 | C1 ready, needs approval |
-| Saved strain and calories low | The same | Confirmed | C1 | Ready, needs approval |
+| Steps 25 % low | A day's record stops being updated once the next day starts; what the band sends later is lost from it. Plus hours never received | Confirmed in code and data | C1, C3 | C1 built on the branch, not published |
+| Saved strain and calories low | The same | Confirmed | C1 | Built on the branch, not published |
 | Strain low on "incomplete wear" | The band was worn. Wateen wasn't running when the WHOOP app took the stored history, and the band then deletes it | Confirmed for the stretches WHOOP recorded something in, strongly inferred for the rest | C3 | No formula fix; filling the hours in failed its test |
 | VO2 max 52, WHOOP 43 | The formula can't go as low as WHOOP: with no activity at all it still gives 49.7 | Confirmed (formula), WHOOP's method unknown | none | One WHOOP value can't support a change |
 | Large recovery misses | Mostly the formula, not the band: they stay when WHOOP's own inputs are used | Experimentally supported | none yet | More nights needed |
@@ -34,8 +34,8 @@ to be opened once, after the proposals here are locked.
    everything reading the saved record is not: trends, the week, Wateen Age, achievements, the Coach, and the strain
    part of sleep need.
 4. **Correction (C1).** No new maths. When a day's records have changed since its record was saved, work the last few finished
-   days out again with the formula already in use, steps included. Imported days stay as they are, and a day whose new
-   total is lower because records are gone keeps its old number.
+   days out again with the formula already in use, steps included. Imported days, saved recoveries and days without records
+   stay as they are. The original list is kept aside once. Code: `SavedDays.swift`, `SavedDays.kt`.
 5. **Results, nothing fitted.** Same formula both ways, only the stopping differs:
 
 | 14 days, band 90 % | Saved early | Whole day |
@@ -46,6 +46,14 @@ to be opened once, after the proposals here are locked.
 | Strain miss, 19-26 Dec | 2.28 | **0.23** |
 | Sleep need, effect of the stopped strain | 5 min low on average, up to 21 | none |
 
+   **The app's own code on a backup** (28 December). Build 456 re-scored strain and calories once when it was installed, so the days
+   in this backup already have those right (strain miss 0.19 on 14 days), and the repair changed only steps there: 8,007 to 9,500 on
+   the well-recorded days, 6,773 to 8,081 on all. No recovery, strain or calorie value changed. The strain rows above
+   are what the fault costs each day saved after that install. Four days went *down* by 34 to 742 steps: they had also
+   counted steps from after midnight that belong to the day before; they now equal the band's counter within 0.5 %.
+   **Same fault in Wateen Age, iPhone only:** each day's zone minutes were kept the first time they were worked out. 12 of 26 days were
+   short by 10 minutes or more, 54 easy-zone minutes a day instead of 84. Android already followed late data. Fixed with C1, so
+   Wateen Age and VO2 max can move a little on the iPhone.
 6. **Untouched data.** To do on 28-31 December. Prediction, locked now: saved steps within 2 % of the counter's full-day
    total, saved strain within 0.4 on average on days recorded at least 90 %.
 
@@ -130,8 +138,19 @@ WHOOP itself agreed with a sleep lab on about 64 % of half-minutes, so part of w
 6. **Untouched data.** Locked prediction for 28-31 December: days within 0.5, activities within 1.0. Calories use an average-rate
    factor of their own, so they must be checked with it.
 
+## 8. Days split in two (new, 28 December)
+
+1. **Problem.** One day's calories are 1,000 low, by far the worst day.
+2. **Evidence.** WHOOP ran a single 35-hour day there and lists the five-hour evening sleep inside it as a nap. Wateen started a new day at that
+   sleep; its two days add up to 3,344 kcal, WHOOP's one to 3,364.
+3. **Cause.** `TrackingDay` lets every saved sleep start a day. The sleep need already uses `MainSleep` (of two sleeps under 12 hours
+   apart, the shorter is a nap). Confirmed in code and data, on one case.
+4. **Correction (C4).** Use `MainSleep` for finished days too. Not built: it would remove a day already saved and shown, so it needs
+   approval, and more than one case.
+
 ## Change history
 
 | Date | Version | Change | Effect |
 |---|---|---|---|
-| 28 Dec 2026 | Build 456 | Baseline frozen | see `MASTER_PROGRESS.md` |
+| 28 Dec 2026 | Build 456 | Baseline frozen | see `ALGORITHM_INVENTORY.md` |
+| 28 Dec 2026 | Branch, not published | C1: finished days and the iPhone's zone minutes follow late band data. No formula changed | Steps 8,007 to 9,500 on well-recorded days; other saved values unchanged |

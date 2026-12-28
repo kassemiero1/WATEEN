@@ -406,6 +406,15 @@ final class BandStore: @unchecked Sendable {
         return v
     }
 
+    /// days.json as it was before finished days were first brought up to date, copied aside once
+    /// and never written again. False: it couldn't be, so nothing may change yet.
+    func keepDaysBeforeUpdate() -> Bool {
+        let fm = FileManager.default
+        let copy = folder.appendingPathComponent("days-before-update.json")
+        if fm.fileExists(atPath: copy.path) || !fm.fileExists(atPath: daysURL.path) { return true }
+        do { try fm.copyItem(at: daysURL, to: copy); return true } catch { return false }
+    }
+
     func upsert(day: DaySummary) {
         changeDays { current in
             var all = current.filter { !Fmt.calendar.isDate($0.day, inSameDayAs: day.day) }

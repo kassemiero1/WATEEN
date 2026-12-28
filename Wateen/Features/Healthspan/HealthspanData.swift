@@ -147,7 +147,9 @@ final class HealthspanModel: ObservableObject {
 }
 
 enum HealthspanBuilder {
-    private struct ZoneDay: Codable { var low: Double; var high: Double; var maxHR: Double? }
+    /// `stamp`: the records it was worked out from. It was missing until 28 Dec 2026, so a day saved
+    /// before all of it had arrived stayed short.
+    private struct ZoneDay: Codable { var low: Double; var high: Double; var maxHR: Double?; var stamp: String? }
 
     private static var cacheURL: URL { BandStore.shared.folder.appendingPathComponent("healthspan-zones.json") }
 
@@ -229,7 +231,8 @@ enum HealthspanBuilder {
         let fallbackRHR = rhr.values.sorted().dropFirst(rhr.count / 2).first ?? 60
         while day <= today {
             let next = cal.date(byAdding: .day, value: 1, to: day)!
-            if let c = cache[key(day)], day < today {
+            let stamp = day < today ? BandStore.shared.recordsStamp(from: day, to: next.addingTimeInterval(-1)) : nil
+            if let c = cache[key(day)], day < today, c.stamp == stamp {
                 out[day] = c
             } else {
                 let recs = BandStore.shared.records(from: day, to: next).filter { $0.bpm != nil }.sorted { $0.time < $1.time }
@@ -244,9 +247,12 @@ enum HealthspanBuilder {
                     // Highest heart rate held for 5 samples (one-off spikes ignored).
                     let bpms = recs.map { Double($0.bpm!) }
                     let top = bpms.count >= 5 ? (0...(bpms.count - 5)).map { bpms[$0..<$0 + 5].min()! }.max() : nil
-                    let z = ZoneDay(low: low / 60, high: high / 60, maxHR: top)
+                    let z = ZoneDay(low: low / 60, high: high / 60, maxHR: top, stamp: stamp)
                     out[day] = z
                     if day < today { cache[key(day)] = z; changed = true }
+                } else if let c = cache[key(day)], day < today {
+                    // Its records are gone (a backup without them): the saved minutes stay.
+                    out[day] = c
                 }
             }
             day = next

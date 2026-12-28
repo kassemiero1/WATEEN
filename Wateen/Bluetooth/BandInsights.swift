@@ -337,6 +337,8 @@ final class BandInsights: ObservableObject {
             let aware = Baseline.cycleAware(history: past, cycle: cycle, tonight: n.inBed)
             baseline = aware.baseline; cycleMatched = aware.matched
         }
+        // Earlier days the band has sent more of since they were saved (see SavedDays).
+        WhoopTuningStore.finishDays(before: span.label, now: now)
         // Past days' strain feeds the chained sleep debt (each night's full need).
         let strainOfDay = store.strainOfDay(calendar: cal)
         // Last night's own need (Whoop's way): last night's sleep % and recovery are scored against it.

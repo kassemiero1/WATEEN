@@ -140,6 +140,14 @@ class BandStore(private val folder: File, private val log: (String) -> Unit = {}
         get() = tuning.read().lastOrNull() ?: Tuned()
         set(v) { tuning.change { listOf(v) } }
 
+    private val dayMarks = list("day-marks", com.wateen.shared.health.SavedDays.Mark.serializer())
+    /** What each finished day was last worked out from. */
+    fun dayMarks() = dayMarks.read()
+    /** The days as they were before finished ones were brought up to date for the first time. Never written again. */
+    private val daysBefore = list("days-before-update", DaySummary.serializer())
+    fun keepDayMarks(marks: List<com.wateen.shared.health.SavedDays.Mark>) { dayMarks.change { marks } }
+    fun keepDaysBefore() = daysBefore.read().isNotEmpty() || days().isEmpty() || daysBefore.change { days() }
+
     private val labPicks = list("lab-picks", LabPicks.serializer())
     var picks: LabPicks
         get() = labPicks.read().lastOrNull() ?: LabPicks()
@@ -219,6 +227,6 @@ class BandStore(private val folder: File, private val log: (String) -> Unit = {}
             raw = java.io.ByteArrayOutputStream()
             folder.listFiles().orEmpty().filter { it.name.endsWith(".sealed") || it.name.endsWith(".tmp") }.forEach { it.delete() }
         }
-        listOf(nights, oldNights, days, oldDays, zones, highest, insights, zoneSpans, vo2, imported, appleImport, tuning, labPicks, shots, breaths).forEach { it.forget() }
+        listOf(nights, oldNights, days, oldDays, zones, highest, insights, zoneSpans, vo2, imported, appleImport, tuning, dayMarks, daysBefore, labPicks, shots, breaths).forEach { it.forget() }
     }
 }

@@ -11,6 +11,7 @@ import com.wateen.shared.health.InsightContext
 import com.wateen.shared.health.NapFinder
 import com.wateen.shared.health.PastDay
 import com.wateen.shared.health.Person
+import com.wateen.shared.health.SavedDays
 import com.wateen.shared.health.Today
 import com.wateen.shared.health.WhoopTuner
 import com.wateen.shared.health.WhoopTuning
@@ -88,7 +89,9 @@ class Insights(private val store: BandStore, private val listening: () -> Boolea
     @Synchronized fun compute(now: Moment) {
         store.updateSkinTemps()
         tune(now)
-        val t = Today.of(store, naps, person(now), now, Cal())
+        var t = Today.of(store, naps, person(now), now, Cal())
+        // Earlier days the band has sent more of since. Their strain is part of tonight's need, so today follows.
+        if (!demo && finishDays(now)) t = Today.of(store, naps, person(now), now, Cal())
         if (t.highestSeen != store.highestSeen) store.highestSeen = t.highestSeen
         current.value = t
         done.value = true
@@ -96,6 +99,12 @@ class Insights(private val store: BandStore, private val listening: () -> Boolea
         // At most once a minute: new band data can work today out again every few seconds.
         if (kept == 0L || SystemClock.elapsedRealtime() - kept > 60_000) { kept = SystemClock.elapsedRealtime(); store.lastToday = t; written() }
         naps.news()?.let { store.naps = it }
+    }
+
+    private fun finishDays(now: Moment): Boolean {
+        if (!store.keepDaysBefore()) return false
+        val marks = SavedDays.update(store.dayMarks(), store, naps, person(now), now, Cal()) ?: return false
+        store.keepDayMarks(marks); return true
     }
 
     /** WHOOP's own baseline sleep need, found in an import. */

@@ -104,6 +104,43 @@ enum WhoopTuningStore {
         return changed
     }
 
+    // MARK: Finished days
+
+    private static let marksKey = "days.finished.v1"
+
+    /// Finished days the band has sent more of since they were saved, worked out again (see SavedDays).
+    /// A few in one pass; the next refresh carries on. The days as they were are kept once, aside.
+    @discardableResult
+    static func finishDays(before today: Date, now: Date) -> Int {
+        guard !DemoMode.isOn else { return 0 }
+        let store = BandStore.shared, cal = Fmt.calendar, d = UserDefaults.standard
+        let nights = store.nights().sorted { $0.outOfBed < $1.outOfBed }
+        let midnight = cal.startOfDay(for: now)
+        var marks = d.data(forKey: marksKey).flatMap { try? JSONDecoder().decode([Date: SavedDays.Mark].self, from: $0) } ?? [:]
+        let due = SavedDays.due(store.days(), before: today, marks: marks, now: now) { saved in
+            guard let s = TrackingDay.span(label: saved.day, nights: nights, calendar: cal, now: now) else { return nil }
+            let end = s.until(now)
+            return ("\(store.recordsStamp(from: s.start, to: end))|\(Int(s.start.timeIntervalSince1970))|\(Int(end.timeIntervalSince1970))", end >= midnight)
+        }
+        guard !due.isEmpty, store.keepDaysBeforeUpdate() else { return 0 }
+        var changed = 0
+        for (saved, stamp) in due {
+            if let past = DayHistory.load(label: saved.day, now: now), past.measured {
+                let day = SavedDays.finished(saved, strain: past.strain?.strain, recovery: past.recovery?.score, steps: past.steps, kcal: past.kcal)
+                if day != saved {
+                    store.upsert(day: day)
+                    // Not saved (no space, say): tried again next time.
+                    guard store.days().contains(day) else { continue }
+                    changed += 1
+                }
+            }
+            marks[saved.day] = SavedDays.Mark(stamp: stamp, at: now)
+        }
+        if marks.count > 400 { marks = Dictionary(uniqueKeysWithValues: marks.sorted { $0.key > $1.key }.prefix(400).map { ($0.key, $0.value) }) }
+        if let data = try? JSONEncoder().encode(marks) { d.set(data, forKey: marksKey) }
+        return changed
+    }
+
     /// The band's breathing rate next to Whoop's for the same night (woke within an hour
     /// of each other), last 90 days.
     static func breathingPairs(_ imp: WhoopImport) -> [(band: Double, whoop: Double)] {

@@ -1,6 +1,6 @@
 # WHOOP comparison project: master progress
 
-Start here in a new session, then read `DISCREPANCY_REPORT.md`. Updated 28 December 2026.
+Start here in a new session, then read `ALGORITHM_INVENTORY.md` (every rule, baseline, roadmap) and `DISCREPANCY_REPORT.md`. Updated 28 December 2026.
 
 **Goal:** the closest match to WHOOP's visible numbers that the evidence supports, without inventing formulas.
 **Limits set by the owner:** no change to Wateen's design; no getting around security; no claim without evidence; ask before calculation or
@@ -15,7 +15,7 @@ Evidence classes: CONFIRMED, STRONGLY INFERRED, EXPERIMENTALLY SUPPORTED, HYPOTH
 | 2 WHOOP data inventory | Done; experiments listed below |
 | 3-4 Findings and formulas | Under way: `DISCREPANCY_REPORT.md` |
 | 5 Validation | Scorecard built; untouched days 28-31 December waiting |
-| 6 Implementation | Nothing changed yet. C1 waits for approval, C2 for the untouched days |
+| 6 Implementation | C1 built and tested on the branch, publishing waits for approval. C2 waits for the untouched days |
 | 7-9 Tuning, other wearers, final audit | Not started. Need other people's data |
 
 ## Phase 0: REA and environment
@@ -72,31 +72,7 @@ photograph WHOOP's daily steps for each day of the last week or two, stress, VO2
 
 ## Baseline, Build 456
 
-Average miss against WHOOP. These days helped shape the rules, so new days will be worse.
-
-| Metric | Nights or days | Miss |
-|---|---|---|
-| HRV | 21 | 1.2 ms |
-| Resting heart rate | 21 | 0.6 bpm |
-| Breathing | 21 | 0.16 a minute |
-| Skin temperature | 21 | 0.03 C |
-| Time asleep | 21 | 12 min |
-| Light / deep / REM / awake | 21 | 17 / 17 / 8 / 9 min |
-| Efficiency | 21 | 2.1 |
-| Fell asleep / woke | 21 | 7 / 4 min |
-| Average heart rate, day / activity | 16 / 16 | 1.0 / 3.4 bpm |
-| Highest heart rate, day / activity | 16 / 16 | 0 / 0 |
-| Nap minutes | 11 | 7 |
-| Sleep need | 22 | 21 min |
-| Sleep score | 22 | 2.2 |
-| Consistency | 21 | 2.7 |
-| Recovery | 20 | 3.9, worst 11 |
-| Day strain, recorded 90 % | 16 | 0.24, worst 0.8 |
-| Activity strain | 10 | 0.39 |
-| Calories | 16 | 101 kcal, one day off by 1,000 |
-
-Nights missed 0. Naps 11 of 12, 1 extra. Activities 10 of 16, 5 extra.
-
+In `ALGORITHM_INVENTORY.md`, section 2.
 These are the numbers when a day is worked out from its full records. The saved copies are worse: see C1.
 
 ## Unresolved questions
@@ -111,7 +87,7 @@ These are the numbers when a day is worked out from its full records. The saved 
 
 ## Next
 
-1. C1 in both apps after approval, with tests, preserving every original saved value that can't be worked out again.
+1. Publish C1 after approval, then see why Wateen isn't running for hours (C3).
 2. 31 December: open 28-31 December once and score C1's and C2's locked predictions.
 3. C2 only if it passes.
 4. Recovery and deep sleep when there are far more nights, best from other people.
@@ -120,3 +96,16 @@ These are the numbers when a day is worked out from its full records. The saved 
 
 - **28 Dec 2026.** REA installed and checked. Baseline frozen. 29/30 found. Six gaps traced: two confirmed causes for steps and strain; three corrections rejected
   by their tests (missing-hour filling, step-ended naps, signal-based REM); none adopted in the app.
+
+### Every change and experiment
+
+| Date | Change | Old -> new version | Development data | Independent check | Regressions | Decision |
+|---|---|---|---|---|---|---|
+| 28 Dec | C1 finished days follow late data | saved while the day ran -> again when its records change (`SavedDays`) | nothing fitted; backup to 27 Dec | steps equal the band's counter within 0.5 % on the four days that fell; 28-31 Dec to come | recovery, strain, calories unchanged on 26 days | **Accepted** for the branch |
+| 28 Dec | C1b zone minutes, iPhone | kept once -> again when records change | nothing fitted | none | Wateen Age and VO2 max move a little | **Accepted** for the branch |
+| 28 Dec | Filling missing hours with typical strain | none | made-up gaps 1.95 -> 0.63 | 7 real days 1.04 -> 1.36 | - | **Rejected** |
+| 28 Dec | Ten steps in a minute end a nap | none | 25 Dec nap 30 -> 2 min late | another nap 33 min short | - | **Rejected** |
+| 28 Dec | Deep sleep from six signals | line on minutes asleep | 16.6 -> 13.8 left-one-out | later sleeps 18.3 -> 17.9 | - | **Rejected** for now |
+| 28 Dec | REM from six signals | line on minutes asleep | 7.9 -> 9.9 | later sleeps 8.5 -> 12.6 | - | **Rejected** |
+| 28 Dec | C2 average heart rate = plain mean x 29/30 | harmonic mean | days 1.02 -> 0.19, activities 3.36 -> 0.69 | waits for 28-31 Dec | calories to check | Open |
+| 28 Dec | C4 a long nap doesn't start a day | every sleep starts one | one case | none | removes a saved day | Open, needs approval |
