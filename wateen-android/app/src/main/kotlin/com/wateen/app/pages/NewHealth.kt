@@ -85,7 +85,7 @@ private fun NewAge(h: Healthspan?) = Column(horizontalAlignment = Alignment.Cent
     val go = LocalGo.current; val open = LocalChoices.current.ageRevealed; val r = h?.age
     Box(Modifier.fillMaxWidth(), Alignment.Center) {
         AgeOrb(236.dp, if (r == null) OrbLook.locked else if (open) OrbLook.of(r.gap) else OrbLook.hidden, if (open) r?.pace ?: 1.0 else 1.0, touchable = true) {
-            if (r == null) Glyph(Icon.LOCK, 30.dp, always(0xFFFFFF, 0.85f)) else if (open) AgeWords(r, 40.0, bright = true)
+            if (r == null) Glyph(Icon.LOCK, 30.dp, always(0xFFFFFF, 0.85f)) else if (open) AgeWords(r, 40.0)
         }
     }
     val fill = Palette.card.now; val edge = Palette.text.now
@@ -94,9 +94,9 @@ private fun NewAge(h: Healthspan?) = Column(horizontalAlignment = Alignment.Cent
         val round = CornerRadius(14.dp.toPx()); val line = 1.dp.toPx()
         val body = Brush.verticalGradient(listOf(fill.copy(alpha = 0f), fill)); val rim = Brush.verticalGradient(0.3f to edge.copy(alpha = 0f), 1f to edge.copy(alpha = 0.14f))
         onDrawBehind { drawRoundRect(body, cornerRadius = round); drawRoundRect(rim, Offset(line / 2, line / 2), Size(size.width - line, size.height - line), round, style = Stroke(line)) }
-    }.padding(start = 16.dp, end = 16.dp, top = 18.dp, bottom = 16.dp).semantics(mergeDescendants = true) {}, Arrangement.spacedBy(14.dp)) {
+    }.padding(start = 14.dp, end = 14.dp, top = 18.dp, bottom = 14.dp).semantics(mergeDescendants = true) {}, Arrangement.spacedBy(14.dp)) {
         @Composable fun button(words: String, fill: Color, ink: Tone) = Box(Modifier.fillMaxWidth().heightIn(min = 48.dp).background(fill, RoundedCornerShape(8.dp)), Alignment.Center) { Caps(tr(words), 13.0, ink) }
-        if (r != null && open) { PaceGauge(r.pace, r.days, h.weeks.getOrNull(1)?.age?.pace, note = false); button("Go to Wateen Age", Palette.text.now.copy(alpha = 0.1f), Palette.text) }
+        if (r != null && open) { PaceGauge(r.pace, r.days, h.weeks.getOrNull(1)?.age?.pace); button("Go to Wateen Age", Palette.text.now.copy(alpha = 0.1f), Palette.text) }
         else if (r != null) { W(tr("Ready to view your Wateen Age?"), 20.0, FontWeight.SemiBold); W(tr("See how your habits are shaping your long-term health."), 15.0, color = Palette.body); button("Reveal Wateen Age", hex(0x19EC8A), always(0x000000)) }
         else {
             val days = h?.averages?.days ?: 0

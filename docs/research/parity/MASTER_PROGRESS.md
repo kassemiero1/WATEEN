@@ -15,7 +15,7 @@ Evidence classes: CONFIRMED, STRONGLY INFERRED, EXPERIMENTALLY SUPPORTED, HYPOTH
 | 2 WHOOP data inventory | Done; experiments listed below |
 | 3-4 Findings and formulas | Under way: `DISCREPANCY_REPORT.md` |
 | 5 Validation | Scorecard built; untouched days 28-31 December waiting |
-| 6 Implementation | C1 and C5 (sleep) built on the branch, publishing waits for approval. C2 waits for the untouched days |
+| 6 Implementation | C1 and C5 (sleep) approved for the build after 456. C2 waits for the untouched days |
 | 7-9 Tuning, other wearers, final audit | Not started. Need other people's data |
 
 ## Phase 0: REA and environment
@@ -89,7 +89,7 @@ These are the numbers when a day is worked out from its full records. The saved 
 
 ## Next
 
-1. Publish C1 after approval, then the 32 gaps where Wateen was running (C3).
+1. The 32 gaps where Wateen was running (C3).
 2. 31 December: open 28-31 December once and score the locked predictions: C1, C2, C5 (start within 3 minutes on 90 % of sleeps, asleep within 15 on 85 %, average
    deep miss under 14), resting rate from the lowest 90 %, sleep score one point lower.
 3. C2 only if it passes.

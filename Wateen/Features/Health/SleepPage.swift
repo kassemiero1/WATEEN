@@ -472,22 +472,16 @@ private struct SleepGuideButton: ViewModifier {
         .accessibilityLabel(tr("About sleep"))
     }
 
-    private var buttons: some View {
-        HStack(spacing: 0) {
-            if share { SleepShareButton(insights: .shared) }
-            link
-        }
-    }
-
     func body(content: Content) -> some View {
         if #available(iOS 26, *) {
             content.toolbar {
-                // One item: two of them leave the title no room in the middle.
-                ToolbarItem(placement: .topBarTrailing) { buttons }.sharedBackgroundVisibility(.hidden)
+                if share { ToolbarItem(placement: .topBarTrailing) { SleepShareButton(insights: .shared) }.sharedBackgroundVisibility(.hidden) }
+                ToolbarItem(placement: .topBarTrailing) { link }.sharedBackgroundVisibility(.hidden)
             }
         } else {
             content.toolbar {
-                ToolbarItem(placement: .topBarTrailing) { buttons }
+                if share { ToolbarItem(placement: .topBarTrailing) { SleepShareButton(insights: .shared) } }
+                ToolbarItem(placement: .topBarTrailing) { link }
             }
         }
     }
