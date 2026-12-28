@@ -480,6 +480,9 @@ HRV, resting heart rate, breathing, skin temperature and data quality are still 
 none of them changes. No movement data, or never 5 still minutes: nothing changes. Saved nights stay as they are; a cut-off night is still
 joined only when the first-found ends say so (`rejoined`).
 
+The band's "up" flag doesn't stop the sleep growing to its last still 5 minutes: stopping there made the wake time worse on 33 sleeps
+(3.7 against 2.2 min; 5.3 before this change). The cost: lying still awake after the flag can count as sleep, 11 minutes at worst so far.
+
 In the app's own code on 21 nights, average miss from WHOOP: time asleep 12.2 to 5.0 min, start 7.3 to 0.4, wake 4.4 to 1.9, awake
 8.6 to 4.4, light 16.5 to 10.6, deep 17.1 to 8.1, REM 7.9 to 8.4, efficiency 2.1 to 1.1 points, sleep need 21 to 17 min, sleep score 2.4 to
 2.3, nap minutes 6.8 to 3.4. **Recovery went from 4.2 to 4.9 points.** These nights shaped the rules: `docs/research/parity` has the
