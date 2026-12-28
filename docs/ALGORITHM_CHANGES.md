@@ -474,7 +474,7 @@ Four days fell by 34 to 742 steps that belonged to the day before; they equal th
 | Deep, minutes | 47 + 0.235 x minutes asleep | 31.5 + 0.673 x steady minutes (awake left out, heart rate SD under 1.25 bpm over 7.5 min) |
 | REM, minutes | -28 + 0.319 x minutes asleep | The same line |
 | Where stages go | Signals | The same |
-| Time to fall asleep | 5 min or more | 0: the night starts asleep, as in WHOOP's export |
+| Time to fall asleep | 5 min or more | 0: the night starts asleep, as in WHOOP's export. The "caffeine after 2 PM" pattern leaves such nights out, so it gets no new nights |
 
 HRV, resting heart rate, breathing, skin temperature and data quality are still read over the night and stages found first, so
 none of them changes. No movement data, or never 5 still minutes: nothing changes. Saved nights stay as they are; a cut-off night is still

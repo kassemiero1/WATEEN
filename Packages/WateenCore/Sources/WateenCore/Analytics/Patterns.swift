@@ -109,7 +109,9 @@ public enum PatternEngine {
         if let r = evaluate(id: "late-meal-deep", title: "Late meal", outcome: "deep sleep", unit: "min", higherIsBetter: true, points: latePoints) { out.append(r) }
 
         // Caffeine after 14:00 -> minutes to fall asleep (measured nights only).
+        // A night found from stillness starts asleep and has no such time (0): it stays out.
         let cafPoints: [PatternPoint] = measured.compactMap { n in
+            guard n.latencyMinutes > 0 else { return nil }
             let day = calendar.startOfDay(for: n.inBed.addingTimeInterval(-6 * 3600))
             let afternoon = calendar.date(bySettingHour: 14, minute: 0, second: 0, of: day)!
             let any = events.contains { $0.kind == .caffeine && calendar.isDate($0.time, inSameDayAs: day) }

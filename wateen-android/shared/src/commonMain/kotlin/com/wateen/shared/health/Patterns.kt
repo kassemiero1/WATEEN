@@ -126,7 +126,8 @@ object PatternEngine {
         }
         evaluate("late-meal-deep", "Late meal", "deep sleep", "min", true, latePoints)?.let { out += it }
 
-        val cafPoints = measured.mapNotNull { n ->
+        // A night found from stillness starts asleep and has no such time (0): it stays out.
+        val cafPoints = measured.filter { it.latencyMinutes > 0 }.mapNotNull { n ->
             val day = calendar.startOfDay(n.inBed - 6 * 3600.0)
             val afternoon = calendar.at(day, 0, 14, 0)
             val any = events.any { it.kind == Event.Kind.CAFFEINE && calendar.sameDay(it.time, day) }
