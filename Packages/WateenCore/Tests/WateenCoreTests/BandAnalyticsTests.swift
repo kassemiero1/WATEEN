@@ -299,13 +299,17 @@ final class AnalyticsTests: XCTestCase {
         add(90, bpm: 62, motion: .sleep, movement: 0.007)
         add(25, bpm: 66, motion: .up, movement: 0.007)         // awake in bed: flag only
         add(60, bpm: 100, motion: .wake, movement: 0.2)
-        let night = try XCTUnwrap(SleepAnalyzer.analyze(e))
         let eveningStart = start.addingTimeInterval(Double(60 + 216 + 600) * 60)
-        XCTAssertEqual(night.inBed.timeIntervalSince(eveningStart), 0, accuracy: 60)
-        // Ends with the last real sleep, not after the flagged minutes in bed.
-        XCTAssertEqual(night.outOfBed.timeIntervalSince(eveningStart) / 60, 350, accuracy: 1)
-        // The flagged hour counts as sleep.
-        XCTAssertGreaterThan(night.asleepMinutes, 300)
+        // The sleep as first found ends with the last real sleep, not after the flagged minutes in bed.
+        // What the app shows ends with the last stillness, as WHOOP's does, whatever the flag says (28 Dec
+        // 2026: on 33 sleeps, stopping at the flag took the wake time from 2.2 to 3.7 min off WHOOP's).
+        for (edges, end) in [(false, 350.0), (true, 375.0)] {
+            let night = try XCTUnwrap(SleepAnalyzer.analyze(e, edges: edges))
+            XCTAssertEqual(night.inBed.timeIntervalSince(eveningStart), 0, accuracy: 60)
+            XCTAssertEqual(night.outOfBed.timeIntervalSince(eveningStart) / 60, end, accuracy: 1)
+            // The flagged hour counts as sleep.
+            XCTAssertGreaterThan(night.asleepMinutes, 300)
+        }
     }
 
     func testNoSleepWhenAwake() {

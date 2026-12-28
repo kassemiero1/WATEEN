@@ -28,6 +28,10 @@ on:
         description: "Audit runs, language-digits, comma-separated: arabic-western, arabic-arabic, english-western"
         required: false
         default: "arabic-western"
+      swipe_apps:
+        description: 'With "swipes" in jobs: the app versions to compare, as JSON short commits ["d19ab44","000164a"]'
+        required: false
+        default: ""
       audit_shards:
         description: "Split each audit over this many Macs (1-5)"
         required: false
@@ -215,6 +219,43 @@ jobs:
             -only-testing:WateenUITests/ResponsivenessTests \
             CODE_SIGN_IDENTITY=- CODE_SIGN_STYLE=Manual DEVELOPMENT_TEAM= \
             2>&1 | tee test.log | grep -E "error:|Test Case|took|didn't|XCTAssert|TREE:" 
+
+  # The same swipes on two versions of the app, to tell a change's effect from a slow Mac's.
+  swipe-compare:
+    name: Swipes (${{ matrix.app }} ${{ matrix.mac }})
+    if: github.event_name == 'workflow_dispatch' && contains(github.event.inputs.jobs, 'swipes') && github.event.inputs.swipe_apps != ''
+    runs-on: macos-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        app: ${{ fromJSON(github.event.inputs.swipe_apps || '[""]') }}
+        mac: [1, 2]
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - name: The app as it was in that version, with today's tests
+        env:
+          APP: ${{ matrix.app }}
+        run: |
+          case "$APP" in (*[!0-9a-f]*|"") echo "not a commit"; exit 1;; esac
+          rm -rf Wateen Packages
+          git checkout "$APP" -- Wateen Packages
+          brew install xcodegen
+          xcodegen generate
+      - name: Swipe over Home's stress card
+        run: |
+          SIM=$(xcrun simctl list devices available | grep -Eo "iPhone [0-9]+ Pro \(" | head -1 | sed 's/ ($//')
+          set -o pipefail
+          xcodebuild test \
+            -project Wateen.xcodeproj -scheme Wateen \
+            -destination "platform=iOS Simulator,name=$SIM" \
+            -derivedDataPath build \
+            -skipPackagePluginValidation \
+            -only-testing:WateenUITests/SwipeTrial \
+            CODE_SIGN_IDENTITY=- CODE_SIGN_STYLE=Manual DEVELOPMENT_TEAM= \
+            2>&1 | tee test.log | grep -E "error:|Test Case|SWIPE"
 
   profile:
     name: Profile (main thread while scrolling and switching tabs)

@@ -87,6 +87,23 @@ class StrainAndNeedTest {
         assertEquals(31.5, SleepAnalyzer.deepMinutes(0.0)); assertEquals(98.8, SleepAnalyzer.deepMinutes(100.0), 1e-9)
     }
 
+    /** testStillUpFlagKeepsASleepWhole in Swift: an hour flagged "up" in a still, slow sleep keeps it whole; still
+     *  minutes with only the flag after it end the sleep shown, as on WHOOP, but not the one first found. */
+    @Test fun theUpFlagKeepsASleepWhole() {
+        val e = mutableListOf<Epoch>()
+        fun add(minutes: Int, bpm: Double, motion: MotionState, movement: Double) =
+            repeat(minutes * 2) { e += Epoch(start + e.size * 30.0, bpm, movement = movement, motion = motion) }
+        add(60, 95.0, MotionState.WAKE, 0.2); add(216, 64.0, MotionState.SLEEP, 0.007); add(600, 100.0, MotionState.WAKE, 0.2)
+        add(200, 63.0, MotionState.SLEEP, 0.007); add(60, 62.0, MotionState.UP, 0.007); add(90, 62.0, MotionState.SLEEP, 0.007)
+        add(25, 66.0, MotionState.UP, 0.007); add(60, 100.0, MotionState.WAKE, 0.2)
+        val evening = start + (60 + 216 + 600) * 60.0
+        for ((edges, end) in listOf(false to 350.0, true to 375.0)) {
+            val n = SleepAnalyzer.analyze(e, edges = edges)!!
+            assertEquals(0.0, n.inBed.since(evening), 60.0); assertEquals(end, n.outOfBed.since(evening) / 60, 1.0)
+            assertTrue(n.asleepMinutes > 300)
+        }
+    }
+
     private fun sleep(day: Int, hour: Int, hours: Double) = (start + day * 86400.0 + hour * 3600.0).let {
         SleepNight(it, it + hours * 3600, emptyList(), hours * 60, 1.0, 0.0, 0, emptyMap(), null, null, null) }
 
