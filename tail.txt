@@ -1,0 +1,60 @@
+    t =  3661.12s Find the Target Application 'com.wateen.app'
+    t =  3661.16s Find the Target Application 'com.wateen.app'
+    t =  3661.20s Find the Window (First Match)
+    t =  3661.21s Find the Target Application 'com.wateen.app'
+    t =  3661.25s Swipe up Target Application 'com.wateen.app'
+    t =  3661.25s     Wait for com.wateen.app to idle
+    t =  3661.26s     Find the Target Application 'com.wateen.app'
+    t =  3661.28s     Check for interrupting elements affecting "Wateen" Application
+    t =  3661.31s     Synthesize event
+    t =  3661.72s     Wait for com.wateen.app to idle
+    t =  3663.11s Find the Target Application 'com.wateen.app'
+    t =  3663.14s Terminate com.wateen.app:58814
+    t =  3664.23s Open com.wateen.app
+    t =  3664.23s     Launch com.wateen.app
+2026-12-28 19:01:51.999 xcodebuild[1418:7629] [MT] IDELaunchParametersSnapshot: The operation couldn’t be completed. (DebuggerLLDB.DebuggerVersionStore.StoreError error 0.)
+2026-12-28 19:01:51.999 xcodebuild[1418:7629] [MT] IDELaunchParametersSnapshot: no debugger version
+    t =  3665.03s         Setting up automation session
+    t =  3666.20s         Wait for com.wateen.app to idle
+    t =  3668.16s Get number of matches for: Descendants matching type ActivityIndicator
+    t =  3669.26s Find the Target Application 'com.wateen.app'
+    t =  3669.46s Terminate com.wateen.app:59514
+    t =  3670.52s Open com.wateen.app
+    t =  3670.52s     Launch com.wateen.app
+2026-12-28 19:01:58.305 xcodebuild[1418:7629] [MT] IDELaunchParametersSnapshot: The operation couldn’t be completed. (DebuggerLLDB.DebuggerVersionStore.StoreError error 0.)
+2026-12-28 19:01:58.305 xcodebuild[1418:7629] [MT] IDELaunchParametersSnapshot: no debugger version
+    t =  3671.43s         Setting up automation session
+    t =  3672.92s         Wait for com.wateen.app to idle
+    t =  3674.91s Get number of matches for: Descendants matching type ActivityIndicator
+    t =  3676.11s Find the Target Application 'com.wateen.app'
+    t =  3676.37s Requesting snapshot of accessibility hierarchy for app with pid 59530
+    t =  3676.62s Requesting snapshot of accessibility hierarchy for app with pid 59530
+    t =  3676.70s Find the Target Application 'com.wateen.app'
+    t =  3676.79s Find the Window (First Match)
+    t =  3676.82s Find the Target Application 'com.wateen.app'
+    t =  3676.90s Swipe up Target Application 'com.wateen.app'
+    t =  3676.90s     Wait for com.wateen.app to idle
+    t =  3676.90s     Find the Target Application 'com.wateen.app'
+    t =  3676.96s     Check for interrupting elements affecting "Wateen" Application
+    t =  3677.01s     Synthesize event
+    t =  3677.40s     Wait for com.wateen.app to idle
+    t =  3680.34s Find the Target Application 'com.wateen.app'
+    t =  3680.41s Terminate com.wateen.app:59530
+    t =  3681.86s Tear Down
+Test Case '-[WateenUITests.ButtonCrawlTests testTapEveryControl]' passed (3686.754 seconds).
+Test Suite 'ButtonCrawlTests' passed at 2026-12-28 19:02:14.533.
+	 Executed 1 test, with 0 failures (0 unexpected) in 3686.754 (3686.763) seconds
+Test Suite 'WateenUITests.xctest' passed at 2026-12-28 19:02:14.535.
+	 Executed 1 test, with 0 failures (0 unexpected) in 3686.754 (3686.765) seconds
+Test Suite 'Selected tests' passed at 2026-12-28 19:02:14.535.
+	 Executed 1 test, with 0 failures (0 unexpected) in 3686.754 (3686.767) seconds
+2026-12-28 19:02:17.397 xcodebuild[1418:7629] [MT] IDETestOperationsObserverDebug: 3868.778 elapsed -- Testing started completed.
+2026-12-28 19:02:17.397 xcodebuild[1418:7629] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-12-28 19:02:17.397 xcodebuild[1418:7629] [MT] IDETestOperationsObserverDebug: 3868.778 sec, +3868.778 sec -- end
+
+Test session results, code coverage, and logs:
+	/Users/runner/work/WATEEN/WATEEN/build/Logs/Test/Test-Wateen-2026.12.28_17-55-25-+0000.xcresult
+
+** TEST SUCCEEDED **
+
+Testing started
