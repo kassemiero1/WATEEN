@@ -461,3 +461,26 @@ the strain part of the sleep need read the saved numbers.
 On a backup of 27 days, after Build 456's own re-score: steps 8,007 to 9,500 on the 14 well-recorded days (6,773 to 8,081 on all);
 strain, calories and recovery unchanged there. Days saved after that re-score would lose strain too: 1.5 on average.
 Four days fell by 34 to 742 steps that belonged to the day before; they equal the band's own counter within 0.5 %.
+
+## 28 Dec 2026: sleep from stillness (on the branch, not published)
+
+`SleepAnalyzer.stillSleep`, both apps. The sleep is found exactly as before; then, for a band night with movement data:
+
+| Part | Before | Now |
+|---|---|---|
+| Start | 5 min before the first 10 unbroken minutes asleep | The end of the last movement before 5 minutes without any (under 0.012 g), whatever the heart rate. Looked for up to an hour back while each 5 minutes is at least 40 % still |
+| End | The last real wake-up | The end of the last such 5 minutes, up to an hour on |
+| Awake | Movement, or heart rate 10 over the middle one | Movement over 0.03 g **and** heart rate more than 2 over the middle one |
+| Deep, minutes | 47 + 0.235 x minutes asleep | 31.5 + 0.673 x steady minutes (awake left out, heart rate SD under 1.25 bpm over 7.5 min) |
+| REM, minutes | -28 + 0.319 x minutes asleep | The same line |
+| Where stages go | Signals | The same |
+| Time to fall asleep | 5 min or more | 0: the night starts asleep, as in WHOOP's export |
+
+HRV, resting heart rate, breathing, skin temperature and data quality are still read over the night and stages found first, so
+none of them changes. No movement data, or never 5 still minutes: nothing changes. Saved nights stay as they are; a cut-off night is still
+joined only when the first-found ends say so (`rejoined`).
+
+In the app's own code on 21 nights, average miss from WHOOP: time asleep 12.2 to 5.0 min, start 7.3 to 0.4, wake 4.4 to 1.9, awake
+8.6 to 4.4, light 16.5 to 10.6, deep 17.1 to 8.1, REM 7.9 to 8.4, efficiency 2.1 to 1.1 points, sleep need 21 to 17 min, sleep score 2.4 to
+2.3, nap minutes 6.8 to 3.4. **Recovery went from 4.2 to 4.9 points.** These nights shaped the rules: `docs/research/parity` has the
+held-out figures, and why recovery moved.

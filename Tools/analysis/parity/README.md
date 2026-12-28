@@ -10,4 +10,9 @@ Scripts behind `docs/research/parity/`. They read personal data, so keep that ou
 
 4. `FinishTrial.kt` then `finish.py`: saved days before and after `SavedDays` brings them up to date.
 
+5. Sleep (C5). From an empty folder outside the repo with `DATA` set (`trial/raw.npy` and `trial/beats.csv` from step 3 and `HeartTrial.kt`): `sleep/data.py`, then `sleep/app.py`
+   (a Python copy of the sleep rules, checked against the app's own answers), then `edge2.py` (start and end), `awake4.py`, `full.py` (minutes and stages together),
+   `vit3.py` (HRV, resting rate), `ecg.py` (SleepECG, needs `pip install sleepecg`). `recovery.py` and `sleep_score.py` read `det_old.csv` and `det_new.csv`, the details from
+   `scorecard.py` for `RealTrial.kt` run with `SLEEP=again` on each version.
+
 `scorecard.py`'s output with single nights is personal: keep it outside the repo.

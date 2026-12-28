@@ -30,6 +30,10 @@ class RealTrial {
             override fun save(day: DaySummary, cal: Cal): Boolean { d = Upsert.day(d, day, cal); return true }
             override fun save(zones: ZoneDay, cal: Cal) = true
         }
+        // SLEEP=again: every band night measured again from its records with this version's rules.
+        if (System.getenv("SLEEP") == "again") store.n = store.n.map { n -> if (n.isImported) n else
+            SleepAnalyzer.analyze(Epoch.build(store.records(n.inBed - 5 * 3600.0, n.outOfBed + 5400.0)))?.takeIf { it.inBed < n.outOfBed && n.inBed < it.outOfBed } ?:
+            SleepAnalyzer.analyze(Epoch.build(store.records(n.inBed - 3600.0, n.outOfBed + 3600.0)), minHours = 1.0)?.takeIf { it.inBed < n.outOfBed && n.inBed < it.outOfBed } ?: n }
         val now = recs.last().time; val naps = NapFinder(store); val before = store.n
         var p = Person(System.getenv("AGE").toInt(), System.getenv("FEMALE") == "1", System.getenv("KG").toDouble(), System.getenv("CM").toDouble(), System.getenv("NEED").toDouble(), highestSeen = System.getenv("SEEN")?.toDoubleOrNull(), whoopWorkouts = exp.workouts)
         val t0 = System.nanoTime(); val t = WhoopTuner.fit(Tuned(), 1.0, store, p, now, cal)!!

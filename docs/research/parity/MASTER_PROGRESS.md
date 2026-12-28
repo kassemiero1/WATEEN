@@ -15,7 +15,7 @@ Evidence classes: CONFIRMED, STRONGLY INFERRED, EXPERIMENTALLY SUPPORTED, HYPOTH
 | 2 WHOOP data inventory | Done; experiments listed below |
 | 3-4 Findings and formulas | Under way: `DISCREPANCY_REPORT.md` |
 | 5 Validation | Scorecard built; untouched days 28-31 December waiting |
-| 6 Implementation | C1 built and tested on the branch, publishing waits for approval. C2 waits for the untouched days |
+| 6 Implementation | C1 and C5 (sleep) built on the branch, publishing waits for approval. C2 waits for the untouched days |
 | 7-9 Tuning, other wearers, final audit | Not started. Need other people's data |
 
 ## Phase 0: REA and environment
@@ -47,8 +47,8 @@ records (`nights.json`, `days.json`) -> screens. A WHOOP import tunes a few cons
 | Resting heart rate | Median while asleep | No |
 | Breathing | Rhythm in the beat gaps, plus an offset fitted within +-1.5 | Offset |
 | Skin temperature | Middle value of the night | No |
-| Sleep period | Longest still run with a low heart rate, breaks up to 20 min, at least 3 h; starts 5 min before the first 10 unbroken minutes | Limits checked on one wearer |
-| Stages | Amounts from a line on minutes asleep, places from signals | **Yes, heavily** |
+| Sleep period (C5 on the branch changes its ends) | Longest still run with a low heart rate, breaks up to 20 min, at least 3 h; starts 5 min before the first 10 unbroken minutes | Limits checked on one wearer |
+| Stages (C5 changes deep) | Amounts from a line on minutes asleep, places from signals | **Yes, heavily** |
 | Sleep need | Base + 12.4 (strain/10)^2.68 min + 9/14 of the shortfall (half under 57 % slept, at most 127) - nap minutes | Base |
 | Consistency | Minute-by-minute agreement with the 4 days before, weights x0.7 a day, cubed | Shape |
 | Sleep score | S-curve of share slept, plus 0.19 consistency, 0.37 efficiency, -33.8 | Shape |
@@ -90,9 +90,10 @@ These are the numbers when a day is worked out from its full records. The saved 
 ## Next
 
 1. Publish C1 after approval, then the 32 gaps where Wateen was running (C3).
-2. 31 December: open 28-31 December once and score C1's and C2's locked predictions.
+2. 31 December: open 28-31 December once and score the locked predictions: C1, C2, C5 (start within 3 minutes on 90 % of sleeps, asleep within 15 on 85 %, average
+   deep miss under 14), resting rate from the lowest 90 %, sleep score one point lower.
 3. C2 only if it passes.
-4. Recovery and deep sleep when there are far more nights, best from other people.
+4. Recovery and REM when there are far more nights, best from other people.
 
 ## Research log
 
@@ -112,3 +113,12 @@ These are the numbers when a day is worked out from its full records. The saved 
 | 28 Dec | Background refresh task against missing hours | none | cause traced first | - | - | **Not built**: the long gaps follow the app being closed, where iOS runs nothing |
 | 28 Dec | C2 average heart rate = plain mean x 29/30 | harmonic mean | days 1.02 -> 0.19, activities 3.36 -> 0.69 | waits for 28-31 Dec | calories to check | Open |
 | 28 Dec | C4 a long nap doesn't start a day | every sleep starts one | one case | none | removes a saved day | Open, needs approval |
+| 28 Dec | **C5** sleep start and end from stillness | low heart rate -> edges of 5 still minutes (`stillSleep`) | asleep 12.3 -> 4.3 min on 33 sleeps | settings chosen without the sleep 6.4; earlier only 13.9 -> 7.1; 28-31 Dec to come | HRV, resting rate, breathing, temperature the same; recovery 4.2 -> 4.9, see the report | **Accepted** for the branch |
+| 28 Dec | **C5** awake = movement and raised heart rate | either one -> both | awake 6.3 -> 3.9 min | in the figure above | - | **Accepted** for the branch |
+| 28 Dec | **C5** deep minutes from the steady heart rate | line on minutes asleep -> line on steady minutes | 18.0 -> 9.0 left-one-out | later sleeps 20.1 -> 11.3 | light better, REM 0.5 min worse | **Accepted** for the branch; replaces the six-signal attempt |
+| 28 Dec | Awake goes on while the heart rate stays up | none | no gain | - | - | **Rejected** |
+| 28 Dec | REM from time of night, unsteady heart rate, or a published lab model (SleepECG, BSD licence) | line on minutes asleep | 8.0-8.2 at best against 8.0 | - | - | **Rejected** |
+| 28 Dec | HRV from steady stretches, or scaled | all light and deep stretches | 1.19 -> 0.94 left-one-out | earlier only 1.23 -> 1.23 | protected | **Rejected** |
+| 28 Dec | Resting rate = mean of the lowest 90 % asleep | middle value | 0.57 -> 0.33 | choice made without the night: gain 0.19 (-0.01 to 0.39) | protected | **Locked**, judged once on 28-31 Dec |
+| 28 Dec | Recovery refitted: 21 meanings of "usual", with and without resting rate, breathing and a low-sleep term | today's formula | 5.2 against 5.5 left-one-out (choice inside: 6.2) | earlier mornings only 6.7 against 6.1 | - | **Rejected**: too few mornings |
+| 28 Dec | Sleep score one point lower | -33.8 -> -34.9 | reads 1.1 high on WHOOP's own inputs; 1.49 -> 1.33 left-one-out | earlier only 1.65 -> 1.35; recovery doesn't move | - | **Locked**, judged once on 28-31 Dec |

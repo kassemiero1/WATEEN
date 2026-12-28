@@ -52,7 +52,8 @@ object SleepAnalyzer {
     const val BREATHING_LEVEL = 0.5
     private const val EPOCHS_PER_MINUTE = 2.0
 
-    fun analyze(epochs: List<Epoch>, minHours: Double = 3.0): SleepNight? {
+    /** [edges]: the sleep's ends, awake minutes and deep sleep from stillness (see [stillSleep]). */
+    fun analyze(epochs: List<Epoch>, minHours: Double = 3.0, edges: Boolean = true): SleepNight? {
         val e = epochs.sortedBy { it.start.t }
         if (e.size < (minHours * 120).toInt()) return null
         val hrs = e.mapNotNull { it.bpm }
@@ -176,7 +177,7 @@ object SleepAnalyzer {
         val rrShare = if (sleepEpochs.isEmpty() || night.none { it.rr.isNotEmpty() }) null
         else sleepEpochs.count { night[it].rr.size >= 10 }.toDouble() / sleepEpochs.size
 
-        return SleepNight(
+        val found = SleepNight(
             inBed = inBed, outOfBed = outOfBed, stages = shown, asleepMinutes = asleep / EPOCHS_PER_MINUTE,
             efficiency = asleep.toDouble() / stages.size, latencyMinutes = onset / EPOCHS_PER_MINUTE, wakeups = wakeups,
             minutes = SleepStage.entries.associateWith { s -> shown.count { it == s } / EPOCHS_PER_MINUTE },
@@ -185,7 +186,70 @@ object SleepAnalyzer {
             coverage = minOf(1.0, night.count { Wear.onWrist(it) } / expected), hrvCoverage = rrShare,
             respiratoryRate = respiratoryRate(night, stages),
         )
+        return if (edges && !liveOnly) stillSleep(found, e) ?: found else found
     }
+
+    // WHOOP's sleep, measured on 33 sleeps (see docs/ALGORITHM_CHANGES.md, 28 Dec 2026).
+    /** Movement under this is a wrist that doesn't move at all (the band at rest reads 0.007). */
+    const val STILL_LEVEL = 0.012
+    /** A sleep opens and closes with this many half-minutes without any movement. */
+    const val STILL_RUN = 10
+    const val STILL_SHARE = 0.4
+    /** How far the ends can move from the sleep first found, half-minutes. */
+    const val EDGE_REACH = 120
+    /** Awake: this much movement with the heart rate this far over the sleep's middle one. */
+    const val AWAKE_MOVEMENT = 0.03
+    const val AWAKE_RISE = 2.0
+    /** Deep sleep has a steady heart rate: its SD over 7.5 minutes. */
+    const val STEADY_SD = 1.25
+    const val STEADY_SIDE = 7
+
+    /**
+     * The same sleep with WHOOP's ends, awake minutes and deep sleep. It starts where the wrist stops moving for
+     * 5 minutes and ends where the last such stretch does, however high the heart rate still is. HRV, resting heart
+     * rate, breathing, skin temperature and data quality stay as first measured. null when nothing is that still.
+     */
+    private fun stillSleep(n: SleepNight, e: List<Epoch>): SleepNight? {
+        val still = BooleanArray(e.size) { (e[it].movement ?: 1.0) < STILL_LEVEL }
+        fun apart(i: Int) = e[i].start.since(e[i - 1].start) > 60
+        fun share(from: Int, to: Int): Double = (from until to).count { still[it] }.toDouble() / (to - from)
+        val from = e.indexOfFirst { it.start >= n.fellAsleep }
+        if (from < 0) return null
+        val to = e.indexOfFirst { it.start >= n.outOfBed }.let { if (it < 0) e.size else it }
+        var lo = from
+        while (lo > 0 && from - lo < EDGE_REACH && !apart(lo) && share(lo - 1, minOf(e.size, lo - 1 + STILL_RUN)) >= STILL_SHARE) lo -= 1
+        var hi = to
+        while (hi < e.size && hi - to < EDGE_REACH && !apart(hi) && share(maxOf(0, hi - STILL_RUN + 1), hi + 1) >= STILL_SHARE) hi += 1
+        var first = -1
+        var end = -1
+        var i = 0
+        while (i < hi) {
+            if (!still[i]) { i += 1; continue }
+            var j = i + 1
+            while (j < e.size && still[j] && !apart(j)) j += 1
+            if (j > lo && j - i >= STILL_RUN) { if (first < 0) first = i; end = j }
+            i = j
+        }
+        if (first < 0) return null
+        val night = e.subList(first, end)
+        val usual = Stats.percentile(night.mapNotNull { it.bpm }, 50.0) ?: return null
+        val awake = night.map { (it.movement ?: 0.0) > AWAKE_MOVEMENT && (it.bpm ?: usual) > usual + AWAKE_RISE }
+        val asleep = awake.count { !it }
+        if (asleep < 20) return null
+        val steady = night.indices.count { k ->
+            !awake[k] && (Stats.sd(night.subList(maxOf(0, k - STEADY_SIDE), minOf(night.size - 1, k + STEADY_SIDE) + 1).mapNotNull { it.bpm }) ?: STEADY_SD) < STEADY_SD
+        } / EPOCHS_PER_MINUTE
+        val shown = whoopSplit(night, awake.map { if (it) SleepStage.AWAKE else SleepStage.LIGHT }, deepMinutes(steady))
+        return n.copy(
+            inBed = night.first().start, outOfBed = night.last().start + Epoch.LENGTH, stages = shown,
+            asleepMinutes = asleep / EPOCHS_PER_MINUTE, efficiency = asleep.toDouble() / night.size, latencyMinutes = 0.0,
+            wakeups = awake.indices.count { awake[it] && (it == 0 || !awake[it - 1]) },
+            minutes = SleepStage.entries.associateWith { s -> shown.count { it == s } / EPOCHS_PER_MINUTE },
+        )
+    }
+
+    /** WHOOP's deep sleep from the minutes asleep with a steady heart rate. */
+    fun deepMinutes(steady: Double): Double = 31.5 + 0.673 * steady
 
     /** WHOOP's skin temperature: the middle value of the night. */
     fun skinTemp(night: List<Epoch>): Double? = Stats.percentile(night.mapNotNull { it.skinTemp }, 50.0)
@@ -223,7 +287,7 @@ object SleepAnalyzer {
         val from = maxOf(0, i - 480)
         if (i - from < 90) return null
         val part = e.subList(from, i)
-        val n = analyze(part, minHours = 0.5) ?: return null
+        val n = analyze(part, minHours = 0.5, edges = false) ?: return null
         if (n.asleepMinutes < 45 || e[i].start.since(n.outOfBed) > 20 * 60) return null
         val end = part.indexOfFirst { it.start >= n.outOfBed }
         if (end >= 0 && part.size - end > 40) return null
@@ -231,21 +295,25 @@ object SleepAnalyzer {
     }
 
     /** A saved night whose first sleep was cut off, whole again from its records ([epochs] from 5 hours before it). */
-    fun rejoined(n: SleepNight, epochs: List<Epoch>): SleepNight? = analyze(epochs)?.takeIf {
-        !n.isImported && it.inBed <= n.inBed - 45 * 60.0 && kotlin.math.abs(it.outOfBed.since(n.outOfBed)) <= 10 * 60 && it.asleepMinutes > n.asleepMinutes
+    fun rejoined(n: SleepNight, epochs: List<Epoch>): SleepNight? {
+        fun joins(w: SleepNight) = w.inBed <= n.inBed - 45 * 60.0 && w.asleepMinutes > n.asleepMinutes
+        // Judged on the ends first found: moving them to the stillness alone must not touch a saved night.
+        val plain = if (n.isImported) null else analyze(epochs, edges = false)
+        if (plain == null || !joins(plain) || kotlin.math.abs(plain.outOfBed.since(n.outOfBed)) > 10 * 60) return null
+        return analyze(epochs)?.takeIf(::joins)
     }
 
     private fun <T> window(x: List<T>, i: Int): List<T> = x.subList(maxOf(0, i - 5), minOf(x.size - 1, i + 5) + 1)
     private inline fun <T, R> around(x: List<T>, f: (List<T>) -> R): List<R> = x.indices.map { f(window(x, it)) }
     private fun meanLn(x: List<Double?>): Double? = Stats.mean(x.filterNotNull().filter { it > 0 }.map { ln(it) })
 
-    /** Deep and REM minutes in WHOOP's proportions for this length of sleep, placed on the band's signal. */
-    internal fun whoopSplit(night: List<Epoch>, stages: List<SleepStage>): List<SleepStage> {
+    /** Deep ([deep], or by this length of sleep) and REM minutes in WHOOP's proportions, placed on the band's signal. */
+    internal fun whoopSplit(night: List<Epoch>, stages: List<SleepStage>, deep: Double? = null): List<SleepStage> {
         val n = night.size
         val asleep = stages.indices.filter { stages[it] != SleepStage.AWAKE }
         if (asleep.size < 20) return stages.toList()
         val a = asleep.size / EPOCHS_PER_MINUTE
-        val deepN = (EPOCHS_PER_MINUTE * minOf(a, maxOf(0.0, 47 + 0.235 * a))).roundedInt()
+        val deepN = (EPOCHS_PER_MINUTE * minOf(a, maxOf(0.0, deep ?: (47 + 0.235 * a)))).roundedInt()
         val remN = (EPOCHS_PER_MINUTE * minOf(a - deepN / EPOCHS_PER_MINUTE, maxOf(0.0, -28 + 0.319 * a))).roundedInt()
         val usual = Stats.percentile(night.mapNotNull { it.bpm }, 50.0) ?: 60.0
         val windows = around(night) { w -> w.mapNotNull { it.bpm } }

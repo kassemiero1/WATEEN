@@ -17,7 +17,8 @@ to be opened once, after the proposals here are locked.
 | Strain low on "incomplete wear" | The band was worn. Wateen wasn't running when the WHOOP app took the stored history, and the band then deletes it | Confirmed for the stretches WHOOP recorded something in, strongly inferred for the rest | C3 | No formula fix; filling the hours in failed its test |
 | VO2 max 52, WHOOP 43 | The formula can't go as low as WHOOP: with no activity at all it still gives 49.7 | Confirmed (formula), WHOOP's method unknown | none | One WHOOP value can't support a change |
 | Large recovery misses | Mostly the formula, not the band: they stay when WHOOP's own inputs are used | Experimentally supported | none yet | More nights needed |
-| Sleep stages 8-17 min | Stage minutes come from a straight line on total sleep, not from the night's signals | Confirmed in code | none yet | Signals help deep sleep a little, not on later nights |
+| Sleep times, minutes awake | WHOOP starts and ends a sleep at the edges of complete stillness; Wateen waited for the heart rate too | Experimentally supported | C5 | Built on the branch, not published |
+| Deep and light sleep 17 min | Deep minutes came from a straight line on total sleep, not from the night's signals | Confirmed in code | C5 | Built on the branch, not published. REM still comes from the line |
 | False nap, nap too long | The band's own flag says "sleep" for both | Confirmed | none | The one rule that fixed it broke another nap |
 | Average heart rate | WHOOP's average is about 29/30 of the plain mean | Experimentally supported, reason unknown | C2 | Waits for 28-31 December |
 
@@ -111,17 +112,31 @@ stages, HRV and steps some weeks after the subscription ends. Wateen must not ge
 4. **Correction.** None proposed. The best earlier alternative gained 0.8 points, give or take 1.8. Telling them apart needs roughly
    125-250 mornings with both numbers.
 
-## 5. Sleep stages
+## 5. Sleep times and stages (C5)
 
-1. **Problem.** Average miss: light 16.5, deep 17.1, REM 7.9 minutes.
-2. **Evidence.** `SleepAnalyzer.whoopSplit` sets deep to 47 + 0.235 x minutes asleep and REM to -28 + 0.319 x minutes asleep.
-   Signals only decide *where* they go. Giving every night the same percentages does nearly as well for light
-   (17.7) and deep (20.7).
-3. **Cause.** The amounts were fitted to this wearer and don't react to an unusual night. They may not suit anyone else.
-4. **Tested correction.** Six signals per sleep on top of the line, 34 sleeps.
-5. **Left-one-out.** Deep 16.6 to 13.8 (gain 0.1 to 5.4 at 95 %). REM 7.9 to 9.9, worse.
-6. **Earlier sleeps to later ones.** Deep 18.3 to 17.9, REM 8.5 to 12.6. **Not adopted.** Deep is worth another try with more nights.
+1. **Problem.** Average miss on 21 nights: start 7.3 minutes, wake 4.4, time asleep 12.2, awake 8.6, light 16.5, deep 17.1, REM 7.9.
+2. **Evidence.** 33 sleeps (21 nights, 12 naps) where WHOOP's export and the band's records cover the same time.
+   - WHOOP's start is the end of the last movement before five minutes of complete stillness, on 30 of 33 within a minute, even while the heart rate is still high.
+   - Its wake time is the end of the last such stretch on most nights.
+   - Its deep minutes follow the minutes with a steady heart rate (correlation 0.96). Shuffling the signal removes the gain. Total sleep adds nothing after that.
+3. **Cause.** Wateen waited for a low heart rate to start, counted a raised heart rate without movement as awake, and set deep minutes from total sleep.
+4. **Correction.** `SleepAnalyzer.stillSleep`, see `docs/ALGORITHM_CHANGES.md`. HRV, resting rate, breathing and skin temperature keep the stretch they were checked on.
+5. **Development and held-out results.** Every night here helped the idea along, so held out means the settings for a sleep were chosen without it.
 
+| 33 sleeps, average miss in minutes | Before | Settings chosen without the sleep | Settings from earlier sleeps only |
+|---|---|---|---|
+| Start | 8.8 | 0.8 (gain 5.2 to 11.1) | 9.0 to 0.4 |
+| Wake | 5.2 | 2.7 (gain 0.0 to 5.5) | 5.5 to 3.4 |
+| Asleep | 12.3 | 6.4 (gain 2.2 to 10.0) | 13.9 to 7.1 |
+| Deep | 18.0 | 9.0 (line only) | 20.1 to 11.3 (line only) |
+
+6. **Untouched nights.** 28-31 December, to be opened once. Locked: start within 3 minutes on 90 % of sleeps, asleep within 15 on 85 %, average deep miss under 14.
+
+**What it costs.** Recovery's miss went from 4.2 to 4.9 points on 20 mornings (0.05 to 1.40 worse at 95 %). With WHOOP's own sleep score put in, it is 4.4 with the old
+sleep and 4.3 with the new one: the old sleep's errors partly cancelled the formula's own. Experimentally supported, on 20 mornings.
+
+**Limits.** One wearer. The deep line (31.5 + 0.673 x) is fitted to that wearer: fitted on nights it misses naps by 16 minutes, and the other way round by 22. One nap ends 33 minutes
+early under the plain rule. REM still can't show an unusual night. The 40 % share was picked with all sleeps in view; 50 % gives 4.8 minutes asleep instead of 4.3.
 WHOOP itself agreed with a sleep lab on about 64 % of half-minutes, so part of what is left is WHOOP's own error.
 
 ## 6. Naps
@@ -161,3 +176,4 @@ WHOOP itself agreed with a sleep lab on about 64 % of half-minutes, so part of w
 |---|---|---|---|
 | 28 Dec 2026 | Build 456 | Baseline frozen | see `ALGORITHM_INVENTORY.md` |
 | 28 Dec 2026 | Branch, not published | C1: finished days and the iPhone's zone minutes follow late band data. No formula changed | Steps 8,007 to 9,500 on well-recorded days; other saved values unchanged |
+| 28 Dec 2026 | Branch, not published | C5: sleep start, end, awake and deep minutes from stillness and steady heart rate | Asleep 12.2 to 5.0 min, deep 17.1 to 8.1; HRV, resting rate, breathing and temperature unchanged; recovery 4.2 to 4.9 points |

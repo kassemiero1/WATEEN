@@ -90,7 +90,8 @@ public enum SleepAnalyzer {
     public static let movementThreshold = 0.03   // g, gravity removed; verify on real data
     static let epochsPerMinute = 2.0
 
-    public static func analyze(_ epochs: [Epoch], minHours: Double = 3) -> SleepNight? {
+    /// `edges`: the sleep's ends, awake minutes and deep sleep from stillness (see stillSleep).
+    public static func analyze(_ epochs: [Epoch], minHours: Double = 3, edges: Bool = true) -> SleepNight? {
         let e = epochs.sorted { $0.start < $1.start }
         guard e.count >= Int(minHours * 120) else { return nil }
         let hrs = e.compactMap(\.bpm)
@@ -320,14 +321,74 @@ public enum SleepAnalyzer {
         let rrShare: Double? = sleepEpochs.isEmpty || !night.contains(where: { !$0.rr.isEmpty })
             ? nil : Double(withRR) / Double(sleepEpochs.count)
 
-        return SleepNight(inBed: inBed, outOfBed: outOfBed,
-                          stages: shown, asleepMinutes: Double(asleep) / epochsPerMinute,
-                          efficiency: Double(asleep) / Double(stages.count),
-                          latencyMinutes: Double(onset) / epochsPerMinute, wakeups: wakeups, minutes: mins,
-                          rmssd: nightRMSSD, restingHR: lowest, skinTemp: skinTemp(night), liveOnly: liveOnly ? true : nil,
-                          coverage: min(1, covered), hrvCoverage: rrShare,
-                          respiratoryRate: respiratoryRate(night, stages: stages), skinTempMean: Stats.mean(temps))
+        let found = SleepNight(inBed: inBed, outOfBed: outOfBed,
+                               stages: shown, asleepMinutes: Double(asleep) / epochsPerMinute,
+                               efficiency: Double(asleep) / Double(stages.count),
+                               latencyMinutes: Double(onset) / epochsPerMinute, wakeups: wakeups, minutes: mins,
+                               rmssd: nightRMSSD, restingHR: lowest, skinTemp: skinTemp(night), liveOnly: liveOnly ? true : nil,
+                               coverage: min(1, covered), hrvCoverage: rrShare,
+                               respiratoryRate: respiratoryRate(night, stages: stages), skinTempMean: Stats.mean(temps))
+        return edges && !liveOnly ? stillSleep(found, e) ?? found : found
     }
+
+    // MARK: WHOOP's sleep, from stillness (28 Dec 2026, see docs/ALGORITHM_CHANGES.md)
+
+    /// Movement under this is a wrist that doesn't move at all (the band at rest reads 0.007).
+    static let stillLevel = 0.012
+    /// A sleep opens and closes with this many half-minutes without any movement.
+    static let stillRun = 10
+    static let stillShare = 0.4
+    /// How far the ends can move from the sleep first found, half-minutes.
+    static let edgeReach = 120
+    /// Awake: this much movement with the heart rate this far over the sleep's middle one.
+    static let awakeMovement = 0.03, awakeRise = 2.0
+    /// Deep sleep has a steady heart rate: its SD over 7.5 minutes.
+    static let steadySD = 1.25, steadySide = 7
+
+    /// The same sleep with WHOOP's ends, awake minutes and deep sleep. On 33 sleeps (2-27 Dec 2026) WHOOP's
+    /// sleep started where the wrist stopped moving for 5 minutes and ended where the last such stretch did,
+    /// however high the heart rate still was: start 9 -> 1 min off, wake 5 -> 2. HRV, resting heart rate,
+    /// breathing, skin temperature and data quality stay as first measured. nil when nothing is that still.
+    static func stillSleep(_ n: SleepNight, _ e: [Epoch]) -> SleepNight? {
+        let still = e.map { ($0.movement ?? 1) < stillLevel }
+        func apart(_ i: Int) -> Bool { e[i].start.timeIntervalSince(e[i - 1].start) > 60 }
+        func share(_ from: Int, _ to: Int) -> Double { Double(still[from..<to].filter { $0 }.count) / Double(to - from) }
+        guard let from = e.firstIndex(where: { $0.start >= n.fellAsleep }) else { return nil }
+        let to = e.firstIndex { $0.start >= n.outOfBed } ?? e.count
+        var lo = from
+        while lo > 0, from - lo < edgeReach, !apart(lo), share(lo - 1, min(e.count, lo - 1 + stillRun)) >= stillShare { lo -= 1 }
+        var hi = to
+        while hi < e.count, hi - to < edgeReach, !apart(hi), share(max(0, hi - stillRun + 1), hi + 1) >= stillShare { hi += 1 }
+        var first: Int?, end = 0, i = 0
+        while i < hi {
+            guard still[i] else { i += 1; continue }
+            var j = i + 1
+            while j < e.count, still[j], !apart(j) { j += 1 }
+            if j > lo, j - i >= stillRun { first = first ?? i; end = j }
+            i = j
+        }
+        guard let first else { return nil }
+        let night = Array(e[first..<end])
+        guard let usual = Stats.percentile(night.compactMap(\.bpm), 50) else { return nil }
+        let awake = night.map { ($0.movement ?? 0) > awakeMovement && ($0.bpm ?? usual) > usual + awakeRise }
+        let asleep = awake.filter { !$0 }.count
+        guard asleep >= 20 else { return nil }
+        let steady = night.indices.filter { k in
+            !awake[k] && (Stats.sd(night[max(0, k - steadySide)...min(night.count - 1, k + steadySide)].compactMap(\.bpm)) ?? steadySD) < steadySD
+        }.count
+        let shown = whoopSplit(night, awake.map { $0 ? .awake : .light }, deep: deepMinutes(steady: Double(steady) / epochsPerMinute))
+        var mins: [SleepStage: Double] = [:]
+        for s in SleepStage.allCases { mins[s] = Double(shown.filter { $0 == s }.count) / epochsPerMinute }
+        return SleepNight(inBed: night.first!.start, outOfBed: night.last!.start.addingTimeInterval(Epoch.length), stages: shown,
+                          asleepMinutes: Double(asleep) / epochsPerMinute, efficiency: Double(asleep) / Double(night.count),
+                          latencyMinutes: 0, wakeups: awake.indices.filter { awake[$0] && ($0 == 0 || !awake[$0 - 1]) }.count, minutes: mins,
+                          rmssd: n.rmssd, restingHR: n.restingHR, skinTemp: n.skinTemp, liveOnly: n.liveOnly, coverage: n.coverage,
+                          hrvCoverage: n.hrvCoverage, respiratoryRate: n.respiratoryRate, skinTempMean: n.skinTempMean)
+    }
+
+    /// WHOOP's deep sleep from the minutes asleep with a steady heart rate. On those 33 sleeps the two move together
+    /// (0.96), and the length of the sleep adds nothing once the steady minutes are known.
+    static func deepMinutes(steady: Double) -> Double { 31.5 + 0.673 * steady }
 
     /// Where the sleep just before `i` began: 45+ minutes of it, over no more than 20 minutes
     /// earlier. The heart rate is higher in the first hours, so against the whole night's
@@ -336,7 +397,7 @@ public enum SleepAnalyzer {
     /// 81 minutes counted as a nap and came off the need. No other of 22 nights changes.
     static func firstSleep(_ e: [Epoch], before i: Int) -> Int? {
         let from = max(0, i - 480)
-        guard i - from >= 90, let n = analyze(Array(e[from..<i]), minHours: 0.5), n.asleepMinutes >= 45,
+        guard i - from >= 90, let n = analyze(Array(e[from..<i]), minHours: 0.5, edges: false), n.asleepMinutes >= 45,
               e[i].start.timeIntervalSince(n.outOfBed) <= 20 * 60,
               i - (e[from..<i].firstIndex { $0.start >= n.outOfBed } ?? i) <= 40 else { return nil }
         return e[from..<i].firstIndex { $0.start >= n.inBed }
@@ -345,9 +406,11 @@ public enum SleepAnalyzer {
     /// A saved night whose first sleep was cut off (see firstSleep), whole again from its records
     /// (`epochs` from 5 hours before it). nil when nothing was cut off.
     public static func rejoined(_ n: SleepNight, epochs: [Epoch]) -> SleepNight? {
-        guard !n.isImported, let whole = analyze(epochs), whole.inBed <= n.inBed.addingTimeInterval(-45 * 60),
-              abs(whole.outOfBed.timeIntervalSince(n.outOfBed)) <= 10 * 60, whole.asleepMinutes > n.asleepMinutes else { return nil }
-        return whole
+        func joins(_ w: SleepNight) -> Bool { w.inBed <= n.inBed.addingTimeInterval(-45 * 60) && w.asleepMinutes > n.asleepMinutes }
+        // Judged on the ends first found: moving them to the stillness alone must not touch a saved night.
+        guard !n.isImported, let plain = analyze(epochs, edges: false), joins(plain),
+              abs(plain.outOfBed.timeIntervalSince(n.outOfBed)) <= 10 * 60 else { return nil }
+        return analyze(epochs).flatMap { joins($0) ? $0 : nil }
     }
 
     /// WHOOP's skin temperature: the middle value of the night. On Mazen's 19 nights with WHOOP
@@ -374,13 +437,13 @@ public enum SleepAnalyzer {
     /// band decides only which minutes they are: deep goes to the calmest, most vagal and
     /// earliest stretches (high 5-minute HRV, low heart rate), REM to the liveliest later ones
     /// (heart rate and its swing above the night's usual, rarely in the first hour), the rest
-    /// is light. Awake time is the band's and isn't touched.
-    static func whoopSplit(_ night: [Epoch], _ stages: [SleepStage]) -> [SleepStage] {
+    /// is light. Awake time is the band's and isn't touched. `deep`: its minutes from the steady heart rate instead.
+    static func whoopSplit(_ night: [Epoch], _ stages: [SleepStage], deep: Double? = nil) -> [SleepStage] {
         let n = night.count
         let asleep = stages.indices.filter { stages[$0] != .awake }
         guard asleep.count >= 20 else { return stages }
         let a = Double(asleep.count) / epochsPerMinute
-        let deepN = Int((epochsPerMinute * min(a, max(0, 47 + 0.235 * a))).rounded())
+        let deepN = Int((epochsPerMinute * min(a, max(0, deep ?? (47 + 0.235 * a)))).rounded())
         let remN = Int((epochsPerMinute * min(a - Double(deepN) / epochsPerMinute, max(0, -28 + 0.319 * a))).rounded())
         let usual = Stats.percentile(night.compactMap(\.bpm), 50) ?? 60
         let epochRMSSD = night.map { HRV.rmssd($0.rr) }

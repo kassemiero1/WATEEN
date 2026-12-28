@@ -557,7 +557,8 @@ public enum RespMethods {
     public static let core: [(MethodInfo, Fn)] = [
         (MethodInfo(id: "resp.wateen.peaks", name: "Wateen peaks", version: "2",
                     note: "Breathing speeds and slows the heart (RSA). R-R detrended by a 5-beat mean; bumps over 3 ms counted per 5-min sleep window; median of windows, put on Whoop's scale (21 Dec 2026; was a 7-beat mean and 2 ms)."),
-         { n, e in SleepAnalyzer.respiratoryRate(of: n, epochs: e) }),
+         // The night's own number, from the stages it was checked on (see SleepAnalyzer.stillSleep).
+         { n, e in n.isImported ? SleepAnalyzer.respiratoryRate(of: n, epochs: e) : n.respiratoryRate ?? SleepAnalyzer.respiratoryRate(of: n, epochs: e) }),
         (MethodInfo(id: "resp.wateen.zc", name: "Wateen crossings", version: "1",
                     note: "Same RSA signal, counting zero crossings (two per breath) instead of peaks."),
          { n, e in crossings(n, e) }),

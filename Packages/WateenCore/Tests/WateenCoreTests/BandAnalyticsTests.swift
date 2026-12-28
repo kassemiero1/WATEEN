@@ -385,6 +385,55 @@ final class AnalyticsTests: XCTestCase {
                              efficiency: 0.95, latencyMinutes: 5, wakeups: 1, minutes: [:], rmssd: 50, restingHR: 63, skinTemp: 34)
         XCTAssertEqual(SleepAnalyzer.rejoined(cut, epochs: e)?.inBed, whole.inBed)
         XCTAssertNil(SleepAnalyzer.rejoined(whole, epochs: e))
+        // The night's ends moved by the stillness rule alone are no reason to touch a saved one.
+        let plain = try XCTUnwrap(SleepAnalyzer.analyze(e, edges: false))
+        XCTAssertNil(SleepAnalyzer.rejoined(plain, epochs: e))
+    }
+
+    /// Lying completely still from epoch 300 with a high heart rate, asleep later, a restless end, up at 1400 (made-up night).
+    func quietNight(moves: Bool = true) -> [Epoch] {
+        (0..<1500).map { i -> Epoch in
+            let lying = (300..<1300).contains(i), restless = (1300..<1400).contains(i), turn = (700..<706).contains(i)
+            let hr: Double
+            if turn { hr = 78 } else if i < 300 || i >= 1400 { hr = 92 } else if i < 340 { hr = 76 } else if (420..<620).contains(i) { hr = 54 } else if restless { hr = 60 } else { hr = i / 6 % 2 == 0 ? 56 : 61 }
+            let move: Double = turn ? 0.2 : restless ? (i % 4 == 0 ? 0.02 : 0.006) : lying ? 0.006 : 0.2
+            let rr: [Double] = (0..<30).map { 60000 / hr + ($0 % 2 == 0 ? 20 : -20) }
+            let state: MotionState = lying || restless ? .sleep : .wake
+            return Epoch(start: start.addingTimeInterval(Double(i) * 30), bpm: hr, rr: rr, movement: moves ? move : nil, steps: 0, skinTemp: 34, motion: moves ? state : nil)
+        }
+    }
+
+    func testSleepRunsFromStillnessToStillness() throws {
+        let e = quietNight()
+        let n = try XCTUnwrap(SleepAnalyzer.analyze(e)), plain = try XCTUnwrap(SleepAnalyzer.analyze(e, edges: false))
+        // From the last movement, though the heart was still fast; to the last 5 still minutes, not the restless end.
+        XCTAssertEqual(n.inBed.timeIntervalSince(start), 300 * 30)
+        XCTAssertEqual(n.outOfBed.timeIntervalSince(start), 1300 * 30)
+        XCTAssertEqual(n.fellAsleep, n.inBed)
+        // Turning over with a raised heart rate is the only time awake.
+        XCTAssertEqual(n.minutes[.awake], 3)
+        XCTAssertEqual(n.asleepMinutes, 497)
+        XCTAssertEqual(n.wakeups, 1)
+        XCTAssertEqual(n.efficiency, 0.994, accuracy: 1e-9)
+        // Deep sleep from the steady minutes.
+        let deep = n.minutes[.deep] ?? 0
+        XCTAssertGreaterThan(deep, 85)
+        XCTAssertLessThan(deep, 125)
+        // Everything recovery reads from the body stays as first measured.
+        XCTAssertEqual(n.rmssd, plain.rmssd); XCTAssertEqual(n.restingHR, plain.restingHR); XCTAssertEqual(n.skinTemp, plain.skinTemp)
+        XCTAssertEqual(n.skinTempMean, plain.skinTempMean); XCTAssertEqual(n.respiratoryRate, plain.respiratoryRate)
+        XCTAssertEqual(n.coverage, plain.coverage); XCTAssertEqual(n.hrvCoverage, plain.hrvCoverage)
+    }
+
+    func testWithoutStillnessTheOldEndsStay() {
+        // Never 5 minutes without a small movement, and a band that sends no movement at all.
+        var restless = quietNight()
+        for i in stride(from: 0, to: restless.count, by: 5) { restless[i].movement = max(0.02, restless[i].movement ?? 0) }
+        XCTAssertEqual(SleepAnalyzer.analyze(restless, edges: false), SleepAnalyzer.analyze(restless))
+        let live = quietNight(moves: false)
+        XCTAssertEqual(SleepAnalyzer.analyze(live, edges: false), SleepAnalyzer.analyze(live))
+        XCTAssertEqual(SleepAnalyzer.deepMinutes(steady: 0), 31.5)
+        XCTAssertEqual(SleepAnalyzer.deepMinutes(steady: 100), 98.8, accuracy: 1e-9)
     }
 
     func testSleepNeed() {

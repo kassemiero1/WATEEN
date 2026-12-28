@@ -21,8 +21,8 @@ Inputs come from the band: heart rate and beat gaps each second, movement, step 
 ### Sleep
 | | Implementation and assumptions | WHOOP shows | Gap, cause | Proposed | Validated | Open |
 |---|---|---|---|---|---|---|
-| Detection, duration (`Sleep`) | Longest still run with a low heart rate, breaks up to 20 min, at least 3 h | Start, wake, minutes | No night missed. Asleep 12 min, start 7, wake 4. Short wakes are placed differently | None yet | 21 nights | Which short wakes WHOOP counts |
-| Stages (`SleepAnalyzer.whoopSplit`) | Amounts are a line on minutes asleep; signals only place them **C** | Minutes per stage, a drawing | Light 17, deep 17, REM 8. An unusual night can't show | Signal-based deep sleep | Not adopted: no gain on later nights | WHOOP agrees with a sleep lab on about 64 %, so some gap is its own |
+| Detection, duration (`Sleep`) | Longest still run with a low heart rate, breaks up to 20 min, at least 3 h. **On the branch:** its ends move to the edges of complete stillness (C5) | Start, wake, minutes | Asleep 12 min, start 7, wake 4; with C5 5, 0.4, 1.9. A 2.7-hour main sleep (24 Dec) is under the 3-hour limit when a night is read alone; the app has it, but the baseline tables skip it | C5 | Chosen without the sleep: 6.4 | Why one nap ended while still |
+| Stages (`SleepAnalyzer.whoopSplit`) | Amounts are a line on minutes asleep; signals only place them **C**. **On the branch:** deep minutes from the steady heart rate (C5) | Minutes per stage, a drawing | Light 17, deep 17, REM 8; with C5 11, 8, 8. An unusual night still can't show in REM | C5 | Deep 18 to 9 left-one-out, 20 to 11 on later sleeps | The deep line on other wearers. WHOOP agrees with a sleep lab on about 64 %, so some gap is its own |
 | Sleep need (`NightNeed`, `SleepDebt`) | Base + 12.4 (strain/10)^2.68 min + 9/14 of the shortfall (half after very short nights, at most 127) - nap minutes | Need and its parts | 21 min average, 13.5 median: a few nights with wrong naps or strain carry it | Correct strain (C1), naps | 0.7 min on WHOOP's own inputs, 3 later nights | When WHOOP moves the base |
 | Sleep performance (`WhoopTuning.sleepScore`) | S-curve of the share slept + 0.19 consistency + 0.37 efficiency - 33.8 | One score | 2.2 points, follows need and minutes | None | 22 nights | Long nights over the need |
 | Consistency (`SleepConsistency`) | Minute-by-minute agreement with 4 days before, weights x0.7, cubed | One score | 2.7 points | None | 1.8 left-one-out | Whether missing nights are skipped |
@@ -80,6 +80,27 @@ days in time order: getting worse there would be a sign of overfitting. These da
 
 Judged only by earlier days (walk-forward), done so far: recovery 5.4 points (fitted value 4.7), deep sleep line 18.3 minutes, REM line 8.5.
 
+### C5 against Build 456's sleep rules
+
+Same days, app code and tuning; every band night measured again from its records with both sets of rules (so the first column can differ slightly from the table above).
+
+| Metric | n | Build 456 rules | C5 | Gain, 95 % |
+|---|---|---|---|---|
+| HRV, resting rate, breathing, temperature | 21 | 1.19 / 0.57 / 0.16 / 0.03 | the same | none |
+| Time asleep, min | 21 | 12.2 | 5.0 | 2.4 to 12.7 |
+| Light, min | 21 | 16.5 | 10.6 | 1.1 to 10.6 |
+| Deep, min | 21 | 17.1 | 8.1 | 3.4 to 14.5 |
+| REM, min | 21 | 7.9 | 8.4 | -2.2 to 1.4 |
+| Awake, min | 21 | 8.6 | 4.4 | 1.1 to 7.5 |
+| Efficiency, points | 21 | 2.1 | 1.1 | 0.1 to 1.8 |
+| Start / wake, min | 21 | 7.3 / 4.4 | 0.4 / 1.9 | - |
+| Sleep need, min | 22 | 21.1 | 17.3 | 0.2 to 8.4 |
+| Sleep score, points | 22 | 2.4 | 2.3 | -0.6 to 0.8 |
+| Consistency, points | 21 | 2.5 | 2.4 | -0.5 to 0.6 |
+| **Recovery, points** | 20 | **4.2** | **4.9** | **-1.4 to -0.05** |
+| Nap minutes | 11 | 6.8 | 3.4 | - |
+| Day strain | 16 | 0.24 | 0.24 | none |
+
 ## 3. Data quality
 
 | Problem | Size | Effect | Class |
@@ -100,7 +121,7 @@ Judged only by earlier days (walk-forward), done so far: recovery 5.4 points (fi
 1. Hours that never arrive: 14 % of all time. No formula can repair it.
 2. Saved days, and the iPhone's zone minutes, stopping early.
 3. Recovery's formula: 30 % of mornings more than 5 points off.
-4. Deep and light sleep: amounts don't follow the night.
+4. Deep and light sleep: amounts don't follow the night (C5 halves the deep miss, on the branch).
 5. VO2 max: 9 points, one comparison.
 6. Activities: 6 of 16 not found, 5 extra.
 7. Average heart rate in activities: 3.4 high, a constant factor.
@@ -113,8 +134,7 @@ Judged only by earlier days (walk-forward), done so far: recovery 5.4 points (fi
 | 1a | **C1**: finished days and zone minutes follow the band's late data | Approval to publish | Built and tested on the working branch |
 | 1b | **C3**: keep Wateen running in the background | Not swiping Wateen closed; listening mode off after WHOOP ends | Cause found for 23 hours, 18 hours open |
 | 2 | Recovery: other definitions of "usual", judged only by earlier mornings | Longer histories, best from other wearers | Waiting for data |
-| 3 | Sleep: where WHOOP puts short wakes | 28-31 December, then new nights | After 1 |
-| 4 | Stages: deep sleep from signals | More nights | One attempt rejected |
+| 3-4 | **C5**: sleep times, awake and deep minutes from stillness | Approval to publish; 28-31 December as the check | Built and tested on the working branch |
 | 5 | VO2 max | WHOOP values over time or a fitness test | Waiting for data |
 | 6 | Naps | Examples of quiet rest and naps | One rule rejected |
 | 7 | **C2** average heart rate; **C4** long naps and the day boundary | C2: untouched days. C4: more cases, approval (changes how days are stored) | C2 locked, C4 proposed |

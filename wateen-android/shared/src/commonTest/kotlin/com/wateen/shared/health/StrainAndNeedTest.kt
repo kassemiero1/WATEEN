@@ -50,6 +50,41 @@ class StrainAndNeedTest {
         assertEquals(400.0, SleepAnalyzer.analyze(splitNight(80))!!.asleepMinutes, 3.0)
         assertEquals(whole.inBed, SleepAnalyzer.rejoined(whole.copy(inBed = whole.inBed + 92 * 60.0, asleepMinutes = 400.0), e)?.inBed)
         assertNull(SleepAnalyzer.rejoined(whole, e))
+        // The night's ends moved by the stillness rule alone are no reason to touch a saved one.
+        assertNull(SleepAnalyzer.rejoined(SleepAnalyzer.analyze(e, edges = false)!!, e))
+    }
+
+    /** Lying completely still from epoch 300 with a high heart rate, asleep later, a restless end, up at 1400 (made-up night). */
+    private fun quietNight(moves: Boolean = true) = List(1500) { i ->
+        val lying = i in 300 until 1300; val restless = i in 1300 until 1400
+        val turn = i in 700 until 706; val deep = i in 420 until 620
+        val hr = when { turn -> 78.0; i < 300 || i >= 1400 -> 92.0; i < 340 -> 76.0; deep -> 54.0; restless -> 60.0; else -> if (i / 6 % 2 == 0) 56.0 else 61.0 }
+        val move = when { turn -> 0.2; restless -> if (i % 4 == 0) 0.02 else 0.006; lying -> 0.006; else -> 0.2 }
+        Epoch(start + i * 30.0, hr, List(30) { 60000 / hr + (if (it % 2 == 0) 20 else -20) }, if (moves) move else null, 0, 34.0,
+            if (!moves) null else if (lying || restless) MotionState.SLEEP else MotionState.WAKE)
+    }
+
+    @Test fun sleepRunsFromStillnessToStillness() {
+        val e = quietNight(); val n = SleepAnalyzer.analyze(e)!!; val plain = SleepAnalyzer.analyze(e, edges = false)!!
+        // From the last movement, though the heart was still fast; to the last 5 still minutes, not the restless end.
+        assertEquals(300 * 30.0, n.inBed.since(start)); assertEquals(1300 * 30.0, n.outOfBed.since(start)); assertEquals(n.inBed, n.fellAsleep)
+        // Turning over with a raised heart rate is the only time awake.
+        assertEquals(3.0, n.minutes[SleepStage.AWAKE]); assertEquals(497.0, n.asleepMinutes); assertEquals(1, n.wakeups); assertEquals(0.994, n.efficiency, 1e-9)
+        assertEquals(n.asleepMinutes, SleepStage.entries.filter { it != SleepStage.AWAKE }.sumOf { n.minutes[it]!! })
+        // Deep sleep from the steady minutes: 200 half-minutes flat less the edges, plus the flat start.
+        assertTrue(n.minutes[SleepStage.DEEP]!! in 85.0..125.0, "${n.minutes}")
+        // Everything recovery reads from the body stays as first measured.
+        assertEquals(plain, n.copy(inBed = plain.inBed, outOfBed = plain.outOfBed, stages = plain.stages, asleepMinutes = plain.asleepMinutes,
+            efficiency = plain.efficiency, latencyMinutes = plain.latencyMinutes, wakeups = plain.wakeups, minutes = plain.minutes))
+    }
+
+    @Test fun withoutStillnessTheOldEndsStay() {
+        // Never 5 minutes without a small movement, and a band that sends no movement at all.
+        val restless = quietNight().mapIndexed { i, x -> if (i % 5 == 0) x.copy(movement = maxOf(0.02, x.movement!!)) else x }
+        assertEquals(SleepAnalyzer.analyze(restless, edges = false), SleepAnalyzer.analyze(restless))
+        val live = quietNight(moves = false)
+        assertEquals(SleepAnalyzer.analyze(live, edges = false), SleepAnalyzer.analyze(live))
+        assertEquals(31.5, SleepAnalyzer.deepMinutes(0.0)); assertEquals(98.8, SleepAnalyzer.deepMinutes(100.0), 1e-9)
     }
 
     private fun sleep(day: Int, hour: Int, hours: Double) = (start + day * 86400.0 + hour * 3600.0).let {

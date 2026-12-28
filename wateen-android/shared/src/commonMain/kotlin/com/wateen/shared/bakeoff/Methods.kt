@@ -401,7 +401,9 @@ object StrainMethods {
 
 object RespMethods {
     val core: List<Method<NightFn>> = listOf(
-        Method("resp.wateen.peaks", "Wateen peaks", "2", "Breathing speeds and slows the heart (RSA). R-R detrended by a 5-beat mean; bumps over 3 ms counted per 5-min sleep window; median of windows, put on Whoop's scale (21 Dec 2026; was a 7-beat mean and 2 ms).") { SleepAnalyzer.respiratoryRate(it.night, it.epochs) },
+        Method("resp.wateen.peaks", "Wateen peaks", "2", "Breathing speeds and slows the heart (RSA). R-R detrended by a 5-beat mean; bumps over 3 ms counted per 5-min sleep window; median of windows, put on Whoop's scale (21 Dec 2026; was a 7-beat mean and 2 ms).") { s ->
+            // The night's own number, from the stages it was checked on (see SleepAnalyzer.stillSleep).
+            s.night.respiratoryRate?.takeIf { !s.night.isImported } ?: SleepAnalyzer.respiratoryRate(s.night, s.epochs) },
         Method("resp.wateen.zc", "Wateen crossings", "1", "Same RSA signal, counting zero crossings (two per breath) instead of peaks.") { s ->
             BK.median(BK.windows(s.asleep, 300.0).mapNotNull { w ->
                 val rr = BK.malik(BK.beats(w))
