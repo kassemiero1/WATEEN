@@ -85,9 +85,9 @@ Judged only by earlier days (walk-forward), done so far: recovery 5.4 points (fi
 | Problem | Size | Effect | Class |
 |---|---|---|---|
 | Hours that never reached Wateen | 85 of 620 | Strain, steps, calories, naps; the band was worn | **C** for hours WHOOP recorded something in, **S** for the rest |
-| - Wateen wasn't running (its log stops, then a fresh start) | 24.8 h in 16 gaps since 5 December | | **S** |
-| - log silent, cause unclear | 8.8 h in 12 gaps | | **U** |
-| - connection events during the gap | 7.8 h in 18 gaps | | **S** |
+| - Wateen was closed until opened by hand (swiped away, or a new build installed) | 23.4 h in 14 gaps since the log began | | **S** |
+| - Wateen was running | 17.9 h in 32 gaps | | **U** |
+| - before the log began, or shorter than 10 min | the rest | | **U** |
 | Band off the wrist | 0.4 h | None | **C** |
 | Saved days stopped early | Steps 8,007 instead of 9,500 on 14 well-recorded days | Trends, week, Wateen Age, achievements, Coach, sleep need | **C** |
 | Zone minutes for Wateen Age stopped early, iPhone only | 12 of 26 days short by 10 min or more; easy-zone average 54 instead of 84 min a day | Wateen Age, VO2 max | **C** |
@@ -111,7 +111,7 @@ Judged only by earlier days (walk-forward), done so far: recovery 5.4 points (fi
 | | Work | Needs | State |
 |---|---|---|---|
 | 1a | **C1**: finished days and zone minutes follow the band's late data | Approval to publish | Built and tested on the working branch |
-| 1b | **C3**: keep Wateen running in the background | Listening mode off after WHOOP ends; measure relaunches | Next |
+| 1b | **C3**: keep Wateen running in the background | Not swiping Wateen closed; listening mode off after WHOOP ends | Cause found for 23 hours, 18 hours open |
 | 2 | Recovery: other definitions of "usual", judged only by earlier mornings | Longer histories, best from other wearers | Waiting for data |
 | 3 | Sleep: where WHOOP puts short wakes | 28-31 December, then new nights | After 1 |
 | 4 | Stages: deep sleep from signals | More nights | One attempt rejected |

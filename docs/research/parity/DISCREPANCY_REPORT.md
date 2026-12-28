@@ -76,6 +76,13 @@ to be opened once, after the proposals here are locked.
 **C3, not a formula:** keep Wateen running when WHOOP is opened, and after WHOOP is no longer used turn listening mode off, so that
 Wateen collects the history itself and nothing is lost. Never before the last WHOOP export.
 
+**Why it wasn't running (28 December, `relaunch.py`).** iOS restarted Wateen for the band 421 times in the log. Yet 14 gaps, 23.4 of the 41 logged
+hours, ended only with an ordinary opening, none with a restart by iOS. Apple's list (Technical Q&A QA1962) says iOS restarts an app it removed
+or that crashed, but not one the user swiped closed or after Bluetooth was turned off. So the likely cause is Wateen being swiped closed, or a new build
+being installed: strongly inferred, the log can't tell which. A background refresh task wouldn't help, iOS doesn't run those for a
+swiped-closed app either (from general knowledge, not checked in Apple's text). In the other 32 gaps, 17.9 hours, Wateen was running; most are short, cause open.
+What helps: leave Wateen in the background. Possible later, with approval: a notification when nothing has arrived for some hours.
+
 **Risk to check:** a note in `UnlockWindow.swift` says firmware 50.43 and later hands over stored history for only about 45 days
 after WHOOP's app last authorised it. The source isn't recorded and it hasn't been tested. If true, nights could lose
 stages, HRV and steps some weeks after the subscription ends. Wateen must not get around such a lock.

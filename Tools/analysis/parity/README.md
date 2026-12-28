@@ -5,7 +5,7 @@ Scripts behind `docs/research/parity/`. They read personal data, so keep that ou
    `wateen-android/shared/src/jvmTest/kotlin/com/wateen/shared/`, run `:shared:jvmTest --tests '*Trial*'` with the variables
    named at the top of each file, then remove the copies. They run the app's own code and write tables to `$DATA/trial`.
 3. `scorecard.py <export> <signals.csv> <scores.csv> <details.csv> [version]` gives every metric's miss; `scorecard.py --test` checks its sums. Then `steps_raw.py` first
-   (it makes `raw.npy`), and any of: `gaps`, `frozen_days`, `strain_gaps`, `recovery_split`, `naps`, `vo2`, `stages`, `stages_signals`, `average_hr`.
+   (it makes `raw.npy`), and any of: `gaps`, `frozen_days`, `strain_gaps`, `recovery_split`, `naps`, `vo2`, `relaunch`, `stages`, `stages_signals`, `average_hr`.
    Variables: `DATA`, `ZONE_SECONDS`, `AGE`, `KG`, `CM`, `MAXHR`. Needs numpy and scipy.
 
 4. `FinishTrial.kt` then `finish.py`: saved days before and after `SavedDays` brings them up to date.

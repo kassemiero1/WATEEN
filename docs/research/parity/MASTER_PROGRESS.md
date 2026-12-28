@@ -85,9 +85,11 @@ These are the numbers when a day is worked out from its full records. The saved 
 6. Do WHOOP's single-day steps equal the band's counter?
 7. Does the band stop handing over history some weeks after the subscription ends?
 
+8. Why did 32 gaps, 18 hours, happen while Wateen was running?
+
 ## Next
 
-1. Publish C1 after approval, then see why Wateen isn't running for hours (C3).
+1. Publish C1 after approval, then the 32 gaps where Wateen was running (C3).
 2. 31 December: open 28-31 December once and score C1's and C2's locked predictions.
 3. C2 only if it passes.
 4. Recovery and deep sleep when there are far more nights, best from other people.
@@ -107,5 +109,6 @@ These are the numbers when a day is worked out from its full records. The saved 
 | 28 Dec | Ten steps in a minute end a nap | none | 25 Dec nap 30 -> 2 min late | another nap 33 min short | - | **Rejected** |
 | 28 Dec | Deep sleep from six signals | line on minutes asleep | 16.6 -> 13.8 left-one-out | later sleeps 18.3 -> 17.9 | - | **Rejected** for now |
 | 28 Dec | REM from six signals | line on minutes asleep | 7.9 -> 9.9 | later sleeps 8.5 -> 12.6 | - | **Rejected** |
+| 28 Dec | Background refresh task against missing hours | none | cause traced first | - | - | **Not built**: the long gaps follow the app being closed, where iOS runs nothing |
 | 28 Dec | C2 average heart rate = plain mean x 29/30 | harmonic mean | days 1.02 -> 0.19, activities 3.36 -> 0.69 | waits for 28-31 Dec | calories to check | Open |
 | 28 Dec | C4 a long nap doesn't start a day | every sleep starts one | one case | none | removes a saved day | Open, needs approval |
