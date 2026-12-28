@@ -155,7 +155,7 @@ struct NewHealthTop: View {
         return VStack(spacing: 0) {
             ZStack {
                 AgeOrb(size: 236, look: look, pace: revealed ? r?.pace ?? 1 : 1, interactive: true)
-                if let r, revealed { AgeWords(result: r, size: 40).allowsHitTesting(false) }
+                if let r, revealed { AgeWords(result: r, size: 40, bright: true).allowsHitTesting(false) }
                 else if r == nil { Image(systemName: "lock.fill").font(.w(26)).foregroundStyle(.white.opacity(0.85)).allowsHitTesting(false).accessibilityHidden(true) }
             }
             .frame(maxWidth: .infinity)
@@ -180,7 +180,7 @@ struct NewHealthTop: View {
                         .frame(height: 6)
                     }
                 }
-                .padding(.horizontal, 14).padding(.top, 18).padding(.bottom, 14)
+                .padding(.horizontal, 16).padding(.top, 18).padding(.bottom, 16)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 // The card grows out of the page under the orb: no edge at the top, whole at the bottom.
                 .background {

@@ -208,10 +208,10 @@ private val dim = Tone(0xFFFFFF, 0xFFFFFF, 0.62f, 0.62f)
 private val white = Tone(0xFFFFFF, 0xFFFFFF)
 private val pale = Tone(0xA9E8E4, 0xA9E8E4)
 
-/** The age, its name and the gap, as they sit in the orb. */
+/** The age, its name and the gap, as they sit in the orb. [bright]: white name and a larger gap line, as on the Health tab. */
 @Composable
-fun AgeWords(r: WateenAgeResult, size: Double = 54.0, gap: Boolean = true) = Column(Modifier.semantics(mergeDescendants = true) {}, Arrangement.spacedBy((size * 0.06).dp), Alignment.CenterHorizontally) {
+fun AgeWords(r: WateenAgeResult, size: Double = 54.0, gap: Boolean = true, bright: Boolean = false) = Column(Modifier.semantics(mergeDescendants = true) {}, Arrangement.spacedBy((size * if (bright) 0.12 else 0.06).dp), Alignment.CenterHorizontally) {
     W(decimal(r.age), size, FontWeight.Bold, white, face = Face.NUMBER, lines = 1)
-    Caps(tr("Wateen Age"), maxOf(9.0, size * 0.24), dim, lines = 1)
-    if (gap) W(gapText(r.gap), maxOf(12.0, size * 0.28), FontWeight.Medium, pale, Modifier.padding(top = 3.dp), lines = 1)
+    Caps(tr("Wateen Age"), maxOf(9.0, size * 0.24), if (bright) white else dim, lines = 1)
+    if (gap) W(gapText(r.gap), maxOf(12.0, size * if (bright) 0.37 else 0.28), if (bright) FontWeight.SemiBold else FontWeight.Medium, pale, Modifier.padding(top = 3.dp), lines = 1)
 }

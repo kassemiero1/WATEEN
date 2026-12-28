@@ -16,11 +16,13 @@ struct AgeWords: View {
     let result: WateenAgeResult
     var size: CGFloat = 54
     var gap = true
+    /// White name and a larger gap line, as on the Health tab.
+    var bright = false
     var body: some View {
-        VStack(spacing: size * 0.06) {
+        VStack(spacing: size * (bright ? 0.12 : 0.06)) {
             Text(Fmt.decimal(result.age).displayDigits).font(.wNum(size, .bold)).monospacedDigit().foregroundStyle(.white)
-            Text("Wateen Age").homeCaps(max(9, size * 0.24), color: .white.opacity(0.62)).lineLimit(1).minimumScaleFactor(0.6)
-            if gap { Text(gapText(result.gap)).font(.w(max(12, size * 0.28), .medium)).foregroundStyle(Color(hex: 0xA9E8E4)).padding(.top, 3) }
+            Text("Wateen Age").homeCaps(max(9, size * 0.24), color: .white.opacity(bright ? 1 : 0.62)).lineLimit(1).minimumScaleFactor(0.6)
+            if gap { Text(gapText(result.gap)).font(.w(max(12, size * (bright ? 0.37 : 0.28)), bright ? .semibold : .medium)).foregroundStyle(Color(hex: 0xA9E8E4)).padding(.top, 3) }
         }
         .accessibilityElement(children: .combine)
     }
@@ -45,6 +47,7 @@ struct PaceGauge: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             HStack(spacing: 8) { Text("Pace of Aging").homeCaps(13); Spacer(minLength: 0); change }
+                .padding(.bottom, pace == nil ? 0 : 6)
             if let pace {
                 let x = min(1, max(0, (pace + 1) / 4))
                 HStack {
@@ -56,32 +59,38 @@ struct PaceGauge: View {
                 GeometryReader { g in
                     let w = g.size.width
                     Text(tr("%@x", Fmt.decimal(pace, 1)).displayDigits).font(.wNum(24, .bold)).monospacedDigit().foregroundStyle(.wText)
-                        .fixedSize().position(x: min(w - 24, max(24, w * x)), y: -10)
+                        .fixedSize().position(x: min(w - 24, max(24, w * x)), y: -19)
                     Canvas { c, sz in
                         for i in 0..<81 {
                             let px = sz.width * CGFloat(i) / 80
-                            c.fill(Path(CGRect(x: px - 0.9, y: 8, width: 1.8, height: sz.height - 16)), with: .color(Palette.textSecondary.opacity(i % 20 == 0 ? 0.75 : 0.26)))
+                            c.fill(Path(CGRect(x: px - 0.9, y: 4, width: 1.8, height: sz.height - 8)), with: .color(Palette.textSecondary.opacity(i % 20 == 0 ? 0.75 : 0.26)))
                         }
                         // From last week's pace to this one, lit.
                         if compares, let before {
                             let a = min(1, max(0, (before + 1) / 4)) * 80, b = x * 80
                             for i in 0..<81 where Double(i) >= min(a, b).rounded() && Double(i) <= max(a, b).rounded() {
-                                c.fill(Path(CGRect(x: sz.width * CGFloat(i) / 80 - 0.9, y: 8, width: 1.8, height: sz.height - 16)), with: .color(Palette.textPrimary.opacity(0.7)))
+                                c.fill(Path(CGRect(x: sz.width * CGFloat(i) / 80 - 0.9, y: 4, width: 1.8, height: sz.height - 8)), with: .color(Palette.textPrimary.opacity(0.7)))
                             }
                         }
                         c.fill(Path(roundedRect: CGRect(x: sz.width * x - 1.5, y: 0, width: 3, height: sz.height), cornerRadius: 1.5), with: .color(Palette.textPrimary))
                     }
                 }
-                .frame(height: 44)
+                .frame(height: 32)
+                .padding(.top, 5).padding(.horizontal, 4)
                 // Near either end the number would sit on the words, so it gets its own row.
                 .padding(.top, x < 0.25 || x > 0.75 ? 22 : 0)
                 .environment(\.layoutDirection, .leftToRight)
-                HStack {
-                    Text(verbatim: "-1.0x"); Spacer(); Text(verbatim: "1.0x"); Spacer(); Text(verbatim: "3.0x")
+                // Each under its own line.
+                GeometryReader { g in
+                    ForEach(Array(["-1.0x", "1.0x", "3.0x"].enumerated()), id: \.offset) { i, t in
+                        Text(verbatim: t).fixedSize().position(x: g.size.width * CGFloat(i) / 2, y: g.size.height / 2)
+                    }
                 }
-                .font(.wNum(13, .semibold)).foregroundStyle(.wText3)
+                .frame(height: 14).padding(.horizontal, 4).padding(.top, -6)
+                .font(.wNum(12, .semibold)).foregroundStyle(.wText2)
                 .environment(\.layoutDirection, .leftToRight)
-                if days < WateenAge.paceSettledDays {
+                // Health leaves this to the Wateen Age page.
+                if !compares, days < WateenAge.paceSettledDays {
                     Text(tr("Pace of Aging is still calibrating. It stays near 1.0x at first and gets clearer with more days."))
                         .font(.w(13)).foregroundStyle(.wText2).fixedSize(horizontal: false, vertical: true)
                 }

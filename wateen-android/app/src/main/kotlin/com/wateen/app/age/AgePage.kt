@@ -72,10 +72,10 @@ private fun RimMark(uneven: Double) {
     Canvas(Modifier.size(16.dp)) { Path().apply { rim(center, size.width / 2, uneven) }.let { drawPath(it, c.copy(alpha = 0.35f)); drawPath(it, c, style = Stroke(1.4.dp.toPx())) } }
 }
 
-/** Slow ... value ... Fast over ticks from -1.0x to 3.0x. */
+/** Slow ... value ... Fast over ticks from -1.0x to 3.0x. [note]: say it is still calibrating (Health leaves that to the Wateen Age page). */
 @Composable
-fun PaceGauge(pace: Double?, days: Int, before: Double? = null) = Column(Modifier.fillMaxWidth().semantics(mergeDescendants = true) {}, Arrangement.spacedBy(12.dp)) {
-    Row(Modifier.fillMaxWidth(), Arrangement.SpaceBetween, Alignment.CenterVertically) {
+fun PaceGauge(pace: Double?, days: Int, before: Double? = null, note: Boolean = true) = Column(Modifier.fillMaxWidth().semantics(mergeDescendants = true) {}, Arrangement.spacedBy(12.dp)) {
+    Row(Modifier.padding(bottom = if (pace == null) 0.dp else 6.dp).fillMaxWidth(), Arrangement.SpaceBetween, Alignment.CenterVertically) {
         Caps(tr("Pace of Aging"), 13.0)
         // Compared as shown, to one decimal.
         if (pace != null && before != null) { val d = Math.round(pace * 10) - Math.round(before * 10); ChangeChip(tr(if (d == 0L) "same as last week" else if (d < 0) "slower vs. last week" else "faster vs. last week"), if (d == 0L) null else d > 0, d < 0) }
@@ -90,18 +90,21 @@ fun PaceGauge(pace: Double?, days: Int, before: Double? = null) = Column(Modifie
         }
         val grey = Palette.text2.now; val ink = Palette.text.now
         // Near either end the number would sit on the words, so it gets its own row.
-        BoxWithConstraints(Modifier.padding(top = if (x < 0.25f || x > 0.75f) 22.dp else 0.dp).fillMaxWidth().height(44.dp)) {
+        BoxWithConstraints(Modifier.padding(top = if (x < 0.25f || x > 0.75f) 27.dp else 5.dp).padding(horizontal = 4.dp).fillMaxWidth().height(32.dp)) {
             Canvas(Modifier.fillMaxSize()) {
-                for (i in 0..80) drawRect(grey.copy(alpha = if (i % 20 == 0) 0.75f else 0.26f), Offset(size.width * i / 80 - 0.9.dp.toPx(), 8.dp.toPx()), Size(1.8.dp.toPx(), size.height - 16.dp.toPx()))
+                for (i in 0..80) drawRect(grey.copy(alpha = if (i % 20 == 0) 0.75f else 0.26f), Offset(size.width * i / 80 - 0.9.dp.toPx(), 4.dp.toPx()), Size(1.8.dp.toPx(), size.height - 8.dp.toPx()))
                 // From last week's pace to this one, lit.
-                if (before != null) { val a = Math.round(((before + 1) / 4).coerceIn(0.0, 1.0) * 80); val b = Math.round(x * 80.0); for (i in minOf(a, b)..maxOf(a, b)) drawRect(ink.copy(alpha = 0.7f), Offset(size.width * i / 80 - 0.9.dp.toPx(), 8.dp.toPx()), Size(1.8.dp.toPx(), size.height - 16.dp.toPx())) }
+                if (before != null) { val a = Math.round(((before + 1) / 4).coerceIn(0.0, 1.0) * 80); val b = Math.round(x * 80.0); for (i in minOf(a, b)..maxOf(a, b)) drawRect(ink.copy(alpha = 0.7f), Offset(size.width * i / 80 - 0.9.dp.toPx(), 4.dp.toPx()), Size(1.8.dp.toPx(), size.height - 8.dp.toPx())) }
                 drawRoundRect(ink, Offset(size.width * x - 1.5.dp.toPx(), 0f), Size(3.dp.toPx(), size.height), CornerRadius(1.5.dp.toPx()))
             }
-            At((maxWidth * x).coerceIn(24.dp, maxWidth - 24.dp), (-10).dp) { W(times, 24.0, FontWeight.Bold, face = Face.NUMBER, lines = 1) }
+            At((maxWidth * x).coerceIn(24.dp, maxWidth - 24.dp), (-19).dp) { W(times, 24.0, FontWeight.Bold, face = Face.NUMBER, lines = 1) }
         }
-        Row(Modifier.fillMaxWidth(), Arrangement.SpaceBetween) { for (s in listOf("-1.0x", "1.0x", "3.0x")) W(s, 13.0, FontWeight.SemiBold, Palette.text3, face = Face.NUMBER) }
+        // Each under its own line.
+        BoxWithConstraints(Modifier.padding(horizontal = 4.dp).fillMaxWidth().height(8.dp)) {
+            for ((i, s) in listOf("-1.0x", "1.0x", "3.0x").withIndex()) At(maxWidth * (i / 2f), 1.dp) { W(s, 12.0, FontWeight.SemiBold, Palette.text2, face = Face.NUMBER, lines = 1) }
+        }
     }
-    if (days < WateenAge.PACE_SETTLED_DAYS) W(tr("Pace of Aging is still calibrating. It stays near 1.0x at first and gets clearer with more days."), 13.0, color = Palette.text2)
+    if (note && days < WateenAge.PACE_SETTLED_DAYS) W(tr("Pace of Aging is still calibrating. It stays near 1.0x at first and gets clearer with more days."), 13.0, color = Palette.text2)
 }
 
 /** In ten parts, orange where it adds years and green where it takes them off; six months marked above, the last 30 days below. */
