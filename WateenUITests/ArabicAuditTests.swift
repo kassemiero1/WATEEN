@@ -233,7 +233,7 @@ final class ArabicAuditTests: XCTestCase {
     ]
 
     static let iconNames: Set<String> = ["lungs", "dumbbell", "drop", "target", "waveform", "gearshape", "scalemass",
-        "brain", "lightbulb", "sparkle", "sparkles", "figure", "stopwatch", "hourglass", "powersleep", "flame", "bolt", "heart", "exclamationmark", "checkmark", "checklist", "circle"]
+        "brain", "lightbulb", "sparkle", "sparkles", "figure", "stopwatch", "hourglass", "powersleep", "flame", "bolt", "heart", "exclamationmark", "checkmark", "checklist", "circle", "percent"]
 
     /// Text drawn by iOS itself (emoji keyboard, share sheet), not by Wateen.
     static let systemUI = ["فئة ", "مثلًا طبق كبسة", "Search Emoji", "FREQUENTLY USED", "SMILEYS & PEOPLE", "Reminders", "Save to Files", "Save Password", "Securely store your password", "Vertical scroll bar", "Horizontal scroll bar", "App Explanation", "Allow “Wateen”", "Health Access"]
