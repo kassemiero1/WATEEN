@@ -29,6 +29,40 @@ final class AndroidParityTests: XCTestCase {
         for s in SleepStage.allCases { put("\(k).minutes.\(s.rawValue)", n.minutes[s]) }
     }
 
+    /// Plans over a made-up week of days.
+    private func plan(_ cal: Calendar) {
+        let levels = PlanLevels(proteinGoal: 132, sleepNeedMin: 471)
+        for m in PlanMetric.allCases { for i in 0...40 { put("plan.step.\(m.rawValue).\(i)", levels.step(m, from: Double(i * i) * 9.7)) } }
+        let days = (0..<7).map { d -> PlanDay in
+            var v: [PlanMetric: Double] = [:]
+            for (j, m) in PlanMetric.allCases.enumerated() where (d * 5 + j * 3) % 7 != 0 { v[m] = Double((d * 37 + j * 53) % 97) * [1, 1, 5, 120, 2, 0.4, 0.1, 0.5][j] }
+            return PlanDay(values: v, habits: d % 3 == 2 ? [:] : ["late-meal": d % 2 == 0, "outdoors": d % 4 == 1], sessions: ["run": d % 3])
+        }
+        for (k, kind) in PlanKind.allCases.enumerated() {
+            let before = Dictionary(uniqueKeysWithValues: PlanMetric.allCases.enumerated().filter { ($0.offset + k) % 4 != 0 }.map { ($0.element, Double($0.offset * 17 + k * 31)) })
+            var p = WeekPlan(kind: kind, start: cal.startOfDay(for: Date(timeIntervalSince1970: 1_798_000_000)), goals: WeekPlan.goals(kind, before: before, levels: levels, younger: [.zonesHigh, .sleepTime]))
+            if kind == .own { p.goals = [.activity("run", times: 4), .metric(.steps, 5000), .habit(PlanHabit.find("late-meal")!, days: 5)] }
+            for today in [0, 2, 4, 6, 7] {
+                let r = p.progress(Array(days.prefix(today + 1)), today: today), n = p.next(r, start: p.start, levels: levels), key = "plan.\(k).\(today)"
+                put("\(key).percent", r.percent); put("\(key).mood", [PlanMood.starting, .onTrack, .behind].firstIndex(of: r.mood)); put("\(key).days", r.dayShares.enumerated().reduce(0) { $0 + $1.element * Double($1.offset + 1) })
+                for (g, row) in r.goals.enumerated() {
+                    put("\(key).\(g).got", row.got); put("\(key).\(g).average", row.average); put("\(key).\(g).next", n.goals[g].target + Double(n.goals[g].days) / 10)
+                    put("\(key).\(g).marks", row.marks.reduce(0) { $0 * 3 + ($1 == .open ? 0 : $1 == .met ? 1 : 2) })
+                }
+                for evening in [false, true] {
+                    let t: Double = switch p.tip(r, days: days, evening: evening) {
+                    case .sleep(let n): Double(n)
+                    case .left(let m, let v): 1000 * Double(PlanMetric.allCases.firstIndex(of: m)! + 1) + v / 1000
+                    case .habit(let id): 100 + Double(id.count)
+                    case .activity(let id, let n): 200 + Double(id.count) + Double(n) / 10
+                    case .none: -1
+                    }
+                    put("\(key).tip.\(evening)", t)
+                }
+            }
+        }
+    }
+
     private func unhex(_ s: String) -> [UInt8] {
         let c = Array(s)
         return stride(from: 0, to: c.count, by: 2).map { UInt8(String(c[$0...($0 + 1)]), radix: 16)! }
@@ -467,6 +501,7 @@ final class AndroidParityTests: XCTestCase {
 
         life(x, nights, cal)
         lab(x, epochs, cal)
+        plan(cal)
         try JSONEncoder().encode(out).write(to: folder.appendingPathComponent("swift.json"))
     }
 }

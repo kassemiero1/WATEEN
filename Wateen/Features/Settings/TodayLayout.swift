@@ -3,15 +3,16 @@ import WateenCore
 
 /// Sections of Today you can hide.
 enum TodaySection: String, CaseIterable, Identifiable {
-    case briefing, responses, quickLog, body, fuel, timeline
+    case plan, briefing, responses, quickLog, body, fuel, timeline
     var id: String { rawValue }
     var key: String { "today.hide." + rawValue }
     /// Settings > App settings > Journal turns My Journal on Today off.
     static let journalKey = "today.hide.journal"
     /// Sections that exist on Today now (quick log buttons live in the + menu, which always shows).
-    static let shown: [TodaySection] = [.briefing, .responses, .body, .fuel, .timeline]
+    static let shown: [TodaySection] = [.plan, .briefing, .responses, .body, .fuel, .timeline]
     var title: String {
         switch self {
+        case .plan: "My Plan"
         case .briefing: "Today's briefing"
         case .responses: "How your body responded"
         case .quickLog: "Quick log buttons"

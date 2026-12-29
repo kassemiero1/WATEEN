@@ -62,6 +62,24 @@ enum CoachContext {
             + (a.pace.map { ", Pace of Aging \(one($0))x" } ?? "") + ". Years each habit adds (+) or takes off (-): \(habits)."
     }
 
+    /// This week's plan and how each goal is going.
+    @MainActor static func planLine() -> String? {
+        let store = PlanStore.shared
+        guard let plan = store.plan, let p = store.progress else { return nil }
+        let goals = p.goals.map { g -> String in
+            switch g.goal.kind {
+            case .metric:
+                let name = g.goal.metric?.title ?? g.goal.key
+                return g.goal.metric?.weekly ?? false ? "\(name) \(Int(g.got)) of \(Int(g.need)) min this week"
+                    : "\(name) \(g.goal.metric == .sleepTime ? "\(Int(g.goal.target)) min" : "\(Int(g.goal.target))") or more a day, met on \(Int(g.got)) of \(Int(g.need)) days"
+            case .habit: return "\(PlanHabit.find(g.goal.key)?.title ?? JournalStore.shared.habit(g.goal.key)?.title ?? g.goal.key), \(Int(g.got)) of \(Int(g.need)) days"
+            case .activity: return "\(ActivityType.find(g.goal.key)?.name ?? g.goal.key), \(Int(g.got)) of \(Int(g.need)) times"
+            }
+        }.joined(separator: "; ")
+        let when = store.over ? "finished" : "day \(min(p.today + 1, WeekPlan.length)) of 7"
+        return "Their plan for the week, \"\(plan.kind.title)\" (\(when), \(p.percent)% done): \(goals)."
+    }
+
     /// Today's stress (0-3, estimate), for the Stress page and questions about it.
     @MainActor static func stressLines(now: Date = .now) -> [String] {
         guard let d = BandInsights.shared.stress, let latest = d.latest, let v = latest.value else { return [] }
@@ -137,6 +155,7 @@ enum CoachContext {
         }
         lines += bandLines()
         if let age = ageLine() { lines.append(age) }
+        if let plan = planLine() { lines.append(plan) }
 
         return """
         You are Coach inside Wateen, a personal health app. You explain the person's own data like a calm, smart friend who knows sports science and nutrition.

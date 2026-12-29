@@ -5127,7 +5127,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "مفتوح"
+            "value": "مفتوحة"
           }
         }
       }
@@ -5137,7 +5137,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "مطوي"
+            "value": "مطوية"
           }
         }
       }
@@ -5548,6 +5548,866 @@
           "stringUnit": {
             "state": "translated",
             "value": "يبدأ وتين من رقم WHOOP عند إضافته. ويقرّب فحص المختبر التقدير من نتيجته."
+          }
+        }
+      }
+    },
+    "%@ %@+": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ %@ أو أكثر"
+          }
+        }
+      }
+    },
+    "%@ or more": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ أو أكثر"
+          }
+        }
+      }
+    },
+    "%@: %@ left this week.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@: بقي %@ هذا الأسبوع."
+          }
+        }
+      }
+    },
+    "%@: %lld times left this week.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@: بقي %lld مرات هذا الأسبوع."
+          }
+        }
+      }
+    },
+    "%lld days left": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "بقي %lld أيام"
+          }
+        }
+      }
+    },
+    "%lld of %lld times": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld من %lld مرات"
+          }
+        }
+      }
+    },
+    "A little behind, and there's still time.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "متأخر قليلًا، وما زال هناك وقت."
+          }
+        }
+      }
+    },
+    "A start to build on.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "بداية يمكنك البناء عليها."
+          }
+        }
+      }
+    },
+    "Add a goal": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أضف هدفًا"
+          }
+        }
+      }
+    },
+    "Add a habit": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أضف عادة"
+          }
+        }
+      }
+    },
+    "Add an activity": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أضف نشاطًا"
+          }
+        }
+      }
+    },
+    "Add more steps and some light activity to your days.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أضف خطوات أكثر ونشاطًا خفيفًا إلى أيامك."
+          }
+        }
+      }
+    },
+    "All plans": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "كل الخطط"
+          }
+        }
+      }
+    },
+    "Answered in your morning journal.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تجيب عنها في يومياتك الصباحية."
+          }
+        }
+      }
+    },
+    "Be in bed by %@ tonight to help your sleep goal.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "كن في السرير قبل %@ الليلة لتقترب من هدف نومك."
+          }
+        }
+      }
+    },
+    "Be in bed by %@ tonight to help your sleep goals.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "كن في السرير قبل %@ الليلة لتقترب من أهداف نومك."
+          }
+        }
+      }
+    },
+    "Best for you now": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الأنسب لك الآن"
+          }
+        }
+      }
+    },
+    "Build strength a little at a time, with enough protein to back it up.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ابنِ قوتك شيئًا فشيئًا، مع بروتين كافٍ."
+          }
+        }
+      }
+    },
+    "Choose a plan": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اختر خطة"
+          }
+        }
+      }
+    },
+    "Choose another plan": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اختر خطة أخرى"
+          }
+        }
+      }
+    },
+    "Choose the goals that matter to you this week.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اختر الأهداف التي تهمك هذا الأسبوع."
+          }
+        }
+      }
+    },
+    "Drink enough water": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "شرب ماء كافٍ"
+          }
+        }
+      }
+    },
+    "Each day": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "كل يوم"
+          }
+        }
+      }
+    },
+    "Eat %@ more protein to meet today's goal.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تناول %@ إضافية من البروتين لتحقق هدف اليوم."
+          }
+        }
+      }
+    },
+    "Edit goals": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تعديل الأهداف"
+          }
+        }
+      }
+    },
+    "End this plan": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "إنهاء الخطة"
+          }
+        }
+      }
+    },
+    "End this plan?": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "إنهاء هذه الخطة؟"
+          }
+        }
+      }
+    },
+    "Fitter Heart": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "قلب أقوى"
+          }
+        }
+      }
+    },
+    "Go to bed and wake up at about the same time. Small steps from where you are now.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "نم واستيقظ في الوقت نفسه تقريبًا. خطوات صغيرة تبدأ من مستواك الآن."
+          }
+        }
+      }
+    },
+    "Good week.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أسبوع جيد."
+          }
+        }
+      }
+    },
+    "Hide %@": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "إخفاء %@"
+          }
+        }
+      }
+    },
+    "How is my plan going?": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "كيف تسير خطتي؟"
+          }
+        }
+      }
+    },
+    "In bed by 1 AM": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "في السرير قبل 1 ص"
+          }
+        }
+      }
+    },
+    "Keep going with this plan": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أكمل هذه الخطة"
+          }
+        }
+      }
+    },
+    "Last day": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اليوم الأخير"
+          }
+        }
+      }
+    },
+    "Last night still counts.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ليلة البارحة ما زالت تُحسب."
+          }
+        }
+      }
+    },
+    "Make your own": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أنشئ خطتك"
+          }
+        }
+      }
+    },
+    "Minutes in your heart rate zones": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "دقائق في نطاقات النبض"
+          }
+        }
+      }
+    },
+    "More steps and light activity": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "خطوات أكثر ونشاط خفيف"
+          }
+        }
+      }
+    },
+    "Move More": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "حركة أكثر"
+          }
+        }
+      }
+    },
+    "My Plan": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "خطتي"
+          }
+        }
+      }
+    },
+    "Next week keeps the same goals.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تبقى الأهداف نفسها في الأسبوع القادم."
+          }
+        }
+      }
+    },
+    "Next week, a small step up:": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "في الأسبوع القادم، خطوة صغيرة إلى الأمام:"
+          }
+        }
+      }
+    },
+    "No alcohol": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "دون كحول"
+          }
+        }
+      }
+    },
+    "No heavy dinner": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تجنّب العشاء الثقيل"
+          }
+        }
+      }
+    },
+    "No late gaming": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تجنّب الألعاب المتأخرة"
+          }
+        }
+      }
+    },
+    "No late meals": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تجنّب الأكل المتأخر"
+          }
+        }
+      }
+    },
+    "No late work": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تجنّب العمل المتأخر"
+          }
+        }
+      }
+    },
+    "No late workouts": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تجنّب التمرين المتأخر"
+          }
+        }
+      }
+    },
+    "No phone in bed": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "دون جوال في السرير"
+          }
+        }
+      }
+    },
+    "No shisha": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "دون شيشة"
+          }
+        }
+      }
+    },
+    "No smoking": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "دون تدخين"
+          }
+        }
+      }
+    },
+    "No sweets at night": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "دون حلويات في الليل"
+          }
+        }
+      }
+    },
+    "One plan at a time, for 7 days.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "خطة واحدة في كل مرة، لمدة 7 أيام."
+          }
+        }
+      }
+    },
+    "Pick any goals you like": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اختر الأهداف التي تريدها"
+          }
+        }
+      }
+    },
+    "Same bedtime, better nights": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "موعد نوم ثابت، وليالٍ أفضل"
+          }
+        }
+      }
+    },
+    "See your week": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "عرض أسبوعك"
+          }
+        }
+      }
+    },
+    "Set goals for your week": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "حدّد أهداف أسبوعك"
+          }
+        }
+      }
+    },
+    "Set up your plan": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "إعداد خطتك"
+          }
+        }
+      }
+    },
+    "Small steps from your own last 30 days, for 7 days.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "خطوات صغيرة مبنية على آخر 30 يومًا لديك، لمدة 7 أيام."
+          }
+        }
+      }
+    },
+    "Spend a little more of your week with your heart rate up.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اقضِ وقتًا أطول قليلًا من أسبوعك بنبض مرتفع."
+          }
+        }
+      }
+    },
+    "Start 7 days": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ابدأ 7 أيام"
+          }
+        }
+      }
+    },
+    "Steady Sleep": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "نوم منتظم"
+          }
+        }
+      }
+    },
+    "Strength time": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "وقت تمارين القوة"
+          }
+        }
+      }
+    },
+    "Strength time and enough protein": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تمارين قوة وبروتين كافٍ"
+          }
+        }
+      }
+    },
+    "Strong week.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أسبوع قوي."
+          }
+        }
+      }
+    },
+    "Stronger": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "قوة أكبر"
+          }
+        }
+      }
+    },
+    "Today: %@.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اليوم: %@."
+          }
+        }
+      }
+    },
+    "View my plan": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "عرض خطتي"
+          }
+        }
+      }
+    },
+    "Waiting for last night": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "بانتظار نوم البارحة"
+          }
+        }
+      }
+    },
+    "Walk %@ more steps to meet today's goal.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "امشِ %@ خطوة إضافية لتحقق هدف اليوم."
+          }
+        }
+      }
+    },
+    "Week %lld finished": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "انتهى الأسبوع %lld"
+          }
+        }
+      }
+    },
+    "What should I do today for my goals?": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ماذا أفعل اليوم لتحقيق أهدافي؟"
+          }
+        }
+      }
+    },
+    "Works on the habits adding the most years to yours.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تعمل على العادات التي تضيف أكثر السنوات إلى عمرك."
+          }
+        }
+      }
+    },
+    "Works on the habits adding the most years to yours. Small steps from where you are now.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تعمل على العادات التي تضيف أكثر السنوات إلى عمرك. خطوات صغيرة تبدأ من مستواك الآن."
+          }
+        }
+      }
+    },
+    "You're on track.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أنت على المسار."
+          }
+        }
+      }
+    },
+    "Younger Wateen Age": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "عمر وتين أصغر"
+          }
+        }
+      }
+    },
+    "Your goals go away. Your data stays as it is.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ستُحذف أهدافك، وتبقى بياناتك كما هي."
+          }
+        }
+      }
+    },
+    "Your last 30 days": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "آخر 30 يومًا"
+          }
+        }
+      }
+    },
+    "Your own plan": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "خطتك الخاصة"
+          }
+        }
+      }
+    },
+    "Your plan is %@ done. Ask how to reach your goals.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أنجزت %@ من خطتك. اسأل كيف تحقق أهدافك."
+          }
+        }
+      }
+    },
+    "Your week starts now.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يبدأ أسبوعك الآن."
+          }
+        }
+      }
+    },
+    "done": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أُنجز"
+          }
+        }
+      }
+    },
+    "done so far": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أُنجز حتى الآن"
+          }
+        }
+      }
+    },
+    "goal %lld": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الهدف %lld"
+          }
+        }
+      }
+    },
+    "of your plan": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "من خطتك"
           }
         }
       }

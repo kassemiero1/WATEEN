@@ -127,6 +127,7 @@ private struct TodayContent: View {
                 AnyView(headerSection)
                 if dayOffset == 0 {
                     if newDesign { AnyView(newDaySection(logger: logger)) } else { AnyView(myDaySection(logger: logger)) }
+                    AnyView(PlanHomeSection(entries: entries))
                     AnyView(dashboardSection)
                     AnyView(moreSection(dayStart: dayStart, today: today, kcal: kcal, protein: protein, water: water, logger: logger))
                 } else {

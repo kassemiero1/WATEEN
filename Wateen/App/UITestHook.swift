@@ -138,6 +138,9 @@ struct UITestScreen: View {
                 case "sleepPlanner": SleepPlannerView()
                 case "breathSession": BreathSessionView(kind: .sigh)
                 case "wateenAge": WateenAgeDetailView()
+                case "plan", "planOver", "planChoose", "planSetup", "planHome":
+                    let _ = PlanStore.shared.sample ? () : name == "planChoose" || name == "planSetup" ? PlanStore.shared.showNoPlan() : PlanStore.shared.showSample(name == "planOver" ? "over" : "week")
+                    if name == "planSetup" { PlanSetupView(kind: .steadySleep) { _ in } } else if name == "planHome" { TodayView() } else { PlanView() }
                 case "wateenAgeLong":
                     let _ = HealthspanModel.shared.weeks.isEmpty ? HealthspanModel.shared.showSample() : ()
                     WateenAgeDetailView()

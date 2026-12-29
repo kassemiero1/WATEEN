@@ -13,6 +13,7 @@ import com.wateen.shared.imports.WhoopImport
 import com.wateen.shared.imports.WhoopNap
 import com.wateen.shared.imports.WhoopWorkout
 import com.wateen.shared.intake.*
+import com.wateen.shared.plan.*
 import com.wateen.shared.time.Cal
 import com.wateen.shared.time.Moment
 import java.io.File
@@ -46,6 +47,37 @@ class ParityTest {
         put("$k.coverage", n.coverage); put("$k.hrvCoverage", n.hrvCoverage); put("$k.liveOnly", n.liveOnly == true); put("$k.lowQuality", n.lowQuality)
         n.stages.forEachIndexed { i, s -> put("$k.stage.$i", s.raw) }
         for (s in SleepStage.entries) put("$k.minutes.${s.raw}", n.minutes[s])
+    }
+
+    /** Plans over a made-up week of days. */
+    private fun plan(cal: Cal) {
+        val levels = PlanLevels(132.0, 471.0)
+        for (m in PlanMetric.entries) for (i in 0..40) put("plan.step.${m.raw}.$i", levels.step(m, (i * i).toDouble() * 9.7))
+        val sizes = listOf(1.0, 1.0, 5.0, 120.0, 2.0, 0.4, 0.1, 0.5)
+        val days = List(7) { d ->
+            PlanDay(PlanMetric.entries.withIndex().filter { (j, _) -> (d * 5 + j * 3) % 7 != 0 }.associate { (j, m) -> m to ((d * 37 + j * 53) % 97).toDouble() * sizes[j] },
+                if (d % 3 == 2) emptyMap() else mapOf("late-meal" to (d % 2 == 0), "outdoors" to (d % 4 == 1)), mapOf("run" to d % 3))
+        }
+        PlanKind.entries.forEachIndexed { k, kind ->
+            val before = PlanMetric.entries.withIndex().filter { (it.index + k) % 4 != 0 }.associate { it.value to (it.index * 17 + k * 31).toDouble() }
+            var p = WeekPlan(kind, cal.startOfDay(Moment(1_798_000_000.0)), goals = WeekPlan.goals(kind, before, levels, listOf(PlanMetric.ZONES_HIGH, PlanMetric.SLEEP_TIME)))
+            if (kind == PlanKind.OWN) p = p.copy(goals = listOf(PlanGoal.activity("run", 4), PlanGoal.metric(PlanMetric.STEPS, 5000.0), PlanGoal.habit(PlanHabit.find("late-meal")!!, 5)))
+            for (today in listOf(0, 2, 4, 6, 7)) {
+                val r = p.progress(days.take(today + 1), today); val n = p.next(r, p.start, levels); val key = "plan.$k.$today"
+                put("$key.percent", r.percent); put("$key.mood", r.mood.ordinal); put("$key.days", r.dayShares.withIndex().sumOf { it.value * (it.index + 1) })
+                r.goals.forEachIndexed { g, row ->
+                    put("$key.$g.got", row.got); put("$key.$g.average", row.average); put("$key.$g.next", n.goals[g].target + n.goals[g].days / 10.0)
+                    put("$key.$g.marks", row.marks.fold(0) { a, m -> a * 3 + m.ordinal })
+                }
+                for (evening in listOf(false, true)) put("$key.tip.$evening", when (val t = p.tip(r, days, evening)) {
+                    is PlanTip.Sleep -> t.goals.toDouble()
+                    is PlanTip.Left -> 1000.0 * (t.metric.ordinal + 1) + t.amount / 1000
+                    is PlanTip.Habit -> 100.0 + t.id.length
+                    is PlanTip.Activity -> 200.0 + t.type.length + t.times / 10.0
+                    PlanTip.None -> -1.0
+                })
+            }
+        }
     }
 
     private fun unhex(s: String) = s.chunked(2).map { it.toInt(16).toByte() }.toByteArray()
@@ -348,6 +380,7 @@ class ParityTest {
 
         life(x, nights, cal)
         lab(x, epochs, cal)
+        plan(cal)
         File(dir, "kotlin.json").writeText(Json.encodeToString(out as Map<String, Double?>))
     }
 }

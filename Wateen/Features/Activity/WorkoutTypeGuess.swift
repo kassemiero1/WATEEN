@@ -49,6 +49,11 @@ enum WorkoutTypeGuess {
         (UserDefaults.standard.dictionary(forKey: key) as? [String: String])?[stamp(w.start)]
     }
 
+    /// The type confirmed for a found activity that started then.
+    static func confirmed(startingAt start: Date) -> ActivityType? {
+        ActivityType.find((UserDefaults.standard.dictionary(forKey: key) as? [String: String])?[stamp(start)])
+    }
+
     private static func stamp(_ t: Date) -> String { String(Int(t.timeIntervalSince1970 / 60)) }
 }
 

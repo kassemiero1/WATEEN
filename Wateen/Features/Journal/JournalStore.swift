@@ -79,7 +79,9 @@ struct JournalDay: Codable, Hashable {
 final class JournalStore: ObservableObject {
     static let shared = JournalStore()
 
-    @Published private(set) var days: [Date: JournalDay] = [:]
+    @Published private(set) var days: [Date: JournalDay] = [:] { didSet { revision += 1 } }
+    /// Changes with every answer.
+    private(set) var revision = 0
     @Published var selected: [String] {
         didSet { UserDefaults.standard.set(selected, forKey: "journal.habits") }
     }
@@ -138,7 +140,8 @@ final class JournalStore: ObservableObject {
 
     func habit(_ id: String) -> Habit? { allHabits.first { $0.id == id } }
 
-    var active: [Habit] { selected.compactMap(habit) }
+    /// The chosen habits, and a running plan's.
+    var active: [Habit] { (selected + PlanStore.shared.journalHabits.filter { !selected.contains($0) }).compactMap(habit) }
 
     func day(_ d: Date) -> JournalDay {
         let key = Fmt.calendar.startOfDay(for: d)
