@@ -222,6 +222,19 @@ the journal is the one background route found [code]. Not seen happen. `Backup.m
 unreadable one of these files out without a word. Fix with A1, using one shared safe read/write.
 Still to cover: Lab experiments (`PatternViews.swift`, a text setting).
 
+### A28. A quick swipe up sometimes leaves Home where it was (Low-Medium, 29 Dec 2026)
+Measured on simulators with `SwipeTrace` (180 pt swipes; every gesture on the touch recorded). Never recorded on a phone.
+- **Cause 1, fixed in `e76807a9`:** the insight card's own SwiftUI drag took swipes going up. It is now a pan
+  that only starts sideways. Not seen again in the recordings since.
+- **Cause 2, open:** the page's own scroll gesture starts but never moves on, although the touch arrives on time.
+  Seen on the insight card before the fix (3 or more) and once after it. After the fix: insight card 1 of 49
+  swipes, stress card with its chart 0 of 68. Strong inference, from one full recording: iOS's own
+  `_UISystemGestureGateGestureRecognizer` on the window was still undecided when the finger lifted; in none of the
+  completely recorded swipes that worked was it. Older recordings left that state out. Not shown: why the gate stays
+  undecided, or whether a phone ever does it. Older builds got stuck too (Build 456: 1 of 69).
+- The stress card has no chart soon after midnight, so recordings made then say nothing about the chart. The swipe
+  jobs now set the Mac's clock to about 3 in the afternoon.
+
 ---
 
 ## Fix log
