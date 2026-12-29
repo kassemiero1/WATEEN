@@ -29,6 +29,13 @@ jobs:
         mac: [1, 2]
     steps:
       - uses: actions/checkout@v5
+      # Afternoon for the app: soon after midnight Home's stress card has no chart to swipe on.
+      - name: Make it about 3 in the afternoon
+        run: |
+          N=$(( 15 - 10#$(date -u +%H) )); [ $N -lt -11 ] && N=$(( N + 24 ))
+          if [ $N -gt 0 ]; then Z="GMT-$N"; elif [ $N -lt 0 ]; then Z="GMT+$(( -N ))"; else Z=GMT; fi
+          sudo ln -sf "/usr/share/zoneinfo/Etc/$Z" /etc/localtime
+          date
       - name: Generate Xcode project
         run: |
           brew install xcodegen

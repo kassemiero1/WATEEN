@@ -41,6 +41,10 @@ final class SwipeTrace: XCTestCase {
                         let a = app.coordinate(withNormalizedOffset: CGVector(dx: 0.012, dy: 0.5)).withOffset(CGVector(dx: 0, dy: d / 2))
                         a.press(forDuration: 0.01, thenDragTo: a.withOffset(CGVector(dx: 0, dy: -d)), withVelocity: .default, thenHoldForDuration: 0.2)
                     }
+                    // Without its chart (soon after midnight) this card says nothing about the chart.
+                    if name == "Stress monitor", c.frame.height < 180 {
+                        print("SWIPE session \(session): no stress chart (\(Int(c.frame.height)) pt), not counted"); sleep(20); continue
+                    }
                     let y = c.frame.midY
                     let from = app.coordinate(withNormalizedOffset: .zero)
                         .withOffset(CGVector(dx: name == "insight" ? 150 : c.frame.midX, dy: name == "insight" ? y : c.frame.minY + c.frame.height * 0.6))
