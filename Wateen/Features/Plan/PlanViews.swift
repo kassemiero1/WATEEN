@@ -317,7 +317,11 @@ struct PlanView: View {
 
 /// What a plan's numbers are read from: when any of it changes, they are read again.
 struct PlanKey: Equatable {
-    var updated: Date?, meals: Int, journal: Int, picking = false, day: Date?
+    var updated: Date?
+    var meals: Int
+    var journal: Int
+    var picking = false
+    var day: Date?
 }
 
 // MARK: The end of the week
