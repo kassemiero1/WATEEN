@@ -1,0 +1,60 @@
+    t =  2851.90s Find the Target Application 'com.wateen.app'
+    t =  2851.94s Tap Target Application 'com.wateen.app'[0.00, 0.00] -> (201.0, 508.3)
+    t =  2851.94s     Wait for com.wateen.app to idle
+    t =  2851.94s     Find the Target Application 'com.wateen.app'
+    t =  2851.96s     Check for interrupting elements affecting "وتين" Application
+    t =  2851.98s     Synthesize event
+    t =  2851.99s         Find the Target Application 'com.wateen.app'
+    t =  2852.04s         Find the Target Application 'com.wateen.app'
+    t =  2852.06s         Find the Target Application 'com.wateen.app'
+    t =  2852.37s     Wait for com.wateen.app to idle
+    t =  2854.10s Get number of matches for: Descendants matching type Alert
+    t =  2854.12s Get number of matches for: Descendants matching type Alert
+    t =  2854.17s Find the Target Application 'com.wateen.app'
+    t =  2854.22s Find the Target Application 'com.wateen.app'
+    t =  2854.40s Requesting snapshot of accessibility hierarchy for app with pid 63567
+    t =  2854.48s Requesting snapshot of accessibility hierarchy for app with pid 63567
+    t =  2854.53s Find the Target Application 'com.wateen.app'
+    t =  2854.58s Get number of matches for: Descendants matching type Keyboard
+    t =  2854.60s Checking existence of `"BackButton" Button`
+    t =  2854.63s Find the "BackButton" Button
+    t =  2854.68s Tap "BackButton" Button
+    t =  2854.68s     Wait for com.wateen.app to idle
+    t =  2854.68s     Find the "BackButton" Button
+    t =  2854.72s     Check for interrupting elements affecting "BackButton" Button
+    t =  2854.77s     Synthesize event
+    t =  2855.07s     Wait for com.wateen.app to idle
+    t =  2856.08s Find the Target Application 'com.wateen.app'
+    t =  2856.13s Find the Target Application 'com.wateen.app'
+    t =  2856.16s Find the Window (First Match)
+    t =  2856.18s Find the Target Application 'com.wateen.app'
+    t =  2856.21s Swipe up Target Application 'com.wateen.app'
+    t =  2856.21s     Wait for com.wateen.app to idle
+    t =  2856.21s     Find the Target Application 'com.wateen.app'
+    t =  2856.24s     Check for interrupting elements affecting "وتين" Application
+    t =  2856.26s     Synthesize event
+    t =  2856.65s     Wait for com.wateen.app to idle
+    t =  2858.04s Find the Target Application 'com.wateen.app'
+    t =  2858.08s Terminate com.wateen.app:63567
+/Users/runner/work/WATEEN/WATEEN/WateenUITests/ButtonCrawlTests.swift:53: error: -[WateenUITests.ButtonCrawlTests testTapEveryControl] : XCTAssertEqual failed: ("7") is not equal to ("0") - Crashes or broken text found. See crawl-ar-4.md
+    t =  2859.74s Tear Down
+Test Case '-[WateenUITests.ButtonCrawlTests testTapEveryControl]' failed (2863.058 seconds).
+Test Suite 'ButtonCrawlTests' failed at 2026-12-29 00:27:59.043.
+	 Executed 1 test, with 1 failure (0 unexpected) in 2863.058 (2863.059) seconds
+Test Suite 'WateenUITests.xctest' failed at 2026-12-29 00:27:59.044.
+	 Executed 1 test, with 1 failure (0 unexpected) in 2863.058 (2863.060) seconds
+Test Suite 'Selected tests' failed at 2026-12-29 00:27:59.045.
+	 Executed 1 test, with 1 failure (0 unexpected) in 2863.058 (2863.061) seconds
+2026-12-29 00:28:49.322 xcodebuild[1409:7566] [MT] IDETestOperationsObserverDebug: 3044.704 elapsed -- Testing started completed.
+2026-12-29 00:28:49.323 xcodebuild[1409:7566] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-12-29 00:28:49.323 xcodebuild[1409:7566] [MT] IDETestOperationsObserverDebug: 3044.704 sec, +3044.704 sec -- end
+
+Test session results, code coverage, and logs:
+	/Users/runner/work/WATEEN/WATEEN/build/Logs/Test/Test-Wateen-2026.12.28_23-36-41-+0000.xcresult
+
+Failing tests:
+	ButtonCrawlTests.testTapEveryControl()
+
+** TEST FAILED **
+
+Testing started
