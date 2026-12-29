@@ -90,13 +90,16 @@ These are the numbers when a day is worked out from its full records. The saved 
 ## Next
 
 1. The 32 gaps where Wateen was running (C3).
-2. 31 December: open 28-31 December once and score the locked predictions: C1, C2, C5 (start within 3 minutes on 90 % of sleeps, asleep within 15 on 85 %, average
+2. 31 December: open 30-31 December once and score the locked predictions: C1, C2, C5 (start within 3 minutes on 90 % of sleeps, asleep within 15 on 85 %, average
    deep miss under 14), resting rate from the lowest 90 %, sleep score one point lower.
 3. C2 only if it passes.
 4. Recovery and REM when there are far more nights, best from other people.
 
 ## Research log
 
+- **29 Dec 2026.** 28 and 29 December opened. C6 and C7 built. Recovery tried again: today's formula stays. Locked predictions on the two nights: start
+  within 1 minute on both; asleep 18 over (the night with the hole) and 13.5 under; deep 7 over and 14 under; average heart rate of two activities 1.0 and 1.9 off (limit 1.0; today 2.4 and
+  4.3); resting rate from the lowest 90 % 0.40 off against 0.30 today; sleep score one lower: no difference in total miss.
 - **28 Dec 2026.** REA installed and checked. Baseline frozen. 29/30 found. Six gaps traced: two confirmed causes for steps and strain; three corrections rejected
   by their tests (missing-hour filling, step-ended naps, signal-based REM); none adopted in the app.
 
@@ -123,3 +126,7 @@ These are the numbers when a day is worked out from its full records. The saved 
 | 28 Dec | Recovery refitted: 21 meanings of "usual", with and without resting rate, breathing and a low-sleep term | today's formula | 5.2 against 5.5 left-one-out (choice inside: 6.2) | earlier mornings only 6.7 against 6.1 | - | **Rejected**: too few mornings |
 | 28 Dec | Sleep score one point lower | -33.8 -> -34.9 | reads 1.1 high on WHOOP's own inputs; 1.49 -> 1.33 left-one-out | earlier only 1.65 -> 1.35; recovery doesn't move | - | **Locked**, judged once on 28-31 Dec |
 | 28 Dec | Wake ends at the band's "up" flag, on top of C5 | the last 5 still minutes, whatever the flag -> no later than the flag | wake 2.23 -> 3.69 min on 33 sleeps (before C5: 5.25) | - | one sleep 11 min better, two worse by 23 and 36 | **Rejected**. Known limit: lying still awake after the flag can count as sleep |
+| 29 Dec | **C6** sleep runs through hours without records | the hole ends the night -> joined when asleep on both sides and 100 steps or fewer across (`acrossHoles`) | pretend holes: 0 % wrong from 3 to 8 hours, about 1 % at 30-60 min | no other saved night changes; the night that showed the fault is no test | HRV 0.04 ms, others none | **Accepted** for the branch |
+| 29 Dec | **C7** zone minutes for Wateen Age during activities only | all day -> activities | nothing fitted | WHOOP's weekly figure 98, Wateen 81-95; age miss 3.4 -> 1.9 years on two dates | VO2 max moves 0.5 or less | **Accepted** for the branch |
+| 29 Dec | Recovery against a fixed usual, six sets of inputs | rolling usual of up to 30 nights -> fixed | 5.4 today against 6.4-7.4 left-one-out | earlier mornings only 6.1 against 6.5-8.8; the two new mornings mixed | - | **Rejected** |
+| 29 Dec | Recovery with WHOOP's own HRV, resting rate, breathing or sleep score, one at a time | - | 5.57 -> 5.07, 5.33, 5.19, 5.05; all four 5.12 | - | - | No single input explains the misses; the formula does |

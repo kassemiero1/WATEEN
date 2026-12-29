@@ -487,3 +487,34 @@ In the app's own code on 21 nights, average miss from WHOOP: time asleep 12.2 to
 8.6 to 4.4, light 16.5 to 10.6, deep 17.1 to 8.1, REM 7.9 to 8.4, efficiency 2.1 to 1.1 points, sleep need 21 to 17 min, sleep score 2.4 to
 2.3, nap minutes 6.8 to 3.4. **Recovery went from 4.2 to 4.9 points.** These nights shaped the rules: `docs/research/parity` has the
 held-out figures, and why recovery moved.
+
+## 29 Dec 2026: sleep through hours without records, and activity minutes for Wateen Age (on the working branch, not published)
+
+**Sleep through a hole in the records.** Wateen wasn't running for 3 h 9 min on the morning of 28 Dec, so the band's records for those hours are
+gone and the night ended where they stop. `SleepAnalyzer.acrossHoles`, both apps: a hole of 20 minutes to 6 hours counts as sleep when the band's
+flag says "asleep" for 2 minutes on both sides and its step counter rose by 100 or less across it.
+
+- Pretend holes cut into the month: with the flag alone, 9.5 % of 4-hour holes were wrong; with the step check none of 3 to 8 hours, and 1.1-1.3 %
+  of those of 30 to 60 minutes. Of 35 real holes only this one passes, and WHOOP slept through 98 % of it.
+- HRV, resting rate, breathing, temperature and data quality come from what was measured. Deep minutes assume the hole was as steady as
+  the rest. Stages inside it are an estimate.
+- A saved night cut off that way is made whole once (`throughHole`), and saved days are worked out again once. The tuning isn't redone.
+
+| | Build 470 | Now | WHOOP |
+|---|---|---|---|
+| 28 Dec, asleep | 316 min | 523 | 505 |
+| 28 Dec, wake | 206 min early | 4 late | |
+| 28 Dec, recovery | 69 | 76 | 80 |
+| 29 Dec, sleep debt | 127 min | 0 | 13 |
+| 29 Dec, sleep need | 637 min | 510 | 522 |
+| 29 Dec, sleep score | 81 | 86 | 86 |
+| 29 Dec, recovery | 70 | 73 | 79 |
+
+No other saved night changes. The rule was found because of the 28 Dec night, so that night is not a test of it.
+
+**Zone minutes for Wateen Age.** They were counted all day, about 600 a week; WHOOP Age showed 98 a week, and WHOOP's own recorded activities add up to
+about 100. Both apps now count them only during activities: found by Wateen or added by hand. Wateen then has 81-95 a week. Minutes saved before are
+not used, only that day's highest heart rate. VO2 max reads the same minutes and moves by 0.5 or less.
+
+With the steps corrected in Build 470: Wateen Age 20.4 to 21.8 on 23 Dec and 20.4 to 21.9 on 27 Dec; WHOOP Age was 23.8 both times. The rest: Wateen knows
+only the birth year, WHOOP the date (about 0.7 year), and WHOOP's VO2 max is 43 against 51. Two dates of one person: a check, not a proof.
