@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 import WateenCore
 
 // MARK: - The cards under the rings
@@ -58,7 +59,7 @@ struct InsightStack: View {
                     .offset(x: leaving[row.id] ?? (row.depth == 0 ? dx : 0), y: depth * 8)
                     .zIndex(-Double(row.order))
                     .allowsHitTesting(row.depth == 0)
-                    .simultaneousGesture(swipe(row.id))
+                    .modifier(SidewaysSwipe(changed: { slid(row.id, $0) }, ended: { letGo(row.id, $0, heading: $1) }))
                     .accessibilityHidden(row.depth != 0)
                     .accessibilityAction(named: Text("Dismiss")) { fly(row.id, direction: -1) }
                     .transition(.asymmetric(insertion: .opacity, removal: .identity))
@@ -76,21 +77,19 @@ struct InsightStack: View {
         }
     }
 
-    private func swipe(_ id: String) -> some Gesture {
-        DragGesture(minimumDistance: 18)
-            .onChanged { v in
-                guard id == top, abs(v.translation.width) > abs(v.translation.height) else { return }
-                dx = v.translation.width
-            }
-            .onEnded { v in
-                guard id == top else { return }
-                let far = abs(v.translation.width) > 100 || abs(v.predictedEndTranslation.width) > 260
-                if far && abs(v.translation.width) > abs(v.translation.height) {
-                    fly(id, direction: v.translation.width > 0 ? 1 : -1)
-                } else {
-                    withAnimation(.spring(duration: 0.3)) { dx = 0 }
-                }
-            }
+    private func slid(_ id: String, _ x: CGFloat) {
+        guard id == top else { return }
+        dx = x
+    }
+
+    /// `heading`: where the finger was going to end up, had it kept sliding.
+    private func letGo(_ id: String, _ x: CGFloat, heading: CGFloat) {
+        guard id == top else { return }
+        if abs(x) > 100 || abs(heading) > 260 {
+            fly(id, direction: x > 0 ? 1 : -1)
+        } else {
+            withAnimation(.spring(duration: 0.3)) { dx = 0 }
+        }
     }
 
     /// Sends the top card off. The next one is on top from this moment; the card itself is
@@ -143,6 +142,65 @@ struct InsightStack: View {
         .accessibilityLabel(tr("Mark as read"))
         .accessibilityIdentifier("insight.check")
         .accessibilityValue(tr("%lld left", left))
+    }
+}
+
+/// A finger sliding sideways over a card; up or down is left to the page.
+private struct SidewaysSwipe: ViewModifier {
+    let changed: (CGFloat) -> Void
+    let ended: (_ x: CGFloat, _ heading: CGFloat) -> Void
+
+    func body(content: Content) -> some View {
+        if #available(iOS 18.0, *) {
+            content.gesture(SidewaysPan(changed: changed, ended: ended))
+        } else {
+            content.simultaneousGesture(DragGesture(minimumDistance: 18)
+                .onChanged { v in
+                    guard abs(v.translation.width) > abs(v.translation.height) else { return }
+                    changed(v.translation.width)
+                }
+                .onEnded { v in
+                    let sideways = abs(v.translation.width) > abs(v.translation.height)
+                    ended(sideways ? v.translation.width : 0, sideways ? v.predictedEndTranslation.width : 0)
+                })
+        }
+    }
+}
+
+/// UIKit's own pan, which starts only when the finger moves sideways. SwiftUI's drag starts in any
+/// direction, and a quick swipe up now and then started it in the same instant as the page's scroll:
+/// the page lost, and Home stayed where it was (recorded touch by touch, 29 Dec 2026).
+@available(iOS 18.0, *)
+private struct SidewaysPan: UIGestureRecognizerRepresentable {
+    let changed: (CGFloat) -> Void
+    let ended: (_ x: CGFloat, _ heading: CGFloat) -> Void
+
+    final class Coordinator: NSObject, UIGestureRecognizerDelegate {
+        func gestureRecognizerShouldBegin(_ g: UIGestureRecognizer) -> Bool {
+            guard let pan = g as? UIPanGestureRecognizer else { return true }
+            let v = pan.velocity(in: pan.view), t = pan.translation(in: pan.view)
+            let moving = v == .zero ? t : v
+            return abs(moving.x) > abs(moving.y)
+        }
+    }
+
+    func makeCoordinator(converter: CoordinateSpaceConverter) -> Coordinator { Coordinator() }
+
+    func makeUIGestureRecognizer(context: Context) -> UIPanGestureRecognizer {
+        let g = UIPanGestureRecognizer()
+        g.maximumNumberOfTouches = 1
+        g.delegate = context.coordinator
+        return g
+    }
+
+    func handleUIGestureRecognizerAction(_ g: UIPanGestureRecognizer, context: Context) {
+        let x = g.translation(in: g.view).x
+        switch g.state {
+        case .began, .changed: changed(x)
+        case .ended: ended(x, x + g.velocity(in: g.view).x / 4)
+        case .cancelled, .failed: ended(0, 0)
+        default: break
+        }
     }
 }
 

@@ -54,7 +54,7 @@ for label, group in (("worked", [r for r in quick if r["page"] >= 60]), ("stuck"
 for r in stuck:
     print(f"\n==== stuck touch {r['n']} ====")
     for ms, t in r["ev"]:
-        print(f"  {ms/1000:8.3f}s {t[:900]}")
+        print(f"  {ms/1000:8.3f}s {t[:6000]}")
     a, z = r["at"] - 1000, r["ev"][-1][0]
     owners, chains = collections.Counter(), collections.Counter()
     for ms, sid in samples:
@@ -70,7 +70,7 @@ for r in stuck:
     for o, c in chains.most_common(5):
         print(f"    system {c:5d}  {o}")
     print("  late frames: " + ", ".join(f"{ms/1000:.2f}s+{d}ms" for ms, d in ss.LATE if a <= ms <= z))
-if not stuck and quick:
+for r in [r for r in quick if r["page"] >= 60][:8]:
     print("\nA swipe that worked, to compare:")
-    for ms, t in quick[len(quick) // 2]["ev"]:
-        print(f"  {ms/1000:8.3f}s {t[:900]}")
+    for ms, t in r["ev"]:
+        print(f"  {ms/1000:8.3f}s {t[:6000]}")

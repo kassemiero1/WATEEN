@@ -264,18 +264,20 @@ final class TouchWatch: UIGestureRecognizer, UIGestureRecognizerDelegate {
     /// The gestures on this touch that have started, failed or ended, by kind.
     private func note(_ t: UITouch, _ when: String) {
         let names = ["possible", "began", "changed", "ended", "cancelled", "failed"]
-        let all = (t.gestureRecognizers ?? []).filter { $0 !== self && $0.state != .possible }.map { g -> String in
+        let all = (t.gestureRecognizers ?? []).filter { $0 !== self }.map { g -> String in
             var kind = String(describing: type(of: g))
-            if let s = g.view as? UIScrollView { kind += "@\(type(of: s))" }
-            return "\(kind.prefix(70))=\(names[min(g.state.rawValue, 5)])"
+            if let v = g.view { kind += "@\(String(describing: type(of: v)).prefix(28))" }
+            return "\(kind.prefix(80))=\(names[min(g.state.rawValue, 5)])"
         }
-        let line = when + " " + (all.isEmpty ? "none" : all.joined(separator: ","))
-        if states.last != line { states.append(line) }
+        // Only when something changed since the last time.
+        let line = all.joined(separator: ",")
+        if last != line { states.append(when + " " + line); last = line }
     }
+    private var last = ""
 
     override func touchesBegan(_ touches: Set<UITouch>, with event: UIEvent) {
         guard let t = touches.first else { return }
-        number += 1; moves = 0; first = t.location(in: nil); began = t.timestamp; states = []
+        number += 1; moves = 0; first = t.location(in: nil); began = t.timestamp; states = []; last = ""
         page = AutoScroller.biggestScroll()
         startOffset = page?.contentOffset.y ?? 0
         let p = page

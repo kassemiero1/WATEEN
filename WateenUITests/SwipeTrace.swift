@@ -7,6 +7,7 @@ final class SwipeTrace: XCTestCase {
     func testQuickSwipesWithRecorder() {
         let home = ProcessInfo.processInfo.environment["SIMULATOR_HOST_HOME"] ?? NSTemporaryDirectory()
         var stuck = 0, all = 0
+        var eachStuck: [String: Int] = [:], eachAll: [String: Int] = [:]
         for session in 1...4 {
             let dir = URL(fileURLWithPath: home).appendingPathComponent("wateen-swipes/\(session)")
             try? FileManager.default.removeItem(at: dir)
@@ -44,7 +45,8 @@ final class SwipeTrace: XCTestCase {
                     from.press(forDuration: 0.05, thenDragTo: from.withOffset(CGVector(dx: 0, dy: -180)))
                     let moved = c.exists ? y - c.frame.midY : -1
                     all += 1
-                    if moved < 60 { stuck += 1; print("SWIPE session \(session) \(name): moved \(Int(moved)) pt from \(Int(y)) STUCK") }
+                    eachAll[name, default: 0] += 1
+                    if moved < 60 { stuck += 1; eachStuck[name, default: 0] += 1; print("SWIPE session \(session) \(name): moved \(Int(moved)) pt from \(Int(y)) STUCK") }
                 }
             }
             try? Data().write(to: dir.appendingPathComponent("stop"))
@@ -52,6 +54,7 @@ final class SwipeTrace: XCTestCase {
             for _ in 0..<120 where !FileManager.default.fileExists(atPath: stacks.path) { sleep(1) }
             app.terminate()
         }
+        for name in eachAll.keys.sorted() { print("SWIPE CARD \(name): stuck \(eachStuck[name] ?? 0) of \(eachAll[name] ?? 0)") }
         print("SWIPE TOTAL stuck \(stuck) of \(all)")
     }
 }
