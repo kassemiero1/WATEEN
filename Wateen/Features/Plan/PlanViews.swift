@@ -134,7 +134,7 @@ struct PlanHomeSection: View {
     }
 
     private func link(_ title: String) -> some View {
-        NavigationLink(value: HealthRoute.plan) { Text(tr(title)) }.buttonStyle(HomeButtonStyle()).padding(.top, 14)
+        NavigationLink(value: HealthRoute.plan) { Text(tr(title)).homeCaps(11) }.buttonStyle(HomeButtonStyle()).padding(.top, 14)
     }
 
     private var empty: some View {
@@ -281,7 +281,8 @@ struct PlanView: View {
         return ScrollView {
             VStack(spacing: 0) {
                 Text(tr(plan.kind.title)).font(.w(25, .semibold)).foregroundStyle(.wText).accessibilityAddTraits(.isHeader)
-                Text("\(WateenAgeDetailView.day(plan.start)) - \(WateenAgeDetailView.day(end)) · \(p.leftLine)").font(.w(15)).foregroundStyle(.wText2).padding(.top, 5)
+                // Verbatim: as a key its parts are kept apart, and Arabic then runs left to right.
+                Text(verbatim: "\(WateenAgeDetailView.day(plan.start)) - \(WateenAgeDetailView.day(end)) · \(p.leftLine)").font(.w(15)).foregroundStyle(.wText2).padding(.top, 5)
                 SevenRing(shares: p.dayShares, today: p.today) {
                     VStack(spacing: 0) {
                         Text(read ? Fmt.percent(Double(p.percent)) : "—").font(.wNum(54, .bold)).monospacedDigit().foregroundStyle(.wText)
@@ -337,15 +338,15 @@ private struct PlanFinished: View {
         if let p = store.progress {
             ScrollView {
                 VStack(spacing: 0) {
-                    Text(tr("Week %lld finished", plan.week)).homeCaps(12, color: Palette.textSecondary).padding(.top, 16)
+                    Text(tr("Week %lld finished", plan.week)).homeCaps(12, color: Palette.textSecondary).padding(.top, 10)
                     Text(tr(title(p.percent))).font(.w(28, .semibold)).foregroundStyle(.wText).padding(.top, 8).accessibilityAddTraits(.isHeader)
-                    SevenRing(shares: p.dayShares, size: 236) {
+                    SevenRing(shares: p.dayShares, size: 220) {
                         VStack(spacing: 0) {
                             Text(Fmt.percent(Double(p.percent))).font(.wNum(60, .bold)).monospacedDigit().foregroundStyle(.wText)
                             Text(tr("of your plan")).font(.w(15)).foregroundStyle(.wText2)
                         }
                     }
-                    .padding(.top, 22).accessibilityElement(children: .combine)
+                    .padding(.top, 16).accessibilityElement(children: .combine)
                     VStack(spacing: 0) {
                         ForEach(p.goals) { g in
                             row(g)
@@ -353,8 +354,8 @@ private struct PlanFinished: View {
                         }
                     }
                     .padding(.horizontal, 16).padding(.vertical, 4)
-                    .background(WCardFill(), in: RoundedRectangle(cornerRadius: 18, style: .continuous)).padding(.top, 28)
-                    next(p).font(.w(16)).foregroundStyle(.wBody).multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true).padding(.top, 22)
+                    .background(WCardFill(), in: RoundedRectangle(cornerRadius: 18, style: .continuous)).padding(.top, 20)
+                    next(p).font(.w(16)).foregroundStyle(.wBody).multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true).padding(.top, 14)
                 }
                 .padding(.horizontal, 16).padding(.bottom, 24)
             }
@@ -382,7 +383,7 @@ private struct PlanFinished: View {
             }
             Text(g.result).font(.wNum(19, .bold)).foregroundStyle(g.share >= 5.0 / 7 ? PlanLook.green : Palette.textPrimary)
         }
-        .monospacedDigit().frame(minHeight: 56).accessibilityElement(children: .combine)
+        .monospacedDigit().frame(minHeight: 52).accessibilityElement(children: .combine)
     }
 
     /// The goals that go up, with their new numbers.

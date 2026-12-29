@@ -237,14 +237,14 @@ private fun Finished(plan: WeekPlan, p: PlanProgress?, trailing: @Composable Row
     } }) {
         if (p == null) return@InnerPage Reading()
         Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
-            Caps(tr("Week %lld finished", plan.week), 12.0, Palette.text2, Modifier.padding(top = 16.dp))
+            Caps(tr("Week %lld finished", plan.week), 12.0, Palette.text2, Modifier.padding(top = 10.dp))
             W(tr(if (p.percent >= 75) "Strong week." else if (p.percent >= 50) "Good week." else "A start to build on."), 28.0, FontWeight.SemiBold, modifier = Modifier.padding(top = 8.dp).semantics { heading() }, align = TextAlign.Center)
-            Box(Modifier.padding(top = 22.dp)) { SevenRing(p.dayShares, size = 236.dp) { Percent(p.percent, 60.0, "of your plan") } }
-            Column(Modifier.padding(top = 28.dp).fillMaxWidth().card(18.dp).padding(horizontal = 16.dp, vertical = 4.dp)) {
+            Box(Modifier.padding(top = 16.dp)) { SevenRing(p.dayShares, size = 220.dp) { Percent(p.percent, 60.0, "of your plan") } }
+            Column(Modifier.padding(top = 20.dp).fillMaxWidth().card(18.dp).padding(horizontal = 16.dp, vertical = 4.dp)) {
                 p.goals.forEachIndexed { i, g ->
                     if (i > 0) Rule()
                     val old = g.goal.metric?.let { m -> g.goal.before?.let { say.value(m, it) } } ?: if (g.goal.kind == GoalKind.METRIC) null else tr("goal %lld", g.goal.days)
-                    Row(Modifier.fillMaxWidth().heightIn(min = 56.dp).semantics(mergeDescendants = true) {}, Arrangement.spacedBy(8.dp), Alignment.CenterVertically) {
+                    Row(Modifier.fillMaxWidth().heightIn(min = 52.dp).semantics(mergeDescendants = true) {}, Arrangement.spacedBy(8.dp), Alignment.CenterVertically) {
                         W(say.title(g.goal), 16.0, modifier = Modifier.weight(1f))
                         if (old != null) { W(old, 17.0, FontWeight.Bold, Palette.text2, face = Face.NUMBER); Glyph(Icon.ARROW, 13.dp, Palette.text3, 1.9.dp) }
                         W(say.result(g), 19.0, FontWeight.Bold, if (g.share >= 5.0 / 7) planGreen else Palette.text, face = Face.NUMBER)
@@ -256,7 +256,7 @@ private fun Finished(plan: WeekPlan, p: PlanProgress?, trailing: @Composable Row
                 val m = new.metric
                 if (m != null && new.target > old.target) "${say.title(new)} ${say.value(m, new.target)}" else if (new.kind == GoalKind.HABIT && new.days > old.days) "${say.title(new)} ${tr("%lld days", new.days)}" else null
             }
-            W(if (up.isEmpty()) tr("Next week keeps the same goals.") else tr("Next week, a small step up:") + "\n" + up.joinToString(if (arabic) "، " else ", "), 16.0, color = Palette.body, modifier = Modifier.padding(top = 22.dp, bottom = 126.dp), align = TextAlign.Center)
+            W(if (up.isEmpty()) tr("Next week keeps the same goals.") else tr("Next week, a small step up:") + "\n" + up.joinToString(if (arabic) "، " else ", "), 16.0, color = Palette.body, modifier = Modifier.padding(top = 14.dp, bottom = 126.dp), align = TextAlign.Center)
         }
     }
 }
