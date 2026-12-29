@@ -23,6 +23,12 @@ final class ButtonCrawlTests: XCTestCase {
                               "Clear", "حذف", "احذف", "امسح", "مسح", "إعادة ضبط", "إزالة", "شيل", "افصل", "فصل", "قطع", "نسيان", "انسَ"]
     static let closeWords = ["Cancel", "Done", "Close", "Not now", "OK", "Back", "إلغاء", "تم", "إغلاق", "ليس الآن", "حسنًا", "رجوع"]
 
+    /// One photo, or several in a row, as iOS's photo picker names them; nothing else may be in the text.
+    static let pickerPhotos: String = {
+        let photo = #"صورة, (January|February|March|April|May|June|July|August|September|October|November|December) \d{2}, \d{4}, \d{1,2}:\d{2}\s[AP]M"#
+        return "^\(photo)(, \(photo))*$"
+    }()
+
     var lang = "ar"
     var outDir: URL {
         let home = ProcessInfo.processInfo.environment["SIMULATOR_HOST_HOME"] ?? NSTemporaryDirectory()
@@ -292,6 +298,8 @@ final class ButtonCrawlTests: XCTestCase {
                 // iOS's share sheet (exact texts, only after tapping a share button) and its keyboard's Return key.
                 if place.contains("مشاركة"), ["Preview", "View More", "account", "download", "go down"].contains(t) { found = [] }
                 if t == "Return", app.keyboards.count > 0 { found = [] }
+                // iOS's photo picker reads its own photos out with English dates ("صورة, March 30, 2018, 7:14 PM").
+                if t.range(of: Self.pickerPhotos, options: .regularExpression) != nil { found = [] }
                 problems += found
             }
             if !problems.isEmpty {
