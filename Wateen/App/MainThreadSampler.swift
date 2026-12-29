@@ -3,6 +3,7 @@ import Darwin
 import Foundation
 import ObjectiveC
 import UIKit
+import UIKit.UIGestureRecognizerSubclass
 
 /// Test builds only: records what the main thread is doing every millisecond, for the
 /// CI "profile" job (macOS's own samplers could not read the simulator app's stacks).
@@ -37,6 +38,7 @@ enum MainThreadSampler {
         self.dir = dir
         FrameWatch.shared.start()
         if ProcessInfo.processInfo.environment["WATEEN_PROFILE_AUTOSCROLL"] == "1" { AutoScroller.shared.start(after: 12) }
+        if ProcessInfo.processInfo.environment["WATEEN_PROFILE_TOUCHES"] == "1" { TouchWatch.startWhenReady() }
         let worker = Thread { run(thread: thread, low: top &- size, high: top, dir: dir, start: start) }
         worker.qualityOfService = .userInteractive
         worker.name = "wateen.sampler"
@@ -214,7 +216,7 @@ final class AutoScroller: NSObject {
     }
 
     /// The tallest scrolling page in the window (the tab on screen).
-    private static func biggestScroll() -> UIScrollView? {
+    static func biggestScroll() -> UIScrollView? {
         let windows = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.flatMap(\.windows)
         var best: UIScrollView?
         func walk(_ v: UIView) {
@@ -228,6 +230,82 @@ final class AutoScroller: NSObject {
         }
         windows.forEach(walk)
         return best
+    }
+}
+
+/// Notes every touch: how late the app got it, how many moves came, which gestures took it and how
+/// far the page went, to explain a quick swipe that leaves Home where it was (28 Dec 2026). It only
+/// watches: it never recognises anything, so no other gesture waits for it or loses to it.
+final class TouchWatch: UIGestureRecognizer, UIGestureRecognizerDelegate {
+    private var number = 0, moves = 0, first = CGPoint.zero, began = 0.0, startOffset: CGFloat = 0
+    private var states: [String] = []
+    private weak var page: UIScrollView?
+
+    static func startWhenReady() {
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1) {
+            let windows = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.flatMap(\.windows)
+            guard let window = windows.first else { startWhenReady(); return }
+            let watch = TouchWatch(target: nil, action: nil)
+            watch.cancelsTouchesInView = false
+            watch.delaysTouchesEnded = false
+            watch.delegate = watch
+            window.addGestureRecognizer(watch)
+            MainThreadSampler.mark("touches watched")
+        }
+    }
+
+    func gestureRecognizer(_ g: UIGestureRecognizer, shouldRecognizeSimultaneouslyWith other: UIGestureRecognizer) -> Bool { true }
+    override func canPrevent(_ other: UIGestureRecognizer) -> Bool { false }
+    override func canBePrevented(by other: UIGestureRecognizer) -> Bool { false }
+
+    /// Milliseconds between the touch and now: how long the app was too busy to take it.
+    private func late(_ t: UITouch) -> Int { Int((ProcessInfo.processInfo.systemUptime - t.timestamp) * 1000) }
+
+    /// The gestures on this touch that have started, failed or ended, by kind.
+    private func note(_ t: UITouch, _ when: String) {
+        let names = ["possible", "began", "changed", "ended", "cancelled", "failed"]
+        let all = (t.gestureRecognizers ?? []).filter { $0 !== self && $0.state != .possible }.map { g -> String in
+            var kind = String(describing: type(of: g))
+            if let s = g.view as? UIScrollView { kind += "@\(type(of: s))" }
+            return "\(kind.prefix(70))=\(names[min(g.state.rawValue, 5)])"
+        }
+        let line = when + " " + (all.isEmpty ? "none" : all.joined(separator: ","))
+        if states.last != line { states.append(line) }
+    }
+
+    override func touchesBegan(_ touches: Set<UITouch>, with event: UIEvent) {
+        guard let t = touches.first else { return }
+        number += 1; moves = 0; first = t.location(in: nil); began = t.timestamp; states = []
+        page = AutoScroller.biggestScroll()
+        startOffset = page?.contentOffset.y ?? 0
+        let p = page
+        MainThreadSampler.mark("touch \(number) began at \(Int(first.x)),\(Int(first.y)), \(late(t)) ms late; page at \(Int(startOffset)) dragging \(p?.isDragging ?? false) slowing \(p?.isDecelerating ?? false) scrolls \(p?.isScrollEnabled ?? false)")
+        note(t, "began")
+    }
+
+    override func touchesMoved(_ touches: Set<UITouch>, with event: UIEvent) {
+        guard let t = touches.first else { return }
+        moves += 1
+        let n = event.coalescedTouches(for: t)?.count ?? 1
+        if moves <= 3 || n > 4 {
+            MainThreadSampler.mark("touch \(number) move \(moves): \(Int(t.location(in: nil).y - first.y)) pt after \(Int((t.timestamp - began) * 1000)) ms, \(n) in one, \(late(t)) ms late")
+        }
+        note(t, "move \(moves)")
+    }
+
+    override func touchesEnded(_ touches: Set<UITouch>, with event: UIEvent) { finish(touches.first, "ended") }
+    override func touchesCancelled(_ touches: Set<UITouch>, with event: UIEvent) { finish(touches.first, "cancelled") }
+
+    private func finish(_ touch: UITouch?, _ how: String) {
+        defer { state = .failed }
+        guard let t = touch else { return }
+        note(t, how)
+        let dy = Int(t.location(in: nil).y - first.y), dx = Int(t.location(in: nil).x - first.x)
+        let n = number, from = startOffset, p = page, took = Int((t.timestamp - began) * 1000), seen = states
+        MainThreadSampler.mark("touch \(n) \(how): \(dx),\(dy) pt in \(took) ms, \(moves) moves, \(late(t)) ms late")
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) {
+            MainThreadSampler.mark("touch \(n) result: finger \(dy) pt, page \(Int((p?.contentOffset.y ?? 0) - from)) pt; gestures: \(seen.joined(separator: " / "))")
+        }
     }
 }
 #endif

@@ -1,0 +1,51 @@
+name: Swipe recorder
+
+# Test builds only, publishes nothing. Runs when the recorder itself changes on a working branch,
+# apart from Build, so it doesn't cancel the checks running there.
+on:
+  push:
+    branches-ignore: [main]
+    paths:
+      - ".github/workflows/swipe-trace.yml"
+      - "WateenUITests/SwipeTrace.swift"
+      - "Tools/stuck_swipes.py"
+
+concurrency:
+  group: swipe-trace-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  # The quick swipes again and again with the app recording itself, to explain a stuck one.
+  swipe-trace:
+    name: Swipe recorder (${{ matrix.mac }})
+    runs-on: macos-latest
+    timeout-minutes: 75
+    strategy:
+      fail-fast: false
+      matrix:
+        mac: [1, 2]
+    steps:
+      - uses: actions/checkout@v5
+      - name: Generate Xcode project
+        run: |
+          brew install xcodegen
+          xcodegen generate
+      - name: Swipe with the recorder on
+        run: |
+          SIM=$(xcrun simctl list devices available | grep -Eo "iPhone [0-9]+ Pro \(" | head -1 | sed 's/ ($//')
+          rm -rf "$HOME/wateen-swipes"
+          xcodebuild test \
+            -project Wateen.xcodeproj -scheme Wateen \
+            -destination "platform=iOS Simulator,name=$SIM" \
+            -derivedDataPath build \
+            -skipPackagePluginValidation \
+            -only-testing:WateenUITests/SwipeTrace \
+            CODE_SIGN_IDENTITY=- CODE_SIGN_STYLE=Manual DEVELOPMENT_TEAM= \
+            2>&1 | tee test.log | grep -E "error:|Test Case|SWIPE"
+          for d in "$HOME"/wateen-swipes/*; do
+            echo "TRACE session $(basename "$d")"
+            [ -f "$d/stacks.txt" ] && PYTHONPATH=Tools python3 Tools/stuck_swipes.py "$d/stacks.txt" | sed 's/^/TRACE /'
+          done
