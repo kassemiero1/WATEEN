@@ -360,6 +360,8 @@ struct WateenAgeDetailView: View {
                     Text("Wateen Age").homeCaps(14)
                     if model.age != nil && revealed { Text(nextUpdate).homeCaps(9.5, color: Palette.textSecondary) }
                 }
+                // The small orb takes its place.
+                .opacity(gone ? 0 : 1).animation(.easeOut(duration: 0.22), value: gone)
             }
             ToolbarItem(placement: .topBarTrailing) {
                 Button { info = true } label: { Image(systemName: "info.circle").foregroundStyle(.wText2) }.accessibilityLabel(tr("About %@", tr("Wateen Age")))
@@ -462,7 +464,7 @@ struct WateenAgeDetailView: View {
             }
             figure(a.pace.map { tr("%@x", Fmt.decimal($0, 1)) } ?? "--", "Pace of Aging", Palette.textPrimary)
         }
-        .padding(.horizontal, 14).padding(.bottom, 10)
+        .padding(.horizontal, 14).padding(.bottom, 10).padding(.top, -22)
         .frame(maxWidth: .infinity)
         .background(LinearGradient(stops: [.init(color: ground, location: 0), .init(color: ground, location: 0.88), .init(color: ground.opacity(0), location: 1)], startPoint: .top, endPoint: .bottom)
             .ignoresSafeArea(edges: .top))

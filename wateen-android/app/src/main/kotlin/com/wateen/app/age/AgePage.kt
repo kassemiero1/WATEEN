@@ -22,6 +22,7 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.*
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
@@ -236,10 +237,12 @@ fun AgePage(h: Healthspan?, changed: () -> Unit) {
         val title: @Composable () -> Unit = { Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(1.dp)) { Caps(tr("Wateen Age"), 14.0, lines = 1); if (h?.age != null && !hidden) Caps(nextUpdate(h), 9.5, Palette.text2, lines = 1) } }
         val about = tr("About %@", tr("Wateen Age"))
         if (hidden) AgeReveal(h?.age, title, { InfoMarkGrey(about) { info = true } }) { choices.ageRevealed = true }
-        else InnerPage("", scroll = scroll, side = 20.dp, ground = ageGround, behind = { AgeGround(scroll) }, titleView = title, trailing = { InfoMarkGrey(about) { info = true } }, bottom = {
-            val gone by remember { derivedStateOf { scroll.value > orbEnd } }
+        else {
+        val gone by remember { derivedStateOf { scroll.value > orbEnd } }
+        InnerPage("", scroll = scroll, side = 20.dp, ground = ageGround, bar = ageGround.now.takeIf { gone }, behind = { AgeGround(scroll) }, titleView = { AnimatedVisibility(!gone, enter = fadeIn(tween(220)), exit = fadeOut(tween(220))) { title() } }, trailing = { InfoMarkGrey(about) { info = true } }, bottom = {
             AnimatedVisibility(gone && shown != null, enter = slideInVertically { -it / 2 } + fadeIn(tween(220)), exit = slideOutVertically { -it / 2 } + fadeOut(tween(220))) { shown?.let { SmallHeader(it) } }
         }) { if (h != null) Body(h, shown, week, back, changed, { back += it }) { orbEnd = it } }
+        }
     }
     if (info) FullSheet { AgeInfo { info = false } }
 }
@@ -317,7 +320,11 @@ private fun BoxScope.AgeGround(scroll: androidx.compose.foundation.ScrollState) 
 private fun SmallHeader(a: WateenAgeResult) {
     val top = ageGround.now
     @Composable fun RowScope.figure(value: String, name: String, tone: Tone) = Column(Modifier.weight(1f), Arrangement.spacedBy(2.dp), Alignment.CenterHorizontally) { W(value, 17.0, FontWeight.Bold, tone, face = Face.NUMBER, lines = 1); Caps(tr(name), 9.5, Palette.text2, lines = 1, shrinkTo = 0.7) }
-    Row(Modifier.clearAndSetSemantics {}.fillMaxWidth().background(Brush.verticalGradient(0f to Color.Transparent, 0.3f to top, 0.88f to top, 1f to top.copy(alpha = 0f))).belowStatusBar().padding(top = 50.dp, start = 14.dp, end = 14.dp, bottom = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+    Row(Modifier.clearAndSetSemantics {}.fillMaxWidth().drawBehind {
+        // Clear over the bar's buttons, which are under it.
+        val bar = size.height - 106.dp.toPx()
+        drawRect(Brush.verticalGradient(0f to top.copy(alpha = 0f), (bar - 12.dp.toPx()) / size.height to top.copy(alpha = 0f), bar / size.height to top, 0.88f to top, 1f to top.copy(alpha = 0f)))
+    }.belowStatusBar().padding(top = 28.dp, start = 14.dp, end = 14.dp, bottom = 10.dp), verticalAlignment = Alignment.CenterVertically) {
         figure(decimal(abs(a.gap)), if (a.gap < 0) "Years younger" else "Years older", Tone(0x137A74, 0xA9E8E4))
         AgeOrb(112.dp, OrbLook.of(a.gap), a.pace ?: 1.0) { AgeWords(a, 28.0, false) }
         figure(a.pace?.let { tr("%@x", decimal(it)) } ?: "--", "Pace of Aging", Palette.text)

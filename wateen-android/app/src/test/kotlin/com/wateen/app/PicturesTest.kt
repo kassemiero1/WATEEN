@@ -13,6 +13,8 @@ import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipeUp
 import com.github.takahirom.roborazzi.captureRoboImage
 import com.wateen.app.band.*
 import com.wateen.app.design.*
@@ -41,8 +43,12 @@ class PicturesTest(private val arabic: Boolean, private val dark: Boolean) {
     private fun picture(name: String, page: @Composable (Words) -> Unit) {
         val words = Words.load(RuntimeEnvironment.getApplication(), arabic)
         rule.setContent { WateenTheme(words, dark, still = true) { CompositionLocalProvider(LocalStatusBar provides 62.dp) { page(words) } } }
+        touch?.let { rule.onRoot().performTouchInput(it); rule.waitForIdle() }
         rule.onRoot().captureRoboImage("build/pictures/$name-${if (arabic) "ar" else "en"}-${if (dark) "dark" else "light"}.png")
     }
+
+    /** Done before the picture is taken. */
+    private var touch: (androidx.compose.ui.test.TouchInjectionScope.() -> Unit)? = null
 
     /** The iPhone's fixed Home numbers (HomePin). */
     @Test fun home() = picture("home") { w -> HomeScreen(homeState(w)) }
@@ -299,6 +305,7 @@ class PicturesTest(private val arabic: Boolean, private val dark: Boolean) {
     private fun age(name: String, h: com.wateen.shared.age.Healthspan?, open: Boolean = true) =
         if (!open) inner(name) { choices.ageRevealed = false; com.wateen.app.age.AgePage(h) {} }
         else told(name, false) { choices.ageRevealed = true; CompositionLocalProvider(com.wateen.app.age.LocalAge provides h) { com.wateen.app.ai.WithCoach(com.wateen.shared.ai.CoachPage.AGE, text = com.wateen.app.age.ageSummary()) { com.wateen.app.age.AgePage(h) {} } } }
+    @Test fun ageScrolled() { touch = { swipeUp(startY = 700f * density, endY = 200f * density, durationMillis = 600) }; age("age-scrolled", Samples.healthspan(false, 180)) }
     @Test fun ageTop() = age("age-top", Samples.healthspan(false, 40))
     @Test @Config(qualifiers = "w402dp-h4000dp-320dpi") fun agePage() = age("age", Samples.healthspan(true, 40))
     @Test @Config(qualifiers = "w402dp-h4000dp-320dpi") fun ageLong() = age("age-long", Samples.healthspan(false, 180))
