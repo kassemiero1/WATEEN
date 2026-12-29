@@ -446,7 +446,7 @@ The second round of the same study, which holds how each was checked.
 **Saved data**: strain, recovery and calories of saved band days are worked out again once (method 11). Steps, imported
 days, the band's own records and old tunings are untouched.
 
-## 28 Dec 2026: finished days follow late band data (the build after 456)
+## 28 Dec 2026: finished days follow late band data (published 29 Dec in Build 470)
 
 No formula changed. A day's saved numbers were written only while that day was still going, so whatever the band sent after
 the next sleep began was missing from them. The day's own page was right; trends, the week, Wateen Age, achievements, the Coach and
@@ -462,7 +462,7 @@ On a backup of 27 days, after Build 456's own re-score: steps 8,007 to 9,500 on 
 strain, calories and recovery unchanged there. Days saved after that re-score would lose strain too: 1.5 on average.
 Four days fell by 34 to 742 steps that belonged to the day before; they equal the band's own counter within 0.5 %.
 
-## 28 Dec 2026: sleep from stillness (the build after 456)
+## 28 Dec 2026: sleep from stillness (published 29 Dec in Build 470)
 
 `SleepAnalyzer.stillSleep`, both apps. The sleep is found exactly as before; then, for a band night with movement data:
 

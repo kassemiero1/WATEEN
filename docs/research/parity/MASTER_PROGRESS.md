@@ -15,7 +15,7 @@ Evidence classes: CONFIRMED, STRONGLY INFERRED, EXPERIMENTALLY SUPPORTED, HYPOTH
 | 2 WHOOP data inventory | Done; experiments listed below |
 | 3-4 Findings and formulas | Under way: `DISCREPANCY_REPORT.md` |
 | 5 Validation | Scorecard built; untouched days 28-31 December waiting |
-| 6 Implementation | C1 and C5 (sleep) approved for the build after 456. C2 waits for the untouched days |
+| 6 Implementation | C1 and C5 (sleep) published in Build 470 (29 Dec). C2 waits for the untouched days |
 | 7-9 Tuning, other wearers, final audit | Not started. Need other people's data |
 
 ## Phase 0: REA and environment
