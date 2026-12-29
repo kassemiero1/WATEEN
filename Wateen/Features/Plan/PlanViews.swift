@@ -255,7 +255,7 @@ struct PlanView: View {
         .confirmationDialog(tr("End this plan?"), isPresented: $ending, titleVisibility: .visible) {
             Button(tr("End this plan"), role: .destructive) { store.save(nil) }
         } message: { Text(tr("Your goals go away. Your data stays as it is.")) }
-        .task(id: PlanKey(updated: insights.updated, meals: entries.count, journal: journal.revision, picking: picking)) { await refresh() }
+        .task(id: PlanKey(updated: insights.updated, meals: entries.count, journal: journal.revision, picking: picking, day: store.plan?.start)) { await refresh() }
         .pageCoach(.plan, bar: !picking && !store.over, text: coach)
     }
 
