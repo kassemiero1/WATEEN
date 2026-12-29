@@ -64,6 +64,26 @@ class StrainAndNeedTest {
             if (!moves) null else if (lying || restless) MotionState.SLEEP else MotionState.WAKE)
     }
 
+    /** The app wasn't running from half-minute 800 to 1160 of the quiet night. */
+    @Test fun sleepRunsThroughHoursWithoutRecords() {
+        val all = quietNight(); val whole = SleepAnalyzer.analyze(all)!!
+        fun hole(steps: Int = 25, awakeAfter: Boolean = false, shift: Double = 0.0) = all.withIndex().filter { it.index !in 800 until 1160 }.map { (i, x) ->
+            val y = if (i == 1160) x.copy(steps = steps, motion = if (awakeAfter) MotionState.WAKE else x.motion) else x
+            if (i >= 1160) y.copy(start = y.start + shift) else y
+        }
+        val n = SleepAnalyzer.analyze(hole())!!
+        assertEquals(whole.inBed, n.inBed); assertEquals(whole.outOfBed, n.outOfBed); assertEquals(whole.asleepMinutes, n.asleepMinutes)
+        assertEquals(n.asleepMinutes, SleepStage.entries.filter { it != SleepStage.AWAKE }.sumOf { n.minutes[it]!! })
+        // Judged on what was measured.
+        assertTrue(!n.lowQuality); assertEquals(1.0, n.coverage!!, 0.01); assertEquals(whole.restingHR!!, n.restingHR!!, 3.0)
+        // Walked in between, up after it, or away too long: the night ends at the hole.
+        for (e in listOf(hole(steps = 300), hole(awakeAfter = true), hole(shift = 4 * 3600.0))) assertEquals(start + 800 * 30.0, SleepAnalyzer.analyze(e)?.outOfBed)
+        // A night saved cut off is whole again; others are left alone.
+        val cut = SleepAnalyzer.analyze(hole(steps = 300))!!
+        assertEquals(whole.outOfBed, SleepAnalyzer.throughHole(cut, hole())?.outOfBed)
+        assertNull(SleepAnalyzer.throughHole(cut, hole(steps = 300))); assertNull(SleepAnalyzer.throughHole(n, hole())); assertNull(SleepAnalyzer.throughHole(whole, all))
+    }
+
     @Test fun sleepRunsFromStillnessToStillness() {
         val e = quietNight(); val n = SleepAnalyzer.analyze(e)!!; val plain = SleepAnalyzer.analyze(e, edges = false)!!
         // From the last movement, though the heart was still fast; to the last 5 still minutes, not the restless end.

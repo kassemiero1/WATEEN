@@ -407,6 +407,36 @@ final class AnalyticsTests: XCTestCase {
         }
     }
 
+    /// The app wasn't running from half-minute 800 to 1160 of the quiet night.
+    func testSleepRunsThroughHoursWithoutRecords() throws {
+        let all = quietNight(), whole = try XCTUnwrap(SleepAnalyzer.analyze(all))
+        func hole(steps: Int = 25, awakeAfter: Bool = false, shift: Double = 0) -> [Epoch] {
+            all.enumerated().filter { !(800..<1160).contains($0.offset) }.map { i, x in
+                var x = x
+                if i == 1160 { x.steps = steps; if awakeAfter { x.motion = .wake } }
+                if i >= 1160 { x.start += shift }
+                return x
+            }
+        }
+        let n = try XCTUnwrap(SleepAnalyzer.analyze(hole()))
+        XCTAssertEqual(n.inBed, whole.inBed); XCTAssertEqual(n.outOfBed, whole.outOfBed)
+        XCTAssertEqual(n.asleepMinutes, whole.asleepMinutes)
+        XCTAssertEqual(SleepStage.allCases.filter { $0 != .awake }.reduce(0) { $0 + n.minutes[$1]! }, n.asleepMinutes)
+        // Judged on what was measured.
+        XCTAssertFalse(n.lowQuality); XCTAssertEqual(n.coverage ?? 0, 1, accuracy: 0.01)
+        XCTAssertEqual(n.restingHR ?? 0, whole.restingHR ?? 0, accuracy: 3)
+        // Walked in between, up after it, or away too long: the night ends at the hole.
+        for e in [hole(steps: 300), hole(awakeAfter: true), hole(shift: 4 * 3600)] {
+            XCTAssertEqual(SleepAnalyzer.analyze(e)?.outOfBed, start.addingTimeInterval(800 * 30))
+        }
+        // A night saved cut off is whole again; others are left alone.
+        let cut = try XCTUnwrap(SleepAnalyzer.analyze(hole(steps: 300)))
+        XCTAssertEqual(SleepAnalyzer.throughHole(cut, epochs: hole())?.outOfBed, whole.outOfBed)
+        XCTAssertNil(SleepAnalyzer.throughHole(cut, epochs: hole(steps: 300)))
+        XCTAssertNil(SleepAnalyzer.throughHole(n, epochs: hole()))
+        XCTAssertNil(SleepAnalyzer.throughHole(whole, epochs: all))
+    }
+
     func testSleepRunsFromStillnessToStillness() throws {
         let e = quietNight()
         let n = try XCTUnwrap(SleepAnalyzer.analyze(e)), plain = try XCTUnwrap(SleepAnalyzer.analyze(e, edges: false))

@@ -54,7 +54,7 @@ object SleepAnalyzer {
 
     /** [edges]: the sleep's ends, awake minutes and deep sleep from stillness (see [stillSleep]). */
     fun analyze(epochs: List<Epoch>, minHours: Double = 3.0, edges: Boolean = true): SleepNight? {
-        val e = epochs.sortedBy { it.start.t }
+        val e = acrossHoles(epochs.sortedBy { it.start.t })
         if (e.size < (minHours * 120).toInt()) return null
         val hrs = e.mapNotNull { it.bpm }
         val medianHR = Stats.percentile(hrs, 50.0) ?: return null
@@ -103,7 +103,7 @@ object SleepAnalyzer {
         }
         if (runStart >= 0 && lastSleepy >= runStart) close()
         val period = best ?: return null
-        if ((period.last - period.first + 1) / 120.0 < minHours) return null
+        if (period.count { !inHole(e[it]) } / 120.0 < minHours) return null
         // A night's first sleep, cut off from the rest by a short wake-up, belongs to it. Not from
         // heart rate alone: a quiet evening reads as sleep there.
         val early = if (minHours >= 3 && !liveOnly) firstSleep(e, period.first)?.let { period.first - it } ?: 0 else 0
@@ -172,8 +172,9 @@ object SleepAnalyzer {
 
         val inBed = night.first().start
         val outOfBed = night.last().start + Epoch.LENGTH
-        val expected = maxOf(1.0, outOfBed.since(inBed) / Epoch.LENGTH)
-        val sleepEpochs = night.indices.filter { stages[it] != SleepStage.AWAKE }
+        // Data quality is about the time measured, not a hole the sleep ran through.
+        val expected = maxOf(1.0, outOfBed.since(inBed) / Epoch.LENGTH - night.count(::inHole))
+        val sleepEpochs = night.indices.filter { stages[it] != SleepStage.AWAKE && !inHole(night[it]) }
         val rrShare = if (sleepEpochs.isEmpty() || night.none { it.rr.isNotEmpty() }) null
         else sleepEpochs.count { night[it].rr.size >= 10 }.toDouble() / sleepEpochs.size
 
@@ -187,6 +188,47 @@ object SleepAnalyzer {
             respiratoryRate = respiratoryRate(night, stages),
         )
         return if (edges && !liveOnly) stillSleep(found, e) ?: found else found
+    }
+
+    /** The longest hole in the records a sleep can run through, seconds. */
+    const val HOLE_REACH = 6 * 3600.0
+    /** More steps than this across the hole, and the person was up. */
+    const val HOLE_STEPS = 100
+
+    /** A half-minute put into a hole by [acrossHoles]: nothing was measured. */
+    private fun inHole(x: Epoch) = x.bpm == null && x.movement == 0.0 && x.motion == MotionState.SLEEP && x.skinTemp == null && x.rr.isEmpty()
+
+    /**
+     * Holes in the records (the app wasn't running while the band sent its history) that the person slept through:
+     * the band says "sleep" for 2 minutes on both sides and its step counter stood still. See docs/ALGORITHM_CHANGES.md, 29 Dec 2026.
+     */
+    internal fun acrossHoles(e: List<Epoch>): List<Epoch> {
+        fun asleep(side: List<Epoch>) = side.mapNotNull { it.motion }.let { m -> m.size >= 2 && m.all { it == MotionState.SLEEP } }
+        val out = ArrayList<Epoch>(e.size)
+        for (i in e.indices) {
+            if (i > 0 && e[i].start.since(e[i - 1].start).let { it > 20 * 60 && it <= HOLE_REACH }) {
+                val before = e.subList(maxOf(0, i - 4), i).filter { e[i - 1].start.since(it.start) < 120 }
+                val after = e.subList(i, minOf(e.size, i + 4)).filter { it.start.since(e[i].start) < 120 }
+                if (asleep(before) && asleep(after) && after.sumOf { it.steps } <= HOLE_STEPS) {
+                    var t = e[i - 1].start + Epoch.LENGTH
+                    while (t < e[i].start) { out += Epoch(t, null, movement = 0.0, motion = MotionState.SLEEP); t += Epoch.LENGTH }
+                }
+            }
+            out += e[i]
+        }
+        return out
+    }
+
+    /** A saved night that ended or began at a hole it really ran through, whole again from its records ([epochs] 7 hours around it). */
+    fun throughHole(n: SleepNight, epochs: List<Epoch>): SleepNight? {
+        if (n.isImported) return null
+        val e = epochs.sortedBy { it.start.t }; val full = acrossHoles(e)
+        if (full.size == e.size) return null
+        val holes = full.filter(::inHole).map { it.start }
+        val w = analyze(e) ?: return null
+        fun near(a: Moment, b: Moment) = kotlin.math.abs(a.since(b)) <= 20 * 60
+        val reaches = holes.any { near(it, n.outOfBed) && w.outOfBed > n.outOfBed + 20 * 60.0 } || holes.any { near(it, n.inBed) && w.inBed < n.inBed - 20 * 60.0 }
+        return w.takeIf { reaches && w.inBed < n.outOfBed && n.inBed < w.outOfBed && w.asleepMinutes > n.asleepMinutes }
     }
 
     // WHOOP's sleep, measured on 33 sleeps (see docs/ALGORITHM_CHANGES.md, 28 Dec 2026).
@@ -239,7 +281,9 @@ object SleepAnalyzer {
         val steady = night.indices.count { k ->
             !awake[k] && (Stats.sd(night.subList(maxOf(0, k - STEADY_SIDE), minOf(night.size - 1, k + STEADY_SIDE) + 1).mapNotNull { it.bpm }) ?: STEADY_SD) < STEADY_SD
         } / EPOCHS_PER_MINUTE
-        val shown = whoopSplit(night, awake.map { if (it) SleepStage.AWAKE else SleepStage.LIGHT }, deepMinutes(steady))
+        // Hours without records: as steady as the rest of the sleep.
+        val seen = night.indices.count { !awake[it] && !inHole(night[it]) }
+        val shown = whoopSplit(night, awake.map { if (it) SleepStage.AWAKE else SleepStage.LIGHT }, deepMinutes(if (seen > 0) steady * asleep / seen else steady))
         return n.copy(
             inBed = night.first().start, outOfBed = night.last().start + Epoch.LENGTH, stages = shown,
             asleepMinutes = asleep / EPOCHS_PER_MINUTE, efficiency = asleep.toDouble() / night.size, latencyMinutes = 0.0,

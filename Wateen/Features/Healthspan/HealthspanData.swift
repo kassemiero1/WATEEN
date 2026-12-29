@@ -178,8 +178,10 @@ enum HealthspanBuilder {
         }
         // Zone minutes keep the deep-sleep floor the zones were built on (SleepNight.effortHR).
         let rhrByDay = Dictionary(nights.compactMap { n in n.effortRestHR.map { (cal.startOfDay(for: n.outOfBed), $0) } }, uniquingKeysWith: { a, _ in a })
-        for (day, z) in zoneDays(from: start, now: now, rhr: rhrByDay, age: p.age) {
-            add(HealthspanDay(day: day, zoneLowMin: z.low, zoneHighMin: z.high, maxHR: z.maxHR))
+        for (day, z) in zoneDays(from: start, now: now, rhr: rhrByDay, profile: p) {
+            // Minutes saved before the rule covered the whole day: not used, only that day's highest heart rate.
+            let counted = z.stamp?.hasPrefix(zoneRule) ?? false
+            add(HealthspanDay(day: day, zoneLowMin: counted ? z.low : nil, zoneHighMin: counted ? z.high : nil, maxHR: z.maxHR))
         }
 
         // Strength: Wateen's own logged activities.
@@ -220,28 +222,37 @@ enum HealthspanBuilder {
         return map.values.sorted { $0.day < $1.day }
     }
 
-    /// Minutes in zones 1-3 and 4-5 per finished day, from stored band heart rate (cached).
-    private static func zoneDays(from start: Date, now: Date, rhr: [Date: Double], age: Int) -> [Date: ZoneDay] {
+    /// Opens the stamp of minutes counted in activities only (29 Dec 2026).
+    private static let zoneRule = "activity"
+
+    /// Minutes in zones 1-3 and 4-5 per day during activities, as WHOOP Age counts them: found by Wateen
+    /// or added by hand. From stored band heart rate (finished days are cached).
+    private static func zoneDays(from start: Date, now: Date, rhr: [Date: Double], profile p: HealthspanProfile) -> [Date: ZoneDay] {
         let cal = Fmt.calendar
         var cache = (try? Data(contentsOf: cacheURL)).flatMap { try? JSONDecoder().decode([String: ZoneDay].self, from: $0) } ?? [:]
         let key = { (d: Date) in String(Int(d.timeIntervalSince1970)) }
         let today = cal.startOfDay(for: now)
+        let manual = ActivityStore.manual
         var out: [Date: ZoneDay] = [:]
         var day = start, changed = false
         let fallbackRHR = rhr.values.sorted().dropFirst(rhr.count / 2).first ?? 60
         while day <= today {
             let next = cal.date(byAdding: .day, value: 1, to: day)!
-            let stamp = day < today ? BandStore.shared.recordsStamp(from: day, to: next.addingTimeInterval(-1)) : nil
+            let logged = manual.filter { $0.start >= day && $0.start < next }.map { $0.start...$0.start.addingTimeInterval(max(0, $0.minutes) * 60) }
+            let stamp = zoneRule + BandStore.shared.recordsStamp(from: day, to: next.addingTimeInterval(-1))
+                + logged.map { "|\(Int($0.lowerBound.timeIntervalSince1970))-\(Int($0.upperBound.timeIntervalSince1970))" }.joined()
             if let c = cache[key(day)], day < today, c.stamp == stamp {
                 out[day] = c
             } else {
                 let recs = BandStore.shared.records(from: day, to: next).filter { $0.bpm != nil }.sorted { $0.time < $1.time }
                 if recs.count >= 600 {
-                    let zones = ZoneSettings.zones(restingHR: rhr[day] ?? fallbackRHR, age: age)
+                    let zones = ZoneSettings.zones(restingHR: rhr[day] ?? fallbackRHR, age: p.age)
+                    let active = WorkoutDetector.detect(Epoch.build(from: recs), restingHR: zones.restingHR, age: p.age, female: p.sex == .female, zones: zones)
+                        .map { $0.start...$0.end } + logged
                     var low = 0.0, high = 0.0
                     for (a, b) in zip(recs, recs.dropFirst()) {
                         let dt = min(10, b.time.timeIntervalSince(a.time))
-                        guard dt > 0, let z = zones.zone(for: Double(a.bpm!)) else { continue }
+                        guard dt > 0, active.contains(where: { $0.contains(a.time) }), let z = zones.zone(for: Double(a.bpm!)) else { continue }
                         if z <= 2 { low += dt } else { high += dt }
                     }
                     // Highest heart rate held for 5 samples (one-off spikes ignored).

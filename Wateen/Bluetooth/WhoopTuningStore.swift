@@ -24,6 +24,9 @@ enum WhoopTuningStore {
     /// 11 (27 Dec 2026): sleep consistency as WHOOP counts it, a normal day's recovery fitted too,
     /// debt and naps carried up to 36 hours, and calories on WHOOP's scale: tuned and worked out again.
     static let method = 11
+    /// Raised when saved days need working out again without a new fit.
+    /// 1 (29 Dec 2026): sleep that ran through hours without records is whole again (SleepAnalyzer.throughHole).
+    static let days = "\(method).1"
     private static let key = "calibration.v2"
     private static let importSeenKey = "calibration.v2.import"
     private static let daysKey = "calibration.v2.days"
@@ -78,7 +81,7 @@ enum WhoopTuningStore {
     @discardableResult
     static func recalculateDays() -> Int {
         let d = UserDefaults.standard
-        let stamp = "\(method)|" + WhoopTuning.current.fingerprint
+        let stamp = "\(days)|" + WhoopTuning.current.fingerprint
         guard d.string(forKey: daysKey) != stamp else { return 0 }
         let store = BandStore.shared
         let cal = Fmt.calendar
@@ -86,7 +89,10 @@ enum WhoopTuningStore {
         // Nights cut in two by a short wake-up, whole again from their records (SleepAnalyzer.firstSleep).
         for n in store.nights() where !n.isImported {
             let records = store.records(from: n.inBed.addingTimeInterval(-5 * 3600), to: n.outOfBed.addingTimeInterval(1800))
-            if let whole = SleepAnalyzer.rejoined(n, epochs: Epoch.build(from: records)) { store.upsert(whole) }
+            if let whole = SleepAnalyzer.rejoined(n, epochs: Epoch.build(from: records)) { store.upsert(whole); continue }
+            // ... and nights cut off by hours the app has no records for.
+            let around = store.records(from: n.inBed.addingTimeInterval(-7 * 3600), to: n.outOfBed.addingTimeInterval(7 * 3600))
+            if let whole = SleepAnalyzer.throughHole(n, epochs: Epoch.build(from: around)) { store.upsert(whole) }
         }
         var changed = 0
         for saved in store.days().sorted(by: { $0.day < $1.day }) where saved.source == nil && saved.day < today {

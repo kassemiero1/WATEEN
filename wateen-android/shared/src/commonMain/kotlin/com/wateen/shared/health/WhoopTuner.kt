@@ -15,6 +15,8 @@ data class Tuned(val tuning: WhoopTuning = WhoopTuning.STANDARD, val import: Str
 object WhoopTuner {
     /** As on the iPhone: raised when the fitting changes, so every phone tunes again. */
     const val METHOD = 11
+    /** Raised when saved days need working out again without a new fit. */
+    const val DAYS = "$METHOD.1"
 
     /** The new fit when there's an import it wasn't made from, else null. [WhoopTuning.current] follows. [stamp]: when it was imported. */
     fun fit(old: Tuned, stamp: Double, store: DayStore, person: Person, now: Moment, cal: Cal): Tuned? {
@@ -36,12 +38,13 @@ object WhoopTuner {
      */
     fun again(old: Tuned, store: DayStore, naps: NapFinder, person: Person, now: Moment, cal: Cal): Tuned? {
         val t = WhoopTuning.current
-        val stamp = "$METHOD|" + listOf(t.curveStart, t.curveRise, t.wHRV, t.wRHR, t.wSleep, t.wBreathing, t.middle, t.sleepBaseHours ?: 0.0).joinToString(",") { "${(it * 10_000).rounded()}" }
+        val stamp = "$DAYS|" + listOf(t.curveStart, t.curveRise, t.wHRV, t.wRHR, t.wSleep, t.wBreathing, t.middle, t.sleepBaseHours ?: 0.0).joinToString(",") { "${(it * 10_000).rounded()}" }
         if (old.days == stamp) return null
         val today = cal.startOfDay(now)
         // Nights cut in two by a short wake-up, whole again from their records.
         for (n in store.nights()) if (!n.isImported)
-            SleepAnalyzer.rejoined(n, Epoch.build(store.records(n.inBed - 5 * 3600.0, n.outOfBed + 1800.0)))?.let { store.save(it, cal) }
+            (SleepAnalyzer.rejoined(n, Epoch.build(store.records(n.inBed - 5 * 3600.0, n.outOfBed + 1800.0)))
+                ?: SleepAnalyzer.throughHole(n, Epoch.build(store.records(n.inBed - 7 * 3600.0, n.outOfBed + 7 * 3600.0))))?.let { store.save(it, cal) }
         for (saved in store.days().sortedBy { it.day.t }) if (saved.source == null && saved.day < today) {
             val past = PastDay.of(store, naps, person, saved.day, now, cal)?.takeIf { it.measured } ?: continue
             val new = saved.copy(strain = past.score?.strain ?: saved.strain, recovery = past.own?.score ?: saved.recovery, kcal = if (saved.kcal == null) null else past.kcal ?: saved.kcal)

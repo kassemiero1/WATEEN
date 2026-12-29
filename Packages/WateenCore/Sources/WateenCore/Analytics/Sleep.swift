@@ -92,7 +92,7 @@ public enum SleepAnalyzer {
 
     /// `edges`: the sleep's ends, awake minutes and deep sleep from stillness (see stillSleep).
     public static func analyze(_ epochs: [Epoch], minHours: Double = 3, edges: Bool = true) -> SleepNight? {
-        let e = epochs.sorted { $0.start < $1.start }
+        let e = acrossHoles(epochs.sorted { $0.start < $1.start })
         guard e.count >= Int(minHours * 120) else { return nil }
         let hrs = e.compactMap(\.bpm)
         guard let medianHR = Stats.percentile(hrs, 50) else { return nil }
@@ -155,7 +155,7 @@ public enum SleepAnalyzer {
             let r = s..<(lastSleepy + 1)
             if best == nil || r.count > best!.count { best = r }
         }
-        guard var period = best, Double(period.count) / 120 >= minHours else { return nil }
+        guard var period = best, Double(period.filter { !inHole(e[$0]) }.count) / 120 >= minHours else { return nil }
         // A night's first sleep, cut off from the rest by a short wake-up, belongs to it. Not from
         // heart rate alone: a quiet evening reads as sleep there.
         let early = minHours >= 3 && !liveOnly ? firstSleep(e, before: period.lowerBound).map { period.lowerBound - $0 } ?? 0 : 0
@@ -314,9 +314,10 @@ public enum SleepAnalyzer {
 
         // Data quality: time with on-wrist heart rate, and sleep with R-R data.
         let inBed = night.first!.start, outOfBed = night.last!.start.addingTimeInterval(Epoch.length)
-        let expected = max(1.0, outOfBed.timeIntervalSince(inBed) / Epoch.length)
+        // It is about the time measured, not a hole the sleep ran through.
+        let expected = max(1.0, outOfBed.timeIntervalSince(inBed) / Epoch.length - Double(night.filter(inHole).count))
         let covered = Double(night.filter { Wear.onWrist($0) }.count) / expected
-        let sleepEpochs = zip(night, stages).filter { $0.1 != .awake }
+        let sleepEpochs = zip(night, stages).filter { $0.1 != .awake && !inHole($0.0) }
         let withRR = sleepEpochs.filter { $0.0.rr.count >= 10 }.count
         let rrShare: Double? = sleepEpochs.isEmpty || !night.contains(where: { !$0.rr.isEmpty })
             ? nil : Double(withRR) / Double(sleepEpochs.count)
@@ -329,6 +330,58 @@ public enum SleepAnalyzer {
                                coverage: min(1, covered), hrvCoverage: rrShare,
                                respiratoryRate: respiratoryRate(night, stages: stages), skinTempMean: Stats.mean(temps))
         return edges && !liveOnly ? stillSleep(found, e) ?? found : found
+    }
+
+    // MARK: Holes in the records (29 Dec 2026, see docs/ALGORITHM_CHANGES.md)
+
+    /// The longest hole in the records a sleep can run through, seconds.
+    static let holeReach: Double = 6 * 3600
+    /// More steps than this across the hole, and the person was up.
+    static let holeSteps = 100
+
+    /// A half-minute put into a hole by acrossHoles: nothing was measured.
+    private static func inHole(_ x: Epoch) -> Bool {
+        x.bpm == nil && x.movement == 0 && x.motion == .sleep && x.skinTemp == nil && x.rr.isEmpty
+    }
+
+    /// Holes in the records (the app wasn't running while the band sent its history) that the person slept
+    /// through: the band says "sleep" for 2 minutes on both sides and its step counter stood still. On 28 Dec
+    /// 2026 Wateen wasn't running from 11:03 to 14:12; WHOOP slept to 14:08, Wateen's night ended at 11:03.
+    static func acrossHoles(_ e: [Epoch]) -> [Epoch] {
+        func asleep(_ side: [Epoch]) -> Bool { let m = side.compactMap(\.motion); return m.count >= 2 && m.allSatisfy { $0 == .sleep } }
+        var out: [Epoch] = []
+        out.reserveCapacity(e.count)
+        for i in e.indices {
+            if i > 0 {
+                let hole = e[i].start.timeIntervalSince(e[i - 1].start)
+                if hole > 20 * 60, hole <= holeReach {
+                    let before = e[max(0, i - 4)..<i].filter { e[i - 1].start.timeIntervalSince($0.start) < 120 }
+                    let after = e[i..<min(e.count, i + 4)].filter { $0.start.timeIntervalSince(e[i].start) < 120 }
+                    if asleep(before), asleep(after), after.reduce(0, { $0 + $1.steps }) <= holeSteps {
+                        var t = e[i - 1].start.addingTimeInterval(Epoch.length)
+                        while t < e[i].start {
+                            out.append(Epoch(start: t, bpm: nil, rr: [], movement: 0, steps: 0, skinTemp: nil, motion: .sleep))
+                            t += Epoch.length
+                        }
+                    }
+                }
+            }
+            out.append(e[i])
+        }
+        return out
+    }
+
+    /// A saved night that ended or began at a hole it really ran through, whole again from its records
+    /// (`epochs` 7 hours around it). nil when there is none.
+    public static func throughHole(_ n: SleepNight, epochs: [Epoch]) -> SleepNight? {
+        guard !n.isImported else { return nil }
+        let e = epochs.sorted { $0.start < $1.start }, full = acrossHoles(e)
+        guard full.count > e.count, let w = analyze(e) else { return nil }
+        let holes = full.filter(inHole).map(\.start)
+        func near(_ a: Date, _ b: Date) -> Bool { abs(a.timeIntervalSince(b)) <= 20 * 60 }
+        let reaches = holes.contains { near($0, n.outOfBed) && w.outOfBed > n.outOfBed.addingTimeInterval(20 * 60) }
+            || holes.contains { near($0, n.inBed) && w.inBed < n.inBed.addingTimeInterval(-20 * 60) }
+        return reaches && w.inBed < n.outOfBed && n.inBed < w.outOfBed && w.asleepMinutes > n.asleepMinutes ? w : nil
     }
 
     // MARK: WHOOP's sleep, from stillness (28 Dec 2026, see docs/ALGORITHM_CHANGES.md)
@@ -376,7 +429,11 @@ public enum SleepAnalyzer {
         let steady = night.indices.filter { k in
             !awake[k] && (Stats.sd(night[max(0, k - steadySide)...min(night.count - 1, k + steadySide)].compactMap(\.bpm)) ?? steadySD) < steadySD
         }.count
-        let shown = whoopSplit(night, awake.map { $0 ? .awake : .light }, deep: deepMinutes(steady: Double(steady) / epochsPerMinute))
+        // Hours without records: as steady as the rest of the sleep.
+        let seen = night.indices.filter { !awake[$0] && !inHole(night[$0]) }.count
+        let steadyMinutes = Double(steady) / epochsPerMinute
+        let shown = whoopSplit(night, awake.map { $0 ? .awake : .light },
+                               deep: deepMinutes(steady: seen > 0 ? steadyMinutes * Double(asleep) / Double(seen) : steadyMinutes))
         var mins: [SleepStage: Double] = [:]
         for s in SleepStage.allCases { mins[s] = Double(shown.filter { $0 == s }.count) / epochsPerMinute }
         return SleepNight(inBed: night.first!.start, outOfBed: night.last!.start.addingTimeInterval(Epoch.length), stages: shown,

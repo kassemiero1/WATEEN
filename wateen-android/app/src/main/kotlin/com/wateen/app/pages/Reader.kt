@@ -139,7 +139,7 @@ class Reader(private val store: BandStore, private val insights: Insights, priva
 
     fun stress(t: Today): StressSource = object : StressSource {
         private val person = insights.person(t.at); private val rest = t.baseline.effortRestingHR ?: t.effortRest
-        private val logged = activities.manual.all.filter { it.minutes > 0 }.map { it.start..(it.start + it.minutes * 60) }
+        private val logged = activities.manual.all.filter { it.minutes > 0 }.map { it.start..(it.start + maxOf(0.0, it.minutes) * 60) }
         override val now = Moment.now(); override val today = t.stress; override val nightsLeft = t.nightsLeft
         override val ready = t.baseline.lnRMSSD != null; override val dayStart = t.day.start
         /** Finished days don't change until the band sends more. */
@@ -174,14 +174,17 @@ class Reader(private val store: BandStore, private val insights: Insights, priva
         val usual = rest.values.sorted().let { it.getOrNull(it.size / 2) } ?: 60.0
         val kept = store.spans().associateBy { it.day }
         val fresh = mutableListOf<ZoneSpan>()
+        val logged = activities.manual.all
         val spans = (0..Healthspan.DAYS).mapNotNull { i ->
             val day = cal.startOfDay(from, i)
             if (day > today) return@mapNotNull null
-            val next = cal.startOfDay(day, 1); val stamp = store.stamp(day, next - 1.0)
-            kept[day]?.takeIf { day < today && it.stamp == stamp } ?: ZoneSpan.of(day, store.records(day, next), person.zones(rest[day] ?: usual, person.highestSeen), stamp)?.also { if (day < today) fresh += it }
+            val next = cal.startOfDay(day, 1)
+            val byHand = logged.filter { it.start >= day && it.start < next }.map { it.start..(it.start + maxOf(0.0, it.minutes) * 60) }
+            val stamp = ZoneSpan.RULE + store.stamp(day, next - 1.0) + byHand.joinToString("") { "|${it.start.t.toLong()}-${it.endInclusive.t.toLong()}" }
+            kept[day]?.takeIf { day < today && it.stamp == stamp } ?: ZoneSpan.of(day, store.records(day, next), person.zones(rest[day] ?: usual, person.highestSeen), stamp, person.age, person.female, byHand)?.also { if (day < today) fresh += it }
         }
         if (fresh.isNotEmpty()) store.keepSpans(fresh, from)
-        val manual = activities.manual.all
+        val manual = logged
         val strength = if (manual.isEmpty()) null else manual.filter { Healthspan.isStrength(it.name) }.groupBy { cal.startOfDay(it.start) }.mapValues { (_, all) -> all.sumOf { it.minutes } }
         val p = HealthspanProfile(person.age, if (person.female) Sex.FEMALE else Sex.MALE, profile.heightCm, profile.weightKg, choices.leanMass.takeIf { it > 0 })
         Healthspan.of(Healthspan.days(nights, store.days(), spans, strength, from, cal, store.whoop(), store.apple()?.days.orEmpty(), { naps.recent(it, all) }), p, now, activities.vo2Tests.all, cal).also { h -> h.vo2?.let { store.keepVo2(TrendPoint(today, kotlin.math.round(it.value * 10) / 10)) } }

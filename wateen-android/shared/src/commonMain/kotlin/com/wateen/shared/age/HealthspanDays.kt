@@ -4,6 +4,8 @@ import com.wateen.shared.band.BandRecord
 import com.wateen.shared.health.Nap
 import com.wateen.shared.health.SleepConsistency
 import com.wateen.shared.health.DaySummary
+import com.wateen.shared.health.Epoch
+import com.wateen.shared.health.WorkoutDetector
 import com.wateen.shared.health.HeartZones
 import com.wateen.shared.health.SleepNight
 import com.wateen.shared.imports.HealthExportDay
@@ -14,19 +16,22 @@ import kotlinx.serialization.Serializable
 
 // What Wateen Age is worked out from, a row a day (HealthspanData.swift).
 
-/** A day's minutes in zones 1-3 and 4-5. [stamp] changes when more of the day's records arrive. */
+/** A day's minutes in zones 1-3 and 4-5 during activities, as WHOOP Age counts them. [stamp] changes when more of the day's records arrive. */
 @Serializable
 data class ZoneSpan(val day: Moment, val low: Double, val high: Double, val maxHR: Double?, val stamp: String = "") {
     companion object {
-        /** Null under 600 readings. */
-        fun of(day: Moment, records: List<BandRecord>, zones: HeartZones, stamp: String = ""): ZoneSpan? {
+        /** Opens the stamp of minutes counted in activities only. Those before it (29 Dec 2026) covered the whole day. */
+        const val RULE = "activity"
+        /** [logged]: activities added by hand. Null under 600 readings. */
+        fun of(day: Moment, records: List<BandRecord>, zones: HeartZones, stamp: String = "", age: Int = 30, female: Boolean = false, logged: List<ClosedRange<Moment>> = emptyList()): ZoneSpan? {
             val r = records.filter { it.bpm != null }.sortedBy { it.time.t }
             if (r.size < 600) return null
+            val active = WorkoutDetector.detect(Epoch.build(r), zones.restingHR, age, female, zones = zones).map { it.start..it.end } + logged
             var low = 0.0; var high = 0.0
             for (i in 1 until r.size) {
                 val dt = minOf(10.0, r[i].time.since(r[i - 1].time))
                 val z = zones.zone(r[i - 1].bpm!!.toDouble())
-                if (dt > 0 && z != null) { if (z <= 2) low += dt else high += dt }
+                if (dt > 0 && z != null && active.any { r[i - 1].time in it }) { if (z <= 2) low += dt else high += dt }
             }
             // The highest held for 5 readings, so one odd reading doesn't count.
             val top = (0..r.size - 5).maxOf { i -> (i until i + 5).minOf { r[it].bpm!! } }
@@ -54,7 +59,7 @@ class Healthspan(val age: WateenAgeResult?, val vo2: VO2Estimate?, val averages:
             for (n in nights) if (n.outOfBed >= from) add(HealthspanDay(n.outOfBed, n.asleepMinutes / 60, n.fellAsleep, n.outOfBed,
                 consistency = SleepConsistency.percent(n, nights.filter { it.outOfBed <= n.inBed }.sortedBy { it.outOfBed.t }.takeLast(8), naps(n)), restingHR = n.restingHR))
             for (d in summaries) if (d.day >= from) add(HealthspanDay(d.day, steps = d.steps?.toDouble()))
-            for (z in zones) if (z.day >= from) add(HealthspanDay(z.day, zoneLowMin = z.low, zoneHighMin = z.high, maxHR = z.maxHR))
+            for (z in zones) if (z.day >= from) z.stamp.startsWith(ZoneSpan.RULE).let { counted -> add(HealthspanDay(z.day, zoneLowMin = z.low.takeIf { counted }, zoneHighMin = z.high.takeIf { counted }, maxHR = z.maxHR)) }
             // The WHOOP export fills what the band has no reading for.
             val workouts = whoop?.workouts.orEmpty().groupBy { cal.startOfDay(it.start).t }
             for (d in whoop?.days.orEmpty()) if (d.cycleStart >= from) {
