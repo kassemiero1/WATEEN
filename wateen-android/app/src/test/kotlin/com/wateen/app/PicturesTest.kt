@@ -239,7 +239,7 @@ class PicturesTest(private val arabic: Boolean, private val dark: Boolean) {
 
     /** Every state of the orb: older, younger, on track, locked, before the reveal. */
     @Test @Config(qualifiers = "w402dp-h1900dp-320dpi") fun ageOrbs() = inner("age-orbs") { Page {
-        fun age(gap: Double) = com.wateen.shared.age.WateenAgeResult(31, 31 + gap, 1.7, emptyList(), 180, 2.0)
+        fun age(gap: Double) = com.wateen.shared.age.WateenAgeResult(31.0, 31 + gap, 1.7, emptyList(), 180, 2.0)
         androidx.compose.foundation.layout.Column {
             for ((gap, pace) in listOf(1.6 to 3.0, -2.5 to 1.0, 0.1 to 0.2)) com.wateen.app.age.AgeOrb(330.dp, com.wateen.app.age.OrbLook.of(gap), pace) { com.wateen.app.age.AgeWords(age(gap)) }
             com.wateen.app.age.AgeOrb(330.dp, com.wateen.app.age.OrbLook.locked)
@@ -296,7 +296,10 @@ class PicturesTest(private val arabic: Boolean, private val dark: Boolean) {
     @Test @Config(qualifiers = "w402dp-h2500dp-320dpi") fun healthTab() = health("health", Samples.healthspan(true, 40), true)
     @Test @Config(qualifiers = "w402dp-h2700dp-320dpi") fun healthNew() = health("health-new", null, false, null, BandState())
     @Test fun healthReveal() = health("health-reveal", Samples.healthspan(true, 40), false)
-    private fun age(name: String, h: com.wateen.shared.age.Healthspan?, open: Boolean = true) = inner(name) { choices.ageRevealed = open; com.wateen.app.age.AgePage(h) {} }
+    private fun age(name: String, h: com.wateen.shared.age.Healthspan?, open: Boolean = true) =
+        if (!open) inner(name) { choices.ageRevealed = false; com.wateen.app.age.AgePage(h) {} }
+        else told(name, false) { choices.ageRevealed = true; CompositionLocalProvider(com.wateen.app.age.LocalAge provides h) { com.wateen.app.ai.WithCoach(com.wateen.shared.ai.CoachPage.AGE, text = com.wateen.app.age.ageSummary()) { com.wateen.app.age.AgePage(h) {} } } }
+    @Test fun ageTop() = age("age-top", Samples.healthspan(false, 40))
     @Test @Config(qualifiers = "w402dp-h4000dp-320dpi") fun agePage() = age("age", Samples.healthspan(true, 40))
     @Test @Config(qualifiers = "w402dp-h4000dp-320dpi") fun ageLong() = age("age-long", Samples.healthspan(false, 180))
     @Test fun ageReveal() = age("age-reveal", Samples.healthspan(true, 40), false)

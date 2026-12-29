@@ -21,6 +21,9 @@ extension SettingsKey {
     static let sex = "profile.sex"
     static let name = "profile.name"
     static let birthYear = "profile.birthYear"
+    /// 1-12 and 1-31; 0 is not set. Only Wateen Age uses them, for the age with its fraction.
+    static let birthMonth = "profile.birthMonth"
+    static let birthDay = "profile.birthDay"
     static let heightCm = "profile.heightCm"
     static let weightKg = "profile.weightKg"
     static let featureCycle = "feature.cycle"
@@ -95,6 +98,17 @@ extension SettingsKey {
     static var age: Int {
         let year = UserDefaults.standard.object(forKey: birthYear) as? Int ?? 1995
         return max(14, Fmt.calendar.component(.year, from: .now) - year)
+    }
+
+    /// The date of birth, once the month and day were given too.
+    static var birth: Date? {
+        let d = UserDefaults.standard, month = d.integer(forKey: birthMonth), day = d.integer(forKey: birthDay)
+        guard month > 0, day > 0 else { return nil }
+        let year = d.object(forKey: birthYear) as? Int ?? 1995
+        return Fmt.calendar.date(from: DateComponents(year: year, month: month, day: min(day, days(in: month, of: year))))
+    }
+    static func days(in month: Int, of year: Int) -> Int {
+        Fmt.calendar.date(from: DateComponents(year: year, month: max(1, month))).flatMap { Fmt.calendar.range(of: .day, in: .month, for: $0)?.count } ?? 31
     }
 }
 

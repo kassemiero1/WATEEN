@@ -185,8 +185,8 @@ class Reader(private val store: BandStore, private val insights: Insights, priva
         }
         if (fresh.isNotEmpty()) store.keepSpans(fresh, from)
         val manual = logged
-        val strength = if (manual.isEmpty()) null else manual.filter { Healthspan.isStrength(it.name) }.groupBy { cal.startOfDay(it.start) }.mapValues { (_, all) -> all.sumOf { it.minutes } }
-        val p = HealthspanProfile(person.age, if (person.female) Sex.FEMALE else Sex.MALE, profile.heightCm, profile.weightKg, choices.leanMass.takeIf { it > 0 })
+        val strength = manual.filter { Healthspan.isStrength(it.name, it.type) }.groupBy { cal.startOfDay(it.start) }.mapValues { (_, all) -> all.sumOf { it.minutes } }
+        val p = HealthspanProfile(person.age, if (person.female) Sex.FEMALE else Sex.MALE, profile.heightCm, profile.weightKg, choices.leanMass.takeIf { it > 0 }, profile.birth(cal))
         Healthspan.of(Healthspan.days(nights, store.days(), spans, strength, from, cal, store.whoop(), store.apple()?.days.orEmpty(), { naps.recent(it, all) }), p, now, activities.vo2Tests.all, cal).also { h -> h.vo2?.let { store.keepVo2(TrendPoint(today, kotlin.math.round(it.value * 10) / 10)) } }
     }
 }

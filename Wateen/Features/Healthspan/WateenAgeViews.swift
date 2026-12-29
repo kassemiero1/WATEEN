@@ -10,39 +10,45 @@ import WateenCore
 extension HealthspanInput {
     var title: String {
         switch self {
-        case .sleepHours: "Sleep"
-        case .sleepRegularity: "Sleep regularity"
-        case .zoneLow: "Zones 1–3"
-        case .zoneHigh: "Zones 4–5"
-        case .strength: "Strength training"
+        case .sleepHours: "Hours of sleep"
+        case .sleepRegularity: "Sleep consistency"
+        case .zoneLow: "Time in HR zones 1–3 (weekly)"
+        case .zoneHigh: "Time in HR zones 4–5 (weekly)"
+        case .strength: "Strength activity time (weekly)"
         case .steps: "Steps"
-        case .vo2max: "VO2 max"
-        case .restingHR: "Resting heart rate"
+        case .vo2max: "VO₂ max"
+        case .restingHR: "RHR"
         case .leanMass: "Lean body mass"
         }
     }
 
-    func format(_ v: Double) -> String {
-        switch self {
-        case .sleepHours: Fmt.duration(hours: v)
-        case .sleepRegularity, .leanMass: tr("%@%%", Fmt.number(v.rounded()))
-        case .zoneLow, .zoneHigh, .strength: tr("%@ min/wk", Fmt.number(v.rounded()))
-        case .steps: tr("%@/day", Fmt.number((v / 100).rounded() * 100))
-        case .vo2max: Fmt.decimal(v)
-        case .restingHR: tr("%@ bpm", Fmt.number(v.rounded()))
+    /// The number and its unit, which the page draws smaller.
+    func parts(_ v: Double) -> (value: String, unit: String) {
+        func clock(_ minutes: Double) -> String { let m = Int(minutes.rounded()); return String(format: "%d:%02d", m / 60, m % 60) }
+        return switch self {
+        case .sleepHours: (clock(v * 60), "h")
+        case .zoneLow, .zoneHigh, .strength: (clock(v), "h")
+        case .sleepRegularity, .leanMass: (tr("%@%%", Fmt.number(v.rounded())), "")
+        case .steps: (Fmt.number(v.rounded()), "steps")
+        case .vo2max: (Fmt.number(v.rounded()), "ml/kg/min")
+        case .restingHR: (Fmt.number(v.rounded()), "bpm")
         }
+    }
+    func format(_ v: Double) -> String {
+        let p = parts(v)
+        return p.unit.isEmpty ? p.value : p.value + " " + tr(p.unit)
     }
 
     var why: String {
         switch self {
         case .sleepHours: "Sleeping under 7 hours is linked to higher risk. 7 to 9 hours is the target."
-        case .sleepRegularity: "Going to bed and waking at the same times is linked to longer life, even more than sleep length."
-        case .zoneLow: "Moderate activity, like brisk walking. 150 minutes a week is the guideline; more keeps helping up to about 600."
-        case .zoneHigh: "Hard effort, where talking is difficult. Even 20 minutes a week counts."
-        case .strength: "30 to 60 minutes a week of strength training is linked to the lowest risk. More than that adds little."
-        case .steps: "Risk falls with each extra 1,000 steps up to about 8,000 a day, then more slowly."
-        case .vo2max: "Fitness is one of the strongest signs of a long life. Compared with the average for your age and sex."
-        case .restingHR: "A lower resting heart rate during sleep usually means a fitter heart."
+        case .sleepRegularity: "Going to bed and waking at the same times is linked to longer life, even more than sleep length. The target is 70%."
+        case .zoneLow: "Moderate activity, like brisk walking. 100 minutes a week is the target, a little less as you get older. More keeps helping up to about 600."
+        case .zoneHigh: "Hard effort, where talking is difficult. 10 minutes a week is the target, and more keeps helping."
+        case .strength: "40 minutes a week is the target. Lifting, pilates, yoga and HIIT all count. More than 2 hours adds nothing."
+        case .steps: "8,000 a day is the target, or 5,600 for older adults. Going up to about 10,000 still helps a little."
+        case .vo2max: "Fitness is one of the strongest signs of a long life. The target depends on your age and sex."
+        case .restingHR: "A lower resting heart rate during sleep usually means a fitter heart. The target is 60 for men and 64 for women."
         case .leanMass: "More muscle for your weight is linked to longer life. Enter it from a body-composition scale."
         }
     }
@@ -268,6 +274,11 @@ struct AgeInfoSheet: View {
                         "Slowing (0x to 0.9x): your Wateen Age is rising slower than your real age.",
                         "Reversing (less than 0x): your Wateen Age is going down even as your real age goes up.",
                     ])
+                    explainer("When does it update?", [
+                        "Every Sunday, from the week that just ended. Until then Wateen Age, Pace of Aging and the years beside each habit stay the same.",
+                        "It opens after 21 days and settles over the first 90. Pace of Aging stays near 1.0x in the first two months.",
+                    ])
+                    habits
                     aboutSection.padding(.top, 34)
                 }
                 .padding(.horizontal, 20).padding(.bottom, 40)
@@ -291,11 +302,24 @@ struct AgeInfoSheet: View {
         .padding(.top, 40)
     }
 
+    private var habits: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            Text(tr("What each habit does")).font(.w(26, .medium)).foregroundStyle(.wText).accessibilityAddTraits(.isHeader)
+            ForEach([HealthspanInput.sleepRegularity, .sleepHours, .zoneLow, .zoneHigh, .strength, .steps, .vo2max, .restingHR, .leanMass], id: \.self) { i in
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(tr(i.title)).homeCaps(12.5)
+                    Text(tr(i.why)).font(.w(15)).foregroundStyle(.wBody).fixedSize(horizontal: false, vertical: true)
+                }
+            }
+        }
+        .padding(.top, 40)
+    }
+
     private var aboutSection: some View {
         WhoopBox {
             VStack(alignment: .leading, spacing: Spacing.xs) {
                 Text(tr("How Wateen Age works")).font(.w(.headline))
-                Text(tr("Each habit changes long-term health risk by an amount measured in large published studies. Wateen turns that risk into years (about 10% more risk is one year older) and compares you with someone who meets the health guidelines. Habits that go together, like fitness and resting heart rate, are counted with an overlap correction so nothing is counted twice. It uses your last 6 months; Pace of Aging compares your last 30 days with that."))
+                Text(tr("Each habit changes long-term health risk by an amount measured in large published studies. Wateen turns that risk into years (about 10% more risk is one year older) and adds the years to your own age. Someone who meets the health recommendations stays at their own age. It uses your last 6 months; Pace of Aging compares your last 30 days with that."))
                     .font(.w(.subheadline)).foregroundStyle(.wText2)
                 Text(tr("This is an estimate, not a medical test. The studies show links between habits and health, not proof that one causes the other."))
                     .font(.w(.subheadline)).foregroundStyle(.wText2)
@@ -310,7 +334,7 @@ struct AgeInfoSheet: View {
             "Nes et al., Med Sci Sports Exerc 2011 (VO2 max formula)",
             "Uth et al., Eur J Appl Physiol 2004 (VO2 max from heart rate)",
             "Kaminsky et al., Mayo Clin Proc 2015 (VO2 max norms)",
-            "WHOOP Healthspan white paper, 2025 (method idea)",
+            "WHOOP Healthspan white paper, 2025 (method and targets)",
         ]
     }
 }
@@ -360,7 +384,7 @@ private struct VO2TestSheet: View {
                 }
                 WDatePicker("Date", selection: $date, maximum: .now)
                 Section {
-                    Text(tr("Wateen moves its estimate toward your results. A lab test counts more than WHOOP's number."))
+                    Text(tr("Wateen starts from WHOOP's number when you add one. A lab test moves its estimate toward the result."))
                         .font(.w(.footnote)).foregroundStyle(.wText2)
                 }
             }

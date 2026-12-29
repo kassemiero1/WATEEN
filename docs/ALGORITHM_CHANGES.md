@@ -521,3 +521,24 @@ not used, only that day's highest heart rate. VO2 max reads the same minutes and
 
 With the steps corrected in Build 470: Wateen Age 20.4 to 21.8 on 23 Dec and 20.4 to 21.9 on 27 Dec; WHOOP Age was 23.8 both times. The rest: Wateen knows
 only the birth year, WHOOP the date (about 0.7 year), and WHOOP's VO2 max is 43 against 51. Two dates of one person: a check, not a proof.
+
+## 29 Dec 2026: Wateen Age on WHOOP's published method (on the working branch, not published)
+
+WHOOP's Healthspan white paper (2025) gives the method and the point where each habit adds nothing. Both apps now follow it:
+
+- Years = 10 x ln(risk) for each habit, simply added to the person's own age. The correction for habits that go together is gone: WHOOP's page adds up
+  without one, and the weights hold it already.
+- Neutral points: sleep 7 h, consistency 70 %, zones 1-3 100 min and zones 4-5 10 min a week (less with age), strength 40 min, steps 8,000 (5,600 for
+  older adults), VO2 max by age and sex, resting rate 60 for men and 64 for women, lean mass 80 and 67 %.
+- Weights: the studies WHOOP cites, scaled to the years on one WHOOP page (23 Dec). WHOOP doesn't publish its own.
+- Worked out for the week that ended on Saturday, so it changes on Sundays, like WHOOP's.
+- Birth month and day can be set in Settings; without them the age is the year less the birth year, as before.
+- A WHOOP VO2 max typed in counts in full. A lab result still moves the estimate part of the way.
+- Days with records but no strength activity count as none, so "no strength" adds years, as on WHOOP's page.
+
+Years older on his page: WHOOP +5.1 on both dates, Wateen +5.0 and +5.1 with WHOOP's VO2 max typed in, +3.1 and +3.2 without it. The weights were set on
+the first page and the second is nearly the same, so this is no test. The independent check is four people in the white paper: average miss 0.68 to 0.55 years.
+
+The page follows WHOOP's too: scales, wording of the six-month and 30-day averages, next update, week from Sunday to Saturday, black behind the orb in
+dark mode, and a Coach bar whose line is made on the phone. Coach's facts now hold the week's Wateen Age, unless it is hidden or not opened yet; they go only
+to the AI the person connected.

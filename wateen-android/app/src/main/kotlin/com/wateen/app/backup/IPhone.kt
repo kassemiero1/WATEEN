@@ -111,8 +111,8 @@ class IPhone(private val files: Map<String, ByteArray>, private val cal: Cal = C
         /** Swift's dates count from the start of 2001. */
         const val EPOCH = 978_307_200.0
         private val dates = setOf("inBed", "outOfBed", "day", "wakeDay", "start", "end", "date", "time", "cycleStart", "cycleEnd", "sleepOnset", "wakeOnset", "onset", "wake", "lastUsed", "started", "updated")
-        private val whole = setOf("birthYear", "hijriShift", "suhoorEnd", "iftar", "periodLength", "cycleLength")
-        private val profileKeys = mapOf("name" to "profile.name", "sex" to "profile.sex", "birthYear" to "profile.birthYear", "heightCm" to "profile.heightCm", "weightKg" to "profile.weightKg",
+        private val whole = setOf("birthYear", "birthMonth", "birthDay", "hijriShift", "suhoorEnd", "iftar", "periodLength", "cycleLength")
+        private val profileKeys = mapOf("name" to "profile.name", "sex" to "profile.sex", "birthYear" to "profile.birthYear", "birthMonth" to "profile.birthMonth", "birthDay" to "profile.birthDay", "heightCm" to "profile.heightCm", "weightKg" to "profile.weightKg",
             "cycle" to "feature.cycle", "caffeine" to "feature.caffeine", "hijri" to "feature.hijri", "ramadan" to "ramadan.mode", "waterGoal" to "water.goalML", "kcalGoal" to "nutrition.kcalGoal",
             "proteinGoal" to "nutrition.proteinGoal", "carbsGoal" to "nutrition.carbsGoal", "fatGoal" to "nutrition.fatGoal", "activity" to "profile.activity", "weightGoal" to "profile.weightGoal",
             "hijriShift" to "hijri.adjustment", "suhoorEnd" to "ramadan.suhoorEndMinutes", "iftar" to "ramadan.iftarMinutes", "cycleSetUp" to "cycle.setupDone", "contraception" to "cycle.contraception",

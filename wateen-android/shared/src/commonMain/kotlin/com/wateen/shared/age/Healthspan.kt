@@ -49,7 +49,10 @@ data class HealthspanDay(
     }
 }
 
-data class HealthspanProfile(val age: Int, val sex: Sex, val heightCm: Double, val weightKg: Double, val leanMassPct: Double? = null) {
+/** [birth]: once the month and day are known too. [exactAge]: the age with its fraction on the day being worked out ([on]). */
+data class HealthspanProfile(val age: Int, val sex: Sex, val heightCm: Double, val weightKg: Double, val leanMassPct: Double? = null, val birth: Moment? = null, val exactAge: Double? = null) {
+    val years: Double get() = exactAge ?: age.toDouble()
+    fun on(day: Moment) = copy(exactAge = birth?.let { maxOf(14.0, day.since(it) / 86_400 / 365.25) })
     val bmi: Double get() = weightKg / (maxOf(1.0, heightCm) / 100).pow(2)
 }
 
@@ -107,15 +110,25 @@ object VO2Max {
             value = (nes * wn + uth * wu) / (wn + wu)
             se = sqrt(1 / (wn + wu))
         }
-        // The average gap to the person's own numbers, shrunk while there are few.
-        val usable = refs.filter { it.date <= asOf }
+        // The average gap to the person's own numbers, shrunk while there are few; WHOOP's in full.
+        val known = refs.filter { it.date <= asOf }
+        val whoop = known.filter { it.kind == VO2Reference.Kind.WHOOP }
+        val usable = whoop.ifEmpty { known }
         val gaps = usable.mapNotNull { r -> estimate(p, days, r.date, cal = cal)?.let { r.value - it.value } }
         var shift = 0.0
         if (gaps.isNotEmpty()) {
-            shift = gaps.sum() / (gaps.size + 1)
+            shift = gaps.sum() / (if (whoop.isEmpty()) gaps.size + 1 else gaps.size)
             se = minOf(se, if (usable.any { it.kind == VO2Reference.Kind.LAB }) 2.5 else 3.5)
         }
         return VO2Estimate((value + shift).coerceIn(10.0, 90.0), se, nes, uth, pa, rhr, seen, shift, shift != 0.0)
+    }
+
+    /** WHOOP's recommendation by age and sex (white paper, figure 4), interpolated. */
+    fun recommended(age: Double, sex: Sex): Double {
+        val t = if (sex == Sex.MALE) listOf(46, 46, 44, 42, 40, 37, 36, 34, 32, 30, 29, 27, 26, 25, 23, 22, 21) else listOf(40, 40, 38, 36, 34, 32, 30, 29, 27, 26, 25, 23, 22, 21, 20, 19, 18)
+        val x = (age.coerceIn(20.0, 100.0) - 20) / 5
+        val i = minOf(t.size - 2, x.toInt())
+        return t[i] + (x - i) * (t[i + 1] - t[i])
     }
 
     /** Median for age and sex (FRIEND registry), interpolated. */
@@ -127,9 +140,7 @@ object VO2Max {
     }
 }
 
-enum class HealthspanInput(internal val group: Int) {
-    SLEEP_HOURS(0), SLEEP_REGULARITY(0), ZONE_LOW(1), ZONE_HIGH(1), STRENGTH(1), STEPS(1), VO2_MAX(1), RESTING_HR(1), LEAN_MASS(1)
-}
+enum class HealthspanInput { SLEEP_HOURS, SLEEP_REGULARITY, ZONE_LOW, ZONE_HIGH, STRENGTH, STEPS, VO2_MAX, RESTING_HR, LEAN_MASS }
 
 /** Averages over a window; the what-if sliders change these. */
 data class HealthspanAverages(val values: Map<HealthspanInput, Double>, val vo2FromFormulaOnly: Boolean = true, val days: Int = 0)
@@ -137,7 +148,7 @@ data class HealthspanAverages(val values: Map<HealthspanInput, Double>, val vo2F
 data class AgeContribution(val input: HealthspanInput, val value: Double, val target: Double, val years: Double)
 
 data class WateenAgeResult(
-    val chronological: Int, val age: Double, val range: Double, val contributions: List<AgeContribution>, val days: Int, val pace: Double?,
+    val chronological: Double, val age: Double, val range: Double, val contributions: List<AgeContribution>, val days: Int, val pace: Double?,
 ) { val gap: Double get() = age - chronological }
 
 enum class PaceBand {
@@ -151,33 +162,36 @@ object WateenAge {
     /** The pace shows with the age, as WHOOP does, and is marked as calibrating until here: in the first month the last 30 days are the whole history, so it sits at 1.0x. */
     const val PACE_SETTLED_DAYS = 60
 
-    fun target(i: HealthspanInput, sex: Sex, age: Int): Double = when (i) {
-        HealthspanInput.SLEEP_HOURS -> 7.0
-        HealthspanInput.SLEEP_REGULARITY -> 70.0
-        HealthspanInput.ZONE_LOW -> 150.0
-        HealthspanInput.ZONE_HIGH -> 20.0
-        HealthspanInput.STRENGTH -> 30.0
-        HealthspanInput.STEPS -> 8000.0
-        HealthspanInput.VO2_MAX -> VO2Max.norm(age, sex)
-        HealthspanInput.RESTING_HR -> if (sex == Sex.MALE) 60.0 else 64.0
-        HealthspanInput.LEAN_MASS -> if (sex == Sex.MALE) 80.0 else 67.0
+    /** Where a habit neither adds nor takes off years (WHOOP's white paper, table 1; see WateenAge.swift). */
+    fun target(i: HealthspanInput, sex: Sex, age: Double): Double {
+        val old = ((age - 20) / 60).coerceIn(0.0, 1.0)
+        return when (i) {
+            HealthspanInput.SLEEP_HOURS -> 7.0
+            HealthspanInput.SLEEP_REGULARITY -> 70.0
+            HealthspanInput.ZONE_LOW -> 100 - 30 * old
+            HealthspanInput.ZONE_HIGH -> 10 - 3 * old
+            HealthspanInput.STRENGTH -> 40.0
+            HealthspanInput.STEPS -> 8000 - 2400 * ((age - 55) / 10).coerceIn(0.0, 1.0)
+            HealthspanInput.VO2_MAX -> VO2Max.recommended(age, sex)
+            HealthspanInput.RESTING_HR -> if (sex == Sex.MALE) 60.0 else 64.0
+            HealthspanInput.LEAN_MASS -> if (sex == Sex.MALE) 80.0 else 67.0
+        }
     }
 
-    /** Years for one habit, before the overlap correction. */
-    fun rawYears(i: HealthspanInput, v: Double, sex: Sex, age: Int, vo2Half: Boolean = false): Double {
+    /** Years one habit adds (+) or takes off (-). */
+    fun years(i: HealthspanInput, v: Double, sex: Sex, age: Double, vo2Half: Boolean = false): Double {
         val t = target(i, sex, age)
-        fun gain(top: Double, cap: Double, pace: Double) = { m: Double -> -top * (1 - exp(-minOf(m, cap) / pace)) }
+        fun gain(top: Double, m: Double, cap: Double, pace: Double) = -10 * top * (1 - exp(-minOf(m, cap) / pace))
         return when (i) {
-            HealthspanInput.SLEEP_HOURS -> if (v >= 7) 0.0 else 10 * ln(1.12) * (7 - maxOf(4.0, v)) / 1.5
-            HealthspanInput.SLEEP_REGULARITY -> -10 * ln(1.3) * (v.coerceIn(40.0, 100.0) - 70) / 30
-            HealthspanInput.ZONE_LOW -> gain(0.40, 900.0, 250.0).let { 10 * (it(maxOf(0.0, v)) - it(t)) }
-            HealthspanInput.ZONE_HIGH -> gain(0.36, 500.0, 100.0).let { 10 * (it(maxOf(0.0, v)) - it(t)) }
-            HealthspanInput.STRENGTH -> 10 * ln(0.83) * (v.coerceIn(0.0, 60.0) - t) / 60
-            HealthspanInput.STEPS ->
-                10 * ((8000 - v.coerceIn(2000.0, 8000.0)) / 1000 * -ln(0.85) + (v.coerceIn(8000.0, 12000.0) - 8000) / 1000 * ln(0.95))
-            HealthspanInput.VO2_MAX -> 10 * ln(0.87) * ((v - t) / 3.5).coerceIn(-5.0, 5.0) * (if (vo2Half) 0.5 else 1.0)
-            HealthspanInput.RESTING_HR -> 10 * ln(1.09) * (v.coerceIn(40.0, 100.0) - t) / 10
-            HealthspanInput.LEAN_MASS -> 10 * ln(0.80) * (v - t).coerceIn(-15.0, 15.0) / 10
+            HealthspanInput.SLEEP_HOURS -> if (v < 7) 1.06 * (7 - maxOf(4.0, v)) else if (v < 9) -0.25 * (1 - (v - 8) * (v - 8)) else 0.0
+            HealthspanInput.SLEEP_REGULARITY -> 0.03 * (70 - v.coerceIn(40.0, 100.0))
+            HealthspanInput.ZONE_LOW -> 0.65 * (gain(0.40, maxOf(0.0, v), 600.0, 250.0) - gain(0.40, t, 600.0, 250.0))
+            HealthspanInput.ZONE_HIGH -> 0.30 * (gain(0.36, maxOf(0.0, v), 150.0, 100.0) - gain(0.36, t, 150.0, 100.0))
+            HealthspanInput.STRENGTH -> 3.16 * (exp(-v.coerceIn(0.0, 120.0) / 62) - exp(-t / 62))
+            HealthspanInput.STEPS -> 4.1 * (maxOf(0.0, t - maxOf(2000.0, v)) / 1000 * -ln(0.85) + (v.coerceIn(t, t + 2000) - t) / 1000 * ln(0.95))
+            HealthspanInput.VO2_MAX -> 8.4 * ln(0.87) * ((v - t) / 3.5).coerceIn(-5.0, 5.0) * (if (vo2Half) 0.5 else 1.0)
+            HealthspanInput.RESTING_HR -> 8.1 * ln(1.16) * (v.coerceIn(35.0, 100.0) - t) / 10
+            HealthspanInput.LEAN_MASS -> (t - v).coerceIn(-15.0, 15.0).let { 8 * ln(1.11) * it / 10 * (if (it > 0) 1.0 else 0.25) }
         }
     }
 
@@ -185,20 +199,19 @@ object WateenAge {
         if (a.values.size < MIN_INPUTS) return null
         val out = mutableListOf<AgeContribution>()
         var variance = 1.5 * 1.5
-        for ((group, rho) in listOf(0 to 0.2, 1 to 0.15)) {
-            val inputs = HealthspanInput.entries.filter { it.group == group && it in a.values }
-            val factor = 1 / (1 + (inputs.size - 1) * rho)
-            for (i in inputs) {
-                val v = a.values.getValue(i)
-                val years = rawYears(i, v, p.sex, p.age, a.vo2FromFormulaOnly) * factor
-                out += AgeContribution(i, v, target(i, p.sex, p.age), years)
-                variance += (0.35 * years).pow(2)
-                if (i == HealthspanInput.VO2_MAX) variance += (10 * ln(0.87) / 3.5 * vo2Error * factor * (if (a.vo2FromFormulaOnly) 0.5 else 1.0)).pow(2)
-            }
+        for (i in HealthspanInput.entries) {
+            val v = a.values[i] ?: continue
+            val years = years(i, v, p.sex, p.years, a.vo2FromFormulaOnly)
+            out += AgeContribution(i, v, target(i, p.sex, p.years), years)
+            variance += (0.35 * years).pow(2)
+            if (i == HealthspanInput.VO2_MAX) variance += (8.4 * ln(0.87) / 3.5 * vo2Error * (if (a.vo2FromFormulaOnly) 0.5 else 1.0)).pow(2)
         }
         val gap = out.sumOf { it.years }.coerceIn(-15.0, 20.0)
-        return WateenAgeResult(p.age, p.age + gap, sqrt(variance), out.sortedByDescending { abs(it.years) }, a.days, null)
+        return WateenAgeResult(p.years, p.years + gap, sqrt(variance), out.sortedByDescending { abs(it.years) }, a.days, null)
     }
+
+    /** WHOOP Age moves once a week: the end of last Saturday. */
+    fun lastUpdate(now: Moment, cal: Cal): Moment = cal.startOfDay(now, -(cal.weekday(now) - 1)) - 1.0
 
     fun averages(days: List<HealthspanDay>, asOf: Moment, window: Int, p: HealthspanProfile, vo2: VO2Estimate?, cal: Cal = Cal()): HealthspanAverages {
         val from = cal.addingDays(asOf, -window)
@@ -231,7 +244,8 @@ object WateenAge {
     }
 
     /** Wateen Age over 6 months, plus the pace of ageing once the last 30 days hold MIN_DAYS. */
-    fun compute(days: List<HealthspanDay>, p: HealthspanProfile, asOf: Moment, refs: List<VO2Reference> = emptyList(), cal: Cal = Cal()): Pair<WateenAgeResult?, VO2Estimate?> {
+    fun compute(days: List<HealthspanDay>, profile: HealthspanProfile, asOf: Moment, refs: List<VO2Reference> = emptyList(), cal: Cal = Cal()): Pair<WateenAgeResult?, VO2Estimate?> {
+        val p = profile.on(asOf)
         val vo2 = VO2Max.estimate(p, days, asOf, refs, cal)
         val error = vo2?.error ?: 5.0
         val long = averages(days, asOf, 180, p, vo2, cal)

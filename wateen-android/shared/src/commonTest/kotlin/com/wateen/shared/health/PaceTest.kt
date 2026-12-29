@@ -43,7 +43,7 @@ class PaceTest {
         val added = ZoneSpan.of(day, r, zones, ZoneSpan.RULE, 30, logged = listOf((day + 21_600.0)..(day + 22_200.0)))!!
         assertEquals(40.0, added.low + added.high, 1.0)
         // Minutes saved before the rule covered the whole day: only that day's highest heart rate is used.
-        fun row(z: ZoneSpan) = Healthspan.days(emptyList(), emptyList(), listOf(z), null, day - 86_400.0, cal).single()
+        fun row(z: ZoneSpan) = Healthspan.days(emptyList(), emptyList(), listOf(z), emptyMap(), day - 86_400.0, cal).single()
         assertEquals(found.low, row(found).zoneLowMin); assertNull(row(found.copy(stamp = "1-2")).zoneLowMin); assertEquals(145.0, row(found.copy(stamp = "1-2")).maxHR)
     }
 }

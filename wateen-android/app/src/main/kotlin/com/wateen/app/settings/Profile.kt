@@ -16,6 +16,7 @@ import com.wateen.shared.time.Moment
 import java.io.File
 import javax.crypto.SecretKey
 import kotlin.time.Instant
+import kotlinx.datetime.atStartOfDayIn
 import kotlinx.datetime.toLocalDateTime
 import kotlinx.serialization.Serializable
 
@@ -30,6 +31,8 @@ data class Profile(
     val hijriShift: Int = 0,
     /** Minutes after midnight; -1 is not set (4:50, and sunset in Riyadh). */
     val suhoorEnd: Int = -1, val iftar: Int = -1,
+    /** 1-12 and 1-31; 0 is not set. Only Wateen Age uses them, for the age with its fraction. */
+    val birthMonth: Int = 0, val birthDay: Int = 0,
     val cycleSetUp: Boolean = false, val contraception: String = "none", val cycleGoals: String = "", val cycleSymptoms: String = "", val periodLength: Int = 5, val cycleLength: Int = 28,
 ) {
     val woman get() = sex == "woman"
@@ -45,10 +48,15 @@ data class Profile(
         else -> hijri(now).isRamadan && fast(now, cal).let { it.state == FastingDay.State.FASTING || HijriDate.of(it.fastStart, hijriShift, cal).isRamadan }
     }
     fun age(now: Moment) = maxOf(14, Instant.fromEpochSeconds(now.t.toLong()).toLocalDateTime(Cal().zone).year - birthYear)
+    /** The date of birth, once the month and day were given too. */
+    fun birth(cal: Cal = Cal()): Moment? = if (birthMonth !in 1..12 || birthDay < 1) null else
+        Moment(kotlinx.datetime.LocalDate(birthYear, birthMonth, minOf(birthDay, daysIn(birthMonth, birthYear))).atStartOfDayIn(cal.zone).epochSeconds.toDouble())
     fun person(now: Moment, highestSeen: Double?) = Person(age(now), woman, weightKg, heightCm, highestSeen = highestSeen)
     fun target(now: Moment) = EnergyTarget.of(if (woman) Sex.FEMALE else Sex.MALE, age(now), heightCm, weightKg, level, goal)
     fun withTarget(now: Moment) = target(now).let { copy(kcalGoal = it.kcal, proteinGoal = it.proteinG, carbsGoal = it.carbsG, fatGoal = it.fatG) }
 }
+
+fun daysIn(month: Int, year: Int): Int = java.time.YearMonth.of(year, month.coerceIn(1, 12)).lengthOfMonth()
 
 /** The profile, sealed like the band's data but in its own folder, so erasing band data keeps it. */
 class ProfileStore(private val folder: File, private val log: (String) -> Unit = {}, private val master: () -> SecretKey = ::keystoreKey) {

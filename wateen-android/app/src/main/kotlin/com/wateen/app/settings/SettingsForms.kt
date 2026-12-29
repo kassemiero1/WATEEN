@@ -52,6 +52,8 @@ fun AccountPage() {
         ToggleRow("Hijri date", p.hijri) { edit(p.copy(hijri = it)) }
         SettingsGroup("Body and calories") {
             StepRow("Born in", p.birthYear.toDouble(), 1930.0..2015.0, format = { "${it.toInt()}" }) { edit(p.copy(birthYear = it.toInt())) }
+            MenuRow("Birth month", p.birthMonth, listOf(0 to "Not set") + (1..12).map { it to monthName(it, isArabic) }) { m -> edit(p.copy(birthMonth = m, birthDay = if (m == 0) 0 else p.birthDay.coerceIn(1, daysIn(m, p.birthYear)))) }
+            if (p.birthMonth > 0) StepRow("Birth day", p.birthDay.toDouble(), 1.0..daysIn(p.birthMonth, p.birthYear).toDouble(), format = { "${it.toInt()}" }) { edit(p.copy(birthDay = it.toInt())) }
             StepRow("Height", p.heightCm, 120.0..230.0, format = { tr("%lld cm", it.toInt()) }) { edit(p.copy(heightCm = it)) }
             StepRow("Weight", p.weightKg, 35.0..220.0, format = { tr("%lld kg", it.toInt()) }) { edit(p.copy(weightKg = it)) }
             MenuRow("Activity", p.level, ActivityLevel.entries.map { it to levels.getValue(it) }) { edit(p.copy(activity = it.key)) }

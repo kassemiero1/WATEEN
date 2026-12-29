@@ -5161,6 +5161,396 @@
           }
         }
       }
+    },
+    "h": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "س"
+          }
+        }
+      }
+    },
+    "steps": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "خطوة"
+          }
+        }
+      }
+    },
+    "Chronological age": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "عمرك الحقيقي"
+          }
+        }
+      }
+    },
+    "Birth month": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "شهر الميلاد"
+          }
+        }
+      }
+    },
+    "Birth day": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يوم الميلاد"
+          }
+        }
+      }
+    },
+    "Hi %@.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مرحبًا %@."
+          }
+        }
+      }
+    },
+    "Next update tomorrow": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "التحديث القادم غدًا"
+          }
+        }
+      }
+    },
+    "Next update in %lld days": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "التحديث القادم بعد %lld أيام"
+          }
+        }
+      }
+    },
+    "Right on target": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ضمن الهدف"
+          }
+        }
+      }
+    },
+    "There's no data yet": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لا توجد بيانات بعد"
+          }
+        }
+      }
+    },
+    "Time in HR zones 1–3 (weekly)": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الوقت في النطاقات 1–3 (أسبوعيًا)"
+          }
+        }
+      }
+    },
+    "Time in HR zones 4–5 (weekly)": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الوقت في النطاقات 4–5 (أسبوعيًا)"
+          }
+        }
+      }
+    },
+    "Strength activity time (weekly)": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "وقت تمارين القوة (أسبوعيًا)"
+          }
+        }
+      }
+    },
+    "This is adding %@ years to your Wateen Age.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يضيف هذا %@ سنة إلى عمر وتين."
+          }
+        }
+      }
+    },
+    "This is taking %@ years off your Wateen Age.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يخفّض هذا عمر وتين بمقدار %@ سنة."
+          }
+        }
+      }
+    },
+    "This isn't changing your Wateen Age.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لا يغيّر هذا عمر وتين."
+          }
+        }
+      }
+    },
+    "Your 30-day average is better, so it's on track to improve.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "متوسط آخر 30 يومًا أفضل، لذا يتجه إلى التحسّن."
+          }
+        }
+      }
+    },
+    "Your 30-day average is behind it, so it's on track to get worse.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "متوسط آخر 30 يومًا أسوأ، لذا يتجه إلى التراجع."
+          }
+        }
+      }
+    },
+    "Your 30-day average means it's on track to stay in this range.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "متوسط آخر 30 يومًا يعني أنه سيبقى ضمن هذا النطاق."
+          }
+        }
+      }
+    },
+    "Your Wateen Age is %@.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "عمر وتين هو %@."
+          }
+        }
+      }
+    },
+    "Your Wateen Age held at %@.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "بقي عمر وتين عند %@."
+          }
+        }
+      }
+    },
+    "Your Wateen Age went up to %@.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ارتفع عمر وتين إلى %@."
+          }
+        }
+      }
+    },
+    "Your Wateen Age came down to %@.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "انخفض عمر وتين إلى %@."
+          }
+        }
+      }
+    },
+    "Your Pace of Aging is %@x. Ask what's moving it.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "سرعة التقدّم في العمر %@x. اسأل عمّا يؤثر فيها."
+          }
+        }
+      }
+    },
+    "What adds the most to my Wateen Age?": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ما أكثر ما يزيد عمر وتين لدي؟"
+          }
+        }
+      }
+    },
+    "How can I slow my Pace of Aging?": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "كيف أبطئ سرعة تقدّمي في العمر؟"
+          }
+        }
+      }
+    },
+    "What each habit does": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تأثير كل عادة"
+          }
+        }
+      }
+    },
+    "When does it update?": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "متى يتحدث؟"
+          }
+        }
+      }
+    },
+    "Every Sunday, from the week that just ended. Until then Wateen Age, Pace of Aging and the years beside each habit stay the same.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "كل يوم أحد، من الأسبوع الذي انتهى للتو. وحتى ذلك الحين يبقى عمر وتين وسرعة التقدّم في العمر والسنوات بجانب كل عادة كما هي."
+          }
+        }
+      }
+    },
+    "It opens after 21 days and settles over the first 90. Pace of Aging stays near 1.0x in the first two months.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يُفتح بعد 21 يومًا ويستقر خلال أول 90 يومًا. وتبقى سرعة التقدّم في العمر قريبة من 1.0x في أول شهرين."
+          }
+        }
+      }
+    },
+    "Going to bed and waking at the same times is linked to longer life, even more than sleep length. The target is 70%.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يرتبط النوم والاستيقاظ في الأوقات نفسها بعمر أطول، أكثر حتى من مدة النوم. الهدف 70%."
+          }
+        }
+      }
+    },
+    "Moderate activity, like brisk walking. 100 minutes a week is the target, a little less as you get older. More keeps helping up to about 600.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "نشاط متوسط، مثل المشي السريع. الهدف 100 دقيقة في الأسبوع، وأقل قليلًا مع التقدّم في العمر. وتستمر الفائدة حتى نحو 600 دقيقة."
+          }
+        }
+      }
+    },
+    "Hard effort, where talking is difficult. 10 minutes a week is the target, and more keeps helping.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مجهود قوي يصعب معه الكلام. الهدف 10 دقائق في الأسبوع، وكلما زدت زادت الفائدة."
+          }
+        }
+      }
+    },
+    "40 minutes a week is the target. Lifting, pilates, yoga and HIIT all count. More than 2 hours adds nothing.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الهدف 40 دقيقة في الأسبوع. تُحتسب تمارين الأوزان والبيلاتس واليوغا وHIIT. وما زاد على ساعتين لا يضيف فائدة."
+          }
+        }
+      }
+    },
+    "8,000 a day is the target, or 5,600 for older adults. Going up to about 10,000 still helps a little.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الهدف 8,000 خطوة في اليوم، أو 5,600 لكبار السن. والوصول إلى نحو 10,000 يفيد قليلًا أيضًا."
+          }
+        }
+      }
+    },
+    "Fitness is one of the strongest signs of a long life. The target depends on your age and sex.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اللياقة من أقوى علامات العمر الطويل. يعتمد الهدف على عمرك وجنسك."
+          }
+        }
+      }
+    },
+    "A lower resting heart rate during sleep usually means a fitter heart. The target is 60 for men and 64 for women.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "انخفاض نبض الراحة أثناء النوم يعني غالبًا قلبًا أكثر لياقة. الهدف 60 للرجال و64 للنساء."
+          }
+        }
+      }
+    },
+    "Each habit changes long-term health risk by an amount measured in large published studies. Wateen turns that risk into years (about 10% more risk is one year older) and adds the years to your own age. Someone who meets the health recommendations stays at their own age. It uses your last 6 months; Pace of Aging compares your last 30 days with that.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تغيّر كل عادة المخاطر الصحية على المدى الطويل بمقدار قِيس في دراسات منشورة كبيرة. يحوّل وتين ذلك إلى سنوات (زيادة المخاطر نحو 10% تعني سنة واحدة أكبر) ويضيفها إلى عمرك. ومن يحقق التوصيات الصحية يبقى عند عمره. يعتمد على آخر 6 أشهر، وتقارن سرعة التقدّم في العمر آخر 30 يومًا بذلك."
+          }
+        }
+      }
+    },
+    "Wateen starts from WHOOP's number when you add one. A lab test moves its estimate toward the result.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يبدأ وتين من رقم WHOOP عند إضافته. ويقرّب فحص المختبر التقدير من نتيجته."
+          }
+        }
+      }
     }
   }
 }

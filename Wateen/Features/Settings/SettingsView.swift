@@ -43,6 +43,8 @@ struct SettingsForm: View {
     @AppStorage(SettingsKey.fatGoal) private var fatGoal = 75.0
     @AppStorage(SettingsKey.aiConnected) private var aiConnected = false
     @AppStorage(SettingsKey.birthYear) private var birthYear = 1995
+    @AppStorage(SettingsKey.birthMonth) private var birthMonth = 0
+    @AppStorage(SettingsKey.birthDay) private var birthDay = 0
     @AppStorage(SettingsKey.heightCm) private var heightCm = 175.0
     @AppStorage(SettingsKey.weightKg) private var weightKg = 75.0
     @AppStorage(SettingsKey.activity) private var activity: ActivityLevel = .moderate
@@ -100,6 +102,9 @@ struct SettingsForm: View {
 
             WSettingsGroup(title: "Body and calories") {
                 WStepRow(title: "Born in", int: $birthYear, range: 1930...2015) { String($0) }
+                WMenuRow(title: "Birth month", selection: $birthMonth, options: [(0, "Not set")] + (1...12).map { ($0, Fmt.monthName($0)) })
+                    .onChange(of: birthMonth) { _, m in birthDay = m == 0 ? 0 : min(max(1, birthDay), SettingsKey.days(in: m, of: birthYear)) }
+                if birthMonth > 0 { WStepRow(title: "Birth day", int: $birthDay, range: 1...SettingsKey.days(in: birthMonth, of: birthYear)) { String($0) } }
                 WStepRow(title: "Height", value: $heightCm, range: 120...230) { tr("%lld cm", Int($0)) }
                 WStepRow(title: "Weight", value: $weightKg, range: 35...220) { tr("%lld kg", Int($0)) }
                 WMenuRow(title: "Activity", selection: $activity, options: ActivityLevel.allCases.map { ($0, $0.title) })

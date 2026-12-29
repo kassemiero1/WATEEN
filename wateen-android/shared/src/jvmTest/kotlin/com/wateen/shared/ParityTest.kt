@@ -119,15 +119,17 @@ class ParityTest {
 
     private fun life(x: Input, nights: List<SleepNight>, cal: Cal) {
         // Wateen Age and VO2 max.
-        for (sex in Sex.entries) for (lean in listOf(null, 74.0)) for (refs in listOf(emptyList(), listOf(VO2Reference(Moment(x.t0 - 20 * 86400.0), 46.0, VO2Reference.Kind.LAB)))) {
+        val lab = VO2Reference(Moment(x.t0 - 20 * 86400.0), 46.0, VO2Reference.Kind.LAB); val whoop = VO2Reference(Moment(x.t0 - 9 * 86400.0), 43.0, VO2Reference.Kind.WHOOP)
+        for (sex in Sex.entries) for (lean in listOf(null, 74.0)) for (refs in listOf(emptyList(), listOf(lab), listOf(lab, whoop))) {
             val k = "age.${sex.ordinal}.${lean != null}.${refs.size}"
-            val p = HealthspanProfile(x.age, sex, x.heightCm, x.weightKg, lean)
+            val p = HealthspanProfile(x.age, sex, x.heightCm, x.weightKg, lean, lean?.let { Moment(x.t0 - 31.3 * 365.25 * 86400) })
             val (a, v) = WateenAge.compute(x.life, p, Moment(x.t0), refs, cal)
-            put("$k.age", a?.age); put("$k.range", a?.range); put("$k.pace", a?.pace); put("$k.days", a?.days)
+            put("$k.age", a?.age); put("$k.own", a?.chronological); put("$k.range", a?.range); put("$k.pace", a?.pace); put("$k.days", a?.days)
             a?.contributions?.forEachIndexed { i, c -> put("$k.years$i", c.years); put("$k.value$i", c.value); put("$k.target$i", c.target) }
             put("$k.vo2", v?.value); put("$k.error", v?.error); put("$k.uth", v?.uth); put("$k.shift", v?.calibration); put("$k.index", v?.activityIndex)
         }
         put("age.few", WateenAge.compute(x.life.takeLast(10), HealthspanProfile(50, Sex.MALE, 170.0, 70.0), Moment(x.t0), cal = cal).first != null)
+        put("age.sunday", WateenAge.lastUpdate(Moment(x.t0), cal))
 
         // Caffeine, water, tonight's plan, calories.
         val doses = listOf(95.0 to 7, 63.0 to 13, 200.0 to 15).map { (mg, h) -> CaffeineDose(mg, Moment(x.t0 + h * 3600)) }

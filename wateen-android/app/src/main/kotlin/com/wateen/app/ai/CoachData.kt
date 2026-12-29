@@ -10,6 +10,8 @@ import com.wateen.app.design.*
 import com.wateen.app.pages.Kept
 import com.wateen.app.settings.Choices
 import com.wateen.app.settings.Profile
+import com.wateen.app.age.title
+import com.wateen.shared.age.Healthspan
 import com.wateen.shared.ai.*
 import com.wateen.shared.band.LockDetector
 import com.wateen.shared.cycle.CycleModel
@@ -179,7 +181,7 @@ fun dayFacts(p: PastDay, arabic: Boolean): String = listOfNotNull(
 
 /** The facts Coach may talk about: the profile, goals, the last 7 days of logs, and the band's numbers. */
 object CoachFacts {
-    fun lines(p: Profile, c: Choices, entries: List<IntakeEntry>, cycle: CycleModel?, t: Today?, b: BandState, now: Moment, w: Words, cal: Cal = Cal()): List<String> {
+    fun lines(p: Profile, c: Choices, entries: List<IntakeEntry>, cycle: CycleModel?, t: Today?, b: BandState, now: Moment, w: Words, cal: Cal = Cal(), age: Healthspan? = null): List<String> {
         val a = w.arabic
         fun time(m: Moment) = timeText(m, a)
         val out = mutableListOf<String>()
@@ -201,9 +203,16 @@ object CoachFacts {
         val day = cycle?.day(now); val phase = cycle?.phase(now)
         if (day != null && phase != null) out += "Cycle: day $day, ${phases.getValue(phase)} phase (calendar estimate, average cycle ${cycle.averageLength} days)."
         if (p.fasting(now, cal)) p.fast(now, cal).let { f -> out += "Ramadan: fasting from ${time(f.fastStart)} to iftar at ${time(f.iftar)}; currently ${if (f.state == FastingDay.State.FASTING) "fasting" else "in the eating window"}." }
-        return out + band(t, b, now, a)
+        return out + band(t, b, now, a) + listOfNotNull(age(age, c))
     }
     private val phases = mapOf(CycleModel.Phase.MENSTRUAL to "period", CycleModel.Phase.FOLLICULAR to "follicular", CycleModel.Phase.OVULATION to "fertile window", CycleModel.Phase.LUTEAL to "luteal")
+
+    /** This week's Wateen Age, once it has been opened and isn't hidden. */
+    fun age(h: Healthspan?, c: Choices): String? {
+        val a = h?.age?.takeIf { c.ageRevealed && !c.ageHidden } ?: return null
+        return "Wateen Age (updated weekly, estimate): ${one(a.age)}, their own age ${one(a.chronological)}" + (a.pace?.let { ", Pace of Aging ${one(it)}x" } ?: "") +
+            ". Years each habit adds (+) or takes off (-): " + a.contributions.joinToString { "${it.input.title} ${if (it.years > 0) "+" else ""}${one(it.years)}" } + "."
+    }
 
     fun band(t: Today?, b: BandState, now: Moment, arabic: Boolean): List<String> {
         fun time(m: Moment) = timeText(m, arabic)

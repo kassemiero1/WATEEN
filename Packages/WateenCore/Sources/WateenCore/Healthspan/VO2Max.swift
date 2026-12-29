@@ -59,8 +59,19 @@ public struct HealthspanProfile: Hashable, Sendable {
     public var weightKg: Double
     /// Lean body mass as % of weight, if the user entered it or a scale gave it.
     public var leanMassPct: Double?
-    public init(age: Int, sex: BiologicalSex, heightCm: Double, weightKg: Double, leanMassPct: Double? = nil) {
-        self.age = age; self.sex = sex; self.heightCm = heightCm; self.weightKg = weightKg; self.leanMassPct = leanMassPct
+    /// The date of birth, once the month and day are known too.
+    public var birth: Date?
+    /// The age with its fraction on the day being worked out (`on`).
+    public var exactAge: Double?
+    public init(age: Int, sex: BiologicalSex, heightCm: Double, weightKg: Double, leanMassPct: Double? = nil, birth: Date? = nil) {
+        self.birth = birth; self.age = age; self.sex = sex; self.heightCm = heightCm; self.weightKg = weightKg; self.leanMassPct = leanMassPct
+    }
+    public var years: Double { exactAge ?? Double(age) }
+    /// The same person on a given day.
+    public func on(_ day: Date) -> HealthspanProfile {
+        var p = self
+        p.exactAge = birth.map { max(14, day.timeIntervalSince($0) / 86_400 / 365.25) }
+        return p
     }
     public var bmi: Double { weightKg / pow(max(1, heightCm) / 100, 2) }
 }
@@ -91,8 +102,9 @@ public struct VO2Reference: Codable, Hashable, Sendable {
 //    Used only once the band has seen a near-maximal heart rate, never with
 //    an age formula for HRmax. Validated in trained men; treated as ~12 %.
 //
-// A lab test or Whoop's number, when entered, shifts the estimate by the
-// average gap (shrunk toward zero when there are few), and narrows the range.
+// A lab test, when entered, shifts the estimate by the average gap (shrunk toward
+// zero when there are few), and narrows the range. WHOOP's number shifts it all the
+// way: Wateen then starts from it and moves with your own heart rate and activity.
 
 public struct VO2Estimate: Codable, Hashable, Sendable {
     public var value: Double
@@ -174,8 +186,9 @@ public enum VO2Max {
             value = (nesV * wn + u * wu) / (wn + wu)
             se = (1 / (wn + wu)).squareRoot()
         }
-        // Calibration: mean gap to the user's references, shrunk by n/(n+1).
-        let usable = refs.filter { $0.date <= asOf }
+        // Calibration: mean gap to the user's references, shrunk by n/(n+1), or WHOOP's in full.
+        let known = refs.filter { $0.date <= asOf }, whoop = known.filter { $0.kind == .whoop }
+        let usable = whoop.isEmpty ? known : whoop
         var cal = 0.0
         if !usable.isEmpty {
             let gaps: [Double] = usable.compactMap { r in
@@ -184,7 +197,7 @@ public enum VO2Max {
             }
             if !gaps.isEmpty {
                 let n = Double(gaps.count)
-                cal = gaps.reduce(0, +) / n * n / (n + 1)
+                cal = gaps.reduce(0, +) / (whoop.isEmpty ? n + 1 : n)
                 let hasLab = usable.contains { $0.kind == .lab }
                 se = min(se, hasLab ? 2.5 : 3.5)
             }
@@ -192,6 +205,15 @@ public enum VO2Max {
         value = max(10, min(90, value + cal))
         return VO2Estimate(value: value, error: se, nes: nesV, uth: uthV, activityIndex: pa, restingHR: rhr,
                            maxHR: seen, calibration: cal, calibrated: cal != 0)
+    }
+
+    /// WHOOP's recommendation by age and sex (white paper, figure 4), interpolated between its 5-year steps.
+    public static func recommended(age: Double, sex: BiologicalSex) -> Double {
+        let men: [Double] = [46, 46, 44, 42, 40, 37, 36, 34, 32, 30, 29, 27, 26, 25, 23, 22, 21]
+        let women: [Double] = [40, 40, 38, 36, 34, 32, 30, 29, 27, 26, 25, 23, 22, 21, 20, 19, 18]
+        let t = sex == .male ? men : women, x = (min(100, max(20, age)) - 20) / 5
+        let i = min(t.count - 2, Int(x))
+        return t[i] + (x - Double(i)) * (t[i + 1] - t[i])
     }
 
     /// Median VO2 max for age and sex (FRIEND registry treadmill norms,

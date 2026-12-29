@@ -4,11 +4,11 @@ import WateenCore
 
 /// The main pages that carry a Coach bar.
 enum CoachPage: String, CaseIterable, Identifiable {
-    case today, recovery, sleep, strain, stress, vitals, trends, health, nutrition
+    case today, recovery, sleep, strain, stress, vitals, trends, health, nutrition, age
     var id: Self { self }
 
     /// The pages whose Coach bar stays long, with a line about the page.
-    var longBar: Bool { [.recovery, .sleep, .strain, .stress].contains(self) }
+    var longBar: Bool { [.recovery, .sleep, .strain, .stress, .age].contains(self) }
 
     var title: String {
         switch self {
@@ -21,6 +21,7 @@ enum CoachPage: String, CaseIterable, Identifiable {
         case .trends: "Trends"
         case .health: "Health"
         case .nutrition: "Nutrition"
+        case .age: "Wateen Age"
         }
     }
 
@@ -36,12 +37,13 @@ enum CoachPage: String, CaseIterable, Identifiable {
         case .trends: "how their numbers have moved over recent weeks"
         case .health: "the overall picture from the band"
         case .nutrition: "what they ate and drank today against their goals"
+        case .age: "their Wateen Age and Pace of Aging this week, which habits add or take off the most years, and the one change that would help most"
         }
     }
 
     /// Other pages' topics, which this page's opening should leave alone; nil for overview pages.
     var offTopic: String? {
-        guard ![.today, .health, .trends].contains(self) else { return nil }
+        guard ![.today, .health, .trends, .age].contains(self) else { return nil }
         let all: [CoachPage: String] = [.recovery: "recovery", .sleep: "sleep", .strain: "strain", .stress: "stress",
                                         .vitals: "vitals", .nutrition: "food and drink"]
         return all.filter { $0.key != self }.map(\.value).sorted().joined(separator: ", ")
@@ -55,6 +57,7 @@ enum CoachPage: String, CaseIterable, Identifiable {
         case .sleep: ["How can I sleep better tonight?", "When should I go to bed?"]
         case .strain: ["How hard should I train today?", "What counts toward my strain?"]
         case .stress: ["How can I bring my stress down?", "What raised my stress today?"]
+        case .age: ["What adds the most to my Wateen Age?", "How can I slow my Pace of Aging?"]
         default: ["What stands out in my numbers?"]
         }
     }

@@ -36,6 +36,7 @@ fun dayNumber(m: Moment): String = SimpleDateFormat("d", locale(false)).format(D
 /** A day in the pager: Mon, 21 Dec. Arabic: الاثنين، 21 ديسمبر. */
 fun dayTitle(m: Moment, arabic: Boolean): String = weekday(m, arabic, true) + (if (arabic) "، " else ", ") + dayMonth(m, arabic)
 fun dayMonth(m: Moment, arabic: Boolean): String = SimpleDateFormat(if (arabic) "d MMMM" else "d MMM", locale(arabic)).format(Date((m.t * 1000).toLong()))
+fun monthName(month: Int, arabic: Boolean): String = java.time.Month.of(month.coerceIn(1, 12)).getDisplayName(java.time.format.TextStyle.FULL_STANDALONE, locale(arabic).toLocale())
 fun monthYear(m: Moment, arabic: Boolean): String = SimpleDateFormat("MMMM yyyy", locale(arabic)).format(Date((m.t * 1000).toLong()))
 /** Both calendars: Monday 21 December · 12 Rajab 1448. */
 fun bothDates(m: Moment, arabic: Boolean, shift: Int = 0, hijri: Boolean = true): String {

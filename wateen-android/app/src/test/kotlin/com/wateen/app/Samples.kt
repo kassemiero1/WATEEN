@@ -85,8 +85,8 @@ object Samples {
     /** Half a year of habits, better or worse than the guidelines. */
     fun healthspan(good: Boolean, days: Int): com.wateen.shared.age.Healthspan {
         val rows = (0 until days).map { i -> val d = cal.startOfDay(day, -i); val late = if (i < 30) 0.3 else 0.0
-            com.wateen.shared.age.HealthspanDay(d, (if (good) 7.3 else 6.7) + 0.5 * sin(i * 1.3) - late, d + (0.2 + (if (good) 0.4 else 0.9) * sin(i * 2.1)) * 3600, d + (7.4 + 0.6 * cos(i * 1.7)) * 3600, null, (if (good) 57.0 else 60.0) + 3 * sin(i * 0.9),
-                (if (good) 9400.0 else 6600.0) + 1800 * sin(i * 1.1), if (good) 22.0 + 9 * sin(i.toDouble()) else 15.0 + 9 * sin(i.toDouble()), if (good) 7.0 else 2.0, if (i % 4 == 0) (if (good) 50.0 else 8.0) else 0.0, 171.0) }
+            com.wateen.shared.age.HealthspanDay(d, (if (good) 7.3 else 6.7) + 0.5 * sin(i * 1.3) - late, d + (0.2 + (if (good) 0.4 else 0.9) * sin(i * 2.1)) * 3600, d + (7.4 + 0.6 * cos(i * 1.7)) * 3600, null, null, (if (good) 57.0 else 60.0) + 3 * sin(i * 0.9),
+                (if (good) 9400.0 else 6600.0) + 1800 * sin(i * 1.1), if (good) 22.0 + 9 * sin(i.toDouble()) else 15.0 + 9 * sin(i.toDouble()), if (good) 7.0 else 2.0, if (i % 4 == 0) (if (good) 25.0 else 8.0) else 0.0, 171.0) }
         return com.wateen.shared.age.Healthspan.of(rows, com.wateen.shared.age.HealthspanProfile(31, com.wateen.shared.age.Sex.MALE, 176.0, 76.0), evening, emptyList(), cal)
     }
 }

@@ -27,7 +27,7 @@ enum HealthspanSettings {
         let w = d.double(forKey: SettingsKey.weightKg), h = d.double(forKey: SettingsKey.heightCm), lean = d.double(forKey: HealthspanKey.leanMassPct)
         return HealthspanProfile(age: SettingsKey.age, sex: female ? .female : .male,
                                  heightCm: h > 0 ? h : (female ? 162 : 175), weightKg: w > 0 ? w : (female ? 62 : 75),
-                                 leanMassPct: lean > 0 ? lean : nil)
+                                 leanMassPct: lean > 0 ? lean : nil, birth: SettingsKey.birth)
     }
 }
 
@@ -62,23 +62,30 @@ enum VO2History {
     }
 }
 
-/// Words that mark a workout as strength training (Whoop activity names and Wateen's own).
-private let strengthWords = ["weightlifting", "powerlifting", "strength", "functional fitness", "crossfit", "calisthenics",
-                             "resistance", "gym", "rowing machine", "olympic", "kettlebell", "bodybuilding",
-                             "رفع", "قوة", "حديد", "مقاومة", "جيم"]
+// WHOOP's list of what counts as strength activity (white paper, table 1), its Strength Trainer and other names for the same.
+private let strengthWords = ["weightlifting", "powerlifting", "strength", "functional", "crossfit", "calisthenics",
+                             "resistance", "gym", "olympic", "kettlebell", "bodybuilding",
+                             "barre", "pilates", "yoga", "barry", "f45", "box fitness", "hiit", "baby wearing", "toddler wearing", "babywearing", "ruck", "solidcore",
+                             "رفع", "قوة", "حديد", "مقاومة", "جيم", "يوغا", "بيلاتس"]
+private let strengthTypes: Set<String> = ["gym", "powerlifting", "functional", "crossfit", "calisthenics", "core", "pilates", "yoga", "hiit"]
 
-func isStrength(_ name: String) -> Bool {
+/// `type`: Wateen's own activity type, so a renamed session still counts.
+func isStrength(_ name: String, type: String? = nil) -> Bool {
+    if let type, strengthTypes.contains(type) { return true }
     let n = name.lowercased()
     return strengthWords.contains { n.contains($0) }
 }
 
-/// Wateen Age as it stood at the end of one week.
+/// Wateen Age as it stood at the end of one week. It shows for the week after.
 struct AgeWeek: Identifiable, Sendable {
     let end: Date
     let age: WateenAgeResult
-    /// The last 30 days' averages at that point.
+    /// The last 30 days' averages at that point, and the six months'.
     let recent: HealthspanAverages
+    let average: HealthspanAverages
     var id: Date { end }
+    /// The Sunday it shows from.
+    var shownFrom: Date { WateenAge.lastUpdate(end.addingTimeInterval(1), calendar: Fmt.calendar).addingTimeInterval(1) }
 }
 
 @MainActor
@@ -95,19 +102,28 @@ final class HealthspanModel: ObservableObject {
     @Published private(set) var loading = false
     private var lastRun: Date?
 
-    var profile: HealthspanProfile { HealthspanSettings.profile }
+    /// As of the day the shown age stands for.
+    var profile: HealthspanProfile { HealthspanSettings.profile.on(weeks.first?.end ?? .now) }
 
     /// Days of data so far (for "unlocks in N days").
     var dataDays: Int { averages?.days ?? 0 }
 
-    /// This week and up to eight before it, stopping where there wasn't enough data yet.
-    nonisolated private static func weeks(_ d: [HealthspanDay], now r: (age: WateenAgeResult?, vo2: VO2Estimate?), profile p: HealthspanProfile, refs: [VO2Reference]) -> [AgeWeek] {
-        var weeks: [AgeWeek] = []
-        for back in 0..<9 {
-            let end = Fmt.calendar.date(byAdding: .day, value: -7 * back, to: .now) ?? .now
-            let then = back == 0 ? r : WateenAge.compute(days: d, profile: p, asOf: end, refs: refs.filter { $0.date <= end }, calendar: Fmt.calendar)
-            guard let age = then.age else { break }
-            weeks.append(AgeWeek(end: end, age: age, recent: WateenAge.averages(d, asOf: end, window: 30, profile: p, vo2: then.vo2, calendar: Fmt.calendar)))
+    /// Worked out once a week, on Sunday, as WHOOP Age is: this week and up to eight before it, stopping
+    /// where there wasn't enough data yet. An age that has only just unlocked doesn't wait for Sunday.
+    nonisolated private static func weeks(_ d: [HealthspanDay], profile p: HealthspanProfile, refs: [VO2Reference], now: Date = .now) -> [AgeWeek] {
+        func at(_ end: Date, _ refs: [VO2Reference]) -> AgeWeek? {
+            let r = WateenAge.compute(days: d, profile: p, asOf: end, refs: refs, calendar: Fmt.calendar)
+            func mean(_ window: Int) -> HealthspanAverages { WateenAge.averages(d, asOf: end, window: window, profile: p, vo2: r.vo2, calendar: Fmt.calendar) }
+            return r.age.map { AgeWeek(end: end, age: $0, recent: mean(30), average: mean(180)) }
+        }
+        let sunday = WateenAge.lastUpdate(now, calendar: Fmt.calendar)
+        // A number typed in this week counts straight away.
+        let held = refs.map { r -> VO2Reference in var r = r; r.date = min(r.date, sunday); return r }
+        guard let first = at(sunday, held) ?? at(now, refs) else { return [] }
+        var weeks = [first]
+        for back in 1...8 {
+            guard let end = Fmt.calendar.date(byAdding: .day, value: -7 * back, to: sunday), let w = at(end, refs.filter { $0.date <= end }) else { break }
+            weeks.append(w)
         }
         return weeks
     }
@@ -121,10 +137,10 @@ final class HealthspanModel: ObservableObject {
             return HealthspanDay(day: Fmt.calendar.date(byAdding: .day, value: -back, to: today)!, sleepHours: 7.4 - 1.5 * worse + 0.5 * turn, whoopConsistency: 78 - 18 * worse,
                                  restingHR: 56 + 6 * worse, steps: 9000 - 4500 * worse + 900 * turn, zoneLowMin: 22 - 14 * worse, zoneHighMin: 3 - 2 * worse, strengthMin: 2)
         }
-        let p = profile, r = WateenAge.compute(days: d, profile: p, asOf: .now, refs: [], calendar: Fmt.calendar)
-        days = d; age = r.age; vo2 = r.vo2
-        averages = WateenAge.averages(d, asOf: .now, window: 180, profile: p, vo2: r.vo2, calendar: Fmt.calendar)
-        weeks = Self.weeks(d, now: r, profile: p, refs: [])
+        let p = HealthspanSettings.profile, r = WateenAge.compute(days: d, profile: p, asOf: .now, refs: [], calendar: Fmt.calendar)
+        weeks = Self.weeks(d, profile: p, refs: [])
+        days = d; age = weeks.first?.age; vo2 = r.vo2
+        averages = weeks.first?.average ?? WateenAge.averages(d, asOf: .now, window: 180, profile: p, vo2: r.vo2, calendar: Fmt.calendar)
         lastRun = .now
     }
     #endif
@@ -132,16 +148,16 @@ final class HealthspanModel: ObservableObject {
     func refresh(force: Bool = false) async {
         if !force, let l = lastRun, Date.now.timeIntervalSince(l) < 600 { return }
         loading = true
-        let p = profile, refs = HealthspanSettings.refs
-        let out = await Task.detached(priority: .utility) { () -> ([HealthspanDay], WateenAgeResult?, VO2Estimate?, HealthspanAverages, [AgeWeek]) in
+        let p = HealthspanSettings.profile, refs = HealthspanSettings.refs
+        let out = await Task.detached(priority: .utility) { () -> ([HealthspanDay], VO2Estimate?, HealthspanAverages, [AgeWeek]) in
             let d = HealthspanBuilder.build(profile: p)
-            let r = WateenAge.compute(days: d, profile: p, asOf: .now, refs: refs, calendar: Fmt.calendar)
-            let a = WateenAge.averages(d, asOf: .now, window: 180, profile: p, vo2: r.vo2, calendar: Fmt.calendar)
-            return (d, r.age, r.vo2, a, Self.weeks(d, now: r, profile: p, refs: refs))
+            let vo2 = WateenAge.compute(days: d, profile: p, asOf: .now, refs: refs, calendar: Fmt.calendar).vo2
+            let weeks = Self.weeks(d, profile: p, refs: refs)
+            return (d, vo2, weeks.first?.average ?? WateenAge.averages(d, asOf: .now, window: 180, profile: p, vo2: vo2, calendar: Fmt.calendar), weeks)
         }.value
-        days = out.0; age = out.1; vo2 = out.2; averages = out.3; weeks = out.4
+        days = out.0; vo2 = out.1; averages = out.2; weeks = out.3; age = weeks.first?.age
         // Keep today's estimate so VO₂ max has a trend (demo numbers aren't kept).
-        if let v = out.2?.value, !DemoMode.isOn { VO2History.record(v) }
+        if let v = out.1?.value, !DemoMode.isOn { VO2History.record(v) }
         loading = false; lastRun = .now
     }
 }
@@ -187,7 +203,7 @@ enum HealthspanBuilder {
         // Strength: Wateen's own logged activities.
         let manual = ActivityStore.manual
         var strengthByDay: [Date: Double] = [:]
-        for m in manual where isStrength(m.name) { strengthByDay[cal.startOfDay(for: m.start), default: 0] += m.minutes }
+        for m in manual where isStrength(m.name, type: m.type) { strengthByDay[cal.startOfDay(for: m.start), default: 0] += m.minutes }
 
         // 2. Whoop export.
         if let w = store.savedImport() {
@@ -214,11 +230,8 @@ enum HealthspanBuilder {
             for d in a.days where d.day >= start { add(HealthspanDay(day: d.day, restingHR: d.restingHR, steps: d.steps)) }
         }
 
-        // Strength minutes count as 0 on recorded days once the user has logged any workout at all.
-        let logsWorkouts = !manual.isEmpty || !(store.savedImport()?.workouts.isEmpty ?? true)
-        if logsWorkouts {
-            for k in map.keys { map[k]?.strengthMin = strengthByDay[k] ?? 0 }
-        }
+        // A recorded day without any strength training counts as 0, as WHOOP has it.
+        for k in map.keys { map[k]?.strengthMin = strengthByDay[k] ?? 0 }
         return map.values.sorted { $0.day < $1.day }
     }
 

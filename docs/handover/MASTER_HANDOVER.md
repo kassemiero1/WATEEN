@@ -304,8 +304,8 @@ In order (details in `PROJECT_AUDIT.md`):
   function per card, through `IntroPen.swift`); no photos. Laid out after WHOOP's Healthspan introduction. Shown once
   per feature (`intro3.seen.*`). Preview without a Mac: `node Tools/intro-art/preview.js out.png [seconds] [ids]`.
   `art-*` pictures left in the assets belong to the Read more articles.
-- **Wateen Age** (`Features/Healthspan/WateenAgePage.swift`, `AgeOrb.swift`): design after WHOOP's Healthspan; the
-  calculation is unchanged. Orb colours: purple locked, grey not yet revealed, green younger, blue same, gold older.
+- **Wateen Age** (`Features/Healthspan/WateenAgePage.swift`, `AgeOrb.swift`): layout and method after WHOOP's
+  Healthspan (white paper 2025), worked out again every Sunday, see `docs/ALGORITHM_CHANGES.md` 29 Dec. Orb colours: purple locked, grey not yet revealed, green younger, blue same, gold older.
   Its edge gets rougher with Pace of Aging. Preview: `node Tools/intro-art/orb.js out.png`. The first look is a reveal
   (`wateenAge.revealed`). Earlier weeks are worked out again from saved days, not stored.
 - **Home cards** (`Features/Home/InsightStack.swift`): each card keeps its own place while leaving; five a day at most.

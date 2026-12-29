@@ -141,7 +141,7 @@ private fun AddTest(close: () -> Unit, save: (VO2Reference) -> Unit) = FullSheet
         Segments(listOf(VO2Reference.Kind.LAB to "Lab test", VO2Reference.Kind.WHOOP to "WHOOP"), kind) { kind = it }
         StepLine("VO2 max", decimal(value), if (value > 15) ({ value -= 0.5 }) else null, if (value < 90) ({ value += 0.5 }) else null)
         DateTimeField("Date", at, 365) { at = minOf(it, Moment.now()) }
-        W(tr("Wateen moves its estimate toward your results. A lab test counts more than WHOOP's number."), 13.0, color = Palette.text2)
+        W(tr("Wateen starts from WHOOP's number when you add one. A lab test moves its estimate toward the result."), 13.0, color = Palette.text2)
         PrimaryButton(tr("Save")) { save(VO2Reference(at, value, kind)) }
     }
 } }
@@ -155,6 +155,7 @@ private val told = listOf(
     "What is Pace of Aging?" to listOf("Pace of Aging is how fast your Wateen Age is changing, on a scale from -1.0x to 3.0x, like a speedometer for your Wateen Age.", "It uses your last 30 days, so it reacts to new habits sooner than Wateen Age does."),
     "Pace of Aging explained" to listOf("Faster (more than 1.1x): your Wateen Age is rising faster than your real age.", "Steady (0.9x to 1.1x): your Wateen Age is rising at the same speed as your real age.",
         "Slowing (0x to 0.9x): your Wateen Age is rising slower than your real age.", "Reversing (less than 0x): your Wateen Age is going down even as your real age goes up."),
+    "When does it update?" to listOf("Every Sunday, from the week that just ended. Until then Wateen Age, Pace of Aging and the years beside each habit stay the same.", "It opens after 21 days and settles over the first 90. Pace of Aging stays near 1.0x in the first two months."),
 )
 
 /** What the page means and how it's worked out, behind its (i). */
@@ -165,11 +166,15 @@ fun AgeInfo(close: () -> Unit) = TallSheet(close, page = true) {
     Row(Modifier.padding(top = 20.dp).tap(tr("Replay the introduction")) { intro = true }, Arrangement.spacedBy(8.dp), Alignment.CenterVertically) { Glyph(Icon.PLAY_CIRCLE, 19.dp, Palette.brand, 1.6.dp); W(tr("Replay the introduction"), 16.0, FontWeight.SemiBold, Palette.brand) }
     if (intro) com.wateen.app.pages.FullSheet { com.wateen.app.intro.IntroView(com.wateen.app.intro.IntroSet.WA) { intro = false } }
     for ((title, lines) in told) Column(Modifier.padding(top = 40.dp), Arrangement.spacedBy(14.dp)) { W(tr(title), 26.0, FontWeight.Medium, modifier = Modifier.semantics { heading() }); for (l in lines) W(tr(l), 15.0, color = Palette.body) }
+    Column(Modifier.padding(top = 40.dp), Arrangement.spacedBy(14.dp)) {
+        W(tr("What each habit does"), 26.0, FontWeight.Medium, modifier = Modifier.semantics { heading() })
+        for (i in listOf(HealthspanInput.SLEEP_REGULARITY, HealthspanInput.SLEEP_HOURS) + HealthspanInput.entries.drop(2)) Column(verticalArrangement = Arrangement.spacedBy(4.dp)) { Caps(tr(i.title), 12.5); W(tr(i.why), 15.0, color = Palette.body) }
+    }
     Column(Modifier.padding(top = 34.dp, bottom = 40.dp).fillMaxWidth().card(18.dp).padding(20.dp), Arrangement.spacedBy(8.dp)) {
         W(tr("How Wateen Age works"), 17.0, FontWeight.SemiBold)
-        W(tr("Each habit changes long-term health risk by an amount measured in large published studies. Wateen turns that risk into years (about 10% more risk is one year older) and compares you with someone who meets the health guidelines. Habits that go together, like fitness and resting heart rate, are counted with an overlap correction so nothing is counted twice. It uses your last 6 months; Pace of Aging compares your last 30 days with that."), 15.0, color = Palette.text2)
+        W(tr("Each habit changes long-term health risk by an amount measured in large published studies. Wateen turns that risk into years (about 10% more risk is one year older) and adds the years to your own age. Someone who meets the health recommendations stays at their own age. It uses your last 6 months; Pace of Aging compares your last 30 days with that."), 15.0, color = Palette.text2)
         W(tr("This is an estimate, not a medical test. The studies show links between habits and health, not proof that one causes the other."), 15.0, color = Palette.text2)
         W(tr("Sources"), 15.0, FontWeight.SemiBold, modifier = Modifier.padding(top = 4.dp))
-        for (s in HealthspanInput.entries.map { it.source }.distinct() + listOf("Nes et al., Med Sci Sports Exerc 2011 (VO2 max formula)", "Uth et al., Eur J Appl Physiol 2004 (VO2 max from heart rate)", "Kaminsky et al., Mayo Clin Proc 2015 (VO2 max norms)", "WHOOP Healthspan white paper, 2025 (method idea)")) W(s, 12.0, color = Palette.text3)
+        for (s in HealthspanInput.entries.map { it.source }.distinct() + listOf("Nes et al., Med Sci Sports Exerc 2011 (VO2 max formula)", "Uth et al., Eur J Appl Physiol 2004 (VO2 max from heart rate)", "Kaminsky et al., Mayo Clin Proc 2015 (VO2 max norms)", "WHOOP Healthspan white paper, 2025 (method and targets)")) W(s, 12.0, color = Palette.text3)
     }
 }

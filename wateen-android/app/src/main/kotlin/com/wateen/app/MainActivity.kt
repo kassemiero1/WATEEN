@@ -253,9 +253,9 @@ class MainActivity : ComponentActivity() {
         // Wateen Age is only worked out when something shows it.
         var age by remember { mutableStateOf<Healthspan?>(null) }
         var ageChanges by remember { mutableIntStateOf(0) }
-        LaunchedEffect(tab == 2 || stack.pages.any { it in agePages }, today?.at, ageChanges, choices.leanMass, profile) { if (today != null && (tab == 2 || agePages.any { it in stack.pages })) age = wateen.reader.healthspan(profile, Moment.now()) }
+        LaunchedEffect(tab == 2 || stack.pages.any { it in agePages }, today?.at, ageChanges, choices.leanMass, profile) { if (today != null && (tab == 2 || agePages.any { it in stack.pages })) age = wateen.reader.healthspan(profile, Moment.now()).also { wateen.age = it } }
         // Once more for the achievements, after the first numbers are on screen.
-        LaunchedEffect(today != null) { if (today != null && age == null) { delay(3000); if (age == null) age = wateen.reader.healthspan(profile, Moment.now()) } }
+        LaunchedEffect(today != null) { if (today != null && age == null) { delay(3000); if (age == null) age = wateen.reader.healthspan(profile, Moment.now()).also { wateen.age = it } } }
         val types = activityTypes()
         LaunchedEffect(today?.at, age, choices.breathSessions, choices.sleepNeed, wateen.activities.manual.all, wateen.activities.names.all, wateen.journal.days.all) { if (today != null) wateen.medals.refresh(age?.age, types, Moment.now()) }
         var sharing by remember { mutableStateOf<com.wateen.shared.health.Badge?>(null) }

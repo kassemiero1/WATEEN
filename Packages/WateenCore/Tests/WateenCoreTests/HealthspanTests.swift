@@ -57,13 +57,58 @@ final class HealthspanTests: XCTestCase {
     }
 
     func testTargetsAreNeutral() {
-        for i in HealthspanInput.allCases {
-            let t = WateenAge.target(i, sex: .male, age: 30)
-            XCTAssertEqual(WateenAge.rawYears(i, t, sex: .male, age: 30), 0, accuracy: 1e-9, "\(i)")
+        for i in HealthspanInput.allCases { for sex in [BiologicalSex.male, .female] { for age in [18.0, 42.5, 71] {
+            XCTAssertEqual(WateenAge.years(i, WateenAge.target(i, sex: sex, age: age), sex: sex, age: age), 0, accuracy: 1e-9, "\(i) \(age)")
+        } } }
+        // WHOOP's white paper, table 1 and figure 4.
+        XCTAssertEqual(WateenAge.target(.zoneLow, sex: .male, age: 20), 100); XCTAssertEqual(WateenAge.target(.zoneLow, sex: .male, age: 80), 70)
+        XCTAssertEqual(WateenAge.target(.zoneHigh, sex: .male, age: 20), 10); XCTAssertEqual(WateenAge.target(.zoneHigh, sex: .male, age: 85), 7)
+        XCTAssertEqual(WateenAge.target(.steps, sex: .male, age: 40), 8000); XCTAssertEqual(WateenAge.target(.steps, sex: .male, age: 66), 5600)
+        XCTAssertEqual(VO2Max.recommended(age: 18, sex: .male), 46); XCTAssertEqual(VO2Max.recommended(age: 32.5, sex: .female), 37)
+        XCTAssertEqual(VO2Max.recommended(age: 100, sex: .male), 21)
+    }
+
+    func testYearsForEachHabit() {
+        func y(_ i: HealthspanInput, _ v: Double) -> Double { WateenAge.years(i, v, sex: .male, age: 30) }
+        XCTAssertEqual(y(.sleepHours, 6), 1.06, accuracy: 1e-9); XCTAssertEqual(y(.sleepHours, 8), -0.25, accuracy: 1e-9); XCTAssertEqual(y(.sleepHours, 9.5), 0)
+        XCTAssertEqual(y(.sleepRegularity, 40), 0.9, accuracy: 1e-9); XCTAssertEqual(y(.sleepRegularity, 30), 0.9, accuracy: 1e-9)
+        XCTAssertEqual(y(.strength, 0), 1.5, accuracy: 0.01); XCTAssertEqual(y(.strength, 200), y(.strength, 120))
+        XCTAssertEqual(y(.steps, 3000), 20.5 * -log(0.85), accuracy: 1e-9); XCTAssertEqual(y(.steps, 10_000), y(.steps, 16_000)); XCTAssertLessThan(y(.steps, 10_000), -0.4)
+        XCTAssertGreaterThan(y(.zoneLow, 100), y(.zoneLow, 600)); XCTAssertEqual(y(.zoneLow, 600), y(.zoneLow, 900))
+        XCTAssertEqual(y(.restingHR, 70), 1.2, accuracy: 0.01); XCTAssertEqual(y(.vo2max, 40.5), 1.17, accuracy: 0.01)
+        XCTAssertEqual(y(.leanMass, 70), 0.835, accuracy: 0.01); XCTAssertEqual(y(.leanMass, 90), -0.835 / 4, accuracy: 0.01)
+    }
+
+    /// The four people in the white paper's table 2, none of whom the weights were set from.
+    func testPublishedPeople() {
+        let i: [HealthspanInput] = [.sleepHours, .sleepRegularity, .steps, .zoneLow, .strength, .vo2max, .restingHR, .leanMass, .zoneHigh]
+        let people: [(BiologicalSex, [Double], Double)] = [(.male, [6.35, 65, 5200, 69, 0, 42.4, 67, 73.9], 6.0), (.male, [7.0, 67, 10_900, 141, 46, 46.8, 58, 81, 6], -1.6),
+                                                           (.female, [6.35, 65, 5000, 46, 0, 30.2, 72, 62.2], 7.5), (.female, [7.3, 68, 11_500, 124, 56, 40, 63, 73, 7], -1.6)]
+        let miss = people.map { sex, v, theirs in
+            abs(WateenAge.score(HealthspanAverages(values: Dictionary(uniqueKeysWithValues: zip(i, v)), vo2FromFormulaOnly: false, days: 180),
+                                profile: HealthspanProfile(age: 30, sex: sex, heightCm: 175, weightKg: 75))!.gap - theirs)
         }
-        XCTAssertEqual(WateenAge.rawYears(.steps, 3000, sex: .male, age: 30), 50 * -log(0.85), accuracy: 1e-9)
-        XCTAssertGreaterThan(WateenAge.rawYears(.sleepHours, 5.5, sex: .male, age: 30), 1.1)
-        XCTAssertLessThan(WateenAge.rawYears(.zoneHigh, 150, sex: .male, age: 30), -1)
+        XCTAssertLessThan(miss.reduce(0, +) / 4, 0.6); XCTAssertLessThan(miss.max()!, 1.3)
+    }
+
+    /// A number read off WHOOP moves the estimate all the way.
+    func testWhoopReferenceCountsInFull() {
+        let base = VO2Max.estimate(profile: man, days: days(60), asOf: today, calendar: cal)!
+        let day = cal.date(byAdding: .day, value: -3, to: today)!
+        let refs = [VO2Reference(date: day, value: base.value - 6, kind: .whoop), VO2Reference(date: day, value: 70, kind: .lab)]
+        XCTAssertEqual(VO2Max.estimate(profile: man, days: days(60), asOf: today, refs: refs, calendar: cal)!.value, base.value - 6, accuracy: 0.01)
+    }
+
+    func testExactAgeAndSunday() {
+        var p = man; p.birth = cal.date(from: DateComponents(year: 1996, month: 6, day: 15))
+        let r = WateenAge.compute(days: days(60), profile: p, asOf: today, calendar: cal).age!
+        XCTAssertEqual(r.chronological, today.timeIntervalSince(p.birth!) / 86_400 / 365.25, accuracy: 1e-9)
+        XCTAssertEqual(WateenAge.compute(days: days(60), profile: man, asOf: today, calendar: cal).age!.chronological, 30)
+        // The age holds from Sunday to Saturday.
+        let end = WateenAge.lastUpdate(today, calendar: cal)
+        XCTAssertEqual(cal.component(.weekday, from: end), 7); XCTAssertEqual(cal.component(.weekday, from: end.addingTimeInterval(1)), 1)
+        XCTAssertLessThan(end, today); XCTAssertLessThan(today.timeIntervalSince(end), 7 * 86_400)
+        XCTAssertEqual(WateenAge.lastUpdate(end.addingTimeInterval(1), calendar: cal), end)
     }
 
     func testHealthyHabitsGiveYoungerAgeAndBadHabitsOlder() {

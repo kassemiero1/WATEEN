@@ -2,42 +2,38 @@ import Foundation
 
 // MARK: - Wateen Age and Pace of Aging (estimates)
 //
-// Same idea as WHOOP Age (WHOOP Healthspan white paper, 2025): each habit
-// changes all-cause death risk by a hazard ratio (HR) taken from published
-// studies, and risk turns into years with years = 10 x ln(HR), because risk
-// rises about 10 % for each year of age. The comparison person meets the
-// health guidelines (7+ h sleep, 150 min moderate activity, 8,000 steps...),
-// like WHOOP, so both numbers can be compared during the membership.
+// WHOOP Age's method (WHOOP Healthspan white paper, 2025): each habit changes all-cause
+// death risk by a hazard ratio, risk turns into years with years = 10 x ln(HR), because
+// risk rises about 10 % for each year of age, and the age is your own plus the sum of the
+// habits' years. A person meeting the health recommendations stays at their own age.
 //
-// Hazard ratios used (per input, relative to the comparison person):
-//  sleep hours   Cappuccio et al., Sleep 2010: short sleep HR 1.12. Applied
-//                linearly below 7 h (1.12 at 5.5 h). No effect at 7-9 h or above.
-//  regularity    Windred et al., Sleep 2024: most vs least regular ~1.3.
-//                Spread over consistency 40-100 %, 70 % = neutral.
-//  zones 1-3     Lee et al., Circulation 2022: moderate activity 150-300 min/wk
-//                HR ~0.80, 300-600 ~0.72. Curve -0.40 x (1 - e^(-min/250)).
-//  zones 4-5     Lee et al. 2022: vigorous 75-150 min/wk ~0.79, 150-300 ~0.72.
-//                Curve -0.36 x (1 - e^(-min/100)), neutral at 20 min/wk.
-//  strength      Momma et al., Br J Sports Med 2022: 30-60 min/wk HR ~0.83,
-//                no extra benefit above 60. Neutral at 30 min/wk.
-//  steps         Banach et al., Eur J Prev Cardiol 2023 / Paluch et al.,
-//                Lancet Public Health 2022: ~15 % lower risk per 1,000 steps up
-//                to 8,000 (neutral), then ~5 % per 1,000 to 12,000.
-//  VO2 max       Kodama et al., JAMA 2009: HR 0.87 per 3.5 mL/kg/min (1 MET),
-//                against the median for age and sex (FRIEND registry). Half
-//                weight when VO2 is only the formula estimate, because that
-//                estimate is itself made from resting HR and activity.
-//  resting HR    Zhang et al., CMAJ 2016: HR 1.09 per 10 bpm. Neutral at 60
-//                (men) / 64 (women), WHOOP's sleeping-RHR values.
-//  lean mass     Srikanthan & Karlamangla, Am J Med 2014: highest vs lowest
-//                muscle-mass quartile HR ~0.80; ~0.80 per 10 points of lean %.
-//                Neutral at 80 % (men) / 67 % (women). Skipped when unknown.
+// Since 29 Dec 2026 the points where a habit adds nothing are WHOOP's published ones:
+//  sleep 7 h, a little younger at 7-9 h, nothing above 9; consistency 70 %; zones 1-3
+//  100 min a week and zones 4-5 10 min, falling to 70 and 7 with age, in activities;
+//  strength 40 min, nothing more after 2 h; steps 8,000, 5,600 for older adults, the gain
+//  ending at 10,000; VO2 max by age and sex (its figure 4); resting heart rate 60 for
+//  men and 64 for women; lean mass 80 % and 67 %.
 //
-// Overlap: habits travel together (fit people walk more and have lower RHR),
-// so adding all HRs would count the same thing twice. Within a group the
-// sum is divided by 1 + (n - 1) x rho, the usual correction for n equally
-// correlated inputs. rho = 0.15 for the activity/fitness group, 0.2 for the
-// sleep group (Wateen's assumption; WHOOP does this with member data).
+// WHOOP doesn't publish its weights. These are the hazard ratios of the studies it cites,
+// each scaled so that the habit gives the years WHOOP's own page showed on 23 Dec 2026
+// (one person, one point a habit). Held against four people in the white paper's table 2
+// that had no part in it: docs/research/parity/DISCREPANCY_REPORT.md.
+//  sleep hours   Cappuccio et al., Sleep 2010: 1.06 years for each hour under 7.
+//  consistency   Windred et al., Sleep 2024: 0.3 years for each 10 points.
+//  zones 1-3     Lee et al., Circulation 2022: -0.40 x (1 - e^(-min/250)), to 600 min, x 0.65.
+//  zones 4-5     Lee et al. 2022: -0.36 x (1 - e^(-min/100)), to 150 min, x 0.30.
+//  strength      Momma et al., Br J Sports Med 2022: most of the gain comes first.
+//                None +1.5 years, 2 hours about -1.2 (the page drawn in the white paper).
+//  steps         Banach et al. 2023 / Paluch et al. 2022: ~15 % for each 1,000 up to
+//                8,000, then ~5 %, x 0.41.
+//  VO2 max       Kodama et al., JAMA 2009: 13 % for each 3.5 mL/kg/min, x 0.84. Half when
+//                VO2 is only the formula estimate, which is itself made from resting
+//                heart rate and activity.
+//  resting HR    Jensen et al., Heart 2013: 16 % for each 10 bpm, x 0.81.
+//  lean mass     Jayedi et al. 2022: 11 % for each 10 points of fat, x 0.80, and a quarter
+//                of that above the recommendation ("small reductions"). Skipped when unknown.
+// The scaling already holds WHOOP's correction for habits that go together, so nothing is
+// divided again.
 //
 // Pace of Aging: what Wateen Age would be in 6 months if the last 30 days
 // were kept up, compared with now. 1.0x = one year per year. -1x to 3x.
@@ -46,7 +42,6 @@ import Foundation
 public enum HealthspanInput: String, Codable, CaseIterable, Sendable {
     case sleepHours, sleepRegularity, zoneLow, zoneHigh, strength, steps, vo2max, restingHR, leanMass
 
-    public var group: Int { self == .sleepHours || self == .sleepRegularity ? 0 : 1 }
     public var source: String {
         switch self {
         case .sleepHours: "Cappuccio et al., Sleep 2010"
@@ -55,8 +50,8 @@ public enum HealthspanInput: String, Codable, CaseIterable, Sendable {
         case .strength: "Momma et al., Br J Sports Med 2022"
         case .steps: "Paluch et al., Lancet Public Health 2022; Banach et al., Eur J Prev Cardiol 2023"
         case .vo2max: "Kodama et al., JAMA 2009"
-        case .restingHR: "Zhang et al., CMAJ 2016"
-        case .leanMass: "Srikanthan & Karlamangla, Am J Med 2014"
+        case .restingHR: "Jensen et al., Heart 2013"
+        case .leanMass: "Jayedi et al., Int J Obes 2022"
         }
     }
 }
@@ -77,18 +72,18 @@ public struct AgeContribution: Codable, Hashable, Sendable, Identifiable {
     public var value: Double
     /// The habit's target (the comparison person's value).
     public var target: Double
-    /// Years added (+) or taken off (-), after the overlap correction.
+    /// Years added (+) or taken off (-).
     public var years: Double
 }
 
 public struct WateenAgeResult: Codable, Hashable, Sendable {
-    public var chronological: Int
+    public var chronological: Double
     public var age: Double
     public var range: Double
     public var contributions: [AgeContribution]
     public var days: Int
     public var pace: Double?
-    public var gap: Double { age - Double(chronological) }
+    public var gap: Double { age - chronological }
 }
 
 public enum PaceBand: String, Sendable { case reversing, slowing, steady, accelerated
@@ -104,73 +99,75 @@ public enum WateenAge {
     /// in the first month the last 30 days are the whole history, so it sits at 1.0x.
     public static let paceSettledDays = 60
 
-    public static func target(_ i: HealthspanInput, sex: BiologicalSex, age: Int) -> Double {
+    /// Where a habit neither adds nor takes off years (the white paper's table 1).
+    public static func target(_ i: HealthspanInput, sex: BiologicalSex, age: Double) -> Double {
+        // 0 for a young adult, 1 at 80: how far the zone minutes asked for have fallen.
+        let old = min(1, max(0, (age - 20) / 60))
         switch i {
-        case .sleepHours: 7
-        case .sleepRegularity: 70
-        case .zoneLow: 150
-        case .zoneHigh: 20
-        case .strength: 30
-        case .steps: 8000
-        case .vo2max: VO2Max.norm(age: age, sex: sex)
-        case .restingHR: sex == .male ? 60 : 64
-        case .leanMass: sex == .male ? 80 : 67
+        case .sleepHours: return 7
+        case .sleepRegularity: return 70
+        case .zoneLow: return 100 - 30 * old
+        case .zoneHigh: return 10 - 3 * old
+        case .strength: return 40
+        case .steps: return 8000 - 2400 * min(1, max(0, (age - 55) / 10))
+        case .vo2max: return VO2Max.recommended(age: age, sex: sex)
+        case .restingHR: return sex == .male ? 60 : 64
+        case .leanMass: return sex == .male ? 80 : 67
         }
     }
 
-    /// Raw years for one input, before the overlap correction.
-    public static func rawYears(_ i: HealthspanInput, _ v: Double, sex: BiologicalSex, age: Int, vo2Half: Bool = false) -> Double {
+    /// Years one habit adds (+) or takes off (-).
+    public static func years(_ i: HealthspanInput, _ v: Double, sex: BiologicalSex, age: Double, vo2Half: Bool = false) -> Double {
         let t = target(i, sex: sex, age: age)
+        func gain(_ top: Double, _ m: Double, cap: Double, pace: Double) -> Double { -10 * top * (1 - exp(-min(m, cap) / pace)) }
         switch i {
         case .sleepHours:
-            return v >= 7 ? 0 : 10 * log(1.12) * (7 - max(4, v)) / 1.5
+            if v < 7 { return 1.06 * (7 - max(4, v)) }
+            return v < 9 ? -0.25 * (1 - (v - 8) * (v - 8)) : 0
         case .sleepRegularity:
-            return -10 * log(1.3) * (min(100, max(40, v)) - 70) / 30
+            return 0.03 * (70 - min(100, max(40, v)))
         case .zoneLow:
-            let f = { (m: Double) in -0.40 * (1 - exp(-min(m, 900) / 250)) }
-            return 10 * (f(max(0, v)) - f(t))
+            return 0.65 * (gain(0.40, max(0, v), cap: 600, pace: 250) - gain(0.40, t, cap: 600, pace: 250))
         case .zoneHigh:
-            let g = { (m: Double) in -0.36 * (1 - exp(-min(m, 500) / 100)) }
-            return 10 * (g(max(0, v)) - g(t))
+            return 0.30 * (gain(0.36, max(0, v), cap: 150, pace: 100) - gain(0.36, t, cap: 150, pace: 100))
         case .strength:
-            let h = { (m: Double) in log(0.83) * min(max(0, m), 60) / 60 }
-            return 10 * (h(v) - h(t))
+            return 3.16 * (exp(-min(120, max(0, v)) / 62) - exp(-t / 62))
         case .steps:
-            let below = (8000 - min(8000, max(2000, v))) / 1000 * -log(0.85)
-            let above = (min(12000, max(8000, v)) - 8000) / 1000 * log(0.95)
-            return 10 * (below + above)
+            let below = max(0, t - max(2000, v)) / 1000 * -log(0.85)
+            let above = (min(t + 2000, max(t, v)) - t) / 1000 * log(0.95)
+            return 4.1 * (below + above)
         case .vo2max:
-            let mets = min(5, max(-5, (v - t) / 3.5))
-            return 10 * log(0.87) * mets * (vo2Half ? 0.5 : 1)
+            return 8.4 * log(0.87) * min(5, max(-5, (v - t) / 3.5)) * (vo2Half ? 0.5 : 1)
         case .restingHR:
-            return 10 * log(1.09) * (min(100, max(40, v)) - t) / 10
+            return 8.1 * log(1.16) * (min(100, max(35, v)) - t) / 10
         case .leanMass:
-            return 10 * log(0.80) * min(15, max(-15, v - t)) / 10
+            let short = min(15, max(-15, t - v))
+            return 8 * log(1.11) * short / 10 * (short > 0 ? 1 : 0.25)
         }
     }
 
     /// Wateen Age from window averages. nil if fewer than `minInputs` inputs.
     public static func score(_ a: HealthspanAverages, profile p: HealthspanProfile, vo2Error: Double = 5) -> WateenAgeResult? {
-        let present = HealthspanInput.allCases.filter { a.values[$0] != nil }
-        guard present.count >= minInputs else { return nil }
-        let rho: [Double] = [0.2, 0.15]
+        guard a.values.count >= minInputs else { return nil }
         var out: [AgeContribution] = []
         var variance = 1.5 * 1.5
-        for g in 0...1 {
-            let inGroup = present.filter { $0.group == g }
-            guard !inGroup.isEmpty else { continue }
-            let factor = 1 / (1 + Double(inGroup.count - 1) * rho[g])
-            for i in inGroup {
-                let v = a.values[i]!
-                let y = rawYears(i, v, sex: p.sex, age: p.age, vo2Half: a.vo2FromFormulaOnly) * factor
-                out.append(AgeContribution(input: i, value: v, target: target(i, sex: p.sex, age: p.age), years: y))
-                variance += pow(0.35 * y, 2)
-                if i == .vo2max { variance += pow(10 * log(0.87) / 3.5 * vo2Error * factor * (a.vo2FromFormulaOnly ? 0.5 : 1), 2) }
-            }
+        for i in HealthspanInput.allCases {
+            guard let v = a.values[i] else { continue }
+            let y = years(i, v, sex: p.sex, age: p.years, vo2Half: a.vo2FromFormulaOnly)
+            out.append(AgeContribution(input: i, value: v, target: target(i, sex: p.sex, age: p.years), years: y))
+            variance += pow(0.35 * y, 2)
+            if i == .vo2max { variance += pow(8.4 * log(0.87) / 3.5 * vo2Error * (a.vo2FromFormulaOnly ? 0.5 : 1), 2) }
         }
         let gap = min(20, max(-15, out.reduce(0) { $0 + $1.years }))
-        return WateenAgeResult(chronological: p.age, age: Double(p.age) + gap, range: variance.squareRoot(),
+        return WateenAgeResult(chronological: p.years, age: p.years + gap, range: variance.squareRoot(),
                                contributions: out.sorted { abs($0.years) > abs($1.years) }, days: a.days, pace: nil)
+    }
+
+    /// WHOOP Age moves once a week: the end of last Saturday.
+    public static func lastUpdate(_ now: Date, calendar: Calendar = .current) -> Date {
+        let day = calendar.startOfDay(for: now)
+        let sunday = calendar.date(byAdding: .day, value: 1 - calendar.component(.weekday, from: day), to: day)!
+        return calendar.startOfDay(for: sunday).addingTimeInterval(-1)
     }
 
     /// Averages over the `window` days before `asOf`.
@@ -206,8 +203,9 @@ public enum WateenAge {
     }
 
     /// Full result: 6-month Wateen Age plus Pace of Aging once the last 30 days hold `minDays`.
-    public static func compute(days: [HealthspanDay], profile p: HealthspanProfile, asOf: Date,
+    public static func compute(days: [HealthspanDay], profile: HealthspanProfile, asOf: Date,
                                refs: [VO2Reference] = [], calendar: Calendar = .current) -> (age: WateenAgeResult?, vo2: VO2Estimate?) {
+        let p = profile.on(asOf)
         let vo2 = VO2Max.estimate(profile: p, days: days, asOf: asOf, refs: refs, calendar: calendar)
         let long = averages(days, asOf: asOf, window: 180, profile: p, vo2: vo2, calendar: calendar)
         guard long.days >= minDays, var res = score(long, profile: p, vo2Error: vo2?.error ?? 5) else { return (nil, vo2) }

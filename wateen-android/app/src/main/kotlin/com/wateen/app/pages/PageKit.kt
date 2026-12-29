@@ -55,7 +55,7 @@ private val fadeTop = Tone(0xEEF0F2, 0x2A3136)
 @Composable
 fun InnerPage(
     title: String, back: (() -> Unit)? = null, scroll: ScrollState = rememberScrollState(), trailing: @Composable RowScope.() -> Unit = {}, closes: Boolean = false, bare: Boolean = false,
-    side: Dp = 16.dp, titleView: (@Composable () -> Unit)? = null, behind: @Composable BoxScope.() -> Unit = {}, blurs: Boolean = true, bar: Color? = null, bottom: @Composable BoxScope.() -> Unit = {},
+    side: Dp = 16.dp, titleView: (@Composable () -> Unit)? = null, behind: @Composable BoxScope.() -> Unit = {}, blurs: Boolean = true, ground: Tone = fadeTop, bar: Color? = null, bottom: @Composable BoxScope.() -> Unit = {},
     /** A long list in place of [content], drawn only where it shows. */
     items: (androidx.compose.foundation.lazy.LazyListScope.() -> Unit)? = null, content: @Composable ColumnScope.() -> Unit,
 ) = Page {
@@ -75,7 +75,7 @@ fun InnerPage(
             Spacer(Modifier.aboveNavigation().height(40.dp + com.wateen.app.ai.LocalBarRoom.current))
         }
     }
-    if (bar != null) Box(Modifier.fillMaxWidth().background(bar)) { Spacer(Modifier.belowStatusBar().height(50.dp)) } else if (blurs) TopBlur(layer) { if (items == null) scroll.value else if (list.firstVisibleItemIndex > 0) Int.MAX_VALUE else list.firstVisibleItemScrollOffset }
+    if (bar != null) Box(Modifier.fillMaxWidth().background(bar)) { Spacer(Modifier.belowStatusBar().height(50.dp)) } else if (blurs) TopBlur(layer, ground.now) { if (items == null) scroll.value else if (list.firstVisibleItemIndex > 0) Int.MAX_VALUE else list.firstVisibleItemScrollOffset }
     Box(Modifier.belowStatusBar().fillMaxWidth().height(44.dp).padding(horizontal = 16.dp)) {
         if (bare) Box(Modifier.align(Alignment.CenterStart).size(44.dp).tap(tr("Close"), onClick = leave), Alignment.Center) { Glyph(Icon.CLOSE, 19.dp, Palette.text, 1.8.dp) }
         else BarButton(if (closes) Icon.CLOSE else Icon.BACK, tr(if (closes) "Close" else "Back"), Modifier.align(Alignment.CenterStart), leave)
@@ -107,8 +107,7 @@ fun TabPage(title: String, behind: @Composable BoxScope.() -> Unit = {}, trailin
 
 /** What scrolls under the bar shows blurred and pale, clear again just below it. */
 @Composable
-private fun TopBlur(page: androidx.compose.ui.graphics.layer.GraphicsLayer, scrolled: () -> Int) {
-    val ground = fadeTop.now
+private fun TopBlur(page: androidx.compose.ui.graphics.layer.GraphicsLayer, ground: Color = fadeTop.now, scrolled: () -> Int) {
     val blurred = rememberGraphicsLayer()
     val blurs = android.os.Build.VERSION.SDK_INT >= 31
     Box(Modifier.fillMaxWidth().drawWithContent {

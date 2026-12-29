@@ -23,7 +23,7 @@ for the final test of the locked proposals.
 | False nap, nap too long | The band's own flag says "sleep" for both | Confirmed | none | The one rule that fixed it broke another nap |
 | Average heart rate | WHOOP's average is about 29/30 of the plain mean | Experimentally supported, reason unknown | C2 | Two new activities missed its limit; waits for 30-31 December |
 | A night cut off, then false sleep debt | Wateen wasn't running, so hours of the night are missing | Confirmed | C6 | On the branch |
-| Wateen Age 2 to 3 years low | Zone minutes counted all day, not in activities; only the birth year is known; VO2 max reads high | First two confirmed, third see VO2 max | C7 for the first | On the branch. The birth date needs a new field, so approval |
+| Wateen Age 2 to 3 years low | Zone minutes counted all day, not in activities; only the birth year is known; VO2 max reads high | First two confirmed, third see VO2 max | C7, then C8 | On the branch, waiting for approval to publish |
 
 ## 1. Steps, and saved strain
 
@@ -182,6 +182,7 @@ WHOOP itself agreed with a sleep lab on about 64 % of half-minutes, so part of w
 | 28 Dec 2026 | Build 470 (29 Dec) | C5: sleep start, end, awake and deep minutes from stillness and steady heart rate | Asleep 12.2 to 5.0 min, deep 17.1 to 8.1; HRV, resting rate, breathing and temperature unchanged; recovery 4.2 to 4.9 points |
 | 29 Dec 2026 | Branch | C6: sleep runs through hours without records when the band says asleep on both sides and counted no steps | One night of 25: asleep 316 to 523 min (WHOOP 505); recovery on 22 mornings 4.8 points |
 | 29 Dec 2026 | Branch | C7: Wateen Age counts zone minutes during activities only | About 600 to 81-95 a week (WHOOP 98); Wateen Age 20.4 to 21.9 (WHOOP 23.8) |
+| 29 Dec 2026 | Branch | C8: Wateen Age on the method in WHOOP's white paper; weekly on Sunday; birth month and day | Years older +5.1 (WHOOP +5.1), with WHOOP's VO2 max typed in; four published people 0.68 to 0.55 years |
 
 ## WHOOP Age habit by habit (one Healthspan page, week of 27 Dec 2026)
 
@@ -189,16 +190,27 @@ CONFIRMED on that page: the habits' years add up exactly to the gap shown (a pla
 scales: consistency 40-100 %, sleep 5-8 h, zones 1-3 0-3 h, zones 4-5 0-1 h, strength 0-2 h, steps 0-16,000, VO2 max 15-70, resting
 heart rate 40-80. New WHOOP Age every Sunday.
 
-| Habit | WHOOP, years | Wateen (Build 470), years |
-|---|---|---|
-| Strength, none | +1.5 | +0.5 |
-| VO2 max (read 9 lower by WHOOP) | +1.0 | -0.4 |
-| Sleep consistency | +0.9 | +2.1 |
-| Sleep, hours | +1.1 | +0.6 |
-| Resting heart rate | +0.6 | +0.3 |
-| Zones 1-3 | +0.1 | -0.7 (C7 corrects the minutes) |
-| Zones 4-5 | +0.1 | +0.4 |
-| Steps | -0.2 | +1.3 (before the saved days were counted again) |
+C8 (29 Dec, branch) rebuilt Wateen Age on the method in WHOOP's own Healthspan white paper (2025): years = 10 x ln(risk), added up, and
+the published points where a habit adds nothing. WHOOP does not publish its weights.
 
-One point per habit can't give a curve: no weight is changed from this. HYPOTHESIS: strength weighs about three times Wateen's when
-there is none. Each further Healthspan page before 1 January adds one point per habit.
+| Habit | WHOOP, years | Build 470, years | C8, years |
+|---|---|---|---|
+| Strength, none | +1.5 | +0.5 | +1.5 |
+| VO2 max (WHOOP's number typed in) | +1.0 | -0.4 | +1.0 |
+| Sleep consistency | +0.9 | +2.1 | +0.5 |
+| Sleep, hours | +1.1 | +0.6 | +1.3 |
+| Resting heart rate | +0.6 | +0.3 | +0.7 |
+| Zones 1-3 | +0.1 | -0.7 | +0.1 |
+| Zones 4-5 | +0.1 | +0.4 | +0.1 |
+| Steps | -0.2 | +1.3 | -0.1 |
+| **Together** | **+5.1** | - | **+5.1** (23 Dec +5.0) |
+
+- **The "together" row is not a test.** Each weight is a study's hazard ratio scaled so the habit gives WHOOP's years on the 23 December page; the
+  27 December page has nearly the same habits. It shows the method can reproduce the page, no more.
+- The independent check: four people in the white paper's table 2, who had no part in the weights. Average miss 0.68 years before, 0.55 now
+  (+6.3, -2.0, +8.7, -2.0 against WHOOP's +6.0, -1.6, +7.5, -1.6). Four people is few.
+- Without WHOOP's VO2 max typed in, Wateen's own estimate reads higher and the gap is +3.1 to +3.2, two years short.
+- Consistency differs because the two apps' consistency differs, not the formula. With the WHOOP export also loaded the gap is +5.4 to +5.5.
+- Evidence: years = 10 ln(risk), the plain sum, the neutral points, Sunday updates and 6 months / 30 days are CONFIRMED (white paper and page).
+  Weights are EXPERIMENTALLY SUPPORTED for one person. The shape of strength above 40 minutes follows a page drawn in the paper: HYPOTHESIS.
+- Wateen Age's list of strength activities follows WHOOP's. The Strain page has its own, wider list (boxing, climbing); left as it is.

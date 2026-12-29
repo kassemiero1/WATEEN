@@ -207,6 +207,7 @@ enum Fmt {
         date.formatted(Date.RelativeFormatStyle(presentation: .named, locale: locale, calendar: calendar)).displayDigits
     }
 
+    static func monthName(_ month: Int) -> String { calendar.standaloneMonthSymbols[min(12, max(1, month)) - 1] }
     static var calendar: Calendar {
         var c = Calendar(identifier: .gregorian)
         c.locale = locale

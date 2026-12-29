@@ -120,12 +120,14 @@ fun PageOf(route: String, read: Reader, t: Today, now: Moment, person: Person, l
 }
 
 /** Pages with a bar of their own, and those that keep only the Coach key. */
-private val barred = mapOf("sleep" to CoachPage.SLEEP, "recovery" to CoachPage.RECOVERY, "strain" to CoachPage.STRAIN, "activity" to CoachPage.STRAIN, "stress" to CoachPage.STRESS, "vitals" to CoachPage.VITALS, "trend" to CoachPage.TRENDS, "trends" to CoachPage.TRENDS)
-private val keyed = setOf("workout", "zones", "heartZones", "guide", "sleepGoal", "stressTrend", "calibration", "age", "alarm", "alarmSettings", "profile", "levels", "achievements", "achievement", "labs", "biomarkers", "marker", "cycle", "memory", "memoryItem", "snapshot", "chats")
+private val barred = mapOf("sleep" to CoachPage.SLEEP, "recovery" to CoachPage.RECOVERY, "strain" to CoachPage.STRAIN, "activity" to CoachPage.STRAIN, "stress" to CoachPage.STRESS, "vitals" to CoachPage.VITALS, "trend" to CoachPage.TRENDS, "trends" to CoachPage.TRENDS, "age" to CoachPage.AGE)
+private val keyed = setOf("workout", "zones", "heartZones", "guide", "sleepGoal", "stressTrend", "calibration", "alarm", "alarmSettings", "profile", "levels", "achievements", "achievement", "labs", "biomarkers", "marker", "cycle", "memory", "memoryItem", "snapshot", "chats")
 
 @Composable
 private fun Coached(word: String, about: String, day: Moment?, content: @Composable () -> Unit) {
     val page = barred[word]
-    if (page != null) com.wateen.app.ai.WithCoach(page, day.takeIf { word != "activity" }, if (word == "activity") com.wateen.app.design.tr("Ask Coach about this activity") else null, content)
+    // The first look has only its own button.
+    if (word == "age" && !com.wateen.app.settings.LocalChoices.current.ageRevealed && com.wateen.app.age.LocalAge.current?.age != null) content()
+    else if (page != null) com.wateen.app.ai.WithCoach(page, day.takeIf { word != "activity" }, if (word == "activity") com.wateen.app.design.tr("Ask Coach about this activity") else if (word == "age") com.wateen.app.age.ageSummary() else null, content)
     else if (word in keyed) com.wateen.app.ai.WithCoach(null, content = content) else content()
 }

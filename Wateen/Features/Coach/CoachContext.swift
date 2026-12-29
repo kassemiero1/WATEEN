@@ -52,6 +52,16 @@ enum CoachContext {
         return out
     }
 
+    /// This week's Wateen Age, once it has been opened and isn't hidden.
+    @MainActor static func ageLine() -> String? {
+        let d = UserDefaults.standard
+        guard let a = HealthspanModel.shared.age, d.bool(forKey: AgeReveal.key), !HiddenMetrics.age else { return nil }
+        func one(_ v: Double) -> String { String(format: "%.1f", locale: Locale(identifier: "en_US_POSIX"), v) }
+        let habits = a.contributions.map { "\($0.input.title) \($0.years > 0 ? "+" : "")\(one($0.years))" }.joined(separator: ", ")
+        return "Wateen Age (updated weekly, estimate): \(one(a.age)), their own age \(one(a.chronological))"
+            + (a.pace.map { ", Pace of Aging \(one($0))x" } ?? "") + ". Years each habit adds (+) or takes off (-): \(habits)."
+    }
+
     /// Today's stress (0-3, estimate), for the Stress page and questions about it.
     @MainActor static func stressLines(now: Date = .now) -> [String] {
         guard let d = BandInsights.shared.stress, let latest = d.latest, let v = latest.value else { return [] }
@@ -126,6 +136,7 @@ enum CoachContext {
             lines.append("Ramadan: fasting from \(f.fastStart.wTime) to iftar at \(f.iftar.wTime); currently \(f.state == .fasting ? "fasting" : "in the eating window").")
         }
         lines += bandLines()
+        if let age = ageLine() { lines.append(age) }
 
         return """
         You are Coach inside Wateen, a personal health app. You explain the person's own data like a calm, smart friend who knows sports science and nutrition.

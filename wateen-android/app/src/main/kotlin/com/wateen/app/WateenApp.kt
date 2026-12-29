@@ -74,10 +74,12 @@ class WateenApp : Application() {
     val fastNotice by lazy { com.wateen.app.home.FastNotice(this) }
     val labs by lazy { com.wateen.app.pages.Kept(File(File(filesDir, "log"), "labs.sealed"), com.wateen.shared.labs.LabReport.serializer(), { logKey }, log::add) }
     val ai by lazy { File(filesDir, "ai").let { f -> val key by lazy { f.mkdirs(); dataKey(f, ::keystoreKey) }; com.wateen.app.ai.AIStore(f, choices, log::add) { key } } }
+    /** Wateen Age as last worked out, for Coach. */
+    @Volatile var age: com.wateen.shared.age.Healthspan? = null
     /** Coach: its memory, chats and answers. */
     val coach by lazy {
         com.wateen.app.ai.CoachDesk(File(filesDir, "log"), { logKey }, log::add, ai, choices, { words }, { now ->
-            val p = profiles.read(); com.wateen.app.ai.CoachFacts.lines(p, choices, food.entries.all, cycle.comparing(p), insights.today.value, band.current.value, now, words)
+            val p = profiles.read(); com.wateen.app.ai.CoachFacts.lines(p, choices, food.entries.all, cycle.comparing(p), insights.today.value, band.current.value, now, words, age = age)
         })
     }
     val lab: com.wateen.app.lab.Lab by lazy { com.wateen.app.lab.Lab(store, com.wateen.app.pages.Kept(File(File(filesDir, "log"), "experiments.sealed"), com.wateen.shared.health.Experiment.serializer(), { logKey }, log::add), { insights.person(com.wateen.shared.time.Moment.now()) }, { reader.forget(); insights.refresh() }, log::add) }

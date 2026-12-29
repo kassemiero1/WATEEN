@@ -127,15 +127,15 @@ final class AndroidParityTests: XCTestCase {
         func sum(_ t: String) -> Int { t.utf8.reduce(0) { $0 + Int($1) } }
 
         // Wateen Age and VO2 max.
-        let lab = VO2Reference(date: at(x.t0 - 20 * 86400), value: 46, kind: .lab)
+        let lab = VO2Reference(date: at(x.t0 - 20 * 86400), value: 46, kind: .lab), whoop = VO2Reference(date: at(x.t0 - 9 * 86400), value: 43, kind: .whoop)
         for (si, sex) in [BiologicalSex.male, .female].enumerated() {
             for lean in [nil, 74.0] as [Double?] {
-                for refs in [[], [lab]] {
+                for refs in [[], [lab], [lab, whoop]] {
                     let k = "age.\(si).\(lean != nil).\(refs.count)"
-                    let p = HealthspanProfile(age: x.age, sex: sex, heightCm: x.heightCm, weightKg: x.weightKg, leanMassPct: lean)
+                    let p = HealthspanProfile(age: x.age, sex: sex, heightCm: x.heightCm, weightKg: x.weightKg, leanMassPct: lean, birth: lean.map { _ in at(x.t0 - 31.3 * 365.25 * 86400) })
                     let r = WateenAge.compute(days: x.life, profile: p, asOf: at(x.t0), refs: refs, calendar: cal)
                     let a = r.age, v = r.vo2
-                    put("\(k).age", a?.age); put("\(k).range", a?.range); put("\(k).pace", a?.pace); put("\(k).days", a?.days)
+                    put("\(k).age", a?.age); put("\(k).own", a?.chronological); put("\(k).range", a?.range); put("\(k).pace", a?.pace); put("\(k).days", a?.days)
                     for (i, c) in (a?.contributions ?? []).enumerated() { put("\(k).years\(i)", c.years); put("\(k).value\(i)", c.value); put("\(k).target\(i)", c.target) }
                     put("\(k).vo2", v?.value); put("\(k).error", v?.error); put("\(k).uth", v?.uth); put("\(k).shift", v?.calibration); put("\(k).index", v?.activityIndex)
                 }
@@ -143,6 +143,7 @@ final class AndroidParityTests: XCTestCase {
         }
         let few = WateenAge.compute(days: Array(x.life.suffix(10)), profile: HealthspanProfile(age: 50, sex: .male, heightCm: 170, weightKg: 70), asOf: at(x.t0), calendar: cal)
         put("age.few", few.age != nil)
+        put("age.sunday", WateenAge.lastUpdate(at(x.t0), calendar: cal))
 
         // Caffeine, water, tonight's plan, calories.
         let cups: [(Double, Double)] = [(95, 7), (63, 13), (200, 15)]
