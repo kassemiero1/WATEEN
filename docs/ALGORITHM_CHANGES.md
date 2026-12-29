@@ -494,6 +494,9 @@ held-out figures, and why recovery moved.
 gone and the night ended where they stop. `SleepAnalyzer.acrossHoles`, both apps: a hole of 20 minutes to 6 hours counts as sleep when the band's
 flag says "asleep" for 2 minutes on both sides and its step counter rose by 100 or less across it.
 
+The older test "a gap ends the night" (band off for 2 hours) now has the band report being awake as it is taken off, and heart rate alone; both still
+end the night. The same gap with sleep on both sides and no steps is the new rule. The test is in both apps with the same made-up night.
+
 - Pretend holes cut into the month: with the flag alone, 9.5 % of 4-hour holes were wrong; with the step check none of 3 to 8 hours, and 1.1-1.3 %
   of those of 30 to 60 minutes. Of 35 real holes only this one passes, and WHOOP slept through 98 % of it.
 - HRV, resting rate, breathing, temperature and data quality come from what was measured. Deep minutes assume the hole was as steady as

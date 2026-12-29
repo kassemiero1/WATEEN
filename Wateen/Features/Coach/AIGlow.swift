@@ -39,8 +39,8 @@ private struct AIGlowRing<S: Shape>: View {
     @State private var spin = 0.0
 
     private var colors: [Color] {
-        let a = CategoryGradient.ai
-        return [a[2], a[1], a[0], Color.white.opacity(scheme == .dark ? 0.85 : 0.6), a[2].opacity(0.15), a[2].opacity(0.05), a[2]]
+        let a = CoachTone.violet, b = CoachTone.sky
+        return [a, b, b, Color.white.opacity(scheme == .dark ? 0.85 : 0.6), a.opacity(0.15), a.opacity(0.05), a]
     }
 
     private var ring: some View {
@@ -80,18 +80,61 @@ extension View {
     }
 }
 
+/// WHOOP's Coach circle and its ground (recording 29 Dec 2026, measured): a thin ring from violet to sky blue over
+/// deep navy, the letter in white, on a dark indigo key with a faint violet rim and no light round it.
+enum CoachTone {
+    static let violet = Color(hex: 0x7D6DFF), sky = Color(hex: 0x66BCF8)
+}
+
+struct CoachCircle: View {
+    var size: CGFloat = 32
+    @Environment(\.colorScheme) private var scheme
+
+    var body: some View {
+        let dark = scheme == .dark
+        ZStack {
+            Circle().fill(LinearGradient(colors: dark ? [Color(hex: 0x2D3058), Color(hex: 0x1A2130)] : [Color(hex: 0xEBEAFF), Color(hex: 0xE4F2FE)],
+                                         startPoint: .top, endPoint: .bottom))
+            Circle().strokeBorder(LinearGradient(colors: [CoachTone.violet, CoachTone.sky], startPoint: .topLeading, endPoint: .bottomTrailing),
+                                  lineWidth: max(1.2, size * 0.04))
+            WateenMarkView(size: size * 0.55, ring: false)
+                .foregroundStyle(Palette.textPrimary)
+                .offset(x: size * 0.01, y: size * 0.03)
+        }
+        .frame(width: size, height: size)
+        .accessibilityHidden(true)
+    }
+}
+
+/// The ground of the Coach key and the long Coach bar.
+struct CoachSurface: ViewModifier {
+    /// Where the circle sits, from the leading edge (nil: the middle): a soft violet light comes from behind it.
+    var light: CGFloat?
+    @Environment(\.colorScheme) private var scheme
+    @Environment(\.layoutDirection) private var direction
+
+    func body(content: Content) -> some View {
+        let shape = RoundedRectangle(cornerRadius: 22, style: .continuous), dark = scheme == .dark
+        let x = light.map { direction == .rightToLeft ? 1 - $0 : $0 } ?? 0.5
+        content
+            .background {
+                ZStack {
+                    shape.fill(LinearGradient(colors: dark ? [Color(hex: 0x232335), Color(hex: 0x20262E)] : [Color(hex: 0xF6F5FF), Color(hex: 0xF2F7FC)],
+                                              startPoint: .topLeading, endPoint: .bottomTrailing))
+                    shape.fill(RadialGradient(colors: [CoachTone.violet.opacity(dark ? 0.08 : 0.07), .clear], center: UnitPoint(x: x, y: 0.5), startRadius: 6, endRadius: 40))
+                }
+            }
+            .overlay(shape.strokeBorder(LinearGradient(colors: dark ? [Color(hex: 0x3A375C), Color(hex: 0x2B303A)] : [Color(hex: 0xCFCBF5), Color(hex: 0xD9E2EC)],
+                                                       startPoint: .topLeading, endPoint: .bottomTrailing), lineWidth: 1))
+            .contentShape(shape)
+    }
+}
+
 /// The square Coach key used in the dock and on pages without the long bar.
 struct CoachKey: View {
-    /// The light runs round only while the Coach is thinking; otherwise it's still.
-    var thinking = false
     var body: some View {
-        let shape = RoundedRectangle(cornerRadius: 22, style: .continuous)
-        WateenMarkView(size: 38, gradient: true)
-            .foregroundStyle(Palette.textPrimary)
+        CoachCircle()
             .frame(width: 64, height: 64)
-            .background(.ultraThinMaterial, in: shape)
-            .overlay(shape.stroke(Color.white.opacity(0.12), lineWidth: 1))
-            .aiGlow(shape, spinning: thinking)
-            .contentShape(shape)
+            .modifier(CoachSurface())
     }
 }

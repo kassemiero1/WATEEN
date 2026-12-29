@@ -485,6 +485,12 @@ class PicturesTest(private val arabic: Boolean, private val dark: Boolean) {
     private val remembered: (com.wateen.app.ai.CoachDesk) -> Unit = { d -> d.remember("Run a half marathon", "In spring, under two hours.", com.wateen.shared.ai.MemoryKind.GOAL); d.remember("Magnesium", "300 mg before bed", com.wateen.shared.ai.MemoryKind.SUPPLEMENT); d.remember("Works night shifts on Sundays") }
     private val chatted: (com.wateen.app.ai.CoachDesk) -> Unit = { d -> d.save("one", listOf(com.wateen.app.ai.Said(true, if (arabic) "كيف كان نومي؟" else "How was my sleep?"), com.wateen.app.ai.Said(false, answer))); d.save("two", listOf(com.wateen.app.ai.Said(true, if (arabic) "متى أوقف القهوة؟" else "When should I stop caffeine?"))) }
     @Test @Config(qualifiers = "w402dp-h1100dp-320dpi") fun coachNew() = told("coach-new") { com.wateen.app.ai.CoachPage(Samples.now) }
+    /** The long bar with a line, and the key alone. */
+    @Test @Config(qualifiers = "w402dp-h300dp-480dpi") fun coachKeys() = told("coach-keys", false) {
+        androidx.compose.foundation.layout.Column(androidx.compose.ui.Modifier.background(com.wateen.app.design.Palette.background.now)) {
+            for (p in listOf(com.wateen.shared.ai.CoachPage.RECOVERY, null)) androidx.compose.foundation.layout.Box(androidx.compose.ui.Modifier.height(130.dp)) { com.wateen.app.ai.WithCoach(p) {} }
+        }
+    }
     @Test @Config(qualifiers = "w402dp-h1000dp-320dpi") fun coachOff() = told("coach-off", false) { com.wateen.app.ai.CoachPage(Samples.now) }
     @Test @Config(qualifiers = "w402dp-h1100dp-320dpi") fun coachChat() = told("coach-chat", setup = chatted) { com.wateen.app.ai.CoachPage(Samples.now, resume = "one") }
     @Test @Config(qualifiers = "w402dp-h1400dp-320dpi") fun memoryPage() = told("memory", setup = remembered) { com.wateen.app.ai.MemoryPage() }

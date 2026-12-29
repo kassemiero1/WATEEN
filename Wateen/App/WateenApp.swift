@@ -305,7 +305,7 @@ struct Dock: View {
 
     private var coachButton: some View {
             Button(action: openCoach) {
-                // WHOOP's Coach key: a rounded square, the ring logo in the AI gradient, a light running round it.
+                // WHOOP's Coach key: a dark rounded square with the violet-to-blue circle.
                 CoachKey()
             }
             .buttonStyle(.plain)

@@ -182,3 +182,23 @@ WHOOP itself agreed with a sleep lab on about 64 % of half-minutes, so part of w
 | 28 Dec 2026 | Build 470 (29 Dec) | C5: sleep start, end, awake and deep minutes from stillness and steady heart rate | Asleep 12.2 to 5.0 min, deep 17.1 to 8.1; HRV, resting rate, breathing and temperature unchanged; recovery 4.2 to 4.9 points |
 | 29 Dec 2026 | Branch | C6: sleep runs through hours without records when the band says asleep on both sides and counted no steps | One night of 25: asleep 316 to 523 min (WHOOP 505); recovery on 22 mornings 4.8 points |
 | 29 Dec 2026 | Branch | C7: Wateen Age counts zone minutes during activities only | About 600 to 81-95 a week (WHOOP 98); Wateen Age 20.4 to 21.9 (WHOOP 23.8) |
+
+## WHOOP Age habit by habit (one Healthspan page, week of 27 Dec 2026)
+
+CONFIRMED on that page: the habits' years add up exactly to the gap shown (a plain sum), lean body mass left out when unknown. Its
+scales: consistency 40-100 %, sleep 5-8 h, zones 1-3 0-3 h, zones 4-5 0-1 h, strength 0-2 h, steps 0-16,000, VO2 max 15-70, resting
+heart rate 40-80. New WHOOP Age every Sunday.
+
+| Habit | WHOOP, years | Wateen (Build 470), years |
+|---|---|---|
+| Strength, none | +1.5 | +0.5 |
+| VO2 max (read 9 lower by WHOOP) | +1.0 | -0.4 |
+| Sleep consistency | +0.9 | +2.1 |
+| Sleep, hours | +1.1 | +0.6 |
+| Resting heart rate | +0.6 | +0.3 |
+| Zones 1-3 | +0.1 | -0.7 (C7 corrects the minutes) |
+| Zones 4-5 | +0.1 | +0.4 |
+| Steps | -0.2 | +1.3 (before the saved days were counted again) |
+
+One point per habit can't give a curve: no weight is changed from this. HYPOTHESIS: strength weighs about three times Wateen's when
+there is none. Each further Healthspan page before 1 January adds one point per habit.

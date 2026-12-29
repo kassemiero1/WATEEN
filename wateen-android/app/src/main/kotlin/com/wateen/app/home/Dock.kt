@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
@@ -108,20 +109,50 @@ fun Dock(page: GraphicsLayer, modifier: Modifier) {
                 }
             }
         }
-        CoachKey(page) { tab.coach() }
+        CoachKey { tab.coach() }
     }
 }
 
 /** The square Coach key: on the tabs, and in the corner of the pages without a bar of their own. */
 @Composable
-fun CoachKey(page: GraphicsLayer, open: () -> Unit) {
+fun CoachKey(open: () -> Unit) {
     val name = tr("Coach")
     LeftToRight {
-        Box(Modifier.size(64.dp).tap(onClick = open).semantics { contentDescription = name }, Alignment.Center) {
-            Box(Modifier.size(64.dp).glass(page, RoundedCornerShape(22.dp)), Alignment.Center) { WateenMark(38.dp, gradient = aiBrush) }
-            AiRing(22.dp, Modifier.matchParentSize())
-        }
+        Box(Modifier.size(64.dp).coachSurface().tap(onClick = open).semantics { contentDescription = name }, Alignment.Center) { CoachCircle() }
     }
+}
+
+/** WHOOP's Coach circle and its ground (recording 29 Dec 2026, measured): see AIGlow.swift. */
+private val violet = hex(0x7D6DFF)
+private val sky = hex(0x66BCF8)
+private val circleTop = Tone(0xEBEAFF, 0x2D3058)
+private val circleEnd = Tone(0xE4F2FE, 0x1A2130)
+private val keyTop = Tone(0xF6F5FF, 0x232335)
+private val keyEnd = Tone(0xF2F7FC, 0x20262E)
+private val rimTop = Tone(0xCFCBF5, 0x3A375C)
+private val rimEnd = Tone(0xD9E2EC, 0x2B303A)
+
+/** A thin ring from violet to sky blue over deep navy, the letter in white. */
+@Composable
+fun CoachCircle(size: Dp = 32.dp) = LeftToRight {
+    val fill = listOf(circleTop.now, circleEnd.now)
+    Box(Modifier.size(size).drawBehind {
+        val w = maxOf(1.2.dp.toPx(), this.size.width * 0.04f)
+        drawCircle(Brush.verticalGradient(fill))
+        drawCircle(Brush.linearGradient(listOf(violet, sky)), this.size.width / 2 - w / 2, style = Stroke(w))
+    }, Alignment.Center) { Box(Modifier.offset(size * 0.01f, size * 0.03f)) { WateenMark(size * 0.55f, ring = false) } }
+}
+
+/** The ground of the Coach key and the long Coach bar. [light]: where the circle sits, for the soft violet light behind it. */
+@Composable
+fun Modifier.coachSurface(light: Dp? = null): Modifier {
+    val fill = listOf(keyTop.now, keyEnd.now); val rim = listOf(rimTop.now, rimEnd.now); val glow = violet.copy(alpha = if (LocalDark.current) 0.08f else 0.07f)
+    val rtl = androidx.compose.ui.platform.LocalLayoutDirection.current == androidx.compose.ui.unit.LayoutDirection.Rtl
+    return clip(RoundedCornerShape(22.dp)).drawBehind {
+        val x = light?.toPx()?.let { if (rtl) size.width - it else it } ?: (size.width / 2)
+        drawRect(Brush.linearGradient(fill))
+        drawRect(Brush.radialGradient(0.15f to glow, 1f to Color.Transparent, center = Offset(x, size.height / 2), radius = 40.dp.toPx()))
+    }.border(1.dp, Brush.linearGradient(rim), RoundedCornerShape(22.dp))
 }
 
 /** The light round the Coach's keys, with its glow. It runs only while Coach is thinking. */
@@ -129,7 +160,7 @@ fun CoachKey(page: GraphicsLayer, open: () -> Unit) {
 fun AiRing(radius: Dp?, modifier: Modifier, spinning: Boolean = false) {
     val dark = LocalDark.current
     val turn = if (!spinning || LocalStill.current) null else rememberInfiniteTransition(label = "light").animateFloat(0f, 360f, infiniteRepeatable(tween(4500, easing = LinearEasing)), "turn")
-    val colors = listOf(hex(0x8A5CFF), hex(0xC04BE0), hex(0xFF5ED9), Color.White.copy(alpha = if (dark) 0.85f else 0.6f), hex(0x8A5CFF).copy(alpha = 0.15f), hex(0x8A5CFF).copy(alpha = 0.05f), hex(0x8A5CFF))
+    val colors = listOf(violet, sky, sky, Color.White.copy(alpha = if (dark) 0.85f else 0.6f), violet.copy(alpha = 0.15f), violet.copy(alpha = 0.05f), violet)
     fun DrawScope.ring(width: Dp, alpha: Float) {
         val shader = SweepGradientShader(center, colors).apply { setLocalMatrix(android.graphics.Matrix().apply { setRotate(turn?.value ?: 0f, center.x, center.y) }) }
         drawRoundRect(ShaderBrush(shader), cornerRadius = CornerRadius(radius?.toPx() ?: (size.height / 2)), alpha = alpha, style = Stroke(width.toPx()))

@@ -84,6 +84,30 @@ class StrainAndNeedTest {
         assertNull(SleepAnalyzer.throughHole(cut, hole(steps = 300))); assertNull(SleepAnalyzer.throughHole(n, hole())); assertNull(SleepAnalyzer.throughHole(whole, all))
     }
 
+    /** BandAnalyticsTests' syntheticDay: awake 2 hours, asleep about 8, awake. */
+    private fun syntheticDay(): List<Epoch> {
+        val out = mutableListOf<Epoch>()
+        fun add(hr: Double, amp: Double, motion: MotionState, move: Double) { val base = 60000 / hr
+            out += Epoch(start + out.size * 30.0, hr, List((30 * hr / 60).toInt()) { base + (if (it % 2 == 0) amp else -amp) / 2 }, move, if (motion == MotionState.WAKE) 3 else 0, 33.4, motion) }
+        repeat(240) { add(if (it % 2 == 0) 80.0 else 84.0, 20.0, MotionState.WAKE, 0.2) }
+        for (c in 0 until 5) {
+            repeat(if (c < 3) 100 else 0) { add(50.0, 40.0, MotionState.SLEEP, 0.004) }
+            repeat(if (c < 3) 40 else 120) { add(56.0, 24.0, MotionState.SLEEP, 0.006) }
+            repeat(if (c < 3) 40 else 60) { add(if (it % 2 == 0) 58.0 else 64.0, 12.0, MotionState.SLEEP, 0.006) }
+        }
+        repeat(60) { add(56.0, 24.0, MotionState.SLEEP, 0.006) }; repeat(120) { add(if (it % 2 == 0) 85.0 else 90.0, 20.0, MotionState.WAKE, 0.25) }
+        return out
+    }
+
+    /** The band off for 2 hours in the middle of the night. */
+    @Test fun aGapEndsTheNight() {
+        val from = start + 7200.0 + 4 * 3600.0; val day = syntheticDay().filter { it.start < from || it.start >= from + 7200.0 }
+        fun hours(e: List<Epoch>) = SleepAnalyzer.analyze(e)!!.asleepMinutes / 60
+        assertTrue(hours(day.map { if (it.start < from && it.start >= from - 60.0) it.copy(motion = MotionState.WAKE, movement = 0.2) else it }) < 5)
+        assertTrue(hours(day.map { it.copy(movement = null, steps = 0, skinTemp = null, motion = null) }) < 5)
+        assertTrue(hours(day) > 6.5) // Asleep on both sides without a step: only the records are missing.
+    }
+
     @Test fun sleepRunsFromStillnessToStillness() {
         val e = quietNight(); val n = SleepAnalyzer.analyze(e)!!; val plain = SleepAnalyzer.analyze(e, edges = false)!!
         // From the last movement, though the heart was still fast; to the last 5 still minutes, not the restless end.

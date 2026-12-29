@@ -17,8 +17,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.layer.GraphicsLayer
-import androidx.compose.ui.graphics.rememberGraphicsLayer
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalHapticFeedback
@@ -29,11 +27,10 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.wateen.app.design.*
 import com.wateen.app.home.AiRing
+import com.wateen.app.home.CoachCircle
 import com.wateen.app.home.CoachKey
-import com.wateen.app.home.aiBrush
+import com.wateen.app.home.coachSurface
 import com.wateen.app.home.aiColors
-import com.wateen.app.home.glass
-import com.wateen.app.home.seenThrough
 import com.wateen.app.pages.*
 import com.wateen.app.settings.Field
 import com.wateen.app.settings.LocalChoices
@@ -76,12 +73,12 @@ fun teaser(page: CoachPage, t: Today?, name: String, w: Words): String {
 /** A page with its Coach bar (null [page]: only the key, about today). */
 @Composable
 fun WithCoach(page: CoachPage?, day: Moment? = null, text: String? = null, content: @Composable () -> Unit) {
-    val layer = rememberGraphicsLayer(); val open = LocalAskCoach.current
+    val open = LocalAskCoach.current
     Box(Modifier.fillMaxSize()) {
-        Box(Modifier.fillMaxSize().seenThrough(layer)) { CompositionLocalProvider(LocalBarRoom provides 60.dp, content = content) }
+        Box(Modifier.fillMaxSize()) { CompositionLocalProvider(LocalBarRoom provides 60.dp, content = content) }
         Box(Modifier.align(Alignment.BottomCenter).fillMaxWidth().aboveNavigation().padding(start = 16.dp, end = 16.dp, bottom = 8.dp)) {
-            if (page == null) Box(Modifier.align(Alignment.CenterEnd)) { CoachKey(layer) { open(CoachAsk(CoachPage.TODAY)) } }
-            else CoachBar(page, day, text, layer) { open(CoachAsk(page, day)) }
+            if (page == null) Box(Modifier.align(Alignment.CenterEnd)) { CoachKey { open(CoachAsk(CoachPage.TODAY)) } }
+            else CoachBar(page, day, text) { open(CoachAsk(page, day)) }
         }
     }
 }
@@ -93,8 +90,8 @@ private enum class Stage { KEY, WORKING, LINE }
  * works, then to the full width with the answer's first words. Without an AI, or on an earlier day, it shows a line made here.
  */
 @Composable
-private fun CoachBar(page: CoachPage, day: Moment?, text: String?, layer: GraphicsLayer, open: () -> Unit) {
-    if (!page.longBar) return Box(Modifier.fillMaxWidth(), Alignment.CenterEnd) { CoachKey(layer, open) }
+private fun CoachBar(page: CoachPage, day: Moment?, text: String?, open: () -> Unit) {
+    if (!page.longBar) return Box(Modifier.fillMaxWidth(), Alignment.CenterEnd) { CoachKey(open) }
     val desk = LocalCoach.current; val t = LocalToday.current; val name = LocalProfile.current.name; val words = LocalWords.current
     val key = remember(page, t?.day?.label) { desk.openingKey(CoachOpening.PAGE, page, null, t?.day?.label ?: Moment.now()) }
     val reads = LocalAI.current.connected && day == null && text == null
@@ -108,13 +105,13 @@ private fun CoachBar(page: CoachPage, day: Moment?, text: String?, layer: Graphi
         val still = LocalStill.current
         val wide by animateDpAsState(when (stage) { Stage.KEY -> 64.dp; Stage.WORKING -> 250.dp; Stage.LINE -> maxWidth }, if (still) androidx.compose.animation.core.snap() else spring(0.86f, 130f), label = "bar")
         AnimatedContent(stage == Stage.KEY, transitionSpec = { (fadeIn() + scaleIn(initialScale = 0.6f)) togetherWith (fadeOut() + scaleOut(targetScale = 0.6f)) }, contentAlignment = Alignment.CenterEnd, label = "key") { alone ->
-            if (alone) CoachKey(layer, open) else Box(Modifier.width(wide.coerceIn(56.dp, maxWidth)).tap(onClick = open).semantics(mergeDescendants = true) { contentDescription = "$ask. $line" }) {
-                Row(Modifier.fillMaxWidth().glass(layer, CircleShape).border(0.5.dp, Palette.separator.now, CircleShape).heightIn(min = 56.dp).padding(horizontal = 16.dp, vertical = 10.dp), Arrangement.spacedBy(10.dp), Alignment.CenterVertically) {
-                    WateenMark(24.dp, gradient = if (stage == Stage.WORKING) aiBrush else null)
+            if (alone) CoachKey(open) else Box(Modifier.width(wide.coerceIn(56.dp, maxWidth)).tap(onClick = open).semantics(mergeDescendants = true) { contentDescription = "$ask. $line" }) {
+                Row(Modifier.fillMaxWidth().coachSurface(32.dp).heightIn(min = 56.dp).padding(horizontal = 16.dp, vertical = 10.dp), Arrangement.spacedBy(10.dp), Alignment.CenterVertically) {
+                    CoachCircle()
                     Box(Modifier.weight(1f)) { if (stage == Stage.WORKING) Shimmer(line) else W(line, 16.0, FontWeight.Medium, lines = 2) }
                     if (stage == Stage.LINE) Glyph(Icon.CHEVRON_UP, 18.dp, Palette.text2, 2.2.dp)
                 }
-                if (stage == Stage.WORKING) AiRing(null, Modifier.matchParentSize(), spinning = true)
+                if (stage == Stage.WORKING) AiRing(22.dp, Modifier.matchParentSize(), spinning = true)
             }
         }
     }
@@ -208,7 +205,7 @@ internal fun PanelTalkPage(ask: CoachAsk, past: PastDay?, now: Moment) {
     val new = choices.newDesign
     Column(Modifier.fillMaxSize().then(if (new) Modifier.coachGround() else Modifier.panelGround()).imePadding()) {
         Row(Modifier.padding(top = 14.dp).fillMaxWidth().height(44.dp).padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) {
-            val coach = tr("Coach"); Box(Modifier.semantics { contentDescription = coach }.then(if (new) Modifier.weight(1f) else Modifier)) { if (new) CoachLine(thinking) else WateenMark(26.dp, gradient = aiBrush) }
+            val coach = tr("Coach"); Box(Modifier.semantics { contentDescription = coach }.then(if (new) Modifier.weight(1f) else Modifier)) { if (new) CoachLine(thinking) else CoachCircle(28.dp) }
             if (!new) Spacer(Modifier.weight(1f)); MemoryKey(15.0, FontWeight.SemiBold) { go("memory") }
         }
         Column(Modifier.weight(1f).verticalScroll(scroll).padding(horizontal = 16.dp).padding(top = 8.dp, bottom = 16.dp), Arrangement.spacedBy(22.dp)) {

@@ -735,8 +735,18 @@ final class LiveOnlySleepTests: XCTestCase {
         // Remove 2 hours in the middle of the night (band off).
         let cutFrom = start.addingTimeInterval(7200 + 4 * 3600), cutTo = cutFrom.addingTimeInterval(7200)
         day.removeAll { $0.start >= cutFrom && $0.start < cutTo }
-        let night = try XCTUnwrap(SleepAnalyzer.analyze(day))
-        XCTAssertLessThan(night.asleepMinutes / 60, 5)
+        // Taking it off means being awake for a moment: the band says so.
+        let off = day.map { x -> Epoch in
+            var x = x
+            if x.start < cutFrom, x.start >= cutFrom.addingTimeInterval(-60) { x.motion = .wake; x.movement = 0.2 }
+            return x
+        }
+        XCTAssertLessThan(try XCTUnwrap(SleepAnalyzer.analyze(off)).asleepMinutes / 60, 5)
+        // Heart rate alone can't say what happened in the hole: the night ends there too.
+        let live = day.map { Epoch(start: $0.start, bpm: $0.bpm, rr: $0.rr, movement: nil, steps: 0, skinTemp: nil, motion: nil) }
+        XCTAssertLessThan(try XCTUnwrap(SleepAnalyzer.analyze(live)).asleepMinutes / 60, 5)
+        // Asleep on both sides without a step: records are missing, not the sleep (28 Dec 2026).
+        XCTAssertGreaterThan(try XCTUnwrap(SleepAnalyzer.analyze(day)).asleepMinutes / 60, 6.5)
     }
 }
 

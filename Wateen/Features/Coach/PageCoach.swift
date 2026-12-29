@@ -194,8 +194,7 @@ struct CoachBar: View {
                     .transition(.scale(scale: 0.6, anchor: .bottomTrailing).combined(with: .opacity))
             } else {
                 HStack(spacing: Spacing.s) {
-                    WateenMarkView(size: 24, gradient: stage == .working)
-                        .foregroundStyle(Palette.textPrimary)
+                    CoachCircle()
                     Group {
                         if case .line(let t) = stage {
                             Text(verbatim: t.displayDigits)
@@ -221,9 +220,8 @@ struct CoachBar: View {
                 .padding(.horizontal, Spacing.m)
                 .padding(.vertical, 10)
                 .frame(minHeight: 56)
-                .modifier(GlassCapsule())
-                .aiGlow(Capsule(), active: stage == .working)
-                .contentShape(Capsule())
+                .modifier(CoachSurface(light: 0.09))
+                .aiGlow(RoundedRectangle(cornerRadius: 22, style: .continuous), active: stage == .working)
                 .frame(maxWidth: stage == .working ? CGFloat(250) : CGFloat.infinity)
                 .frame(maxWidth: .infinity, alignment: .trailing)
                 .transition(.scale(scale: 0.4, anchor: .bottomTrailing).combined(with: .opacity))
@@ -364,8 +362,7 @@ struct CoachSheet: View {
             .toolbar {
                 if !newDesign {
                     ToolbarItem(placement: .topBarLeading) {
-                        WateenMarkView(size: 26, gradient: true)
-                            .foregroundStyle(Palette.textPrimary)
+                        CoachCircle(size: 28)
                             .accessibilityLabel(tr("Coach"))
                     }
                 }
