@@ -1,0 +1,60 @@
+
+Copy /Users/runner/work/WATEEN/WATEEN/build/Build/Products/Debug-iphonesimulator/WateenUITests-Runner.app/Frameworks/XCTAutomationSupport.framework /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/PrivateFrameworks/XCTAutomationSupport.framework (in target 'WateenUITests' from project 'Wateen')
+    cd /Users/runner/work/WATEEN/WATEEN
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -exclude Headers -exclude PrivateHeaders -exclude Modules -exclude \*.tbd -resolve-src-symlinks /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/PrivateFrameworks/XCTAutomationSupport.framework /Users/runner/work/WATEEN/WATEEN/build/Build/Products/Debug-iphonesimulator/WateenUITests-Runner.app/Frameworks
+
+Copy /Users/runner/work/WATEEN/WATEEN/build/Build/Products/Debug-iphonesimulator/WateenUITests-Runner.app/Frameworks/Testing.framework /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks/Testing.framework (in target 'WateenUITests' from project 'Wateen')
+    cd /Users/runner/work/WATEEN/WATEEN
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -exclude Headers -exclude PrivateHeaders -exclude Modules -exclude \*.tbd -resolve-src-symlinks /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks/Testing.framework /Users/runner/work/WATEEN/WATEEN/build/Build/Products/Debug-iphonesimulator/WateenUITests-Runner.app/Frameworks
+
+CodeSign /Users/runner/work/WATEEN/WATEEN/build/Build/Products/Debug-iphonesimulator/WateenUITests-Runner.app/PlugIns/WateenUITests.xctest (in target 'WateenUITests' from project 'Wateen')
+    cd /Users/runner/work/WATEEN/WATEEN
+    
+    Signing Identity:     "Sign to Run Locally"
+    
+    /usr/bin/codesign --force --sign - --timestamp\=none --generate-entitlement-der /Users/runner/work/WATEEN/WATEEN/build/Build/Products/Debug-iphonesimulator/WateenUITests-Runner.app/PlugIns/WateenUITests.xctest
+
+CodeSign /Users/runner/work/WATEEN/WATEEN/build/Build/Products/Debug-iphonesimulator/WateenUITests-Runner.app (in target 'WateenUITests' from project 'Wateen')
+    cd /Users/runner/work/WATEEN/WATEEN
+    
+    Signing Identity:     "Sign to Run Locally"
+    
+    /usr/bin/codesign --force --sign - --timestamp\=none --generate-entitlement-der /Users/runner/work/WATEEN/WATEEN/build/Build/Products/Debug-iphonesimulator/WateenUITests-Runner.app
+/Users/runner/work/WATEEN/WATEEN/build/Build/Products/Debug-iphonesimulator/WateenUITests-Runner.app: replacing existing signature
+
+RegisterExecutionPolicyException /Users/runner/work/WATEEN/WATEEN/build/Build/Products/Debug-iphonesimulator/WateenUITests-Runner.app/PlugIns/WateenUITests.xctest (in target 'WateenUITests' from project 'Wateen')
+    cd /Users/runner/work/WATEEN/WATEEN
+    builtin-RegisterExecutionPolicyException /Users/runner/work/WATEEN/WATEEN/build/Build/Products/Debug-iphonesimulator/WateenUITests-Runner.app/PlugIns/WateenUITests.xctest
+
+Touch /Users/runner/work/WATEEN/WATEEN/build/Build/Products/Debug-iphonesimulator/WateenUITests-Runner.app/PlugIns/WateenUITests.xctest (in target 'WateenUITests' from project 'Wateen')
+    cd /Users/runner/work/WATEEN/WATEEN
+    /usr/bin/touch -c /Users/runner/work/WATEEN/WATEEN/build/Build/Products/Debug-iphonesimulator/WateenUITests-Runner.app/PlugIns/WateenUITests.xctest
+
+2026-12-29 02:40:16.829540+0000 WateenUITests-Runner[6516:24813] [Default] Running tests...
+2026-12-29 02:40:16.923989+0000 WateenUITests-Runner[6516:27463] [General] Failed to send CA Event for app launch measurements for ca_event_type: 0 event_name: com.apple.app_launch_measurement.FirstFramePresentationMetric
+2026-12-29 02:40:16.967741+0000 WateenUITests-Runner[6516:27461] [General] Failed to send CA Event for app launch measurements for ca_event_type: 1 event_name: com.apple.app_launch_measurement.ExtendedLaunchMetrics
+objc[6516]: Class UIAccessibilityLoaderWebShared is implemented in both /Library/Developer/CoreSimulator/Volumes/iOS_23F77/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 26.5.simruntime/Contents/Resources/RuntimeRoot/System/Library/AccessibilityBundles/WebCore.axbundle/WebCore (0x109308310) and /Library/Developer/CoreSimulator/Volumes/iOS_23F77/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 26.5.simruntime/Contents/Resources/RuntimeRoot/System/Library/AccessibilityBundles/WebKit.axbundle/WebKit (0x108618398). This may cause spurious casting failures and mysterious crashes. One of the duplicates must be removed or renamed.
+Test Suite 'Selected tests' started at 2026-12-29 02:40:29.973.
+Test Suite 'WateenUITests.xctest' started at 2026-12-29 02:40:29.974.
+Test Suite 'ButtonCrawlTests' started at 2026-12-29 02:40:29.975.
+Test Case '-[WateenUITests.ButtonCrawlTests testTapEveryControl]' started.
+    t =     0.00s Start Test at 2026-12-29 02:40:29.976
+    t =     1.44s Set Up
+    t =     1.46s Tear Down
+Test Case '-[WateenUITests.ButtonCrawlTests testTapEveryControl]' passed (10.047 seconds).
+Test Suite 'ButtonCrawlTests' passed at 2026-12-29 02:40:40.025.
+	 Executed 1 test, with 0 failures (0 unexpected) in 10.047 (10.050) seconds
+Test Suite 'WateenUITests.xctest' passed at 2026-12-29 02:40:40.026.
+	 Executed 1 test, with 0 failures (0 unexpected) in 10.047 (10.052) seconds
+Test Suite 'Selected tests' passed at 2026-12-29 02:40:40.027.
+	 Executed 1 test, with 0 failures (0 unexpected) in 10.047 (10.053) seconds
+2026-12-29 02:40:41.702 xcodebuild[1420:7785] [MT] IDETestOperationsObserverDebug: 278.632 elapsed -- Testing started completed.
+2026-12-29 02:40:41.702 xcodebuild[1420:7785] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-12-29 02:40:41.702 xcodebuild[1420:7785] [MT] IDETestOperationsObserverDebug: 278.632 sec, +278.632 sec -- end
+
+Test session results, code coverage, and logs:
+	/Users/runner/work/WATEEN/WATEEN/build/Logs/Test/Test-Wateen-2026.12.29_02-33-42-+0000.xcresult
+
+** TEST SUCCEEDED **
+
+Testing started
