@@ -323,7 +323,7 @@ private fun SmallHeader(a: WateenAgeResult) {
     Row(Modifier.clearAndSetSemantics {}.fillMaxWidth().drawBehind {
         // Clear over the bar's buttons, which are under it.
         val bar = size.height - 106.dp.toPx()
-        drawRect(Brush.verticalGradient(0f to top.copy(alpha = 0f), (bar - 12.dp.toPx()) / size.height to top.copy(alpha = 0f), bar / size.height to top, 0.88f to top, 1f to top.copy(alpha = 0f)))
+        drawRect(Brush.verticalGradient(0f to top.copy(alpha = 0f), (bar + 5.dp.toPx()) / size.height to top.copy(alpha = 0f), (bar + 10.dp.toPx()) / size.height to top, 0.88f to top, 1f to top.copy(alpha = 0f)))
     }.belowStatusBar().padding(top = 28.dp, start = 14.dp, end = 14.dp, bottom = 10.dp), verticalAlignment = Alignment.CenterVertically) {
         figure(decimal(abs(a.gap)), if (a.gap < 0) "Years younger" else "Years older", Tone(0x137A74, 0xA9E8E4))
         AgeOrb(112.dp, OrbLook.of(a.gap), a.pace ?: 1.0) { AgeWords(a, 28.0, false) }
