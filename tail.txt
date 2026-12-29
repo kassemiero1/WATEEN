@@ -1,0 +1,60 @@
+    t =  3788.79s     Check for interrupting elements affecting "وتين" Application
+    t =  3788.84s     Synthesize event
+    t =  3788.84s         Find the Target Application 'com.wateen.app'
+    t =  3788.88s         Find the Target Application 'com.wateen.app'
+    t =  3788.92s         Find the Target Application 'com.wateen.app'
+    t =  3789.25s     Wait for com.wateen.app to idle
+    t =  3791.20s Get number of matches for: Descendants matching type Alert
+    t =  3791.27s Get number of matches for: Descendants matching type Alert
+    t =  3791.55s Find the Target Application 'com.wateen.app'
+    t =  3791.73s Find the Target Application 'com.wateen.app'
+    t =  3792.03s Requesting snapshot of accessibility hierarchy for app with pid 68802
+    t =  3792.49s Requesting snapshot of accessibility hierarchy for app with pid 68802
+    t =  3792.64s Find the Target Application 'com.wateen.app'
+    t =  3792.78s Get number of matches for: Descendants matching type Keyboard
+    t =  3792.93s Checking existence of `"BackButton" Button`
+    t =  3793.06s Checking existence of `"Cancel" Button`
+    t =  3793.35s Checking existence of `"Done" Button`
+    t =  3793.51s Checking existence of `"Close" Button`
+    t =  3793.67s Checking existence of `"Not now" Button`
+    t =  3793.76s Checking existence of `"OK" Button`
+    t =  3793.85s Checking existence of `"Back" Button`
+    t =  3793.94s Checking existence of `"إلغاء" Button`
+    t =  3794.04s Checking existence of `"تم" Button`
+    t =  3794.14s Find the "تم" Button
+    t =  3794.29s Tap "تم" Button
+    t =  3794.29s     Wait for com.wateen.app to idle
+    t =  3794.30s     Find the "تم" Button
+    t =  3794.39s     Check for interrupting elements affecting "تم" Button
+    t =  3794.51s     Synthesize event
+    t =  3794.82s     Wait for com.wateen.app to idle
+    t =  3796.35s Find the Target Application 'com.wateen.app'
+    t =  3796.38s Find the Target Application 'com.wateen.app'
+    t =  3796.43s Find the Window (First Match)
+    t =  3796.44s Find the Target Application 'com.wateen.app'
+    t =  3796.49s Swipe up Target Application 'com.wateen.app'
+    t =  3796.49s     Wait for com.wateen.app to idle
+    t =  3796.49s     Find the Target Application 'com.wateen.app'
+    t =  3796.52s     Check for interrupting elements affecting "وتين" Application
+    t =  3796.55s     Synthesize event
+    t =  3796.94s     Wait for com.wateen.app to idle
+    t =  3798.36s Find the Target Application 'com.wateen.app'
+    t =  3798.41s Terminate com.wateen.app:68802
+    t =  3800.01s Tear Down
+Test Case '-[WateenUITests.ButtonCrawlTests testTapEveryControl]' passed (3804.692 seconds).
+Test Suite 'ButtonCrawlTests' passed at 2026-12-29 00:45:50.722.
+	 Executed 1 test, with 0 failures (0 unexpected) in 3804.692 (3804.702) seconds
+Test Suite 'WateenUITests.xctest' passed at 2026-12-29 00:45:50.724.
+	 Executed 1 test, with 0 failures (0 unexpected) in 3804.692 (3804.704) seconds
+Test Suite 'Selected tests' passed at 2026-12-29 00:45:50.725.
+	 Executed 1 test, with 0 failures (0 unexpected) in 3804.692 (3804.706) seconds
+2026-12-29 00:45:53.130 xcodebuild[1431:7668] [MT] IDETestOperationsObserverDebug: 3997.318 elapsed -- Testing started completed.
+2026-12-29 00:45:53.130 xcodebuild[1431:7668] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-12-29 00:45:53.130 xcodebuild[1431:7668] [MT] IDETestOperationsObserverDebug: 3997.318 sec, +3997.318 sec -- end
+
+Test session results, code coverage, and logs:
+	/Users/runner/work/WATEEN/WATEEN/build/Logs/Test/Test-Wateen-2026.12.28_23-36-49-+0000.xcresult
+
+** TEST SUCCEEDED **
+
+Testing started
