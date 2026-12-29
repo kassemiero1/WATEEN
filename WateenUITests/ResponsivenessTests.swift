@@ -130,6 +130,34 @@ final class ResponsivenessTests: XCTestCase {
         XCTAssertTrue(tab(app, "Today").isHittable, "The swipe opened a page instead of scrolling")
     }
 
+    /// Home's insight card: a swipe sideways, either way, sends it off; a small nudge brings it back.
+    func testInsightCardSlidesAway() {
+        let app = launch([])
+        XCTAssertTrue(tab(app, "Nutrition").waitForExistence(timeout: 240), "The dock never appeared")
+        let tick = app.buttons["insight.check"]
+        XCTAssertTrue(tick.waitForExistence(timeout: 20), "No insight card on Home")
+        func left() -> Int { Int((tick.value as? String ?? "").prefix { $0.isNumber }) ?? -1 }
+        for _ in 0..<20 where tick.frame.midY > app.frame.height * 0.7 {
+            let a = app.coordinate(withNormalizedOffset: CGVector(dx: 0.012, dy: 0.6))
+            a.press(forDuration: 0.01, thenDragTo: a.withOffset(CGVector(dx: 0, dy: -150)), withVelocity: .default, thenHoldForDuration: 0.2)
+        }
+        func slide(_ from: CGFloat, _ by: CGFloat, hold: Double) {
+            let a = app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: from, dy: tick.frame.midY + 20))
+            a.press(forDuration: 0.05, thenDragTo: a.withOffset(CGVector(dx: by, dy: 0)), withVelocity: .default, thenHoldForDuration: hold)
+            sleep(2)
+        }
+        let start = left(), y = tick.frame.midY
+        XCTAssertGreaterThan(start, 2, "Too few cards to try: \(start)")
+        slide(150, 60, hold: 0.4)
+        XCTAssertEqual(left(), start, "A small nudge sent the card off")
+        slide(250, -170, hold: 0)
+        XCTAssertEqual(left(), start - 1, "A swipe to the left didn't send the card off")
+        slide(80, 170, hold: 0)
+        XCTAssertEqual(left(), start - 2, "A swipe to the right didn't send the card off")
+        XCTAssertLessThan(abs(tick.frame.midY - y), 30, "Sliding a card sideways moved the page")
+        print("took insight card sideways: \(start) then \(left()) left")
+    }
+
     /// 24 Dec 2026: an introduction's first picture stood still until it was touched. A plain first
     /// start, as on a phone: Home's introduction slides up by itself and must move with no touch.
     func testIntroductionMovesWithoutATouch() throws {

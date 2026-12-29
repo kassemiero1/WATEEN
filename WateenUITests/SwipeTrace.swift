@@ -6,6 +6,8 @@ import XCTest
 final class SwipeTrace: XCTestCase {
     func testQuickSwipesWithRecorder() {
         let home = ProcessInfo.processInfo.environment["SIMULATOR_HOST_HOME"] ?? NSTemporaryDirectory()
+        // The stress chart, with the insight card now and then between.
+        let cards = ["Stress monitor", "Stress monitor", "Stress monitor", "Stress monitor", "insight"]
         var stuck = 0, all = 0
         var eachStuck: [String: Int] = [:], eachAll: [String: Int] = [:]
         for session in 1...4 {
@@ -30,7 +32,7 @@ final class SwipeTrace: XCTestCase {
             }
             // The recorder stops by itself after 10 minutes.
             while Date().timeIntervalSince(began) < 530 {
-                for name in ["insight", "Stress monitor", "This week", "Calories"] where Date().timeIntervalSince(began) < 530 {
+                for name in cards where Date().timeIntervalSince(began) < 530 {
                     guard let c = card(name) else { continue }
                     for _ in 0..<40 {
                         let off = c.frame.midY - height * 0.55
