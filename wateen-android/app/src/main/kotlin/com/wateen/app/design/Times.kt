@@ -32,6 +32,9 @@ fun hour(m: Moment, arabic: Boolean): String = clean(SimpleDateFormat("h a", loc
 /** Weekday name, short (SUN) or in full (Sunday). Arabic has no short form that reads well, so it stays whole, as on the iPhone. */
 fun weekday(m: Moment, arabic: Boolean, short: Boolean): String = SimpleDateFormat(if (short) "EEE" else "EEEE", locale(arabic)).format(Date((m.t * 1000).toLong()))
 /** The day of the month: 22. */
+/** One letter: S, M, T. */
+fun weekdayLetter(m: Moment, arabic: Boolean): String = SimpleDateFormat("EEEEE", locale(arabic)).format(Date((m.t * 1000).toLong()))
+
 fun dayNumber(m: Moment): String = SimpleDateFormat("d", locale(false)).format(Date((m.t * 1000).toLong()))
 /** A day in the pager: Mon, 21 Dec. Arabic: الاثنين، 21 ديسمبر. */
 fun dayTitle(m: Moment, arabic: Boolean): String = weekday(m, arabic, true) + (if (arabic) "، " else ", ") + dayMonth(m, arabic)

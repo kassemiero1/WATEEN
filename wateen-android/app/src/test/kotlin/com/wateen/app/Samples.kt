@@ -1,6 +1,7 @@
 package com.wateen.app
 
 import com.wateen.shared.health.*
+import com.wateen.shared.plan.*
 import com.wateen.shared.time.Cal
 import com.wateen.shared.time.Moment
 import kotlin.math.cos
@@ -88,5 +89,14 @@ object Samples {
             com.wateen.shared.age.HealthspanDay(d, (if (good) 7.3 else 6.7) + 0.5 * sin(i * 1.3) - late, d + (0.2 + (if (good) 0.4 else 0.9) * sin(i * 2.1)) * 3600, d + (7.4 + 0.6 * cos(i * 1.7)) * 3600, null, null, (if (good) 57.0 else 60.0) + 3 * sin(i * 0.9),
                 (if (good) 9400.0 else 6600.0) + 1800 * sin(i * 1.1), if (good) 22.0 + 9 * sin(i.toDouble()) else 15.0 + 9 * sin(i.toDouble()), if (good) 7.0 else 2.0, if (i % 4 == 0) (if (good) 25.0 else 8.0) else 0.0, 171.0) }
         return com.wateen.shared.age.Healthspan.of(rows, com.wateen.shared.age.HealthspanProfile(31, com.wateen.shared.age.Sex.MALE, 176.0, 76.0), evening, emptyList(), cal)
+    }
+
+    /** The plan in the approved drawing: three days in, or finished. */
+    fun plan(store: com.wateen.app.plan.PlanStore, ended: Boolean, none: Boolean) {
+        val goals = listOf(PlanGoal.metric(PlanMetric.SLEEP_CONSISTENCY, 50.0, 42.0), PlanGoal.metric(PlanMetric.SLEEP_PERFORMANCE, 71.0, 66.0), PlanGoal.habit(PlanHabit.find("late-meal")!!))
+        val all = listOf(Triple(55.0, 74.0, false), Triple(51.0, 60.0, true), Triple(50.0, 71.0, false), Triple(56.0, 78.0, false), Triple(44.0, 73.0, false), Triple(52.0, 81.0, true), Triple(49.0, 72.0, false))
+        val today = if (ended) 7 else 3
+        store.show(if (none) null else WeekPlan(PlanKind.STEADY_SLEEP, cal.startOfDay(day, -today), goals = goals), all.take(today).map { PlanDay(mapOf(PlanMetric.SLEEP_CONSISTENCY to it.first, PlanMetric.SLEEP_PERFORMANCE to it.second), mapOf("late-meal" to it.third)) }, today, ended,
+            mapOf(PlanMetric.SLEEP_CONSISTENCY to 42.0, PlanMetric.SLEEP_PERFORMANCE to 66.0, PlanMetric.SLEEP_TIME to 357.0, PlanMetric.STEPS to 5200.0, PlanMetric.STRENGTH to 14.0, PlanMetric.ZONES_LOW to 70.0, PlanMetric.ZONES_HIGH to 9.0, PlanMetric.PROTEIN to 92.0))
     }
 }

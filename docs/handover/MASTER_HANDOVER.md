@@ -315,3 +315,13 @@ In order (details in `PROJECT_AUDIT.md`):
 
 - **WHOOP comparison project:** start with `docs/research/parity/MASTER_PROGRESS.md` and `DISCREPANCY_REPORT.md` beside it. No design changes in that project.
 - **Public open-source copy** (`kassemiero1/wateen-open-source-`): updated by hand, see `OPEN_SOURCE_COPY.md`.
+
+## Added 29 Dec 2026
+
+- **My Plan** (approved from drawings 29 Dec): one 7-day plan at a time, small steps from the person's own last
+  30 days. Rules in the shared core, checked Swift against Kotlin: `Packages/WateenCore/Sources/WateenCore/Plan/WeekPlan.swift`
+  and `wateen-android/shared/.../plan/WeekPlan.kt`. iPhone: `Wateen/Features/Plan/` (saved as `plan.week` in the app's
+  settings, so backups carry it). Android: `app/.../plan/` (sealed file `plan`; an iPhone backup's plan comes over).
+  A night belongs to the day before it. While a plan runs the morning journal also asks about its habits; the
+  person's own chosen habits are never changed. Coach gets the plan's goals and progress as one line of facts.
+  Nothing here changes any score.

@@ -165,8 +165,8 @@ class Reader(private val store: BandStore, private val insights: Insights, priva
         override suspend fun days(count: Int) = withContext(Dispatchers.Default) { StressSpan.days(count, now, now, Cal(), ::span) }
     }
 
-    /** Wateen Age and what it is made of. Slow the first time: it reads half a year of heart rate, then keeps each finished day. */
-    suspend fun healthspan(profile: Profile, now: Moment): Healthspan = withContext(Dispatchers.Default) {
+    /** The days Wateen Age and My Plan's weekly times are made of. Slow the first time: it reads half a year of heart rate, then keeps each finished day. */
+    suspend fun life(now: Moment): List<HealthspanDay> = withContext(Dispatchers.Default) {
         val cal = Cal(); val today = cal.startOfDay(now); val from = cal.startOfDay(now, -Healthspan.DAYS)
         val person = insights.person(now)
         val all = store.nights(); val nights = all.filter { it.outOfBed >= from }
@@ -186,7 +186,13 @@ class Reader(private val store: BandStore, private val insights: Insights, priva
         if (fresh.isNotEmpty()) store.keepSpans(fresh, from)
         val manual = logged
         val strength = manual.filter { Healthspan.isStrength(it.name, it.type) }.groupBy { cal.startOfDay(it.start) }.mapValues { (_, all) -> all.sumOf { it.minutes } }
+        Healthspan.days(nights, store.days(), spans, strength, from, cal, store.whoop(), store.apple()?.days.orEmpty(), { naps.recent(it, all) })
+    }
+
+    /** Wateen Age and what it is made of. */
+    suspend fun healthspan(profile: Profile, now: Moment): Healthspan = withContext(Dispatchers.Default) {
+        val cal = Cal(); val today = cal.startOfDay(now); val person = insights.person(now); val days = life(now)
         val p = HealthspanProfile(person.age, if (person.female) Sex.FEMALE else Sex.MALE, profile.heightCm, profile.weightKg, choices.leanMass.takeIf { it > 0 }, profile.birth(cal))
-        Healthspan.of(Healthspan.days(nights, store.days(), spans, strength, from, cal, store.whoop(), store.apple()?.days.orEmpty(), { naps.recent(it, all) }), p, now, activities.vo2Tests.all, cal).also { h -> h.vo2?.let { store.keepVo2(TrendPoint(today, kotlin.math.round(it.value * 10) / 10)) } }
+        Healthspan.of(days, p, now, activities.vo2Tests.all, cal).also { h -> h.vo2?.let { store.keepVo2(TrendPoint(today, kotlin.math.round(it.value * 10) / 10)) } }
     }
 }

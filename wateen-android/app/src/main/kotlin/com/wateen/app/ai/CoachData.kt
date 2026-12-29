@@ -181,7 +181,7 @@ fun dayFacts(p: PastDay, arabic: Boolean): String = listOfNotNull(
 
 /** The facts Coach may talk about: the profile, goals, the last 7 days of logs, and the band's numbers. */
 object CoachFacts {
-    fun lines(p: Profile, c: Choices, entries: List<IntakeEntry>, cycle: CycleModel?, t: Today?, b: BandState, now: Moment, w: Words, cal: Cal = Cal(), age: Healthspan? = null): List<String> {
+    fun lines(p: Profile, c: Choices, entries: List<IntakeEntry>, cycle: CycleModel?, t: Today?, b: BandState, now: Moment, w: Words, cal: Cal = Cal(), age: Healthspan? = null, plan: String? = null): List<String> {
         val a = w.arabic
         fun time(m: Moment) = timeText(m, a)
         val out = mutableListOf<String>()
@@ -203,7 +203,7 @@ object CoachFacts {
         val day = cycle?.day(now); val phase = cycle?.phase(now)
         if (day != null && phase != null) out += "Cycle: day $day, ${phases.getValue(phase)} phase (calendar estimate, average cycle ${cycle.averageLength} days)."
         if (p.fasting(now, cal)) p.fast(now, cal).let { f -> out += "Ramadan: fasting from ${time(f.fastStart)} to iftar at ${time(f.iftar)}; currently ${if (f.state == FastingDay.State.FASTING) "fasting" else "in the eating window"}." }
-        return out + band(t, b, now, a) + listOfNotNull(age(age, c))
+        return out + band(t, b, now, a) + listOfNotNull(age(age, c), plan)
     }
     private val phases = mapOf(CycleModel.Phase.MENSTRUAL to "period", CycleModel.Phase.FOLLICULAR to "follicular", CycleModel.Phase.OVULATION to "fertile window", CycleModel.Phase.LUTEAL to "luteal")
 

@@ -42,7 +42,7 @@ struct PlanChoices: View {
                 }
                 .fixedSize(horizontal: false, vertical: true)
                 Spacer(minLength: 0)
-                AgeOrb(size: 74, look: OrbLook.of(gap: age.gap), pace: age.pace ?? 1).accessibilityHidden(true)
+                AgeOrb(size: 74, look: .younger, pace: age.pace ?? 1).accessibilityHidden(true)
             }
             .padding(.top, 12)
             VStack(spacing: 9) {

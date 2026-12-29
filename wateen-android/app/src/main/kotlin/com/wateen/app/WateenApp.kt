@@ -67,7 +67,11 @@ class WateenApp : Application() {
     /** For "Ask Claude" and the connector. Reads files. */
     fun claudeExport() = com.wateen.app.claude.ClaudeExport(store.nights(), store.days(), store.whoop(), store.breathing(), activities.manual.all, journal.days.all, journal.habits, food.entries.all, profiles.read(), choices.sleepNeed, packageManager.getPackageInfo(packageName, 0).versionName.orEmpty(), words.arabic)
     val connector by lazy { com.wateen.app.claude.Connector(ai, choices, ::claudeExport) }
-    val journal by lazy { com.wateen.app.journal.JournalLog(ownLog, { logKey }, log::add, choices) }
+    val journal by lazy { com.wateen.app.journal.JournalLog(ownLog, { logKey }, log::add, choices).also { it.planned = { plans.habits() } } }
+    /** My Plan. */
+    val plans by lazy { com.wateen.app.plan.PlanStore(ownLog, { logKey }, log::add) }
+    fun planSource(t: com.wateen.shared.health.Today, now: com.wateen.shared.time.Moment) = com.wateen.app.plan.PlanSource(now, com.wateen.shared.time.Cal(), reader.trends(t), t.steps, t.night?.outOfBed, food.entries.all, journal.days.all, activities, com.wateen.app.pages.Learn.of(this).types, words) { reader.life(now) }
+    private fun planFacts() = plans.plan?.let { p -> plans.progress?.let { com.wateen.app.plan.PlanWords(words, com.wateen.app.pages.Learn.of(this).types, journal.habits).facts(p, it, plans.over) } }
     val strength by lazy { com.wateen.app.strength.StrengthLog(File(filesDir, "log"), { logKey }, log::add, activities) }
     val cycle by lazy { com.wateen.app.cycle.CycleLog(File(filesDir, "log"), { logKey }, log::add) }
     val responses by lazy { com.wateen.app.home.Responses(store) }
@@ -79,7 +83,7 @@ class WateenApp : Application() {
     /** Coach: its memory, chats and answers. */
     val coach by lazy {
         com.wateen.app.ai.CoachDesk(File(filesDir, "log"), { logKey }, log::add, ai, choices, { words }, { now ->
-            val p = profiles.read(); com.wateen.app.ai.CoachFacts.lines(p, choices, food.entries.all, cycle.comparing(p), insights.today.value, band.current.value, now, words, age = age)
+            val p = profiles.read(); com.wateen.app.ai.CoachFacts.lines(p, choices, food.entries.all, cycle.comparing(p), insights.today.value, band.current.value, now, words, age = age, plan = planFacts())
         })
     }
     val lab: com.wateen.app.lab.Lab by lazy { com.wateen.app.lab.Lab(store, com.wateen.app.pages.Kept(File(File(filesDir, "log"), "experiments.sealed"), com.wateen.shared.health.Experiment.serializer(), { logKey }, log::add), { insights.person(com.wateen.shared.time.Moment.now()) }, { reader.forget(); insights.refresh() }, log::add) }

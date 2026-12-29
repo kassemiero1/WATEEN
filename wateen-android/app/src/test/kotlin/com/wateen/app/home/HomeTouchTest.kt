@@ -115,6 +115,7 @@ class WholeAppTest {
     }
 
     @Test fun languageAndDigitsChangeAtOnce() {
+        rule.waitUntil(10_000) { rule.onAllNodesWithText("العربية").fetchSemanticsNodes().isNotEmpty() } // the first page loads off the main thread
         rule.onNodeWithText("العربية").performClick(); rule.waitForIdle()
         rule.onNodeWithText("ابدأ").assertExists()
         rule.onNodeWithText("١٢٣").performClick(); rule.waitForIdle()

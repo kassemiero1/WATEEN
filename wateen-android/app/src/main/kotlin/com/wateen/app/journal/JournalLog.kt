@@ -25,7 +25,10 @@ class JournalLog(folder: File, key: () -> SecretKey, log: (String) -> Unit, priv
         get() = chosen
         set(v) { chosen = v; choices.text("journal.habits", v.joinToString(",")) }
     val habits get() = Habit.library + custom.all
-    val active get() = habits.associateBy { it.id }.let { h -> selected.mapNotNull(h::get) }
+    /** A running plan's habits, asked about while it runs. */
+    var planned: () -> List<String> = { emptyList() }
+    /** The chosen habits, and a running plan's. */
+    val active get() = habits.associateBy { it.id }.let { h -> (selected + planned()).distinct().mapNotNull(h::get) }
     fun toggle(id: String) { selected = if (id in selected) selected - id else selected + id }
     fun add(title: String) { val t = title.trim(); if (t.isEmpty()) return; val h = Habit("custom-" + UUID.randomUUID().toString().take(8), t, t, Group.CUSTOM); if (custom.change { it + h }) selected = selected + h.id }
 

@@ -380,6 +380,18 @@ class PicturesTest(private val arabic: Boolean, private val dark: Boolean) {
     @Test fun foodPhoto() = fed("food-photo") { com.wateen.app.food.FoodWay("photo") }
 
     private val journal by lazy { com.wateen.app.journal.JournalLog(java.nio.file.Files.createTempDirectory("journal").toFile(), { javax.crypto.spec.SecretKeySpec(ByteArray(32), "AES") }, { error(it) }, choices) }
+    // My Plan, with the week in the approved drawing (the iPhone's PlanStore.showSample).
+    private fun plan(name: String, ended: Boolean = false, none: Boolean = false, page: @Composable () -> Unit) = told(name, false) {
+        val store = androidx.compose.runtime.remember { com.wateen.app.plan.PlanStore(java.nio.file.Files.createTempDirectory("plan").toFile(), { javax.crypto.spec.SecretKeySpec(ByteArray(32), "AES") }, { error(it) }).also { Samples.plan(it, ended, none) } }
+        choices.ageRevealed = true
+        CompositionLocalProvider(com.wateen.app.plan.LocalPlans provides store, com.wateen.app.age.LocalAge provides Samples.healthspan(false, 180)) { page() }
+    }
+    @Test @Config(qualifiers = "w402dp-h700dp-320dpi") fun planHome() = plan("plan-home") { Page { androidx.compose.foundation.layout.Column(androidx.compose.ui.Modifier.padding(16.dp)) { com.wateen.app.plan.PlanHome() } } }
+    @Test @Config(qualifiers = "w402dp-h400dp-320dpi") fun planHomeNone() = plan("plan-home-none", none = true) { Page { androidx.compose.foundation.layout.Column(androidx.compose.ui.Modifier.padding(16.dp)) { com.wateen.app.plan.PlanHome() } } }
+    @Test @Config(qualifiers = "w402dp-h1000dp-320dpi") fun planWeek() = plan("plan-week") { com.wateen.app.plan.PlanPage(Samples.now, listOf(7.0, 7.5)) }
+    @Test @Config(qualifiers = "w402dp-h1000dp-320dpi") fun planOver() = plan("plan-over", ended = true) { com.wateen.app.plan.PlanPage(Samples.now, listOf(7.0, 7.5)) }
+    @Test @Config(qualifiers = "w402dp-h1000dp-320dpi") fun planChoose() = plan("plan-choose", none = true) { com.wateen.app.plan.PlanPage(Samples.now, emptyList()) }
+    @Test @Config(qualifiers = "w402dp-h1000dp-320dpi") fun planSetup() = plan("plan-setup", none = true) { com.wateen.app.plan.PlanSetup(com.wateen.shared.plan.PlanKind.STEADY_SLEEP) }
     @Test fun journal() = fed("journal") { com.wateen.app.journal.JournalPage(Samples.now) }
     @Test @Config(qualifiers = "w402dp-h1900dp-320dpi") fun journalWhole() = fed("journal-whole") {
         fun a(yes: Boolean, h: Double? = null, n: Int? = null) = com.wateen.shared.journal.Answer(yes, h?.let { Samples.now + it * 3600 }, n)

@@ -42,10 +42,12 @@ enum class CoachPage(val title: String, val focus: String, private val topic: St
     NUTRITION("Nutrition", "what they ate and drank today against their goals", "food and drink",
         listOf("What stands out in my numbers?")),
     AGE("Wateen Age", "their Wateen Age and Pace of Aging this week, which habits add or take off the most years, and the one change that would help most", null,
-        listOf("What adds the most to my Wateen Age?", "How can I slow my Pace of Aging?"));
+        listOf("What adds the most to my Wateen Age?", "How can I slow my Pace of Aging?")),
+    PLAN("My Plan", "their plan for this week: how each goal is going, what is left to do, and the one thing that would help most now", null,
+        listOf("How is my plan going?", "What should I do today for my goals?"));
     val key get() = name.lowercase()
     /** The pages whose bar stays long, with a line about the page. */
-    val longBar get() = this in setOf(RECOVERY, SLEEP, STRAIN, STRESS, AGE)
+    val longBar get() = this in setOf(RECOVERY, SLEEP, STRAIN, STRESS, AGE, PLAN)
     /** Other pages' topics, which this page's opening should leave alone; null for overview pages. */
     val offTopic: String? get() = topic?.let { entries.filter { it != this }.mapNotNull { it.topic }.sorted().joinToString(", ") }
 }

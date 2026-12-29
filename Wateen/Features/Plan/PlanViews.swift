@@ -263,7 +263,8 @@ struct PlanView: View {
         #if DEBUG
         if store.sample { return }
         #endif
-        await store.refresh(entries: entries, choosing: picking)
+        // The last 30 days too: changing a running plan can add a goal.
+        await store.refresh(entries: entries, choosing: true)
     }
     private func reload() { Task { await refresh() } }
 

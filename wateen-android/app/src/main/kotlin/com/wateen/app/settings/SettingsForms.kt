@@ -129,7 +129,7 @@ fun LookPage() {
 
 /** Sections of Today you can hide. */
 enum class TodaySection(val key: String, val title: String, val hidden: Boolean = false) {
-    BRIEFING("briefing", "Today's briefing"), RESPONSES("responses", "How your body responded"), BODY("body", "Body: heart rate and HRV"), FUEL("fuel", "Fuel: nutrition and water"), TIMELINE("timeline", "Today's timeline", true);
+    PLAN("plan", "My Plan"), BRIEFING("briefing", "Today's briefing"), RESPONSES("responses", "How your body responded"), BODY("body", "Body: heart rate and HRV"), FUEL("fuel", "Fuel: nutrition and water"), TIMELINE("timeline", "Today's timeline", true);
     val hide get() = "today.hide.$key"
 }
 

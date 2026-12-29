@@ -104,7 +104,7 @@ class HomeActions(
 )
 
 @Composable
-fun HomeScreen(s: HomeState, scroll: ScrollState = rememberScrollState(), actions: HomeActions = HomeActions(), pull: HomePull = rememberHomePull(actions.refresh), more: @Composable () -> Unit = {}) = Page {
+fun HomeScreen(s: HomeState, scroll: ScrollState = rememberScrollState(), actions: HomeActions = HomeActions(), pull: HomePull = rememberHomePull(actions.refresh), plan: @Composable () -> Unit = {}, more: @Composable () -> Unit = {}) = Page {
     val behind = rememberGraphicsLayer()
     var ringsEnd by remember { mutableIntStateOf(Int.MAX_VALUE) }
     val pinned by remember { derivedStateOf { scroll.value > ringsEnd } }
@@ -138,6 +138,7 @@ fun HomeScreen(s: HomeState, scroll: ScrollState = rememberScrollState(), action
             SectionTitle(tr("Looking Ahead"), Modifier.padding(top = 27.dp))
             CalibrationCard(s.nightsLeft, Modifier.padding(top = 8.dp))
         }
+        plan()
         if (s.dashboard.isNotEmpty()) {
             SectionTitle(tr("My Dashboard"), Modifier.padding(top = 26.dp)) { CustomizeButton() }
             if (s.newDesign) { if (s.nightsLeft > 0) Personalizing(); Tiles(s) } else Dashboard(s.dashboard, s.nightsLeft, s.stressChart, s.days)

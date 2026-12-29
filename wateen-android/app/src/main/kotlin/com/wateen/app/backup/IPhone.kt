@@ -71,6 +71,7 @@ class IPhone(private val files: Map<String, ByteArray>, private val cal: Cal = C
         val names = table("activities.names"); val types = table("activities.types")
         if (names.isNotEmpty() || types.isNotEmpty()) put("log/activity-names", JsonArray((names.keys + types.keys).map { k -> JsonObject(mapOf("minute" to JsonPrimitive(k.toLong()))).with("type" to types[k]?.let { JsonPrimitive("$it") }, "name" to names[k]?.let { JsonPrimitive("$it") }) }))
         put("log/vo2-tests", saved("vo2.references")?.let(::dated)?.each { it.with("kind" to it["kind"]!!.upper()) })
+        put("log/plan", saved("plan.week")?.let { JsonArray(listOf(dated(it))) })
         put("log/workouts", saved("strength.templates")?.jsonArray)
         put("log/lifting", saved("strength.sessions")?.let(::dated)?.jsonArray)
         put("log/experiments", saved("lab.experiments")?.let(::dated)?.each { it.with("metric" to it["metric"]!!.upper()) })
