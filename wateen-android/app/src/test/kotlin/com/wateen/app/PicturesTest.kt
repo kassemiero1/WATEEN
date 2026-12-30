@@ -284,7 +284,7 @@ class PicturesTest(private val arabic: Boolean, private val dark: Boolean) {
     @Test fun breathSafety() = inner("breath-safety") { black { BreathSafety(BreathKind.ENERGISE, {}) {} } }
     @Composable private fun black(page: @Composable () -> Unit) = CompositionLocalProvider(com.wateen.app.design.LocalDark provides true) { androidx.compose.foundation.layout.Box(androidx.compose.ui.Modifier.fillMaxSize().background(androidx.compose.ui.graphics.Color.Black)) { page() } }
 
-    private val vitals get() = VitalsReading.of(Samples.today, Samples.evening, Samples.cal)
+    private val vitals get() = VitalsReading.of(Samples.today, Samples.evening, Samples.cal, Samples.today.oxygen)
     @Test @Config(qualifiers = "w402dp-h1300dp-320dpi") fun vitalsBefore() = inner("vitals-before") { choices.newDesign = false; VitalsPage(vitals, 72, List(60) { 70 + 6 * kotlin.math.sin(it / 5.0) }) {} }
     @Test @Config(qualifiers = "w402dp-h2100dp-320dpi") fun calibrationBefore() = inner("calibration-before") { choices.newDesign = false; CalibrationPage(9) }
     @Test @Config(qualifiers = "w402dp-h1300dp-320dpi") fun vitalsPage() = inner("vitals") { choices.newDesign = true; VitalsPage(vitals, 72, List(60) { 70 + 6 * kotlin.math.sin(it / 5.0) }) {} }

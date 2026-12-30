@@ -22,7 +22,7 @@ object Samples {
         }
         val asleep = stages.count { it != SleepStage.AWAKE } / 2.0
         return SleepNight(inBed, inBed + n * 30.0, stages, asleep, asleep / (n / 2.0), 7.0, 3, SleepStage.entries.associateWith { s -> stages.count { it == s } / 2.0 },
-            44.0 + 6 * sin(back * 1.3), 56.0 + 2 * cos(back * 1.1), 34.6 + 0.2 * sin(back.toDouble()), coverage = 1.0, hrvCoverage = 1.0, respiratoryRate = 15.2 + 0.3 * cos(back.toDouble()))
+            44.0 + 6 * sin(back * 1.3), 56.0 + 2 * cos(back * 1.1), 34.6 + 0.2 * sin(back.toDouble()), coverage = 1.0, hrvCoverage = 1.0, respiratoryRate = 15.2 + 0.3 * cos(back.toDouble()), oxygen = 96.0 + sin(back.toDouble()))
     }
     val nights = (30 downTo 1).map { night(it, 0.3 + 0.9 * sin(it * 0.8), 7.0 + sin(it * 1.7)) } + night(0, 2.8, 4.0)
 
