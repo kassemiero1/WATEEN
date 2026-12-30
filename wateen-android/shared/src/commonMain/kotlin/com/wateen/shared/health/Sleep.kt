@@ -38,6 +38,8 @@ data class SleepNight(
     val effortHR: Double? = null,
     /** The night's average, which [skinTemp] was before: kept, and the mark that it is now the middle value. */
     val skinTempMean: Double? = null,
+    /** Blood oxygen while asleep, percent (see [BloodOxygen]). null without readings and in older files. */
+    val oxygen: Double? = null,
 ) {
     val fellAsleep: Moment get() = inBed + latencyMinutes * 60
     val isImported: Boolean get() = source != null
@@ -185,7 +187,7 @@ object SleepAnalyzer {
             rmssd = rmssd, restingHR = restingInSleep(night, stages), skinTemp = skinTemp(night), skinTempMean = Stats.mean(night.mapNotNull { it.skinTemp }),
             liveOnly = if (liveOnly) true else null,
             coverage = minOf(1.0, night.count { Wear.onWrist(it) } / expected), hrvCoverage = rrShare,
-            respiratoryRate = respiratoryRate(night, stages),
+            respiratoryRate = respiratoryRate(night, stages), oxygen = BloodOxygen.ofNight(night),
         )
         return if (edges && !liveOnly) stillSleep(found, e) ?: found else found
     }
@@ -289,6 +291,7 @@ object SleepAnalyzer {
             asleepMinutes = asleep / EPOCHS_PER_MINUTE, efficiency = asleep.toDouble() / night.size, latencyMinutes = 0.0,
             wakeups = awake.indices.count { awake[it] && (it == 0 || !awake[it - 1]) },
             minutes = SleepStage.entries.associateWith { s -> shown.count { it == s } / EPOCHS_PER_MINUTE },
+            oxygen = BloodOxygen.ofNight(night),
         )
     }
 

@@ -71,11 +71,10 @@ class HighStress(val points: List<StressPoint>, val minutes: Double, val typical
 @Composable
 fun NewHealthTop(t: Today?, vitals: List<Vital>, left: Int, now: Moment, stress: StressSource?) {
     val go = LocalGo.current; val choices = LocalChoices.current
-    val recent = t?.oxygen?.takeIf { o -> Cal().let { c -> o.day >= c.startOfDay(now, -1) } }?.value
     Column(verticalArrangement = Arrangement.spacedBy(18.dp)) {
         if (!choices.ageHidden) NewAge(LocalAge.current)
         LabsDoor { go("labs") }
-        Monitor(vitals, recent, t, left) { go("vitals") }
+        Monitor(vitals, t, now, left) { go("vitals") }
         HighStressCard(t, left, now, stress) { go("stress") }
     }
 }
@@ -138,8 +137,10 @@ private fun Square(look: Look, side: Double, fill: Color = look.fill.now) = Box(
     }
 }
 
+/** WHOOP's Health Monitor card, in both designs: last night's five readings with a mark each, then how many are within range. */
 @Composable
-private fun Monitor(vitals: List<Vital>, oxygen: Double?, t: Today?, left: Int, tap: () -> Unit) {
+internal fun Monitor(vitals: List<Vital>, t: Today?, now: Moment, left: Int, tap: () -> Unit) {
+    val oxygen = t?.oxygen?.takeIf { o -> o.day >= Cal().startOfDay(now, -1) }?.value
     fun of(k: Vital.Kind) = vitals.first { it.kind == k }.look
     val all = listOf(Triple("Resp", Icon.LUNGS, of(Vital.Kind.BREATHING)), Triple("SpO₂", Icon.OXYGEN, oxygenLook(oxygen)), Triple("RHR", Icon.HEART_DOWN, of(Vital.Kind.RESTING_HR)),
         Triple("HRV", Icon.PULSE, of(Vital.Kind.HRV)), Triple("Temp", Icon.THERMOMETER, of(Vital.Kind.SKIN_TEMP)))

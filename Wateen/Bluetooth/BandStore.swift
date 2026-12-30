@@ -4,7 +4,8 @@ import WateenCore
 /// Files under Application Support/band:
 ///   records-YYYYMMDD.bin  decoded per-second records (RecordCodec), append-only
 ///   raw-YYYYMMDD.bin      every received frame: u64 ms, u8 channel, u16 length, bytes
-///   oxygen-past.bin       possible blood oxygen bytes from before records kept them (OxygenLog), written once
+///   oxygen-past.bin       blood oxygen bytes from before records kept them (OxygenLog), written once
+///   oxygen-tried.json     nights without enough of them (unix time in bed), so they aren't read again
 ///   nights.json           analysed nights, for baselines (the newest 200; older ones in nights-archive.json)
 ///   days.json             strain and recovery per day (the newest 400; older ones in days-archive.json)
 /// Hello replies and console text are never written raw (they carry the serial
@@ -137,6 +138,7 @@ final class BandStore: @unchecked Sendable {
             try? await Task.sleep(nanoseconds: 20_000_000_000)
             if await self.updateSkinTemps() > 0 { await MainActor.run { BandInsights.shared.refresh() } }
             await self.keepPastOxygen()
+            if await self.fillOxygen() > 0 { await MainActor.run { BandInsights.shared.refresh() } }
         }
     }
 
@@ -158,6 +160,48 @@ final class BandStore: @unchecked Sendable {
         guard (try? data.write(to: target, options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])) != nil else { return }
         let count = data.count / 6
         await MainActor.run { ConnectionLog.add("oxygen byte: \(count) past seconds kept") }
+    }
+
+    /// Blood oxygen for band nights saved before Wateen worked it out (30 Dec 2026, approved by Mazen),
+    /// from their own records and oxygen-past.bin. Only a missing number is added. Returns how many.
+    private func fillOxygen() async -> Int {
+        guard !DemoMode.isOn, let past = try? Data(contentsOf: realFolder.appendingPathComponent("oxygen-past.bin")) else { return 0 }
+        let triedURL = realFolder.appendingPathComponent("oxygen-tried.json")
+        let before = (try? JSONDecoder().decode(Set<Double>.self, from: Data(contentsOf: triedURL))) ?? []
+        let old = OxygenLog.decode(past)
+        var found: [Date: SleepNight] = [:], tried = before
+        // Worked out first (slow), then put into the nights as saved at that moment.
+        for n in nights() where !n.isImported && n.oxygen == nil && !before.contains(n.inBed.timeIntervalSince1970) {
+            let whole = autoreleasepool { () -> SleepNight? in
+                var readings = old
+                for r in records(from: n.inBed, to: n.outOfBed) { if let o = r.oxygen { readings[UInt32(r.time.timeIntervalSince1970)] = o } }
+                return BloodOxygen.filled(n, readings: readings)
+            }
+            if let whole { found[n.inBed] = whole } else { tried.insert(n.inBed.timeIntervalSince1970) }
+            try? await Task.sleep(nanoseconds: 500_000_000)
+        }
+        // Demo mode was switched on meanwhile: the saved list is another one now.
+        guard !DemoMode.isOn else { return 0 }
+        if tried != before, let data = try? JSONEncoder().encode(tried) {
+            try? data.write(to: triedURL, options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])
+        }
+        guard !found.isEmpty else { return 0 }
+        var changed = 0
+        changeNights { current in
+            let after = current.map { n -> SleepNight in
+                guard let f = found[n.inBed], f.outOfBed == n.outOfBed, !n.isImported, n.oxygen == nil else { return n }
+                var m = n; m.oxygen = f.oxygen
+                changed += 1
+                return m
+            }
+            return changed > 0 ? after : nil
+        }
+        return changed
+    }
+
+    /// Each morning's blood oxygen: the band's, or WHOOP's from an import where the band has none.
+    func oxygenMornings() -> [Date: BloodOxygen.Morning] {
+        BloodOxygen.mornings(nights(), whoop: savedImport()?.days ?? [], calendar: Fmt.calendar)
     }
 
     /// Writes demo records straight into the demo folder.

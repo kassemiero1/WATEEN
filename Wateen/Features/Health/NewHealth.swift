@@ -129,6 +129,96 @@ private struct StressSpark: View, Equatable {
 
 // MARK: The cards
 
+/// A card's name in caps with the arrow that says it opens.
+private struct CardTitle: View {
+    let name: String
+    init(_ name: String) { self.name = name }
+
+    var body: some View {
+        HStack {
+            Text(tr(name)).homeCaps(14)
+            Spacer()
+            Image(systemName: "chevron.forward").font(.w(15, .medium)).foregroundStyle(.wText2).accessibilityHidden(true)
+        }
+    }
+}
+
+/// WHOOP's Health Monitor card, in both designs: last night's five readings with a mark each, then how many are within range.
+struct HealthMonitorCard: View {
+    let vitals: [Vital]
+    let oxygen: Double?
+    @ObservedObject var insights: BandInsights
+
+    private struct Mark: Identifiable {
+        let id: String
+        let glyph: VitalGlyph.Kind
+        let tone: MonitorTile.Model.Tone
+    }
+
+    private var marks: [Mark] {
+        func one(_ m: TrendMetric, _ name: String, _ g: VitalGlyph.Kind) -> Mark {
+            Mark(id: name, glyph: g, tone: MonitorTile.Model(metric: name, symbol: g, vital: vitals.first { $0.metric == m }, number: nil, unit: "").tone)
+        }
+        return [one(.respiratoryRate, "Resp", .lungs),
+                Mark(id: "SpO₂", glyph: .oxygen, tone: MonitorTile.Model(metric: "SpO₂", symbol: .oxygen, vital: nil, number: nil, unit: "%", spo2: oxygen).tone),
+                one(.restingHR, "RHR", .restingHeart), one(.hrv, "HRV", .hrv), one(.skinTemp, "Temp", .thermometer)]
+    }
+
+    var body: some View {
+        let marks = marks
+        let read = marks.filter { $0.tone.mark != nil }, fine = read.filter { $0.tone.mark == "checkmark" }.count
+        return VStack(alignment: .leading, spacing: 18) {
+            CardTitle("Health monitor")
+            HStack(spacing: 0) {
+                ForEach(Array(marks.enumerated()), id: \.element.id) { i, m in
+                    if i > 0 { Rectangle().fill(.wSeparator).frame(width: 1, height: 84) }
+                    VStack(spacing: 11) {
+                        VitalGlyph(kind: m.glyph, size: 21).frame(width: 30, height: 28).foregroundStyle(.wText2)
+                        Text(tr(m.id)).homeCaps(11.5).lineLimit(1).minimumScaleFactor(0.7)
+                        ChipMark(tone: m.tone).scaleEffect(1.35)
+                            .frame(width: 24, height: 24)
+                            .background(m.tone.fill, in: RoundedRectangle(cornerRadius: 5, style: .continuous))
+                    }
+                    .frame(maxWidth: .infinity)
+                    .accessibilityElement(children: .ignore)
+                    .accessibilityLabel(tr(m.id))
+                    .accessibilityValue(tr(m.tone.mark == nil ? "No reading yet" : m.tone.mark == "checkmark" ? "Within range" : "Out of range"))
+                }
+            }
+            if !read.isEmpty {
+                HStack(spacing: 14) {
+                    let all = fine == read.count
+                    ZStack {
+                        RoundedRectangle(cornerRadius: 4, style: .continuous).fill(all ? Color(light: 0x13A866, dark: 0x19EC8A) : Palette.caution)
+                        if all { ChipTick().stroke(Palette.onInk, style: StrokeStyle(lineWidth: 2, lineCap: .round, lineJoin: .round)).frame(width: 10, height: 8).environment(\.layoutDirection, .leftToRight) }
+                        else { Text(verbatim: "!").font(.wNum(14, .bold)).foregroundStyle(.black) }
+                    }
+                    .frame(width: 22, height: 22).accessibilityHidden(true)
+                    Text(tr("%lld/%lld metrics within range", fine, read.count).displayDigits).font(.w(15)).foregroundStyle(.wText)
+                    Spacer(minLength: 0)
+                }
+                .padding(.horizontal, 12).frame(minHeight: 44)
+                .background(wWellFill, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+            }
+            if !insights.baseline.isReady {
+                VStack(alignment: .leading, spacing: 14) {
+                    Text(tr(insights.calibrationNightsLeft == 1 ? "Wear the band to sleep for 1 more night to unlock." : "Wear the band to sleep for %lld more nights to unlock.", insights.calibrationNightsLeft))
+                        .font(.w(16)).foregroundStyle(.wText)
+                    HStack(spacing: 6) {
+                        let total = max(1, insights.calibrationNightsLeft + insights.baseline.nights)
+                        ForEach(0..<min(total, 14), id: \.self) { i in
+                            Capsule().fill(i < insights.baseline.nights ? Color(hex: 0xC85BE0) : Color.wRaised).frame(height: 5)
+                        }
+                    }
+                }
+                .padding(16)
+                .background(wWellFill, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+            }
+        }
+        .healthCard()
+    }
+}
+
 struct NewHealthTop: View {
     let hideAge: Bool
     let revealed: Bool
@@ -142,7 +232,7 @@ struct NewHealthTop: View {
         VStack(alignment: .leading, spacing: 18) {
             if !hideAge { ageHero }
             NavigationLink { LabResultsView() } label: { labs }.buttonStyle(.plain)
-            NavigationLink(value: HealthRoute.vitals) { monitor }.buttonStyle(.plain)
+            NavigationLink(value: HealthRoute.vitals) { HealthMonitorCard(vitals: vitals, oxygen: oxygen, insights: insights) }.buttonStyle(.plain)
             NavigationLink(value: HealthRoute.stress) { stressCard }.buttonStyle(.plain)
         }
         .task(id: insights.updated) { stress = await HighStress.load() }
@@ -202,7 +292,7 @@ struct NewHealthTop: View {
 
     private var labs: some View {
         VStack(alignment: .leading, spacing: 0) {
-            title("Lab results")
+            CardTitle("Lab results")
             HStack(alignment: .center, spacing: 12) {
                 VStack(alignment: .leading, spacing: 12) {
                     Text(tr("Get deeper health insights by adding your lab results from doctor visits to your band data."))
@@ -227,82 +317,6 @@ struct NewHealthTop: View {
         .accessibilityElement(children: .combine)
     }
 
-    private func title(_ t: String) -> some View {
-        HStack {
-            Text(tr(t)).homeCaps(14)
-            Spacer()
-            Image(systemName: "chevron.forward").font(.w(15, .medium)).foregroundStyle(.wText2).accessibilityHidden(true)
-        }
-    }
-
-    private struct Mark: Identifiable {
-        let id: String
-        let glyph: VitalGlyph.Kind
-        let tone: MonitorTile.Model.Tone
-    }
-
-    private var marks: [Mark] {
-        func one(_ m: TrendMetric, _ name: String, _ g: VitalGlyph.Kind) -> Mark {
-            Mark(id: name, glyph: g, tone: MonitorTile.Model(metric: name, symbol: g, vital: vitals.first { $0.metric == m }, number: nil, unit: "").tone)
-        }
-        return [one(.respiratoryRate, "Resp", .lungs),
-                Mark(id: "SpO₂", glyph: .oxygen, tone: MonitorTile.Model(metric: "SpO₂", symbol: .oxygen, vital: nil, number: nil, unit: "%", spo2: oxygen).tone),
-                one(.restingHR, "RHR", .restingHeart), one(.hrv, "HRV", .hrv), one(.skinTemp, "Temp", .thermometer)]
-    }
-
-    private var monitor: some View {
-        let marks = marks
-        let read = marks.filter { $0.tone.mark != nil }, fine = read.filter { $0.tone.mark == "checkmark" }.count
-        return VStack(alignment: .leading, spacing: 18) {
-            title("Health monitor")
-            HStack(spacing: 0) {
-                ForEach(Array(marks.enumerated()), id: \.element.id) { i, m in
-                    if i > 0 { Rectangle().fill(.wSeparator).frame(width: 1, height: 84) }
-                    VStack(spacing: 11) {
-                        VitalGlyph(kind: m.glyph, size: 21).frame(width: 30, height: 28).foregroundStyle(.wText2)
-                        Text(tr(m.id)).homeCaps(11.5).lineLimit(1).minimumScaleFactor(0.7)
-                        ChipMark(tone: m.tone).scaleEffect(1.35)
-                            .frame(width: 24, height: 24)
-                            .background(m.tone.fill, in: RoundedRectangle(cornerRadius: 5, style: .continuous))
-                    }
-                    .frame(maxWidth: .infinity)
-                    .accessibilityElement(children: .ignore)
-                    .accessibilityLabel(tr(m.id))
-                    .accessibilityValue(tr(m.tone.mark == nil ? "No reading yet" : m.tone.mark == "checkmark" ? "Within range" : "Out of range"))
-                }
-            }
-            if !read.isEmpty {
-                HStack(spacing: 14) {
-                    let all = fine == read.count
-                    ZStack {
-                        RoundedRectangle(cornerRadius: 4, style: .continuous).fill(all ? Color(light: 0x13A866, dark: 0x19EC8A) : Palette.caution)
-                        if all { ChipTick().stroke(Palette.onInk, style: StrokeStyle(lineWidth: 2, lineCap: .round, lineJoin: .round)).frame(width: 10, height: 8).environment(\.layoutDirection, .leftToRight) }
-                        else { Text(verbatim: "!").font(.wNum(14, .bold)).foregroundStyle(.black) }
-                    }
-                    .frame(width: 22, height: 22).accessibilityHidden(true)
-                    Text(tr("%lld/%lld metrics within range", fine, read.count).displayDigits).font(.w(15)).foregroundStyle(.wText)
-                    Spacer(minLength: 0)
-                }
-                .padding(.horizontal, 12).frame(minHeight: 44)
-                .background(wWellFill, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
-            }
-            if !insights.baseline.isReady {
-                VStack(alignment: .leading, spacing: 14) {
-                    Text(tr(insights.calibrationNightsLeft == 1 ? "Wear the band to sleep for 1 more night to unlock." : "Wear the band to sleep for %lld more nights to unlock.", insights.calibrationNightsLeft))
-                        .font(.w(16)).foregroundStyle(.wText)
-                    HStack(spacing: 6) {
-                        let total = max(1, insights.calibrationNightsLeft + insights.baseline.nights)
-                        ForEach(0..<min(total, 14), id: \.self) { i in
-                            Capsule().fill(i < insights.baseline.nights ? Color(hex: 0xC85BE0) : Color.wRaised).frame(height: 5)
-                        }
-                    }
-                }
-                .padding(16)
-                .background(wWellFill, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
-            }
-        }
-        .healthCard()
-    }
 
     private var stressCard: some View {
         // Live readings since the page was loaded.
@@ -313,7 +327,7 @@ struct NewHealthTop: View {
         let minutes = (stress?.minutes ?? 0) + StressDay(points: more).highMinutes
         let any = points.contains { $0.value != nil }
         return VStack(alignment: .leading, spacing: 20) {
-            title("Stress monitor")
+            CardTitle("Stress monitor")
             if any {
                 HStack(alignment: .center, spacing: 10) {
                     VStack(alignment: .leading, spacing: 5) {

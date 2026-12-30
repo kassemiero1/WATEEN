@@ -1,5 +1,11 @@
 package com.wateen.shared.band
 
+import com.wateen.shared.health.BloodOxygen
+import com.wateen.shared.health.Epoch
+import com.wateen.shared.health.SleepNight
+import com.wateen.shared.health.TrendPoint
+import com.wateen.shared.imports.WhoopDay
+import com.wateen.shared.time.Cal
 import com.wateen.shared.time.Moment
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -210,6 +216,24 @@ class BandSessionTest {
         assertEquals(listOf(55), RecordCodec.merge(listOf(history, live)).map { it.bpm }); assertEquals(listOf(55), RecordCodec.merge(listOf(live, history)).map { it.bpm })
         assertEquals(listOf(58, 60), RecordCodec.merge(listOf(BandRecord(Moment(t + 1), 60), live, BandRecord(Moment(t), 58))).map { it.bpm })
         assertEquals(listOf(63, 64, 65), RecordCodec.decode(RecordCodec.encode(List(10) { BandRecord(Moment(t + it), 60 + it) }), t + 3, t + 5).map { it.bpm })
+    }
+
+    @Test fun bloodOxygenIsTheAverageOfTheNightsReadings() {
+        fun some(n: Int, v: Int) = List(n) { v }
+        assertEquals(96.5, BloodOxygen.average(some(15, 95) + some(15, 98) + listOf(2, 32, 160)))
+        assertEquals(null, BloodOxygen.average(some(29, 95) + some(50, 128)))
+        assertEquals(listOf(96), Epoch.build(listOf(BandRecord(Moment(1_800_000_000.0), 60, oxygen = 96), BandRecord(Moment(1_800_000_001.0), 60, oxygen = 128))).single().oxygen)
+        val bed = Moment(1_800_000_000.0)
+        fun night(source: String? = null, oxygen: Double? = null) = SleepNight(bed, bed + 25200.0, emptyList(), 400.0, 1.0, 0.0, 0, emptyMap(), 50.0, 55.0, 33.0, source, oxygen = oxygen)
+        val seconds = (0L until 40L).associate { 1_800_000_000L + it to 97 } + (1_799_999_995L to 71)
+        assertEquals(night(oxygen = 97.0), BloodOxygen.filled(night(), seconds))
+        assertEquals(null, BloodOxygen.filled(night(oxygen = 97.0), seconds)); assertEquals(null, BloodOxygen.filled(night("whoop"), seconds))
+        assertEquals(null, BloodOxygen.filled(night(), seconds.filterKeys { it < 1_800_000_020L }))
+        // The band's number for a morning, WHOOP's where it has none.
+        val cal = Cal(); val day = cal.startOfDay(bed + 25200.0)
+        val whoop = listOf(WhoopDay(bed + -86400.0, spo2 = 95.0, wakeOnset = bed + -61200.0), WhoopDay(bed, spo2 = 94.0, wakeOnset = bed + 25200.0))
+        assertEquals(listOf(TrendPoint(cal.startOfDay(bed + -61200.0), 95.0, true), TrendPoint(day, 97.0)), BloodOxygen.mornings(listOf(night(oxygen = 97.0)), whoop, cal))
+        assertEquals(TrendPoint(day, 94.0, true), BloodOxygen.mornings(listOf(night()), whoop, cal).last())
     }
 
     @Test fun thePossibleOxygenByteIsKept() {

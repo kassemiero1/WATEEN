@@ -145,91 +145,11 @@ struct HealthView: View {
         .buttonStyle(.plain)
     }
 
-    /// WHOOP-085: RESP · RHR · HRV · TEMP with a status square each (no SpO₂: the band doesn't send it).
-    private var monitorCard: some View {
-        VStack(alignment: .leading, spacing: 22) {
-            HStack {
-                Text("Health monitor").homeCaps(14)
-                Spacer()
-                Image(systemName: "chevron.forward").font(.w(15, .medium)).foregroundStyle(.wText2)
-            }
-            HStack(spacing: 0) {
-                ForEach(Array(vitals.enumerated()), id: \.element.id) { i, v in
-                    if i > 0 { Rectangle().fill(.wSeparator).frame(width: 1, height: 96) }
-                    VStack(spacing: 12) {
-                        Image(systemName: Self.symbol(v.metric)).font(.w(24, .light)).foregroundStyle(.wText2)
-                        Text(tr(Self.short(v.metric))).homeCaps(12.5)
-                        Circle().fill(Self.dot(v)).frame(width: 9, height: 9)
-                            .frame(width: 26, height: 26)
-                            .background(Color(light: 0xE2E5E8, dark: 0x45494D), in: RoundedRectangle(cornerRadius: 6))
-                    }
-                    .frame(maxWidth: .infinity)
-                    .accessibilityElement(children: .ignore)
-                    .accessibilityLabel(tr(Self.short(v.metric)))
-                    .accessibilityValue(tr(Self.word(v.status)))
-                }
-            }
-            if !insights.baseline.isReady {
-                VStack(alignment: .leading, spacing: 14) {
-                    Text(tr(insights.calibrationNightsLeft == 1 ? "Wear the band to sleep for 1 more night to unlock." : "Wear the band to sleep for %lld more nights to unlock.", insights.calibrationNightsLeft))
-                        .font(.w(16)).foregroundStyle(.wText)
-                    HStack(spacing: 6) {
-                        let total = max(1, insights.calibrationNightsLeft + insights.baseline.nights)
-                        ForEach(0..<min(total, 14), id: \.self) { i in
-                            Capsule().fill(i < insights.baseline.nights ? Color(hex: 0xC85BE0) : Color.wRaised).frame(height: 5)
-                        }
-                    }
-                }
-                .padding(18)
-                .background(wWellFill, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
-            }
-        }
-        .padding(22)
-        .background(WCardFill(), in: RoundedRectangle(cornerRadius: 20, style: .continuous))
-    }
-
-    static func symbol(_ m: TrendMetric) -> String {
-        switch m {
-        case .respiratoryRate: "lungs"
-        case .restingHR: "heart"
-        case .hrv: "waveform.path.ecg"
-        case .skinTemp: "thermometer.medium"
-        default: "circle"
-        }
-    }
-    static func short(_ m: TrendMetric) -> String {
-        switch m {
-        case .respiratoryRate: "Resp"
-        case .restingHR: "RHR"
-        case .hrv: "HRV"
-        case .skinTemp: "Temp"
-        default: ""
-        }
-    }
-    /// Green unless last night sat on the worse side of your range, as WHOOP's chips.
-    static func dot(_ v: Vital) -> Color {
-        switch v.status {
-        case .inRange, .near: Palette.recoveryHigh
-        case .above, .below: v.concern ? Palette.caution : Palette.recoveryHigh
-        case .calibrating, .none: Palette.textSecondary
-        }
-    }
-    static func word(_ s: Vital.Status) -> String {
-        switch s {
-        case .inRange: "Within range"
-        case .near: "Near your range"
-        case .above: "Above your range"
-        case .below: "Below your range"
-        case .calibrating: "Calibrating"
-        case .none: "No reading yet"
-        }
-    }
-
     private var earlierTop: some View {
         VStack(alignment: .leading, spacing: Spacing.l) {
             if !hideAge { ageHero }
             labsCard
-            NavigationLink(value: HealthRoute.vitals) { monitorCard }.buttonStyle(.plain)
+            NavigationLink(value: HealthRoute.vitals) { HealthMonitorCard(vitals: vitals, oxygen: oxygen, insights: insights) }.buttonStyle(.plain)
             NavigationLink(value: HealthRoute.stress) { StressHomeCard() }.buttonStyle(.plain)
         }
     }
@@ -334,11 +254,10 @@ struct HealthView: View {
         }
         .task { await age.refresh() }
         .task(id: insights.updated) {
-            // Blood oxygen comes only with a WHOOP export; last night's counts here, an old one doesn't.
+            // Last night's blood oxygen counts here, an old one doesn't.
             oxygen = await Task.detached(priority: .utility) { () -> Double? in
-                guard let d = BandStore.shared.savedImport()?.days.filter({ $0.spo2 != nil }).max(by: { $0.cycleStart < $1.cycleStart }) else { return nil }
-                let morning = d.wakeOnset ?? d.cycleStart.addingTimeInterval(86400)
-                return Fmt.calendar.isDateInToday(morning) || Fmt.calendar.isDateInYesterday(morning) ? d.spo2 : nil
+                guard let last = BandStore.shared.oxygenMornings().max(by: { $0.key < $1.key }) else { return nil }
+                return Fmt.calendar.isDateInToday(last.key) || Fmt.calendar.isDateInYesterday(last.key) ? last.value.value : nil
             }.value
         }
         .navigationDestination(for: HealthRoute.self) { $0.destination }

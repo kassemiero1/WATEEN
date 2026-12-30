@@ -59,6 +59,7 @@ final class ArabicAuditTests: XCTestCase {
         ("meal", ["-wateen.ui.screen", "meal"]),
         ("caffeine", ["-wateen.ui.screen", "caffeine"]),
         ("health", ["-wateen.ui.screen", "health", "-wateenAge.revealed", "<true/>"]),
+        ("healthBefore", ["-wateen.ui.screen", "health", "-wateenAge.revealed", "<true/>", "-ui.newDesign", "NO"]),
         ("band", ["-wateen.ui.screen", "band"]),
         ("alarm", ["-wateen.ui.screen", "alarm"]),
         ("alarmFull", ["-wateen.ui.screen", "alarm", "-alarm.on", "YES", "-alarm.phoneOn", "YES", "-band.benchmark", "YES"]),

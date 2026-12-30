@@ -63,6 +63,8 @@ public struct SleepNight: Sendable, Equatable, Codable {
     /// The deep-sleep resting HR a night had before saved nights moved to the median
     /// (BandStore.migrateRestingHR), kept for the record. Nothing reads it now.
     public var effortHR: Double?
+    /// Blood oxygen while asleep, percent (see BloodOxygen). nil without readings and in older files.
+    public var oxygen: Double?
 
     /// The resting HR that effort maths (strain, zones, calories, activities) is built on:
     /// the median while asleep, the same as restingHR. Strain's curve and the heart-rate
@@ -76,13 +78,13 @@ public struct SleepNight: Sendable, Equatable, Codable {
                 latencyMinutes: Double, wakeups: Int, minutes: [SleepStage: Double], rmssd: Double?,
                 restingHR: Double?, skinTemp: Double?, source: String? = nil, liveOnly: Bool? = nil,
                 coverage: Double? = nil, hrvCoverage: Double? = nil, respiratoryRate: Double? = nil,
-                effortHR: Double? = nil, skinTempMean: Double? = nil) {
+                effortHR: Double? = nil, skinTempMean: Double? = nil, oxygen: Double? = nil) {
         self.inBed = inBed; self.outOfBed = outOfBed; self.stages = stages; self.asleepMinutes = asleepMinutes
         self.efficiency = efficiency; self.latencyMinutes = latencyMinutes; self.wakeups = wakeups
         self.minutes = minutes; self.rmssd = rmssd; self.restingHR = restingHR; self.skinTemp = skinTemp
         self.source = source; self.liveOnly = liveOnly
         self.coverage = coverage; self.hrvCoverage = hrvCoverage; self.respiratoryRate = respiratoryRate
-        self.effortHR = effortHR; self.skinTempMean = skinTempMean
+        self.effortHR = effortHR; self.skinTempMean = skinTempMean; self.oxygen = oxygen
     }
 }
 
@@ -328,7 +330,8 @@ public enum SleepAnalyzer {
                                latencyMinutes: Double(onset) / epochsPerMinute, wakeups: wakeups, minutes: mins,
                                rmssd: nightRMSSD, restingHR: lowest, skinTemp: skinTemp(night), liveOnly: liveOnly ? true : nil,
                                coverage: min(1, covered), hrvCoverage: rrShare,
-                               respiratoryRate: respiratoryRate(night, stages: stages), skinTempMean: Stats.mean(temps))
+                               respiratoryRate: respiratoryRate(night, stages: stages), skinTempMean: Stats.mean(temps),
+                               oxygen: BloodOxygen.average(night))
         return edges && !liveOnly ? stillSleep(found, e) ?? found : found
     }
 
@@ -440,7 +443,8 @@ public enum SleepAnalyzer {
                           asleepMinutes: Double(asleep) / epochsPerMinute, efficiency: Double(asleep) / Double(night.count),
                           latencyMinutes: 0, wakeups: awake.indices.filter { awake[$0] && ($0 == 0 || !awake[$0 - 1]) }.count, minutes: mins,
                           rmssd: n.rmssd, restingHR: n.restingHR, skinTemp: n.skinTemp, liveOnly: n.liveOnly, coverage: n.coverage,
-                          hrvCoverage: n.hrvCoverage, respiratoryRate: n.respiratoryRate, skinTempMean: n.skinTempMean)
+                          hrvCoverage: n.hrvCoverage, respiratoryRate: n.respiratoryRate, skinTempMean: n.skinTempMean,
+                          oxygen: BloodOxygen.average(night))
     }
 
     /// WHOOP's deep sleep from the minutes asleep with a steady heart rate. On those 33 sleeps the two move together

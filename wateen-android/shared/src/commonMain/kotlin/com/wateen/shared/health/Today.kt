@@ -31,7 +31,7 @@ data class Today(
     val nights: List<SleepNight>, val days: List<DaySummary>, val zoneDays: List<ZoneDay>, val health: HealthCheck?,
     /** The highest heart rate held for 2 minutes so far, to remember. */
     val highestSeen: Double?,
-    /** The last blood oxygen from a WHOOP export; the band doesn't share it. */
+    /** The last morning's blood oxygen: the band's, or WHOOP's (imported) where the band has none. */
     val oxygen: TrendPoint? = null,
     /** This week's days from a WHOOP export. */
     val whoopDays: List<DaySummary> = emptyList(),
@@ -114,11 +114,11 @@ data class Today(
             val shownNight = night?.let { n -> shown.firstOrNull { it.outOfBed == n.outOfBed && it.inBed == n.inBed } }
             val vitals = Vital.Kind.entries.map { Vital.of(it, shown, now, cal) }
             val export = store.whoop()
-            val oxygen = export?.days?.filter { it.spo2 != null }?.maxByOrNull { it.cycleStart.t }?.let { TrendPoint(it.morning(cal), it.spo2!!, true) }
+            val oxygen = BloodOxygen.mornings(shown, export?.days.orEmpty(), cal)
             val imported = export?.days.orEmpty().filter { it.morning(cal) > span.label - 8 * 86400.0 }.map { DaySummary(it.morning(cal), it.strain, it.recovery?.roundedInt(), source = "whoop") }
             return Today(now, span, shownNight, night?.let { SleepScore(it, past.takeLast(8), need, nightNaps, cal) }, lastNeed, tonightNeed,
                 recovery, baseline, strain, zones, steps, burn, stress, napsToday.maxByOrNull { it.minutes }, workouts,
-                shown, store.days(), store.zones(), HealthCheck.of(shownNight, shown, baseline, vitals, cal, export?.days.orEmpty().mapNotNull { d -> d.spo2?.let { d.morning(cal) to it } }), highest, oxygen, imported, tonight)
+                shown, store.days(), store.zones(), HealthCheck.of(shownNight, shown, baseline, vitals, cal, oxygen.map { it.day to it.value }), highest, oxygen.lastOrNull(), imported, tonight)
         }
 
         /** The longest sleep in the window, then any long sleep after it, each saved. */

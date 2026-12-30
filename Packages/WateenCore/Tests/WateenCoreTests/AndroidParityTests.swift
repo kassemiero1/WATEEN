@@ -23,7 +23,7 @@ final class AndroidParityTests: XCTestCase {
     private func putNight(_ k: String, _ n: SleepNight) {
         put("\(k).inBed", n.inBed); put("\(k).outOfBed", n.outOfBed); put("\(k).asleep", n.asleepMinutes)
         put("\(k).efficiency", n.efficiency); put("\(k).latency", n.latencyMinutes); put("\(k).wakeups", n.wakeups)
-        put("\(k).rmssd", n.rmssd); put("\(k).rhr", n.restingHR); put("\(k).temp", n.skinTemp); put("\(k).tempMean", n.skinTempMean); put("\(k).breathing", n.respiratoryRate)
+        put("\(k).rmssd", n.rmssd); put("\(k).rhr", n.restingHR); put("\(k).temp", n.skinTemp); put("\(k).tempMean", n.skinTempMean); put("\(k).breathing", n.respiratoryRate); put("\(k).oxygen", n.oxygen)
         put("\(k).coverage", n.coverage); put("\(k).hrvCoverage", n.hrvCoverage); put("\(k).liveOnly", n.liveOnly == true); put("\(k).lowQuality", n.lowQuality)
         for (i, s) in n.stages.enumerated() { put("\(k).stage.\(i)", s.rawValue) }
         for s in SleepStage.allCases { put("\(k).minutes.\(s.rawValue)", n.minutes[s]) }
@@ -303,7 +303,7 @@ final class AndroidParityTests: XCTestCase {
                 func part(_ a: Double, _ b: Double) -> [Epoch] {
                     epochs.filter { $0.start >= at.addingTimeInterval(a * 3600) && $0.start < at.addingTimeInterval(b * 3600) }.map {
                         Epoch(start: $0.start.addingTimeInterval(by), bpm: $0.bpm, rr: $0.rr, movement: $0.movement, steps: $0.steps,
-                              skinTemp: $0.skinTemp, motion: $0.motion, peakBPM: $0.peakBPM)
+                              skinTemp: $0.skinTemp, motion: $0.motion, peakBPM: $0.peakBPM, oxygen: $0.oxygen)
                     }
                 }
                 nights.append(BakeoffNight(wakeDay: cal.startOfDay(for: at.addingTimeInterval(by + 86400)), sleepWindow: part(0, 24), dayEpochs: part(12, 36)))
@@ -378,9 +378,9 @@ final class AndroidParityTests: XCTestCase {
         decoder.dateDecodingStrategy = .secondsSince1970
         let x = try decoder.decode(Input.self, from: Data(contentsOf: folder.appendingPathComponent("input.json")))
         func at(_ t: Double) -> Date { Date(timeIntervalSince1970: t) }
-        let epochs = x.epochs.map {
-            Epoch(start: at($0.t), bpm: $0.bpm, rr: $0.rr, movement: $0.movement, steps: $0.steps, skinTemp: $0.temp,
-                  motion: $0.motion.flatMap(MotionState.init(rawValue:)), peakBPM: $0.peak)
+        let epochs = x.epochs.enumerated().map { i, e in
+            Epoch(start: at(e.t), bpm: e.bpm, rr: e.rr, movement: e.movement, steps: e.steps, skinTemp: e.temp,
+                  motion: e.motion.flatMap(MotionState.init(rawValue:)), peakBPM: e.peak, oxygen: i % 40 == 0 ? [93 + i / 40 % 7, 97, 40] : nil)
         }
         let cal = Calendar.current
 

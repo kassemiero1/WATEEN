@@ -166,7 +166,7 @@ struct MetricInfo {
                 title: "Vitals and normal ranges",
                 line: "Your resting heart rate, HRV, breathing rate and skin temperature, each against your own normal range.",
                 science: "Each person has their own stable range for these night-time numbers. When several move out of range together, for example resting heart rate and breathing rate up and HRV down, it often comes before feeling ill. One number out of range on its own is usually noise.",
-                method: "Your range is the average of your last 30 good nights, give or take two standard deviations. It needs 7 nights. Values outside it are flagged. Blood oxygen appears only if it came from a Whoop export, because the band doesn't share it with Wateen.",
+                method: "Your range is the average of your last 30 good nights, give or take two standard deviations. It needs 7 nights. Values outside it are flagged. Blood oxygen is the average of the band's readings while you sleep, and some nights have none.",
                 evidence: .emerging,
                 sources: ["Shaffer F, Ginsberg JP. Frontiers in Public Health, 2017", "Charlton PH et al. IEEE Reviews in Biomedical Engineering, 2018"])
         case .stress:

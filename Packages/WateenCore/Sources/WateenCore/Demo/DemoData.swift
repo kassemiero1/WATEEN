@@ -160,9 +160,12 @@ public enum DemoData {
                     if rr.count < 8 { rr.append(beat) }
                     beatClock = beatClock.addingTimeInterval(beat / 1000)
                 }
+                // The band's blood oxygen bursts: 30 seconds every 20 minutes asleep.
+                let unix = Int(t.timeIntervalSince1970)
                 records.append(BandRecord(time: t, bpm: Int(hr.rounded()), rr: rr, steps: stepsCounter,
                                           activity: activity, skinTemp: temp + rng.normal() * 0.05,
-                                          motion: motion, accel: max(0, accel + rng.normal() * 0.002)))
+                                          motion: motion, accel: max(0, accel + rng.normal() * 0.002),
+                                          oxygen: motion == .sleep && unix % 1200 < 30 ? 94 + d % 3 + unix / 10 % 3 : nil))
                 t = recEnd
             }
 

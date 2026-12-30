@@ -97,8 +97,7 @@ struct Vital: Identifiable {
 struct VitalsView: View {
     @AppStorage(NewDesign.key) private var newDesign = true
     @State private var vitals: [Vital] = []
-    @State private var spo2: Double?
-    @State private var spo2Day: Date?
+    @State private var oxygen: (day: Date, reading: BloodOxygen.Morning)?
     @State private var reportURL: URL?
     @State private var nights = 0
     @State private var open: MonitorTile.Model?
@@ -129,10 +128,7 @@ struct VitalsView: View {
         .featureIntro(.vi)
         .task {
             vitals = [.respiratoryRate, .restingHR, .hrv, .skinTemp].map { Vital.make($0, measured: $0 != .respiratoryRate) }
-            let last = BandStore.shared.savedImport()?.days.sorted { $0.cycleStart < $1.cycleStart }.last { $0.spo2 != nil }
-            spo2 = last?.spo2
-            // The morning the reading belongs to, as WHOOP dates it.
-            spo2Day = last.map { $0.wakeOnset ?? $0.cycleStart.addingTimeInterval(86400) }
+            oxygen = BandStore.shared.oxygenMornings().max { $0.key < $1.key }.map { (day: $0.key, reading: $0.value) }
             nights = min(7, TrendData.series(.restingHR, days: 30).filter { !$0.imported }.count)
         }
     }
@@ -228,7 +224,7 @@ struct VitalsView: View {
     }
 
     private var disclaimer: some View {
-        Text("Wateen is not a medical device. Blood oxygen shows only when it came from a Whoop export, because the band doesn't share it with Wateen.")
+        Text("Wateen is not a medical device. Blood oxygen is an estimate from your band while you sleep. Some nights have no reading.")
             .font(.w(.caption)).foregroundStyle(.wText3)
     }
 
@@ -278,8 +274,8 @@ struct VitalsView: View {
         func v(_ m: TrendMetric) -> Vital? { vitals.first { $0.metric == m } }
         return [
             .init(metric: "Respiratory rate", symbol: .lungs, vital: v(.respiratoryRate), number: v(.respiratoryRate)?.latest.map { Fmt.decimal($0) }, unit: tr("rpm")),
-            .init(metric: "Blood oxygen (SpO₂)", symbol: .oxygen, vital: nil, number: spo2.map { "\(Int($0.rounded()))".displayDigits }, unit: "%",
-                  spo2: spo2, spo2Day: spo2Day),
+            .init(metric: "Blood oxygen (SpO₂)", symbol: .oxygen, vital: nil, number: oxygen.map { "\(Int($0.reading.value.rounded()))".displayDigits }, unit: "%",
+                  spo2: oxygen?.reading.value, spo2Day: oxygen?.day, spo2Imported: oxygen?.reading.imported == true),
             .init(metric: "RHR", symbol: .restingHeart, vital: v(.restingHR), number: v(.restingHR)?.latest.map { "\(Int($0.rounded()))".displayDigits }, unit: tr("bpm")),
             .init(metric: "HRV", symbol: .hrv, vital: v(.hrv), number: v(.hrv)?.latest.map { "\(Int($0.rounded()))".displayDigits }, unit: tr("ms")),
             .init(metric: "Skin temp (from baseline)", symbol: .thermometer, vital: v(.skinTemp), number: v(.skinTemp)?.latest.map { Fmt.signed($0) }, unit: "°C"),
@@ -471,6 +467,10 @@ struct MonitorTile: View {
         let unit: String
         var spo2: Double? = nil
         var spo2Day: Date? = nil
+        /// WHOOP's number from an export, not the band's.
+        var spo2Imported = false
+        /// Only an older reading names its morning.
+        var olderDay: Date? { spo2Day.flatMap { Fmt.calendar.isDateInToday($0) || Fmt.calendar.isDateInYesterday($0) ? nil : $0 } }
         /// The full name, where there is room for it.
         var title: String { vital.map { $0.metric.title } ?? metric }
     }
@@ -490,7 +490,7 @@ struct MonitorTile: View {
                 Text(tile.number ?? "--").font(.wNum(34, .bold)).monospacedDigit()
                     .foregroundStyle(.wText)
                 if tile.number != nil { Text(tile.unit).font(tile.unit == "%" ? .wNum(20, .semibold) : .w(15)).foregroundStyle(.wText) }
-                if let d = tile.spo2Day, tile.number != nil {
+                if let d = tile.olderDay, tile.number != nil {
                     Text(d.wFormatted(.dateTime.day().month(.abbreviated)))
                         .font(.w(11)).foregroundStyle(.wText3).padding(.leading, 4)
                 }
@@ -602,7 +602,7 @@ extension MonitorTile.Model {
             case .calibrating, .none: return tr("Calibrating range")
             }
         }
-        guard let spo2 else { return tr("Not from the band") }
+        guard let spo2 else { return tr("No reading yet") }
         let normal = ltr("95% - 100%".displayDigits)
         return spo2 >= 95 ? tr("within %@", normal) : spo2 >= 90 ? tr("near %@", normal) : tr("low < %@", ltr("90%".displayDigits))
     }
@@ -694,7 +694,7 @@ private struct VitalInfoCard: View {
                         HStack(spacing: 8) {
                             Text(tr(tile.metric)).homeCaps(12)
                             // Breathing is worked out, not measured: the tag lives here, off the tile (WHOOP has none there).
-                            if tile.vital?.measured == false { ClaimChip(kind: .estimate) }
+                            if tile.vital?.measured == false || tile.spo2 != nil && !tile.spo2Imported { ClaimChip(kind: .estimate) }
                         }
                         Text(tile.chip).homeCaps(12, color: Palette.textSecondary)
                     }
@@ -734,7 +734,7 @@ private struct VitalInfoCard: View {
     private var about: String {
         switch tile.metric {
         case "Respiratory rate": "Breaths per minute while you sleep, worked out from the rhythm in your heartbeats. It stays very steady from night to night, so even a small rise is worth noticing."
-        case "Blood oxygen (SpO₂)": "How much of your blood is carrying oxygen. Your band doesn't send this to Wateen, so it shows only from a Whoop data export."
+        case "Blood oxygen (SpO₂)": "How much of your blood is carrying oxygen: the average of your band's readings while you sleep. Small changes from night to night are normal."
         case "RHR": "Your lowest steady heart rate while you sleep. A few beats above your normal can follow a hard day, a late meal, alcohol, stress or the start of an illness."
         case "HRV": "The tiny changes in time between heartbeats during sleep. Above your normal usually means your body has recovered well; below it means it's still under load."
         default: "Your wrist skin temperature during sleep, shown as the change from your own normal. A warm room, illness or your cycle can move it."
@@ -744,7 +744,7 @@ private struct VitalInfoCard: View {
     private var status: String {
         guard let v = tile.vital else {
             guard let d = tile.spo2Day else { return "" }
-            return tr("From your Whoop export, %@. Most people sit at 95%% to 100%%.", Fmt.longDate(d))
+            return tr(tile.spo2Imported ? "From your Whoop export, %@. Most people sit at 95%% to 100%%." : "From your band, %@. Most people sit at 95%% to 100%%.", Fmt.longDate(d))
         }
         switch v.status {
         case .calibrating, .none: return tr("Your range is learned after 7 nights with the band in the last 30 days. Then each morning shows whether last night was below, within or above it.")

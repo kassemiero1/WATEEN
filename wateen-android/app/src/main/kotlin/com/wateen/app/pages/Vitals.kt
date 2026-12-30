@@ -27,11 +27,11 @@ import com.wateen.shared.time.roundedInt
 
 // Health monitor (VitalsView.swift): live heart rate, then each night-time reading against your own range.
 
-/** [oxygen] comes only from a WHOOP export, with the morning it belongs to. */
-class VitalsReading(val vitals: List<Vital>, val nights: Int, val zones: HeartZones, val oxygen: Pair<Double, Moment>? = null) {
+/** [oxygen]: the last one with its morning, from the band or a WHOOP export. [older]: its morning when that isn't today or yesterday. */
+class VitalsReading(val vitals: List<Vital>, val nights: Int, val zones: HeartZones, val oxygen: TrendPoint? = null, val older: Moment? = null) {
     companion object {
-        fun of(t: Today, now: Moment, cal: com.wateen.shared.time.Cal, oxygen: Pair<Double, Moment>? = null) = VitalsReading(Vital.Kind.entries.map { Vital.of(it, t.nights, now, cal) },
-            minOf(7, t.nights.count { !it.isImported && !it.lowQuality && it.restingHR != null && it.outOfBed >= cal.startOfDay(now, -29) }), t.zones, oxygen)
+        fun of(t: Today, now: Moment, cal: com.wateen.shared.time.Cal, oxygen: TrendPoint? = null) = VitalsReading(Vital.Kind.entries.map { Vital.of(it, t.nights, now, cal) },
+            minOf(7, t.nights.count { !it.isImported && !it.lowQuality && it.restingHR != null && it.outOfBed >= cal.startOfDay(now, -29) }), t.zones, oxygen, oxygen?.day?.takeIf { it < cal.startOfDay(now, -1) })
     }
 }
 
@@ -50,10 +50,10 @@ internal val Vital.look get() = when (status) {
 }
 internal fun oxygenLook(v: Double?) = if (v == null) unknown else if (v < 90) warn(Palette.caution) else fine
 
-private class Tile(val name: String, val icon: Icon, val number: String?, val unit: String, val vital: Vital?, val oxygen: Pair<Double, Moment>?, val about: String) {
+private class Tile(val name: String, val icon: Icon, val number: String?, val unit: String, val vital: Vital?, val oxygen: TrendPoint?, val about: String, val older: Moment? = null) {
     /** The name in full, for a row with room for it. */
     val title get() = vital?.kind?.metric?.title ?: name
-    val look get() = vital?.look ?: oxygenLook(oxygen?.first)
+    val look get() = vital?.look ?: oxygenLook(oxygen?.value)
 
     private fun ltr(s: String) = "\u2066$s\u2069"
     private fun num(v: Double?) = v?.let { vital!!.kind.number(it) }.orEmpty()
@@ -61,7 +61,7 @@ private class Tile(val name: String, val icon: Icon, val number: String?, val un
     @Composable fun chip(): String {
         val v = vital
         if (v == null) {
-            val o = oxygen?.first ?: return tr("Not from the band")
+            val o = oxygen?.value ?: return tr("No reading yet")
             val normal = ltr("95% - 100%")
             return if (o >= 95) tr("within %@", normal) else if (o >= 90) tr("near %@", normal) else tr("low < %@", ltr("90%"))
         }
@@ -81,7 +81,7 @@ private fun tiles(r: VitalsReading): List<Tile> {
     @Composable fun night(kind: Vital.Kind, name: String, icon: Icon, unit: String, about: String) = r.vitals.first { it.kind == kind }.let { v -> Tile(name, icon, v.latest?.let(kind::number), unit, v, null, about) }
     return listOf(
         night(Vital.Kind.BREATHING, "Respiratory rate", Icon.LUNGS, tr("rpm"), "Breaths per minute while you sleep, worked out from the rhythm in your heartbeats. It stays very steady from night to night, so even a small rise is worth noticing."),
-        Tile("Blood oxygen (SpO₂)", Icon.OXYGEN, r.oxygen?.first?.let { "${it.roundedInt()}" }, "%", null, r.oxygen, "How much of your blood is carrying oxygen. Your band doesn't send this to Wateen, so it shows only from a Whoop data export."),
+        Tile("Blood oxygen (SpO₂)", Icon.OXYGEN, r.oxygen?.value?.let { "${it.roundedInt()}" }, "%", null, r.oxygen, "How much of your blood is carrying oxygen: the average of your band's readings while you sleep. Small changes from night to night are normal.", r.older),
         night(Vital.Kind.RESTING_HR, "RHR", Icon.HEART_DOWN, tr("bpm"), "Your lowest steady heart rate while you sleep. A few beats above your normal can follow a hard day, a late meal, alcohol, stress or the start of an illness."),
         night(Vital.Kind.HRV, "HRV", Icon.PULSE, tr("ms"), "The tiny changes in time between heartbeats during sleep. Above your normal usually means your body has recovered well; below it means it's still under load."),
         night(Vital.Kind.SKIN_TEMP, "Skin temp (from baseline)", Icon.THERMOMETER, "°C", "Your wrist skin temperature during sleep, shown as the change from your own normal. A warm room, illness or your cycle can move it."),
@@ -109,7 +109,7 @@ fun VitalsPage(r: VitalsReading, bpm: Int?, start: List<Double> = emptyList(), r
             W(tr("Printable one-page report of your last 30 days, for your doctor, coach or anyone you choose."), 15.0, color = Palette.text2, modifier = Modifier.padding(top = 14.dp))
             val off = r.vitals.count { it.unusual }
             if (off >= 2) Box(Modifier.padding(top = 24.dp)) { NoticedCard("Worth a look") { Claimed(Claim.PATTERN, tr("%lld of your vitals are outside your usual range. When several move together it can mean your body is fighting something: rest and drink more today.", off)) } }
-            W(tr("Wateen is not a medical device. Blood oxygen shows only when it came from a Whoop export, because the band doesn't share it with Wateen."), 12.0, color = Palette.text3, modifier = Modifier.padding(top = if (off >= 2) 12.dp else 24.dp))
+            W(tr("Wateen is not a medical device. Blood oxygen is an estimate from your band while you sleep. Some nights have no reading."), 12.0, color = Palette.text3, modifier = Modifier.padding(top = if (off >= 2) 12.dp else 24.dp))
         }
     }
     open?.let { i -> FullSheet { VitalCard(all[i], { open = null }) { open = null; go("trend/${it.name}") } } }
@@ -133,7 +133,7 @@ private fun NewVitals(r: VitalsReading, bpm: Int?, beats: List<Double>, all: Lis
             Column(Modifier.weight(1f), Arrangement.spacedBy(3.dp)) { W(tr("Share your health report"), 16.0, FontWeight.SemiBold); W(tr("Printable one-page report of your last 30 days, for your doctor, coach or anyone you choose."), 13.0, color = Palette.text2) }
             Glyph(Icon.FORWARD, 13.dp, Palette.text3, 2.dp)
         }
-        W(tr("Wateen is not a medical device. Blood oxygen shows only when it came from a Whoop export, because the band doesn't share it with Wateen."), 12.0, color = Palette.text3, modifier = Modifier.padding(horizontal = 4.dp))
+        W(tr("Wateen is not a medical device. Blood oxygen is an estimate from your band while you sleep. Some nights have no reading."), 12.0, color = Palette.text3, modifier = Modifier.padding(horizontal = 4.dp))
     }
 }
 
@@ -180,7 +180,7 @@ private fun RangeRow(t: Tile, tap: () -> Unit) = Column(Modifier.fillMaxWidth().
         } }
         Glyph(Icon.FORWARD, 12.dp, Palette.text3, 2.dp)
     }
-    val v = t.vital?.latest ?: t.oxygen?.first; val low = if (t.vital == null) 95.0 else t.vital.low; val high = if (t.vital == null) 100.0 else t.vital.high
+    val v = t.vital?.latest ?: t.oxygen?.value; val low = if (t.vital == null) 95.0 else t.vital.low; val high = if (t.vital == null) 100.0 else t.vital.high
     if (v != null && low != null && high != null) RangeBar(v, low, high, t.look.ink, if (t.vital == null) 100.0 else null)
 }
 
@@ -275,7 +275,7 @@ private fun MonitorTile(t: Tile, modifier: Modifier, tap: () -> Unit) = Column(m
         Row(Modifier.fillMaxWidth(), if (isArabic && !(t.number != null && arabicUnit(t.unit))) Arrangement.spacedBy(4.dp, Alignment.End) else Arrangement.spacedBy(4.dp)) {
             W(t.number ?: "--", 34.0, FontWeight.Bold, modifier = Modifier.alignByBaseline(), face = Face.NUMBER, lines = 1)
             if (t.number != null) if (t.unit == "%") W(t.unit, 20.0, FontWeight.SemiBold, modifier = Modifier.alignByBaseline(), face = Face.NUMBER, lines = 1) else W(t.unit, 15.0, modifier = Modifier.alignByBaseline(), lines = 1)
-            if (t.number != null) t.oxygen?.let { W(dayMonth(it.second, isArabic), 11.0, color = Palette.text3, modifier = Modifier.padding(start = 4.dp).alignByBaseline(), lines = 1) }
+            if (t.number != null) t.older?.let { W(dayMonth(it, isArabic), 11.0, color = Palette.text3, modifier = Modifier.padding(start = 4.dp).alignByBaseline(), lines = 1) }
         }
     }
     Spacer(Modifier.height(8.dp))
@@ -304,13 +304,13 @@ private fun VitalCard(t: Tile, close: () -> Unit, trend: (TrendMetric) -> Unit) 
             Row(Modifier.padding(top = 14.dp).semantics(mergeDescendants = true) {}, Arrangement.spacedBy(10.dp)) {
                 Box(Modifier.size(22.dp).background(t.look.fill.now, RoundedCornerShape(4.dp)), Alignment.Center) { ChipMark(t.look) }
                 Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) { Caps(tr(t.name), 12.0); if (t.vital?.kind == Vital.Kind.BREATHING) ClaimChip(Claim.ESTIMATE) }
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) { Caps(tr(t.name), 12.0); if (t.vital?.kind == Vital.Kind.BREATHING || t.oxygen?.imported == false) ClaimChip(Claim.ESTIMATE) }
                     Caps(t.chip(), 12.0, Palette.text2)
                 }
             }
             W(tr(t.about), 15.5, modifier = Modifier.padding(top = 10.dp), lineSpacing = 3.0)
             val v = t.vital
-            val told = if (v == null) t.oxygen?.let { tr("From your Whoop export, %@. Most people sit at 95%% to 100%%.", dayMonthYear(it.second, isArabic)) }
+            val told = if (v == null) t.oxygen?.let { tr(if (it.imported) "From your Whoop export, %@. Most people sit at 95%% to 100%%." else "From your band, %@. Most people sit at 95%% to 100%%.", dayMonthYear(it.day, isArabic)) }
             else when (v.status) {
                 Vital.Status.IN_RANGE -> tr("Last night was within your usual range (%@).", t.range)
                 Vital.Status.NEAR -> tr("Last night was just outside your usual range (%@).", t.range)

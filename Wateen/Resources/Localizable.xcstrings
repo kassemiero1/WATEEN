@@ -16365,12 +16365,12 @@
         }
       }
     },
-    "Wateen is not a medical device. Blood oxygen shows only when it came from a Whoop export, because the band doesn't share it with Wateen.": {
+    "Wateen is not a medical device. Blood oxygen is an estimate from your band while you sleep. Some nights have no reading.": {
       "localizations": {
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "وتين ليس جهازًا طبيًا. يظهر أكسجين الدم فقط إذا كان من ملف تصدير Whoop، لأن السوار لا يشاركه مع وتين."
+            "value": "وتين ليس جهازًا طبيًا. أكسجين الدم تقدير من السوار أثناء نومك، ولا توجد قراءة في بعض الليالي."
           }
         }
       }
@@ -17295,12 +17295,12 @@
         }
       }
     },
-    "Your range is the average of your last 30 good nights, give or take two standard deviations. It needs 7 nights. Values outside it are flagged. Blood oxygen appears only if it came from a Whoop export, because the band doesn't share it with Wateen.": {
+    "Your range is the average of your last 30 good nights, give or take two standard deviations. It needs 7 nights. Values outside it are flagged. Blood oxygen is the average of the band's readings while you sleep, and some nights have none.": {
       "localizations": {
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "معدّلك هو متوسط آخر 30 ليلة جيدة، بزيادة أو نقص انحرافين معياريين. يحتاج إلى 7 ليالٍ. والقيم الخارجة عنه تُوضع عليها علامة. ويظهر أكسجين الدم فقط إذا كان من ملف تصدير Whoop، لأن السوار لا يشاركه مع وتين."
+            "value": "معدّلك هو متوسط آخر 30 ليلة جيدة، بزيادة أو نقص انحرافين معياريين. يحتاج إلى 7 ليالٍ. والقيم الخارجة عنه تُوضع عليها علامة. وأكسجين الدم هو متوسط قراءات السوار أثناء نومك، ولا توجد قراءة في بعض الليالي."
           }
         }
       }
@@ -23695,12 +23695,12 @@
         }
       }
     },
-    "Not from the band": {
+    "From your band, %@. Most people sit at 95%% to 100%%.": {
       "localizations": {
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "لا يقيسه السوار"
+            "value": "من السوار، %@. معظم الناس بين 95%% و100%%."
           }
         }
       }
@@ -23785,12 +23785,12 @@
         }
       }
     },
-    "How much of your blood is carrying oxygen. Your band doesn't send this to Wateen, so it shows only from a Whoop data export.": {
+    "How much of your blood is carrying oxygen: the average of your band's readings while you sleep. Small changes from night to night are normal.": {
       "localizations": {
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "نسبة الأكسجين التي يحملها دمك. لا يرسلها السوار إلى وتين، لذلك تظهر فقط من بيانات مصدّرة من Whoop."
+            "value": "نسبة الأكسجين التي يحملها دمك: متوسط قراءات السوار أثناء نومك. والتغيّر البسيط من ليلة إلى أخرى أمر طبيعي."
           }
         }
       }

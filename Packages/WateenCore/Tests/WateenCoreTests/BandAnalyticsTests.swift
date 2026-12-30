@@ -535,6 +535,49 @@ final class RecordCodecTests: XCTestCase {
         XCTAssertEqual([UInt8](OxygenLog.encode(found)), UInt32(1_800_000_000).littleEndianBytes + [2, 96])
     }
 
+    /// Blood oxygen is the plain average of the band's 70 to 100 readings asleep; too few, and there is no number.
+    func testBloodOxygen() throws {
+        XCTAssertEqual(BloodOxygen.average([Int](repeating: 95, count: 15) + [Int](repeating: 98, count: 15) + [2, 32, 160]), 96.5)
+        XCTAssertNil(BloodOxygen.average([Int](repeating: 95, count: 29) + [Int](repeating: 128, count: 50)))
+        XCTAssertEqual(OxygenLog.decode(OxygenLog.encode([.init(unix: 1_800_000_000, motion: 2, value: 96), .init(unix: 1_800_000_007, motion: 0, value: 160)])),
+                       [1_800_000_000: 96, 1_800_000_007: 160])
+
+        // In a whole night, from the epochs; only the readings inside it count.
+        let day = syntheticDay(start: start)
+        let plain = try XCTUnwrap(SleepAnalyzer.analyze(day))
+        XCTAssertNil(plain.oxygen)
+        let read = day.enumerated().map { i, e -> Epoch in
+            var e = e; if i % 10 == 0 { e.oxygen = e.start >= plain.inBed && e.start < plain.outOfBed ? [95, 96, 2] : [80, 80] }; return e
+        }
+        var night = try XCTUnwrap(SleepAnalyzer.analyze(read))
+        XCTAssertEqual(try XCTUnwrap(night.oxygen), 95.5, accuracy: 0.2)
+        night.oxygen = nil
+        XCTAssertEqual(night, plain)
+
+        // A night saved before: filled from its own seconds, once, and never one of WHOOP's.
+        let bed = UInt32(plain.inBed.timeIntervalSince1970)
+        var seconds = Dictionary(uniqueKeysWithValues: (0..<40).map { (bed + UInt32($0), 97) })
+        seconds[bed - 5] = 71
+        let filled = try XCTUnwrap(BloodOxygen.filled(plain, readings: seconds))
+        XCTAssertEqual(filled.oxygen, 97)
+        XCTAssertNil(BloodOxygen.filled(filled, readings: seconds))
+        XCTAssertNil(BloodOxygen.filled(plain, readings: seconds.filter { $0.key < bed + 20 }))
+        var whoop = plain; whoop.source = "whoop"
+        XCTAssertNil(BloodOxygen.filled(whoop, readings: seconds))
+
+        // The band's number for a morning, WHOOP's where it has none; a file from before has none.
+        let cal = Calendar.current
+        var same = WhoopDay(cycleStart: plain.inBed); same.wakeOnset = plain.outOfBed; same.spo2 = 94
+        var before = WhoopDay(cycleStart: plain.inBed.addingTimeInterval(-86400)); before.wakeOnset = plain.outOfBed.addingTimeInterval(-86400); before.spo2 = 95
+        let today = cal.startOfDay(for: plain.outOfBed), yesterday = cal.startOfDay(for: plain.outOfBed.addingTimeInterval(-86400))
+        XCTAssertEqual(BloodOxygen.mornings([filled], whoop: [before, same], calendar: cal),
+                       [today: .init(value: 97, imported: false), yesterday: .init(value: 95, imported: true)])
+        XCTAssertEqual(BloodOxygen.mornings([plain], whoop: [same], calendar: cal), [today: .init(value: 94, imported: true)])
+        let file = try JSONEncoder().encode(plain)
+        XCTAssertFalse(String(decoding: file, as: UTF8.self).contains("oxygen"))
+        XCTAssertEqual(try JSONDecoder().decode(SleepNight.self, from: file), plain)
+    }
+
     /// Home opens on the last numbers: they come back as they were saved.
     func testLastNumbersRoundTrip() throws {
         func night(_ i: Int) -> SleepNight {

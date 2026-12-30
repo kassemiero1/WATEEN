@@ -1,6 +1,6 @@
 import Foundation
 
-/// The band's possible blood oxygen byte (`BandRecord.oxygen`) for seconds that arrived before
+/// The band's blood oxygen byte (`BandRecord.oxygen`, see BloodOxygen) for seconds that arrived before
 /// Wateen kept it, read back out of the raw logs once. Six bytes a sample, by time:
 ///   u32 unix time, u8 motion flag, u8 the byte
 public enum OxygenLog {
@@ -25,6 +25,16 @@ public enum OxygenLog {
             }
             return out
         }
+    }
+
+    /// The readings by unix second, out of the small file.
+    public static func decode(_ data: Data) -> [UInt32: Int] {
+        let b = [UInt8](data)
+        var out: [UInt32: Int] = [:]
+        for i in stride(from: 0, to: b.count - b.count % 6, by: 6) {
+            out[UInt32(b[i]) | UInt32(b[i + 1]) << 8 | UInt32(b[i + 2]) << 16 | UInt32(b[i + 3]) << 24] = Int(b[i + 5])
+        }
+        return out
     }
 
     /// In time order, one a second (a chunk can arrive twice).

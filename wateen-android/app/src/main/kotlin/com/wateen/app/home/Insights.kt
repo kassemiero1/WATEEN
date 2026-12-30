@@ -87,7 +87,7 @@ class Insights(private val store: BandStore, private val listening: () -> Boolea
     var written: () -> Unit = {}
 
     @Synchronized fun compute(now: Moment) {
-        store.updateSkinTemps()
+        store.updateSkinTemps(); store.fillOxygen()
         tune(now)
         var t = Today.of(store, naps, person(now), now, Cal())
         // Earlier days the band has sent more of since. Their strain is part of tonight's need, so today follows.

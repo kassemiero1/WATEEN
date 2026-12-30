@@ -160,7 +160,7 @@ enum BK {
                           asleepMinutes: asleep, efficiency: asleep * 2 / Double(max(1, stages.count)),
                           latencyMinutes: Double(onset) / 2, wakeups: wakeups, minutes: mins, rmssd: HRV.rmssd(rr),
                           restingHR: SleepAnalyzer.restingHR(night: e, stages: stages) ?? lowest, skinTemp: SleepAnalyzer.skinTemp(e),
-                          liveOnly: liveOnly ? true : nil, coverage: min(1, covered), hrvCoverage: nil)
+                          liveOnly: liveOnly ? true : nil, coverage: min(1, covered), hrvCoverage: nil, oxygen: BloodOxygen.average(e))
     }
 }
 

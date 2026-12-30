@@ -43,7 +43,7 @@ class ParityTest {
     private fun putNight(k: String, n: SleepNight) {
         put("$k.inBed", n.inBed); put("$k.outOfBed", n.outOfBed); put("$k.asleep", n.asleepMinutes)
         put("$k.efficiency", n.efficiency); put("$k.latency", n.latencyMinutes); put("$k.wakeups", n.wakeups)
-        put("$k.rmssd", n.rmssd); put("$k.rhr", n.restingHR); put("$k.temp", n.skinTemp); put("$k.tempMean", n.skinTempMean); put("$k.breathing", n.respiratoryRate)
+        put("$k.rmssd", n.rmssd); put("$k.rhr", n.restingHR); put("$k.temp", n.skinTemp); put("$k.tempMean", n.skinTempMean); put("$k.breathing", n.respiratoryRate); put("$k.oxygen", n.oxygen)
         put("$k.coverage", n.coverage); put("$k.hrvCoverage", n.hrvCoverage); put("$k.liveOnly", n.liveOnly == true); put("$k.lowQuality", n.lowQuality)
         n.stages.forEachIndexed { i, s -> put("$k.stage.$i", s.raw) }
         for (s in SleepStage.entries) put("$k.minutes.${s.raw}", n.minutes[s])
@@ -282,7 +282,8 @@ class ParityTest {
     @Test fun writeResults() {
         val dir = System.getenv("WATEEN_PARITY_DIR") ?: return
         val x = Json { ignoreUnknownKeys = true }.decodeFromString<Input>(File(dir, "input.json").readText())
-        val epochs = x.epochs.map { Epoch(Moment(it.t), it.bpm, it.rr, it.movement, it.steps, it.temp, it.motion?.let(MotionState::of), it.peak) }
+        val epochs = x.epochs.mapIndexed { i, it -> Epoch(Moment(it.t), it.bpm, it.rr, it.movement, it.steps, it.temp, it.motion?.let(MotionState::of), it.peak,
+            oxygen = if (i % 40 == 0) listOf(93 + i / 40 % 7, 97, 40) else null) }
         val cal = Cal()
 
         // Seconds into 30-second blocks.

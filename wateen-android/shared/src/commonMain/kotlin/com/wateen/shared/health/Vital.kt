@@ -71,7 +71,7 @@ data class Vital(
 sealed class HealthCheck {
     /** Something is off: the worst one's [word] and name, and how many [more]. */
     @Serializable
-    data class Flag(val word: String, /** null: blood oxygen, from a WHOOP export. */ val kind: Vital.Kind?, val more: Int, val severe: Boolean) : HealthCheck()
+    data class Flag(val word: String, /** null: blood oxygen. */ val kind: Vital.Kind?, val more: Int, val severe: Boolean) : HealthCheck()
     @Serializable
     data class Range(val inRange: Int, val total: Int) : HealthCheck()
 

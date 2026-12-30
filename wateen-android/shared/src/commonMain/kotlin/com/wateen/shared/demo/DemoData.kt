@@ -125,7 +125,9 @@ object DemoData {
                     if (rr.size < 8) rr += beat
                     beatClock += beat / 1000
                 }
-                records += BandRecord(t, hr.roundedInt(), rr, steps, activity, temp + rng.normal() * 0.05, motion, maxOf(0.0, accel + rng.normal() * 0.002))
+                records += BandRecord(t, hr.roundedInt(), rr, steps, activity, temp + rng.normal() * 0.05, motion, maxOf(0.0, accel + rng.normal() * 0.002),
+                    // The band's blood oxygen bursts: 30 seconds every 20 minutes asleep.
+                    oxygen = t.t.toLong().let { s -> if (motion == MotionState.SLEEP && s % 1200 < 30) 94 + d % 3 + (s / 10 % 3).toInt() else null })
                 t = recEnd
             }
             save(records)

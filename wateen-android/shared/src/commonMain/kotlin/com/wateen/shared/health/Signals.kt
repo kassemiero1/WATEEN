@@ -66,6 +66,8 @@ data class Epoch(
     val motion: MotionState? = null,
     /** Highest per-second heart rate (null in older data: use bpm). */
     val peakBPM: Double? = null,
+    /** The band's blood oxygen readings in these seconds (see [BloodOxygen]), null when it took none. */
+    val oxygen: List<Int>? = null,
 ) {
     val topBPM: Double? get() = peakBPM ?: bpm
 
@@ -100,6 +102,7 @@ data class Epoch(
                     skinTemp = Stats.mean(g.mapNotNull { it.skinTemp }),
                     motion = g.mapNotNull { it.motion }.groupingBy { it }.eachCount().maxByOrNull { it.value }?.key,
                     peakBPM = hrs.maxOrNull(),
+                    oxygen = g.mapNotNull { r -> r.oxygen?.takeIf { it in BloodOxygen.VALID } }.ifEmpty { null },
                 )
             }
         }

@@ -88,9 +88,10 @@ private struct TodayContent: View {
     @State private var pull = HomePull()
     /// Breathing rate per night, read once per refresh (Health monitor).
     @State private var respHistory: [Date: Double] = [:]
-    /// WHOOP's own nightly breathing rate and blood oxygen from an imported export, by wake day.
+    /// WHOOP's own nightly breathing rate from an imported export, by wake day.
     @State private var whoopResp: [Date: Double] = [:]
-    @State private var whoopSpO2: [Date: Double] = [:]
+    /// Each morning's blood oxygen: the band's, else WHOOP's.
+    @State private var oxygen: [Date: Double] = [:]
     /// Health Monitor's vitals with their ranges, so the Home tile says what the page says.
     @State private var healthVitals: [Vital] = []
     @ObservedObject private var insights = BandInsights.shared
@@ -213,16 +214,17 @@ private struct TodayContent: View {
         .task { firstDay = await Task.detached(priority: .utility) { DayHistory.firstDay() }.value }
         .task {
             // Read off the main thread: the export can be large.
-            let found = await Task.detached(priority: .utility) { () -> ([Date: Double], [Date: Double]) in
-                var resp: [Date: Double] = [:], spo2: [Date: Double] = [:]
+            whoopResp = await Task.detached(priority: .utility) { () -> [Date: Double] in
+                var resp: [Date: Double] = [:]
                 for d in BandStore.shared.savedImport()?.days ?? [] {
                     let day = Fmt.calendar.startOfDay(for: d.wakeOnset ?? d.cycleStart.addingTimeInterval(86400))
                     if let r = d.respiratoryRate { resp[day] = r }
-                    if let o = d.spo2 { spo2[day] = o }
                 }
-                return (resp, spo2)
+                return resp
             }.value
-            whoopResp = found.0; whoopSpO2 = found.1
+        }
+        .task(id: insights.updated) {
+            oxygen = await Task.detached(priority: .utility) { BandStore.shared.oxygenMornings().mapValues(\.value) }.value
         }
         .sheet(isPresented: $showCalendar) { calendarSheet }
         .onChange(of: ach.streak) { _, s in
@@ -1019,7 +1021,7 @@ private struct TodayContent: View {
         // Once Health Monitor has ranges (7 nights), count as its page does.
         let judged = healthVitals.filter { $0.status != .calibrating && $0.status != .none }
         if !judged.isEmpty {
-            let o = whoopSpO2[Fmt.calendar.startOfDay(for: n.outOfBed)]
+            let o = oxygen[Fmt.calendar.startOfDay(for: n.outOfBed)]
             let total = judged.count + (o == nil ? 0 : 1)
             let off = judged.filter { $0.flagWord != nil }.count + ((o ?? 100) < 90 ? 1 : 0)
             return (total - off, total)
@@ -1044,8 +1046,7 @@ private struct TodayContent: View {
         }
         // Breathing rate: Wateen's own nights, with WHOOP's imported ones filling the gaps.
         if let r = insights.respiratoryRate { check(r, whoopResp.merging(respHistory) { _, own in own }, floor: 0.5) }
-        // Blood oxygen: the band doesn't share it with Wateen, so only WHOOP's imported value for this night.
-        if let o = whoopSpO2[night] { check(o, whoopSpO2, floor: 1) }
+        if let o = oxygen[night] { check(o, oxygen, floor: 1) }
         return total == 0 ? nil : (ok, total)
     }
 
@@ -1056,8 +1057,8 @@ private struct TodayContent: View {
     private var healthFlag: (word: String, name: String, severe: Bool)? {
         guard HomePin.current == nil, let n = insights.night else { return nil }
         var off = healthVitals.filter { $0.flagWord != nil }.map { (word: $0.flagWord!, name: $0.homeName, severe: $0.severe) }
-        // Blood oxygen: only WHOOP's imported value for this night, low under 90 % as on the page.
-        if let o = whoopSpO2[Fmt.calendar.startOfDay(for: n.outOfBed)], o < 90 { off.append((word: "Low", name: "Blood Oxygen", severe: false)) }
+        // Blood oxygen: low under 90 %, as on the page.
+        if let o = oxygen[Fmt.calendar.startOfDay(for: n.outOfBed)], o < 90 { off.append((word: "Low", name: "Blood Oxygen", severe: false)) }
         guard let worst = off.first(where: { $0.severe }) ?? off.first else { return nil }
         let name = off.count > 1 ? tr("%@ +%lld", tr(worst.name), off.count - 1).displayDigits : tr(worst.name)
         return (tr(worst.word), name, worst.severe)

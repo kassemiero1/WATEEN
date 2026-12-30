@@ -21,11 +21,13 @@ public struct Epoch: Hashable, Sendable, Codable {
     /// workouts (Dec 2026) the per-second peak matched Whoop exactly, while the
     /// highest 30-second mean read 7-22 bpm low.
     public var peakBPM: Double?
+    /// The band's blood oxygen readings in these seconds (see BloodOxygen), nil when it took none.
+    public var oxygen: [Int]?
 
     public init(start: Date, bpm: Double?, rr: [Double], movement: Double?, steps: Int, skinTemp: Double?, motion: MotionState?,
-                peakBPM: Double? = nil) {
+                peakBPM: Double? = nil, oxygen: [Int]? = nil) {
         self.start = start; self.bpm = bpm; self.rr = rr; self.movement = movement
-        self.steps = steps; self.skinTemp = skinTemp; self.motion = motion; self.peakBPM = peakBPM
+        self.steps = steps; self.skinTemp = skinTemp; self.motion = motion; self.peakBPM = peakBPM; self.oxygen = oxygen
     }
 
     /// The epoch's top heart rate: the per-second peak when known.
@@ -68,13 +70,14 @@ public struct Epoch: Hashable, Sendable, Codable {
             let motions = g.compactMap(\.motion)
             let mode = Dictionary(grouping: motions, by: { $0 }).max { $0.value.count < $1.value.count }?.key
             let steps = stepsIn[start] ?? 0
+            let oxygen = g.compactMap(\.oxygen).filter(BloodOxygen.valid.contains)
             return Epoch(start: start,
                          bpm: hrs.isEmpty ? nil : hrs.reduce(0, +) / Double(hrs.count),
                          rr: g.flatMap(\.rr),
                          movement: acc.isEmpty ? nil : acc.reduce(0, +) / Double(acc.count),
                          steps: steps,
                          skinTemp: temps.isEmpty ? nil : temps.reduce(0, +) / Double(temps.count),
-                         motion: mode, peakBPM: hrs.max())
+                         motion: mode, peakBPM: hrs.max(), oxygen: oxygen.isEmpty ? nil : oxygen)
         }
     }
 

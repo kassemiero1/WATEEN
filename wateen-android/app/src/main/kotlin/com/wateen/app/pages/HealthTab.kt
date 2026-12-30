@@ -59,7 +59,7 @@ fun HealthTab(t: Today?, band: BandState, now: Moment, stress: StressSource? = n
         if (choices.newDesign) NewHealthTop(t, vitals, left, now, stress) else {
             if (!choices.ageHidden) AgeHero(age)
             LabsCard { go("labs") }
-            MonitorCard(vitals, t, left) { go("vitals") }
+            Monitor(vitals, t, now, left) { go("vitals") }
             Box(Modifier.tap { go("stress") }) { StressCard(StressChart(t?.stress?.points.orEmpty(), now), left) }
         }
         Caps(tr("More from Wateen"), 13.0, Palette.text2, Modifier.padding(top = 10.dp))
@@ -117,35 +117,6 @@ private fun LabsCard(tap: () -> Unit) = Row(Modifier.fillMaxWidth().tap(onClick 
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) { Caps(tr("Get started"), 13.0, always(0x6FA8FF)); Glyph(Icon.ARROW, 15.dp, always(0x6FA8FF), 2.dp) }
     }
     Column(horizontalAlignment = Alignment.CenterHorizontally) { Glyph(Icon.FORWARD, 14.dp, Palette.text2, 1.9.dp); Glyph(Icon.TUBES, 50.dp, always(0x5DE0A0), modifier = Modifier.padding(top = 14.dp)) }
-}
-
-private val statusWords = mapOf(Vital.Status.IN_RANGE to "Within range", Vital.Status.NEAR to "Near your range", Vital.Status.ABOVE to "Above your range", Vital.Status.BELOW to "Below your range", Vital.Status.CALIBRATING to "Calibrating", Vital.Status.NONE to "No reading yet")
-
-/** Each reading with a status square: green unless last night sat on the worse side of your range. */
-@Composable
-private fun MonitorCard(vitals: List<Vital>, t: Today?, left: Int, tap: () -> Unit) = Column(Modifier.fillMaxWidth().tap(onClick = tap).card(20.dp).padding(22.dp), Arrangement.spacedBy(22.dp)) {
-    Row(Modifier.fillMaxWidth(), Arrangement.SpaceBetween, Alignment.CenterVertically) { Caps(tr("Health monitor"), 14.0); Glyph(Icon.FORWARD, 14.dp, Palette.text2, 1.9.dp) }
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        for ((i, k) in listOf(Vital.Kind.BREATHING, Vital.Kind.RESTING_HR, Vital.Kind.HRV, Vital.Kind.SKIN_TEMP).withIndex()) {
-            val v = vitals.first { it.kind == k }
-            if (i > 0) Box(Modifier.size(1.dp, 96.dp).background(Palette.separator.now))
-            val (icon, name) = when (k) { Vital.Kind.BREATHING -> Icon.LUNGS to "Resp"; Vital.Kind.RESTING_HR -> Icon.HEART_LINE to "RHR"; Vital.Kind.HRV -> Icon.PULSE to "HRV"; Vital.Kind.SKIN_TEMP -> Icon.THERMOMETER to "Temp" }
-            val label = tr(name); val state = tr(statusWords.getValue(v.status))
-            Column(Modifier.weight(1f).clearAndSetSemantics { contentDescription = label; stateDescription = state }, Arrangement.spacedBy(12.dp), Alignment.CenterHorizontally) {
-                Glyph(icon, 27.dp, Palette.text2, 1.3.dp)
-                Caps(label, 12.5, lines = 1, shrinkTo = 0.7)
-                Box(Modifier.size(26.dp).background(Tone(0xE2E5E8, 0x45494D).now, RoundedCornerShape(6.dp)), Alignment.Center) {
-                    val tone = when (v.status) { Vital.Status.IN_RANGE, Vital.Status.NEAR -> Palette.recoveryHigh; Vital.Status.ABOVE, Vital.Status.BELOW -> if (v.concern) Palette.caution else Palette.recoveryHigh; else -> Palette.text2 }
-                    Box(Modifier.size(9.dp).background(tone.now, CircleShape))
-                }
-            }
-        }
-    }
-    if (left > 0) Column(Modifier.fillMaxWidth().background(Color.Black.copy(alpha = 0.25f), RoundedCornerShape(16.dp)).padding(18.dp), Arrangement.spacedBy(14.dp)) {
-        W(if (left == 1) tr("Wear the band to sleep for 1 more night to unlock.") else tr("Wear the band to sleep for %lld more nights to unlock.", left), 16.0)
-        val had = t?.baseline?.nights ?: 0
-        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) { for (i in 0 until minOf(14, left + had)) Box(Modifier.weight(1f).height(5.dp).background(if (i < had) plum.now else Palette.raised.now, CircleShape)) }
-    }
 }
 
 @Composable

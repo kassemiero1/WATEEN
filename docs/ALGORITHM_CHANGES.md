@@ -543,7 +543,7 @@ The page follows WHOOP's too: scales, wording of the six-month and 30-day averag
 dark mode, and a Coach bar whose line is made on the phone. Coach's facts now hold the week's Wateen Age, unless it is hidden or not opened yet; they go only
 to the AI the person connected.
 
-## 30 Dec 2026: the band's oxygen byte against WHOOP (tested; not in the app, waiting for Mazen's approval)
+## 30 Dec 2026: blood oxygen from the band (approved by Mazen, both apps)
 
 The test set on 24 Dec: at least 5 nights against WHOOP's export, average miss of 1 point or less.
 
@@ -561,3 +561,13 @@ The test set on 24 Dec: at least 5 nights against WHOOP's export, average miss o
 - Three nights had no such seconds in the logs, so they would show no number.
 - One person and one band: EXPERIMENTALLY SUPPORTED for his band, UNKNOWN for others. NOOP saw it
   follow WHOOP on one band and not on another. Not a medical reading.
+
+In the apps:
+
+- `BloodOxygen` (Swift and Kotlin): the average of the night's 70 to 100 readings, at least 30 of them, else no number.
+  Saved with the night as `oxygen`, an optional field: older files read as before and nothing saved is changed.
+- Past band nights are filled once from their own records (iPhone: also `oxygen-past.bin`). Nights without enough
+  readings are listed in `oxygen-tried`, so they aren't read again.
+- A morning shows the band's number; WHOOP's from an export only where the band has none, and the page says which.
+- Under 90 % counts as low, as before. Recovery, sleep and strain don't use it.
+- The Health tab's card with five readings is now the same in both designs.

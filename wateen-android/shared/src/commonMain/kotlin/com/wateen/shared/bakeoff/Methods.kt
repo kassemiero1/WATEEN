@@ -122,6 +122,7 @@ internal object BK {
             rmssd = HRV.rmssd(e.indices.filter { stages[it] == SleepStage.LIGHT || stages[it] == SleepStage.DEEP }.flatMap { e[it].rr }),
             restingHR = SleepAnalyzer.restingHR(e, stages) ?: lowest, skinTemp = SleepAnalyzer.skinTemp(e),
             liveOnly = if (e.none { it.motion != null || it.movement != null }) true else null, coverage = minOf(1.0, covered),
+            oxygen = BloodOxygen.ofNight(e),
         )
     }
 }

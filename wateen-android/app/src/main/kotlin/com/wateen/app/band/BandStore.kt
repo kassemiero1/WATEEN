@@ -5,6 +5,7 @@ import com.wateen.shared.band.BandRecord
 import com.wateen.shared.band.BandVault
 import com.wateen.shared.band.Channel
 import com.wateen.shared.band.RecordCodec
+import com.wateen.shared.health.BloodOxygen
 import com.wateen.shared.health.DayStore
 import com.wateen.shared.health.DaySummary
 import com.wateen.shared.health.Epoch
@@ -94,6 +95,15 @@ class BandStore(private val folder: File, private val log: (String) -> Unit = {}
             .mapNotNull { n -> SleepAnalyzer.middleSkinTemp(n, Epoch.build(records(n.inBed, n.outOfBed))) }.associateBy { it.inBed }
         if (found.isEmpty()) return
         nights.change { all -> all.map { n -> found[n.inBed]?.takeIf { n.skinTempMean == null && n.skinTemp == it.skinTempMean }?.let { n.copy(skinTemp = it.skinTemp, skinTempMean = it.skinTempMean) } ?: n } }
+    }
+    private val oxygenTried = list("oxygen-tried", Double.serializer())
+    /** Band nights saved before Wateen worked out blood oxygen get it from their records, a few at a time, the newest first. Those without enough readings are kept in a list, so they aren't read again. */
+    fun fillOxygen(most: Int = 3) {
+        val left = nights().filter { !it.isImported && it.oxygen == null }.ifEmpty { return }
+        val tried = oxygenTried.read().toSet(); val now = left.filter { it.inBed.t !in tried }.takeLast(most).ifEmpty { return }
+        val found = now.mapNotNull { n -> BloodOxygen.filled(n, records(n.inBed, n.outOfBed).mapNotNull { r -> r.oxygen?.let { r.time.t.toLong() to it } }.toMap()) }.associateBy { it.inBed }
+        now.filter { it.inBed !in found }.map { it.inBed.t }.ifEmpty { null }?.let { new -> oxygenTried.change { (it + new).distinct() } }
+        if (found.isNotEmpty()) nights.change { all -> all.map { n -> found[n.inBed]?.takeIf { it.outOfBed == n.outOfBed && !n.isImported && n.oxygen == null }?.let { n.copy(oxygen = it.oxygen) } ?: n } }
     }
     private val zoneSpans = list("zone-spans", ZoneSpan.serializer())
     private val vo2 = list("vo2", TrendPoint.serializer())
