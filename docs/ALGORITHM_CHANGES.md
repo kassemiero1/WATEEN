@@ -542,3 +542,22 @@ the first page and the second is nearly the same, so this is no test. The indepe
 The page follows WHOOP's too: scales, wording of the six-month and 30-day averages, next update, week from Sunday to Saturday, black behind the orb in
 dark mode, and a Coach bar whose line is made on the phone. Coach's facts now hold the week's Wateen Age, unless it is hidden or not opened yet; they go only
 to the AI the person connected.
+
+## 30 Dec 2026: the band's oxygen byte against WHOOP (tested; not in the app, waiting for Mazen's approval)
+
+The test set on 24 Dec: at least 5 nights against WHOOP's export, average miss of 1 point or less.
+
+- The byte is a percentage when it is 70 to 100 (centred on 95); its other values look like status codes.
+- Method: the plain average of the 70 to 100 values during sleep. It was picked on the first 12 nights
+  out of seven simple averages, then checked on the last 12. Nothing was fitted.
+
+| Wateen's own sleep times | Mean miss | Bias | Within 1 point | Worst |
+|---|---|---|---|---|
+| All 24 nights | 0.60 | -0.23 | 21 | 3.4 |
+| First 12 (method picked here) | 0.75 | -0.16 | 9 | 3.4 |
+| Last 12 (held out) | 0.45 | -0.31 | 12 | 0.85 |
+
+- Always guessing his usual value would miss by 1.35 (all nights) and 1.18 (last 12).
+- Three nights had no such seconds in the logs, so they would show no number.
+- One person and one band: EXPERIMENTALLY SUPPORTED for his band, UNKNOWN for others. NOOP saw it
+  follow WHOOP on one band and not on another. Not a medical reading.
