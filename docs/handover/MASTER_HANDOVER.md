@@ -212,6 +212,8 @@ settings rows 362×56 pt + 10 pt gaps, body ≈15 pt, nav titles ≈13 pt tracke
 
 ## 7. State on 22 Dec 2026
 
+**Newest accuracy, before and after, with everything tried: `docs/research/parity/REPORT_31_DEC_2026.md`.** Older table:
+
 **Accuracy vs WHOOP, average distance per day, 2-20 Dec [data]:**
 
 | Metric | Now | Note |

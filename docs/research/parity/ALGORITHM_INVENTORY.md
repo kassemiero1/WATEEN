@@ -4,6 +4,9 @@
 Evidence: **C** confirmed, **S** strongly inferred, **E** experimentally supported, **H** hypothesis, **U** unknown. WHOOP publishes none of its formulas; nothing
 here is presented as one. "Open" is what is still uncertain. Details of tested corrections: `DISCREPANCY_REPORT.md`.
 
+**31 December: the newest baseline, before and after, is in `REPORT_31_DEC_2026.md`.** On the branch: resting rate from the calmest 90 % of the sleep, average heart
+rate x 29/30, recovery without the sleep score's consistency part. The tables below are the older state.
+
 ## 1. Every algorithm
 
 Inputs come from the band: heart rate and beat gaps each second, movement, step counter, skin temperature, and a sleep/still/up flag.

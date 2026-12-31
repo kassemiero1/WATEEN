@@ -97,6 +97,8 @@ These are the numbers when a day is worked out from its full records. The saved 
 
 ## Research log
 
+- **31 Dec 2026.** New export and backup. Full review, dependency map and roadmap in `REPORT_31_DEC_2026.md`. Three changes built, none published. Sleep need's large misses traced to a base WHOOP
+  moved and one false nap, not the formula.
 - **29 Dec 2026.** 28 and 29 December opened. C6 and C7 built. Recovery tried again: today's formula stays. Locked predictions on the two nights: start
   within 1 minute on both; asleep 18 over (the night with the hole) and 13.5 under; deep 7 over and 14 under; average heart rate of two activities 1.0 and 1.9 off (limit 1.0; today 2.4 and
   4.3); resting rate from the lowest 90 % 0.40 off against 0.30 today; sleep score one lower: no difference in total miss.
@@ -131,3 +133,10 @@ These are the numbers when a day is worked out from its full records. The saved 
 | 29 Dec | **C8** Wateen Age on the method in WHOOP's white paper | overlap correction and guideline targets -> plain sum, published neutral points, weights scaled to one page | his two pages +5.0 and +5.1 against +5.1 (the first set the weights, the second is nearly the same: no test) | four published people 0.68 -> 0.55 years | Pace of Aging; VO2 max unchanged except that WHOOP's typed number counts in full | **Accepted** for the branch |
 | 29 Dec | Recovery against a fixed usual, six sets of inputs | rolling usual of up to 30 nights -> fixed | 5.4 today against 6.4-7.4 left-one-out | earlier mornings only 6.1 against 6.5-8.8; the two new mornings mixed | - | **Rejected** |
 | 29 Dec | Recovery with WHOOP's own HRV, resting rate, breathing or sleep score, one at a time | - | 5.57 -> 5.07, 5.33, 5.19, 5.05; all four 5.12 | - | - | No single input explains the misses; the formula does |
+| 31 Dec | Resting rate = mean of the lowest 90 % asleep | middle value | 0.56 -> 0.35 on 24 nights | three kept nights 0.49 -> 0.36 | strain keeps the middle value, unmoved | **Accepted** for the branch |
+| 31 Dec | C2 average heart rate x 29/30 | harmonic mean | days 1.00 -> 0.34, activities 3.54 -> 0.98 | kept day 0.55 -> 0.19; three kept activities 4.36 -> 1.26 (limit 1.0 missed) | calories unmoved | **Accepted** for the branch |
+| 31 Dec | Recovery without the sleep score's consistency part | whole score | 4.87 -> 4.43 | left-one-out 5.17 -> 4.83, earlier only 5.81 -> 5.19, both within chance | sleep score unmoved | **Accepted** for the branch, supported, not proven |
+| 31 Dec | Recovery, about 200 meanings of "usual"; free-form models | up to 30 nights | 4.70 at best against 4.91 | chosen held out 6.4 | - | **Rejected**; 14 nights **locked** |
+| 31 Dec | Sleep score one lower, refitted, other curves | -33.8 | 1.78 against 1.56 left-one-out | worse on 30 Dec | - | **Rejected** |
+| 31 Dec | REM from 12 signals, one by one and together | line on minutes asleep | 7.3 against 7.7 at best, worse on nights | shuffled copies reach 7.5 | - | **Rejected** |
+| 31 Dec | Activities from 45 % of the range with load 16, joined within 4 min | 50 %, 8 min, TRIMP 10 | 13 of 21 with 5 extra, was 10 with 5 | later days 5 of 7, was 2 | changes a lot with small steps; splits sessions | **Rejected**, **locked** as a guess |

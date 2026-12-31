@@ -571,3 +571,17 @@ In the apps:
 - A morning shows the band's number; WHOOP's from an export only where the band has none, and the page says which.
 - Under 90 % counts as low, as before. Recovery, sleep and strain don't use it.
 - The Health tab's card with five readings is now the same in both designs.
+
+## 31 Dec 2026: resting rate, average heart rate, recovery (on the working branch, not published)
+
+Reasons, tests and everything rejected: `docs/research/parity/REPORT_31_DEC_2026.md`. Method stamp 11.1 to 12.0, both apps.
+
+- **Resting rate** = average of the calmest nine tenths of the sleep (`SleepAnalyzer.calmHR`), was the middle value. 0.56 to 0.35 bpm on 24 nights.
+  Strain, zones, calories and activities were fitted on the middle value and stay on it: it is saved beside the new one as `middleHR`, an optional field, so older
+  files read as before. Saved band nights move once from their own records (`calmResting`); nights without records and WHOOP's nights stay.
+- **Average heart rate** = plain average x 29/30, was the harmonic mean. Activities 3.54 to 0.98 bpm, days 1.00 to 0.34. The limit between "run" and "sprint" moved from 30 to 34 to match.
+- **Recovery** uses the sleep score less its consistency part: score - 0.19 x (consistency - 60). The sleep score itself is unchanged. 4.87 to 4.43 points on 23 mornings;
+  supported, not proven. An import without consistency uses the score as it is.
+- Saved days are worked out again once after the update; the list as it was is kept aside first.
+
+To go back: `restingHR = middleHR` where it is set, and the three functions above to their old lines.

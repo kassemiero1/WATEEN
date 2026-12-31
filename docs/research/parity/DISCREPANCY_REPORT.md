@@ -1,6 +1,6 @@
 # Discrepancy report: Wateen against WHOOP
 
-Updated 29 December 2026. Baseline: **Build 456**. Update this file after every validated algorithm change.
+Updated 31 December 2026 (newest numbers: `REPORT_31_DEC_2026.md`). Baseline: **Build 456**. Update this file after every validated algorithm change.
 One wearer, December 2026, about 3.5 weeks. Averages only; the raw data stays out of the repo.
 Scripts: `Tools/analysis/parity/`. Overall plan and log: `MASTER_PROGRESS.md`.
 
@@ -183,6 +183,7 @@ WHOOP itself agreed with a sleep lab on about 64 % of half-minutes, so part of w
 | 29 Dec 2026 | Branch | C6: sleep runs through hours without records when the band says asleep on both sides and counted no steps | One night of 25: asleep 316 to 523 min (WHOOP 505); recovery on 22 mornings 4.8 points |
 | 29 Dec 2026 | Branch | C7: Wateen Age counts zone minutes during activities only | About 600 to 81-95 a week (WHOOP 98); Wateen Age 20.4 to 21.9 (WHOOP 23.8) |
 | 29 Dec 2026 | Branch | C8: Wateen Age on the method in WHOOP's white paper; weekly on Sunday; birth month and day | Years older +5.1 (WHOOP +5.1), with WHOOP's VO2 max typed in; four published people 0.68 to 0.55 years |
+| 31 Dec 2026 | Branch | Resting rate from the calmest 90 %; average heart rate x 29/30 (C2); recovery without the consistency part. See `REPORT_31_DEC_2026.md` | 0.56 to 0.35 bpm; activities 3.54 to 0.98 bpm; 4.87 to 4.43 points |
 
 ## WHOOP Age habit by habit (one Healthspan page, week of 27 Dec 2026)
 
