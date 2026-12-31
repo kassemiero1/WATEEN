@@ -56,7 +56,7 @@ data class RecoveryScore(
     val hrvZ: Double,
     val rhrZ: Double,
     val breathingZ: Double?,
-    /** (performance - 70) / 15. */
+    /** (performance less its sleep consistency part - 70) / 15. */
     val sleepScore: Double,
     val sleepPerformance: Double,
     val tempDelta: Double?,
@@ -123,9 +123,10 @@ data class RecoveryScore(
             val hrvZ = h.z(ln(rmssd))
             val rhrZ = r.z(rhr)
             val breathingZ = night.respiratoryRate?.let { baseline.respiratoryRate?.z(it) }
-            val performance = SleepScore(night, previous.filter { it.outOfBed <= night.inBed }, sleepNeedHours, naps, cal).score?.toDouble()
+            val sleepScore = SleepScore(night, previous.filter { it.outOfBed <= night.inBed }, sleepNeedHours, naps, cal)
+            val performance = sleepScore.score?.toDouble()
                 ?: minOf(100.0, night.asleepMinutes / 60 / sleepNeedHours * 100)
-            val sleep = (performance - 70) / 15
+            val sleep = ((if (sleepScore.score == null) performance else WhoopTuning.forRecovery(performance, sleepScore.regularity)) - 70) / 15
             val w = WhoopTuning.current.let { Weights(it.wHRV, it.wRHR, it.wSleep, it.wBreathing) }
             val z = w.hrv * hrvZ - w.rhr * rhrZ + w.sleep * sleep - w.breathing * (breathingZ ?: 0.0)
             val middle = WhoopTuning.current.middle

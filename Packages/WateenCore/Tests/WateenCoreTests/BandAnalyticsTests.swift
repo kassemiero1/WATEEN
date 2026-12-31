@@ -190,13 +190,13 @@ final class AnalyticsTests: XCTestCase {
         XCTAssertEqual(SleepAnalyzer.lastWakeUp(sleep + Array(awake.prefix(36)) + dozing), 600)
     }
 
-    func testRestingHRIsTheSleepMedian() {
+    func testRestingHRIsTheCalmPartOfTheSleep() {
         let epochs = (0..<40).map { i in
             Epoch(start: start.addingTimeInterval(Double(i) * 30), bpm: Double(50 + i), rr: [], movement: nil, steps: 0, skinTemp: nil, motion: nil)
         }
         let stages: [SleepStage] = (0..<40).map { $0 < 4 ? .awake : .light }
-        // Asleep beats 54...89: the median is 71.5, awake beats left out.
-        XCTAssertEqual(SleepAnalyzer.restingHR(night: epochs, stages: stages) ?? 0, 71.5, accuracy: 0.001)
+        // Asleep beats 54...89, awake beats left out: the calmest 32 of the 36 are 54...85, 69.5 on average.
+        XCTAssertEqual(SleepAnalyzer.restingHR(night: epochs, stages: stages) ?? 0, 69.5, accuracy: 0.001)
         XCTAssertNil(SleepAnalyzer.restingHR(night: Array(epochs.prefix(10)), stages: Array(stages.prefix(10))))
     }
 
@@ -208,10 +208,10 @@ final class AnalyticsTests: XCTestCase {
         // Max HR is the highest single reading, like Whoop's (not the 30 s mean).
         XCTAssertEqual(e[0].peakBPM, 90)
         XCTAssertEqual(e[0].topBPM, 90)
-        // Average HR is beats / time: 60 and 120 bpm for equal times is 80, not 90.
+        // Average HR on WHOOP's scale: 60 and 120 bpm for equal times is 90, less a thirtieth.
         let two = [Epoch(start: start, bpm: 60, rr: [], movement: nil, steps: 0, skinTemp: nil, motion: nil),
                    Epoch(start: start.addingTimeInterval(30), bpm: 120, rr: [], movement: nil, steps: 0, skinTemp: nil, motion: nil)]
-        XCTAssertEqual(Epoch.averageHR(two) ?? 0, 80, accuracy: 0.001)
+        XCTAssertEqual(Epoch.averageHR(two) ?? 0, 87, accuracy: 0.001)
         XCTAssertEqual(e[0].rr.count, 30)
         XCTAssertEqual(e[0].steps + e[1].steps, 5)
     }
@@ -224,15 +224,52 @@ final class AnalyticsTests: XCTestCase {
         XCTAssertEqual(night.inBed.timeIntervalSince(start), 7200, accuracy: 120)
         XCTAssertGreaterThan(night.minutes[.deep] ?? 0, 100)
         XCTAssertGreaterThan(night.minutes[.rem] ?? 0, 30)
-        // Resting HR is the median heart rate while asleep (fitted to Whoop,
-        // 12 Dec 2026); in this synthetic night most sleep sits at 56 bpm.
-        XCTAssertEqual(night.restingHR ?? 0, 56, accuracy: 1)
+        // Most of this synthetic night's sleep sits at 56 bpm, the middle value strain uses. Resting HR
+        // is the calmest nine tenths: 300 readings at 50, 420 at 56, 120 at 58 and 24 at 64 are 54.4.
+        XCTAssertEqual(night.middleHR ?? 0, 56, accuracy: 1)
+        XCTAssertEqual(night.effortRestHR, night.middleHR)
+        XCTAssertEqual(night.restingHR ?? 0, 54.4, accuracy: 0.5)
         // The 50 bpm stretches are deep sleep, not light (Dec 2026 staging fix).
         let deepShare = (night.minutes[.deep] ?? 0) / night.asleepMinutes
         XCTAssertGreaterThan(deepShare, 0.25)
         XCTAssertLessThan(deepShare, 0.5)
         XCTAssertNotNil(night.rmssd)
         XCTAssertGreaterThan(night.efficiency, 0.9)
+    }
+
+    /// A night saved with the middle heart rate moves to the calm part's once, and strain keeps the middle one.
+    func testASavedNightMovesToTheCalmRestingRateOnce() throws {
+        let night = try XCTUnwrap(SleepAnalyzer.analyze(syntheticDay(start: start)))
+        // Half the readings at 50, half at 56: the calmest nine tenths average 52.7.
+        let count = Int(night.outOfBed.timeIntervalSince(night.inBed) / Epoch.length)
+        let epochs = (0..<count).map { i in
+            Epoch(start: night.inBed.addingTimeInterval(Double(i) * Epoch.length), bpm: i % 2 == 0 ? 50 : 56, rr: [], movement: 0, steps: 0, skinTemp: 34, motion: .sleep)
+        }
+        XCTAssertEqual(night.effortRestHR, night.middleHR)
+        var old = night.with(rmssd: night.rmssd, restingHR: 55); old.middleHR = nil
+        XCTAssertEqual(old.effortRestHR, 55)
+        let moved = try XCTUnwrap(SleepAnalyzer.calmResting(of: old, epochs: epochs))
+        XCTAssertEqual(moved.restingHR ?? 0, 52.7, accuracy: 0.3)
+        XCTAssertEqual(moved.middleHR, 55); XCTAssertEqual(moved.effortRestHR, 55)
+        var same = moved.with(rmssd: old.rmssd, restingHR: 55); same.middleHR = nil
+        XCTAssertEqual(same, old)
+        XCTAssertNil(SleepAnalyzer.calmResting(of: moved, epochs: epochs))
+        XCTAssertNil(SleepAnalyzer.calmResting(of: old, epochs: Array(epochs.prefix(count / 3))))
+        var whoop = old; whoop.source = "whoop"
+        XCTAssertNil(SleepAnalyzer.calmResting(of: whoop, epochs: epochs))
+        // Files from before have no middle rate in them.
+        let file = try JSONEncoder().encode(old)
+        XCTAssertFalse(String(decoding: file, as: UTF8.self).contains("middleHR"))
+        XCTAssertEqual(try JSONDecoder().decode(SleepNight.self, from: file), old)
+    }
+
+    /// Recovery leaves out what sleep consistency gave the sleep score.
+    func testRecoveryLeavesOutSleepConsistency() {
+        XCTAssertEqual(WhoopTuning.forRecovery(80, consistency: 60), 80, accuracy: 0.001)
+        XCTAssertEqual(WhoopTuning.forRecovery(80, consistency: 80), 76.2, accuracy: 0.001)
+        let t = WhoopTuning.standard
+        XCTAssertEqual(WhoopTuning.forRecovery(t.sleepScore(hours: 90, regularity: 85, efficiency: 90), consistency: 85),
+                       WhoopTuning.forRecovery(t.sleepScore(hours: 90, regularity: nil, efficiency: 90), consistency: nil), accuracy: 0.001)
     }
 
     /// Skin temperature is the night's middle value; a night saved with the average moves to it once.

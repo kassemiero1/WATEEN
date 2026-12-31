@@ -23,7 +23,7 @@ final class AndroidParityTests: XCTestCase {
     private func putNight(_ k: String, _ n: SleepNight) {
         put("\(k).inBed", n.inBed); put("\(k).outOfBed", n.outOfBed); put("\(k).asleep", n.asleepMinutes)
         put("\(k).efficiency", n.efficiency); put("\(k).latency", n.latencyMinutes); put("\(k).wakeups", n.wakeups)
-        put("\(k).rmssd", n.rmssd); put("\(k).rhr", n.restingHR); put("\(k).temp", n.skinTemp); put("\(k).tempMean", n.skinTempMean); put("\(k).breathing", n.respiratoryRate); put("\(k).oxygen", n.oxygen)
+        put("\(k).rmssd", n.rmssd); put("\(k).rhr", n.restingHR); put("\(k).temp", n.skinTemp); put("\(k).tempMean", n.skinTempMean); put("\(k).middle", n.middleHR); put("\(k).breathing", n.respiratoryRate); put("\(k).oxygen", n.oxygen)
         put("\(k).coverage", n.coverage); put("\(k).hrvCoverage", n.hrvCoverage); put("\(k).liveOnly", n.liveOnly == true); put("\(k).lowQuality", n.lowQuality)
         for (i, s) in n.stages.enumerated() { put("\(k).stage.\(i)", s.rawValue) }
         for s in SleepStage.allCases { put("\(k).minutes.\(s.rawValue)", n.minutes[s]) }
@@ -404,7 +404,8 @@ final class AndroidParityTests: XCTestCase {
             put("day\(d).hasNight", n != nil)
             if let n {
                 putNight("day\(d).night", n); nights.append(n)
-                put("day\(d).again.rhr", SleepAnalyzer.restingHR(of: n, epochs: day))
+                var old = n; old.middleHR = nil
+                put("day\(d).again.rhr", SleepAnalyzer.calmResting(of: old, epochs: day)?.restingHR)
                 put("day\(d).again.breathing", SleepAnalyzer.respiratoryRate(of: n, epochs: day))
             }
             let rest = day.filter { e in

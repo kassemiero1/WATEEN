@@ -116,7 +116,8 @@ class Insights(private val store: BandStore, private val listening: () -> Boolea
         val cal = Cal(); val saved = store.tuned
         WhoopTuning.current = saved.tuning
         store.whoopAt?.let { at -> WhoopTuner.fit(saved, at, store, person(now), now, cal) }?.let { t -> store.tuned = t; WhoopTuner.need(t.tuning)?.let(need) }
-        WhoopTuner.again(store.tuned, store, naps, person(now), now, cal)?.let { store.tuned = it }
+        // The days as they were are kept once, aside.
+        if (store.keepDaysBefore()) WhoopTuner.again(store.tuned, store, naps, person(now), now, cal)?.let { store.tuned = it }
     }
 
     /** Pull to refresh: done when it returns. */

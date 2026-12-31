@@ -156,7 +156,7 @@ public struct RecoveryScore: Sendable, Equatable {
     public let rhrZ: Double
     /// Breathing rate vs baseline in SDs (nil without a breathing baseline).
     public let breathingZ: Double?
-    /// Sleep performance on the recovery scale: (performance - 70) / 15.
+    /// Sleep performance on the recovery scale: (performance less its sleep consistency part - 70) / 15.
     public let sleepScore: Double
     /// The sleep performance (0-100) that went in.
     public let sleepPerformance: Double
@@ -184,7 +184,7 @@ public struct RecoveryScore: Sendable, Equatable {
         breathingZ = night.respiratoryRate.flatMap { v in baseline.respiratoryRate.map { (v - $0.mean) / $0.sd } }
         let perf = SleepScore(night: night, previous: previous.filter { $0.outOfBed <= night.inBed }, needHours: sleepNeedHours, naps: naps)
         sleepPerformance = perf.score.map(Double.init) ?? min(100, night.asleepMinutes / 60 / sleepNeedHours * 100)
-        sleepScore = (sleepPerformance - 70) / 15
+        sleepScore = ((perf.score == nil ? sleepPerformance : WhoopTuning.forRecovery(sleepPerformance, consistency: perf.regularity)) - 70) / 15
         let t = WhoopTuning.current
         weights = (t.wHRV, t.wRHR, t.wSleep, t.wBreathing)
         let z = weights.hrv * hrvZ - weights.rhr * rhrZ + weights.sleep * sleepScore - weights.breathing * (breathingZ ?? 0)

@@ -43,7 +43,7 @@ public struct SleepNight: Sendable, Equatable, Codable {
     public let wakeups: Int              // wake bouts >= 2 min after sleep onset
     public let minutes: [SleepStage: Double]
     public let rmssd: Double?            // over deep + light epochs (log-mean of 5-min stretches)
-    public let restingHR: Double?        // median HR while asleep (see analyze)
+    public let restingHR: Double?        // the calm part of the sleep (see SleepAnalyzer.calmHR)
     /// The middle value of the night (see SleepAnalyzer.skinTemp).
     public var skinTemp: Double?
     /// The night's average, which `skinTemp` was before 24 Dec 2026: kept for the record, and the
@@ -65,11 +65,15 @@ public struct SleepNight: Sendable, Equatable, Codable {
     public var effortHR: Double?
     /// Blood oxygen while asleep, percent (see BloodOxygen). nil without readings and in older files.
     public var oxygen: Double?
+    /// The middle heart rate asleep, which `restingHR` was before 31 Dec 2026. Strain, zones, calories
+    /// and activities were fitted against it and stay on it. Also the mark that `restingHR` is the
+    /// calm part's. nil in older files and for imported nights.
+    public var middleHR: Double?
 
     /// The resting HR that effort maths (strain, zones, calories, activities) is built on:
-    /// the median while asleep, the same as restingHR. Strain's curve and the heart-rate
-    /// zones were fitted against it (12 Dec 2026).
-    public var effortRestHR: Double? { restingHR }
+    /// the median while asleep. Strain's curve and the heart-rate zones were fitted against it
+    /// (12 Dec 2026).
+    public var effortRestHR: Double? { middleHR ?? restingHR }
 
     public var fellAsleep: Date { inBed.addingTimeInterval(latencyMinutes * 60) }
     public var isImported: Bool { source != nil }
@@ -78,13 +82,14 @@ public struct SleepNight: Sendable, Equatable, Codable {
                 latencyMinutes: Double, wakeups: Int, minutes: [SleepStage: Double], rmssd: Double?,
                 restingHR: Double?, skinTemp: Double?, source: String? = nil, liveOnly: Bool? = nil,
                 coverage: Double? = nil, hrvCoverage: Double? = nil, respiratoryRate: Double? = nil,
-                effortHR: Double? = nil, skinTempMean: Double? = nil, oxygen: Double? = nil) {
+                effortHR: Double? = nil, skinTempMean: Double? = nil, oxygen: Double? = nil,
+                middleHR: Double? = nil) {
         self.inBed = inBed; self.outOfBed = outOfBed; self.stages = stages; self.asleepMinutes = asleepMinutes
         self.efficiency = efficiency; self.latencyMinutes = latencyMinutes; self.wakeups = wakeups
         self.minutes = minutes; self.rmssd = rmssd; self.restingHR = restingHR; self.skinTemp = skinTemp
         self.source = source; self.liveOnly = liveOnly
         self.coverage = coverage; self.hrvCoverage = hrvCoverage; self.respiratoryRate = respiratoryRate
-        self.effortHR = effortHR; self.skinTempMean = skinTempMean; self.oxygen = oxygen
+        self.effortHR = effortHR; self.skinTempMean = skinTempMean; self.oxygen = oxygen; self.middleHR = middleHR
     }
 }
 
@@ -303,15 +308,14 @@ public enum SleepAnalyzer {
             }
         }
         let calm = windows.sorted().prefix(max(1, windows.count / 3))
-        // Median heart rate while asleep matched Whoop best on Mazen's 9 nights
-        // with band history (12 Dec 2026): 0.3 bpm high on average, never more
-        // than 1.5 off. The deep-sleep mean read 2.4 low, the lowest 5 minutes
-        // 4-5 low. Deep-sleep mean stays as the fallback for short nights.
+        // The calm part of the sleep (see calmHR). The deep-sleep mean read 2.4 low, the
+        // lowest 5 minutes 4-5 low. Deep-sleep mean stays as the fallback for short nights.
         let asleepBPM = asleepHR.compactMap { $0 }
         let lowest: Double? = asleepBPM.count >= 120
-            ? Stats.percentile(asleepBPM, 50)
+            ? calmHR(asleepBPM)
             : deepHR.count >= 20 ? Stats.mean(deepHR + lastDeepHR)
             : (windows.isEmpty ? nil : Stats.mean(Array(calm)))
+        let middle = asleepBPM.count >= 120 ? Stats.percentile(asleepBPM, 50) : lowest
         let temps = night.compactMap(\.skinTemp)
 
         // Data quality: time with on-wrist heart rate, and sleep with R-R data.
@@ -331,7 +335,7 @@ public enum SleepAnalyzer {
                                rmssd: nightRMSSD, restingHR: lowest, skinTemp: skinTemp(night), liveOnly: liveOnly ? true : nil,
                                coverage: min(1, covered), hrvCoverage: rrShare,
                                respiratoryRate: respiratoryRate(night, stages: stages), skinTempMean: Stats.mean(temps),
-                               oxygen: BloodOxygen.average(night))
+                               oxygen: BloodOxygen.average(night), middleHR: middle)
         return edges && !liveOnly ? stillSleep(found, e) ?? found : found
     }
 
@@ -444,7 +448,7 @@ public enum SleepAnalyzer {
                           latencyMinutes: 0, wakeups: awake.indices.filter { awake[$0] && ($0 == 0 || !awake[$0 - 1]) }.count, minutes: mins,
                           rmssd: n.rmssd, restingHR: n.restingHR, skinTemp: n.skinTemp, liveOnly: n.liveOnly, coverage: n.coverage,
                           hrvCoverage: n.hrvCoverage, respiratoryRate: n.respiratoryRate, skinTempMean: n.skinTempMean,
-                          oxygen: BloodOxygen.average(night))
+                          oxygen: BloodOxygen.average(night), middleHR: n.middleHR)
     }
 
     /// WHOOP's deep sleep from the minutes asleep with a steady heart rate. On those 33 sleeps the two move together
@@ -615,21 +619,36 @@ public enum SleepAnalyzer {
         return respiratoryRate(pairs.map(\.0), stages: pairs.map(\.1))
     }
 
-    /// A saved night's resting HR worked out again from its records, epochs matched to
+    /// A saved night's middle heart rate worked out again from its records, epochs matched to
     /// its stages by time (for recalculating nights saved before the median).
-    public static func restingHR(of n: SleepNight, epochs: [Epoch]) -> Double? {
+    public static func middleHR(of n: SleepNight, epochs: [Epoch]) -> Double? {
         let pairs = BK.sleepEpochs(n, epochs)
-        return restingHR(night: pairs.map(\.0), stages: pairs.map(\.1))
+        return Stats.percentile(asleepHR(pairs.map(\.0), pairs.map(\.1)), 50)
     }
 
-    /// WHOOP's resting HR: the median heart rate over every asleep epoch. On Mazen's 10
-    /// nights with Whoop (Dec 2026) it sat 0.3 bpm above Whoop's number on average (mean
-    /// miss 0.5, Whoop rounds to whole beats); the deep-sleep mean sat 2.5-3 below.
-    /// nil with under 20 asleep readings.
-    public static func restingHR(night: [Epoch], stages: [SleepStage]) -> Double? {
+    /// The resting HR of a night: the calm part of it (see calmHR). nil with under 20 asleep readings.
+    public static func restingHR(night: [Epoch], stages: [SleepStage]) -> Double? { calmHR(asleepHR(night, stages)) }
+
+    /// Heart rates asleep; empty with under 20.
+    private static func asleepHR(_ night: [Epoch], _ stages: [SleepStage]) -> [Double] {
         let hr = zip(night, stages).compactMap { $0.1 == .awake ? nil : $0.0.bpm }.filter { (30...220).contains($0) }
-        guard hr.count >= 20 else { return nil }
-        let s = hr.sorted(), m = s.count / 2
-        return s.count % 2 == 1 ? s[m] : (s[m - 1] + s[m]) / 2
+        return hr.count >= 20 ? hr : []
+    }
+
+    /// WHOOP's resting HR: the average of the calmest nine tenths of the sleep, which leaves out
+    /// short rises. On Mazen's 24 nights with WHOOP (Dec 2026) it was 0.36 bpm off on average
+    /// where the middle value, used before, was 0.56; on three nights kept aside until the rule
+    /// was fixed, 0.36 against 0.49 (docs/ALGORITHM_CHANGES.md).
+    static func calmHR(_ asleep: [Double]) -> Double? { Stats.mean(Array(asleep.sorted().prefix(asleep.count * 9 / 10))) }
+
+    /// A night saved with the middle heart rate, moved to the calm part's from its own records, the
+    /// old number kept as `middleHR`. nil when it is already done, isn't the band's, was too short
+    /// for either, or less than half of its records are there.
+    public static func calmResting(of n: SleepNight, epochs: [Epoch]) -> SleepNight? {
+        guard !n.isImported, n.middleHR == nil, let old = n.restingHR else { return nil }
+        let pairs = BK.sleepEpochs(n, epochs), hr = asleepHR(pairs.map(\.0), pairs.map(\.1))
+        guard hr.count >= 120, hr.count >= n.stages.filter({ $0 != .awake }).count / 2, let new = calmHR(hr) else { return nil }
+        var m = n.with(rmssd: n.rmssd, restingHR: new); m.middleHR = old
+        return m
     }
 }

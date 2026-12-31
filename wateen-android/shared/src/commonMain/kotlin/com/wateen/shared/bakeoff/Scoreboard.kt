@@ -121,8 +121,8 @@ data class MetricBoard(
 object Bakeoff {
     private val need = MethodInfo("need.wateen.1", "Wateen", "1", "Base need + 0.05 h per strain point over 10 + a third of the last 3 nights' shortfall (max 1.5 h).")
     private val debt = MethodInfo("debt.wateen.1", "Wateen", "1", "The part of need that comes from the last 3 nights' shortfall (a third of it, max 1.5 h).")
-    private val dayHR = MethodInfo("dayhr.wateen.1", "Wateen", "2", "Over every worn epoch of the wake day: beats / time for the average, highest single reading for max.")
-    private val workoutHR = MethodInfo("wohr.wateen.1", "Wateen", "2", "Over Whoop's workout window: beats / time for the average, highest single reading for max.")
+    private val dayHR = MethodInfo("dayhr.wateen.1", "Wateen", "3", "Over every worn epoch of the wake day: the plain average less a thirtieth, highest single reading for max.")
+    private val workoutHR = MethodInfo("wohr.wateen.1", "Wateen", "3", "Over Whoop's workout window: the plain average less a thirtieth, highest single reading for max.")
     private val zones = MethodInfo("zones.wateen.1", "Wateen", "1", "Minutes at 50-60 ... 90-100 % of HR max, compared zone by zone; the number is the total minutes apart, so lower is better.")
     private val detect = MethodInfo("detect.wateen.1", "Wateen", "1", "10+ min at 50 %+ of heart-rate reserve; a Whoop workout counts as found when they overlap by half.")
 

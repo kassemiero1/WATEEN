@@ -33,15 +33,18 @@ public struct Epoch: Hashable, Sendable, Codable {
     /// The epoch's top heart rate: the per-second peak when known.
     public var topBPM: Double? { peakBPM ?? bpm }
 
-    /// Average heart rate over epochs as beats per minute of time (harmonic
-    /// mean, total beats / total time). Whoop's day average matched this within
-    /// 0.6 bpm on Mazen's 5 full days (Dec 2026); the plain mean of readings
-    /// read 3 bpm high, because high readings last fewer milliseconds per beat.
+    /// Average heart rate on WHOOP's scale: the plain average of the readings, less one part in
+    /// thirty. The factor comes from 17 of Mazen's full days (Dec 2026) and was then tried, as it
+    /// was, on a day kept aside (0.2 bpm off) and on activities, which it had never seen: 0.9 bpm
+    /// off where the harmonic mean, used before, was 3.5. WHOOP's reason for it is unknown
+    /// (docs/ALGORITHM_CHANGES.md, 31 Dec 2026).
     public static func averageHR(_ epochs: [Epoch]) -> Double? {
         let b = epochs.compactMap(\.bpm).filter { $0 > 0 }
         guard !b.isEmpty else { return nil }
-        return Double(b.count) / b.map { 1 / $0 }.reduce(0, +)
+        return b.reduce(0, +) / Double(b.count) * whoopShare
     }
+
+    static let whoopShare = 29.0 / 30
 
     public static let length: TimeInterval = 30
 

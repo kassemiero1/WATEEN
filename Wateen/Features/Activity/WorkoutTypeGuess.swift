@@ -37,7 +37,7 @@ enum WorkoutTypeGuess {
         let spm = w.stepsPerMinute ?? 0
         switch spm {
         case 140...:
-            return (w.minutes < 15 && w.maxHR - w.avgHR > 30) ? "sprint" : "run"
+            return (w.minutes < 15 && w.maxHR - w.avgHR > 34) ? "sprint" : "run"
         case 80..<140:
             return w.minutes >= 75 ? "hike" : "walk"
         default:

@@ -193,6 +193,18 @@ class StrainAndNeedTest {
         }
     }
 
+    /** Recovery leaves out what sleep consistency gave the sleep score. */
+    @Test fun recoveryLeavesOutSleepConsistency() {
+        assertEquals(80.0, WhoopTuning.forRecovery(80.0, 60.0), 0.001); assertEquals(76.2, WhoopTuning.forRecovery(80.0, 80.0), 0.001)
+        val t = WhoopTuning.STANDARD
+        assertEquals(WhoopTuning.forRecovery(t.sleepScore(90.0, 85.0, 90.0), 85.0), WhoopTuning.forRecovery(t.sleepScore(90.0, null, 90.0), null), 0.001)
+        // An export with a consistency on every morning gives the weights as one without, once its part is out of the score.
+        val days = mornings(WhoopTuning(recoveryMiddle = 0.8))
+        val a = WhoopTuningFit.fit(days, emptyList(), emptyList())
+        val b = WhoopTuningFit.fit(days.mapIndexed { i, d -> val r = 40.0 + 3 * i; d.copy(sleepConsistency = r, sleepPerformance = d.sleepPerformance!! + 0.19 * (r - 60)) }, emptyList(), emptyList())
+        assertEquals(a.recoveryMiddle!!, b.recoveryMiddle!!, 1e-9); assertEquals(a.wSleep, b.wSleep, 1e-9)
+    }
+
     @Test fun recoveryMovesTowardTheExport() {
         val level = WhoopTuningFit.fit(mornings(WhoopTuning(recoveryMiddle = 0.8)), emptyList(), emptyList())
         assertEquals(0.74, level.recoveryMiddle!!, 0.04); assertEquals(0.3, level.wHRV, 0.03)

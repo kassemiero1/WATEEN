@@ -210,8 +210,8 @@ public enum Bakeoff {
                                     note: "Base need + 0.05 h per strain point over 10 + a third of the last 3 nights' shortfall (max 1.5 h).")
     static let ownDebt = MethodInfo(id: "debt.wateen.1", name: "Wateen", version: "1",
                                     note: "The part of need that comes from the last 3 nights' shortfall (a third of it, max 1.5 h).")
-    static let ownDayHR = MethodInfo(id: "dayhr.wateen.1", name: "Wateen", version: "2", note: "Over every worn epoch of the wake day: beats / time for the average, highest single reading for max.")
-    static let ownWorkoutHR = MethodInfo(id: "wohr.wateen.1", name: "Wateen", version: "2", note: "Over Whoop's workout window: beats / time for the average, highest single reading for max.")
+    static let ownDayHR = MethodInfo(id: "dayhr.wateen.1", name: "Wateen", version: "3", note: "Over every worn epoch of the wake day: the plain average less a thirtieth, highest single reading for max.")
+    static let ownWorkoutHR = MethodInfo(id: "wohr.wateen.1", name: "Wateen", version: "3", note: "Over Whoop's workout window: the plain average less a thirtieth, highest single reading for max.")
     static let ownZones = MethodInfo(id: "zones.wateen.1", name: "Wateen", version: "1",
                                      note: "Minutes at 50-60 ... 90-100 % of HR max, compared zone by zone; the number is the total minutes apart, so lower is better.")
     static let ownDetect = MethodInfo(id: "detect.wateen.1", name: "Wateen", version: "1",

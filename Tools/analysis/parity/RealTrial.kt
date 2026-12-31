@@ -32,6 +32,7 @@ class RealTrial {
         }
         // SLEEP=again: every band night measured again from its records with this version's rules.
         if (System.getenv("SLEEP") == "again") store.n = store.n.map { n -> if (n.isImported) n else
+            SleepAnalyzer.throughHole(n, Epoch.build(store.records(n.inBed - 7 * 3600.0, n.outOfBed + 7 * 3600.0))) ?:
             SleepAnalyzer.analyze(Epoch.build(store.records(n.inBed - 5 * 3600.0, n.outOfBed + 5400.0)))?.takeIf { it.inBed < n.outOfBed && n.inBed < it.outOfBed } ?:
             SleepAnalyzer.analyze(Epoch.build(store.records(n.inBed - 3600.0, n.outOfBed + 3600.0)), minHours = 1.0)?.takeIf { it.inBed < n.outOfBed && n.inBed < it.outOfBed } ?: n }
         val now = recs.last().time; val naps = NapFinder(store); val before = store.n

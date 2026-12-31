@@ -81,7 +81,7 @@ class Activities(folder: File, key: () -> SecretKey, log: (String) -> Unit, fail
         /** Only what the steps make plain (WorkoutTypeGuess.guess). */
         fun guess(w: DetectedWorkout): String {
             val pace = w.stepsPerMinute ?: 0.0
-            return when { pace >= 140 -> if (w.minutes < 15 && w.maxHR - w.avgHR > 30) "sprint" else "run"; pace >= 80 -> if (w.minutes >= 75) "hike" else "walk"; else -> "other" }
+            return when { pace >= 140 -> if (w.minutes < 15 && w.maxHR - w.avgHR > 34) "sprint" else "run"; pace >= 80 -> if (w.minutes >= 75) "hike" else "walk"; else -> "other" }
         }
     }
 }

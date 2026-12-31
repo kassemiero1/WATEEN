@@ -77,10 +77,13 @@ over = [d for d in det if not any(hit(d[0], d[1], a[0], a[1]) for a in act)]
 with open(OUT, 'w') as f:
     o = csv.writer(f); o.writerow(['version', 'metric', 'unit', 'time', 'whoop', 'wateen', 'difference', 'difference %', 'band worn'])
     for m, u, t, w, a, c, s in rows: o.writerow([VER, m, u, D.datetime.fromtimestamp(t, D.timezone.utc).isoformat()[:16], w, round(a, 3), round(a - w, 3), round(100 * (a - w) / w, 1) if w else '', c and round(c, 3)])
-print(f'version {VER}\n{"metric":32}{"n":>4}{"miss":>8}{"95% range":>15}{"lean":>8}{"median":>8}{"9 in 10":>8}{"worst":>8}{"close":>7}{"  first 2/3 -> last 1/3":>24}  unit, what counts as close')
+def corr(x):
+    a, b = [r[3] for r in x], [r[4] for r in x]
+    return st.correlation(a, b) if len(x) >= 8 and len(set(a)) > 1 and len(set(b)) > 1 else None
+print(f'version {VER}\n{"metric":32}{"n":>4}{"miss":>8}{"RMSE":>8}{"r":>6}{"95% range":>15}{"lean":>8}{"median":>8}{"9 in 10":>8}{"worst":>8}{"close":>7}{"  first 2/3 -> last 1/3":>24}  unit, what counts as close')
 for m in dict.fromkeys(r[0] for r in rows):
     x = sorted((r for r in rows if r[0] == m), key=lambda r: r[2]); e = [r[4] - r[3] for r in x]; n = len(e); se = 1.96 * st.stdev(map(abs, e)) / math.sqrt(n) if n > 1 else 0
     miss, lean, mid, nine, worst, close = summary(e, near(m)); c = n * 2 // 3
     part = f'{summary(e[:c], 1)[0]:.2f} -> {summary(e[c:], 1)[0]:.2f}' if c and n > 5 else ''
-    print(f'{m:32}{n:4}{miss:8.2f}{f"{max(0, miss - se):.2f}-{miss + se:.2f}":>15}{lean:+8.2f}{mid:8.2f}{nine:8.2f}{worst:8.2f}{100 * close:5.0f} %{part:>24}  {x[0][1]}, {near(m)}')
+    c_ = corr(x); print(f'{m:32}{n:4}{miss:8.2f}{math.sqrt(st.mean(v * v for v in e)):8.2f}{"" if c_ is None else f"{c_:.2f}":>6}{f"{max(0, miss - se):.2f}-{miss + se:.2f}":>15}{lean:+8.2f}{mid:8.2f}{nine:8.2f}{worst:8.2f}{100 * close:5.0f} %{part:>24}  {x[0][1]}, {near(m)}')
 print(f'nights missed: {missed} | naps: {sum(1 for g in got if g[1])} of {len(wn)} found, {len(extra)} extra | activities: {sum(1 for h in hits if h[1])} of {len(aw_)} found, {len(over)} extra')

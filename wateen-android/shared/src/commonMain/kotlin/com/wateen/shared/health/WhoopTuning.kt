@@ -73,10 +73,15 @@ data class WhoopTuning(
         RecoveryScore.curve(wHRV * hrvZ - wRHR * rhrZ + wSleep * (sleepPerformance - 70) / 15 - wBreathing * (breathingZ ?: 0.0), middle)
     fun sleepScore(hours: Double, regularity: Double?, efficiency: Double): Double {
         val curve = 71 / (1 + exp(-8.35 * ((hours / 100).coerceIn(0.0, 1.0) - 0.449)))
-        return (curve + 0.19 * (regularity ?: 45.0) + 0.37 * efficiency.coerceIn(0.0, 100.0) - 33.8).coerceIn(0.0, 100.0)
+        return (curve + CONSISTENCY_SHARE * (regularity ?: NO_CONSISTENCY) + 0.37 * efficiency.coerceIn(0.0, 100.0) - 33.8).coerceIn(0.0, 100.0)
     }
 
     companion object {
+        /** What sleep consistency adds to the sleep score, and what stands in for it on a first night. */
+        private const val CONSISTENCY_SHARE = 0.19
+        private const val NO_CONSISTENCY = 45.0
+        /** The sleep performance recovery uses: without what sleep consistency gave it, counted from an ordinary 60 (see WhoopTuning.swift). */
+        fun forRecovery(performance: Double, consistency: Double?): Double = performance - CONSISTENCY_SHARE * ((consistency ?: NO_CONSISTENCY) - 60)
         const val STANDARD_START = 3.39
         const val STANDARD_RISE = 5.46
         const val STRAIN_GRAIN = 0.027
@@ -136,7 +141,8 @@ object WhoopTuningFit {
             val prior = d.subList(maxOf(0, i - 30), i)
             val hz = z(ln(hrv), prior.mapNotNull { it.hrv }.filter { it > 0 }.map { ln(it) }, RecoveryScore.FLOOR_LN_RMSSD) ?: return@mapNotNull null
             val rz = z(rhr, prior.mapNotNull { it.restingHR }, RecoveryScore.FLOOR_RHR) ?: return@mapNotNull null
-            Row(hz, rz, perf, d[i].respiratoryRate?.let { z(it, prior.mapNotNull { p -> p.respiratoryRate }, RecoveryScore.FLOOR_BREATHING) }, y)
+            // An export without consistency: the score as it is.
+            Row(hz, rz, d[i].sleepConsistency?.let { WhoopTuning.forRecovery(perf, it) } ?: perf, d[i].respiratoryRate?.let { z(it, prior.mapNotNull { p -> p.respiratoryRate }, RecoveryScore.FLOOR_BREATHING) }, y)
         }
     }
 

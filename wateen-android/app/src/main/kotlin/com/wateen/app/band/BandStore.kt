@@ -89,12 +89,16 @@ class BandStore(private val folder: File, private val log: (String) -> Unit = {}
     override fun save(zones: ZoneDay, cal: Cal) = this.zones.change { Upsert.zones(it, zones, cal) }
     /** Nights whose skin temperature couldn't be worked out again since the app opened. */
     private val skinTempTried = mutableSetOf<Moment>()
-    /** Band nights saved with the average skin temperature (a restored older backup too) get the middle one, the old one kept. */
+    /** Band nights saved with the average skin temperature or the middle heart rate (a restored older backup too) get the middle temperature and the calm part's resting rate, the old ones kept. */
     fun updateSkinTemps() {
-        val found = nights().filter { !it.isImported && it.skinTemp != null && it.skinTempMean == null && skinTempTried.add(it.inBed) }
-            .mapNotNull { n -> SleepAnalyzer.middleSkinTemp(n, Epoch.build(records(n.inBed, n.outOfBed))) }.associateBy { it.inBed }
+        val found = nights().filter { !it.isImported && ((it.skinTemp != null && it.skinTempMean == null) || (it.restingHR != null && it.middleHR == null)) && skinTempTried.add(it.inBed) }
+            .mapNotNull { n -> val e = Epoch.build(records(n.inBed, n.outOfBed)); val warm = SleepAnalyzer.middleSkinTemp(n, e); SleepAnalyzer.calmResting(warm ?: n, e) ?: warm }.associateBy { it.inBed }
         if (found.isEmpty()) return
-        nights.change { all -> all.map { n -> found[n.inBed]?.takeIf { n.skinTempMean == null && n.skinTemp == it.skinTempMean }?.let { n.copy(skinTemp = it.skinTemp, skinTempMean = it.skinTempMean) } ?: n } }
+        nights.change { all -> all.map { n ->
+            val f = found[n.inBed] ?: return@map n
+            val warm = if (n.skinTempMean == null && n.skinTemp == f.skinTempMean) n.copy(skinTemp = f.skinTemp, skinTempMean = f.skinTempMean) else n
+            if (n.middleHR == null && f.middleHR != null && n.restingHR == f.middleHR) warm.copy(restingHR = f.restingHR, middleHR = f.middleHR) else warm
+        } }
     }
     private val oxygenTried = list("oxygen-tried", Double.serializer())
     /** Band nights saved before Wateen worked out blood oxygen get it from their records, a few at a time, the newest first. Those without enough readings are kept in a list, so they aren't read again. */

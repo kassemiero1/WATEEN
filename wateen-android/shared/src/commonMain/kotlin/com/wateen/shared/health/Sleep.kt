@@ -40,10 +40,13 @@ data class SleepNight(
     val skinTempMean: Double? = null,
     /** Blood oxygen while asleep, percent (see [BloodOxygen]). null without readings and in older files. */
     val oxygen: Double? = null,
+    /** The middle heart rate asleep, which [restingHR] was before 31 Dec 2026: strain, zones and calories stay on it. Also the mark that [restingHR] is the calm part's. */
+    val middleHR: Double? = null,
 ) {
     val fellAsleep: Moment get() = inBed + latencyMinutes * 60
     val isImported: Boolean get() = source != null
-    val effortRestHR: Double? get() = restingHR
+    /** What strain, zones, calories and activities were fitted against. */
+    val effortRestHR: Double? get() = middleHR ?: restingHR
     /** Too little data to score. */
     val lowQuality: Boolean get() = (coverage ?: 1.0) < 0.7 || (hrvCoverage ?: 1.0) < 0.25
     val asNap: Nap get() = Nap(fellAsleep, fellAsleep + asleepMinutes * 60)
@@ -187,7 +190,7 @@ object SleepAnalyzer {
             rmssd = rmssd, restingHR = restingInSleep(night, stages), skinTemp = skinTemp(night), skinTempMean = Stats.mean(night.mapNotNull { it.skinTemp }),
             liveOnly = if (liveOnly) true else null,
             coverage = minOf(1.0, night.count { Wear.onWrist(it) } / expected), hrvCoverage = rrShare,
-            respiratoryRate = respiratoryRate(night, stages), oxygen = BloodOxygen.ofNight(night),
+            respiratoryRate = respiratoryRate(night, stages), oxygen = BloodOxygen.ofNight(night), middleHR = middleInSleep(night, stages),
         )
         return if (edges && !liveOnly) stillSleep(found, e) ?: found else found
     }
@@ -312,11 +315,18 @@ object SleepAnalyzer {
         return n.copy(skinTemp = skinTemp(night), skinTempMean = n.skinTemp)
     }
 
-    /** Median heart rate asleep; short nights fall back to deep sleep, then the calmest third of 5-minute stretches. */
+    /** WHOOP's resting HR: the average of the calmest nine tenths of the sleep (see calmHR in Sleep.swift). */
+    private fun calmHR(asleep: List<Double>): Double? = Stats.mean(asleep.sorted().take(asleep.size * 9 / 10))
+    private fun middleInSleep(night: List<Epoch>, stages: List<SleepStage>): Double? {
+        val known = night.indices.mapNotNull { if (stages[it] == SleepStage.AWAKE) null else night[it].bpm }
+        return if (known.size >= 120) Stats.percentile(known, 50.0) else restingInSleep(night, stages)
+    }
+
+    /** The calm part of the sleep; short nights fall back to deep sleep, then the calmest third of 5-minute stretches. */
     private fun restingInSleep(night: List<Epoch>, stages: List<SleepStage>): Double? {
         val asleepHR = night.indices.map { if (stages[it] == SleepStage.AWAKE) null else night[it].bpm }
         val known = asleepHR.filterNotNull()
-        if (known.size >= 120) return Stats.percentile(known, 50.0)
+        if (known.size >= 120) return calmHR(known)
         val deepHR = night.indices.mapNotNull { if (stages[it] == SleepStage.DEEP) night[it].bpm else null }
         if (deepHR.size >= 20) {
             val end = stages.lastIndexOf(SleepStage.DEEP)
@@ -442,10 +452,19 @@ object SleepAnalyzer {
     }
     fun respiratoryRate(of: SleepNight, epochs: List<Epoch>): Double? =
         matched(of, epochs).let { p -> respiratoryRate(p.map { it.first }, p.map { it.second }) }
-    fun restingHR(of: SleepNight, epochs: List<Epoch>): Double? =
-        matched(of, epochs).let { p -> restingHR(p.map { it.first }, p.map { it.second }) }
-    fun restingHR(night: List<Epoch>, stages: List<SleepStage>): Double? {
-        val hr = night.zip(stages).mapNotNull { (e, s) -> if (s == SleepStage.AWAKE) null else e.bpm }.filter { it in 30.0..220.0 }
-        return if (hr.size < 20) null else Stats.median(hr)
+    fun restingHR(night: List<Epoch>, stages: List<SleepStage>): Double? = calmHR(asleepHR(night.zip(stages)))
+    /** Heart rates asleep; empty with under 20. */
+    private fun asleepHR(p: List<Pair<Epoch, SleepStage>>): List<Double> =
+        p.mapNotNull { (e, s) -> if (s == SleepStage.AWAKE) null else e.bpm }.filter { it in 30.0..220.0 }.takeIf { it.size >= 20 }.orEmpty()
+
+    /**
+     * A night saved with the middle heart rate, moved to the calm part's from its own records, the old number kept as
+     * [SleepNight.middleHR]. null when it is already done, isn't the band's, was too short, or less than half of its records are there.
+     */
+    fun calmResting(n: SleepNight, epochs: List<Epoch>): SleepNight? {
+        if (n.isImported || n.middleHR != null || n.restingHR == null) return null
+        val hr = asleepHR(matched(n, epochs))
+        if (hr.size < 120 || hr.size < n.stages.count { it != SleepStage.AWAKE } / 2) return null
+        return n.copy(restingHR = calmHR(hr), middleHR = n.restingHR)
     }
 }

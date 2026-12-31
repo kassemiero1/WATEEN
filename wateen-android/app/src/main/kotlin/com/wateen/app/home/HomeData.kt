@@ -67,7 +67,7 @@ class Mine(val look: (DetectedWorkout) -> Look, val added: List<Added> = emptyLi
 internal fun kind(w: DetectedWorkout): Pair<Icon, String> {
     val pace = w.stepsPerMinute ?: 0.0
     return when {
-        pace >= 140 -> Icon.RUN to if (w.minutes < 15 && w.maxHR - w.avgHR > 30) "Sprints" else "Run"
+        pace >= 140 -> Icon.RUN to if (w.minutes < 15 && w.maxHR - w.avgHR > 34) "Sprints" else "Run"
         pace >= 80 -> if (w.minutes >= 75) Icon.HIKE to "Hiking" else Icon.WALK to "Walk"
         else -> Icon.PERSON to "Activity"
     }

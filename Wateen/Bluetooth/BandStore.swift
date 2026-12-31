@@ -359,7 +359,7 @@ final class BandStore: @unchecked Sendable {
         for n in nights() where !n.isImported && n.effortHR == nil {
             guard let old = n.restingHR else { continue }
             let epochs = Epoch.build(from: records(from: n.inBed, to: n.outOfBed))
-            if let median = SleepAnalyzer.restingHR(of: n, epochs: epochs) { found[n.inBed] = (old, median) }
+            if let median = SleepAnalyzer.middleHR(of: n, epochs: epochs) { found[n.inBed] = (old, median) }
         }
         var changed = 0
         let outcome = changeNights { current in
@@ -381,12 +381,16 @@ final class BandStore: @unchecked Sendable {
     /// Mazen). A band night saved with the average is worked out again from its own records, its
     /// old value kept as `skinTempMean`; that also marks it as done, so a restored older backup is
     /// put right too. A night whose records are gone keeps its number. Nothing else changes.
+    /// The same for resting HR, the calm part's since 31 Dec 2026, with the old one kept as `middleHR`
+    /// (WhoopTuningStore moves them first; this is for a restored older backup).
     private func updateSkinTemps() async -> Int {
         // Worked out first (slow), then put into the nights as saved at that moment.
         var found: [Date: SleepNight] = [:]
-        for n in nights() where !n.isImported && n.skinTemp != nil && n.skinTempMean == nil {
+        for n in nights() where !n.isImported && ((n.skinTemp != nil && n.skinTempMean == nil) || (n.restingHR != nil && n.middleHR == nil)) {
             found[n.inBed] = autoreleasepool {
-                SleepAnalyzer.middleSkinTemp(of: n, epochs: Epoch.build(from: records(from: n.inBed, to: n.outOfBed)))
+                let epochs = Epoch.build(from: records(from: n.inBed, to: n.outOfBed))
+                let warm = SleepAnalyzer.middleSkinTemp(of: n, epochs: epochs)
+                return SleepAnalyzer.calmResting(of: warm ?? n, epochs: epochs) ?? warm
             }
             try? await Task.sleep(nanoseconds: 500_000_000)
         }
@@ -394,9 +398,11 @@ final class BandStore: @unchecked Sendable {
         var changed = 0
         changeNights { current in
             let after = current.map { n -> SleepNight in
-                guard let f = found[n.inBed], n.skinTempMean == nil, n.skinTemp == f.skinTempMean else { return n }
-                var m = n; m.skinTemp = f.skinTemp; m.skinTempMean = f.skinTempMean
-                changed += 1
+                guard let f = found[n.inBed] else { return n }
+                var m = n
+                if n.skinTempMean == nil, n.skinTemp == f.skinTempMean { m.skinTemp = f.skinTemp; m.skinTempMean = f.skinTempMean }
+                if n.middleHR == nil, let old = f.middleHR, n.restingHR == old { m = m.with(rmssd: n.rmssd, restingHR: f.restingHR); m.middleHR = old }
+                if m != n { changed += 1 }
                 return m
             }
             return changed > 0 ? after : nil

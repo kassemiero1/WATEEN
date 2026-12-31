@@ -170,7 +170,7 @@ object HRVMethods {
 
 object RHRMethods {
     val core: List<Method<NightFn>> = listOf(
-        Method("rhr.wateen.1", "Wateen", "2", "Median heart rate over the whole sleep, as Whoop (13 Dec 2026; was the deep-sleep mean, before that the lowest 5-minute mean, which NOOP ships).") { it.night.restingHR },
+        Method("rhr.wateen.1", "Wateen", "3", "Average of the calmest nine tenths of the sleep (31 Dec 2026; was the median, before 13 Dec the deep-sleep mean, before that the lowest 5-minute mean, which NOOP ships).") { it.night.restingHR },
         Method("rhr.noop.mean", "NOOP session mean", "1", "Mean of all valid HR (30-220) over the sleep session; NOOP's shadow metric, which tracked Whoop more closely in its own test.") { s ->
             Stats.mean(s.pairs.mapNotNull { it.first.bpm }.filter { it in 30.0..220.0 }) },
         Method("rhr.openstrap.1", "OpenStrap", "1", "Lowest rolling 30-minute mean over the night, windows need 90 % of samples on the wrist.") { s -> lowestRolling(s.pairs.map { it.first.bpm }, 60, 54) },

@@ -73,12 +73,13 @@ data class Epoch(
 
     companion object {
         const val LENGTH = 30.0
+        private const val WHOOP_SHARE = 29.0 / 30
         fun bucket(t: Moment) = Moment(floor(t.t / LENGTH) * LENGTH)
 
-        /** Average heart rate over time (harmonic mean). */
+        /** Average heart rate on WHOOP's scale: the plain average less one part in thirty (see Epochs.swift). */
         fun averageHR(epochs: List<Epoch>): Double? {
             val b = epochs.mapNotNull { it.bpm }.filter { it > 0 }
-            return if (b.isEmpty()) null else b.size / b.sumOf { 1 / it }
+            return if (b.isEmpty()) null else b.average() * WHOOP_SHARE
         }
 
         fun build(records: List<BandRecord>): List<Epoch> {

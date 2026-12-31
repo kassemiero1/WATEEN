@@ -23,10 +23,12 @@ enum WhoopTuningStore {
     /// nights cut in two joined: tuned and worked out again.
     /// 11 (27 Dec 2026): sleep consistency as WHOOP counts it, a normal day's recovery fitted too,
     /// debt and naps carried up to 36 hours, and calories on WHOOP's scale: tuned and worked out again.
-    static let method = 11
+    /// 12 (31 Dec 2026): recovery uses the sleep score without its consistency part, and the calm
+    /// part's resting HR: tuned and worked out again.
+    static let method = 12
     /// Raised when saved days need working out again without a new fit.
     /// 1 (29 Dec 2026): sleep that ran through hours without records is whole again (SleepAnalyzer.throughHole).
-    static let days = "\(method).1"
+    static let days = "\(method).0"
     private static let key = "calibration.v2"
     private static let importSeenKey = "calibration.v2.import"
     private static let daysKey = "calibration.v2.days"
@@ -86,13 +88,17 @@ enum WhoopTuningStore {
         let store = BandStore.shared
         let cal = Fmt.calendar
         let today = cal.startOfDay(for: .now)
+        // The days as they were are kept once, aside.
+        guard store.keepDaysBeforeUpdate() else { return 0 }
         // Nights cut in two by a short wake-up, whole again from their records (SleepAnalyzer.firstSleep).
         for n in store.nights() where !n.isImported {
             let records = store.records(from: n.inBed.addingTimeInterval(-5 * 3600), to: n.outOfBed.addingTimeInterval(1800))
             if let whole = SleepAnalyzer.rejoined(n, epochs: Epoch.build(from: records)) { store.upsert(whole); continue }
             // ... and nights cut off by hours the app has no records for.
             let around = store.records(from: n.inBed.addingTimeInterval(-7 * 3600), to: n.outOfBed.addingTimeInterval(7 * 3600))
-            if let whole = SleepAnalyzer.throughHole(n, epochs: Epoch.build(from: around)) { store.upsert(whole) }
+            let epochs = Epoch.build(from: around)
+            // ... and resting HR from the calm part of the sleep, before the days that use it.
+            if let whole = SleepAnalyzer.throughHole(n, epochs: epochs) ?? SleepAnalyzer.calmResting(of: n, epochs: epochs) { store.upsert(whole) }
         }
         var changed = 0
         for saved in store.days().sorted(by: { $0.day < $1.day }) where saved.source == nil && saved.day < today {

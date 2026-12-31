@@ -43,7 +43,7 @@ class ParityTest {
     private fun putNight(k: String, n: SleepNight) {
         put("$k.inBed", n.inBed); put("$k.outOfBed", n.outOfBed); put("$k.asleep", n.asleepMinutes)
         put("$k.efficiency", n.efficiency); put("$k.latency", n.latencyMinutes); put("$k.wakeups", n.wakeups)
-        put("$k.rmssd", n.rmssd); put("$k.rhr", n.restingHR); put("$k.temp", n.skinTemp); put("$k.tempMean", n.skinTempMean); put("$k.breathing", n.respiratoryRate); put("$k.oxygen", n.oxygen)
+        put("$k.rmssd", n.rmssd); put("$k.rhr", n.restingHR); put("$k.temp", n.skinTemp); put("$k.middle", n.middleHR); put("$k.tempMean", n.skinTempMean); put("$k.breathing", n.respiratoryRate); put("$k.oxygen", n.oxygen)
         put("$k.coverage", n.coverage); put("$k.hrvCoverage", n.hrvCoverage); put("$k.liveOnly", n.liveOnly == true); put("$k.lowQuality", n.lowQuality)
         n.stages.forEachIndexed { i, s -> put("$k.stage.$i", s.raw) }
         for (s in SleepStage.entries) put("$k.minutes.${s.raw}", n.minutes[s])
@@ -304,7 +304,7 @@ class ParityTest {
             put("day$d.hasNight", n != null)
             if (n != null) {
                 putNight("day$d.night", n); nights += n
-                put("day$d.again.rhr", SleepAnalyzer.restingHR(n, day)); put("day$d.again.breathing", SleepAnalyzer.respiratoryRate(n, day))
+                put("day$d.again.rhr", SleepAnalyzer.calmResting(n.copy(middleHR = null), day)?.restingHR); put("day$d.again.breathing", SleepAnalyzer.respiratoryRate(n, day))
             }
             val rest = day.filter { n == null || it.start < n.inBed - 1800.0 || it.start > n.outOfBed + 1800.0 }
             val all = NapDetector.all(rest)

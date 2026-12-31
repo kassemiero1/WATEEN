@@ -212,8 +212,8 @@ public enum RHRMethods {
     public typealias Fn = @Sendable (_ night: SleepNight, _ epochs: [Epoch]) -> Double?
 
     public static let core: [(MethodInfo, Fn)] = [
-        (MethodInfo(id: "rhr.wateen.1", name: "Wateen", version: "2",
-                    note: "Median heart rate over the whole sleep, as Whoop (13 Dec 2026; was the deep-sleep mean, before that the lowest 5-minute mean, which NOOP ships)."),
+        (MethodInfo(id: "rhr.wateen.1", name: "Wateen", version: "3",
+                    note: "Average of the calmest nine tenths of the sleep (31 Dec 2026; was the median, before 13 Dec the deep-sleep mean, before that the lowest 5-minute mean, which NOOP ships)."),
          { n, _ in n.restingHR }),
         (MethodInfo(id: "rhr.noop.mean", name: "NOOP session mean", version: "1",
                     note: "Mean of all valid HR (30-220) over the sleep session; NOOP's shadow metric, which tracked Whoop more closely in its own test."),

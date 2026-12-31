@@ -103,6 +103,24 @@ class BandStoreTest {
         assertEquals(want, store().nights())
     }
 
+    @Test fun aNightSavedWithTheMiddleHeartRateGetsTheCalmOneOnceAndStrainKeepsTheOld() {
+        val s = store(); val cal = com.wateen.shared.time.Cal()
+        val bed = cal.startOfDay(start) + 3600.0; val hours = 5 * 3600
+        val asleep = List(hours / 30) { com.wateen.shared.health.SleepStage.LIGHT }
+        fun night(from: Moment, source: String? = null) = com.wateen.shared.health.SleepNight(from, from + hours.toDouble(), asleep, 300.0, 1.0, 0.0, 0, emptyMap(), 50.0, 55.0, null, source)
+        // Half the readings at 50, half at 56: the calmest nine tenths are 300 and 240 of them.
+        s.save((0 until hours step 10).map { BandRecord(bed + it.toDouble(), if (it % 60 < 30) 50 else 56) })
+        val gone = night(cal.startOfDay(start, -3) + 3600.0); val whoop = night(cal.startOfDay(start, -5) + 3600.0, "whoop")
+        listOf(whoop, gone, night(bed)).forEach { s.save(it, cal) }
+        s.updateSkinTemps()
+        val moved = s.nights().last()
+        assertEquals(52.667, moved.restingHR!!, 0.001); assertEquals(55.0, moved.effortRestHR!!, 0.0)
+        val want = listOf(whoop, gone, night(bed).copy(restingHR = moved.restingHR, middleHR = 55.0))
+        assertEquals(want, s.nights())
+        s.updateSkinTemps(); store().updateSkinTemps()
+        assertEquals(want, store().nights())
+    }
+
     @Test fun aNightSavedBeforeGetsItsBloodOxygenFromItsRecords() {
         val s = store(); val cal = com.wateen.shared.time.Cal()
         val bed = cal.startOfDay(start) + 3600.0; val hours = 5 * 3600

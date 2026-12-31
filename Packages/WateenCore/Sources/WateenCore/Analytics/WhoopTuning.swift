@@ -76,6 +76,18 @@ public struct WhoopTuning: Codable, Sendable, Equatable {
     public static let standardBreathingOffset = 0.0
     public var breathingOffset: Double { breathingFit ?? Self.standardBreathingOffset }
 
+    /// What sleep consistency adds to the sleep score, and what stands in for it on a first night.
+    static let consistencyShare = 0.19, noConsistency = 45.0
+
+    /// The sleep performance recovery uses: without what sleep consistency gave it, counted from an
+    /// ordinary 60 so the scale stays (31 Dec 2026). Of 25 things tried against WHOOP's recovery on
+    /// Mazen's 28 mornings, this was the only one that did better than shuffled numbers; on WHOOP's
+    /// own inputs, each morning left out in turn, 4.6 points off instead of 5.1. The share is the
+    /// sleep score's own, not fitted to recovery (docs/ALGORITHM_CHANGES.md).
+    static func forRecovery(_ performance: Double, consistency: Double?) -> Double {
+        performance - consistencyShare * ((consistency ?? noConsistency) - 60)
+    }
+
     // MARK: The formulas
 
     /// The standard curve: 3.39 + 5.46 × ln(1 + 0.027 × load), load from StrainScore.loadPerMinute.
@@ -114,7 +126,7 @@ public struct WhoopTuning: Codable, Sendable, Equatable {
 
     var middle: Double { recoveryMiddle ?? RecoveryScore.curveMiddle }
 
-    /// Recovery before the 1-99 limits, from z-scores and sleep performance (0-100).
+    /// Recovery before the 1-99 limits, from z-scores and sleep performance (0-100, see forRecovery).
     public func recovery(hrvZ: Double, rhrZ: Double, sleepPerformance: Double, breathingZ: Double?) -> Double {
         RecoveryScore.curve(wHRV * hrvZ - wRHR * rhrZ + wSleep * (sleepPerformance - 70) / 15 - wBreathing * (breathingZ ?? 0),
                             middle: middle)
@@ -133,7 +145,7 @@ public struct WhoopTuning: Codable, Sendable, Equatable {
     public func sleepScore(hours h: Double, regularity r: Double?, efficiency e: Double) -> Double {
         let share = min(1, max(0, h / 100))
         let curve = 71 / (1 + exp(-8.35 * (share - 0.449)))
-        return min(100, max(0, curve + 0.19 * (r ?? 45) + 0.37 * min(100, max(0, e)) - 33.8))
+        return min(100, max(0, curve + Self.consistencyShare * (r ?? Self.noConsistency) + 0.37 * min(100, max(0, e)) - 33.8))
     }
 }
 
@@ -189,7 +201,7 @@ public enum WhoopTuningFit {
     }
 
     /// Rows for recovery: Whoop's own HRV, resting HR and breathing as z-scores against the
-    /// 30 days before (3+, with the app's SD floors), and its sleep performance.
+    /// 30 days before (3+, with the app's SD floors), and its sleep performance less consistency.
     static func recoveryRows(_ days: [WhoopDay]) -> [(hrvZ: Double, rhrZ: Double, perf: Double, breathingZ: Double?, y: Double)] {
         let d = days.sorted { $0.cycleStart < $1.cycleStart }
         func z(_ v: Double, _ prior: [Double], floor: Double) -> Double? {
@@ -205,7 +217,9 @@ public enum WhoopTuningFit {
             guard let hz = z(log(hrv), prior.compactMap(\.hrv).filter { $0 > 0 }.map { log($0) }, floor: RecoveryScore.floorLnRMSSD),
                   let rz = z(rhr, prior.compactMap(\.restingHR), floor: RecoveryScore.floorRHR) else { continue }
             let bz = d[i].respiratoryRate.flatMap { z($0, prior.compactMap(\.respiratoryRate), floor: RecoveryScore.floorBreathing) }
-            rows.append((hz, rz, perf, bz, y))
+            // An export without consistency: the score as it is.
+            let sleep = d[i].sleepConsistency.map { WhoopTuning.forRecovery(perf, consistency: $0) } ?? perf
+            rows.append((hz, rz, sleep, bz, y))
         }
         return rows.map { (hrvZ: $0.0, rhrZ: $0.1, perf: $0.2, breathingZ: $0.3, y: $0.4) }
     }
