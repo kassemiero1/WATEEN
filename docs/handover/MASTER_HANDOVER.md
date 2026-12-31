@@ -150,6 +150,8 @@ only if "Include raw frame logs" is on, not needed). The WHOOP export has
   **iLoader** on the Mac with a free Apple ID (7-day installs). Variants: `-unsigned.ipa`,
   `-nohealth` (without HealthKit, for free signing), `-nohealth-nowidget`. Data survives updates;
   bundle id **`com.wateen.app`** must never change.
+  Since 31 Dec 2026 he installs through **SideStore** on the iPhone; if its sign-in or pairing file
+  breaks, see `SIDESTORE_SIGN_IN.md` in this folder.
 - **CI** (`build.yml`): on push to `main` (build + release), on pull requests, and on
   `workflow_dispatch` with inputs `jobs` (`audit`, `crawl`, `responsive`, `profile`),
   `audit_variants` (e.g. `arabic-western,english-western`), `audit_only` (screen names). Screen
