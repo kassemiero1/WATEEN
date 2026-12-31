@@ -130,7 +130,7 @@ private struct StressSpark: View, Equatable {
 // MARK: The cards
 
 /// A card's name in caps with the arrow that says it opens.
-private struct CardTitle: View {
+private struct MonitorCardTitle: View {
     let name: String
     init(_ name: String) { self.name = name }
 
@@ -168,7 +168,7 @@ struct HealthMonitorCard: View {
         let marks = marks
         let read = marks.filter { $0.tone.mark != nil }, fine = read.filter { $0.tone.mark == "checkmark" }.count
         return VStack(alignment: .leading, spacing: 18) {
-            CardTitle("Health monitor")
+            MonitorCardTitle("Health monitor")
             HStack(spacing: 0) {
                 ForEach(Array(marks.enumerated()), id: \.element.id) { i, m in
                     if i > 0 { Rectangle().fill(.wSeparator).frame(width: 1, height: 84) }
@@ -292,7 +292,7 @@ struct NewHealthTop: View {
 
     private var labs: some View {
         VStack(alignment: .leading, spacing: 0) {
-            CardTitle("Lab results")
+            MonitorCardTitle("Lab results")
             HStack(alignment: .center, spacing: 12) {
                 VStack(alignment: .leading, spacing: 12) {
                     Text(tr("Get deeper health insights by adding your lab results from doctor visits to your band data."))
@@ -327,7 +327,7 @@ struct NewHealthTop: View {
         let minutes = (stress?.minutes ?? 0) + StressDay(points: more).highMinutes
         let any = points.contains { $0.value != nil }
         return VStack(alignment: .leading, spacing: 20) {
-            CardTitle("Stress monitor")
+            MonitorCardTitle("Stress monitor")
             if any {
                 HStack(alignment: .center, spacing: 10) {
                     VStack(alignment: .leading, spacing: 5) {

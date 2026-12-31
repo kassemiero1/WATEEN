@@ -543,7 +543,7 @@ final class RecordCodecTests: XCTestCase {
                        [1_800_000_000: 96, 1_800_000_007: 160])
 
         // In a whole night, from the epochs; only the readings inside it count.
-        let day = syntheticDay(start: start)
+        let day = syntheticDay(start: Date(timeIntervalSince1970: 1_800_000_000))
         let plain = try XCTUnwrap(SleepAnalyzer.analyze(day))
         XCTAssertNil(plain.oxygen)
         let read = day.enumerated().map { i, e -> Epoch in
