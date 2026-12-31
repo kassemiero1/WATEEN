@@ -1,0 +1,33 @@
+name: Publish the fixed SideStore
+
+# Puts the tested SideStore build and its guide on the public "sidestore-health" page, under the
+# same file name so old links keep working. Runs only when this file or the guide changes.
+
+on:
+  push:
+    branches: [claude/affectionate-volta-6ppec5]
+    paths:
+      - .github/workflows/sidestore-publish.yml
+      - docs/guides/sidestore-install.md
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      SHA: 91451d414453a3696d20c2d280763e5fa2a40737649040a81caa2ed49aee2ac0
+    steps:
+      - uses: actions/checkout@v5
+      - name: Get the tested build and check it is the same file
+        run: |
+          gh release download sidestore-health-login --pattern SideStore-health-a6cb0e7.ipa --output SideStore-health.ipa
+          echo "$SHA  SideStore-health.ipa" | sha256sum --check
+          unzip -tq SideStore-health.ipa
+      - name: Replace the file and the guide
+        run: |
+          gh release upload sidestore-health SideStore-health.ipa --clobber
+          gh release edit sidestore-health --title "SideStore with Apple Health and the sign-in fix" --notes-file docs/guides/sidestore-install.md
+          gh release view sidestore-health --json name,assets
