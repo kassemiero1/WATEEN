@@ -21,7 +21,7 @@ object HoleFill {
 
     /** Holes in [from, to). [records] may run past both ends, so a hole there has its steps too; it counts for its share. */
     fun holes(epochs: List<Epoch>, from: Moment, to: Moment): List<Hole> {
-        val e = epochs.filter { it.bpm != null }; val out = mutableListOf<Hole>()
+        val e = epochs; val out = mutableListOf<Hole>()
         fun add(a: Moment, b: Moment, steps: Double) {
             val whole = b.since(a); val part = minOf(b.t, to.t) - maxOf(a.t, from.t)
             if (part >= SHORTEST && whole > 0) out += Hole(part / 3600, steps * part / whole)
@@ -93,7 +93,7 @@ sub(H+'WhoopTuning.kt',("    val fittedAt: Moment? = null,\n)","    val fittedAt
     }'''))
 sub(H+'WhoopTuner.kt',("person.zones(baseline.effortRestingHR ?: rest, person.highestSeen)).load","person.zones(baseline.effortRestingHR ?: rest, person.highestSeen)).load + (if (Lab.tuner) HoleFill.load(HoleFill.holes(Epoch.build(store.records(from - 43200.0, to + 86400.0)), from, to)) else 0.0)"))
 T='ws/code/wateen-android/shared/src/jvmTest/kotlin/com/wateen/shared/RealTrial.kt'
-sub(T,("    @Test fun go() {",'    @Test fun go() { for (v in listOf("00", "01", "21", "31")) one(v) }\n    private fun one(v: String) {'),("dir.resolve(System.getenv(\"OUT\"))","dir.resolve(\"lab$v.csv\")"),("        val t0 = System.nanoTime(); val t = WhoopTuner.fit",'''        Lab.holes = v[0] != '0'; Lab.tuner = v[0] == '2'; Lab.least = if (v[0] == '3') 0.1 else 0.0; Lab.twoSpeed = v[1] == '1'
+sub(T,("    @Test fun go() {",'    @Test fun go() { for (v in listOf("30")) one(v) }\n    private fun one(v: String) {'),("dir.resolve(System.getenv(\"OUT\"))","dir.resolve(\"lab$v.csv\")"),("        val t0 = System.nanoTime(); val t = WhoopTuner.fit",'''        Lab.holes = v[0] != '0'; Lab.tuner = v[0] == '2'; Lab.least = if (v[0] == '3') 0.1 else 0.0; Lab.twoSpeed = v[1] == '1'
         val t0 = System.nanoTime(); val t = WhoopTuner.fit'''),
 ("        val ds = fresh.days.sortedBy { it.cycleStart.t }\n",'''        val ds = fresh.days.sortedBy { it.cycleStart.t }
         // Recovery with weights learned without the morning (LOO), without five in a row, and from earlier mornings only. Inputs stay.

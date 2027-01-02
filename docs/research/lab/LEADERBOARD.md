@@ -54,6 +54,7 @@ Both candidates behind switches in a copy of the app's Kotlin code (`real_code_p
 | Recovery, standard weights, no import | 24 | 5.83 | 4.96 | 0.88 (-1.25 to 2.71) | 13 / 9 | 17 -> 16 |
 
 Full-day strain and calories, HRV, resting rate, breathing, temperature, sleep times and stages, naps, activities: unchanged. Need 15.6 -> 15.8 min, sleep score 2.50 -> 2.46, debt 5.4 -> 5.3.
+A hole means no records at all, so a band taken off isn't filled; checked again with that rule, same numbers. Instructions for building it: `PUBLISH_STRAIN_MISSING_HOURS.md`.
 Not done: the Swift twin, `Today.kt` (the running day), tests, and what the recovery page shows when resting rate and breathing no longer count.
 
 ## The candidates
