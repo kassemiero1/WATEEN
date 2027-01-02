@@ -14,10 +14,12 @@ internal val friendsJson = Json { ignoreUnknownKeys = true; explicitNulls = fals
 /** Who someone is, locked with the code they share. */
 @Serializable internal data class FriendCard(val v: Int = 1, val id: String, val key: String, val name: String)
 
-/** [name] as they wrote it, until their first pack brings a newer one. [waiting]: they haven't said yes yet. [sentMark]: what was last sent, to send only what changed. */
+/** [hushed]: their alerts you don't want, by kind; [told]: the ones already shown ("kind|day").
+ * [name] as they wrote it, until their first pack brings a newer one. [waiting]: they haven't said yes yet. [sentMark]: what was last sent, to send only what changed. */
 @Serializable
 data class Friend(val id: String, internal val key: String, val name: String, val waiting: Boolean, val choice: ShareChoice, val pack: FriendPack? = null,
-    internal val sentMark: String? = null, internal val sentAt: Double? = null)
+    internal val sentMark: String? = null, internal val sentAt: Double? = null,
+    val hushed: Set<HealthAlert> = emptySet(), internal val told: List<String> = emptyList())
 @Serializable data class FriendInvite(val code: String, val expires: Double, internal val lookup: String, internal val key: String)
 /** Someone who used this phone's code. */
 data class FriendRequest(val id: String, internal val key: String, val name: String)
@@ -146,6 +148,25 @@ class FriendsDesk(
             change(state.copy(friends = all, since = since))
             if (!inbox.more) return
         }
+    }
+
+    // Alerts
+
+    /** Which of a friend's alerts show on this phone. Nothing is sent: they aren't told. */
+    fun hush(id: String, kinds: Set<HealthAlert>) = change(state.copy(friends = state.friends.map { if (it.id == id) it.copy(hushed = kinds) else it }))
+
+    /** The alerts that came in and weren't shown yet, each only once. Ones you don't want, and ones older than two days, pass by silently. */
+    fun newAlerts(): List<Pair<Friend, FriendAlert>> {
+        val out = mutableListOf<Pair<Friend, FriendAlert>>(); val day = (now() / DAY).toInt()
+        val after = state.friends.map { f ->
+            val new = f.pack?.alerts.orEmpty().filter { "${it.kind}|${it.day}" !in f.told }.distinctBy { it.kind to it.day }
+            if (new.isEmpty()) return@map f
+            new.forEach { a -> if (HealthAlert.of(a.kind) !in f.hushed && FriendDay.number(a.day)!! >= day - 1) out += f to a }
+            f.copy(told = (f.told + new.map { "${it.kind}|${it.day}" }).takeLast(100))
+        }
+        // Saved first: one that can't be marked as shown would come back every few minutes.
+        change(state.copy(friends = after))
+        return out
     }
 
     // Sending

@@ -381,6 +381,26 @@ class PicturesTest(private val arabic: Boolean, private val dark: Boolean) {
 
     private val journal by lazy { com.wateen.app.journal.JournalLog(java.nio.file.Files.createTempDirectory("journal").toFile(), { javax.crypto.spec.SecretKeySpec(ByteArray(32), "AES") }, { error(it) }, choices) }
     // My Plan, with the week in the approved drawing (the iPhone's PlanStore.showSample).
+    // Friends
+    private fun friends(name: String, none: Boolean = false, ready: Boolean = true, page: @Composable () -> Unit) = told(name, false) {
+        val store = androidx.compose.runtime.remember { com.wateen.app.friends.FriendsStore(java.nio.file.Files.createTempDirectory("friends").toFile(), { javax.crypto.spec.SecretKeySpec(ByteArray(32), "AES") }, { error(it) }, address = if (ready) "https://friends.example" else "", send = { _, _, _, _ -> kotlinx.coroutines.awaitCancellation() })
+            .also { if (!none) it.pretend(Samples.friends(arabic), listOf(com.wateen.shared.friends.FriendRequest("fa15a1", "", if (arabic) "فيصل" else "Faisal"))) } }
+        CompositionLocalProvider(com.wateen.app.friends.LocalFriends provides store) { page() }
+    }
+    private val sara = Samples.SARA
+    @Test fun friendsList() = friends("friends-list") { com.wateen.app.friends.FriendsPageOf("friends", Samples.evening) }
+    @Test fun friendsNone() = friends("friends-none", none = true) { com.wateen.app.friends.FriendsPageOf("friends", Samples.evening) }
+    @Test fun friendsNotReady() = friends("friends-not-ready", none = true, ready = false) { com.wateen.app.friends.FriendsPageOf("friends", Samples.evening) }
+    @Test @Config(qualifiers = "w402dp-h1900dp-320dpi") fun friendDay() = friends("friends-day") { com.wateen.app.friends.FriendsPageOf("friend/$sara", Samples.evening) }
+    @Test fun friendTrend() = friends("friends-trend") { com.wateen.app.friends.FriendsPageOf("friendTrend/$sara/hrv", Samples.evening) }
+    @Test @Config(qualifiers = "w402dp-h1400dp-320dpi") fun friendSees() = friends("friends-sees") { com.wateen.app.friends.FriendsPageOf("friendShare/$sara", Samples.evening) }
+    @Test @Config(qualifiers = "w402dp-h1400dp-320dpi") fun friendAsks() = friends("friends-asks") { com.wateen.app.friends.FriendsPageOf("friendShare/fa15a1", Samples.evening) }
+    @Test fun friendEnter() = friends("friends-enter") { com.wateen.app.friends.FriendsPageOf("friendEnter/K7RM4XPD", Samples.evening) }
+    @Test fun friendSettings() = friends("friends-settings") { com.wateen.app.friends.FriendsSettings() }
+    @Test fun friendQR() = friends("friends-qr") { Page { androidx.compose.foundation.layout.Box(androidx.compose.ui.Modifier.padding(40.dp).background(androidx.compose.ui.graphics.Color.White).padding(24.dp)) { com.wateen.app.friends.QRPicture("wateen://friend/K7RM4XPD", 214.dp) } } }
+    /** Home with the key at the top, and its dot. */
+    @Test fun friendsHome() = friends("friends-home") { HomeScreen(newHome(LocalWords.current)) }
+
     private fun plan(name: String, ended: Boolean = false, none: Boolean = false, page: @Composable () -> Unit) = told(name, false) {
         val store = androidx.compose.runtime.remember { com.wateen.app.plan.PlanStore(java.nio.file.Files.createTempDirectory("plan").toFile(), { javax.crypto.spec.SecretKeySpec(ByteArray(32), "AES") }, { error(it) }).also { Samples.plan(it, ended, none) } }
         choices.ageRevealed = true

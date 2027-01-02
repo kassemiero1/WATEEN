@@ -82,7 +82,11 @@ import XCTest
         return f
     }
     private let whole = FriendPack(name: "Sara", age: 26.4, labs: [FriendLab(id: "ferritin", value: 44, unit: "ng/mL", day: "2026-12-01")],
-                                   days: (1...40).map { day($0 <= 31 ? String(format: "2026-12-%02d", $0) : String(format: "2027-01-%02d", $0 - 31)) })
+                                   days: (1...40).map { day($0 <= 31 ? String(format: "2026-12-%02d", $0) : String(format: "2027-01-%02d", $0 - 31)) },
+                                   now: FriendNow(asleep: true, since: 1_798_850_000_000, at: 1_798_860_000_000),
+                                   alerts: [FriendAlert(kind: .skinTemp, day: "2027-01-02", high: true, big: true, value: 1.2, low: -0.3, top: 0.3),
+                                            FriendAlert(kind: .hrv, day: "2027-01-02", high: false, big: false, value: 41, low: 48, top: 60),
+                                            FriendAlert(kind: .recovery, day: "2027-01-02", high: false, big: true, value: 21)])
 
     private func pair(_ server: SmallServer, gives: ShareChoice = ShareChoice()) async throws -> (Phone, Phone) {
         let a = Phone(server, "Sara"), b = Phone(server, "Omar")
@@ -106,14 +110,14 @@ import XCTest
     func testEverySwitchDecidesItsOwnNumbersAndNothingElse() throws {
         // What each switch may let through. A new field must be put in one of them.
         let fields: [ShareItem: Set<String>] = [
-            .sleep: ["sleepScore", "asleep", "awake", "light", "deep", "rem", "bed", "wake"], .recovery: ["recovery"], .strain: ["strain", "activities"],
+            .sleep: ["sleepScore", "asleep", "awake", "light", "deep", "rem", "bed", "wake"], .recovery: ["recovery"], .strain: ["strain", "activities"], .asleep: [],
             .heart: ["hrv", "restingHR"], .stress: ["stress"], .steps: ["steps", "burned"], .age: [], .journal: ["journal"],
             .food: ["eaten", "protein", "carbs", "fat", "water", "caffeine"], .cycle: ["cycleDay", "cyclePhase"], .labs: [], .weight: ["weight"]]
         for i in ShareItem.allCases {
             let p = try keys(whole.allowed(ShareChoice(on: [i], span: .today), today: Self.today, sent: 5))
             let days = p["days"] as! [[String: Any]]
             XCTAssertEqual(Set(days.first.map { Array($0.keys) } ?? []).subtracting(["day"]), fields[i], i.rawValue)
-            XCTAssertEqual(p["age"] != nil, i == .age); XCTAssertEqual(p["labs"] != nil, i == .labs); XCTAssertEqual(p["items"] as? [String], [i.rawValue])
+            XCTAssertEqual(p["age"] != nil, i == .age); XCTAssertEqual(p["labs"] != nil, i == .labs); XCTAssertEqual(p["now"] != nil, i == .asleep); XCTAssertNil(p["alerts"]); XCTAssertEqual(p["items"] as? [String], [i.rawValue])
         }
         XCTAssertEqual(Set(try keys(whole.days[0]).keys).subtracting(["day"]), fields.values.reduce(into: Set()) { $0.formUnion($1) })
         XCTAssertEqual(ShareItem.allCases.filter { !ShareChoice().has($0) }, [.journal, .food, .cycle, .labs, .weight])
@@ -127,6 +131,33 @@ import XCTest
         var none = FriendPack(name: "Sara", days: []); none.sent = 1; none.paused = true
         XCTAssertEqual(whole.allowed(ShareChoice(paused: true), today: Self.today, sent: 1), none)
         XCTAssertTrue(whole.allowed(ShareChoice(), today: "nonsense", sent: 1).days.isEmpty)
+    }
+
+    func testAlertsGoOnlyToWhomTheyAreTurnedOnForAndOnlyForWhatIsOn() async throws {
+        func kinds(_ c: ShareChoice) -> [String]? { whole.allowed(c, today: Self.today, sent: 1).alerts?.map(\.kind) }
+        XCTAssertNil(kinds(ShareChoice())); XCTAssertEqual(kinds(ShareChoice(alert: true)), ["skinTemp"]); XCTAssertEqual(kinds(ShareChoice(alert: true, small: true)), ["skinTemp", "hrv"])
+        var c = ShareChoice(on: [], alert: true, small: true)
+        c.alerting(.skinTemp, false); c.alerting(.recovery, true)
+        XCTAssertEqual(kinds(c), ["hrv", "recovery"])
+        c.paused = true; XCTAssertNil(kinds(c))
+
+        let server = SmallServer(), (a, b) = try await pair(server, gives: ShareChoice(alert: true, alerts: HealthAlert.allCases, small: true))
+        b.time = 1_798_880_000_000   // 2 Jan 2027
+        try await a.desk.share(whole, today: Self.today); try await b.desk.refresh()
+        try b.desk.hush(a.me.id, [.hrv])
+        let got = try b.desk.newAlerts()
+        XCTAssertEqual(got.map(\.alert.kind), ["skinTemp", "recovery"]); XCTAssertEqual(got.map(\.friend.name), ["Sara", "Sara"])
+        // Once each, also after the app is opened again; what was hushed doesn't come back later.
+        XCTAssertTrue(try b.desk.newAlerts().isEmpty); b.desk = b.open(); try b.desk.hush(a.me.id, []); XCTAssertTrue(try b.desk.newAlerts().isEmpty)
+        // The next night is news again; a week later it isn't.
+        var next = whole; next.alerts = [FriendAlert(kind: .skinTemp, day: "2027-01-03", high: true, big: true, value: 1.1)]
+        try await a.desk.share(next, today: "2027-01-03"); try await b.desk.refresh(); b.time += 7 * 86_400_000
+        XCTAssertTrue(try b.desk.newAlerts().isEmpty)
+    }
+
+    func testAsleepIsNeverShownFromAnOldAnswer() {
+        XCTAssertEqual(whole.nowAt(1_798_860_000_000 + 40 * 60_000)?.asleep, true)
+        XCTAssertNil(whole.nowAt(1_798_860_000_000 + 46 * 60_000)); XCTAssertNil(whole.nowAt(1_798_860_000_000 - 6 * 60_000))
     }
 
     func testAPackThatCannotBeTrueIsCleaned() {

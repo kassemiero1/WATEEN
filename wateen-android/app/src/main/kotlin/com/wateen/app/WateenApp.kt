@@ -1,5 +1,6 @@
 package com.wateen.app
 
+import com.wateen.shared.health.shownNights
 import android.app.Application
 import android.os.Handler
 import android.os.Looper
@@ -71,6 +72,20 @@ class WateenApp : Application() {
     /** My Plan. */
     val plans by lazy { com.wateen.app.plan.PlanStore(ownLog, { logKey }, log::add) }
     fun planSource(t: com.wateen.shared.health.Today, now: com.wateen.shared.time.Moment) = com.wateen.app.plan.PlanSource(now, com.wateen.shared.time.Cal(), reader.trends(t), t.steps, t.night?.outOfBed, food.entries.all, journal.days.all, activities, com.wateen.app.pages.Learn.of(this).types, words) { reader.life(now) }
+    /** Friends: in their own folder with their own key, and in no backup. */
+    val friends by lazy { File(filesDir, "friends").let { f -> val key by lazy { f.mkdirs(); dataKey(f, ::keystoreKey) }; com.wateen.app.friends.FriendsStore(f, { key }, log::add, demo, numbers = ::friendNumbers) } }
+    private suspend fun friendNumbers(days: Int): com.wateen.app.friends.FriendNumbersNow? {
+        val t = insights.today.value ?: return null
+        val now = com.wateen.shared.time.Moment.now(); val cal = com.wateen.shared.time.Cal(); val p = profiles.read(); val key = com.wateen.app.friends.FriendNumbers.Companion::key
+        // A week of finished days is worked out once each; yesterday again, since the band may still have sent more of it.
+        val kept = friends.means.read().associate { it.day to it.value }.toMutableMap()
+        val label = cal.startOfDay(t.day.label)
+        for (back in 1..7) { val d = cal.startOfDay(label, -back); if (back == 1 || key(d) !in kept) reader.stressMean(t, d)?.let { kept[key(d)] = it } }
+        friends.means.change { kept.map { com.wateen.app.friends.StressMean(it.key, it.value) }.sortedBy { it.day }.takeLast(740) }
+        val years = if (choices.ageHidden || !choices.ageRevealed) null else (age ?: reader.healthspan(p, now)).age?.age
+        return com.wateen.app.friends.FriendNumbers(now, t, reader.trends(t), store.shownNights(cal), activities, com.wateen.app.pages.Learn.of(this).types, journal.days.all, journal.habits, food.entries.all,
+            cycle.model(p).takeIf { p.woman && p.cycle }, labs.all, p.name, years, p.weightKg.takeIf { !choices.hideWeight }, kept, choices.hideRecovery).pack(days)
+    }
     private fun planFacts() = plans.plan?.let { p -> plans.progress?.let { com.wateen.app.plan.PlanWords(words, com.wateen.app.pages.Learn.of(this).types, journal.habits).facts(p, it, plans.over) } }
     val strength by lazy { com.wateen.app.strength.StrengthLog(File(filesDir, "log"), { logKey }, log::add, activities) }
     val cycle by lazy { com.wateen.app.cycle.CycleLog(File(filesDir, "log"), { logKey }, log::add) }
@@ -89,7 +104,7 @@ class WateenApp : Application() {
     val lab: com.wateen.app.lab.Lab by lazy { com.wateen.app.lab.Lab(store, com.wateen.app.pages.Kept(File(File(filesDir, "log"), "experiments.sealed"), com.wateen.shared.health.Experiment.serializer(), { logKey }, log::add), { insights.person(com.wateen.shared.time.Moment.now()) }, { reader.forget(); insights.refresh() }, log::add) }
     val insights: Insights by lazy {
         Insights(store, { memory.listenOnly }, log::add, profile = profiles::read, demo = demo, chosen = { p -> p.copy(sleepNeed = choices.sleepNeed, maxHR = choices.maxHR.takeIf { it > 0 }, zoneBounds = choices.zoneBounds) })
-            .also { it.cycle = { p -> cycle.comparing(p) }; it.need = { h -> choices.sleepNeed = h }; store.onSaved = it::soon; it.worked = { t -> reader.note(t); main.post { if (choices.note(t.tonight, t.at, t.nights.maxOfOrNull { it.outOfBed })) waker.schedule(); alerts.check(force = true); notices.check(t) } }; it.written = { com.wateen.app.widget.Widgets.update(this) }
+            .also { it.cycle = { p -> cycle.comparing(p) }; it.need = { h -> choices.sleepNeed = h }; store.onSaved = it::soon; it.worked = { t -> reader.note(t); main.post { if (choices.note(t.tonight, t.at, t.nights.maxOfOrNull { it.outOfBed })) waker.schedule(); alerts.check(force = true); notices.check(t) } }; it.written = { com.wateen.app.widget.Widgets.update(this); friends.syncIfDue() }
                 it.watched = { listOf(BandAlertKind.STRESS, BandAlertKind.STRAIN_TARGET, BandAlertKind.WORKOUT).any { k -> choices.on(BandAlertCenter.onKey(k)) } } }
     }
     val reader: Reader by lazy { Reader(store, insights, choices, activities) { journal.moved(it) } }

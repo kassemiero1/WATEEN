@@ -25,6 +25,10 @@ public struct Friend: Codable, Equatable, Identifiable, Sendable {
     /// What was last sent, to send only what changed.
     var sentMark: String?
     var sentAt: Double?
+    /// Their alerts you don't want.
+    public var hushed: [HealthAlert] = []
+    /// The ones already shown ("kind|day").
+    var told: [String] = []
 }
 
 public struct FriendInvite: Codable, Equatable, Sendable {
@@ -238,6 +242,32 @@ public final class FriendsDesk {
             }
             if !inbox.more { return }
         }
+    }
+
+    // MARK: Alerts
+
+    /// Which of a friend's alerts show on this phone. Nothing is sent: they aren't told.
+    public func hush(_ id: String, _ kinds: [HealthAlert]) throws {
+        try change { s in if let i = s.friends.firstIndex(where: { $0.id == id }) { s.friends[i].hushed = HealthAlert.allCases.filter(kinds.contains) } }
+    }
+
+    /// The alerts that came in and weren't shown yet, each only once. Ones you don't want, and ones older than
+    /// two days, pass by silently.
+    public func newAlerts() throws -> [(friend: Friend, alert: FriendAlert)] {
+        var out: [(friend: Friend, alert: FriendAlert)] = []
+        let day = Int(now() / 86_400_000)
+        // Saved first: one that can't be marked as shown would come back every few minutes.
+        try change { s in
+            for i in s.friends.indices {
+                let f = s.friends[i]
+                for a in f.pack?.alerts ?? [] where !s.friends[i].told.contains("\(a.kind)|\(a.day)") {
+                    s.friends[i].told.append("\(a.kind)|\(a.day)")
+                    if let k = a.about, !f.hushed.contains(k), let d = FriendDay.number(a.day), d >= day - 1 { out.append((f, a)) }
+                }
+                if s.friends[i].told.count > 100 { s.friends[i].told.removeFirst(s.friends[i].told.count - 100) }
+            }
+        }
+        return out
     }
 
     // MARK: Sending

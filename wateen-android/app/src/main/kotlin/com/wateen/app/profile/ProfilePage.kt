@@ -79,6 +79,7 @@ fun ProfilePage(now: Moment) {
             Caps(tr("Day streak"), 13.0, modifier = Modifier.weight(1f))
             Flame(16.dp, a.streak > 0); W(tr(if (a.streak == 1) "%lld Day" else "%lld Days", a.streak), 16.0); Glyph(Icon.FORWARD, 15.dp, Palette.text2, 1.8.dp, Modifier.padding(start = 6.dp))
         }
+        com.wateen.app.friends.FriendsRow(Modifier.padding(top = 13.dp))
         val memory = listOf(hex(0x262746), hex(0x1E2D3D)).let { if (isArabic) it.reversed() else it }
         Row(Modifier.padding(top = 13.dp).fillMaxWidth().heightIn(min = 55.dp).tap { go("memory") }.background(Brush.horizontalGradient(memory), RoundedCornerShape(12.dp)).padding(horizontal = 16.dp), Arrangement.spacedBy(14.dp), Alignment.CenterVertically) {
             Glyph(Icon.BULB, 23.dp, always(0x7B86FF)); Caps(tr("My memory"), 13.0, always(0xFFFFFF), Modifier.weight(1f)); Glyph(Icon.FORWARD, 15.dp, always(0xFFFFFF, 0.7f), 1.8.dp)

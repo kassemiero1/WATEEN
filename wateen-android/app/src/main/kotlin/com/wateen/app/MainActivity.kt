@@ -100,16 +100,18 @@ class MainActivity : ComponentActivity() {
     private var wanted by mutableStateOf<String?>(null)
     private fun turnTo(i: Intent?) { i?.action?.takeIf { it.startsWith("page/") }?.let { wanted = it.removePrefix("page/") }
         // Health Connect's "privacy policy" link.
+        // A friend's code, read by the phone's own camera. It still asks before anything is sent.
+        if (i?.action == Intent.ACTION_VIEW) i.data?.takeIf { it.scheme == "wateen" && it.host == "friend" }?.lastPathSegment?.let { com.wateen.shared.friends.FriendCode.of(it) }?.let { wanted = "friendEnter/${it.text}" }
         if (i?.action == "androidx.health.ACTION_SHOW_PERMISSIONS_RATIONALE" || i?.action == Intent.ACTION_VIEW_PERMISSION_USAGE) wanted = "settings/privacy" }
 
     override fun onStart() {
         super.onStart(); wateen.band.check(); wateen.insights.active = true
         phoneAlarm = wateen.waker.schedule()
-        wateen.connector.syncIfDue()
+        wateen.connector.syncIfDue(); wateen.friends.syncIfDue()
         // An alarm still ringing comes back on top.
         if (wateen.waker.ring.value?.practice == false) { wateen.waker.carryOn(); startActivity(Intent(this, WakeActivity::class.java)) }
     }
-    override fun onStop() { super.onStop(); wateen.insights.active = false; keepProfile(); wateen.connector.syncIfDue(); com.wateen.app.widget.Widgets.update(wateen); wateen.waker.schedule() }
+    override fun onStop() { super.onStop(); wateen.insights.active = false; keepProfile(); wateen.connector.syncIfDue(); wateen.friends.syncIfDue(); com.wateen.app.widget.Widgets.update(wateen); wateen.waker.schedule() }
 
     private var phoneAlarm by mutableStateOf<Note?>(null)
     private var bandAlarm by mutableStateOf<Note?>(null)
@@ -242,6 +244,7 @@ class MainActivity : ComponentActivity() {
         val choices = wateen.choices
         LaunchedEffect(Unit) { withContext(Dispatchers.IO) { if (draft == null) profile = wateen.profiles.read(); wateen.activities.manual.load(); wateen.activities.names.load(); wateen.photo.load(); wateen.food.entries.load(); wateen.food.foods.load(); wateen.journal.days.load(); wateen.journal.custom.load(); wateen.plans.load(); wateen.strength.templates.load(); wateen.strength.sessions.load(); wateen.labs.load(); wateen.cycle.load(); wateen.coach.load(); com.wateen.app.food.library(this@MainActivity) } }
         // A new sleep need or heart-rate setting changes today's numbers.
+        LaunchedEffect(Unit) { wateen.friends.load() }
         LaunchedEffect(Unit) { snapshotFlow { Triple(choices.sleepNeed, choices.maxHR, choices.zoneBounds) }.drop(1).collectLatest { delay(500); wateen.insights.refresh() } }
         LaunchedEffect(state.band.lastSync) { wateen.reader.forget() }
         // A workout still being recorded comes back when the app is opened again.
@@ -272,7 +275,7 @@ class MainActivity : ComponentActivity() {
         val ai = wateen.ai
         CompositionLocalProvider(com.wateen.app.intro.LocalIntros provides !covered, LocalChoices provides choices, LocalSettings provides tools, LocalBandAlerts provides wateen.alerts, LocalListening provides Listening(state.band.listenOnly, buzzes) { buzzes = it; wateen.memory.buzzWhileListening = it }, LocalProfile provides profile, LocalActivities provides wateen.activities, LocalPastStrain provides wateen.reader::strainOf,
             LocalCoach provides wateen.coach, com.wateen.app.ai.LocalCoachWeek provides { wateen.reader.coachWeek(Moment.now()) }, LocalAskCoach provides ask, LocalToday provides today, com.wateen.app.settings.LocalAIName provides (if (ai.connected) words.tr(ai.provider.title) else null),
-            LocalAge provides age, com.wateen.app.demo.LocalDemo provides com.wateen.app.demo.Demo(wateen.demo, ::turnDemo), LocalMedals provides wateen.medals.all, LocalShareBadge provides { sharing = it }, LocalShareText provides ::shareText, LocalPhoto provides wateen.photo, com.wateen.app.food.LocalFood provides wateen.food, com.wateen.app.health.LocalHealth provides wateen.health, com.wateen.app.claude.LocalConnector provides wateen.connector, com.wateen.app.home.LocalFast provides wateen.fastNotice, com.wateen.app.labs.LocalLabs provides wateen.labs, com.wateen.app.lab.LocalLab provides wateen.lab, com.wateen.app.cycle.LocalCycle provides wateen.cycle, com.wateen.app.strength.LocalStrength provides wateen.strength, com.wateen.app.journal.LocalJournal provides wateen.journal, com.wateen.app.plan.LocalPlans provides wateen.plans, com.wateen.app.ai.LocalAI provides wateen.ai, LocalPickPhoto provides { pickPhoto.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) }, LocalReceiving provides receiving, LocalAlarm provides alarmTools(today?.nights?.size ?: 0, state.band.listenOnly), LocalRemind provides { on -> if (on) askNotices { choices.windDown = wateen.noticesOn() } else choices.windDown = false }, LocalTab provides Tab(tab, { ask(CoachAsk(coachPage)) }) { if (it in 0..3) tab = it }) {
+            LocalAge provides age, com.wateen.app.friends.LocalFriends provides wateen.friends, com.wateen.app.demo.LocalDemo provides com.wateen.app.demo.Demo(wateen.demo, ::turnDemo), LocalMedals provides wateen.medals.all, LocalShareBadge provides { sharing = it }, LocalShareText provides ::shareText, LocalPhoto provides wateen.photo, com.wateen.app.food.LocalFood provides wateen.food, com.wateen.app.health.LocalHealth provides wateen.health, com.wateen.app.claude.LocalConnector provides wateen.connector, com.wateen.app.home.LocalFast provides wateen.fastNotice, com.wateen.app.labs.LocalLabs provides wateen.labs, com.wateen.app.lab.LocalLab provides wateen.lab, com.wateen.app.cycle.LocalCycle provides wateen.cycle, com.wateen.app.strength.LocalStrength provides wateen.strength, com.wateen.app.journal.LocalJournal provides wateen.journal, com.wateen.app.plan.LocalPlans provides wateen.plans, com.wateen.app.ai.LocalAI provides wateen.ai, LocalPickPhoto provides { pickPhoto.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) }, LocalReceiving provides receiving, LocalAlarm provides alarmTools(today?.nights?.size ?: 0, state.band.listenOnly), LocalRemind provides { on -> if (on) askNotices { choices.windDown = wateen.noticesOn() } else choices.windDown = false }, LocalTab provides Tab(tab, { ask(CoachAsk(coachPage)) }) { if (it in 0..3) tab = it }) {
             androidx.compose.foundation.layout.Box { Paged(stack, { tabs.SaveableStateProvider(tab) { when (tab) {
                 1 -> { com.wateen.app.food.NutritionPage(now) }
                 2 -> { HealthTab(today, state, now, remember(today) { today?.let { wateen.reader.stress(it) } }); com.wateen.app.intro.FeatureIntro(com.wateen.app.intro.IntroSet.HE) }
@@ -284,6 +287,7 @@ class MainActivity : ComponentActivity() {
                 else if (route.substringBefore('/') in coachPages && t == null) CoachPageOf(route, now)
                 else if (route == "labData") com.wateen.app.lab.LabDataPage(labNumbers(words, state, today))
                 else if (route.substringBefore('/') in labPages) LabPageOf(route)
+                else if (route.substringBefore('/') in com.wateen.app.friends.friendPages) com.wateen.app.friends.FriendsPageOf(route, now)
                 else if (route.substringBefore('/') == "settings") SettingsOf(route.substringAfter('/', ""))
                 else if (t == null) InnerPage("") {}
                 else PageOf(route, wateen.reader, t, now, remember(t, now) { wateen.insights.person(now) }, wateen.live, state.band.bpm, ::askPlace, report = { saving.launch { shareReport(this@MainActivity, words, t, wateen.reader.trends(t)) } }, ageAgain = { ageChanges++ }, share = {

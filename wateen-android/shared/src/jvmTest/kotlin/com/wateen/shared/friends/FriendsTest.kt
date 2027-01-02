@@ -54,7 +54,8 @@ class FriendsTest {
     private val day = FriendDay("2027-01-02", sleepScore = 88, asleep = 438, awake = 28, light = 224, deep = 93, rem = 121, bed = "23:42", wake = "07:28", recovery = 81, strain = 9.4,
         activities = listOf(FriendActivity("running", "Running", "17:10", 42, 8.1)), hrv = 68, restingHR = 54, stress = 1.2, steps = 6120, burned = 1480, journal = listOf(FriendAnswer("Caffeine", true)),
         eaten = 2100, protein = 130, carbs = 210, fat = 70, water = 2250, caffeine = 120, cycleDay = 12, cyclePhase = "follicular", weight = 71.5)
-    private val whole = FriendPack(name = "Sara", age = 26.4, labs = listOf(FriendLab("ferritin", 44.0, "ng/mL", "2026-12-01")), days = (1..40).map { day.copy(day = if (it <= 31) "2026-12-%02d".format(it) else "2027-01-%02d".format(it - 31)) })
+    private val whole = FriendPack(name = "Sara", age = 26.4, labs = listOf(FriendLab("ferritin", 44.0, "ng/mL", "2026-12-01")), days = (1..40).map { day.copy(day = if (it <= 31) "2026-12-%02d".format(it) else "2027-01-%02d".format(it - 31)) },
+        now = FriendNow(true, 1_798_850_000_000.0, 1_798_860_000_000.0), alerts = listOf(FriendAlert("skinTemp", "2027-01-02", true, true, 1.2, -0.3, 0.3), FriendAlert("hrv", "2027-01-02", false, false, 41.0, 48.0, 60.0), FriendAlert("recovery", "2027-01-02", false, true, 21.0)))
 
     private class Phone(val server: SmallServer, val name: String) {
         val me = FriendIdentity.new(); var saved = FriendsState(); var time = 1_800_000_000_000.0; var canSave = true
@@ -74,14 +75,14 @@ class FriendsTest {
 
     @Test fun everySwitchDecidesItsOwnNumbersAndNothingElse() {
         // What each switch may let through. A new field must be put in one of them.
-        val fields = mapOf(ShareItem.SLEEP to setOf("sleepScore", "asleep", "awake", "light", "deep", "rem", "bed", "wake"), ShareItem.RECOVERY to setOf("recovery"), ShareItem.STRAIN to setOf("strain", "activities"),
+        val fields = mapOf(ShareItem.SLEEP to setOf("sleepScore", "asleep", "awake", "light", "deep", "rem", "bed", "wake"), ShareItem.RECOVERY to setOf("recovery"), ShareItem.STRAIN to setOf("strain", "activities"), ShareItem.ASLEEP to emptySet(),
             ShareItem.HEART to setOf("hrv", "restingHR"), ShareItem.STRESS to setOf("stress"), ShareItem.STEPS to setOf("steps", "burned"), ShareItem.AGE to emptySet(), ShareItem.JOURNAL to setOf("journal"),
             ShareItem.FOOD to setOf("eaten", "protein", "carbs", "fat", "water", "caffeine"), ShareItem.CYCLE to setOf("cycleDay", "cyclePhase"), ShareItem.LABS to emptySet(), ShareItem.WEIGHT to setOf("weight"))
         fun keys(p: FriendPack) = friendsJson.encodeToJsonElement(p).jsonObject
         for (i in ShareItem.entries) {
             val p = keys(whole.allowed(ShareChoice(setOf(i), ShareSpan.TODAY), "2027-01-02", 5.0))
             assertEquals(fields.getValue(i), p["days"]!!.jsonArray.singleOrNull()?.jsonObject?.keys.orEmpty() - "day", i.raw)
-            assertEquals(i == ShareItem.AGE, "age" in p, i.raw); assertEquals(i == ShareItem.LABS, "labs" in p, i.raw); assertEquals(listOf(i.raw), p["items"]!!.jsonArray.map { it.jsonPrimitive.content })
+            assertEquals(i == ShareItem.AGE, "age" in p, i.raw); assertEquals(i == ShareItem.LABS, "labs" in p, i.raw); assertEquals(i == ShareItem.ASLEEP, "now" in p, i.raw); assertFalse("alerts" in p); assertEquals(listOf(i.raw), p["items"]!!.jsonArray.map { it.jsonPrimitive.content })
         }
         assertEquals(keys(whole)["days"]!!.jsonArray[0].jsonObject.keys - "day", fields.values.flatten().toSet())
         assertEquals(listOf("journal", "food", "cycle", "labs", "weight"), (ShareItem.entries - ShareChoice().on).map { it.raw })
@@ -94,6 +95,26 @@ class FriendsTest {
         val p = whole.allowed(ShareChoice(paused = true), "2027-01-02", 1.0)
         assertEquals(FriendPack(sent = 1.0, name = "Sara", paused = true, days = emptyList()), p)
         assertEquals(emptyList(), whole.allowed(ShareChoice(), "nonsense", 1.0).days)
+    }
+
+    @Test fun alertsGoOnlyToWhomTheyAreTurnedOnForAndOnlyForWhatIsOn() {
+        fun kinds(c: ShareChoice) = whole.allowed(c, "2027-01-02", 1.0).alerts?.map { it.kind }
+        assertNull(kinds(ShareChoice())); assertEquals(listOf("skinTemp"), kinds(ShareChoice(alert = true))); assertEquals(listOf("skinTemp", "hrv"), kinds(ShareChoice(alert = true, small = true)))
+        val c = ShareChoice(emptySet(), alert = true, small = true).alerting(HealthAlert.SKIN_TEMP, false).alerting(HealthAlert.RECOVERY, true)
+        assertEquals(listOf("hrv", "recovery"), kinds(c)); assertNull(kinds(c.copy(paused = true)))
+
+        val (a, b) = pair(gives = ShareChoice(alert = true, alerts = HealthAlert.entries.toSet(), small = true)); b.time = 1_798_880_000_000.0   // 2 Jan 2027
+        now { a.desk.share(whole, "2027-01-02"); b.desk.refresh() }; b.desk.hush(a.me.id, setOf(HealthAlert.HRV))
+        assertEquals(listOf("Sara" to "skinTemp", "Sara" to "recovery"), b.desk.newAlerts().map { it.first.name to it.second.kind })
+        // Once each, also after the app is opened again; what was hushed doesn't come back later.
+        assertTrue(b.desk.newAlerts().isEmpty()); b.desk = b.open(); b.desk.hush(a.me.id, emptySet()); assertTrue(b.desk.newAlerts().isEmpty())
+        // The next night is news again; a week later it isn't.
+        now { a.desk.share(whole.copy(alerts = listOf(FriendAlert("skinTemp", "2027-01-03", true, true, 1.1))), "2027-01-03"); b.desk.refresh() }; b.time += 7 * 86_400_000.0
+        assertTrue(b.desk.newAlerts().isEmpty())
+    }
+
+    @Test fun asleepIsNeverShownFromAnOldAnswer() {
+        assertEquals(true, whole.nowAt(1_798_860_000_000.0 + 40 * 60_000)?.asleep); assertNull(whole.nowAt(1_798_860_000_000.0 + 46 * 60_000)); assertNull(whole.nowAt(1_798_860_000_000.0 - 6 * 60_000))
     }
 
     @Test fun aPackThatCannotBeTrueIsCleaned() {

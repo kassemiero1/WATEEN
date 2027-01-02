@@ -91,7 +91,25 @@ object Samples {
         return com.wateen.shared.age.Healthspan.of(rows, com.wateen.shared.age.HealthspanProfile(31, com.wateen.shared.age.Sex.MALE, 176.0, 76.0), evening, emptyList(), cal)
     }
 
-    /** The plan in the approved drawing: three days in, or finished. */
+    // Friends
+    const val SARA = "00b1c2"
+    /** A month of someone's days, then two friends who share less. */
+    fun friends(arabic: Boolean): com.wateen.shared.friends.FriendsState {
+        val items = com.wateen.shared.friends.ShareItem.entries.map { it.raw }; val choice = com.wateen.shared.friends.ShareChoice()
+        fun key(back: Int) = com.wateen.app.friends.FriendNumbers.key(cal.startOfDay(day, -back))
+        fun wave(back: Int, mid: Double, by: Double) = (mid + by * sin(back * 1.3 + 0.9))
+        val last = com.wateen.shared.friends.FriendDay(key(0), 88, 438, 28, 224, 93, 121, "23:40", "07:26", 81, 9.4, listOf(com.wateen.shared.friends.FriendActivity("run", "Running", "17:30", 42, 8.1), com.wateen.shared.friends.FriendActivity("other", "Padel with Omar", "20:10", 65, 6.4)), 68, 54, 1.2, 6120, 1480,
+            listOf(com.wateen.shared.friends.FriendAnswer("Caffeine", true), com.wateen.shared.friends.FriendAnswer("Late meal", false)), 1840, 96, 210, 61, 1750, 180, 12, "ovulation", 61.5)
+        val days = (29 downTo 1).map { com.wateen.shared.friends.FriendDay(key(it), wave(it, 80.0, 12.0).toInt(), 430, 30, 220, 90, 120, "23:40", "07:26", wave(it, 62.0, 22.0).toInt(), wave(it, 11.0, 4.0).toInt().toDouble(), null, wave(it, 61.0, 7.0).toInt(), wave(it, 56.0, 2.5).toInt(), wave(it, 1.3, 0.5), wave(it, 8200.0, 2600.0).toInt(), wave(it, 2150.0, 260.0).toInt()) } + last
+        fun pack(name: String, d: List<com.wateen.shared.friends.FriendDay>, shared: List<String>, ago: Double) = com.wateen.shared.friends.FriendPack(sent = (evening.t - ago) * 1000, name = name, items = shared, span = 30, age = 26.4.takeIf { "age" in shared },
+            labs = listOf(com.wateen.shared.friends.FriendLab("Vitamin D", 32.0, "ng/mL", key(20))).takeIf { "labs" in shared }, days = d)
+        fun one(id: String, name: String, p: com.wateen.shared.friends.FriendPack?, waiting: Boolean = false) = com.wateen.shared.friends.Friend(id, "", name, waiting, choice.turn(com.wateen.shared.friends.ShareItem.STRESS, false), p)
+        val (a, b, c) = if (arabic) listOf("سارة", "عمر", "لينا") else listOf("Sara", "Omar", "Lina")
+        return com.wateen.shared.friends.FriendsState(listOf(one(SARA, a, pack(a, days, items, 4000.0)),
+            one("000001", b, pack(b, listOf(com.wateen.shared.friends.FriendDay(key(0), 71, recovery = 54, strain = 14.2)), items.take(7), 1200.0)),
+            one("000002", c, pack(c, listOf(com.wateen.shared.friends.FriendDay(key(0), 64, recovery = 28)), listOf("sleep", "recovery"), 900.0)), one("000003", if (arabic) "نورة" else "Noura", null, true)))
+    }
+
     fun plan(store: com.wateen.app.plan.PlanStore, ended: Boolean, none: Boolean) {
         val goals = listOf(PlanGoal.metric(PlanMetric.SLEEP_CONSISTENCY, 50.0, 42.0), PlanGoal.metric(PlanMetric.SLEEP_PERFORMANCE, 71.0, 66.0), PlanGoal.habit(PlanHabit.find("late-meal")!!))
         val all = listOf(Triple(55.0, 74.0, false), Triple(51.0, 60.0, true), Triple(50.0, 71.0, false), Triple(56.0, 78.0, false), Triple(44.0, 73.0, false), Triple(52.0, 81.0, true), Triple(49.0, 72.0, false))

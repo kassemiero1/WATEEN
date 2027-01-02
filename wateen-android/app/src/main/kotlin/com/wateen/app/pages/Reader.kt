@@ -190,6 +190,11 @@ class Reader(private val store: BandStore, private val insights: Insights, priva
     }
 
     /** Wateen Age and what it is made of. */
+    /** A finished day's average stress, for friends. */
+    suspend fun stressMean(t: Today, day: Moment): Double? = withContext(Dispatchers.Default) {
+        val usual = t.baseline.lnRMSSD?.mean ?: return@withContext null
+        StressSpan.load(day, Cal().startOfDay(day, 1), store, t.baseline.effortRestingHR ?: t.effortRest, usual, insights.person(t.at), t.zones, emptyList()).average
+    }
     suspend fun healthspan(profile: Profile, now: Moment): Healthspan = withContext(Dispatchers.Default) {
         val cal = Cal(); val today = cal.startOfDay(now); val person = insights.person(now); val days = life(now)
         val p = HealthspanProfile(person.age, if (person.female) Sex.FEMALE else Sex.MALE, profile.heightCm, profile.weightKg, choices.leanMass.takeIf { it > 0 }, profile.birth(cal))

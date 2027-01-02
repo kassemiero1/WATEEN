@@ -50,6 +50,8 @@
         android:dataExtractionRules="@xml/no_transfer" android:fullBackupContent="false" android:theme="@style/Wateen">
         <activity android:name=".MainActivity" android:exported="true" android:screenOrientation="portrait" android:launchMode="singleTask">
             <intent-filter><action android:name="androidx.health.ACTION_SHOW_PERMISSIONS_RATIONALE" /></intent-filter>
+            <!-- A friend's code, read by the phone's own camera. -->
+            <intent-filter><action android:name="android.intent.action.VIEW" /><category android:name="android.intent.category.DEFAULT" /><category android:name="android.intent.category.BROWSABLE" /><data android:scheme="wateen" android:host="friend" /></intent-filter>
         </activity>
         <!-- Android 14 and up opens this for "how your data is used". -->
         <activity-alias android:name=".HealthPrivacy" android:targetActivity=".MainActivity" android:exported="true" android:permission="android.permission.START_VIEW_PERMISSION_USAGE">

@@ -6,7 +6,7 @@ import Foundation
 
 /// What can be shared, one switch each.
 public enum ShareItem: String, Codable, CaseIterable, Sendable {
-    case sleep, recovery, strain, heart, stress, steps, age
+    case sleep, recovery, strain, asleep, heart, stress, steps, age
     case journal, food, cycle, labs, weight
 
     /// Off until the person turns it on for that friend.
@@ -16,7 +16,7 @@ public enum ShareItem: String, Codable, CaseIterable, Sendable {
         default: false
         }
     }
-    public static let daily: [ShareItem] = [.sleep, .recovery, .strain]
+    public static let daily: [ShareItem] = [.sleep, .recovery, .strain, .asleep]
     public static let body: [ShareItem] = [.heart, .stress, .steps, .age]
     public static let personal: [ShareItem] = allCases.filter(\.isPrivate)
 }
@@ -26,15 +26,32 @@ public enum ShareSpan: Int, Codable, CaseIterable, Sendable {
     case today = 1, week = 7, month = 30, all = 730
 }
 
+/// What a friend can be alerted about, one switch each: what the Health Monitor calls outside your usual range.
+public enum HealthAlert: String, Codable, CaseIterable, Sendable {
+    case restingHR, hrv, breathing, skinTemp, oxygen, recovery
+
+    /// On when alerts are turned on. A low recovery is common, so it waits for its own switch.
+    public static let usual: [HealthAlert] = allCases.filter { $0 != .recovery }
+}
+
 /// What one friend may see.
 public struct ShareChoice: Codable, Equatable, Sendable {
     public var on: [ShareItem]
     public var span: ShareSpan
     public var paused: Bool
+    /// Whether they are alerted at all: off until turned on.
+    public var alert: Bool
+    /// About what.
+    public var alerts: [HealthAlert]
+    /// Also when it is only a little outside the usual.
+    public var small: Bool
 
-    public init(on: [ShareItem] = ShareItem.allCases.filter { !$0.isPrivate }, span: ShareSpan = .month, paused: Bool = false) {
+    public init(on: [ShareItem] = ShareItem.allCases.filter { !$0.isPrivate }, span: ShareSpan = .month, paused: Bool = false,
+                alert: Bool = false, alerts: [HealthAlert] = HealthAlert.usual, small: Bool = false) {
         self.on = ShareItem.allCases.filter(on.contains); self.span = span; self.paused = paused
+        self.alert = alert; self.alerts = HealthAlert.allCases.filter(alerts.contains); self.small = small
     }
+    public mutating func alerting(_ a: HealthAlert, _ yes: Bool) { alerts = HealthAlert.allCases.filter { $0 == a ? yes : alerts.contains($0) } }
     public func has(_ i: ShareItem) -> Bool { on.contains(i) }
     public mutating func turn(_ i: ShareItem, _ yes: Bool) { on = ShareItem.allCases.filter { $0 == i ? yes : on.contains($0) } }
 }
@@ -65,6 +82,33 @@ public struct FriendLab: Codable, Equatable, Sendable {
     public var unit: String
     public var day: String
     public init(id: String, value: Double, unit: String, day: String) { self.id = id; self.value = value; self.unit = unit; self.day = day }
+}
+
+/// Asleep or awake (see AsleepNow), in milliseconds since 1970.
+public struct FriendNow: Codable, Equatable, Sendable {
+    public var asleep: Bool
+    public var since: Double?
+    /// The band's newest minute when it was sent.
+    public var at: Double
+    public init(asleep: Bool, since: Double?, at: Double) { self.asleep = asleep; self.since = since; self.at = at }
+}
+
+/// One thing off on `day`'s night.
+public struct FriendAlert: Codable, Equatable, Sendable {
+    /// A HealthAlert's word.
+    public var kind: String
+    public var day: String
+    /// Over the usual, or under it.
+    public var high: Bool
+    /// Far outside the usual.
+    public var big: Bool
+    public var value: Double
+    /// The usual range, where there is one.
+    public var low: Double?, top: Double?
+    public init(kind: HealthAlert, day: String, high: Bool, big: Bool, value: Double, low: Double? = nil, top: Double? = nil) {
+        self.kind = kind.rawValue; self.day = day; self.high = high; self.big = big; self.value = value; self.low = low; self.top = top
+    }
+    public var about: HealthAlert? { HealthAlert(rawValue: kind) }
 }
 
 /// One day. `day` is "yyyy-MM-dd"; times are "HH:mm" where the friend was; sleep is in minutes.
@@ -169,24 +213,32 @@ public struct FriendPack: Codable, Equatable, Sendable {
     public var age: Double?
     public var labs: [FriendLab]?
     public var days: [FriendDay]
+    public var now: FriendNow?
+    public var alerts: [FriendAlert]?
 
     /// The whole pack, before any choice.
-    public init(name: String, age: Double? = nil, labs: [FriendLab]? = nil, days: [FriendDay]) {
+    public init(name: String, age: Double? = nil, labs: [FriendLab]? = nil, days: [FriendDay], now: FriendNow? = nil, alerts: [FriendAlert]? = nil) {
         v = 1; sent = 0; self.name = FriendText.clean(name); items = []; span = 0; paused = false
-        self.age = age; self.labs = labs; self.days = days
+        self.age = age; self.labs = labs; self.days = days; self.now = now; self.alerts = alerts
     }
 
     public func shares(_ i: ShareItem) -> Bool { items.contains(i.rawValue) }
+
+    /// Asleep or awake, while that is still news at `time`: an old answer must never look like now.
+    public func nowAt(_ time: Double) -> FriendNow? { now.flatMap { (-5 * 60_000...45 * 60_000).contains(time - $0.at) ? $0 : nil } }
 
     /// What a friend with this choice gets. `today` is "yyyy-MM-dd".
     public func allowed(_ c: ShareChoice, today: String, sent: Double) -> FriendPack {
         var p = FriendPack(name: name, days: [])
         p.sent = sent; p.paused = c.paused
-        guard !c.paused, let now = FriendDay.number(today) else { return p }
+        guard !c.paused, let last = FriendDay.number(today) else { return p }
         p.items = c.on.map(\.rawValue); p.span = c.span.rawValue
         if c.has(.age) { p.age = age }
         if c.has(.labs) { p.labs = labs }
-        p.days = days.filter { d in FriendDay.number(d.day).map { $0 > now - c.span.rawValue && $0 <= now } ?? false }
+        if c.has(.asleep) { p.now = now }
+        let told = (alerts ?? []).filter { a in c.alert && (a.big || c.small) && a.about.map(c.alerts.contains) == true }
+        if !told.isEmpty { p.alerts = told }
+        p.days = days.filter { d in FriendDay.number(d.day).map { $0 > last - c.span.rawValue && $0 <= last } ?? false }
             .map { $0.allowed(c) }.filter { !$0.isEmpty }
         return p
     }
@@ -200,6 +252,12 @@ public struct FriendPack: Codable, Equatable, Sendable {
             guard FriendDay.number(l.day) != nil, l.value.isFinite, abs(l.value) < 1e9 else { return nil }
             return FriendLab(id: FriendText.clean(l.id), value: l.value, unit: FriendText.clean(l.unit, 20), day: l.day)
         } }
+        p.now = now.flatMap { n in
+            guard (0...1e14).contains(n.at) else { return nil }
+            return FriendNow(asleep: n.asleep, since: n.since.flatMap { (0...n.at).contains($0) ? $0 : nil }, at: n.at)
+        }
+        func fair(_ v: Double?) -> Bool { v.map { abs($0) < 1000 } ?? true }
+        p.alerts = alerts.map { $0.prefix(20).filter { $0.about != nil && FriendDay.number($0.day) != nil && fair($0.value) && fair($0.low) && fair($0.top) } }
         var seen = Set<String>()
         p.days = days.filter { FriendDay.number($0.day) != nil && seen.insert($0.day).inserted }.map { $0.checked() }.sorted { $0.day < $1.day }.suffix(ShareSpan.all.rawValue + 2)
         return p

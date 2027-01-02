@@ -30,8 +30,8 @@ class Stack(start: List<String> = emptyList()) {
     fun close() { pages = emptyList() }
     companion object {
         private val words = setOf("coach", "chat", "memory", "memoryItem", "snapshot", "chats", "ai", "sleep", "recovery", "strain", "activity", "workout", "live", "zones", "trend", "heartZones", "guide", "articles", "sleepGoal",
-            "close", "closeRule", "methods", "learn", "labData", "stress", "stressTrend", "breath", "vitals", "calibration", "trends", "age", "plan", "planSetup", "planEdit", "alarm", "alarmSettings", "profile", "levels", "streak", "achievements", "achievement", "device", "settings", "journal", "strength", "labs", "biomarkers", "marker", "untested", "cycle") + com.wateen.app.lab.labPages
-        private val settings = setOf("", "app", "journal", "privacy", "tutorials", "export", "account", "language", "look", "today", "nutrition", "ramadan", "about", "notifications", "hide", "alerts", "hormonal", "integrations", "claude", "connector", "health", "backup")
+            "close", "closeRule", "methods", "learn", "labData", "stress", "stressTrend", "breath", "vitals", "calibration", "trends", "age", "plan", "planSetup", "planEdit", "alarm", "alarmSettings", "profile", "levels", "streak", "achievements", "achievement", "device", "settings", "journal", "strength", "labs", "biomarkers", "marker", "untested", "cycle") + com.wateen.app.friends.friendPages + com.wateen.app.lab.labPages
+        private val settings = setOf("", "app", "journal", "privacy", "tutorials", "export", "account", "language", "look", "today", "nutrition", "ramadan", "about", "notifications", "hide", "alerts", "hormonal", "integrations", "claude", "connector", "health", "backup", "friends")
         fun known(page: String) = page.substringBefore('/') in words && (!page.startsWith("settings/") || page.substringAfter('/') in settings)
         val saver = listSaver<Stack, String>({ it.pages }, { Stack(it) })
     }

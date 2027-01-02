@@ -68,6 +68,7 @@ fun SettingsOf(page: String) = when (page) {
     "connector" -> com.wateen.app.claude.ConnectorPage()
     "health" -> com.wateen.app.health.HealthPage()
     "backup" -> BackupPage()
+    "friends" -> com.wateen.app.friends.FriendsSettings()
     else -> InnerPage("") {}
 }
 
@@ -96,6 +97,7 @@ fun SettingsHome() {
             SettingsRow("My account", Icon.USER) { go("settings/account") }
             SettingsRow("Device settings", Icon.WATCH, drawing = { DeviceIcon() }) { go("device") }
             SettingsRow("App settings", Icon.CLIPBOARD) { go("settings/app") }
+            SettingsRow("Friends", Icon.PEOPLE) { go("settings/friends") }
             SettingsRow("Privacy settings", Icon.EYE) { go("settings/privacy") }
         }
         SettingsHeader("Support", Modifier.padding(top = 36.dp))

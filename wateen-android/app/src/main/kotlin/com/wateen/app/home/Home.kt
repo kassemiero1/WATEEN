@@ -212,7 +212,8 @@ private fun TopBar(s: HomeState, actions: HomeActions) = Box(Modifier.fillMaxWid
         Arrow(Icon.FORWARD, tr("Next day"), s.past != null) { actions.move(1) }
     }
     val status = tr(if (s.connected) "Band connected" else "Band not connected")
-    Row(Modifier.align(Alignment.CenterEnd).clearAndSetSemantics { contentDescription = status }.tap(onClick = actions.openBand), Arrangement.spacedBy(5.dp), Alignment.CenterVertically) {
+    Row(Modifier.align(Alignment.CenterEnd), Arrangement.spacedBy(9.dp), Alignment.CenterVertically) { com.wateen.app.friends.FriendsKey()
+      Row(Modifier.clearAndSetSemantics { contentDescription = status }.tap(onClick = actions.openBand), Arrangement.spacedBy(5.dp), Alignment.CenterVertically) {
         s.battery?.let { LeftToRight { W("$it%", 15.0, FontWeight.Medium, Palette.text2, face = Face.NUMBER) } }
         LeftToRight {
             Box {
@@ -220,6 +221,7 @@ private fun TopBar(s: HomeState, actions: HomeActions) = Box(Modifier.fillMaxWid
                 if (s.connected) Box(Modifier.align(Alignment.TopEnd).offset(2.6.dp, 1.4.dp).size(8.2.dp).background(hex(0x16D98A), CircleShape).border(1.2.dp, Palette.background.now, CircleShape))
             }
         }
+      }
     }
 }
 
