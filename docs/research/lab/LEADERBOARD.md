@@ -38,6 +38,24 @@ All of it is development data that has been looked at before. **There is no inde
 Recovery's 5.15 is today's *form* learned without the morning. The scorecard's 4.83 uses weights the phone fitted on most of these mornings, so the two can't be compared.
 Rounding of WHOOP's numbers alone would give 0.5 points, so recovery's gap is not just noise.
 
+## In the real code (separate copy, 2 January 2027)
+
+Both candidates behind switches in a copy of the app's Kotlin code (`real_code_patch.py`, `real_code_held.py`). Switches off gives the published numbers, file for file. Same nights as before, so still no independent test.
+**Version to carry forward: G1 only when 10 % or more of the day is missing, with R1.** The limit was added after G1 on every small hole made full days worse (0.24 -> 0.28); 10 % is the scorecard's own line for a full day, not a fitted number. Refitting the strain curve on filled days changed nothing.
+
+| | n | Published | New | Gain, 95 % | Closer / further | Worst |
+|---|---|---|---|---|---|---|
+| Strain, incomplete days | 7 | 1.07 | **0.50** | 0.57 (0.11 to 1.03) | 5 / 2 | 2.0 -> 0.8 |
+| Calories, incomplete days | 7 | 81 | **42** | 39 (-1 to 77) | 5 / 2 | 177 -> 75 |
+| Recovery, tuned as the phone | 24 | 4.83 | 4.67 | 0.17 (-1.58 to 1.54) | 12 / 7 | 15 -> 15 |
+| Recovery, LOO | 24 | 5.38 | 4.79 | 0.58 (-1.12 to 2.12) | 11 / 8 | 17 -> 16 |
+| Recovery, blocks of 5 left out | 24 | 5.62 | 4.67 | 0.96 (-0.92 to 2.58) | 14 / 7 | 19 -> 17 |
+| Recovery, earlier mornings only | 15 | 5.67 | 4.53 | 1.13 (0.13 to 2.07) | 9 / 3 | 14 -> 11 |
+| Recovery, standard weights, no import | 24 | 5.83 | 4.96 | 0.88 (-1.25 to 2.71) | 13 / 9 | 17 -> 16 |
+
+Full-day strain and calories, HRV, resting rate, breathing, temperature, sleep times and stages, naps, activities: unchanged. Need 15.6 -> 15.8 min, sleep score 2.50 -> 2.46, debt 5.4 -> 5.3.
+Not done: the Swift twin, `Today.kt` (the running day), tests, and what the recovery page shows when resting rate and breathing no longer count.
+
 ## The candidates
 
 **G1, missing hours.** The band keeps counting steps while nothing is recorded; the count after a hole minus the count before is a measurement, not a guess. Typical holes hold almost no steps, which is why filling them with usual activity failed.
