@@ -68,8 +68,10 @@ fun FriendPage(f: Friend, now: Moment) {
             W(if (back == 0) tr("Today") else dayTitle(dayOf(day), isArabic), 15.0, FontWeight.SemiBold, modifier = Modifier.widthIn(min = 96.dp), align = TextAlign.Center, lines = 1)
             DayArrow(Icon.FORWARD, "Next day", back > 0) { back-- }
         }
+        if (back == 0) p.nowAt(now.t * 1000)?.let { NowLine(it, 14.5, Modifier.align(Alignment.CenterHorizontally).padding(bottom = 16.dp)) }
         Trio(d, 98.dp, 8.dp, 29.0) { go("friendTrend/${f.id}/$it") }
         Trouble(doing, Modifier.padding(top = 12.dp))
+        AlertCard(p.alerts.orEmpty().filter { it.day == day })
         if (p.shares(ShareItem.AGE) && p.age != null) Row(Modifier.padding(top = 22.dp).fillMaxWidth().card(14.dp).padding(horizontal = 16.dp, vertical = 13.dp).semantics(mergeDescendants = true) {}, Arrangement.SpaceBetween, Alignment.CenterVertically) {
             Caps(tr("Wateen Age"), 12.0); Number(decimal(p.age!!), tr("years"), 22.0)
         }

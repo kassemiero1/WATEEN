@@ -97,7 +97,7 @@ fun SettingsHome() {
             SettingsRow("My account", Icon.USER) { go("settings/account") }
             SettingsRow("Device settings", Icon.WATCH, drawing = { DeviceIcon() }) { go("device") }
             SettingsRow("App settings", Icon.CLIPBOARD) { go("settings/app") }
-            SettingsRow("Friends", Icon.PEOPLE) { go("settings/friends") }
+            SettingsRow("Friends", Icon.FRIENDS) { go("settings/friends") }
             SettingsRow("Privacy settings", Icon.EYE) { go("settings/privacy") }
         }
         SettingsHeader("Support", Modifier.padding(top = 36.dp))

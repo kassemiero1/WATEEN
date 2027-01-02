@@ -6411,6 +6411,1046 @@
           }
         }
       }
+    },
+    "Friends": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الأصدقاء"
+          }
+        }
+      }
+    },
+    "Friend": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "صديق"
+          }
+        }
+      }
+    },
+    "The Friends server answered with an error. Try again later.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "حدث خطأ في خادم الأصدقاء. حاول مرة أخرى لاحقًا."
+          }
+        }
+      }
+    },
+    "Someone wants to connect": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لديك طلب إضافة جديد"
+          }
+        }
+      }
+    },
+    "Add a friend": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "إضافة صديق"
+          }
+        }
+      }
+    },
+    "Friends is off in demo mode": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الأصدقاء غير متاح في الوضع التجريبي"
+          }
+        }
+      }
+    },
+    "Friends isn't ready yet": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ميزة الأصدقاء ليست جاهزة بعد"
+          }
+        }
+      }
+    },
+    "Turn off demo mode in Settings to use it.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أوقف الوضع التجريبي من الإعدادات لاستخدامه."
+          }
+        }
+      }
+    },
+    "It opens once Wateen's Friends server is on.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ستُتاح عند تشغيل خادم الأصدقاء الخاص بوتين."
+          }
+        }
+      }
+    },
+    "%@ wants to connect": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "طلب إضافة من %@"
+          }
+        }
+      }
+    },
+    "Choose what %@ can see": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اختر ما تشاركه مع %@"
+          }
+        }
+      }
+    },
+    "See how your friends are doing": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اطّلع على أحوال أصدقائك"
+          }
+        }
+      }
+    },
+    "Add a friend to see each other's sleep, recovery and strain. You choose what each one sees.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أضف صديقًا ليرى كل منكما نوم الآخر وتعافيه وإجهاده. أنت تختار ما يراه كل صديق."
+          }
+        }
+      }
+    },
+    "%lld friend": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld صديق"
+          }
+        }
+      }
+    },
+    "%lld friends": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld صديق"
+          }
+        }
+      }
+    },
+    "Waiting for an answer": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "في انتظار الرد"
+          }
+        }
+      }
+    },
+    "Your data is locked on this phone before it is sent. Only your friend's phone can open it.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تُشفَّر بياناتك على هذا الهاتف قبل إرسالها، ولا يفتحها إلا هاتف صديقك."
+          }
+        }
+      }
+    },
+    "Nothing shared yet": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لا توجد مشاركة بعد"
+          }
+        }
+      }
+    },
+    "Sharing is paused": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "المشاركة متوقفة مؤقتًا"
+          }
+        }
+      }
+    },
+    "Updated %@": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "آخر تحديث %@"
+          }
+        }
+      }
+    },
+    "Shares %@ and %@": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "المشاركة: %@ و%@"
+          }
+        }
+      }
+    },
+    "Shares %@": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "المشاركة: %@"
+          }
+        }
+      }
+    },
+    "Send the code": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "إرسال الرمز"
+          }
+        }
+      }
+    },
+    "Add me as a friend in Wateen with this code: %@": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أضفني صديقًا في وتين بهذا الرمز: %@"
+          }
+        }
+      }
+    },
+    "Scan or enter a code": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مسح رمز أو إدخاله"
+          }
+        }
+      }
+    },
+    "What should your friends call you?": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ما الاسم الذي يظهر لأصدقائك؟"
+          }
+        }
+      }
+    },
+    "Your name": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اسمك"
+          }
+        }
+      }
+    },
+    "Your friend scans this with Wateen. You both choose what to share.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يمسح صديقك هذا الرمز من وتين، ويختار كل منكما ما يشاركه."
+          }
+        }
+      }
+    },
+    "Your friend code as a picture to scan": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "رمز الإضافة الخاص بك على شكل صورة للمسح"
+          }
+        }
+      }
+    },
+    "Or send this code": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أو أرسل هذا الرمز"
+          }
+        }
+      }
+    },
+    "Works once, for 24 hours.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يعمل مرة واحدة خلال 24 ساعة."
+          }
+        }
+      }
+    },
+    "The camera isn't available. Allow it for Wateen in Settings, or type the code.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الكاميرا غير متاحة. اسمح لوتين باستخدامها من الإعدادات أو اكتب الرمز."
+          }
+        }
+      }
+    },
+    "Looking…": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "جارٍ البحث…"
+          }
+        }
+      }
+    },
+    "Strain and activities": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الإجهاد والأنشطة"
+          }
+        }
+      }
+    },
+    "Asleep or awake": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "نائم أو مستيقظ"
+          }
+        }
+      }
+    },
+    "HRV and resting heart rate": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تقلّب النبض ونبض الراحة"
+          }
+        }
+      }
+    },
+    "Steps and calories": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الخطوات والسعرات"
+          }
+        }
+      }
+    },
+    "Food and water": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الطعام والماء"
+          }
+        }
+      }
+    },
+    "What %@ sees": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "المشاركة مع %@"
+          }
+        }
+      }
+    },
+    "%@ sees this once you are both connected. You can change it any time.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "هذا ما يظهر لدى %@ بعد قبول الإضافة. يمكنك تغييره في أي وقت."
+          }
+        }
+      }
+    },
+    "Only %@. Change it any time.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تخص %@ فقط. يمكنك تغييرها في أي وقت."
+          }
+        }
+      }
+    },
+    "Daily scores": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "نتائج اليوم"
+          }
+        }
+      }
+    },
+    "Your sleep and recovery scores are hidden in Wateen, so they aren't sent.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "نتيجتا النوم والتعافي مخفيتان في وتين، لذلك لا تُرسلان."
+          }
+        }
+      }
+    },
+    "Private": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "خاص"
+          }
+        }
+      }
+    },
+    "Off until you turn it on": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مغلق حتى تفعّله"
+          }
+        }
+      }
+    },
+    "How far back": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "المدة المتاحة"
+          }
+        }
+      }
+    },
+    "Accept": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "قبول"
+          }
+        }
+      }
+    },
+    "Ask to connect": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "إرسال طلب الإضافة"
+          }
+        }
+      }
+    },
+    "Decline": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "رفض"
+          }
+        }
+      }
+    },
+    "Only accept someone you know.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اقبل الأشخاص الذين تعرفهم فقط."
+          }
+        }
+      }
+    },
+    "%@ shares with you": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ما يصلك من %@"
+          }
+        }
+      }
+    },
+    "Resume sharing": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "استئناف المشاركة"
+          }
+        }
+      }
+    },
+    "Pause sharing": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "إيقاف المشاركة مؤقتًا"
+          }
+        }
+      }
+    },
+    "Cancel the request": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "إلغاء الطلب"
+          }
+        }
+      }
+    },
+    "%@ gets nothing new after this, but may keep what was already shown.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لن يصل شيء جديد إلى %@ بعد ذلك، لكن ما ظهر من قبل قد يبقى."
+          }
+        }
+      }
+    },
+    "Cancel the request?": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "هل تريد إلغاء الطلب؟"
+          }
+        }
+      }
+    },
+    "Remove %@?": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "هل تريد إزالة %@؟"
+          }
+        }
+      }
+    },
+    "Your request is taken back.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "سيُسحب طلبك."
+          }
+        }
+      }
+    },
+    "You stop seeing each other's numbers.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لن يرى أي منكما أرقام الآخر."
+          }
+        }
+      }
+    },
+    "Open Friends": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "فتح الأصدقاء"
+          }
+        }
+      }
+    },
+    "Your data is locked on this phone before it is sent. Only your friend's phone can open it, and the server can't read it. Friends isn't in backups: on a new phone, add your friends again.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تُشفَّر بياناتك على هذا الهاتف قبل إرسالها، ولا يفتحها إلا هاتف صديقك، ولا يستطيع الخادم قراءتها. لا تشمل النسخ الاحتياطية الأصدقاء: أضفهم من جديد عند تغيير هاتفك."
+          }
+        }
+      }
+    },
+    "Turning off…": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "جارٍ الإيقاف…"
+          }
+        }
+      }
+    },
+    "Turn off Friends": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "إيقاف ميزة الأصدقاء"
+          }
+        }
+      }
+    },
+    "Turn off Friends?": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "هل تريد إيقاف ميزة الأصدقاء؟"
+          }
+        }
+      }
+    },
+    "Removes all your friends and deletes everything of yours from the server.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يزيل جميع أصدقائك ويحذف كل ما يخصك من الخادم."
+          }
+        }
+      }
+    },
+    "All your friends are removed, and everything of yours is deleted from the server.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "سيُزال جميع أصدقائك ويُحذف كل ما يخصك من الخادم."
+          }
+        }
+      }
+    },
+    "Turn off": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "إيقاف"
+          }
+        }
+      }
+    },
+    "New numbers show here when %@ resumes.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ستظهر الأرقام الجديدة هنا عندما تُستأنف المشاركة من %@."
+          }
+        }
+      }
+    },
+    "Numbers show here once %@ opens Wateen.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ستظهر الأرقام هنا بعد فتح وتين على هاتف %@."
+          }
+        }
+      }
+    },
+    "Ovulation": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الإباضة"
+          }
+        }
+      }
+    },
+    "No activities this day.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لا توجد أنشطة في هذا اليوم."
+          }
+        }
+      }
+    },
+    "Over this time": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "خلال هذه المدة"
+          }
+        }
+      }
+    },
+    "%@ %@, low": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ %@، منخفض"
+          }
+        }
+      }
+    },
+    "%@ %@, higher than usual": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ %@، أعلى من المعتاد"
+          }
+        }
+      }
+    },
+    "%@ %@, lower than usual": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ %@، أقل من المعتاد"
+          }
+        }
+      }
+    },
+    "%@ %@, above the usual %@": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ %@، أعلى من المعتاد (%@)"
+          }
+        }
+      }
+    },
+    "%@ %@, below the usual %@": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ %@، أقل من المعتاد (%@)"
+          }
+        }
+      }
+    },
+    "Friends' health alerts": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تنبيهات صحة الأصدقاء"
+          }
+        }
+      }
+    },
+    "Health alert: %@": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تنبيه صحي: %@"
+          }
+        }
+      }
+    },
+    "Asleep since %@": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "في حالة نوم منذ %@"
+          }
+        }
+      }
+    },
+    "Awake since %@": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "في حالة استيقاظ منذ %@"
+          }
+        }
+      }
+    },
+    "Asleep now": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "في حالة نوم الآن"
+          }
+        }
+      }
+    },
+    "Awake now": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "في حالة استيقاظ الآن"
+          }
+        }
+      }
+    },
+    "Outside the usual": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "خارج المعتاد"
+          }
+        }
+      }
+    },
+    "Health alerts": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "التنبيهات الصحية"
+          }
+        }
+      }
+    },
+    "Send alerts to %@": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "إرسال تنبيهات إلى %@"
+          }
+        }
+      }
+    },
+    "Small changes too": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "التغيّرات البسيطة أيضًا"
+          }
+        }
+      }
+    },
+    "Wateen compares each night with your usual range. Alerts can arrive late, so never count on them in an emergency.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يقارن وتين كل ليلة بنطاقك المعتاد. قد تصل التنبيهات متأخرة، فلا تعتمد عليها في الحالات الطارئة."
+          }
+        }
+      }
+    },
+    "Alerts about %@": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تنبيهات عن %@"
+          }
+        }
+      }
+    },
+    "Turn off the ones you don't want on this phone. %@ isn't told.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أوقف ما لا تريده على هذا الهاتف. لن يصل إشعار بذلك إلى %@."
+          }
+        }
+      }
+    },
+    "Couldn't reach the Friends server. Check your internet and try again.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تعذّر الوصول إلى خادم الأصدقاء. تحقق من الإنترنت وحاول مرة أخرى."
+          }
+        }
+      }
+    },
+    "That isn't a Wateen friend code.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "هذا ليس رمز إضافة من وتين."
+          }
+        }
+      }
+    },
+    "This code has expired or was already used. Ask for a new one.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "انتهت صلاحية هذا الرمز أو استُخدم من قبل. اطلب رمزًا جديدًا."
+          }
+        }
+      }
+    },
+    "That's your own code.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "هذا رمزك أنت."
+          }
+        }
+      }
+    },
+    "You're already connected.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "هذا الشخص من أصدقائك بالفعل."
+          }
+        }
+      }
+    },
+    "One of you already has the most friends Wateen allows.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "وصل أحدكما إلى الحد الأقصى لعدد الأصدقاء في وتين."
+          }
+        }
+      }
+    },
+    "Too many tries. Wait a few minutes and try again.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "محاولات كثيرة. انتظر بضع دقائق ثم حاول مرة أخرى."
+          }
+        }
+      }
+    },
+    "Since %@": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "منذ %@"
+          }
+        }
+      }
+    },
+    "Share your streak": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "شارك سلسلة أيامك"
+          }
+        }
+      }
+    },
+    "Without the background": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "بدون خلفية"
+          }
+        }
+      }
+    },
+    "Message": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "رسالة"
+          }
+        }
+      }
+    },
+    "7 days": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "7 أيام"
+          }
+        }
+      }
+    },
+    "30 days": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "30 يومًا"
+          }
+        }
+      }
+    },
+    "It couldn't be saved. Free some space and try again.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تعذّر الحفظ. وفّر مساحة وحاول مرة أخرى."
+          }
+        }
+      }
     }
   }
 }

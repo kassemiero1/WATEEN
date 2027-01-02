@@ -243,15 +243,3 @@ fun RamadanCard(d: FastingDay, now: Moment, water: Double, goal: Double) {
         }
     }
 }
-
-/** What the + by My Day offers. */
-@Composable
-internal fun AddMenu(close: () -> Unit) {
-    val go = LocalGo.current; val food = LocalFood.current; val words = LocalWords.current; val caffeine = LocalProfile.current.caffeine
-    var drinks by remember { mutableStateOf(false) }
-    if (drinks) DropMenu(close, CaffeinePreset.all.map { p -> Line(words.tr("%@, %lld mg", words.tr(p.name), p.milligrams.roundedInt())) { food.caffeine(p.milligrams, p.name) } } + listOf(null, Line(words.tr("Custom amount or time…")) { go("caffeine") }))
-    else DropMenu({ if (!drinks) close() }, listOfNotNull(
-        Line(words.tr("Journal"), Icon.BOOK_CLOSED) { go("journal") }, Line(words.tr("Meal"), Icon.FORK) { go("meal") }, Line(words.tr("Water, 250 ml"), Icon.DROP) { food.water(250.0) },
-        if (caffeine) Line(words.tr("Caffeine"), Icon.CUP, stays = true) { drinks = true } else null,
-        Line(words.tr("Add activity"), Icon.PLUS_CIRCLE) { go("addActivity") }, Line(words.tr("Start activity"), Icon.STOPWATCH) { go("live") }, Line(words.tr("Strength Trainer"), Icon.DUMBBELL) { go("strength") }))
-}

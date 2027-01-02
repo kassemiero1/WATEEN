@@ -63,14 +63,13 @@ private fun streakWords(n: Int): Pair<String, String> = when (StreakMilestones.p
 
 @Composable
 fun StreakPage(now: Moment, back: (() -> Unit)? = null) {
-    val a = LocalMedals.current; val share = LocalShareText.current; val open = LocalUriHandler.current
+    val a = LocalMedals.current; var sharing by remember { mutableStateOf(false) }; val open = LocalUriHandler.current
     val cal = remember(now) { Cal() }; val today = cal.startOfDay(now)
     val sunday = cal.startOfDay(today, 1 - cal.weekday(today))
     val next = StreakMilestones.next(a.streak); val before = StreakMilestones.previous(a.streak)
     val (title, body) = streakWords(a.streak)
-    val line = tr("I'm on a %lld day streak with Wateen.", a.streak)
     val diary = Learn.of(LocalContext.current).items["sleepDiary"]?.address
-    InnerPage("Day streak", back, trailing = { Box(Modifier.size(34.dp, 44.dp).tap(tr("Share day streak")) { share(line) }, Alignment.Center) { Glyph(Icon.SHARE, 21.dp, Palette.text, 1.8.dp) } }) {
+    InnerPage("Day streak", back, trailing = { if (a.streak > 0) Box(Modifier.size(34.dp, 44.dp).tap(tr("Share day streak")) { sharing = true }, Alignment.Center) { Glyph(Icon.SHARE, 21.dp, Palette.text, 1.8.dp) } }) {
         Column(Modifier.fillMaxWidth(), Arrangement.spacedBy(14.dp), Alignment.CenterHorizontally) {
             Column(Modifier.padding(top = 8.dp), Arrangement.spacedBy(6.dp), Alignment.CenterHorizontally) { W(tr("Day Streak"), 30.0, FontWeight.SemiBold); W(tr("Wear your band daily"), 17.0, color = Palette.text2) }
             Row(Modifier.padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -104,7 +103,7 @@ fun StreakPage(now: Moment, back: (() -> Unit)? = null) {
                 }
             }
             BigCard(side = 18.dp) { W(tr(title), 18.0, FontWeight.SemiBold); W(tr(body), 15.0, color = Palette.body, modifier = Modifier.padding(top = 6.dp)) }
-            Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).tap { share(line) }.border(1.5.dp, Palette.text.now.copy(alpha = 0.7f), CircleShape), Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally), Alignment.CenterVertically) {
+            if (a.streak > 0) Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).tap { sharing = true }.border(1.5.dp, Palette.text.now.copy(alpha = 0.7f), CircleShape), Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally), Alignment.CenterVertically) {
                 Glyph(Icon.SHARE, 17.dp, Palette.text, 1.8.dp); Caps(tr("Share day streak"), 13.0)
             }
             BigCard(side = 18.dp) {
@@ -121,6 +120,7 @@ fun StreakPage(now: Moment, back: (() -> Unit)? = null) {
             }
         }
     }
+    if (sharing) StreakShareSheet(a.streak, cal.startOfDay(today, 1 - a.streak)) { sharing = false }
 }
 
 @Composable

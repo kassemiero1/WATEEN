@@ -58,8 +58,8 @@ class FriendsStoreTest {
     }
     private val server = Server()
     private val key = SecretKeySpec(ByteArray(32), "AES")
-    private fun store(name: String, demo: Boolean = false, address: String = "https://friends.example", key: () -> SecretKey = { this.key }, numbers: suspend (Int) -> FriendNumbersNow? = { null }) =
-        FriendsStore(File(folder.root, name).apply { mkdirs() }, key, {}, demo, address, numbers, { time }) { m, u, s, b -> server.answer(m, u, s, b) }
+    private fun store(name: String, demo: Boolean = false, address: String = "https://friends.example", key: () -> SecretKey = { this.key }, told: (List<Pair<Friend, FriendAlert>>) -> Unit = {}, watch: (Boolean) -> Unit = {}, numbers: suspend (Int) -> FriendNumbersNow? = { null }) =
+        FriendsStore(File(folder.root, name).apply { mkdirs() }, key, {}, demo, address, numbers, told, watch, { time }) { m, u, s, b -> server.answer(m, u, s, b) }
     private val today = FriendNumbersNow(FriendPack(name = "Sara", days = listOf(FriendDay("2026-12-20", 88, recovery = 81, weight = 61.5), FriendDay("2026-12-21", 71))), "2026-12-21")
     private fun trouble(block: suspend () -> Unit) = try { runBlocking { block() }; null } catch (e: FriendsException) { e.why }
 
@@ -110,6 +110,35 @@ class FriendsStoreTest {
         // Notes never leave, even for a friend who sees the journal.
         assertFalse("private note" in Json.encodeToString(FriendPack.serializer(), n.pack))
         assertTrue(numbers(hide = true).pack(7).pack.days.all { it.recovery == null && it.sleepScore == null })
+    }
+
+    @Test fun anAlertArrivesOnceOnTheFriendsPhone() = runBlocking {
+        time = 1_798_880_000_000.0   // 2 Jan 2027
+        val off = FriendAlert("restingHR", "2027-01-02", true, true, 68.0, 52.0, 58.0)
+        val told = ArrayList<String>(); val watching = ArrayList<Boolean>()
+        val sara = store("a", numbers = { FriendNumbersNow(FriendPack(name = "Sara", days = listOf(FriendDay("2027-01-02", 88)), now = FriendNow(true, null, time), alerts = listOf(off)), "2027-01-02") })
+        val omar = store("b", told = { all -> told += all.map { "${it.first.name} ${it.second.kind}" } }, watch = { watching += it })
+        val code = sara.doing { invite("Sara") }.code; omar.doing { request(find(code), "Omar", ShareChoice()) }
+        sara.sync(); sara.doing { accept(requests.single(), ShareChoice(alert = true)) }; sara.sync()
+        omar.sync(); omar.sync(); assertEquals(listOf("Sara restingHR"), told); assertTrue(watching.last())
+        assertTrue(omar.state.friends.single().pack!!.alerting); assertTrue(omar.state.friends.single().pack!!.nowAt(time)!!.asleep); assertNull(omar.state.friends.single().pack!!.nowAt(time + 3_600_000))
+        omar.leave(); assertFalse(watching.last())
+    }
+
+    @Test fun whatIsOffIsWhatTheHealthMonitorCallsOutsideTheUsual() {
+        val cal = Cal(); val t = Samples.today; val n = t.night!!; val later = n.outOfBed + 3600.0
+        fun of(last: com.wateen.shared.health.SleepNight, now: Moment = later, asleep: Boolean = false, hide: Boolean = true) = Alerts.of(t.copy(night = last, nights = t.nights.filter { it.outOfBed < n.outOfBed } + last, oxygen = null, asleepNow = com.wateen.shared.health.AsleepNow(asleep, null, now)), now, hide, cal).associateBy { it.kind }
+        val high = n.copy(restingHR = 90.0, rmssd = 12.0, respiratoryRate = 24.0, skinTemp = (n.skinTemp ?: 33.0) - 4); val off = of(high)
+        assertEquals(setOf("restingHR", "hrv", "breathing", "skinTemp"), off.keys); assertTrue(off.values.all { it.big && it.day == FriendNumbers.key(n.outOfBed) })
+        assertTrue(off["restingHR"]!!.high); assertFalse(off["hrv"]!!.high); assertFalse(off["skinTemp"]!!.high); assertTrue(off["restingHR"]!!.low!! < off["restingHR"]!!.top!!)
+        // Better than usual is no alert.
+        assertTrue(of(n.copy(restingHR = 35.0, rmssd = 220.0, respiratoryRate = 8.0)).keys.none { it in setOf("restingHR", "hrv", "breathing") })
+        // Not in the middle of the night, not from yesterday's, not from a WHOOP export.
+        assertTrue(of(high, asleep = true).isEmpty()); assertTrue(of(high, n.outOfBed + 600.0).isEmpty()); assertTrue(of(high, n.outOfBed + 2 * 86400.0).isEmpty()); assertTrue(of(high.copy(source = "whoop")).isEmpty())
+        val tired = t.copy(night = n, recovery = t.recovery!!.copy(score = 21), oxygen = com.wateen.shared.health.TrendPoint(cal.startOfDay(n.outOfBed), 88.0), asleepNow = null)
+        assertEquals(setOf("oxygen", "recovery"), Alerts.of(tired, later, false, cal).map { it.kind }.filter { it in setOf("oxygen", "recovery") }.toSet()); assertTrue(Alerts.of(tired, later, true, cal).none { it.kind == "recovery" })
+        val w = com.wateen.app.design.Words(false, emptyMap())
+        assertEquals("Resting heart rate 68 bpm, above the usual \u206652–58\u2069", Alerts.says(FriendAlert("restingHR", "2027-01-02", true, true, 68.0, 52.0, 58.0), w)); assertEquals("Blood oxygen 88%, low", Alerts.says(FriendAlert("oxygen", "2027-01-02", false, true, 88.0), w)); assertNull(Alerts.says(FriendAlert("other", "2027-01-02", true, true, 1.0), w))
     }
 
     @Test fun afterMidnightAFriendsDayIsStillYesterday() {

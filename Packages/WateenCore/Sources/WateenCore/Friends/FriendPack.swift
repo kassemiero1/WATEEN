@@ -223,6 +223,8 @@ public struct FriendPack: Codable, Equatable, Sendable {
     }
 
     public func shares(_ i: ShareItem) -> Bool { items.contains(i.rawValue) }
+    /// They turned health alerts on for you, whether or not there was one yet.
+    public var alerting: Bool { items.contains("alerts") }
 
     /// Asleep or awake, while that is still news at `time`: an old answer must never look like now.
     public func nowAt(_ time: Double) -> FriendNow? { now.flatMap { (-5 * 60_000...45 * 60_000).contains(time - $0.at) ? $0 : nil } }
@@ -232,7 +234,7 @@ public struct FriendPack: Codable, Equatable, Sendable {
         var p = FriendPack(name: name, days: [])
         p.sent = sent; p.paused = c.paused
         guard !c.paused, let last = FriendDay.number(today) else { return p }
-        p.items = c.on.map(\.rawValue); p.span = c.span.rawValue
+        p.items = c.on.map(\.rawValue) + (c.alert ? ["alerts"] : []); p.span = c.span.rawValue
         if c.has(.age) { p.age = age }
         if c.has(.labs) { p.labs = labs }
         if c.has(.asleep) { p.now = now }

@@ -117,7 +117,7 @@ fun FriendsKey() {
     val f = LocalFriends.current; val go = LocalGo.current; val waiting = f.requests.isNotEmpty()
     val said = tr("Friends") + if (waiting) ", " + tr("Someone wants to connect") else ""
     Box(Modifier.size(28.dp, 32.dp).clearAndSetSemantics { contentDescription = said }.tap { go("friends") }, Alignment.Center) {
-        Glyph(Icon.PEOPLE, 22.dp, Palette.text2, 1.6.dp)
+        Glyph(Icon.FRIENDS, 22.dp, Palette.text2, 1.6.dp)
         if (waiting) Box(Modifier.align(Alignment.TopEnd).offset(1.dp, 4.dp).size(8.5.dp).background(Palette.activity.now, CircleShape).border(1.2.dp, Palette.background.now, CircleShape))
     }
 }
@@ -128,7 +128,7 @@ fun FriendsRow(modifier: Modifier) {
     val f = LocalFriends.current; val go = LocalGo.current; val n = f.state.friends.count { !it.waiting }
     Row(modifier.fillMaxWidth().heightIn(min = 50.dp).tap { go("friends") }.card(12.dp).padding(horizontal = 16.dp), Arrangement.spacedBy(8.dp), Alignment.CenterVertically) {
         Caps(tr("Friends"), 13.0, modifier = Modifier.weight(1f))
-        Glyph(Icon.PEOPLE, 20.dp, Palette.text2, 1.6.dp); if (n > 0) W("$n", 16.0); Glyph(Icon.FORWARD, 15.dp, Palette.text2, 1.8.dp, Modifier.padding(start = 6.dp))
+        Glyph(Icon.FRIENDS, 20.dp, Palette.text2, 1.6.dp); if (n > 0) W("$n", 16.0); Glyph(Icon.FORWARD, 15.dp, Palette.text2, 1.8.dp, Modifier.padding(start = 6.dp))
     }
 }
 
@@ -145,7 +145,10 @@ fun friendToday(p: FriendPack?, now: Moment, cal: Cal = Cal()): String {
 fun FriendsPage(f: FriendsStore, now: Moment) {
     val go = LocalGo.current; val doing = rememberDoing()
     LaunchedEffect(f.ready) { f.load(); if (f.ready) while (true) { doing { f.sync() }; delay(60_000) } }
-    val friends = f.state.friends
+    val friends = f.state.friends; val tools = LocalSettings.current
+    // A friend's alerts need this phone's leave to show.
+    val alerted = friends.any { it.pack?.alerting == true }; val still = LocalStill.current
+    LaunchedEffect(alerted) { if (alerted && !still) tools.notices() }
     InnerPage("Friends", trailing = { if (f.ready) Box(Modifier.size(34.dp, 44.dp).tap(tr("Add a friend")) { go("friendAdd") }, Alignment.Center) { Glyph(Icon.PLUS, 24.dp, Palette.text, 2.dp) } }) {
         if (!f.ready) return@InnerPage Empty(if (f.isDemo) "Friends is off in demo mode" else "Friends isn't ready yet", if (f.isDemo) "Turn off demo mode in Settings to use it." else "It opens once Wateen's Friends server is on.", null)
         if (!f.loaded) return@InnerPage
@@ -169,7 +172,7 @@ fun FriendsPage(f: FriendsStore, now: Moment) {
 
 @Composable
 private fun Empty(title: String, text: String, add: (() -> Unit)?) = Column(Modifier.fillMaxWidth().padding(top = 90.dp).padding(horizontal = 12.dp), Arrangement.spacedBy(10.dp), Alignment.CenterHorizontally) {
-    Glyph(Icon.PEOPLE, 52.dp, Palette.text2, 1.6.dp)
+    Glyph(Icon.FRIENDS, 52.dp, Palette.text2, 1.6.dp)
     W(tr(title), 21.0, FontWeight.SemiBold, modifier = Modifier.padding(top = 10.dp).semantics { heading() }, align = TextAlign.Center)
     W(tr(text), 16.0, color = Palette.body, align = TextAlign.Center)
     if (add != null) {
@@ -192,7 +195,7 @@ private fun shortName(i: ShareItem) = when (i) { ShareItem.SLEEP -> "Sleep"; Sha
 private fun FriendCard(f: Friend, now: Moment, open: () -> Unit) = Column(Modifier.padding(top = 12.dp).fillMaxWidth().tap(onClick = open).card(14.dp).padding(start = 14.dp, end = 14.dp, top = 14.dp, bottom = 15.dp)) {
     Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(12.dp), Alignment.CenterVertically) {
         Face(f.name, f.id, 38.dp)
-        Column(Modifier.weight(1f)) { W(friendName(f.name), 17.0, FontWeight.SemiBold, lines = 1, shrinkTo = 0.7); W(friendLine(f, now), 13.0, color = Palette.text2) }
+        Column(Modifier.weight(1f)) { W(friendName(f.name), 17.0, FontWeight.SemiBold, lines = 1, shrinkTo = 0.7); f.pack?.nowAt(now.t * 1000)?.let { NowLine(it, 13.0) } ?: W(friendLine(f, now), 13.0, color = Palette.text2) }
         Glyph(Icon.FORWARD, 15.dp, Palette.text2, 1.8.dp)
     }
     Spacer(Modifier.height(14.dp))
@@ -319,6 +322,7 @@ fun SharePage(f: FriendsStore, who: String) {
         Group("Private", "Off until you turn it on", ShareItem.private, choice, ::set)
         Head("How far back", null)
         Spans(choice.span) { set(choice.copy(span = it)) }
+        SendAlerts(name, choice, ::set)
         if (friend == null) {
             Trouble(doing, Modifier.padding(top = 20.dp))
             WideKey(tr(if (doing.busy) "Connecting…" else if (request != null) "Accept" else "Ask to connect"), enabled = !doing.busy, modifier = Modifier.padding(top = 26.dp)) {
@@ -328,6 +332,7 @@ fun SharePage(f: FriendsStore, who: String) {
             if (request != null) W(tr("Only accept someone you know."), 13.0, color = Palette.text2, modifier = Modifier.padding(top = 10.dp).fillMaxWidth(), align = TextAlign.Center)
         } else {
             if (!friend.waiting) { Head(tr("%@ shares with you", name), null); W(sharedList(friend.pack), 16.0, color = Palette.body, modifier = Modifier.padding(top = 6.dp)) }
+            if (friend.pack?.alerting == true) GetAlerts(name, friend) { k -> doing { f.doing { hush(friend.id, k) } } }
             Trouble(doing, Modifier.padding(top = 20.dp))
             if (!friend.waiting) WideKey(tr(if (choice.paused) "Resume sharing" else "Pause sharing"), 1, modifier = Modifier.padding(top = 26.dp)) { set(choice.copy(paused = !choice.paused)) }
             WideKey(tr(if (friend.waiting) "Cancel the request" else "Remove %@", name), 2, Palette.alert, enabled = !doing.busy, modifier = Modifier.padding(top = if (friend.waiting) 26.dp else 10.dp)) { removing = true }
@@ -349,7 +354,7 @@ private fun sharedList(p: FriendPack?): String {
 }
 
 @Composable
-private fun Head(title: String, note: String?) = Row(Modifier.padding(top = 24.dp).fillMaxWidth(), Arrangement.SpaceBetween, Alignment.CenterVertically) { W(tr(title), 19.0, FontWeight.SemiBold, modifier = Modifier.semantics { heading() }); if (note != null) W(tr(note), 13.5, color = Palette.text2) }
+internal fun Head(title: String, note: String?) = Row(Modifier.padding(top = 24.dp).fillMaxWidth(), Arrangement.SpaceBetween, Alignment.CenterVertically) { W(tr(title), 19.0, FontWeight.SemiBold, modifier = Modifier.semantics { heading() }); if (note != null) W(tr(note), 13.5, color = Palette.text2) }
 
 @Composable
 private fun Group(title: String, note: String?, items: List<ShareItem>, c: ShareChoice, set: (ShareChoice) -> Unit) {
@@ -357,12 +362,15 @@ private fun Group(title: String, note: String?, items: List<ShareItem>, c: Share
     Column(Modifier.padding(top = 9.dp).fillMaxWidth().card(14.dp).padding(horizontal = 16.dp, vertical = 2.dp)) {
         items.forEachIndexed { n, i ->
             if (n > 0) Rule()
-            Row(Modifier.fillMaxWidth().heightIn(min = 50.dp).semantics(mergeDescendants = true) {}, Arrangement.spacedBy(12.dp), Alignment.CenterVertically) {
-                icon(i)?.let { Glyph(it, 20.dp, Palette.text2, 1.7.dp) } ?: OpenRing()
-                W(tr(title(i)), 16.0, modifier = Modifier.weight(1f)); Switch(c.has(i), Palette.brand) { set(c.turn(i, it)) }
-            }
+            SwitchRow(tr(title(i)), icon(i), c.has(i)) { set(c.turn(i, it)) }
         }
     }
+}
+/** [icon]: null draws Recovery's open ring. */
+@Composable
+internal fun SwitchRow(text: String, icon: Icon?, on: Boolean, mark: Boolean = true, turn: (Boolean) -> Unit) = Row(Modifier.fillMaxWidth().heightIn(min = 50.dp).semantics(mergeDescendants = true) {}, Arrangement.spacedBy(12.dp), Alignment.CenterVertically) {
+    if (mark) { if (icon != null) Glyph(icon, 20.dp, Palette.text2, 1.7.dp) else OpenRing() }
+    W(text, 16.0, modifier = Modifier.weight(1f).padding(vertical = 6.dp)); Switch(on, Palette.brand, turn)
 }
 @Composable private fun OpenRing() { val c = Palette.text2.now; Canvas(Modifier.size(20.dp)) { val w = 1.7.dp.toPx(); val m = 3.dp.toPx(); drawArc(c, 270f, 290f, false, Offset(m, m), Size(size.width - 2 * m, size.height - 2 * m), style = Stroke(w, cap = StrokeCap.Round)) } }
 

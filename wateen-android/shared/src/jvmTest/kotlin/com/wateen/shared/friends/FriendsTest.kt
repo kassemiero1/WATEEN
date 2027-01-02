@@ -100,6 +100,7 @@ class FriendsTest {
     @Test fun alertsGoOnlyToWhomTheyAreTurnedOnForAndOnlyForWhatIsOn() {
         fun kinds(c: ShareChoice) = whole.allowed(c, "2027-01-02", 1.0).alerts?.map { it.kind }
         assertNull(kinds(ShareChoice())); assertEquals(listOf("skinTemp"), kinds(ShareChoice(alert = true))); assertEquals(listOf("skinTemp", "hrv"), kinds(ShareChoice(alert = true, small = true)))
+        assertFalse(whole.allowed(ShareChoice(), "2027-01-02", 1.0).alerting); assertTrue(whole.allowed(ShareChoice(alert = true), "2027-01-02", 1.0).alerting); assertFalse(whole.allowed(ShareChoice(alert = true, paused = true), "2027-01-02", 1.0).alerting)
         val c = ShareChoice(emptySet(), alert = true, small = true).alerting(HealthAlert.SKIN_TEMP, false).alerting(HealthAlert.RECOVERY, true)
         assertEquals(listOf("hrv", "recovery"), kinds(c)); assertNull(kinds(c.copy(paused = true)))
 

@@ -25,8 +25,9 @@
     <uses-permission android:name="android.permission.VIBRATE" />
     <!-- Only to scan the barcode by your sink. Nothing is saved or sent. -->
     <uses-permission android:name="android.permission.CAMERA" />
-    <!-- Only for the AI you connect and looking up a food's barcode. Wateen has no server. -->
+    <!-- Only for the AI you connect, looking up a food's barcode, and Friends once you turn it on. -->
     <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <!-- Only while you talk to the Journal or Coach. -->
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
     <uses-feature android:name="android.hardware.microphone" android:required="false" />
@@ -113,6 +114,8 @@
         <activity android:name=".alarm.WakeActivity" android:exported="false" android:screenOrientation="portrait" android:launchMode="singleInstance" android:excludeFromRecents="true" android:taskAffinity=""
             android:showWhenLocked="true" android:turnScreenOn="true" />
         <service android:name=".alarm.WakeService" android:exported="false" android:foregroundServiceType="systemExempted" />
+        <!-- Looks for news from friends while the app is closed. -->
+        <service android:name=".friends.FriendsWatch" android:exported="false" android:permission="android.permission.BIND_JOB_SERVICE" />
         <receiver android:name=".alarm.Timers" android:exported="false" />
         <receiver android:name=".band.StartAgain" android:exported="false">
             <intent-filter>

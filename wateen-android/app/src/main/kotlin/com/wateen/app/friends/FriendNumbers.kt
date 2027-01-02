@@ -55,7 +55,8 @@ class FriendNumbers(
         }.toList()
         // The newest of each result.
         val results = labs.sortedBy { it.date.t }.flatMap { r -> r.markers.map { it.name to FriendLab(it.name, it.value, it.unit, key(r.date)) } }.toMap().values.sortedBy { it.id }
-        return FriendNumbersNow(FriendPack(name = name, age = age, labs = results.ifEmpty { null }, days = out), key(end))
+        val awake = today.asleepNow?.let { n -> FriendNow(n.asleep, n.since?.let { it.t * 1000 }, n.at.t * 1000) }
+        return FriendNumbersNow(FriendPack(name = name, age = age, labs = results.ifEmpty { null }, days = out, now = awake, alerts = Alerts.of(today, now, hideRecovery, cal).ifEmpty { null }), key(end))
     }
 
     /** What you added, and what the band found without it. */

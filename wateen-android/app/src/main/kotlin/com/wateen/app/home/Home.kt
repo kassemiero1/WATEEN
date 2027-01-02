@@ -165,15 +165,6 @@ private fun Monitors(s: HomeState, modifier: Modifier) = Row(modifier, Arrangeme
 @Composable
 private fun MyDayTitle() = SectionTitle(tr("My Day"), Modifier.padding(top = 33.dp)) { AddButton() }
 
-@Composable
-internal fun AddButton() {
-    var adding by remember { mutableStateOf(false) }
-    Box(Modifier.size(32.dp).background(Palette.ink.now, RoundedCornerShape(8.dp)).tap(tr("Add to my day")) { adding = true }, Alignment.Center) {
-        Glyph(Icon.PLUS, 16.dp, Palette.onInk, 2.3.dp)
-        if (adding) AddMenu { adding = false }
-    }
-}
-
 /** An earlier day under the rings: its activities, sleep to sleep, and that week's journal. */
 @Composable
 private fun PastSections(s: HomeState) {

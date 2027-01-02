@@ -69,7 +69,7 @@ fun W(
         lineHeight = if (lineSpacing > 0 || tall) pt(size * 1.2 + lineSpacing) else TextUnit.Unspecified,
         lineHeightStyle = if (tall) LineHeightStyle(LineHeightStyle.Alignment.Center, LineHeightStyle.Trim.None) else null,
     )
-    BasicText(shown, if (tall) modifier.arabicLines(size, lineSpacing) else modifier, style, maxLines = lines, overflow = if (shrinkTo < 1) TextOverflow.Clip else TextOverflow.Ellipsis, softWrap = lines > 1,
+    BasicText(shown, if (tall) modifier.arabicLines(size, lineSpacing) else modifier, style, maxLines = lines, overflow = if (shadow != null) TextOverflow.Visible else if (shrinkTo < 1) TextOverflow.Clip else TextOverflow.Ellipsis, softWrap = lines > 1,
         autoSize = if (shrinkTo < 1) TextAutoSize.StepBased(pt(size * shrinkTo), pt(size), pt(0.25)) else null)
 }
 

@@ -72,9 +72,13 @@ fun InfoButton(id: String, personal: String? = null) {
 
 /** Sheets opened from inside a card still cover the whole screen. */
 @Composable
-fun FullSheet(content: @Composable () -> Unit) = androidx.compose.ui.window.Popup(properties = androidx.compose.ui.window.PopupProperties(focusable = true, clippingEnabled = false)) {
+fun FullSheet(content: @Composable () -> Unit) = androidx.compose.ui.window.Popup(Corner, properties = androidx.compose.ui.window.PopupProperties(focusable = true, clippingEnabled = false)) {
     val c = LocalContext.current.resources.displayMetrics
     Box(Modifier.size((c.widthPixels / c.density).dp, (c.heightPixels / c.density).dp)) { content() }
+}
+/** The window's own corner, wherever the sheet is called from: even from a small button, and in Arabic. */
+private object Corner : androidx.compose.ui.window.PopupPositionProvider {
+    override fun calculatePosition(anchorBounds: androidx.compose.ui.unit.IntRect, windowSize: androidx.compose.ui.unit.IntSize, layoutDirection: androidx.compose.ui.unit.LayoutDirection, popupContentSize: androidx.compose.ui.unit.IntSize) = androidx.compose.ui.unit.IntOffset.Zero
 }
 
 @Composable

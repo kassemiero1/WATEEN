@@ -136,6 +136,7 @@ import XCTest
     func testAlertsGoOnlyToWhomTheyAreTurnedOnForAndOnlyForWhatIsOn() async throws {
         func kinds(_ c: ShareChoice) -> [String]? { whole.allowed(c, today: Self.today, sent: 1).alerts?.map(\.kind) }
         XCTAssertNil(kinds(ShareChoice())); XCTAssertEqual(kinds(ShareChoice(alert: true)), ["skinTemp"]); XCTAssertEqual(kinds(ShareChoice(alert: true, small: true)), ["skinTemp", "hrv"])
+        XCTAssertFalse(whole.allowed(ShareChoice(), today: Self.today, sent: 1).alerting); XCTAssertTrue(whole.allowed(ShareChoice(alert: true), today: Self.today, sent: 1).alerting); XCTAssertFalse(whole.allowed(ShareChoice(paused: true, alert: true), today: Self.today, sent: 1).alerting)
         var c = ShareChoice(on: [], alert: true, small: true)
         c.alerting(.skinTemp, false); c.alerting(.recovery, true)
         XCTAssertEqual(kinds(c), ["hrv", "recovery"])

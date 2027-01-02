@@ -35,6 +35,10 @@ class FriendsStore(
     folder: File, key: () -> SecretKey, private val log: (String) -> Unit, private val demo: Boolean = false, private val address: String = FriendsServer.address,
     /** Null while there are no numbers yet. */
     private val numbers: suspend (days: Int) -> FriendNumbersNow? = { null },
+    /** Alerts that came in, each once. */
+    private val told: (List<Pair<Friend, FriendAlert>>) -> Unit = {},
+    /** Whether there is anyone to look for news from while the app is closed. */
+    private val watch: (Boolean) -> Unit = {},
     private val now: () -> Double = { System.currentTimeMillis().toDouble() },
     private val send: suspend (method: String, url: String, secret: String, body: String?) -> Pair<Int, String> = ::http,
 ) {
@@ -60,7 +64,7 @@ class FriendsStore(
 
     /** For pictures. */
     internal fun pretend(s: FriendsState, r: List<FriendRequest>) { state = s; requests = r; loaded = true }
-    private fun show(d: FriendsDesk) { state = d.state; requests = d.requests }
+    private fun show(d: FriendsDesk) { state = d.state; requests = d.requests; watch(d.state.friends.isNotEmpty() || d.state.invites.any { it.expires > now() }) }
     private fun desk(make: Boolean): FriendsDesk? {
         desk?.let { return it }
         var me = mine.read().firstOrNull()
@@ -90,7 +94,7 @@ class FriendsStore(
         if (!ready) return@withContext
         val d = desk(false) ?: return@withContext
         if (d.state.friends.isEmpty() && d.state.invites.isEmpty()) return@withContext
-        try { d.refresh(); show(d); checked = Moment(now() / 1000); give(d) } finally { show(d) }
+        try { d.refresh(); show(d); checked = Moment(now() / 1000); d.newAlerts().ifEmpty { null }?.let(told); give(d) } finally { show(d) }
     } }
     private suspend fun give(d: FriendsDesk) {
         val days = d.state.friends.filter { !it.waiting }.maxOfOrNull { it.choice.span.days } ?: return
@@ -102,10 +106,15 @@ class FriendsStore(
     /** When the app is opened or left and when new numbers arrive, at most every 15 minutes. What goes wrong shows on the page's own look. */
     fun syncIfDue(every: Double = 15 * 60_000.0) {
         if (!ready || now() - last in 0.0..<every || !running.compareAndSet(false, true)) return
-        work.launch {
-            try { sync(); last = now() } catch (e: CancellationException) { throw e } catch (e: FriendsException) { log("friends: ${e.why}") } catch (e: Exception) { log("friends: ${e.javaClass.simpleName}") } finally { running.set(false) }
-        }
+        work.launch { try { quietly() } finally { running.set(false) } }
     }
+    private suspend fun quietly() { try { sync(); last = now() } catch (e: CancellationException) { throw e } catch (e: FriendsException) { log("friends: ${e.why}") } catch (e: Exception) { log("friends: ${e.javaClass.simpleName}") } }
+    /** The phone's own look while the app is closed. */
+    fun look(done: () -> Unit) { work.launch { try { quietly() } finally { done() } } }
+
+    private var slept: Boolean? = null
+    /** New numbers are here. Falling asleep and waking up go out within two minutes, the rest at the usual pace. */
+    fun news(asleep: Boolean?) { val turned = asleep != null && asleep != slept; if (asleep != null) slept = asleep; syncIfDue(if (turned) 2 * 60_000.0 else 15 * 60_000.0) }
 
     private var soon: Job? = null
     /** Saves what a friend may see at once, and sends it once the taps settle. */
@@ -115,7 +124,7 @@ class FriendsStore(
         soon = work.launch { delay(1500); last = 0.0; syncIfDue() }
     }
     /** Everything of yours off the server, then off this phone. */
-    suspend fun leave() { doing { leave() }; withContext(lane) { mine.change { emptyList() }; means.change { emptyList() }; desk = null; found = null } }
+    suspend fun leave() { doing { leave() }; withContext(lane) { mine.change { emptyList() }; means.change { emptyList() }; desk = null; found = null; watch(false) } }
 
     companion object {
         fun words(e: FriendsException): Note = when (e.why) {

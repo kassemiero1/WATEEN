@@ -150,6 +150,8 @@ data class FriendPack(val v: Int = 1, val sent: Double = 0.0, val name: String, 
     val age: Double? = null, val labs: List<FriendLab>? = null, val days: List<FriendDay>,
     val now: FriendNow? = null, val alerts: List<FriendAlert>? = null) {
     fun shares(i: ShareItem) = i.raw in items
+    /** They turned health alerts on for you, whether or not there was one yet. */
+    val alerting get() = ALERTS in items
 
     /** Asleep or awake, while that is still news at [time]: an old answer must never look like now. */
     fun nowAt(time: Double) = now?.takeIf { time - it.at in -5 * 60_000.0..45 * 60_000.0 }
@@ -159,7 +161,7 @@ data class FriendPack(val v: Int = 1, val sent: Double = 0.0, val name: String, 
         val p = FriendPack(name = FriendText.clean(name), sent = sent, paused = c.paused, days = emptyList())
         val last = FriendDay.number(today)
         if (c.paused || last == null) return p
-        return p.copy(items = ShareItem.entries.filter(c::has).map { it.raw }, span = c.span.days, age = age.takeIf { c.has(ShareItem.AGE) }, labs = labs.takeIf { c.has(ShareItem.LABS) }, now = this.now.takeIf { c.has(ShareItem.ASLEEP) },
+        return p.copy(items = ShareItem.entries.filter(c::has).map { it.raw } + listOfNotNull(ALERTS.takeIf { c.alert }), span = c.span.days, age = age.takeIf { c.has(ShareItem.AGE) }, labs = labs.takeIf { c.has(ShareItem.LABS) }, now = this.now.takeIf { c.has(ShareItem.ASLEEP) },
             alerts = alerts?.filter { a -> c.alert && (a.big || c.small) && HealthAlert.of(a.kind) in c.alerts }?.ifEmpty { null },
             days = days.filter { d -> FriendDay.number(d.day)?.let { it > last - c.span.days && it <= last } == true }.map { it.allowed(c) }.filter { !it.empty })
     }
@@ -170,4 +172,6 @@ data class FriendPack(val v: Int = 1, val sent: Double = 0.0, val name: String, 
         now = this.now?.takeIf { it.at in 0.0..1e14 }?.let { n -> n.copy(since = n.since?.takeIf { it in 0.0..n.at }) },
         alerts = alerts?.take(20)?.filter { HealthAlert.of(it.kind) != null && FriendDay.number(it.day) != null && abs(it.value) < 1000 && abs(it.low ?: 0.0) < 1000 && abs(it.top ?: 0.0) < 1000 },
         days = days.filter { FriendDay.number(it.day) != null }.distinctBy { it.day }.map { it.checked() }.sortedBy { it.day }.takeLast(ShareSpan.ALL.days + 2))
+
+    companion object { internal const val ALERTS = "alerts" }
 }

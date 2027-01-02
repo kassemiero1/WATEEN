@@ -14,6 +14,7 @@ import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.click
 import androidx.compose.ui.test.swipeUp
 import com.github.takahirom.roborazzi.captureRoboImage
 import com.wateen.app.band.*
@@ -321,6 +322,7 @@ class PicturesTest(private val arabic: Boolean, private val dark: Boolean) {
     @Test @Config(qualifiers = "w402dp-h2900dp-320dpi") fun profilePage() = mine("profile") { com.wateen.app.profile.ProfilePage(Samples.evening) }
     @Test @Config(qualifiers = "w402dp-h2500dp-320dpi") fun levels() = mine("levels") { com.wateen.app.profile.LevelsPage() }
     @Test @Config(qualifiers = "w402dp-h1200dp-320dpi") fun streak() = mine("streak") { com.wateen.app.profile.StreakPage(Samples.evening) }
+    @Test fun streakShare() = mine("streak-share") { com.wateen.app.profile.StreakShareSheet(32, Samples.evening - 31 * 86400.0) {} }
     @Test fun streakPopup() = mine("streak-popup") { com.wateen.app.profile.StreakPopup(5, Samples.evening) {} }
     @Test @Config(qualifiers = "w402dp-h2300dp-320dpi") fun achievementsPage() = mine("achievements") { com.wateen.app.profile.AchievementsPage() }
     @Test fun achievementNew() = mine("achievement") { com.wateen.app.profile.AchievementPage(medals.badges.first { it.id == "sleep-specialist" }.copy(count = 0, dates = emptyList())) }
@@ -493,7 +495,7 @@ class PicturesTest(private val arabic: Boolean, private val dark: Boolean) {
     @Test @Config(qualifiers = "w402dp-h1900dp-320dpi") fun moreFull() = more("more-full", "on", true)
     @Test fun moreNew() = more("more-new", "off", false)
     @Test fun moreFasting() = more("more-fasting", "on", false, Samples.cal.startOfDay(Samples.now) + 12 * 3600.0)
-    @Test fun moreMenu() = fed("more-menu") { androidx.compose.foundation.layout.Box(androidx.compose.ui.Modifier.padding(start = 340.dp, top = 80.dp)) { androidx.compose.foundation.layout.Box(androidx.compose.ui.Modifier.then(androidx.compose.ui.Modifier.width(32.dp).height(32.dp))) { com.wateen.app.home.AddMenu {} } } }
+    @Test fun moreMenu() { touch = { click(androidx.compose.ui.geometry.Offset(if (arabic) 48f * density else width - 48f * density, 480f * density)) }; fed("more-menu") { HomeScreen(newHome(LocalWords.current)) } }
 
     // Coach
     private val coachWeek = Samples.week(com.wateen.shared.ai.CoachNumber.entries.map { it.metric })
