@@ -63,8 +63,10 @@ enum FriendAlerts {
         case .restingHR: value = number(a.value) + " " + tr("bpm")
         }
         guard let low = a.low, let top = a.top else { return tr(a.high ? "%@ %@, higher than usual" : "%@ %@, lower than usual", name, value) }
-        let range = number(low) + (kind != .skinTemp ? "–" : AppLanguage.isArabic ? " - " : " to ") + number(top)
-        return tr(a.high ? "%@ %@, above the usual %@" : "%@ %@, below the usual %@", name, value, apart(range))
+        // Each signed number apart, so Arabic keeps its sign in front; never split over two lines.
+        let range = kind != .skinTemp ? apart(number(low) + "–" + number(top))
+            : apart(number(low)) + (AppLanguage.isArabic ? "\u{a0}إلى\u{a0}" : "\u{a0}to\u{a0}") + apart(number(top))
+        return tr(a.high ? "%@ %@, above the usual %@" : "%@ %@, below the usual %@", name, value, range)
     }
 
     /// One notification for each friend, with everything new about them.

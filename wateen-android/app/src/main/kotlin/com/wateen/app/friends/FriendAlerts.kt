@@ -64,7 +64,9 @@ object Alerts {
         val value = when (vital) { Vital.Kind.SKIN_TEMP -> apart(vital.number(a.value) + " °C"); Vital.Kind.BREATHING -> vital.number(a.value) + " " + w.tr("rpm"); Vital.Kind.HRV -> vital.number(a.value) + " " + w.tr("ms"); else -> vital.number(a.value) + " " + w.tr("bpm") }
         val low = a.low; val top = a.top
         if (low == null || top == null) return w.tr(if (a.high) "%@ %@, higher than usual" else "%@ %@, lower than usual", name, value)
-        return w.tr(if (a.high) "%@ %@, above the usual %@" else "%@ %@, below the usual %@", name, value, apart(if (vital == Vital.Kind.SKIN_TEMP) vital.number(low) + (if (w.arabic) " - " else " to ") + vital.number(top) else vital.number(low) + "–" + vital.number(top)))
+        // Each signed number apart, so Arabic keeps its sign in front; never split over two lines.
+        val range = if (vital == Vital.Kind.SKIN_TEMP) apart(vital.number(low)) + (if (w.arabic) "\u00a0إلى\u00a0" else "\u00a0to\u00a0") + apart(vital.number(top)) else apart(vital.number(low) + "–" + vital.number(top))
+        return w.tr(if (a.high) "%@ %@, above the usual %@" else "%@ %@, below the usual %@", name, value, range)
     }
 
     /** One notification for each friend, with everything new about them. */

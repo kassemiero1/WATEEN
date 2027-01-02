@@ -142,14 +142,14 @@ struct FriendView: View {
         if back == 0, let n = p.nowAt(Date.now.timeIntervalSince1970 * 1000) { FriendNowLine(now: n, size: 14.5).padding(.bottom, 16) }
         FriendTrio(day: d, size: 98, line: 8, text: 29, id: id)
         TroubleText(text: doing.trouble).padding(.top, 12)
-        FriendAlertCard(alerts: (p.alerts ?? []).filter { $0.day == key }).padding(.top, 6)
+        FriendAlertCard(alerts: (p.alerts ?? []).filter { $0.day == key }).padding(.top, 18)
         if p.shares(.age), let age = p.age {
             HStack {
                 Text(tr("Wateen Age")).homeCaps(12)
                 Spacer()
                 BigNumber(value: Fmt.decimal(age), unit: "years", size: 22)
             }
-            .padding(.horizontal, 16).padding(.vertical, 13).friendCardBack().padding(.top, 16)
+            .padding(.horizontal, 16).padding(.vertical, 13).friendCardBack().padding(.top, 22)
             .accessibilityElement(children: .combine)
         }
         if p.shares(.sleep) { night(d, back == 0 ? "Last night" : "Sleep").padding(.top, 12) }
@@ -340,7 +340,7 @@ struct FriendTrendView: View {
 
     @ViewBuilder private func chart(_ points: [(at: Int, value: Double)], _ span: Int, _ first: Date, _ noon: Date) -> some View {
         let values = points.map(\.value), lo = values.min() ?? 0, hi = values.max() ?? 1, mean = values.reduce(0, +) / Double(values.count)
-        let at = x.map { Double($0 / max(1, width)) * Double(span - 1) }
+        let at = x.map { Double(($0 - 5) / max(1, width - 10)) * Double(span - 1) }
         let picked = at.flatMap { a in points.min { abs(Double($0.at) - a) < abs(Double($1.at) - a) } }
         VStack(alignment: .leading, spacing: 2) {
             Text(picked.flatMap { Fmt.calendar.date(byAdding: .day, value: $0.at, to: first) }?.wFormatted(.dateTime.weekday(.abbreviated).day().month(.abbreviated)) ?? tr("Average"))
@@ -350,7 +350,7 @@ struct FriendTrendView: View {
         .frame(maxWidth: .infinity, alignment: .leading).padding(.top, 20)
         Canvas { c, size in
             func place(_ p: (at: Int, value: Double)) -> CGPoint {
-                CGPoint(x: size.width * CGFloat(p.at) / CGFloat(max(1, span - 1)), y: hi > lo ? size.height * CGFloat(1 - (p.value - lo) / (hi - lo)) : size.height / 2)
+                CGPoint(x: 5 + (size.width - 10) * CGFloat(p.at) / CGFloat(max(1, span - 1)), y: hi > lo ? size.height * CGFloat(1 - (p.value - lo) / (hi - lo)) : size.height / 2)
             }
             for i in 0...2 {
                 let y = size.height * CGFloat(i) / 2

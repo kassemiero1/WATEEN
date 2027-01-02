@@ -106,7 +106,13 @@ struct WideKey: View {
         .overlay { if look == .outlined { shape.strokeBorder(Palette.textPrimary.opacity(0.22), lineWidth: 1) } }
         .contentShape(shape)
         .opacity(enabled ? 1 : 0.4)
+        .accessibilityElement(children: .ignore).accessibilityLabel(title)   // not the picture's own name
     }
+}
+
+/// WideKey dims itself while it can't be pressed; the plain style would fade its words once more.
+struct WideKeyStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View { configuration.label.opacity(configuration.isPressed ? 0.7 : 1) }
 }
 
 /// A section's name, with a quiet note at its end.
@@ -269,7 +275,7 @@ struct FriendsView: View {
             Text(tr(title)).font(.w(21, .semibold)).foregroundStyle(.wText).padding(.top, 10).accessibilityAddTraits(.isHeader)
             Text(tr(text)).font(.w(16)).foregroundStyle(.wBody)
             if add {
-                NavigationLink(value: HealthRoute.friendAdd) { WideKey(title: tr("Add a friend")) }.buttonStyle(.plain).padding(.top, 22)
+                NavigationLink(value: HealthRoute.friendAdd) { WideKey(title: tr("Add a friend")) }.buttonStyle(WideKeyStyle()).padding(.top, 22)
                 HStack(spacing: 8) {
                     Image(systemName: "lock").font(.w(14)).foregroundStyle(.wText2).accessibilityHidden(true)
                     Text(tr("Your data is locked on this phone before it is sent. Only your friend's phone can open it.")).font(.w(13.5)).foregroundStyle(.wText2)
@@ -383,7 +389,7 @@ struct AddFriendView: View {
                 .padding(.horizontal, 16).frame(minHeight: 52)
                 .background(wSettingsFill, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
             Button { name = FriendText.clean(typed) } label: { WideKey(title: tr("Continue")) }
-                .buttonStyle(.plain).disabled(FriendText.clean(typed).isEmpty)
+                .buttonStyle(WideKeyStyle()).disabled(FriendText.clean(typed).isEmpty)
         }
         .frame(maxWidth: .infinity, alignment: .leading).padding(.top, 22)
     }
@@ -425,12 +431,12 @@ struct AddFriendView: View {
     private var keys: some View {
         VStack(spacing: 10) {
             ShareLink(item: code.map { tr("Add me as a friend in Wateen with this code: %@", $0.shown) + "\n" + $0.scanned } ?? "") { WideKey(title: tr("Send the code")) }
-                .buttonStyle(.plain).disabled(code == nil)
+                .buttonStyle(WideKeyStyle()).disabled(code == nil)
             NavigationLink(value: HealthRoute.friendEnter("")) {
                 WideKey(title: tr("Scan or enter a code"), look: .outlined, symbol: "qrcode.viewfinder")
                     .background(Palette.background, in: friendCard())
             }
-            .buttonStyle(.plain)
+            .buttonStyle(WideKeyStyle())
         }
         .padding(.horizontal, 16).padding(.bottom, 12)
     }
@@ -522,7 +528,7 @@ struct EnterCodeView: View {
                     .background(wSettingsFill, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
                     .environment(\.layoutDirection, .leftToRight)
                 Button { find(typed) } label: { WideKey(title: tr(doing.busy ? "Looking…" : "Continue")) }
-                    .buttonStyle(.plain).disabled(doing.busy || typed.trimmingCharacters(in: .whitespaces).isEmpty)
+                    .buttonStyle(WideKeyStyle()).disabled(doing.busy || typed.trimmingCharacters(in: .whitespaces).isEmpty)
                 TroubleText(text: doing.trouble)
             }
             .padding(.top, 6)
@@ -637,10 +643,10 @@ struct FriendShareView: View {
             TroubleText(text: doing.trouble).padding(.top, 20)
             if !friend.waiting {
                 Button { choice.wrappedValue.paused.toggle() } label: { WideKey(title: tr(choice.wrappedValue.paused ? "Resume sharing" : "Pause sharing"), look: .quiet) }
-                    .buttonStyle(.plain).padding(.top, 26)
+                    .buttonStyle(WideKeyStyle()).padding(.top, 26)
             }
             Button { removing = true } label: { WideKey(title: friend.waiting ? tr("Cancel the request") : tr("Remove %@", name), look: .outlined, color: Palette.alert) }
-                .buttonStyle(.plain).disabled(doing.busy).padding(.top, friend.waiting ? 26 : 10)
+                .buttonStyle(WideKeyStyle()).disabled(doing.busy).padding(.top, friend.waiting ? 26 : 10)
             if !friend.waiting { FriendSmall(text: tr("%@ gets nothing new after this, but may keep what was already shown.", name), centred: true).padding(.top, 10) }
         } else {
             TroubleText(text: doing.trouble).padding(.top, 20)
@@ -652,12 +658,12 @@ struct FriendShareView: View {
                     store.syncIfDue(every: 0)
                 }
             } label: { WideKey(title: tr(doing.busy ? "Connecting…" : request != nil ? "Accept" : "Ask to connect")) }
-                .buttonStyle(.plain).disabled(doing.busy).padding(.top, 26)
+                .buttonStyle(WideKeyStyle()).disabled(doing.busy).padding(.top, 26)
             if let request {
                 Button { doing { try await store.doing { try await $0.decline(request) }; AppRouter.shared.open(.friends) } } label: {
                     WideKey(title: tr("Decline"), look: .outlined, color: Palette.alert)
                 }
-                .buttonStyle(.plain).disabled(doing.busy).padding(.top, 10)
+                .buttonStyle(WideKeyStyle()).disabled(doing.busy).padding(.top, 10)
                 FriendSmall(text: tr("Only accept someone you know."), centred: true).padding(.top, 10)
             }
         }
@@ -756,7 +762,7 @@ struct FriendAlertCard: View {
                 Text(tr("Outside the usual")).homeCaps(12)
                 ForEach(lines.indices, id: \.self) { i in
                     HStack(alignment: .firstTextBaseline, spacing: 10) {
-                        Image(systemName: "exclamationmark.triangle").font(.w(14, .medium)).foregroundStyle(lines[i].0.big ? Palette.alert : Palette.caution).accessibilityHidden(true)
+                        Image(systemName: "exclamationmark.triangle.fill").font(.w(14, .medium)).foregroundStyle(lines[i].0.big ? Palette.alert : Palette.caution).accessibilityHidden(true)
                         Text(lines[i].1).font(.w(15)).foregroundStyle(.wText).fixedSize(horizontal: false, vertical: true)
                     }
                 }
