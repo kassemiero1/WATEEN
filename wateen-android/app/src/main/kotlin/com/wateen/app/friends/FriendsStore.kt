@@ -19,7 +19,7 @@ import kotlinx.coroutines.sync.withLock
 import kotlinx.serialization.Serializable
 
 /** Where the locked boxes wait for a friend's phone (friends-server/README.md). Empty until the server is made: the page then says Friends isn't ready. */
-object FriendsServer { const val address = "" }
+object FriendsServer { const val address = "https://wateen-friends.kassemiero-a2d.workers.dev" }
 
 /** A finished day's average stress, kept so it is worked out once. */
 @Serializable data class StressMean(val day: String, val value: Double)

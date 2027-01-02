@@ -6,7 +6,7 @@ import WateenCore
 
 /// Where the locked boxes wait for a friend's phone (friends-server/README.md). Empty until the
 /// server is made: the page then says Friends isn't ready.
-enum FriendsServer { static let address = "" }
+enum FriendsServer { static let address = "https://wateen-friends.kassemiero-a2d.workers.dev" }
 
 /// Friends on this iPhone: who you are, your friends and what they sent (FriendsStore.kt). In a
 /// folder of its own, locked with a key that stays in this iPhone's Keychain, and in no backup:
