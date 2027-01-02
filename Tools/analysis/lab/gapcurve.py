@@ -21,7 +21,7 @@ def est(d, L, S, src, key='L'):
     if k not in cached: cached[k] = curve(src, d, key)
     return np.nansum(L) + sum(f(cached[k], S(a, b), (b - a) / 120) for a, b in holes(L))
 real = lambda d: (lambda a, b: np.nansum(d['S'][b:b + 2]) if b < len(d['S']) else 0)
-print('curve from full days: power %.1f, still %.2f an hour, rise %.4f' % curve(full, None)); e0, e1, H = [], [], []
+print('curve from full days, load: power %.2f, still %.3f an hour, rise %.4f' % curve(full, None)); print('   calories: power %.2f, still %.4f, rise %.5f' % curve(full, None, 'C')); e0, e1, H = [], [], []
 for d in full:
     for g in [np.isnan(p['L']) for p in part]:
         for off in (0, 300, 700, 1300, 2000): h = np.roll(np.resize(g, len(d['L'])), off); L = np.where(h, np.nan, d['L']); S = np.nan_to_num(d['S']); t = strain(np.nansum(d['L'])); e0.append(strain(np.nansum(L)) - t); e1.append(strain(est(d, L, lambda a, b: S[a:b].sum(), full)) - t); H.append(np.isnan(L).sum() / 120)
