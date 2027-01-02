@@ -601,7 +601,7 @@ into the gap's share of the day, only when the day is finished, has at least 20 
 | Strain, scorecard days with hours missing (7) | 1.07 | 0.50 |
 | Calories, same days | 81 | 42 |
 | Strain, every filled day with a WHOOP number (10) | 1.30 | 0.72 (closer on 6, further on 4) |
-| Strain and calories, full days (19) | 0.24, 42 | the same |
+| Strain and calories, full days (19) | 0.24, 78 | the same |
 | Recovery (24) | 4.83 | 4.92 |
 | Sleep score (26), sleep need | 2.50, 15.6 min | 2.46, 15.8 min |
 
