@@ -331,3 +331,19 @@ In order (details in `PROJECT_AUDIT.md`):
   A night belongs to the day before it. While a plan runs the morning journal also asks about its habits; the
   person's own chosen habits are never changed. Coach gets the plan's goals and progress as one line of facts.
   Nothing here changes any score.
+
+## Added 2 Jan 2027 (working branch, not on `main` until Mazen says so)
+
+- **Friends** (approved from drawings 1 Jan): two people connect with a code or QR (works once, 24 hours, both say yes)
+  and see what each chose to share. Daily scores and body numbers are on at first; journal, food, cycle, labs and
+  weight are off. Each friend has their own switches, how far back, pause and remove.
+  - Everything is locked on the phone for one friend's key. The server (`friends-server/`, one Cloudflare Worker) can't
+    read it. **It isn't set up yet:** Mazen makes it once with `friends-server/README.md`, then its address goes in
+    `FriendsServer.address` in both apps. Until then the page says Friends isn't ready.
+  - Core with tests on both sides: `Packages/WateenCore/Sources/WateenCore/Friends/` and
+    `wateen-android/shared/.../friends/`. iPhone: `Wateen/Services/Friend*.swift`, `Wateen/Features/Friends/`.
+    Android: `app/.../friends/`. Its files have a folder and key of their own and are in no backup.
+  - **Asleep or awake** (`AsleepNow`): from the band's last minutes, for friends only; no score reads it.
+  - **Health alerts** to a chosen friend: off at first, one switch per kind, the Health monitor's own ranges, once the
+    night is over. There is no push server, so they arrive when the friend's Wateen syncs; the app says so.
+- **The + by My Day** opens a panel (`PlusMenu`), and the **day streak** is shared as a picture (`StreakShare`).
