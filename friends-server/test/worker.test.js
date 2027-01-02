@@ -130,3 +130,8 @@ test("old invitations and boxes go", async () => {
   assert.deepEqual((await ask(b, "GET", "/v1/inbox")).boxes, []);
   assert.deepEqual((await ask(b, "GET", "/v1/inbox")).friends, [a.id]);
 });
+
+test("its page says so when the database isn't connected yet", async () => {
+  const bare = new Miniflare({ modules: true, scriptPath: fileURLToPath(new URL("../worker.js", import.meta.url)), compatibilityDate: "2025-10-01" });
+  try { assert.match(await (await bare.dispatchFetch("http://x/")).text(), /^Almost ready/); } finally { await bare.dispose(); }
+});

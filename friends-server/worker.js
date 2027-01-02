@@ -43,7 +43,7 @@ export default {
   async fetch(request, env) {
     try {
       const path = new URL(request.url).pathname.replace(/\/+$/, "") || "/";
-      if (path === "/") return new Response("Wateen Friends is running.", { headers: { "Cache-Control": "no-store" } });
+      if (path === "/") return new Response(await health(env), { headers: { "Cache-Control": "no-store" } });
       if (!env.DB) refuse(500, "no-database");
       const me = await person(request);
       await prepare(env.DB);
@@ -54,6 +54,12 @@ export default {
     }
   },
 };
+
+/** What its address says in a browser, so whoever set it up can see what is still missing. */
+async function health(env) {
+  if (!env.DB) return "Almost ready: the database isn't connected. Add a D1 binding named DB.";
+  try { await prepare(env.DB); return "Wateen Friends is running."; } catch { return "Almost ready: the database didn't answer. Check the D1 binding named DB."; }
+}
 
 const reply = (status, body) => new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json", "Cache-Control": "no-store" } });
 

@@ -15,6 +15,7 @@ one file, `worker.js`, on Cloudflare's free plan (100,000 requests a day; one pe
    (capitals). Database: `wateen-friends`. Save.
 5. Press **Edit code**, delete what is there, paste all of `worker.js`, and press **Deploy**.
 6. Open the worker's address (it ends in `.workers.dev`). It should say **Wateen Friends is running.**
+   If it says **Almost ready**, step 4 is missing.
 7. Put that address in `FriendsServer.address` on iPhone (`Wateen/Services/FriendsStore.swift`) and
    Android (`friends/FriendsStore.kt`), without a slash at the end.
 
