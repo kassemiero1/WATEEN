@@ -585,3 +585,31 @@ Reasons, tests and everything rejected: `docs/research/parity/REPORT_31_DEC_2026
 - Saved days are worked out again once after the update; the list as it was is kept aside first.
 
 To go back: `restingHR = middleHR` where it is set, and the three functions above to their old lines.
+
+## 2 Jan 2027: strain and calories on finished days with hours missing (on a working branch, not published)
+
+Both apps. Found in the research of 2 January (G1): `docs/research/lab/PUBLISH_STRAIN_MISSING_HOURS.md` on the branch `claude/laughing-dijkstra-l10lb4`.
+
+The band's step counter keeps running while nothing reaches the app, so the steps walked through a gap are measured. `HoleFill` (Swift and Kotlin) turns them
+into the gap's share of the day, only when the day is finished, has at least 20 heart rates and 10 % or more of it has no records at all:
+
+- strain load added = hours x (0.777 + 0.0672 x steps an hour^0.8)
+- active calories added = the person's own burn x 1.72 x hours x (0.1527 + 0.0005 x steps an hour^1.2)
+
+| Average miss from WHOOP, real app code | Before | Now |
+|---|---|---|
+| Strain, scorecard days with hours missing (7) | 1.07 | 0.50 |
+| Calories, same days | 81 | 42 |
+| Strain, every filled day with a WHOOP number (10) | 1.30 | 0.72 (closer on 6, further on 4) |
+| Strain and calories, full days (19) | 0.24, 42 | the same |
+| Recovery (24) | 4.83 | 4.92 |
+| Sleep score (26), sleep need | 2.50, 15.6 min | 2.46, 15.8 min |
+
+- One person and one month, and the same month was used to find it: promising, not proven. Recovery moves through sleep need only, by a point at most.
+- The load kept with the day holds the estimate. Zone minutes, steps, activities and sleep stay as measured. A band taken off isn't filled. The day still going isn't either.
+- When the missing records arrive later, the day is worked out again and the estimate shrinks. Records that only arrive for the hours after the day's end don't
+  trigger that; the steps of a gap across that end then stay unknown, which reads low.
+- Steps before a counter restart inside a gap are lost: a low estimate. Effort without steps is invisible.
+- Saved days are worked out again once (`days` stamp .0 to .1); the list as it was is kept aside. Imported days and records are untouched.
+
+To go back: remove `.adding(holes)` in `DayHistory.swift` and `PastDay.kt` and move the `days` stamp.
