@@ -154,7 +154,7 @@ struct UITestScreen: View {
                     WateenAgeDetailView()
                 case "sleepSchedule": SleepScheduleView()
                 case "streak": StreakInfoView()
-                case let n where n.hasPrefix("friend"): FriendsScreen(name: n)
+                case let n where n.hasPrefix("friend"): FriendsScreen(name: n).navigationDestination(for: HealthRoute.self) { $0.destination }
                 case "streakPopup": StreakCelebration(milestone: 5)
                 case "customize": CustomizeDashboardView()
                 case "article": MetricInfoSheet(id: .recovery)
@@ -189,7 +189,7 @@ struct UITestScreen: View {
                 case "activityPicker": NavigationStack { ActivityTypePicker(selection: .constant("padel")) }
                 case "memorySnapshot": MemorySnapshotView()
                 case "calibration": CalibrationView()
-                case "profile": ProfileView()
+                case "profile": ProfileView().navigationDestination(for: HealthRoute.self) { $0.destination }
                 case "levels": LevelsView()
                 case "achievements": AchievementsView()
                 case "achievement": AchievementDetailView(id: "sleep-specialist")

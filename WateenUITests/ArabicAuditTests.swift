@@ -374,6 +374,9 @@ final class ArabicAuditTests: XCTestCase {
         if text == "في تطبيق Whoop افتح App settings ثم Data export، وسيرسلون لك الملف بالبريد الإلكتروني." { return [] }
         // A friend code ("K7RM 4XPD"), and the same read out letter by letter.
         if text.range(of: #"^([A-Z0-9]{4} [A-Z0-9]{4}|([A-Z0-9] ){7}[A-Z0-9])$"#, options: .regularExpression) != nil { return [] }
+        // iOS's own name for the scan symbol, and the link inside the message with a friend's code (exact texts only).
+        if text == "مسح ضوئي لرمز Qr" { return [] }
+        if text.range(of: #"^أضفني صديقًا في وتين بهذا الرمز: \u{2068}?[A-Z0-9]{4} [A-Z0-9]{4}\u{2069}?\s+wateen://friend/[A-Z0-9]{8}$"#, options: .regularExpression) != nil { return [] }
         // A generated key: one long run of letters and digits.
         if text.count >= 30, text.range(of: #"^[A-Za-z0-9_-]+$"#, options: .regularExpression) != nil { return [] }
         if iconNames.contains(text.lowercased()) || text.hasPrefix("intro-") { return [] }

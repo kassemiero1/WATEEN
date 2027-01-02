@@ -176,7 +176,7 @@ jobs:
             -destination "platform=iOS Simulator,name=$SIM" \
             -derivedDataPath build \
             -skipPackagePluginValidation \
-            -only-testing:WateenUITests/ButtonCrawlTests \
+            -only-testing:WateenUITests/ButtonCrawlTests -only-testing:WateenUITests/FlowTests \
             CODE_SIGN_IDENTITY=- CODE_SIGN_STYLE=Manual DEVELOPMENT_TEAM= \
             2>&1 | tee test.log | grep -E "error:|Test Case|serious" || true
           grep -q "\*\* TEST SUCCEEDED \*\*" test.log

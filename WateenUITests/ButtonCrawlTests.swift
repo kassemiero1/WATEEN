@@ -296,7 +296,8 @@ final class ButtonCrawlTests: XCTestCase {
                     found.removeAll { $0 == "Arabic-Indic digits" }
                 }
                 // iOS's share sheet (exact texts, only after tapping a share button) and its keyboard's Return key.
-                if place.contains("مشاركة"), ["Preview", "View More", "account", "download", "go down"].contains(t) { found = [] }
+                if place.contains("مشاركة") || place.contains("streakShare ›") || place.contains("إرسال الرمز"),
+                   ["Preview", "View More", "account", "download", "go down", "print"].contains(t) { found = [] }
                 if t == "Return", app.keyboards.count > 0 { found = [] }
                 // iOS's photo picker reads its own photos out with English dates ("صورة, March 30, 2018, 7:14 PM").
                 if t.range(of: Self.pickerPhotos, options: .regularExpression) != nil { found = [] }
