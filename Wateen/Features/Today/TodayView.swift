@@ -690,6 +690,7 @@ private struct TodayContent: View {
                 .padding(.leading, 27)
             }
             Spacer(minLength: 4)
+            FriendsKey()
             batteryView
         }
         // WHOOP: just opened, its logo turns here until today is worked out; the last numbers show meanwhile.
@@ -1247,30 +1248,18 @@ private struct TodayContent: View {
     // MARK: My day
 
     private func plusMenu(logger: IntakeLogger) -> some View {
-        Menu {
-            Button(tr("Journal"), systemImage: "book.closed") { showJournal = true }
-            Button(tr("Meal"), systemImage: "fork.knife") { showMeal = true }
-            Button(tr("Water, 250 ml"), systemImage: "drop") { logger.logWater(250); logged += 1 }
-            if showCaffeine_ {
-                Menu(tr("Caffeine")) {
-                    ForEach(CaffeinePreset.all) { preset in
-                        Button(tr("%@, %lld mg", tr(preset.name), Int(preset.milligrams))) {
-                            logger.logCaffeine(preset.milligrams, label: preset.name); logged += 1
-                        }
-                    }
-                    Divider()
-                    Button(tr("Custom amount or time…")) { showCaffeine = true }
-                }
+        PlusMenu(caffeine: showCaffeine_) { p in
+            switch p {
+            case .start: recording = true
+            case .add: showAddActivity = true
+            case .strength: showStrength = true
+            case .journal: showJournal = true
+            case .meal: showMeal = true
+            case .water: logger.logWater(250); logged += 1
+            case .caffeine(let c): logger.logCaffeine(c.milligrams, label: c.name); logged += 1
+            case .otherCaffeine: showCaffeine = true
             }
-            Button(tr("Add activity"), systemImage: "plus.circle") { showAddActivity = true }
-            Button(tr("Start activity"), systemImage: "stopwatch") { recording = true }
-            Button(tr("Strength Trainer"), systemImage: "dumbbell") { showStrength = true }
-        } label: {
-            Image(systemName: "plus").font(.w(16, .bold)).foregroundStyle(Palette.onInk)
-                .frame(width: 32, height: 32)
-                .background(Palette.ink, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
         }
-        .accessibilityLabel(tr("Add to my day"))
     }
 
     private var activitiesCard: some View {

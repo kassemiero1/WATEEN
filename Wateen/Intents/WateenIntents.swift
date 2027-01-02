@@ -8,7 +8,7 @@ import WateenCore
 // today's recovery. Everything runs on the iPhone, in the same store as the app.
 
 @MainActor
-private enum IntentStore {
+enum IntentStore {
     static let container: ModelContainer? = try? ModelContainer(for: IntakeEntry.self, SavedFood.self)
     static var logger: IntakeLogger? { container.map { IntakeLogger(context: $0.mainContext) } }
 }

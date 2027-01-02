@@ -7451,6 +7451,36 @@
           }
         }
       }
+    },
+    "Photos didn't let Wateen save it. Allow it in Settings, or use Copy.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لم تسمح الصور لوتين بحفظها. اسمح بذلك من الإعدادات، أو استخدم النسخ."
+          }
+        }
+      }
+    },
+    "Wateen has no account. Your band's data, scores, journal and workouts are worked out and stored on this iPhone. Backups and exports go only where you send them.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ليس لوتين حساب. تُحسب بيانات سوارك ونتائجك ويومياتك وتمارينك وتُحفظ على هذا الآيفون. ولا تذهب النسخ الاحتياطية والملفات المصدّرة إلا إلى المكان الذي ترسلها إليه."
+          }
+        }
+      }
+    },
+    "If you add friends, what you choose for each one is locked on this iPhone and reaches them through Wateen's Friends server, which can't read it.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "إذا أضفت أصدقاء، فإن ما تختاره لكل واحد منهم يُقفل على هذا الآيفون ويصل إليه عبر خادم الأصدقاء في وتين، ولا يستطيع الخادم قراءته."
+          }
+        }
+      }
     }
   }
 }

@@ -90,6 +90,8 @@ struct ProfileView: View {
                 .buttonStyle(.plain)
                 .padding(.top, 13)
 
+                FriendsRow().padding(.top, 13)
+
                 NavigationLink { CoachMemoryView() } label: {
                     HStack(spacing: 14) {
                         Image(systemName: "lightbulb").font(.w(19)).foregroundStyle(Color(hex: 0x7B86FF)).accessibilityHidden(true)

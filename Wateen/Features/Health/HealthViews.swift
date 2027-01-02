@@ -10,6 +10,7 @@ import WateenCore
 
 enum HealthRoute: Hashable {
     case recovery, sleep, strain, alarm, band, trends, stress, vitals, calibration, profile, age, plan
+    case friends, friend(String), friendTrend(String, FriendMetric), friendShare(String), friendAdd, friendEnter(String)
 
     @MainActor @ViewBuilder var destination: some View {
         switch self {
@@ -25,6 +26,12 @@ enum HealthRoute: Hashable {
         case .profile: ProfileView()
         case .age: WateenAgeDetailView()
         case .plan: PlanView()
+        case .friends: FriendsView()
+        case .friend(let id): FriendView(id: id)
+        case .friendTrend(let id, let metric): FriendTrendView(id: id, metric: metric)
+        case .friendShare(let id): FriendShareView(who: id)
+        case .friendAdd: AddFriendView()
+        case .friendEnter(let code): EnterCodeView(given: code)
         }
     }
 }

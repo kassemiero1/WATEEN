@@ -121,6 +121,8 @@ struct RootView: View {
             SigningExpiry.reschedule()
             SleepPlanner.syncReminder()
             BandStore.shared.catchUp()
+            FriendsStore.shared.context = modelContext
+            FriendsStore.shared.load()
             #if DEBUG
             // Responsiveness test: -wateen.ui.route <page> acts like a notification tap;
             // -wateen.ui.flood 1 sends "new band data" 50 times a second for a minute,
@@ -145,12 +147,16 @@ struct RootView: View {
                 BandHub.ble.checkConnection()
                 WakeLoop.shared.tick()
                 Task { await PhoneAlarm.refresh() }
+                FriendsStore.shared.syncIfDue()
                 ClaudeConnector.syncIfDue(context: modelContext)
             }
             // Deletes and goal changes reach the widget when you leave the app.
             if scenePhase != .active { WidgetSync.update(modelContext) }
             // What you just logged reaches your Claude connector too.
-            if scenePhase == .background { ClaudeConnector.syncIfDue(context: modelContext, minutes: 5) }
+            if scenePhase == .background {
+                ClaudeConnector.syncIfDue(context: modelContext, minutes: 5)
+                FriendsStore.shared.syncIfDue(every: 5 * 60)
+            }
         }
         .fullScreenCover(isPresented: $pendingBreathCheck) {
             BreathingCheckView { pendingBreathCheck = false }

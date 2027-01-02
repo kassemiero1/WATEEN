@@ -44,6 +44,8 @@ final class BandInsights: ObservableObject {
     @Published private(set) var stress: StressDay?
     /// Today's longest nap, once it is over (see NapDetector.finished).
     @Published private(set) var nap: Nap?
+    /// Asleep or awake by the band's last minutes. Only for friends; no score reads it.
+    private(set) var asleepNow: AsleepNow?
     /// The day in progress, WHOOP's way: from falling asleep to falling asleep again,
     /// labelled with the day you woke.
     @Published private(set) var day: TrackingDay.Span?
@@ -205,6 +207,7 @@ final class BandInsights: ObservableObject {
                 put(\.zones, result.zones)
                 put(\.stress, result.stress)
                 put(\.nap, result.nap)
+                self.asleepNow = result.asleepNow
                 StressSummary.scheduleIfNeeded(result.stress)
                 put(\.sleepNeedHours, result.need)
                 put(\.lastNightNeed, result.lastNightNeed)
@@ -227,6 +230,7 @@ final class BandInsights: ObservableObject {
                 MorningSummary.update(night: result.night, recovery: result.recovery, strain: result.strain)
                 WidgetSync.body()
                 SmartNotices.check(self)
+                FriendsStore.shared.news(result.asleepNow?.asleep)
                 if self.again { self.again = false; self.refresh() }
             }
             result.last(now).save()
@@ -256,6 +260,7 @@ final class BandInsights: ObservableObject {
         var week: [DaySummary]
         var resp: Double?
         var span: TrackingDay.Span
+        var asleepNow: AsleepNow?
 
         func last(_ now: Date) -> LastInsights {
             LastInsights(saved: now, span: span, night: night, recovery: recovery, strain: strain, baseline: baseline,
@@ -440,7 +445,8 @@ final class BandInsights: ObservableObject {
                       nightNaps: nightNaps,
                       cycleMatched: cycleMatched,
                       workouts: workouts,
-                      month: month, recoveries: recoveries, week: week, resp: resp, span: span)
+                      month: month, recoveries: recoveries, week: week, resp: resp, span: span,
+                      asleepNow: AsleepNow(epochs: allEpochs, resting: AsleepNow.resting(history)))
     }
 }
 

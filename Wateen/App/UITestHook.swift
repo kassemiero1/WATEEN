@@ -90,6 +90,13 @@ struct UITestScreen: View {
         case "pairing": PairingFlow(onBack: {}, onSkip: {}, onFinish: {})
         case "breathing": BreathingCheckView {}
         case "insightCards": InsightGallery()
+        case "plusMenu":
+            ZStack {
+                NavigationStack { TodayView() }
+                // Where the + is on a page with its main edge on that side.
+                GeometryReader { g in PlusPanel(button: CGRect(x: g.size.width - 64, y: 470, width: 32, height: 32), caffeine: true) { _ in } }.ignoresSafeArea()
+            }
+        case "streakShare": Color.black.sheet(isPresented: .constant(true)) { StreakShareSheet(days: 29, since: .now.addingTimeInterval(-28 * 86_400)) }
         case "sinkScan": SinkScanSheet(expected: nil) { _ in }
         case "addFood": AddFoodSheet { _, _, _, _, _, _ in }
         case "meal": MealSheet { _, _, _, _, _, _ in }
@@ -147,6 +154,7 @@ struct UITestScreen: View {
                     WateenAgeDetailView()
                 case "sleepSchedule": SleepScheduleView()
                 case "streak": StreakInfoView()
+                case let n where n.hasPrefix("friend"): FriendsScreen(name: n)
                 case "streakPopup": StreakCelebration(milestone: 5)
                 case "customize": CustomizeDashboardView()
                 case "article": MetricInfoSheet(id: .recovery)
@@ -304,6 +312,77 @@ struct AchievementGallery: View {
         }
         .background(AchievementsView.background.ignoresSafeArea())
         .navigationTitle(Text(verbatim: ""))
+    }
+}
+#endif
+
+#if DEBUG
+/// Friends with made-up people (screen checks). Nobody's real numbers.
+private struct FriendsScreen: View {
+    let name: String
+    private static let sara = "5a1b2c"
+
+    var body: some View {
+        let _ = FriendsStore.shared.isPretend || name == "friendsOff" ? () : FriendsStore.shared.pretend(name == "friendsNone" ? FriendsState() : Self.state, asking: name == "friendsAsk" || name == "friendAccept" ? Self.asking : [])
+        switch name {
+        case "friend": FriendView(id: Self.sara)
+        case "friendTrend": FriendTrendView(id: Self.sara, metric: .hrv)
+        case "friendShare": FriendShareView(who: Self.sara)
+        case "friendAccept": FriendShareView(who: "0a")
+        case "friendAdd": AddFriendView(code: FriendCode("K7RM4XPD"))
+        case "friendEnter": EnterCodeView(given: "")
+        case "friendsSettings": FriendsSettingsView()
+        default: FriendsView()
+        }
+    }
+
+    private static var asking: [FriendRequest] {
+        let j = [["id": "0a", "key": "", "name": AppLanguage.isArabic ? "خالد" : "Khaled"]]
+        return (try? JSONDecoder().decode([FriendRequest].self, from: JSONEncoder().encode(j))) ?? []
+    }
+
+    /// A month of someone's days, two friends who share less, and one who hasn't answered.
+    private static var state: FriendsState {
+        let ar = AppLanguage.isArabic, now = Date.now.timeIntervalSince1970 * 1000, today = Fmt.calendar.startOfDay(for: .now)
+        func key(_ back: Int) -> String { FriendNumbers.key(Fmt.calendar.date(byAdding: .day, value: -back, to: today) ?? today) }
+        func wave(_ i: Int, _ mid: Double, _ by: Double) -> Double { mid + by * sin(Double(i) * 0.9) }
+        func day(_ i: Int) -> FriendDay {
+            var d = FriendDay(day: key(i))
+            d.sleepScore = Int(wave(i, 80, 12)); d.asleep = 438; d.awake = 28; d.light = 224; d.deep = 93; d.rem = 121; d.bed = "23:40"; d.wake = "07:26"
+            d.recovery = Int(wave(i, 62, 22)); d.strain = wave(i, 11, 4); d.hrv = Int(wave(i, 61, 7)); d.restingHR = Int(wave(i, 56, 2.5)); d.stress = wave(i, 1.3, 0.5)
+            d.steps = Int(wave(i, 8200, 2600)); d.burned = Int(wave(i, 2150, 260))
+            return d
+        }
+        var last = day(0)
+        last.recovery = 81; last.sleepScore = 88; last.strain = 9.4
+        last.activities = [FriendActivity(id: "run", name: "Run", at: "17:30", minutes: 42, strain: 8.1), FriendActivity(id: "other", name: ar ? "بادل مع عمر" : "Padel with Omar", at: "20:10", minutes: 65, strain: 6.4)]
+        last.journal = [FriendAnswer(title: "Caffeine", yes: true), FriendAnswer(title: "Late meal", yes: false)]
+        last.eaten = 1840; last.protein = 96; last.carbs = 210; last.fat = 61; last.water = 1750; last.caffeine = 180
+        last.cycleDay = 12; last.cyclePhase = "ovulation"; last.weight = 61.5
+        func few(_ sleep: Int, _ recovery: Int, _ strain: Double?) -> FriendDay {
+            var d = FriendDay(day: key(0)); d.sleepScore = sleep; d.recovery = recovery; d.strain = strain; return d
+        }
+        func pack(_ name: String, _ days: [FriendDay], _ items: [String], _ ago: Double, _ at: FriendNow?, _ alerts: [FriendAlert]? = nil) -> FriendPack {
+            var p = FriendPack(name: name, age: items.contains("age") ? 26.4 : nil, labs: items.contains("labs") ? [FriendLab(id: "Vitamin D", value: 32, unit: "ng/mL", day: key(20))] : nil, days: days, now: at, alerts: alerts)
+            p.sent = now - ago * 1000; p.items = items; p.span = 30
+            return p
+        }
+        let all = ShareItem.allCases.map(\.rawValue)
+        var choice = ShareChoice(); choice.turn(.stress, false); choice.alert = true
+        func one(_ id: String, _ name: String, _ p: FriendPack?) -> [String: Any] {
+            func json<T: Encodable>(_ v: T) -> Any { (try? JSONSerialization.jsonObject(with: JSONEncoder().encode(v))) ?? [:] }
+            var f: [String: Any] = ["id": id, "key": "", "name": name, "waiting": p == nil, "choice": json(choice), "hushed": ["skinTemp"], "told": [String]()]
+            if let p { f["pack"] = json(p) }
+            return f
+        }
+        let a = ar ? "سارة" : "Sara", b = ar ? "عمر" : "Omar", c = ar ? "ليلى" : "Layla"
+        let off = [FriendAlert(kind: .restingHR, day: key(0), high: true, big: true, value: 68, low: 52, top: 58), FriendAlert(kind: .skinTemp, day: key(0), high: true, big: false, value: 0.8, low: -0.2, top: 0.3),
+                   FriendAlert(kind: .oxygen, day: key(0), high: false, big: true, value: 88)]
+        let friends = [one(sara, a, pack(a, (1...29).reversed().map(day) + [last], all + ["alerts"], 4000, FriendNow(asleep: false, since: now - 40_000_000, at: now - 1_500_000), off)),
+                       one("000001", b, pack(b, [few(71, 54, 14.2)], ["sleep", "recovery", "strain", "asleep"], 1200, FriendNow(asleep: true, since: now - 5_000_000, at: now - 1_300_000))),
+                       one("000002", c, pack(c, [few(64, 28, nil)], ["sleep", "recovery"], 900, nil)), one("000003", ar ? "نورة" : "Noura", nil)]
+        guard let d = try? JSONSerialization.data(withJSONObject: ["friends": friends, "invites": [Any](), "since": 0]), let s = try? JSONDecoder().decode(FriendsState.self, from: d) else { return FriendsState() }
+        return s
     }
 }
 #endif

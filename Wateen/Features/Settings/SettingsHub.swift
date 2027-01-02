@@ -69,6 +69,7 @@ struct AppSettingsView: View {
 
                 SettingsHeader(title: "More from Wateen").padding(.top, 24)
                 SettingsRow(title: "Appearance and Today", symbol: "paintbrush") { SettingsForm(page: .personalise) }
+                SettingsRow(title: "Friends", symbol: "person.2") { FriendsSettingsView() }
                 SettingsRow(title: "Sleep goal and wake times", symbol: "bed.double") { SleepGoalView() }
                 SettingsRow(title: "Nutrition goals", symbol: "fork.knife") { SettingsForm(page: .nutrition) }
                 SettingsRow(title: "Ramadan and Hijri", symbol: "moon.stars") { SettingsForm(page: .ramadan) }
@@ -114,7 +115,9 @@ struct PrivacySettingsView: View {
             VStack(alignment: .leading, spacing: 18) {
                 Text("Your data stays on this iPhone")
                     .font(.w(22, .semibold)).foregroundStyle(.wText)
-                Text("Wateen has no account and no server. Your band's data, scores, journal and workouts are worked out and stored on this iPhone. Backups and exports go only where you send them.")
+                Text(tr("Wateen has no account. Your band's data, scores, journal and workouts are worked out and stored on this iPhone. Backups and exports go only where you send them."))
+                    .font(.w(15)).foregroundStyle(.wBody).fixedSize(horizontal: false, vertical: true)
+                Text(tr("If you add friends, what you choose for each one is locked on this iPhone and reaches them through Wateen's Friends server, which can't read it."))
                     .font(.w(15)).foregroundStyle(.wBody).fixedSize(horizontal: false, vertical: true)
                 Text("When you use Coach, smart log or Generate with AI, the question goes to the AI you connected with your own key, and nothing else.")
                     .font(.w(15)).foregroundStyle(.wBody).fixedSize(horizontal: false, vertical: true)

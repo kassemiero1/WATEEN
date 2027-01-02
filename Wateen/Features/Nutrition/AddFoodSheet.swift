@@ -2,6 +2,7 @@ import PhotosUI
 import SwiftData
 import SwiftUI
 import UIKit
+import Vision
 import VisionKit
 import WateenCore
 
@@ -428,10 +429,11 @@ struct BarcodeLookupSheet: View {
 
 /// VisionKit live barcode scanner.
 struct BarcodeScanner: UIViewControllerRepresentable {
+    var symbologies: [VNBarcodeSymbology] = [.ean13, .ean8, .upce, .code128]
     let onCode: (String) -> Void
 
     func makeUIViewController(context: Context) -> DataScannerViewController {
-        let vc = DataScannerViewController(recognizedDataTypes: [.barcode(symbologies: [.ean13, .ean8, .upce, .code128])],
+        let vc = DataScannerViewController(recognizedDataTypes: [.barcode(symbologies: symbologies)],
                                            qualityLevel: .balanced, isHighlightingEnabled: true)
         vc.delegate = context.coordinator
         try? vc.startScanning()

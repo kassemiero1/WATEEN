@@ -108,7 +108,7 @@ final class JournalStore: ObservableObject {
 
     /// False while the file is there but can't be read (the phone is locked): nothing is
     /// saved over it until it can be (see SafeFile).
-    private var readable = false
+    private(set) var readable = false
 
     func load() {
         days = [:]

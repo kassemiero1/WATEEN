@@ -61,8 +61,13 @@ targets:
         NSSupportsLiveActivities: true
         UIAppFonts: [ElMessiri-Bold.ttf, Figtree-Regular.ttf, Figtree-Medium.ttf, Figtree-SemiBold.ttf, Figtree-Bold.ttf, Figtree-ExtraBold.ttf, Barlow-Regular.ttf, Barlow-Medium.ttf, Barlow-SemiBold.ttf, Barlow-Bold.ttf]
         UIBackgroundModes: [bluetooth-central]
-        NSCameraUsageDescription: Wateen uses the camera to scan barcodes (food, or your sink item to end the alarm) and take photos of meals for your AI to estimate.
+        # A friend's code: wateen://friend/<code>.
+        CFBundleURLTypes:
+          - CFBundleURLName: com.wateen.app
+            CFBundleURLSchemes: [wateen]
+        NSCameraUsageDescription: Wateen uses the camera to scan barcodes (food, or your sink item to end the alarm) and friends' codes, and to take photos of meals for your AI to estimate.
         NSPhotoLibraryUsageDescription: Wateen lets you pick a meal photo for your AI to estimate.
+        NSPhotoLibraryAddUsageDescription: Wateen saves the picture of your streak to Photos when you tap Save.
         NSBluetoothAlwaysUsageDescription: Wateen connects to your Whoop band over Bluetooth to read your heart rate, sleep and activity.
         NSMicrophoneUsageDescription: Wateen uses the microphone only while you use the mic button, to turn what you say to Coach or your Journal into text.
         NSSpeechRecognitionUsageDescription: Wateen turns what you say to Coach or your Journal into text.

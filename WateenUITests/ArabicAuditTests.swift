@@ -127,6 +127,19 @@ final class ArabicAuditTests: XCTestCase {
         ("planSetup", ["-wateen.ui.screen", "planSetup"]),
         ("planHome", ["-wateen.ui.screen", "planHome"]),
         ("sleepSchedule", ["-wateen.ui.screen", "sleepSchedule"]),
+        ("friends", ["-wateen.ui.screen", "friends"]),
+        ("friendsNone", ["-wateen.ui.screen", "friendsNone"]),
+        ("friendsAsk", ["-wateen.ui.screen", "friendsAsk"]),
+        ("friendsOff", ["-wateen.ui.screen", "friendsOff"]),
+        ("friend", ["-wateen.ui.screen", "friend"]),
+        ("friendTrend", ["-wateen.ui.screen", "friendTrend"]),
+        ("friendShare", ["-wateen.ui.screen", "friendShare"]),
+        ("friendAccept", ["-wateen.ui.screen", "friendAccept"]),
+        ("friendAdd", ["-wateen.ui.screen", "friendAdd", "-profile.name", "Sara"]),
+        ("friendEnter", ["-wateen.ui.screen", "friendEnter", "-profile.name", "Sara"]),
+        ("friendsSettings", ["-wateen.ui.screen", "friendsSettings"]),
+        ("plusMenu", ["-wateen.ui.screen", "plusMenu"]),
+        ("streakShare", ["-wateen.ui.screen", "streakShare"]),
         ("streak", ["-wateen.ui.screen", "streak"]),
         ("streakPopup", ["-wateen.ui.screen", "streakPopup"]),
         ("customize", ["-wateen.ui.screen", "customize"]),
@@ -359,6 +372,8 @@ final class ArabicAuditTests: XCTestCase {
             "Flights Climbed", "Walking + Running Distance", "Flame"].contains(text) { return [] }
         // Names two buttons of WHOOP's own app, which is in English; this exact sentence only.
         if text == "في تطبيق Whoop افتح App settings ثم Data export، وسيرسلون لك الملف بالبريد الإلكتروني." { return [] }
+        // A friend code ("K7RM 4XPD"), and the same read out letter by letter.
+        if text.range(of: #"^([A-Z0-9]{4} [A-Z0-9]{4}|([A-Z0-9] ){7}[A-Z0-9])$"#, options: .regularExpression) != nil { return [] }
         // A generated key: one long run of letters and digits.
         if text.count >= 30, text.range(of: #"^[A-Za-z0-9_-]+$"#, options: .regularExpression) != nil { return [] }
         if iconNames.contains(text.lowercased()) || text.hasPrefix("intro-") { return [] }

@@ -39,7 +39,7 @@ public struct FriendInvite: Codable, Equatable, Sendable {
 }
 
 /// Someone who used this phone's code.
-public struct FriendRequest: Equatable, Identifiable, Sendable {
+public struct FriendRequest: Codable, Equatable, Identifiable, Sendable {
     public let id: String
     let key: String
     public let name: String

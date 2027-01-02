@@ -182,7 +182,8 @@ private fun PrivacySettings() {
     InnerPage("Privacy settings", side = 20.dp) {
         Column(Modifier.padding(top = 20.dp), Arrangement.spacedBy(18.dp)) {
             W(tr("Your data stays on this iPhone"), 22.0, FontWeight.SemiBold)
-            W(tr("Wateen has no account and no server. Your band's data, scores, journal and workouts are worked out and stored on this iPhone. Backups and exports go only where you send them."), 15.0, color = Palette.body)
+            W(tr("Wateen has no account. Your band's data, scores, journal and workouts are worked out and stored on this iPhone. Backups and exports go only where you send them."), 15.0, color = Palette.body)
+            W(tr("If you add friends, what you choose for each one is locked on this iPhone and reaches them through Wateen's Friends server, which can't read it."), 15.0, color = Palette.body)
             W(tr("When you use Coach, smart log or Generate with AI, the question goes to the AI you connected with your own key, and nothing else."), 15.0, color = Palette.body)
             Box(Modifier.padding(top = 8.dp)) { SettingsRow("What Coach remembers", Icon.BRAIN) { go("memory") } }
             SettingsRow("AI settings", Icon.SPARKLES) { go("ai") }

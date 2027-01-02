@@ -388,7 +388,7 @@ final class NotificationRouter: NSObject, UNUserNotificationCenterDelegate {
         case "smart.highStress", "wateen.stress.evening": .stress
         case "smart.lowBattery", "band.offWrist": .band
         case "wateen.winddown", "wateen.recording": .alarm
-        default: nil
+        default: id.hasPrefix("friend/") ? .friend(String(id.dropFirst(7))) : nil
         }
     }
 }
@@ -415,6 +415,8 @@ final class AppRouter: ObservableObject {
         case "strain": open(.strain)
         case "age": open(.age)
         case "nutrition": nutrition = true
+        // A friend's code, scanned with the Camera app or tapped in a message.
+        case "friend": open(.friendEnter(url.lastPathComponent))
         default: break   // the Overview and the three rings open the app where it was
         }
     }

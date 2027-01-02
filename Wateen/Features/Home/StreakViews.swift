@@ -65,6 +65,7 @@ enum StreakCopy {
 struct StreakInfoView: View {
     @ObservedObject private var ach = Achievements.shared
     @Environment(\.openURL) private var openURL
+    @State private var sharing = false
 
     var body: some View {
         let cal = Fmt.calendar
@@ -128,10 +129,10 @@ struct StreakInfoView: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
                 }
 
-                ShareLink(item: tr("I'm on a %lld day streak with Wateen.", ach.streak)) {
-                    Label("Share day streak", systemImage: "square.and.arrow.up")
+                if ach.streak > 0 {
+                    Button { sharing = true } label: { Label("Share day streak", systemImage: "square.and.arrow.up") }
+                        .buttonStyle(.wWell)
                 }
-                .buttonStyle(.wWell)
 
                 WCard(padding: 18) {
                     HStack(alignment: .top, spacing: 16) {
@@ -157,12 +158,13 @@ struct StreakInfoView: View {
         .toolbar {
             ToolbarItem(placement: .principal) { Text("Day streak").homeCaps(15) }
             ToolbarItem(placement: .topBarTrailing) {
-                ShareLink(item: tr("I'm on a %lld day streak with Wateen.", ach.streak)) {
-                    Image(systemName: "square.and.arrow.up").font(.w(17, .medium)).foregroundStyle(.wText)
+                if ach.streak > 0 {
+                    Button { sharing = true } label: { Image(systemName: "square.and.arrow.up").font(.w(17, .medium)).foregroundStyle(.wText) }
+                        .accessibilityLabel(tr("Share day streak"))
                 }
-                .accessibilityLabel(tr("Share day streak"))
             }
         }
+        .sheet(isPresented: $sharing) { StreakShareSheet(days: ach.streak, since: started ?? today) }
     }
 
     private func stat(_ value: String, _ label: String) -> some View {
