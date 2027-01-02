@@ -18,3 +18,4 @@ xcuserdata/
 Tools/analysis/data/
 Tools/analysis/**/*.pkl
 Tools/analysis/__pycache__/
+Tools/analysis/lab/__pycache__/

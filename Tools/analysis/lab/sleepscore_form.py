@@ -1,0 +1,11 @@
+"""What the free-form sleep score correction is made of: one extra simple term at a time on top of today's formula, left-one-out, earlier-only, and the term chosen inside the loop. LAB=<workspace> python3 sleepscore_form.py"""
+import numpy as np
+from load import table
+n = [c for c in table('physiological_cycles') if c['Sleep consistency %'] == c['Sleep consistency %']]; G = lambda k: np.array([x[k] for x in n]); r = np.minimum(1, G('Asleep duration (min)') / G('Sleep need (min)')); c, f, s = G('Sleep consistency %'), G('Sleep efficiency %'), G('Sleep performance %'); m = len(s)
+now = 71 / (1 + np.exp(-8.35 * (r - .449))) + .19 * c + .37 * f - 33.8; e = s - now; raw = G('Asleep duration (min)') / G('Sleep need (min)')
+T = {'level only': [], 'consistency': [c], 'consistency, bent at 60': [np.maximum(c - 60, 0)], 'consistency x share': [(c - 50) * (r - .8)], 'efficiency': [f], 'share': [r], 'over the need': [np.maximum(raw - 1, 0)], 'minutes awake': [G('Awake duration (min)')], 'deep + REM share': [(G('Deep (SWS) duration (min)') + G('REM duration (min)')) / G('Asleep duration (min)')], 'deep + REM minutes': [G('Deep (SWS) duration (min)') + G('REM duration (min)')], 'debt': [G('Sleep debt (min)')], 'resting rate': [G('Resting heart rate (bpm)')], 'HRV': [G('Heart rate variability (ms)')], 'time': [np.arange(m)], 'consistency and share': [c, r]}
+def p(X, tr, i):
+    M, S = X[tr].mean(0), X[tr].std(0) + 1e-9; Z = (X - M) / S; b = np.linalg.solve(Z[tr].T @ Z[tr] + 2 * np.eye(X.shape[1]), Z[tr].T @ (e[tr] - e[tr].mean())) if X.shape[1] else 0; return e[tr].mean() + (Z[i] @ b if X.shape[1] else 0)
+A = np.arange(m); L = lambda X, K: np.mean([abs(e[i] - p(X, K[K != i], i)) for i in K]); XX = {k: np.array(v, float).T.reshape(m, -1) for k, v in T.items()}; print('today LOO %.2f, from the 13th night %.2f' % (abs(e).mean(), abs(e[12:]).mean()))
+for k, X in XX.items(): print(f'  + {k:26} LOO {L(X, A):.2f}  earlier only {np.mean([abs(e[i] - p(X, A[:i], i)) for i in range(12, m)]):.2f}')
+print('chosen inside: LOO %.2f, earlier only %.2f' % (np.mean([abs(e[i] - p(XX[min(XX, key=lambda k: L(XX[k], A[A != i]))], A[A != i], i)) for i in A]), np.mean([abs(e[i] - p(XX[min(XX, key=lambda k: L(XX[k], A[:i]))], A[:i], i)) for i in range(12, m)])))
