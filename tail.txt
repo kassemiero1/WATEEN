@@ -1,0 +1,60 @@
+    t =   740.31s Find the Target Application 'com.wateen.app'
+    t =   740.54s Find the Target Application 'com.wateen.app'
+    t =   741.04s Requesting snapshot of accessibility hierarchy for app with pid 27228
+    t =   741.37s Requesting snapshot of accessibility hierarchy for app with pid 27228
+    t =   741.47s Find the Target Application 'com.wateen.app'
+    t =   741.55s Find the Window (First Match)
+    t =   741.57s Find the Target Application 'com.wateen.app'
+    t =   741.65s Swipe up Target Application 'com.wateen.app'
+    t =   741.65s     Wait for com.wateen.app to idle
+    t =   741.66s     Find the Target Application 'com.wateen.app'
+    t =   741.70s     Check for interrupting elements affecting "وتين" Application
+    t =   741.80s     Synthesize event
+    t =   742.21s     Wait for com.wateen.app to idle
+    t =   742.93s Find the Target Application 'com.wateen.app'
+    t =   743.03s Terminate com.wateen.app:27228
+    t =   744.14s Tear Down
+Test Case '-[WateenUITests.ButtonCrawlTests testTapEveryControl]' passed (745.192 seconds).
+Test Suite 'ButtonCrawlTests' passed at 2027-01-02 11:28:48.456.
+	 Executed 1 test, with 0 failures (0 unexpected) in 745.192 (745.202) seconds
+Test Suite 'FlowTests' started at 2027-01-02 11:28:48.458.
+Test Case '-[WateenUITests.FlowTests testFriendsPagesLeadToEachOther]' started.
+    t =     0.00s Start Test at 2027-01-02 11:28:48.462
+    t =     0.10s Set Up
+/Users/runner/work/WATEEN/WATEEN/WateenUITests/FlowTests.swift:10: -[WateenUITests.FlowTests testFriendsPagesLeadToEachOther] : Test skipped - runs once, beside the first crawl
+    t =     2.52s Tear Down
+Test Case '-[WateenUITests.FlowTests testFriendsPagesLeadToEachOther]' skipped (2.536 seconds).
+Test Case '-[WateenUITests.FlowTests testThePlusPanelLogsAndCloses]' started.
+    t =     0.00s Start Test at 2027-01-02 11:28:50.997
+    t =     0.05s Set Up
+/Users/runner/work/WATEEN/WATEEN/WateenUITests/FlowTests.swift:10: -[WateenUITests.FlowTests testThePlusPanelLogsAndCloses] : Test skipped - runs once, beside the first crawl
+    t =     0.05s Tear Down
+Test Case '-[WateenUITests.FlowTests testThePlusPanelLogsAndCloses]' skipped (0.146 seconds).
+Test Case '-[WateenUITests.FlowTests testThePlusPanelOpensWhatWasPicked]' started.
+    t =     0.00s Start Test at 2027-01-02 11:28:51.142
+    t =     0.07s Set Up
+/Users/runner/work/WATEEN/WATEEN/WateenUITests/FlowTests.swift:10: -[WateenUITests.FlowTests testThePlusPanelOpensWhatWasPicked] : Test skipped - runs once, beside the first crawl
+    t =     0.07s Tear Down
+Test Case '-[WateenUITests.FlowTests testThePlusPanelOpensWhatWasPicked]' skipped (0.155 seconds).
+Test Case '-[WateenUITests.FlowTests testTheStreakPictureIsSaved]' started.
+    t =     0.00s Start Test at 2027-01-02 11:28:51.299
+    t =     0.05s Set Up
+/Users/runner/work/WATEEN/WATEEN/WateenUITests/FlowTests.swift:10: -[WateenUITests.FlowTests testTheStreakPictureIsSaved] : Test skipped - runs once, beside the first crawl
+    t =     0.05s Tear Down
+Test Case '-[WateenUITests.FlowTests testTheStreakPictureIsSaved]' skipped (0.128 seconds).
+Test Suite 'FlowTests' passed at 2027-01-02 11:28:51.426.
+	 Executed 4 tests, with 4 tests skipped and 0 failures (0 unexpected) in 2.965 (2.968) seconds
+Test Suite 'WateenUITests.xctest' passed at 2027-01-02 11:28:51.427.
+	 Executed 5 tests, with 4 tests skipped and 0 failures (0 unexpected) in 748.157 (748.173) seconds
+Test Suite 'Selected tests' passed at 2027-01-02 11:28:51.427.
+	 Executed 5 tests, with 4 tests skipped and 0 failures (0 unexpected) in 748.157 (748.174) seconds
+2027-01-02 11:28:52.457 xcodebuild[1463:8109] [MT] IDETestOperationsObserverDebug: 961.713 elapsed -- Testing started completed.
+2027-01-02 11:28:52.457 xcodebuild[1463:8109] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2027-01-02 11:28:52.457 xcodebuild[1463:8109] [MT] IDETestOperationsObserverDebug: 961.713 sec, +961.713 sec -- end
+
+Test session results, code coverage, and logs:
+	/Users/runner/work/WATEEN/WATEEN/build/Logs/Test/Test-Wateen-2027.01.02_11-09-42-+0000.xcresult
+
+** TEST SUCCEEDED **
+
+Testing started
