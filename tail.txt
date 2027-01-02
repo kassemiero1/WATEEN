@@ -1,0 +1,60 @@
+    t =  6667.36s     Check for interrupting elements affecting "BackButton" Button
+    t =  6667.42s     Synthesize event
+    t =  6667.72s     Wait for com.wateen.app to idle
+    t =  6669.26s Find the Target Application 'com.wateen.app'
+    t =  6669.46s Find the Target Application 'com.wateen.app'
+    t =  6669.60s Find the Window (First Match)
+    t =  6669.61s Find the Target Application 'com.wateen.app'
+    t =  6669.75s Swipe up Target Application 'com.wateen.app'
+    t =  6669.75s     Wait for com.wateen.app to idle
+    t =  6669.76s     Find the Target Application 'com.wateen.app'
+    t =  6669.81s     Check for interrupting elements affecting "وتين" Application
+    t =  6669.88s     Synthesize event
+    t =  6670.27s     Wait for com.wateen.app to idle
+    t =  6673.23s Find the Target Application 'com.wateen.app'
+    t =  6673.39s Terminate com.wateen.app:15385
+    t =  6674.40s Open com.wateen.app
+    t =  6674.40s     Launch com.wateen.app
+2027-01-02 07:16:04.391 xcodebuild[1405:7448] [MT] IDELaunchParametersSnapshot: The operation couldn’t be completed. (DebuggerLLDB.DebuggerVersionStore.StoreError error 0.)
+2027-01-02 07:16:04.391 xcodebuild[1405:7448] [MT] IDELaunchParametersSnapshot: no debugger version
+    t =  6675.53s         Setting up automation session
+    t =  6676.57s         Wait for com.wateen.app to idle
+    t =  6678.31s Get number of matches for: Descendants matching type ActivityIndicator
+    t =  6679.37s Find the Target Application 'com.wateen.app'
+    t =  6679.58s Terminate com.wateen.app:16491
+    t =  6680.61s Open com.wateen.app
+    t =  6680.61s     Launch com.wateen.app
+2027-01-02 07:16:10.583 xcodebuild[1405:7448] [MT] IDELaunchParametersSnapshot: The operation couldn’t be completed. (DebuggerLLDB.DebuggerVersionStore.StoreError error 0.)
+2027-01-02 07:16:10.583 xcodebuild[1405:7448] [MT] IDELaunchParametersSnapshot: no debugger version
+    t =  6681.35s         Setting up automation session
+    t =  6682.42s         Wait for com.wateen.app to idle
+    t =  6684.17s Get number of matches for: Descendants matching type ActivityIndicator
+    t =  6685.23s Find the Target Application 'com.wateen.app'
+    t =  6685.42s Requesting snapshot of accessibility hierarchy for app with pid 16878
+    t =  6685.49s Requesting snapshot of accessibility hierarchy for app with pid 16878
+    t =  6685.51s Find the Target Application 'com.wateen.app'
+    t =  6685.55s Find the Window (First Match)
+    t =  6685.57s Find the Target Application 'com.wateen.app'
+    t =  6685.60s Swipe up Target Application 'com.wateen.app'
+    t =  6685.60s     Wait for com.wateen.app to idle
+    t =  6685.61s     Find the Target Application 'com.wateen.app'
+    t =  6685.64s     Check for interrupting elements affecting "وتين" Application
+    t =  6685.68s     Synthesize event
+    t =  6686.08s     Wait for com.wateen.app to idle
+    t =  6687.49s Find the Target Application 'com.wateen.app'
+    t =  6687.52s Terminate com.wateen.app:16878
+    t =  6688.57s Open com.wateen.app
+    t =  6688.57s     Launch com.wateen.app
+2027-01-02 07:16:18.542 xcodebuild[1405:7448] [MT] IDELaunchParametersSnapshot: The operation couldn’t be completed. (DebuggerLLDB.DebuggerVersionStore.StoreError error 0.)
+2027-01-02 07:16:18.542 xcodebuild[1405:7448] [MT] IDELaunchParametersSnapshot: no debugger version
+    t =  6689.32s         Setting up automation session
+    t =  6690.31s         Wait for com.wateen.app to idle
+    t =  6693.36s Get number of matches for: Descendants matching type ActivityIndicator
+    t =  6694.56s Find the Target Application 'com.wateen.app'
+    t =  6694.83s Terminate com.wateen.app:17022
+    t =  6695.88s Open com.wateen.app
+    t =  6695.88s     Launch com.wateen.app
+2027-01-02 07:16:25.860 xcodebuild[1405:7448] [MT] IDELaunchParametersSnapshot: The operation couldn’t be completed. (DebuggerLLDB.DebuggerVersionStore.StoreError error 0.)
+2027-01-02 07:16:25.860 xcodebuild[1405:7448] [MT] IDELaunchParametersSnapshot: no debugger version
+    t =  6696.60s         Setting up automation session
+    t =  6697.87s         Wait for com.wateen.app to idle
