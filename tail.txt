@@ -1,0 +1,60 @@
+    t =   545.66s Find the Target Application 'com.wateen.app'
+    t =   545.82s Find the Window (First Match)
+    t =   545.83s Find the Target Application 'com.wateen.app'
+    t =   545.98s Swipe up Target Application 'com.wateen.app'
+    t =   545.98s     Wait for com.wateen.app to idle
+    t =   545.98s     Find the Target Application 'com.wateen.app'
+    t =   546.04s     Check for interrupting elements affecting "وتين" Application
+    t =   546.10s     Synthesize event
+    t =   546.49s     Wait for com.wateen.app to idle
+    t =   549.44s Find the Target Application 'com.wateen.app'
+    t =   549.58s Terminate com.wateen.app:36739
+/Users/runner/work/WATEEN/WATEEN/WateenUITests/ButtonCrawlTests.swift:59: error: -[WateenUITests.ButtonCrawlTests testTapEveryControl] : XCTAssertEqual failed: ("1") is not equal to ("0") - Crashes or broken text found. See crawl-ar-1.md
+    t =   550.90s Tear Down
+Test Case '-[WateenUITests.ButtonCrawlTests testTapEveryControl]' failed (551.674 seconds).
+Test Suite 'ButtonCrawlTests' failed at 2027-01-02 09:25:33.685.
+	 Executed 1 test, with 1 failure (0 unexpected) in 551.674 (551.708) seconds
+Test Suite 'FlowTests' started at 2027-01-02 09:25:33.686.
+Test Case '-[WateenUITests.FlowTests testFriendsPagesLeadToEachOther]' started.
+    t =     0.00s Start Test at 2027-01-02 09:25:33.686
+    t =     0.03s Set Up
+/Users/runner/work/WATEEN/WATEEN/WateenUITests/FlowTests.swift:10: -[WateenUITests.FlowTests testFriendsPagesLeadToEachOther] : Test skipped - runs once, beside the first crawl
+    t =     0.04s Tear Down
+Test Case '-[WateenUITests.FlowTests testFriendsPagesLeadToEachOther]' skipped (0.100 seconds).
+Test Case '-[WateenUITests.FlowTests testThePlusPanelLogsAndCloses]' started.
+    t =     0.00s Start Test at 2027-01-02 09:25:33.787
+    t =     0.03s Set Up
+/Users/runner/work/WATEEN/WATEEN/WateenUITests/FlowTests.swift:10: -[WateenUITests.FlowTests testThePlusPanelLogsAndCloses] : Test skipped - runs once, beside the first crawl
+    t =     0.03s Tear Down
+Test Case '-[WateenUITests.FlowTests testThePlusPanelLogsAndCloses]' skipped (0.097 seconds).
+Test Case '-[WateenUITests.FlowTests testThePlusPanelOpensWhatWasPicked]' started.
+    t =     0.00s Start Test at 2027-01-02 09:25:33.885
+    t =     0.03s Set Up
+/Users/runner/work/WATEEN/WATEEN/WateenUITests/FlowTests.swift:10: -[WateenUITests.FlowTests testThePlusPanelOpensWhatWasPicked] : Test skipped - runs once, beside the first crawl
+    t =     0.03s Tear Down
+Test Case '-[WateenUITests.FlowTests testThePlusPanelOpensWhatWasPicked]' skipped (0.090 seconds).
+Test Case '-[WateenUITests.FlowTests testTheStreakPictureIsSaved]' started.
+    t =     0.00s Start Test at 2027-01-02 09:25:35.828
+    t =     0.02s Set Up
+/Users/runner/work/WATEEN/WATEEN/WateenUITests/FlowTests.swift:10: -[WateenUITests.FlowTests testTheStreakPictureIsSaved] : Test skipped - runs once, beside the first crawl
+    t =     0.02s Tear Down
+Test Case '-[WateenUITests.FlowTests testTheStreakPictureIsSaved]' skipped (0.091 seconds).
+Test Suite 'FlowTests' passed at 2027-01-02 09:25:35.918.
+	 Executed 4 tests, with 4 tests skipped and 0 failures (0 unexpected) in 0.378 (2.232) seconds
+Test Suite 'WateenUITests.xctest' failed at 2027-01-02 09:25:35.918.
+	 Executed 5 tests, with 4 tests skipped and 1 failure (0 unexpected) in 552.052 (553.941) seconds
+Test Suite 'Selected tests' failed at 2027-01-02 09:25:35.919.
+	 Executed 5 tests, with 4 tests skipped and 1 failure (0 unexpected) in 552.052 (553.948) seconds
+2027-01-02 09:25:50.397 xcodebuild[2528:12413] [MT] IDETestOperationsObserverDebug: 658.022 elapsed -- Testing started completed.
+2027-01-02 09:25:50.397 xcodebuild[2528:12413] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2027-01-02 09:25:50.397 xcodebuild[2528:12413] [MT] IDETestOperationsObserverDebug: 658.022 sec, +658.022 sec -- end
+
+Test session results, code coverage, and logs:
+	/Users/runner/work/WATEEN/WATEEN/build/Logs/Test/Test-Wateen-2027.01.02_09-13-56-+0000.xcresult
+
+Failing tests:
+	ButtonCrawlTests.testTapEveryControl()
+
+** TEST FAILED **
+
+Testing started
