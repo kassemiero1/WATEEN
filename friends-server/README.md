@@ -37,4 +37,5 @@ Cloudflare changes its menus now and then; the names above are from January 2027
 ```
 cd friends-server && npm install && npm test   # the real worker on a local database
 test/phones.sh                                 # Android's own code against it
+test/iphone.sh                                 # the iPhone's, on a Mac (GitHub runs it in every Build)
 ```

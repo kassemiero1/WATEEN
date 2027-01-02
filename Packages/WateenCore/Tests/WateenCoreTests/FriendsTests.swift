@@ -233,6 +233,33 @@ import XCTest
         XCTAssertEqual(c.saved, FriendsState()); XCTAssertTrue(d.desk.state.friends.isEmpty)
     }
 
+    /// Against the real worker on this computer: WATEEN_FRIENDS_URL, set by friends-server/test/iphone.sh.
+    func testAgainstTheRealServer() async throws {
+        guard let base = ProcessInfo.processInfo.environment["WATEEN_FRIENDS_URL"] else { throw XCTSkip("no server here") }
+        func phone() -> (FriendIdentity, FriendsDesk) {
+            let me = FriendIdentity()
+            return (me, FriendsDesk(me: me, state: FriendsState(), save: { _ in true }, send: { method, path, secret, body in
+                var r = URLRequest(url: URL(string: base + path)!)
+                r.httpMethod = method; r.httpBody = body; r.setValue("Bearer " + secret, forHTTPHeaderField: "Authorization")
+                if body != nil { r.setValue("application/json", forHTTPHeaderField: "Content-Type") }
+                let (data, answer) = try await URLSession.shared.data(for: r)
+                return ((answer as? HTTPURLResponse)?.statusCode ?? 0, data)
+            }))
+        }
+        let (aMe, a) = phone(), (_, b) = phone(), all = ShareChoice(on: ShareItem.allCases, span: .all)
+        let code = try await a.invite(name: "Sara").code
+        try await b.request(b.find(code), name: "Omar", choice: ShareChoice())
+        try await a.refresh(); try await a.accept(a.requests[0], choice: all)
+        try await a.share(whole, today: Self.today); try await b.refresh()
+        XCTAssertEqual(b.state.friends.first?.pack?.days, whole.allowed(all, today: Self.today, sent: 0).days)
+        var back = whole; back.name = "Omar"
+        try await b.share(back, today: Self.today); try await a.refresh()
+        XCTAssertNotNil(a.state.friends.first?.pack)
+        try await b.remove(aMe.id); try await a.refresh()
+        XCTAssertTrue(a.state.friends.isEmpty)
+        try await a.leave()
+    }
+
     func testAnOldPackNeverReplacesANewerOne() async throws {
         let server = SmallServer(), (a, b) = try await pair(server)
         try await a.desk.share(whole, today: Self.today); let old = server.boxes[0]; try await b.desk.refresh()

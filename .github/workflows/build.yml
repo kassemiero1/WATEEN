@@ -55,6 +55,9 @@ jobs:
         run: swift --version
       - name: Test WateenCore
         run: swift test --package-path Packages/WateenCore
+      - name: Friends server, and the iPhone's own Friends code against it
+        working-directory: friends-server
+        run: npm install --no-audit --no-fund && npm test && test/iphone.sh
 
   audit-plan:
     name: Plan audit runs
