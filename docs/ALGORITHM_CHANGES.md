@@ -92,7 +92,7 @@ Whoop's numbers, with the held-out error given.
 Unchanged, already close (held-out where fitted): resting HR 0.5 bpm, HRV
 1.4 ms, skin temperature 0.1 C, strain 0.3 (leave-one-out), sleep time 12 min,
 calories 6 %. Open: stage error per night is still 16-23 min; the Whoop
-zone minutes fit best with a max HR near 190, not the 198 that Mazen's age
+zone minutes fit best with a max HR near 190, under what the age formula
 gives (his Whoop profile may hold a different birth year); workout average
 HR 3 bpm high; two sleep-debt nights. The full audit, with the method
 sources, is in the project files (testing/algorithm-audit).
@@ -488,7 +488,7 @@ In the app's own code on 21 nights, average miss from WHOOP: time asleep 12.2 to
 2.3, nap minutes 6.8 to 3.4. **Recovery went from 4.2 to 4.9 points.** These nights shaped the rules: `docs/research/parity` has the
 held-out figures, and why recovery moved.
 
-## 29 Dec 2026: sleep through hours without records, and activity minutes for Wateen Age (on the working branch, not published)
+## 29 Dec 2026: sleep through hours without records, and activity minutes for Wateen Age (published by 31 Dec)
 
 **Sleep through a hole in the records.** Wateen wasn't running for 3 h 9 min on the morning of 28 Dec, so the band's records for those hours are
 gone and the night ended where they stop. `SleepAnalyzer.acrossHoles`, both apps: a hole of 20 minutes to 6 hours counts as sleep when the band's
@@ -519,10 +519,10 @@ No other saved night changes. The rule was found because of the 28 Dec night, so
 about 100. Both apps now count them only during activities: found by Wateen or added by hand. Wateen then has 81-95 a week. Minutes saved before are
 not used, only that day's highest heart rate. VO2 max reads the same minutes and moves by 0.5 or less.
 
-With the steps corrected in Build 470: Wateen Age 20.4 to 21.8 on 23 Dec and 20.4 to 21.9 on 27 Dec; WHOOP Age was 23.8 both times. The rest: Wateen knows
+With the steps corrected in Build 470, Wateen Age moved from 3.4 to about 1.9 years under WHOOP Age on both dates. The rest: Wateen knows
 only the birth year, WHOOP the date (about 0.7 year), and WHOOP's VO2 max is 43 against 51. Two dates of one person: a check, not a proof.
 
-## 29 Dec 2026: Wateen Age on WHOOP's published method (on the working branch, not published)
+## 29 Dec 2026: Wateen Age on WHOOP's published method (published by 31 Dec)
 
 WHOOP's Healthspan white paper (2025) gives the method and the point where each habit adds nothing. Both apps now follow it:
 
@@ -572,7 +572,7 @@ In the apps:
 - Under 90 % counts as low, as before. Recovery, sleep and strain don't use it.
 - The Health tab's card with five readings is now the same in both designs.
 
-## 31 Dec 2026: resting rate, average heart rate, recovery (on the working branch, not published)
+## 31 Dec 2026: resting rate, average heart rate, recovery (Build 486)
 
 Reasons, tests and everything rejected: `docs/research/parity/REPORT_31_DEC_2026.md`. Method stamp 11.1 to 12.0, both apps.
 

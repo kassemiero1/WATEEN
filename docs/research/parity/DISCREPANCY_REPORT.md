@@ -1,13 +1,13 @@
 # Discrepancy report: Wateen against WHOOP
 
-Updated 31 December 2026 (newest numbers: `REPORT_31_DEC_2026.md`). Baseline: **Build 456**. Update this file after every validated algorithm change.
+Updated 2 January 2027. Newest numbers, and the place to start: `WATEEN_COMPLETE_RESEARCH_HANDOFF.md`. Baseline: **Build 456**. Update this file after every validated algorithm change.
 One wearer, December 2026, about 3.5 weeks. Averages only; the raw data stays out of the repo.
 Scripts: `Tools/analysis/parity/`. Overall plan and log: `MASTER_PROGRESS.md`.
 
 **Which data is untouched.** Build 456 was shaped on nights up to 27 December, so none of those are a true test for
 *new fitted numbers*. Tests below that fit nothing are marked "nothing fitted". The untouched set was **28-31 December**.
-On 29 December the nights of 28 and 29 December were opened to look for faults, before anything new was tuned. **30-31 December stay untouched**
-for the final test of the locked proposals.
+On 29 December the nights of 28 and 29 December were opened to look for faults, before anything new was tuned. The rest was opened on 31 December
+and 2 January to score the locked proposals once. **Nothing is untouched any more**, and WHOOP has ended.
 
 ## Summary
 
@@ -21,9 +21,9 @@ for the final test of the locked proposals.
 | Sleep times, minutes awake | WHOOP starts and ends a sleep at the edges of complete stillness; Wateen waited for the heart rate too | Experimentally supported | C5 | In Build 470 |
 | Deep and light sleep 17 min | Deep minutes came from a straight line on total sleep, not from the night's signals | Confirmed in code | C5 | In Build 470. REM still comes from the line |
 | False nap, nap too long | The band's own flag says "sleep" for both | Confirmed | none | The one rule that fixed it broke another nap |
-| Average heart rate | WHOOP's average is about 29/30 of the plain mean | Experimentally supported, reason unknown | C2 | Two new activities missed its limit; waits for 30-31 December |
-| A night cut off, then false sleep debt | Wateen wasn't running, so hours of the night are missing | Confirmed | C6 | On the branch |
-| Wateen Age 2 to 3 years low | Zone minutes counted all day, not in activities; only the birth year is known; VO2 max reads high | First two confirmed, third see VO2 max | C7, then C8 | On the branch, waiting for approval to publish |
+| Average heart rate | WHOOP's average is about 29/30 of the plain mean | Experimentally supported, reason unknown | C2 | In Build 486. Kept day passed, kept activities missed their limit |
+| A night cut off, then false sleep debt | Wateen wasn't running, so hours of the night are missing | Confirmed | C6 | Published |
+| Wateen Age 2 to 3 years low | Zone minutes counted all day, not in activities; only the birth year is known; VO2 max reads high | First two confirmed, third see VO2 max | C7, then C8 | Published |
 
 ## 1. Steps, and saved strain
 
@@ -180,10 +180,16 @@ WHOOP itself agreed with a sleep lab on about 64 % of half-minutes, so part of w
 | 28 Dec 2026 | Build 456 | Baseline frozen | see `ALGORITHM_INVENTORY.md` |
 | 28 Dec 2026 | Build 470 (29 Dec) | C1: finished days and the iPhone's zone minutes follow late band data. No formula changed | Steps 8,007 to 9,500 on well-recorded days; other saved values unchanged |
 | 28 Dec 2026 | Build 470 (29 Dec) | C5: sleep start, end, awake and deep minutes from stillness and steady heart rate | Asleep 12.2 to 5.0 min, deep 17.1 to 8.1; HRV, resting rate, breathing and temperature unchanged; recovery 4.2 to 4.9 points |
-| 29 Dec 2026 | Branch | C6: sleep runs through hours without records when the band says asleep on both sides and counted no steps | One night of 25: asleep 316 to 523 min (WHOOP 505); recovery on 22 mornings 4.8 points |
-| 29 Dec 2026 | Branch | C7: Wateen Age counts zone minutes during activities only | About 600 to 81-95 a week (WHOOP 98); Wateen Age 20.4 to 21.9 (WHOOP 23.8) |
-| 29 Dec 2026 | Branch | C8: Wateen Age on the method in WHOOP's white paper; weekly on Sunday; birth month and day | Years older +5.1 (WHOOP +5.1), with WHOOP's VO2 max typed in; four published people 0.68 to 0.55 years |
-| 31 Dec 2026 | Branch | Resting rate from the calmest 90 %; average heart rate x 29/30 (C2); recovery without the consistency part. See `REPORT_31_DEC_2026.md` | 0.56 to 0.35 bpm; activities 3.54 to 0.98 bpm; 4.87 to 4.43 points |
+| 29 Dec 2026 | Published by 31 Dec | C6: sleep runs through hours without records when the band says asleep on both sides and counted no steps | One night of 25: asleep 316 to 523 min (WHOOP 505); recovery on 22 mornings 4.8 points |
+| 29 Dec 2026 | Published by 31 Dec | C7: Wateen Age counts zone minutes during activities only | About 600 to 81-95 a week (WHOOP 98); Wateen Age from 3.4 to 1.9 years under WHOOP's |
+| 29 Dec 2026 | Published by 31 Dec | C8: Wateen Age on the method in WHOOP's white paper; weekly on Sunday; birth month and day | Years older +5.1 (WHOOP +5.1), with WHOOP's VO2 max typed in; four published people 0.68 to 0.55 years |
+| 31 Dec 2026 | Build 486 (31 Dec) | Resting rate from the calmest 90 %; average heart rate x 29/30 (C2); recovery without the consistency part. See `REPORT_31_DEC_2026.md` | 0.56 to 0.35 bpm; activities 3.54 to 0.98 bpm; 4.87 to 4.43 points |
+
+## 9. A sleep broken by two hours awake (new, 2 January)
+
+1. **Problem.** WHOOP made one night of two parts with about two hours up between them and counted that time as awake. Wateen ended the night at the first part: about three hours short, the largest sleep miss so far.
+2. **Cause.** A break over 20 minutes ends a sleep. The records are complete; nothing is missing.
+3. **Correction.** None proposed. One case, and on another day WHOOP called a sleep after 2.5 hours a nap. Needs more cases, then approval.
 
 ## WHOOP Age habit by habit (one Healthspan page, week of 27 Dec 2026)
 

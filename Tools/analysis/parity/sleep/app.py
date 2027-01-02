@@ -148,7 +148,7 @@ if __name__=='__main__':
     pickle.dump({i:[(e.t,e.bpm,e.rr,e.mv,e.motion,e.temp) for e in v] for i,v in ep.items()},open('ep.pkl','wb'))
     bad=0
     for i,x in enumerate(d):
-        if x['nap'] or x['b'] not in K: continue
+        if x['nap'] or x['b'] not in K or i not in ep: continue
         n=analyze(ep[i]); c,on,off,a,l,de,re_,aw,eff,hv,rh,br,sk=K[x['b']]
         e=(n['fell']-on,n['out']-off,n['asleep']-a,hrv(n)-hv,rhr(n)-rh)
         if any(abs(v)>1e-6 for v in e): bad+=1; print(x['day'],e)

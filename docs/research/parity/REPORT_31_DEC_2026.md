@@ -1,6 +1,6 @@
 # Full review, 31 December 2026
 
-One wearer, December 2026, export and backup of 31 December. Averages only. "Before" is Build 484, "now" is the working branch (**not published**).
+One wearer, December 2026, export and backup of 31 December. Averages only. "Before" is Build 484, "now" is **Build 486**, published the same day.
 Evidence words as in `ALGORITHM_INVENTORY.md`. WHOOP publishes none of these formulas; everything here describes what its numbers do.
 
 ## 1. The data

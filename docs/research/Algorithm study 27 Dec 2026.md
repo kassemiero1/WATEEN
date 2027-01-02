@@ -50,7 +50,7 @@ here with only the maximum heart rate set, so the curve itself looks general:
 heart-rate reserve, is over 0.31.
 
 It needs a maximum heart rate of 190. WHOOP's zone minutes, a separate measurement, fit best at 186-190.
-Wateen's age formula says 195.
+Wateen's age formula gives 5-9 more.
 
 Open: the curve starts near 3.4-3.8 with no load at all, so the first hours of a day need WHOOP's
 readings before it can drive the live number.
@@ -116,7 +116,7 @@ backup of 27 Dec, tuned only on the WHOOP export of 24 Dec, and compared with th
 - Three nights and two days are few. The direction is clear for strain and need, the exact figures aren't.
 - A day the band is worn for less than about 90 % still reads low, up to 2 strain points.
 - Recovery and the sleep score did not really move, so their distance from WHOOP lies elsewhere.
-- Maximum heart rate stayed at the age formula's 195, with a curve fitted for it.
+- Maximum heart rate stayed at the age formula's, with a curve fitted for it.
 
 ## Second round, 27 December 2026
 

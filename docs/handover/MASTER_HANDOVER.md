@@ -10,6 +10,8 @@ session. It is the primary document. Read it whole, then the other three files i
 | `PROJECT_AUDIT.md` | Problems found by inspecting the code on 22 Dec 2026, with severity, fix and how to verify |
 | `NEXT_SESSION_PROMPT.md` | The prompt Mazen pastes into the new chat |
 
+**Algorithm research:** start with `docs/research/parity/WATEEN_COMPLETE_RESEARCH_HANDOFF.md` (2 Jan 2027).
+
 Older docs that stay valid: `docs/ALGORITHM_CHANGES.md` (every calculation change with its
 evidence), `docs/WATEEN_REPAIRED_ISSUES.md` (past repairs that must not come back),
 `docs/WATEEN_WHOOP_SCREEN_MAP.md` (which Wateen screen copies which WHOOP screen),
@@ -80,7 +82,7 @@ Siri/Shortcuts, widgets/Live Activities, Claude connector.
 
 | What | Path | Checked |
 |---|---|---|
-| Repository | `github.com/kassemiero1/wateen` (private) | [code] |
+| Repository | `github.com/kassemiero1/wateen` (**public**; checked 2 Jan 2027) | [code] |
 | Released branch | `main`. Every push builds release **"Latest build (#N)"**, tag `latest`, a prerelease. Last: **#378** (22 Dec, same app as #377 plus docs) | [CI] |
 | Work branch of the last sessions | `claude/brave-gauss-2pllkh` (equal to `main` after the handover) | [code] |
 | In a cloud session the repo is cloned to | `/home/user/WATEEN` (temporary, per session) | [code] |

@@ -1,6 +1,6 @@
 # WHOOP comparison project: master progress
 
-Start here in a new session, then read `ALGORITHM_INVENTORY.md` (every rule, baseline, roadmap) and `DISCREPANCY_REPORT.md`. Updated 28 December 2026.
+**New session: read `WATEEN_COMPLETE_RESEARCH_HANDOFF.md` first.** It holds the newest state, baseline and limits. This file is the log. Updated 2 January 2027.
 
 **Goal:** the closest match to WHOOP's visible numbers that the evidence supports, without inventing formulas.
 **Limits set by the owner:** no change to Wateen's design; no getting around security; no claim without evidence; ask before calculation or
@@ -14,8 +14,8 @@ Evidence classes: CONFIRMED, STRONGLY INFERRED, EXPERIMENTALLY SUPPORTED, HYPOTH
 | 1 Wateen audit | Done for the algorithms; not every screen's use of them |
 | 2 WHOOP data inventory | Done; experiments listed below |
 | 3-4 Findings and formulas | Under way: `DISCREPANCY_REPORT.md` |
-| 5 Validation | Scorecard built; untouched days 28-31 December waiting |
-| 6 Implementation | C1 and C5 (sleep) published in Build 470 (29 Dec). C2 waits for the untouched days |
+| 5 Validation | Done for this wearer: the locked guesses are scored, no untouched day is left |
+| 6 Implementation | C1, C5 in Build 470; C6-C8, C2, resting rate and recovery published by Build 486 (31 Dec) |
 | 7-9 Tuning, other wearers, final audit | Not started. Need other people's data |
 
 ## Phase 0: REA and environment
@@ -89,14 +89,18 @@ These are the numbers when a day is worked out from its full records. The saved 
 
 ## Next
 
+See the handoff, sections 8 and 11. The older list:
+
 1. The 32 gaps where Wateen was running (C3).
-2. 31 December: open 30-31 December once and score the locked predictions: C1, C2, C5 (start within 3 minutes on 90 % of sleeps, asleep within 15 on 85 %, average
+2. (Done.) 31 December: open 30-31 December once and score the locked predictions: C1, C2, C5 (start within 3 minutes on 90 % of sleeps, asleep within 15 on 85 %, average
    deep miss under 14), resting rate from the lowest 90 %, sleep score one point lower.
 3. C2 only if it passes.
 4. Recovery and REM when there are far more nights, best from other people.
 
 ## Research log
 
+- **2 Jan 2027.** Last export and newest backup. Every trial run again on 26 nights, one command now makes the whole workspace (`Tools/analysis/parity/workspace.sh`), handoff written. The 14-night usual scored once and
+  rejected. Taking consistency out of recovery holds (left-one-out gain 1.08 on WHOOP's inputs, 95 % 0.45 to 1.78). New lead, hypothesis only: the level of sleep consistency as its own term. No formula changed.
 - **31 Dec 2026.** New export and backup. Full review, dependency map and roadmap in `REPORT_31_DEC_2026.md`. Three changes built, none published. Sleep need's large misses traced to a base WHOOP
   moved and one false nap, not the formula.
 - **29 Dec 2026.** 28 and 29 December opened. C6 and C7 built. Recovery tried again: today's formula stays. Locked predictions on the two nights: start
@@ -140,3 +144,9 @@ These are the numbers when a day is worked out from its full records. The saved 
 | 31 Dec | Sleep score one lower, refitted, other curves | -33.8 | 1.78 against 1.56 left-one-out | worse on 30 Dec | - | **Rejected** |
 | 31 Dec | REM from 12 signals, one by one and together | line on minutes asleep | 7.3 against 7.7 at best, worse on nights | shuffled copies reach 7.5 | - | **Rejected** |
 | 31 Dec | Activities from 45 % of the range with load 16, joined within 4 min | 50 %, 8 min, TRIMP 10 | 13 of 21 with 5 extra, was 10 with 5 | later days 5 of 7, was 2 | changes a lot with small steps; splits sessions | **Rejected**, **locked** as a guess |
+| 2 Jan | Recovery: usual of 14 nights (locked 31 Dec) | 30 nights | 5.65 against 5.33 left-one-out (25 mornings) | two new mornings, scored once: 18.3 against 12.9 off | - | **Rejected** |
+| 2 Jan | Recovery without consistency, again | whole score | 6.47 -> 5.39 on WHOOP's inputs; 6.33 -> 6.28 from the band | the same two mornings 17.6 -> 12.9 | - | **Kept**; still far too high on both |
+| 2 Jan | Recovery: level of consistency as its own term | none | gain 2.45 on WHOOP's inputs, shuffled copies reach 0.95 one time in twenty | none: found on the same mornings | - | **Hypothesis**, nothing built |
+| 2 Jan | Locked activity rule, activity average within 1.0 | - | - | no new activities | - | Can't be scored |
+| 2 Jan | Everything tuned again on the whole export | tuned to 27 Dec | recovery 4.83 -> 4.92, need 15.6 -> 15.4, sleep score 2.50 both | flattered, and still no better | - | Not worth doing |
+| 2 Jan | "Asleep now": still and heart rate within 20 of usual, 12 min to fall asleep, 10 to wake | new, shown nowhere yet | 1-15 Dec: right 96.7 % of 260 h | 16-30 Dec, once: 95.0 % of 336 h; all 20 sleeps seen; sleep noticed after 12 min, waking after 5 | no score uses it | **Built** on the branch, both apps |

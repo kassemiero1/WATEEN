@@ -1,18 +1,18 @@
-Scripts behind `docs/research/parity/`. They read personal data, so keep that outside the repo and never commit it.
+Scripts behind `docs/research/parity/`. They read personal data, so keep that outside the repo and never commit it. What they found, and which are out of date:
+`docs/research/parity/WATEEN_COMPLETE_RESEARCH_HANDOFF.md`, section 8.1.
 
-1. Unzip a Wateen backup to `$DATA/bk` and a WHOOP export to `$DATA/wh`; make `$DATA/trial`.
-2. Copy `StepTrial.kt`, `BaselineTrial.kt`, `RealTrial.kt` (and `HeartTrial.kt`) into
-   `wateen-android/shared/src/jvmTest/kotlin/com/wateen/shared/`, run `:shared:jvmTest --tests '*Trial*'` with the variables
-   named at the top of each file, then remove the copies. They run the app's own code and write tables to `$DATA/trial`.
-3. `scorecard.py <export> <signals.csv> <scores.csv> <details.csv> [version]` gives every metric's miss; `scorecard.py --test` checks its sums. Then `steps_raw.py` first
-   (it makes `raw.npy`), and any of: `gaps`, `frozen_days`, `strain_gaps`, `recovery_split`, `naps`, `vo2`, `relaunch`, `stages`, `stages_signals`, `average_hr`.
-   Variables: `DATA`, `ZONE_SECONDS`, `AGE`, `KG`, `CM`, `MAXHR`. Needs numpy and scipy.
+**Start here (one command, about half a minute):**
 
-4. `FinishTrial.kt` then `finish.py`: saved days before and after `SavedDays` brings them up to date.
+    Tools/analysis/parity/workspace.sh <Wateen backup.zip> <WHOOP export.zip> <new folder outside the repo>
 
-5. Sleep (C5). From an empty folder outside the repo with `DATA` set (`trial/raw.npy` and `trial/beats.csv` from step 3 and `HeartTrial.kt`): `sleep/data.py`, then `sleep/app.py`
-   (a Python copy of the sleep rules, checked against the app's own answers), then `edge2.py` (start and end), `awake4.py`, `full.py` (minutes and stages together),
-   `vit3.py` (HRV, resting rate), `ecg.py` (SleepECG, needs `pip install sleepecg`). `recovery.py` and `sleep_score.py` read `det_old.csv` and `det_new.csv`, the details from
-   `scorecard.py` for `RealTrial.kt` run with `SLEEP=again` on each version.
+It makes a private folder with the unzipped data (`bk`, `wh`), a separate copy of the app's code (`code`), tables (`trial`) and the trial scripts (here, and in `im`), runs the app's own code and prints every metric's miss.
+To try a change: edit the Kotlin code in `<folder>/code`, run `score.sh <folder> <new name>`, compare the cards in `im`. `FIT=fresh` tunes on the whole export. `ZONE` sets the time zone. Needs Java 21, Python 3, numpy, scipy.
 
-`scorecard.py`'s output with single nights is personal: keep it outside the repo.
+**Trial scripts** run from `<folder>` (`dec31/*.py`) or `<folder>/im` (`dec31/im/*.py`, `sleep/*.py`, `data.py` first) with `DATA=<folder> ZONE_SECONDS=10800`, and some with `RH` (usual resting rate) and `MAXHR`.
+
+**Older scripts** (`gaps`, `frozen_days`, `strain_gaps`, `recovery_split`, `naps`, `vo2`, `relaunch`, `stages`, `stages_signals`, `average_hr`) need `DATA`, `ZONE_SECONDS`, `AGE`, `KG`, `CM`, `MAXHR`. `FinishTrial.kt` then
+`finish.py`: saved days before and after `SavedDays`. `AgeTrial.kt`: Wateen Age on a backup. Copy a `*Trial.kt` into `<folder>/code/wateen-android/shared/src/jvmTest/kotlin/com/wateen/shared/`, never into the repo.
+
+`scorecard.py --test` checks the scorecard's own sums. `sleep/app.py` is a Python copy of the sleep rules from before 28 December: a test bench, not what the app says. `sleep/ecg.py` and `dec31/im/feat.py` need `pip install sleepecg`.
+
+Output with single nights is personal: keep it outside the repo.
