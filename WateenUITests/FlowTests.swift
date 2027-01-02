@@ -41,7 +41,14 @@ final class FlowTests: XCTestCase {
 
     func testThePlusPanelLogsAndCloses() {
         let app = open("tabs"), plus = named(app.buttons, "Add to my day")
-        tap(plus, "+"); tap(named(app.buttons, "Close"), "the way out"); sleep(1)
+        see(plus, "+")
+        let spot = plus.frame
+        plus.tap()
+        let out = named(app.buttons, "Close")
+        see(out, "the way out"); sleep(1)
+        helper.shot(app, "flow-plus-open")
+        XCTAssertTrue(out.frame.intersects(spot), "the way out is at \(out.frame), the + at \(spot)")
+        tap(out, "the way out"); sleep(1)
         XCTAssertTrue(plus.isHittable, "closing it left something open")
         tap(plus, "+"); tap(named(app.buttons, "Water, 250 ml"), "Water"); sleep(1)
         XCTAssertTrue(plus.isHittable, "water left something open")

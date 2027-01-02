@@ -11,15 +11,17 @@ struct PlusMenu: View {
     /// Whether caffeine is tracked.
     let caffeine: Bool
     let pick: (PlusPick) -> Void
-    @State private var place = CGRect.zero
-    @State private var open = false
+    /// Where the + was when it was pressed; nil: closed. It travels with the panel: kept beside an
+    /// open/closed switch, the panel was drawn with its old value, in the corner of the screen.
+    @State private var open: Spot?
     @State private var next: PlusPick?
+
+    private struct Spot: Identifiable { let id = UUID(); let frame: CGRect }
 
     var body: some View {
         GeometryReader { g in
             Button {
-                place = g.frame(in: .global)
-                show(true)
+                show(Spot(frame: g.frame(in: .global)))
             } label: {
                 Image(systemName: "plus").font(.w(16, .bold)).foregroundStyle(Palette.onInk)
                     .frame(width: 32, height: 32)
@@ -30,16 +32,16 @@ struct PlusMenu: View {
         }
         .frame(width: 32, height: 32)
         // What was picked opens once the panel is gone: two pages can't open over each other at once.
-        .fullScreenCover(isPresented: $open, onDismiss: { if let n = next { next = nil; pick(n) } }) {
-            PlusPanel(button: place, caffeine: caffeine) { next = $0; show(false) }
+        .fullScreenCover(item: $open, onDismiss: { if let n = next { next = nil; pick(n) } }) { spot in
+            PlusPanel(button: spot.frame, caffeine: caffeine) { next = $0; show(nil) }
                 .presentationBackground(.clear)
         }
     }
 
     /// The panel moves by itself; the page under it stays still.
-    private func show(_ on: Bool) {
+    private func show(_ spot: Spot?) {
         var t = Transaction(); t.disablesAnimations = true
-        withTransaction(t) { open = on }
+        withTransaction(t) { open = spot }
     }
 }
 
