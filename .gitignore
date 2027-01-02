@@ -18,3 +18,7 @@ xcuserdata/
 Tools/analysis/data/
 Tools/analysis/**/*.pkl
 Tools/analysis/__pycache__/
+
+# Friends server
+friends-server/node_modules/
+friends-server/package-lock.json
