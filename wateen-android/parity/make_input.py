@@ -62,6 +62,11 @@ for d in range(DAYS):
         e["peak"] = None if e["bpm"] is None or d == 9 else e["bpm"] + R.uniform(0, 6)
         epochs.append(e)
 
+# Hours the app has no records for (HoleFill), and the steps the band counted through them: most of an
+# afternoon, one over the next sleep's start, one after that start, two that add up, one too short to count.
+cuts = [{"from": T0 + d * 86400 + int(a * 3600), "to": T0 + d * 86400 + int(b * 3600), "steps": n}
+        for d, a, b, n in [(1, 36.5, 42.25, 3100), (3, 20.5, 25.0, 640), (4, 21.9, 29.0, 0), (6, 34, 35.4, 75), (6, 38, 39.6, 2210), (8, 37, 38.0, 900)]]
+
 # One second at a time: a counter that wraps, a band restart, and a gap.
 records, steps, t = [], 65300, T0
 for s in range(5400):
@@ -157,5 +162,5 @@ while i < len(stream):
     n = R.randint(1, 180); chunks.append(stream[i:i + n].hex()); i += n
 standard = ["0048", "0148 01".replace(" ", ""), "1048000400 03".replace(" ", ""), "184a10270005", "00"]
 
-json.dump({"csv": CSV, "life": life, "rest": rest, "chunks": chunks, "standardHR": standard, "restingHR": 53.0, "age": 34, "weightKg": 78.0, "heightCm": 179.0, "days": DAYS, "t0": T0, "epochs": epochs, "records": records,
+json.dump({"cuts": cuts, "csv": CSV, "life": life, "rest": rest, "chunks": chunks, "standardHR": standard, "restingHR": 53.0, "age": 34, "weightKg": 78.0, "heightCm": 179.0, "days": DAYS, "t0": T0, "epochs": epochs, "records": records,
            "whoop": whoop, "whoopNaps": [{"onset": T0 + 5 * 86400 + 50000, "asleepMin": 61.0}], "strain": strain}, open(sys.argv[1], "w"))

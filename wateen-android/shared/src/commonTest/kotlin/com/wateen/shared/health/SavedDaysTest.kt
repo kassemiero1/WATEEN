@@ -103,4 +103,24 @@ class SavedDaysTest {
         store.full = true
         assertTrue(SavedDays.update(marks, store, naps, person, hour(2, 10.0), cal)!!.any { cal.sameDay(it.day, hour(1, 0.0)) })
     }
+
+    @Test fun anEveningThatNeverArrivesIsFilledFromItsSteps() {
+        val store = Memory(); val naps = NapFinder(store); val person = Person(31); val now = hour(3, 11.0)
+        for (d in 0..3) { store.records = all.filter { it.time < hour(d, 10.0) }; Today.of(store, naps, person, hour(d, 10.0), cal) }
+        fun day(records: List<BandRecord>, at: Moment = now): PastDay { store.records = records; return PastDay.of(store, naps, person, hour(2, 0.0), at, cal)!! }
+        val known = all.filter { it.time < now }
+        val full = day(known); val part = day(known.filter { it.time < hour(2, 15.0) || it.time >= hour(2, 21.0) })
+        // The same with the steps lost too: a counter that stood still says nothing was walked.
+        val lost = known.first { it.time >= hour(2, 21.0) }.steps!! - known.last { it.time < hour(2, 15.0) }.steps!!
+        val still = day(known.filter { it.time < hour(2, 15.0) || it.time >= hour(2, 21.0) }.map { if (it.time >= hour(2, 21.0)) it.copy(steps = it.steps!! - lost) else it })
+        assertTrue(part.strain!! > still.strain!! && part.kcal!! > still.kcal!!, "its steps count: ${still.strain} to ${part.strain}")
+        assertTrue(part.score!!.zoneMinutes.sum() < full.score!!.zoneMinutes.sum(), "zones stay as measured")
+        assertEquals(full.sleepPercent, part.sleepPercent); assertEquals(full.recovery, part.recovery)
+        // The day still going is left alone: its hours may still arrive.
+        val evening = all.filter { it.time < hour(2, 15.0) || (it.time >= hour(2, 21.0) && it.time < hour(2, 22.0)) }
+        val open = day(evening, hour(2, 22.0))
+        val usual = Baseline(store.nights.filter { it.outOfBed < open.night!!.outOfBed }).effortRestingHR ?: open.night!!.effortRestHR!!
+        assertEquals(null, open.span.end)
+        assertEquals(StrainScore.of(Epoch.build(store.records(open.span.start, hour(2, 22.0))), usual, 31, false, open.zones).load, open.score!!.load, 1e-9)
+    }
 }

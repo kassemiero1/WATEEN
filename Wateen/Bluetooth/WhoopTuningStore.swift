@@ -28,7 +28,8 @@ enum WhoopTuningStore {
     static let method = 12
     /// Raised when saved days need working out again without a new fit.
     /// 1 (29 Dec 2026): sleep that ran through hours without records is whole again (SleepAnalyzer.throughHole).
-    static let days = "\(method).0"
+    /// 12.1 (2 Jan 2027): finished days with 10 % or more of their records missing (HoleFill).
+    static let days = "\(method).1"
     private static let key = "calibration.v2"
     private static let importSeenKey = "calibration.v2.import"
     private static let daysKey = "calibration.v2.days"

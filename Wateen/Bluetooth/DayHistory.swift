@@ -5,7 +5,8 @@ import WateenCore
 /// per-second records for that day, the night it measured, the day's saved
 /// summary, and WHOOP's numbers for imported days. Nothing is filled in: a number
 /// with no stored data stays empty (Mazen, 13 Dec 2026: "Historical data must be
-/// real stored data, not fabricated values").
+/// real stored data, not fabricated values"). One estimate since 2 Jan 2027: strain and calories
+/// of a finished day that misses 10 % or more of its records (HoleFill).
 struct PastDay: Sendable {
     let span: TrackingDay.Span
     /// The sleep that started the day.
@@ -110,8 +111,12 @@ enum DayHistory {
         // Strain counts from the usual resting HR, as WHOOP's (see StrainScore.loadPerMinute).
         let usual = baseline.effortRestingHR ?? resting
         let zones = ZoneSettings.zones(restingHR: (baseline.effortRestingHR ?? resting).rounded(), age: age)
+        // Hours of a finished day without records, filled in from the steps the band counted through them (HoleFill).
+        let holes = HoleFill.toFill(epochs, day: span, now: now) {
+            Epoch.build(from: store.records(from: span.start.addingTimeInterval(-HoleFill.before), to: end.addingTimeInterval(HoleFill.after)))
+        }
         let strain: StrainScore? = beats >= 20
-            ? choice.strain(base: StrainScore(epochs: epochs, restingHR: usual, age: age, female: female, zones: zones),
+            ? choice.strain(base: StrainScore(epochs: epochs, restingHR: usual, age: age, female: female, zones: zones).adding(holes),
                             epochs: epochs, restingHR: resting, age: age, female: female) : nil
         let awake = epochs.filter { $0.start >= (night?.outOfBed ?? span.start) }
         let workouts = beats >= 20 ? WorkoutDetector.detect(awake, restingHR: resting, age: age, female: female, zones: zones, usualHR: usual) : []
@@ -125,7 +130,7 @@ enum DayHistory {
         }
         let hasSteps = epochs.contains { $0.steps > 0 }
         let burn: EnergyBurn? = beats >= 20
-            ? EnergyBurn(epochs: epochs, elapsed: end.timeIntervalSince(span.start), model: burnModel) : nil
+            ? EnergyBurn(epochs: epochs, elapsed: end.timeIntervalSince(span.start), model: burnModel).adding(holes, model: burnModel) : nil
         let resp = RespStore.all().first { cal.isDate($0.key, inSameDayAs: span.label) }?.value ?? whoopDay?.respiratoryRate
 
         let measuredRecovery = saved?.source == nil ? saved?.recovery : nil

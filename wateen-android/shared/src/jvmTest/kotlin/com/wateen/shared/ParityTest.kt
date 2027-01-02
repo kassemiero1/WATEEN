@@ -30,7 +30,8 @@ class ParityTest {
     @Serializable class E(val t: Double, val bpm: Double?, val rr: List<Double>, val movement: Double?, val steps: Int, val temp: Double?, val motion: Int?, val peak: Double?)
     @Serializable class R(val t: Double, val bpm: Int?, val rr: List<Double>, val steps: Int?, val temp: Double?, val motion: Int?, val accel: Double?)
     @Serializable class P(val load: Double, val whoop: Double)
-    @Serializable class Input(val restingHR: Double, val age: Int, val weightKg: Double, val heightCm: Double, val days: Int, val t0: Double,
+    @Serializable class C(val from: Double, val to: Double, val steps: Int)
+    @Serializable class Input(val cuts: List<C>, val restingHR: Double, val age: Int, val weightKg: Double, val heightCm: Double, val days: Int, val t0: Double,
         val epochs: List<E>, val records: List<R>, val whoop: List<WhoopDay>, val whoopNaps: List<WhoopNap>, val strain: List<P>,
         val chunks: List<String>, val standardHR: List<String>, val life: List<HealthspanDay>, val rest: List<R>, val csv: Map<String, String>)
 
@@ -321,6 +322,11 @@ class ParityTest {
         val zones = HeartZones(x.restingHR, HeartZones.maxHR(x.age, null, 189.0))
         zones.lowerBounds.forEachIndexed { i, z -> put("zones.$i", z) }
         val strainOf = HashMap<Double, Double>()
+        // The same days with hours missing; the steps of a hole land in the first block after it.
+        val cut = x.cuts.fold(epochs) { all, c ->
+            val i = all.indexOfFirst { it.start.t >= c.to }
+            all.mapIndexed { j, e -> if (j == i) e.copy(steps = e.steps + c.steps) else e }.filter { it.start.t < c.from || it.start.t >= c.to }
+        }
         for (d in 0 until x.days) {
             val now = Moment(x.t0 + x.days * 86400 + 12 * 3600)
             val s = TrackingDay.span(Moment(x.t0 + (d + 1) * 86400 + 6 * 3600), nights, cal, now) ?: continue
@@ -335,6 +341,13 @@ class ParityTest {
                 val burn = EnergyBurn.of(day, end.since(s.start), BurnModel.of(x.restingHR, zones.maxHR, x.age, female, x.weightKg, x.heightCm))
                 put("day$d.kcal.active.$female", burn.activeKcal); put("day$d.kcal.resting.$female", burn.restingKcal)
             }
+            val part = cut.filter { it.start >= s.start && it.start < end }
+            val holes = HoleFill.toFill(part, s, now) { cut.filter { it.start >= s.start - HoleFill.BEFORE && it.start < end + HoleFill.AFTER } }
+            put("day$d.holes", holes.size); put("day$d.holesAll", HoleFill.holes(part, s.start, end).size); put("day$d.holesLoad", HoleFill.load(holes)); put("day$d.holesEffort", HoleFill.effort(holes))
+            holes.forEachIndexed { i, h -> put("day$d.hole$i.hours", h.hours); put("day$d.hole$i.counted", h.steps) }
+            StrainScore.of(part, x.restingHR, x.age, false, zones).adding(holes).let { put("day$d.filled.strain", it.strain); put("day$d.filled.load", it.load); put("day$d.filled.trimp", it.trimp) }
+            val model = BurnModel.of(x.restingHR, zones.maxHR, x.age, false, x.weightKg, x.heightCm)
+            EnergyBurn.of(part, end.since(s.start), model).adding(holes, model).let { put("day$d.filled.kcal.active", it.activeKcal); put("day$d.filled.kcal.resting", it.restingKcal) }
             WorkoutDetector.detect(day, x.restingHR, x.age, false, zones = zones, usualHR = x.restingHR + 2).forEachIndexed { i, w ->
                 val k = "day$d.workout$i"
                 put("$k.start", w.start); put("$k.end", w.end); put("$k.avg", w.avgHR); put("$k.max", w.maxHR); put("$k.strain", w.strain); put("$k.spm", w.stepsPerMinute)

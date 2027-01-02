@@ -8,7 +8,9 @@ final class AndroidParityTests: XCTestCase {
     struct E: Decodable { let t: Double, bpm: Double?, rr: [Double], movement: Double?, steps: Int, temp: Double?, motion: Int?, peak: Double? }
     struct R: Decodable { let t: Double, bpm: Int?, rr: [Double], steps: Int?, temp: Double?, motion: Int?, accel: Double? }
     struct P: Decodable { let load: Double, whoop: Double }
+    struct C: Decodable { let from: Double, to: Double, steps: Int }
     struct Input: Decodable {
+        let cuts: [C]
         let restingHR: Double, age: Int, weightKg: Double, heightCm: Double, days: Int, t0: Double
         let epochs: [E], records: [R], whoop: [WhoopDay], whoopNaps: [WhoopNap], strain: [P]
         let chunks: [String], standardHR: [String], life: [HealthspanDay], rest: [R], csv: [String: String]
@@ -430,6 +432,12 @@ final class AndroidParityTests: XCTestCase {
         let zones = HeartZones(restingHR: x.restingHR, maxHR: HeartZones.maxHR(age: x.age, userSet: nil, highestSeen: 189))
         for (i, z) in zones.lowerBounds.enumerated() { put("zones.\(i)", z) }
         var strainOf: [Date: Double] = [:]
+        // The same days with hours missing; the steps of a hole land in the first block after it.
+        var cut = epochs
+        for c in x.cuts {
+            if let i = cut.firstIndex(where: { $0.start >= at(c.to) }) { cut[i].steps += c.steps }
+            cut.removeAll { $0.start >= at(c.from) && $0.start < at(c.to) }
+        }
         for d in 0..<x.days {
             let now = at(x.t0 + Double(x.days) * 86400 + 12 * 3600)
             guard let s = TrackingDay.span(label: at(x.t0 + Double(d + 1) * 86400 + 6 * 3600), nights: nights, calendar: cal, now: now) else { continue }
@@ -445,6 +453,18 @@ final class AndroidParityTests: XCTestCase {
                                       weightKg: x.weightKg, heightCm: x.heightCm, maxHR: zones.maxHR)
                 put("day\(d).kcal.active.\(female)", burn.activeKcal); put("day\(d).kcal.resting.\(female)", burn.restingKcal)
             }
+            let part = cut.filter { $0.start >= s.start && $0.start < end }
+            let holes = HoleFill.toFill(part, day: s, now: now) {
+                cut.filter { $0.start >= s.start.addingTimeInterval(-HoleFill.before) && $0.start < end.addingTimeInterval(HoleFill.after) }
+            }
+            put("day\(d).holes", holes.count); put("day\(d).holesAll", HoleFill.holes(part, from: s.start, to: end).count)
+            put("day\(d).holesLoad", HoleFill.load(holes)); put("day\(d).holesEffort", HoleFill.effort(holes))
+            for (i, h) in holes.enumerated() { put("day\(d).hole\(i).hours", h.hours); put("day\(d).hole\(i).counted", h.steps) }
+            let filled = StrainScore(epochs: part, restingHR: x.restingHR, age: x.age, female: false, zones: zones).adding(holes)
+            put("day\(d).filled.strain", filled.strain); put("day\(d).filled.load", filled.load); put("day\(d).filled.trimp", filled.trimp)
+            let model = BurnModel(restingHR: x.restingHR, maxHR: zones.maxHR, age: x.age, female: false, weightKg: x.weightKg, heightCm: x.heightCm)
+            let burned = EnergyBurn(epochs: part, elapsed: end.timeIntervalSince(s.start), model: model).adding(holes, model: model)
+            put("day\(d).filled.kcal.active", burned.activeKcal); put("day\(d).filled.kcal.resting", burned.restingKcal)
             for (i, w) in WorkoutDetector.detect(day, restingHR: x.restingHR, age: x.age, female: false, zones: zones, usualHR: x.restingHR + 2).enumerated() {
                 let k = "day\(d).workout\(i)"
                 put("\(k).start", w.start); put("\(k).end", w.end); put("\(k).avg", w.avgHR); put("\(k).max", w.maxHR); put("\(k).strain", w.strain); put("\(k).spm", w.stepsPerMinute)

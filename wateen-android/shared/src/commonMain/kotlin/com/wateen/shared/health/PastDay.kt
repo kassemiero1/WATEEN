@@ -5,7 +5,7 @@ import com.wateen.shared.time.Cal
 import com.wateen.shared.time.Moment
 import com.wateen.shared.time.roundedInt
 
-/** One earlier day from what was saved that day. A number with nothing saved stays empty. Port of DayHistory.swift. */
+/** One earlier day from what was saved that day. A number with nothing saved stays empty; hours without records: [HoleFill]. Port of DayHistory.swift. */
 data class PastDay(
     val span: TrackingDay.Span, val night: SleepNight?, val sleep: SleepScore?, val need: NightNeed?, val recovery: Int?, val strain: Double?,
     val workouts: List<DetectedWorkout>, val nap: Nap?, val steps: Int?, val kcal: Double?, val zones: HeartZones,
@@ -43,12 +43,15 @@ data class PastDay(
             // Strain counts from the usual resting heart rate, as WHOOP's.
             val usual = baseline.effortRestingHR ?: resting
             val zones = person.zones(baseline.effortRestingHR ?: resting, person.highestSeen)
-            val strain = if (measured) store.choice.strain(StrainScore.of(epochs, usual, person.age, person.female, zones), epochs, resting, person.age, person.female) else null
+            // Hours of a finished day without records, filled in from the steps the band counted through them.
+            val holes = HoleFill.toFill(epochs, span, now) { Epoch.build(store.records(span.start - HoleFill.BEFORE, end + HoleFill.AFTER)) }
+            val strain = if (measured) store.choice.strain(StrainScore.of(epochs, usual, person.age, person.female, zones).adding(holes), epochs, resting, person.age, person.female) else null
             val awake = epochs.filter { it.start >= (night?.outOfBed ?: span.start) }
             val workouts = if (measured) WorkoutDetector.detect(awake, resting, person.age, person.female, zones = zones, usualHR = usual) else emptyList()
             val since = night?.let { n -> epochs.filter { it.start >= n.outOfBed + 1800.0 } }.orEmpty()
             val nap = (if (span.end == null) NapDetector.finished(since) else NapDetector.all(since)).maxByOrNull { it.minutes }
-            val burn = if (measured) EnergyBurn.of(epochs, end.since(span.start), person.burnModel(usual, zones.maxHR)) else null
+            val model = person.burnModel(usual, zones.maxHR)
+            val burn = if (measured) EnergyBurn.of(epochs, end.since(span.start), model).adding(holes, model) else null
             return PastDay(span, night?.let { n -> store.shownNights(cal, listOf(n)).single() }, sleep, need, (if (saved?.source == null) saved?.recovery else null) ?: recovery?.score ?: saved?.recovery ?: whoopDay?.recovery?.roundedInt(), strain?.strain ?: saved?.strain ?: whoopDay?.strain, workouts, nap,
                 if (epochs.any { it.steps > 0 }) epochs.sumOf { it.steps } else saved?.steps, burn?.totalKcal ?: saved?.kcal ?: whoopDay?.kcal, zones, measured, strain, recovery,
                 whoop?.workouts.orEmpty().filter { it.start >= span.start && it.start < end })

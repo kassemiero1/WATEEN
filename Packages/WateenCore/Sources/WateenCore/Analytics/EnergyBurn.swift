@@ -110,6 +110,8 @@ public struct EnergyBurn: Sendable, Equatable, Codable {
     public let restingKcal: Double
     public var totalKcal: Double { activeKcal + restingKcal }
 
+    init(activeKcal: Double, restingKcal: Double) { self.activeKcal = activeKcal; self.restingKcal = restingKcal }
+
     /// - Parameters:
     ///   - epochs: the day's epochs so far.
     ///   - elapsed: seconds since the day began, for the resting share.

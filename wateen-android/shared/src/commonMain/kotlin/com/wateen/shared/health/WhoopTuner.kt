@@ -15,8 +15,8 @@ data class Tuned(val tuning: WhoopTuning = WhoopTuning.STANDARD, val import: Str
 object WhoopTuner {
     /** As on the iPhone: raised when the fitting changes, so every phone tunes again. */
     const val METHOD = 12
-    /** Raised when saved days need working out again without a new fit. */
-    const val DAYS = "$METHOD.0"
+    /** Raised when saved days need working out again without a new fit. 12.1 (2 Jan 2027): finished days with 10 % or more of their records missing ([HoleFill]). */
+    const val DAYS = "$METHOD.1"
 
     /** The new fit when there's an import it wasn't made from, else null. [WhoopTuning.current] follows. [stamp]: when it was imported. */
     fun fit(old: Tuned, stamp: Double, store: DayStore, person: Person, now: Moment, cal: Cal): Tuned? {

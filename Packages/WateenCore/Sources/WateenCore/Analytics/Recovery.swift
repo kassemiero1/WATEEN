@@ -274,7 +274,7 @@ public struct StrainScore: Sendable, Equatable, Codable {
     /// Banister TRIMP over 25 % of reserve: what an activity needs to count (WorkoutDetector).
     public let trimp: Double
     /// What strain is worked out from (see loadPerMinute). nil in numbers saved before 27 Dec 2026.
-    public let load: Double?
+    public private(set) var load: Double?
     /// Minutes in zones 1-5 (50-60 ... 90-100 % of heart-rate reserve, or the user's manual zones).
     public let zoneMinutes: [Double]
     public let maxHR: Double
@@ -331,6 +331,9 @@ public struct StrainScore: Sendable, Equatable, Codable {
         strain = StrainScore.fromLoad(l)
         zoneMinutes = mins
     }
+
+    /// The same day with another load, and the strain that goes with it (HoleFill).
+    func withLoad(_ l: Double) -> StrainScore { var c = self; c.load = l; c.strain = Self.fromLoad(l); return c }
 
     /// The same zones with another method's strain (bake-off).
     public func overriding(strain s: Double) -> StrainScore {
