@@ -1,0 +1,60 @@
+    t =     0.04s     Launch com.wateen.app
+2027-01-02 11:08:06.329 xcodebuild[1461:7830] [MT] IDELaunchParametersSnapshot: The operation couldn’t be completed. (DebuggerLLDB.DebuggerVersionStore.StoreError error 0.)
+2027-01-02 11:08:06.329 xcodebuild[1461:7830] [MT] IDELaunchParametersSnapshot: no debugger version
+    t =     0.46s         Setting up automation session
+    t =     1.77s         Wait for com.wateen.app to idle
+    t =     4.94s Get number of matches for: Descendants matching type ActivityIndicator
+    t =     6.00s Waiting 8.0s for Button (First Match) to exist
+    t =     7.04s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =     7.04s         Checking existence of `Button (First Match)`
+    t =     7.09s Checking existence of `Button (First Match)`
+    t =     7.12s Tap Button (First Match)
+    t =     7.12s     Wait for com.wateen.app to idle
+    t =     7.13s     Find the Button (First Match)
+    t =     7.17s     Check for interrupting elements affecting "Copy" Button
+    t =     7.20s     Synthesize event
+    t =     7.51s     Wait for com.wateen.app to idle
+    t =     8.43s Waiting 8.0s for Button (First Match) to exist
+    t =     9.46s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =     9.46s         Checking existence of `Button (First Match)`
+    t =     9.50s Waiting 8.0s for Button (First Match) to exist
+    t =    10.55s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =    10.55s         Checking existence of `Button (First Match)`
+    t =    10.60s Checking existence of `Button (First Match)`
+    t =    10.66s Tap Button (First Match)
+    t =    10.66s     Wait for com.wateen.app to idle
+    t =    10.66s     Find the Button (First Match)
+    t =    10.72s     Check for interrupting elements affecting "Save" Button
+    t =    10.76s     Synthesize event
+    t =    11.06s     Wait for com.wateen.app to idle
+    t =    11.79s Waiting 8.0s for Alert (First Match) to exist
+    t =    12.81s     Checking `Expect predicate `existsNoRetry == 1` for object Alert (First Match)`
+    t =    12.81s         Checking existence of `Alert (First Match)`
+    t =    12.84s Checking existence of `Button (First Match)`
+    t =    12.90s Tap Button (First Match)
+    t =    12.90s     Wait for com.apple.springboard to idle
+    t =    12.90s     Find the Button (First Match)
+    t =    12.96s     Check for interrupting elements affecting "Allow" Button
+    t =    13.02s     Synthesize event
+    t =    13.32s     Wait for com.apple.springboard to idle
+    t =    16.59s Find the Target Application 'com.wateen.app'
+    t =    16.84s Checking existence of `Button (First Match)`
+    t =    16.87s Terminate com.wateen.app:24591
+    t =    17.88s Tear Down
+Test Case '-[WateenUITests.FlowTests testTheStreakPictureIsSaved]' passed (17.917 seconds).
+Test Suite 'FlowTests' passed at 2027-01-02 11:08:24.201.
+	 Executed 4 tests, with 0 failures (0 unexpected) in 251.921 (251.925) seconds
+Test Suite 'WateenUITests.xctest' passed at 2027-01-02 11:08:24.202.
+	 Executed 5 tests, with 0 failures (0 unexpected) in 487.070 (487.078) seconds
+Test Suite 'Selected tests' passed at 2027-01-02 11:08:24.203.
+	 Executed 5 tests, with 0 failures (0 unexpected) in 487.070 (487.079) seconds
+2027-01-02 11:08:24.854 xcodebuild[1461:7830] [MT] IDETestOperationsObserverDebug: 559.293 elapsed -- Testing started completed.
+2027-01-02 11:08:24.855 xcodebuild[1461:7830] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2027-01-02 11:08:24.855 xcodebuild[1461:7830] [MT] IDETestOperationsObserverDebug: 559.293 sec, +559.293 sec -- end
+
+Test session results, code coverage, and logs:
+	/Users/runner/work/WATEEN/WATEEN/build/Logs/Test/Test-Wateen-2027.01.02_10-57-56-+0000.xcresult
+
+** TEST SUCCEEDED **
+
+Testing started
